@@ -25,6 +25,34 @@ func encodeAnswerQuestionRequest(
 	return nil
 }
 
+func encodeBatchCreateTasksRequest(
+	req *BatchCreateTasksRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCancelWorkflowRunRequest(
+	req *CancelWorkflowRunRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCompleteUploadRequest(
 	req *CompleteUploadRequestBody,
 	r *http.Request,
@@ -53,22 +81,8 @@ func encodeCreateAgentRequest(
 	return nil
 }
 
-func encodeCreateArtifactRequest(
-	req *CreateArtifactRequestBody,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateArtifactVersionRequest(
-	req *CreateArtifactVersionRequestBody,
+func encodeCreateAnnotationRequest(
+	req *CreateAnnotationRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -95,8 +109,50 @@ func encodeCreateChannelRequest(
 	return nil
 }
 
-func encodeCreateFolderRequest(
-	req *CreateFolderRequestBody,
+func encodeCreateDocumentRequest(
+	req *CreateDocumentRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateFormRequest(
+	req *CreateFormRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateGroupRequest(
+	req *CreateGroupRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateScheduleRequest(
+	req *CreateScheduleRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -137,8 +193,36 @@ func encodeCreateThreadRequest(
 	return nil
 }
 
+func encodeCreateTriggerRequest(
+	req *CreateTriggerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateUploadRequest(
 	req *CreateUploadRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateWorkflowRequest(
+	req *CreateWorkflowRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -165,8 +249,8 @@ func encodeDecideToolCallsRequest(
 	return nil
 }
 
-func encodeMoveFolderRequest(
-	req *MoveFolderRequestBody,
+func encodeDecideWorkflowRunRequest(
+	req *DecideWorkflowRunRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -179,8 +263,8 @@ func encodeMoveFolderRequest(
 	return nil
 }
 
-func encodePlaceThreadRequest(
-	req *PlaceThreadRequestBody,
+func encodePublishWorkflowRequest(
+	req *PublishWorkflowRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -217,6 +301,34 @@ func encodePutUploadPartRequest(
 	return nil
 }
 
+func encodeReplyAnnotationRequest(
+	req *ReplyAnnotationRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeResubmitWorkflowRunRequest(
+	req *ResubmitWorkflowRunRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeResumeThreadRequest(
 	req *ResumeThreadRequestBody,
 	r *http.Request,
@@ -231,8 +343,36 @@ func encodeResumeThreadRequest(
 	return nil
 }
 
+func encodeReturnFormSubmissionRequest(
+	req *ReturnFormSubmissionRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeRevertThreadRequest(
 	req *RevertRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeRollbackWorkflowRevisionRequest(
+	req *RollbackWorkflowRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -265,8 +405,36 @@ func encodeRotateChannelSecretRequest(
 	return nil
 }
 
+func encodeSearchDocumentsRequest(
+	req *SearchDocumentsRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchFilesRequest(
 	req *SearchFilesRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchSchedulesRequest(
+	req *SearchSchedulesRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -307,6 +475,20 @@ func encodeSearchThreadsRequest(
 	return nil
 }
 
+func encodeSearchTriggersRequest(
+	req *SearchTriggersRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSendMessageRequest(
 	req *SendMessageRequestBody,
 	r *http.Request,
@@ -323,6 +505,68 @@ func encodeSendMessageRequest(
 
 func encodeSetSkillEnabledRequest(
 	req *SkillEnabledRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSimulateWorkflowRequest(
+	req *SimulateWorkflowRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStopThreadCommandRequest(
+	req OptStopThreadCommandRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSubmitFormRequest(
+	req *SubmitFormRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSubmitSecretInputRequest(
+	req *SubmitSecretInputRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -363,6 +607,20 @@ func encodeSubmitWeixinVerifyCodeRequest(
 	return nil
 }
 
+func encodeSubmitWorkflowRunRequest(
+	req *SubmitWorkflowRunRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateAgentRequest(
 	req *UpdateAgentRequestBody,
 	r *http.Request,
@@ -377,8 +635,8 @@ func encodeUpdateAgentRequest(
 	return nil
 }
 
-func encodeUpdateArtifactRequest(
-	req *UpdateArtifactRequestBody,
+func encodeUpdateAnnotationRequest(
+	req *UpdateAnnotationRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -405,6 +663,20 @@ func encodeUpdateChannelRequest(
 	return nil
 }
 
+func encodeUpdateDocumentRequest(
+	req *UpdateDocumentRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateFileRequest(
 	req *UpdateFileRequestBody,
 	r *http.Request,
@@ -419,8 +691,36 @@ func encodeUpdateFileRequest(
 	return nil
 }
 
-func encodeUpdateFolderRequest(
-	req *UpdateFolderRequestBody,
+func encodeUpdateFormRequest(
+	req *UpdateFormRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateGroupRequest(
+	req *UpdateGroupRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateScheduleRequest(
+	req *UpdateScheduleRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -475,8 +775,36 @@ func encodeUpdateThreadRequest(
 	return nil
 }
 
+func encodeUpdateTriggerRequest(
+	req *UpdateTriggerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateUploadRequest(
 	req *UpdateUploadRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateWorkflowRequest(
+	req *UpdateWorkflowRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

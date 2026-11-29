@@ -15,13 +15,35 @@ var _ Handler = UnimplementedHandler{}
 
 // AnswerQuestion implements answer-question operation.
 //
-// Answers an `ask` tool call. Its questions are in the item's `questions`. An item that is already
-// answered also succeeds: another tab may have answered first, or the auto-answer window may have
-// passed, and either way the turn has continued.
+// Answers a question tool call. Its questions are in the item's `questions`. For a blocking question
+// call, answering resumes the waiting turn; for a non-blocking question call whose turn has already
+// moved on, non-empty answers are delivered as a follow-up user message. Repeating an answer on an
+// already decided item succeeds.
 //
 // POST /api/v1/threads/{thread}/items/{item}:answer
 func (UnimplementedHandler) AnswerQuestion(ctx context.Context, req *AnswerQuestionRequestBody, params AnswerQuestionParams) error {
 	return ht.ErrNotImplemented
+}
+
+// BackgroundToolCall implements background-tool-call operation.
+//
+// Detaches an in-progress `machine.run_command` tool call that is currently waiting in the foreground
+// into the background without terminating the remote process, allowing the turn to proceed
+// immediately. Repeating the request when the command is already running in the background or has
+// completed succeeds.
+//
+// POST /api/v1/threads/{thread}/items/{item}:background
+func (UnimplementedHandler) BackgroundToolCall(ctx context.Context, params BackgroundToolCallParams) error {
+	return ht.ErrNotImplemented
+}
+
+// BatchCreateTasks implements batch-create-tasks operation.
+//
+// Creates multiple project-shared tasks in a single transaction.
+//
+// POST /api/v1/tasks:batch
+func (UnimplementedHandler) BatchCreateTasks(ctx context.Context, req *BatchCreateTasksRequestBody) (r *BatchCreateTasksResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // BeginWeixinLogin implements begin-weixin-login operation.
@@ -35,13 +57,21 @@ func (UnimplementedHandler) BeginWeixinLogin(ctx context.Context, params BeginWe
 	return r, ht.ErrNotImplemented
 }
 
-// CancelTaskRun implements cancel-task-run operation.
+// CancelScheduleRun implements cancel-schedule-run operation.
 //
-// Stops the run in progress. The conversation is told the run was cancelled. Succeeds when nothing is
-// running.
+// Cancel the running schedule execution.
 //
-// POST /api/v1/tasks/{task}:cancel
-func (UnimplementedHandler) CancelTaskRun(ctx context.Context, params CancelTaskRunParams) (r *TaskResource, _ error) {
+// POST /api/v1/schedules/{schedule}:cancel
+func (UnimplementedHandler) CancelScheduleRun(ctx context.Context, params CancelScheduleRunParams) (r *ScheduleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CancelTriggerRun implements cancel-trigger-run operation.
+//
+// Cancel the running trigger execution.
+//
+// POST /api/v1/triggers/{trigger}:cancel
+func (UnimplementedHandler) CancelTriggerRun(ctx context.Context, params CancelTriggerRunParams) (r *TriggerResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -54,6 +84,15 @@ func (UnimplementedHandler) CancelUpload(ctx context.Context, params CancelUploa
 	return ht.ErrNotImplemented
 }
 
+// CancelWorkflowRun implements cancel-workflow-run operation.
+//
+// Withdraw (by initiator) or emergency-halt (by `assistant:workflow.halt` holder) a workflow run.
+//
+// POST /api/v1/workflow-runs/{run}:cancel
+func (UnimplementedHandler) CancelWorkflowRun(ctx context.Context, req *CancelWorkflowRunRequestBody, params CancelWorkflowRunParams) (r *WorkflowRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CheckSender implements check-sender operation.
 //
 // For checking a sender policy after changing it. Sends nothing and changes nothing: it runs exactly
@@ -63,6 +102,15 @@ func (UnimplementedHandler) CancelUpload(ctx context.Context, params CancelUploa
 //
 // GET /api/v1/channels/{channel}:checkSender
 func (UnimplementedHandler) CheckSender(ctx context.Context, params CheckSenderParams) (r *SenderCheckResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CloseForm implements close-form operation.
+//
+// Close form submissions and notify creator thread.
+//
+// POST /api/v1/forms/{form}:close
+func (UnimplementedHandler) CloseForm(ctx context.Context, params CloseFormParams) (r *FormResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -91,32 +139,20 @@ func (UnimplementedHandler) CompleteUpload(ctx context.Context, req *CompleteUpl
 
 // CreateAgent implements create-agent operation.
 //
-// Creates a resident agent visible to the whole project, provisions its dedicated IAM service account,
-// grants machine login (and optional sudo) when `machineId` is bound, and creates its single
-// conversation thread.
+// Creates a resident agent visible to the whole project, provisions its dedicated IAM service account
+// and `<slug>.<code8>@agents.onleaflow.cloud` mailbox, and creates its single conversation thread.
 //
 // POST /api/v1/agents
 func (UnimplementedHandler) CreateAgent(ctx context.Context, req *CreateAgentRequestBody) (r *AgentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// CreateArtifact implements create-artifact operation.
+// CreateAnnotation implements create-annotation operation.
 //
-// Makes a file the first version of a new artifact. The file must belong to the caller in this
-// project. Fails with 404 and code FILE_NOT_FOUND when it does not.
+// Create a document annotation.
 //
-// POST /api/v1/artifacts
-func (UnimplementedHandler) CreateArtifact(ctx context.Context, req *CreateArtifactRequestBody) (r *ArtifactResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateArtifactVersion implements create-artifact-version operation.
-//
-// Makes a file the newest version of the artifact. The file must belong to the caller in this project.
-// Fails with 404 and code FILE_NOT_FOUND when it does not.
-//
-// POST /api/v1/artifacts/{artifact}/versions
-func (UnimplementedHandler) CreateArtifactVersion(ctx context.Context, req *CreateArtifactVersionRequestBody, params CreateArtifactVersionParams) (r *ArtifactVersionResource, _ error) {
+// POST /api/v1/annotations
+func (UnimplementedHandler) CreateAnnotation(ctx context.Context, req *CreateAnnotationRequestBody) (r *AnnotationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -145,31 +181,62 @@ func (UnimplementedHandler) CreateChannel(ctx context.Context, req *CreateChanne
 	return r, ht.ErrNotImplemented
 }
 
-// CreateFolder implements create-folder operation.
+// CreateDocument implements create-document operation.
 //
-// A folder groups conversations on the board and does nothing else: the assistant is never told which
-// folder a conversation is in. New folders go after the existing ones.
+// Creates a persistent shared project document or structured data asset (`markdown`, `json`, `csv` or
+// `text`) visible to project members and project agents, with revision 1, and publishes
+// `leaflow.assistant.document.updated`.
 //
-// Names are unique among the caller's folders in this project; a duplicate fails with 409 and code
-// FOLDER_EXISTS.
+// POST /api/v1/documents
+func (UnimplementedHandler) CreateDocument(ctx context.Context, req *CreateDocumentRequestBody) (r *DocumentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateDocumentCollabTicket implements create-document-collab-ticket operation.
 //
-// POST /api/v1/folders
-func (UnimplementedHandler) CreateFolder(ctx context.Context, req *CreateFolderRequestBody) (r *FolderResource, _ error) {
+// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
+// `/api/v1/collab/ws/{room}?ticket=...` of this document.
+//
+// POST /api/v1/documents/{document}:collabTicket
+func (UnimplementedHandler) CreateDocumentCollabTicket(ctx context.Context, params CreateDocumentCollabTicketParams) (r *DocumentCollabTicketResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateForm implements create-form operation.
+//
+// Create an information collection form or template.
+//
+// POST /api/v1/forms
+func (UnimplementedHandler) CreateForm(ctx context.Context, req *CreateFormRequestBody) (r *FormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateGroup implements create-group operation.
+//
+// Creates an agent group in this project and atomically provisions its 1:1 group-lead `Agent`,
+// dedicated IAM service account, permanent main conversation thread, and
+// `<slug>.<code>@agents.onleaflow.cloud` mailbox.
+//
+// POST /api/v1/groups
+func (UnimplementedHandler) CreateGroup(ctx context.Context, req *CreateGroupRequestBody) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateSchedule implements create-schedule operation.
+//
+// Creates a time-driven schedule (`now`, `at`, `interval`, or `cron`) backed by Temporal that sends a
+// prompt to a conversation or runs a command on an instance/Fleet machine and reports back.
+//
+// POST /api/v1/schedules
+func (UnimplementedHandler) CreateSchedule(ctx context.Context, req *CreateScheduleRequestBody) (r *ScheduleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // CreateTask implements create-task operation.
 //
-// A task does something on a trigger and reports to a conversation. Its action either sends a prompt
-// to the conversation, which starts a turn there, or runs a command on an instance and sends the
-// result to the conversation when it ends.
-//
-// `trigger.type` `now` runs once immediately; `at` runs once at `runAt`; `interval` repeats every
-// `intervalSeconds` from `anchorAt`; `cron` repeats on a cron expression in `timezone`. Each execution
-// is a run, listed under /runs.
-//
-// Fails with 404 when the conversation does not exist and with 409 and code THREAD_ARCHIVED when it is
-// archived.
+// Creates a project-shared task (optionally broken into subtasks via `parentId` or assigned to an
+// `@agent`, `@group`, or project member). Execution steps inside a task or conversation are maintained
+// by agents via `step__write`.
 //
 // POST /api/v1/tasks
 func (UnimplementedHandler) CreateTask(ctx context.Context, req *CreateTaskRequestBody) (r *TaskResource, _ error) {
@@ -193,12 +260,33 @@ func (UnimplementedHandler) CreateThread(ctx context.Context, req *CreateThreadR
 	return r, ht.ErrNotImplemented
 }
 
+// CreateTrigger implements create-trigger operation.
+//
+// Subscribes a conversation to EventBus messages (such as cloud resource events or
+// `leaflow.assistant.document.updated` for a specific document) with optional CEL filtering and
+// cooldown. Self-authored document updates by the same agent/conversation are automatically ignored to
+// prevent self-excitation loops.
+//
+// POST /api/v1/triggers
+func (UnimplementedHandler) CreateTrigger(ctx context.Context, req *CreateTriggerRequestBody) (r *TriggerResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateUpload implements create-upload operation.
 //
 // Create upload.
 //
 // POST /api/v1/uploads
 func (UnimplementedHandler) CreateUpload(ctx context.Context, req *CreateUploadRequestBody) (r *UploadResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateWorkflow implements create-workflow operation.
+//
+// Create a workflow draft.
+//
+// POST /api/v1/workflows
+func (UnimplementedHandler) CreateWorkflow(ctx context.Context, req *CreateWorkflowRequestBody) (r *WorkflowResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -216,24 +304,31 @@ func (UnimplementedHandler) DecideToolCalls(ctx context.Context, req *DecideTool
 	return ht.ErrNotImplemented
 }
 
+// DecideWorkflowRun implements decide-workflow-run operation.
+//
+// Approve, reject, return, add-sign, transfer, or complete an active workflow step.
+//
+// POST /api/v1/workflow-runs/{run}:decide
+func (UnimplementedHandler) DecideWorkflowRun(ctx context.Context, req *DecideWorkflowRunRequestBody, params DecideWorkflowRunParams) (r *WorkflowRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // DeleteAgent implements delete-agent operation.
 //
-// Removes the agent and its conversation when idle. Fails with 409 and code THREAD_RUNNING while its
-// conversation is running.
+// Removes the agent, its mailbox and its conversation when idle. Fails with 409 and code
+// THREAD_RUNNING while its conversation is running.
 //
 // DELETE /api/v1/agents/{agent}
 func (UnimplementedHandler) DeleteAgent(ctx context.Context, params DeleteAgentParams) error {
 	return ht.ErrNotImplemented
 }
 
-// DeleteArtifact implements delete-artifact operation.
+// DeleteAnnotation implements delete-annotation operation.
 //
-// Removes the artifact and its versions from lists, and the assistant can no longer add versions to
-// it. Conversations that showed a version keep showing it, and its file stays downloadable.
-// Idempotent.
+// Delete an annotation.
 //
-// DELETE /api/v1/artifacts/{artifact}
-func (UnimplementedHandler) DeleteArtifact(ctx context.Context, params DeleteArtifactParams) error {
+// DELETE /api/v1/annotations/{annotation}
+func (UnimplementedHandler) DeleteAnnotation(ctx context.Context, params DeleteAnnotationParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -256,6 +351,15 @@ func (UnimplementedHandler) DeleteChannel(ctx context.Context, params DeleteChan
 	return ht.ErrNotImplemented
 }
 
+// DeleteDocument implements delete-document operation.
+//
+// Delete a shared project document.
+//
+// DELETE /api/v1/documents/{document}
+func (UnimplementedHandler) DeleteDocument(ctx context.Context, params DeleteDocumentParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteFile implements delete-file operation.
 //
 // Hides the file from the library. Conversations that already use it keep it: the file stays readable
@@ -267,24 +371,42 @@ func (UnimplementedHandler) DeleteFile(ctx context.Context, params DeleteFilePar
 	return ht.ErrNotImplemented
 }
 
-// DeleteFolder implements delete-folder operation.
+// DeleteForm implements delete-form operation.
 //
-// The conversations inside are not deleted; they move to the end of the inbox. The inbox cannot be
-// deleted and fails with 409 and code INBOX_READ_ONLY. Deleting a folder that is already gone
-// succeeds.
+// Delete a form.
 //
-// DELETE /api/v1/folders/{folder}
-func (UnimplementedHandler) DeleteFolder(ctx context.Context, params DeleteFolderParams) error {
+// DELETE /api/v1/forms/{form}
+func (UnimplementedHandler) DeleteForm(ctx context.Context, params DeleteFormParams) error {
+	return ht.ErrNotImplemented
+}
+
+// DeleteGroup implements delete-group operation.
+//
+// Removes the group along with its 1:1 group-lead agent, mailbox and main conversation when idle,
+// while detaching any member specialist agents (`groupId` becomes null) without deleting those
+// specialist agents.
+//
+// DELETE /api/v1/groups/{group}
+func (UnimplementedHandler) DeleteGroup(ctx context.Context, params DeleteGroupParams) error {
 	return ht.ErrNotImplemented
 }
 
 // DeleteMemory implements delete-memory operation.
 //
-// Removes a stored memory immediately. Pass `agentId` when deleting a memory belonging to a project
-// agent.
+// Removes a stored memory immediately. Pass `agentId` or `groupId` when deleting a memory belonging to
+// a project agent or an agent group.
 //
 // DELETE /api/v1/memories/{memory}
 func (UnimplementedHandler) DeleteMemory(ctx context.Context, params DeleteMemoryParams) error {
+	return ht.ErrNotImplemented
+}
+
+// DeleteSchedule implements delete-schedule operation.
+//
+// Delete a schedule.
+//
+// DELETE /api/v1/schedules/{schedule}
+func (UnimplementedHandler) DeleteSchedule(ctx context.Context, params DeleteScheduleParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -299,8 +421,7 @@ func (UnimplementedHandler) DeleteSkill(ctx context.Context, params DeleteSkillP
 
 // DeleteTask implements delete-task operation.
 //
-// Cancels a run in progress and removes the task. Its runs stay readable in the conversation's
-// transcript.
+// Delete a task.
 //
 // DELETE /api/v1/tasks/{task}
 func (UnimplementedHandler) DeleteTask(ctx context.Context, params DeleteTaskParams) error {
@@ -320,6 +441,15 @@ func (UnimplementedHandler) DeleteThread(ctx context.Context, params DeleteThrea
 	return ht.ErrNotImplemented
 }
 
+// DeleteTrigger implements delete-trigger operation.
+//
+// Delete an event trigger.
+//
+// DELETE /api/v1/triggers/{trigger}
+func (UnimplementedHandler) DeleteTrigger(ctx context.Context, params DeleteTriggerParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteUpload implements delete-upload operation.
 //
 // Delete upload.
@@ -329,11 +459,20 @@ func (UnimplementedHandler) DeleteUpload(ctx context.Context, params DeleteUploa
 	return ht.ErrNotImplemented
 }
 
+// DeleteWorkflow implements delete-workflow operation.
+//
+// Archive or delete a workflow.
+//
+// DELETE /api/v1/workflows/{workflow}
+func (UnimplementedHandler) DeleteWorkflow(ctx context.Context, params DeleteWorkflowParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DownloadFile implements download-file operation.
 //
-// Returns the original bytes of a file, including one removed from the library, a file a tool produced
-// and an artifact version. The response carries long-lived cache headers because the content never
-// changes. Returns 404 when the file does not exist or does not belong to the current user.
+// Returns the original bytes of a file, including one removed from the library or a file a tool
+// produced. The response carries long-lived cache headers because the content never changes. Returns
+// 404 when the file does not exist or does not belong to the current user.
 //
 // Only a file whose `type` is `image` comes back with its own image type and is usable as the address
 // of an `<img>`. Everything else is served as `application/octet-stream` with
@@ -345,30 +484,21 @@ func (UnimplementedHandler) DownloadFile(ctx context.Context, params DownloadFil
 	return r, ht.ErrNotImplemented
 }
 
+// ExportForm implements export-form operation.
+//
+// Export aggregated form submissions as structured rows and CSV.
+//
+// GET /api/v1/forms/{form}:export
+func (UnimplementedHandler) ExportForm(ctx context.Context, params ExportFormParams) (r *ExportFormResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetAgent implements get-agent operation.
 //
 // Get a project agent.
 //
 // GET /api/v1/agents/{agent}
 func (UnimplementedHandler) GetAgent(ctx context.Context, params GetAgentParams) (r *AgentResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetArtifact implements get-artifact operation.
-//
-// Get an artifact.
-//
-// GET /api/v1/artifacts/{artifact}
-func (UnimplementedHandler) GetArtifact(ctx context.Context, params GetArtifactParams) (r *ArtifactResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetArtifactVersion implements get-artifact-version operation.
-//
-// Get an artifact version.
-//
-// GET /api/v1/artifacts/{artifact}/versions/{version}
-func (UnimplementedHandler) GetArtifactVersion(ctx context.Context, params GetArtifactVersionParams) (r *ArtifactVersionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -390,6 +520,36 @@ func (UnimplementedHandler) GetChannel(ctx context.Context, params GetChannelPar
 	return r, ht.ErrNotImplemented
 }
 
+// GetCompanionThread implements get-companion-thread operation.
+//
+// Returns (lazily provisioning on first access) the caller's single permanent, undeletable personal
+// companion conversation ("随行助手") in this project. Legacy personal conversations are archived
+// read-only and can be recalled on demand from the companion conversation via `thread__search` /
+// `thread__read`.
+//
+// GET /api/v1/threads/companion
+func (UnimplementedHandler) GetCompanionThread(ctx context.Context) (r *ThreadResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDocument implements get-document operation.
+//
+// Get a shared project document.
+//
+// GET /api/v1/documents/{document}
+func (UnimplementedHandler) GetDocument(ctx context.Context, params GetDocumentParams) (r *DocumentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDocumentRevision implements get-document-revision operation.
+//
+// Get a document revision snapshot.
+//
+// GET /api/v1/documents/{document}/revisions/{revision}
+func (UnimplementedHandler) GetDocumentRevision(ctx context.Context, params GetDocumentRevisionParams) (r *DocumentRevisionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetFile implements get-file operation.
 //
 // Metadata for one file. The bytes are at /api/v1/files/{file}:download.
@@ -403,12 +563,39 @@ func (UnimplementedHandler) GetFile(ctx context.Context, params GetFileParams) (
 	return r, ht.ErrNotImplemented
 }
 
-// GetFolder implements get-folder operation.
+// GetForm implements get-form operation.
 //
-// Its conversations are read with search-threads and `folderId`.
+// Get a form and viewer-visible submissions.
 //
-// GET /api/v1/folders/{folder}
-func (UnimplementedHandler) GetFolder(ctx context.Context, params GetFolderParams) (r *FolderResource, _ error) {
+// GET /api/v1/forms/{form}
+func (UnimplementedHandler) GetForm(ctx context.Context, params GetFormParams) (r *FormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetGroup implements get-group operation.
+//
+// Get an agent group.
+//
+// GET /api/v1/groups/{group}
+func (UnimplementedHandler) GetGroup(ctx context.Context, params GetGroupParams) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSchedule implements get-schedule operation.
+//
+// Get a schedule.
+//
+// GET /api/v1/schedules/{schedule}
+func (UnimplementedHandler) GetSchedule(ctx context.Context, params GetScheduleParams) (r *ScheduleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetScheduleRun implements get-schedule-run operation.
+//
+// Get a schedule run.
+//
+// GET /api/v1/schedules/{schedule}/runs/{run}
+func (UnimplementedHandler) GetScheduleRun(ctx context.Context, params GetScheduleRunParams) (r *ScheduleRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -441,15 +628,6 @@ func (UnimplementedHandler) GetTask(ctx context.Context, params GetTaskParams) (
 	return r, ht.ErrNotImplemented
 }
 
-// GetTaskRun implements get-task-run operation.
-//
-// One run with the end of its output.
-//
-// GET /api/v1/tasks/{task}/runs/{run}
-func (UnimplementedHandler) GetTaskRun(ctx context.Context, params GetTaskRunParams) (r *TaskRunResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetThread implements get-thread operation.
 //
 // The conversation's state: model, reasoning effort, approval mode, what it is doing now, its plan,
@@ -467,6 +645,24 @@ func (UnimplementedHandler) GetThread(ctx context.Context, params GetThreadParam
 //
 // GET /api/v1/threads/{thread}/items/{item}
 func (UnimplementedHandler) GetThreadItem(ctx context.Context, params GetThreadItemParams) (r *ThreadItemResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTrigger implements get-trigger operation.
+//
+// Get an event trigger.
+//
+// GET /api/v1/triggers/{trigger}
+func (UnimplementedHandler) GetTrigger(ctx context.Context, params GetTriggerParams) (r *TriggerResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTriggerRun implements get-trigger-run operation.
+//
+// Get a trigger run.
+//
+// GET /api/v1/triggers/{trigger}/runs/{run}
+func (UnimplementedHandler) GetTriggerRun(ctx context.Context, params GetTriggerRunParams) (r *TriggerRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -498,6 +694,33 @@ func (UnimplementedHandler) GetWeixinLogin(ctx context.Context, params GetWeixin
 	return r, ht.ErrNotImplemented
 }
 
+// GetWorkflow implements get-workflow operation.
+//
+// Get a workflow by id or slug.
+//
+// GET /api/v1/workflows/{workflow}
+func (UnimplementedHandler) GetWorkflow(ctx context.Context, params GetWorkflowParams) (r *WorkflowResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetWorkflowRevision implements get-workflow-revision operation.
+//
+// Get a specific workflow revision.
+//
+// GET /api/v1/workflows/{workflow}/revisions/{revisionNumber}
+func (UnimplementedHandler) GetWorkflowRevision(ctx context.Context, params GetWorkflowRevisionParams) (r *WorkflowRevisionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetWorkflowRun implements get-workflow-run operation.
+//
+// Get a workflow run with full step states, assignments, and audit events.
+//
+// GET /api/v1/workflow-runs/{run}
+func (UnimplementedHandler) GetWorkflowRun(ctx context.Context, params GetWorkflowRunParams) (r *WorkflowRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // InterruptThread implements interrupt-thread operation.
 //
 // Stops this conversation's running turn and discards its queued messages. Subagents keep running;
@@ -513,34 +736,23 @@ func (UnimplementedHandler) InterruptThread(ctx context.Context, params Interrup
 
 // ListAgents implements list-agents operation.
 //
-// Lists the resident agents in this project, ordered by name. Each agent has a single living
-// conversation (`threadId`), an isolated service account (`serviceAccountId`), and an optional Fleet
-// machine binding (`machineId`).
+// Lists the resident specialist and ungrouped agents in this project, ordered by name (group lead
+// backing agents are exposed on their owning `/api/v1/groups` resources). Each agent has a single
+// living conversation (`threadId`), an isolated IAM service account (`serviceAccountId`), a dedicated
+// mailbox (`mailbox`), and an inbound webhook (`webhook`). Fleet machine login and sudo permissions
+// are governed directly by IAM on `serviceAccountId`.
 //
 // GET /api/v1/agents
-func (UnimplementedHandler) ListAgents(ctx context.Context) (r *AgentListResponseBody, _ error) {
+func (UnimplementedHandler) ListAgents(ctx context.Context, params ListAgentsParams) (r *AgentListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// ListArtifactVersions implements list-artifact-versions operation.
+// ListAnnotations implements list-annotations operation.
 //
-// The versions of an artifact, newest first.
+// List annotations on a document.
 //
-// GET /api/v1/artifacts/{artifact}/versions
-func (UnimplementedHandler) ListArtifactVersions(ctx context.Context, params ListArtifactVersionsParams) (r *ArtifactVersionListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListArtifacts implements list-artifacts operation.
-//
-// The caller's artifacts in this project, most recently updated first. An artifact is a file the
-// assistant handed over, kept under one title across its versions: a later version replaces what the
-// person sees, and earlier versions stay readable.
-//
-// With `thread`, only artifacts that have a version created in that conversation are listed.
-//
-// GET /api/v1/artifacts
-func (UnimplementedHandler) ListArtifacts(ctx context.Context, params ListArtifactsParams) (r *ArtifactListResponseBody, _ error) {
+// GET /api/v1/annotations
+func (UnimplementedHandler) ListAnnotations(ctx context.Context, params ListAnnotationsParams) (r *AnnotationListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -573,21 +785,42 @@ func (UnimplementedHandler) ListChannels(ctx context.Context, params ListChannel
 	return r, ht.ErrNotImplemented
 }
 
-// ListFolders implements list-folders operation.
+// ListDocumentRevisions implements list-document-revisions operation.
 //
-// The caller's folders in this project in their own order, inbox first. Every conversation is in
-// exactly one folder; the inbox holds the ones nobody filed. Not paginated: the number of folders is
-// capped and all of them come back at once.
+// Timestamped editing snapshots of this document, newest first.
 //
-// GET /api/v1/folders
-func (UnimplementedHandler) ListFolders(ctx context.Context) (r *FolderListResponseBody, _ error) {
+// GET /api/v1/documents/{document}/revisions
+func (UnimplementedHandler) ListDocumentRevisions(ctx context.Context, params ListDocumentRevisionsParams) (r *DocumentRevisionListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListForms implements list-forms operation.
+//
+// List project information collection forms.
+//
+// GET /api/v1/forms
+func (UnimplementedHandler) ListForms(ctx context.Context, params ListFormsParams) (r *FormListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListGroups implements list-groups operation.
+//
+// Lists agent groups in this project, ordered by name. Each group is an independent entity backed 1:1
+// by its dedicated group-lead `Agent` (`agentId`, `threadId`, `serviceAccountId`, `mailbox`,
+// `webhook`), shares `@slug` mention space with project agents, holds group-scoped memories and
+// isolated documents, and coordinates its member specialist agents.
+//
+// GET /api/v1/groups
+func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsParams) (r *GroupListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ListMemories implements list-memories operation.
 //
-// Facts the assistant has written down in this project. Without `agentId`, returns the current
-// account's private memories; with `agentId`, returns that project agent's memories.
+// Facts remembered in this project. Without `agentId` or `groupId`, returns the current account's
+// private memories; with `agentId`, returns that project agent's private memories; with `groupId`,
+// returns shared memories belonging to that agent group. Pass `q` to rank and filter matching
+// memories.
 //
 // GET /api/v1/memories
 func (UnimplementedHandler) ListMemories(ctx context.Context, params ListMemoriesParams) (r *MemoryListResponseBody, _ error) {
@@ -606,6 +839,15 @@ func (UnimplementedHandler) ListPlatforms(ctx context.Context) (r *PlatformListR
 	return r, ht.ErrNotImplemented
 }
 
+// ListScheduleRuns implements list-schedule-runs operation.
+//
+// List schedule runs.
+//
+// GET /api/v1/schedules/{schedule}/runs
+func (UnimplementedHandler) ListScheduleRuns(ctx context.Context, params ListScheduleRunsParams) (r *ScheduleRunListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListSkills implements list-skills operation.
 //
 // Everything the assistant can reach in this project, including the ones that are turned off — an
@@ -619,12 +861,13 @@ func (UnimplementedHandler) ListSkills(ctx context.Context) (r *SkillListRespons
 	return r, ht.ErrNotImplemented
 }
 
-// ListTaskRuns implements list-task-runs operation.
+// ListThreadCommands implements list-thread-commands operation.
 //
-// Newest first, without output; read a run with get-task-run for it.
+// Returns background commands started in this conversation (passively tracked via EventBus with
+// rate-limited boot-loss reconciliation so Fleet is never polled continuously).
 //
-// GET /api/v1/tasks/{task}/runs
-func (UnimplementedHandler) ListTaskRuns(ctx context.Context, params ListTaskRunsParams) (r *TaskRunListResponseBody, _ error) {
+// GET /api/v1/threads/{thread}/commands
+func (UnimplementedHandler) ListThreadCommands(ctx context.Context, params ListThreadCommandsParams) (r *ThreadCommandListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -683,12 +926,50 @@ func (UnimplementedHandler) ListThreadTurns(ctx context.Context, params ListThre
 	return r, ht.ErrNotImplemented
 }
 
+// ListTriggerRuns implements list-trigger-runs operation.
+//
+// List trigger runs.
+//
+// GET /api/v1/triggers/{trigger}/runs
+func (UnimplementedHandler) ListTriggerRuns(ctx context.Context, params ListTriggerRunsParams) (r *TriggerRunListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListUploads implements list-uploads operation.
 //
 // List uploads.
 //
 // GET /api/v1/uploads
 func (UnimplementedHandler) ListUploads(ctx context.Context) (r *UploadListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListWorkflowRevisions implements list-workflow-revisions operation.
+//
+// List immutable workflow revisions.
+//
+// GET /api/v1/workflows/{workflow}/revisions
+func (UnimplementedHandler) ListWorkflowRevisions(ctx context.Context, params ListWorkflowRevisionsParams) (r *WorkflowRevisionListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListWorkflowRuns implements list-workflow-runs operation.
+//
+// List workflow runs.
+//
+// GET /api/v1/workflow-runs
+func (UnimplementedHandler) ListWorkflowRuns(ctx context.Context, params ListWorkflowRunsParams) (r *WorkflowRunListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListWorkflows implements list-workflows operation.
+//
+// Lists workflows in the current project. Active workflows define organization-wide governance SOPs
+// with deterministic DAG routing, SLA critical-path bounds, and optional mandatory personal-user
+// sign-off.
+//
+// GET /api/v1/workflows
+func (UnimplementedHandler) ListWorkflows(ctx context.Context, params ListWorkflowsParams) (r *WorkflowListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -701,36 +982,32 @@ func (UnimplementedHandler) MarkThreadRead(ctx context.Context, params MarkThrea
 	return ht.ErrNotImplemented
 }
 
-// MoveFolder implements move-folder operation.
+// PauseSchedule implements pause-schedule operation.
 //
-// Places the folder before `beforeFolderId`, or last when it is null. The inbox stays first. Fails
-// with 409 and code ORDER_CHANGED when `expectedVersion` is stale; read the folders again and retry.
+// Pause a schedule.
 //
-// POST /api/v1/folders/{folder}:move
-func (UnimplementedHandler) MoveFolder(ctx context.Context, req *MoveFolderRequestBody, params MoveFolderParams) (r *FolderResource, _ error) {
+// POST /api/v1/schedules/{schedule}:pause
+func (UnimplementedHandler) PauseSchedule(ctx context.Context, params PauseScheduleParams) (r *ScheduleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// PauseTask implements pause-task operation.
+// PauseTrigger implements pause-trigger operation.
 //
-// Stops future runs from its trigger. A run in progress continues. Pausing a paused task succeeds.
+// Pause an event trigger.
 //
-// POST /api/v1/tasks/{task}:pause
-func (UnimplementedHandler) PauseTask(ctx context.Context, params PauseTaskParams) (r *TaskResource, _ error) {
+// POST /api/v1/triggers/{trigger}:pause
+func (UnimplementedHandler) PauseTrigger(ctx context.Context, params PauseTriggerParams) (r *TriggerResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// PlaceThread implements place-thread operation.
+// PublishWorkflow implements publish-workflow operation.
 //
-// Puts the conversation into this folder at the given position, moving it out of the folder it was in.
-// Give `beforeThreadId` or `afterThreadId` to place it next to a conversation of this folder; with
-// neither it goes last. Moving does not change the conversation's activity time.
+// Compiles and verifies the workflow's draft DAG (acyclicity, field type safety, mandatory
+// personal-user approval paths, and critical-path SLA bounds), and publishes an immutable revision
+// attributed to the signing personal IAM user.
 //
-// Subagents are not filed and fail with 409 and code SUBAGENT_NOT_FILED. Fails with 409 and code
-// ORDER_CHANGED when `expectedVersion` is stale.
-//
-// PUT /api/v1/folders/{folder}/threads/{thread}
-func (UnimplementedHandler) PlaceThread(ctx context.Context, req *PlaceThreadRequestBody, params PlaceThreadParams) (r *ThreadResource, _ error) {
+// POST /api/v1/workflows/{workflow}:publish
+func (UnimplementedHandler) PublishWorkflow(ctx context.Context, req *PublishWorkflowRequestBody, params PublishWorkflowParams) (r *WorkflowResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -756,6 +1033,15 @@ func (UnimplementedHandler) PutUploadPart(ctx context.Context, req PutUploadPart
 	return r, ht.ErrNotImplemented
 }
 
+// RemindForm implements remind-form operation.
+//
+// Send reminders to respondents with pending or returned submissions.
+//
+// POST /api/v1/forms/{form}:remind
+func (UnimplementedHandler) RemindForm(ctx context.Context, params RemindFormParams) (r *RemindFormResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RenewThreadPresence implements renew-thread-presence operation.
 //
 // Renews an already announced browser client while the thread is open. It does not create or replace
@@ -766,13 +1052,40 @@ func (UnimplementedHandler) RenewThreadPresence(ctx context.Context, params Rene
 	return ht.ErrNotImplemented
 }
 
-// ResumeTask implements resume-task operation.
+// ReplyAnnotation implements reply-annotation operation.
 //
-// Lets its trigger start runs again. Missed runs within `catchupSeconds` are started. Resuming an
-// active task succeeds.
+// Reply to an annotation thread.
 //
-// POST /api/v1/tasks/{task}:resume
-func (UnimplementedHandler) ResumeTask(ctx context.Context, params ResumeTaskParams) (r *TaskResource, _ error) {
+// POST /api/v1/annotations/{annotation}/replies
+func (UnimplementedHandler) ReplyAnnotation(ctx context.Context, req *ReplyAnnotationRequestBody, params ReplyAnnotationParams) (r *AnnotationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RestoreDocumentRevision implements restore-document-revision operation.
+//
+// Saves a snapshot of the current live state if needed, then restores the document's title and content
+// to the selected historical snapshot and broadcasts the update to any active Yjs session.
+//
+// POST /api/v1/documents/{document}/revisions/{revision}:restore
+func (UnimplementedHandler) RestoreDocumentRevision(ctx context.Context, params RestoreDocumentRevisionParams) (r *DocumentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ResubmitWorkflowRun implements resubmit-workflow-run operation.
+//
+// Resubmit a returned workflow run after updating inputs.
+//
+// POST /api/v1/workflow-runs/{run}:resubmit
+func (UnimplementedHandler) ResubmitWorkflowRun(ctx context.Context, req *ResubmitWorkflowRunRequestBody, params ResubmitWorkflowRunParams) (r *WorkflowRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ResumeSchedule implements resume-schedule operation.
+//
+// Resume a schedule.
+//
+// POST /api/v1/schedules/{schedule}:resume
+func (UnimplementedHandler) ResumeSchedule(ctx context.Context, params ResumeScheduleParams) (r *ScheduleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -788,6 +1101,24 @@ func (UnimplementedHandler) ResumeThread(ctx context.Context, req *ResumeThreadR
 	return r, ht.ErrNotImplemented
 }
 
+// ResumeTrigger implements resume-trigger operation.
+//
+// Resume an event trigger.
+//
+// POST /api/v1/triggers/{trigger}:resume
+func (UnimplementedHandler) ResumeTrigger(ctx context.Context, params ResumeTriggerParams) (r *TriggerResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ReturnFormSubmission implements return-form-submission operation.
+//
+// Return a submission to the respondent for correction.
+//
+// POST /api/v1/forms/{form}/submissions/{submission}:return
+func (UnimplementedHandler) ReturnFormSubmission(ctx context.Context, req *ReturnFormSubmissionRequestBody, params ReturnFormSubmissionParams) (r *FormSubmissionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RevertThread implements revert-thread operation.
 //
 // Reverts the item at `ordinal` and everything after it. Reverted items stay in the transcript marked
@@ -796,6 +1127,26 @@ func (UnimplementedHandler) ResumeThread(ctx context.Context, req *ResumeThreadR
 //
 // POST /api/v1/threads/{thread}:revert
 func (UnimplementedHandler) RevertThread(ctx context.Context, req *RevertRequestBody, params RevertThreadParams) (r *RevertedCountResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RollbackWorkflowRevision implements rollback-workflow-revision operation.
+//
+// Creates a new immutable published revision whose schema and DAG restore the target historical
+// revision, preserving audit history for runs submitted under superseded revisions.
+//
+// POST /api/v1/workflows/{workflow}/revisions/{revisionNumber}:rollback
+func (UnimplementedHandler) RollbackWorkflowRevision(ctx context.Context, req *RollbackWorkflowRequestBody, params RollbackWorkflowRevisionParams) (r *WorkflowResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RotateAgentWebhookToken implements rotate-agent-webhook-token operation.
+//
+// Generates or replaces the agent's inbound webhook token, invalidating the previous URL immediately,
+// and enables the webhook.
+//
+// POST /api/v1/agents/{agent}:rotateWebhookToken
+func (UnimplementedHandler) RotateAgentWebhookToken(ctx context.Context, params RotateAgentWebhookTokenParams) (r *AgentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -812,21 +1163,48 @@ func (UnimplementedHandler) RotateChannelSecret(ctx context.Context, req OptRota
 	return r, ht.ErrNotImplemented
 }
 
-// RunTask implements run-task operation.
+// RotateGroupWebhookToken implements rotate-group-webhook-token operation.
 //
-// Starts a run immediately, outside its trigger. Fails with 409 and code TASK_RUNNING when a run is
-// already in progress and the overlap policy is `skip`.
+// Generates or replaces the group lead's inbound webhook token and enables the webhook.
 //
-// POST /api/v1/tasks/{task}:run
-func (UnimplementedHandler) RunTask(ctx context.Context, params RunTaskParams) (r *TaskRunResource, _ error) {
+// POST /api/v1/groups/{group}:rotateWebhookToken
+func (UnimplementedHandler) RotateGroupWebhookToken(ctx context.Context, params RotateGroupWebhookTokenParams) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RunSchedule implements run-schedule operation.
+//
+// Run a schedule now.
+//
+// POST /api/v1/schedules/{schedule}:run
+func (UnimplementedHandler) RunSchedule(ctx context.Context, params RunScheduleParams) (r *ScheduleRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RunTrigger implements run-trigger operation.
+//
+// Run an event trigger manually.
+//
+// POST /api/v1/triggers/{trigger}:run
+func (UnimplementedHandler) RunTrigger(ctx context.Context, params RunTriggerParams) (r *TriggerRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchDocuments implements search-documents operation.
+//
+// Persistent shared documents and structured data assets in this project, pinned and recently updated
+// first.
+//
+// QUERY /api/v1/documents
+func (UnimplementedHandler) SearchDocuments(ctx context.Context, req *SearchDocumentsRequestBody) (r *DocumentListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SearchFiles implements search-files operation.
 //
 // The caller's library in this project, most recently uploaded first: the files they attached to
-// messages, plus uploads that no message has referenced yet. Files that tools produced and artifacts
-// the assistant handed over are not listed here; artifacts are listed by list-artifacts.
+// messages, plus uploads that no message has referenced yet. Files that tools produced are not listed
+// here.
 //
 // A file with no message referencing it is a draft: `draftExpiresAt` says when it is cleared. Sending
 // a message with the id makes it permanent and that field becomes null.
@@ -839,9 +1217,19 @@ func (UnimplementedHandler) SearchFiles(ctx context.Context, req *SearchFilesReq
 	return r, ht.ErrNotImplemented
 }
 
+// SearchSchedules implements search-schedules operation.
+//
+// Time-driven schedules visible to the caller in this project, newest first.
+//
+// QUERY /api/v1/schedules
+func (UnimplementedHandler) SearchSchedules(ctx context.Context, req *SearchSchedulesRequestBody) (r *ScheduleListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchTasks implements search-tasks operation.
 //
-// The caller's tasks in this project, most recently created first.
+// Searches project-shared tasks. By default (`scope: project`), returns all tasks in the project;
+// `scope: mine` returns tasks assigned to the caller.
 //
 // QUERY /api/v1/tasks
 func (UnimplementedHandler) SearchTasks(ctx context.Context, req *SearchTasksRequestBody) (r *TaskListResponseBody, _ error) {
@@ -862,6 +1250,15 @@ func (UnimplementedHandler) SearchTasks(ctx context.Context, req *SearchTasksReq
 //
 // QUERY /api/v1/threads
 func (UnimplementedHandler) SearchThreads(ctx context.Context, req *SearchThreadsRequestBody) (r *ThreadListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchTriggers implements search-triggers operation.
+//
+// EventBus triggers visible to the caller in this project, newest first.
+//
+// QUERY /api/v1/triggers
+func (UnimplementedHandler) SearchTriggers(ctx context.Context, req *SearchTriggersRequestBody) (r *TriggerListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -891,6 +1288,49 @@ func (UnimplementedHandler) SetSkillEnabled(ctx context.Context, req *SkillEnabl
 	return r, ht.ErrNotImplemented
 }
 
+// SimulateWorkflow implements simulate-workflow operation.
+//
+// Simulate workflow DAG routing and SLA against sample inputs.
+//
+// POST /api/v1/workflows/{workflow}:simulate
+func (UnimplementedHandler) SimulateWorkflow(ctx context.Context, req *SimulateWorkflowRequestBody, params SimulateWorkflowParams) (r *SimulateWorkflowResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StopThreadCommand implements stop-thread-command operation.
+//
+// Terminates a detached background command running under this conversation's account on its Fleet
+// machine and delivers a stop notification message to the conversation so the agent knows the
+// background process was manually closed. Succeeds idempotently if the command has already exited or
+// been cleared by a machine reboot.
+//
+// POST /api/v1/threads/{thread}/commands/{command}:stop
+func (UnimplementedHandler) StopThreadCommand(ctx context.Context, req OptStopThreadCommandRequestBody, params StopThreadCommandParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SubmitForm implements submit-form operation.
+//
+// Submit or update a response to an open form.
+//
+// POST /api/v1/forms/{form}/submissions
+func (UnimplementedHandler) SubmitForm(ctx context.Context, req *SubmitFormRequestBody, params SubmitFormParams) (r *FormSubmissionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SubmitSecretInput implements submit-secret-input operation.
+//
+// Resolves a `request_secret_input` tool call using the non-sensitive receipt returned after the
+// browser stored the credential directly in Vault (so plaintext never passes through Assistant). Pass
+// `declined: true` to skip providing the secret. For a blocking call, submission resumes the waiting
+// turn; for a non-blocking call whose turn has moved on, a safe metadata receipt is delivered to wake
+// the conversation.
+//
+// POST /api/v1/threads/{thread}/items/{item}:submitSecret
+func (UnimplementedHandler) SubmitSecretInput(ctx context.Context, req *SubmitSecretInputRequestBody, params SubmitSecretInputParams) (r *SecretInputResultResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SubmitToolResult implements submit-tool-result operation.
 //
 // The assistant asks the client to run one of the actions it declared by writing a tool call with the
@@ -913,22 +1353,34 @@ func (UnimplementedHandler) SubmitWeixinVerifyCode(ctx context.Context, req *Ver
 	return r, ht.ErrNotImplemented
 }
 
+// SubmitWorkflowRun implements submit-workflow-run operation.
+//
+// Validates `inputs` against the workflow's active revision schema, enforces `expectedRevision`
+// optimistic concurrency (returning 409 `WORKFLOW_REVISION_CONFLICT` when stale), checks
+// `assistant:workflow.submit` IAM authorization and `externalRef` deduplication, and returns the
+// created run with real-time critical-path `estimatedCompletionAt`.
+//
+// POST /api/v1/workflow-runs
+func (UnimplementedHandler) SubmitWorkflowRun(ctx context.Context, req *SubmitWorkflowRunRequestBody) (r *WorkflowRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UpdateAgent implements update-agent operation.
 //
-// Updates the agent's profile, instructions, machine binding, or conversation model settings. Omitted
-// fields stay as they are; setting `machineId` to null unbinds the Fleet machine.
+// Updates the agent's profile, instructions, group membership, webhook/mailbox settings, or
+// conversation model settings. Omitted fields stay as they are; setting `groupId` to null unbinds it.
 //
 // PATCH /api/v1/agents/{agent}
 func (UnimplementedHandler) UpdateAgent(ctx context.Context, req *UpdateAgentRequestBody, params UpdateAgentParams) (r *AgentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateArtifact implements update-artifact operation.
+// UpdateAnnotation implements update-annotation operation.
 //
-// Changes the title shown for every version. The versions and their files do not change.
+// Resolve, reopen, or edit an annotation.
 //
-// PATCH /api/v1/artifacts/{artifact}
-func (UnimplementedHandler) UpdateArtifact(ctx context.Context, req *UpdateArtifactRequestBody, params UpdateArtifactParams) (r *ArtifactResource, _ error) {
+// PATCH /api/v1/annotations/{annotation}
+func (UnimplementedHandler) UpdateAnnotation(ctx context.Context, req *UpdateAnnotationRequestBody, params UpdateAnnotationParams) (r *AnnotationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -943,6 +1395,17 @@ func (UnimplementedHandler) UpdateChannel(ctx context.Context, req *UpdateChanne
 	return r, ht.ErrNotImplemented
 }
 
+// UpdateDocument implements update-document operation.
+//
+// Updates the document's metadata or content and increments `revision` when changed. When
+// `expectedRevision` is given and does not match the current revision, fails with 409 and code
+// DOCUMENT_REVISION_CONFLICT.
+//
+// PATCH /api/v1/documents/{document}
+func (UnimplementedHandler) UpdateDocument(ctx context.Context, req *UpdateDocumentRequestBody, params UpdateDocumentParams) (r *DocumentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UpdateFile implements update-file operation.
 //
 // Changes the name shown in the library and given to the assistant. The bytes and the file id do not
@@ -953,12 +1416,30 @@ func (UnimplementedHandler) UpdateFile(ctx context.Context, req *UpdateFileReque
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateFolder implements update-folder operation.
+// UpdateForm implements update-form operation.
 //
-// The inbox cannot be renamed and fails with 409 and code INBOX_READ_ONLY.
+// Update form metadata, deadline, or schema.
 //
-// PATCH /api/v1/folders/{folder}
-func (UnimplementedHandler) UpdateFolder(ctx context.Context, req *UpdateFolderRequestBody, params UpdateFolderParams) (r *FolderResource, _ error) {
+// PATCH /api/v1/forms/{form}
+func (UnimplementedHandler) UpdateForm(ctx context.Context, req *UpdateFormRequestBody, params UpdateFormParams) (r *FormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateGroup implements update-group operation.
+//
+// Update an agent group.
+//
+// PATCH /api/v1/groups/{group}
+func (UnimplementedHandler) UpdateGroup(ctx context.Context, req *UpdateGroupRequestBody, params UpdateGroupParams) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateSchedule implements update-schedule operation.
+//
+// Update a schedule.
+//
+// PATCH /api/v1/schedules/{schedule}
+func (UnimplementedHandler) UpdateSchedule(ctx context.Context, req *UpdateScheduleRequestBody, params UpdateScheduleParams) (r *ScheduleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -977,8 +1458,7 @@ func (UnimplementedHandler) UpdateSettings(ctx context.Context, req *UpdateSetti
 
 // UpdateTask implements update-task operation.
 //
-// Changes the name, trigger or action. Omitted fields stay as they are; `trigger` and `action` are
-// replaced as a whole. A run already in progress keeps the settings it started with.
+// Update a task.
 //
 // PATCH /api/v1/tasks/{task}
 func (UnimplementedHandler) UpdateTask(ctx context.Context, req *UpdateTaskRequestBody, params UpdateTaskParams) (r *TaskResource, _ error) {
@@ -1002,12 +1482,30 @@ func (UnimplementedHandler) UpdateThread(ctx context.Context, req *UpdateThreadR
 	return r, ht.ErrNotImplemented
 }
 
+// UpdateTrigger implements update-trigger operation.
+//
+// Update an event trigger.
+//
+// PATCH /api/v1/triggers/{trigger}
+func (UnimplementedHandler) UpdateTrigger(ctx context.Context, req *UpdateTriggerRequestBody, params UpdateTriggerParams) (r *TriggerResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UpdateUpload implements update-upload operation.
 //
 // Update upload.
 //
 // PATCH /api/v1/uploads/{upload}
 func (UnimplementedHandler) UpdateUpload(ctx context.Context, req *UpdateUploadRequestBody, params UpdateUploadParams) (r *UploadResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateWorkflow implements update-workflow operation.
+//
+// Update workflow metadata or draft definition.
+//
+// PATCH /api/v1/workflows/{workflow}
+func (UnimplementedHandler) UpdateWorkflow(ctx context.Context, req *UpdateWorkflowRequestBody, params UpdateWorkflowParams) (r *WorkflowResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -175,6 +175,166 @@ func decodeAnswerQuestionParams(args [2]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// BackgroundToolCallParams is parameters of background-tool-call operation.
+type BackgroundToolCallParams struct {
+	// A thread id. Subagents are threads as well.
+	Thread string
+	// A transcript item id.
+	Item string
+}
+
+func unpackBackgroundToolCallParams(packed middleware.Parameters) (params BackgroundToolCallParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "thread",
+			In:   "path",
+		}
+		params.Thread = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "item",
+			In:   "path",
+		}
+		params.Item = packed[key].(string)
+	}
+	return params
+}
+
+func decodeBackgroundToolCallParams(args [2]string, argsEscaped bool, r *http.Request) (params BackgroundToolCallParams, _ error) {
+	// Decode path: thread.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "thread",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Thread = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Thread)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "thread",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: item.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "item",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Item = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Item)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "item",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // BeginWeixinLoginParams is parameters of begin-weixin-login operation.
 type BeginWeixinLoginParams struct {
 	Channel uuid.UUID
@@ -240,25 +400,25 @@ func decodeBeginWeixinLoginParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// CancelTaskRunParams is parameters of cancel-task-run operation.
-type CancelTaskRunParams struct {
-	// A task id.
-	Task string
+// CancelScheduleRunParams is parameters of cancel-schedule-run operation.
+type CancelScheduleRunParams struct {
+	// A schedule id.
+	Schedule string
 }
 
-func unpackCancelTaskRunParams(packed middleware.Parameters) (params CancelTaskRunParams) {
+func unpackCancelScheduleRunParams(packed middleware.Parameters) (params CancelScheduleRunParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "task",
+			Name: "schedule",
 			In:   "path",
 		}
-		params.Task = packed[key].(string)
+		params.Schedule = packed[key].(string)
 	}
 	return params
 }
 
-func decodeCancelTaskRunParams(args [1]string, argsEscaped bool, r *http.Request) (params CancelTaskRunParams, _ error) {
-	// Decode path: task.
+func decodeCancelScheduleRunParams(args [1]string, argsEscaped bool, r *http.Request) (params CancelScheduleRunParams, _ error) {
+	// Decode path: schedule.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -270,7 +430,7 @@ func decodeCancelTaskRunParams(args [1]string, argsEscaped bool, r *http.Request
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
+				Param:   "schedule",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -287,7 +447,7 @@ func decodeCancelTaskRunParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 
-				params.Task = c
+				params.Schedule = c
 				return nil
 			}(); err != nil {
 				return err
@@ -305,7 +465,7 @@ func decodeCancelTaskRunParams(args [1]string, argsEscaped bool, r *http.Request
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
+				}).Validate(string(params.Schedule)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -318,7 +478,93 @@ func decodeCancelTaskRunParams(args [1]string, argsEscaped bool, r *http.Request
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
+			Name: "schedule",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CancelTriggerRunParams is parameters of cancel-trigger-run operation.
+type CancelTriggerRunParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackCancelTriggerRunParams(packed middleware.Parameters) (params CancelTriggerRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCancelTriggerRunParams(args [1]string, argsEscaped bool, r *http.Request) (params CancelTriggerRunParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
 			In:   "path",
 			Err:  err,
 		}
@@ -384,6 +630,92 @@ func decodeCancelUploadParams(args [1]string, argsEscaped bool, r *http.Request)
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "upload",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CancelWorkflowRunParams is parameters of cancel-workflow-run operation.
+type CancelWorkflowRunParams struct {
+	// A workflow run id.
+	Run string
+}
+
+func unpackCancelWorkflowRunParams(packed middleware.Parameters) (params CancelWorkflowRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCancelWorkflowRunParams(args [1]string, argsEscaped bool, r *http.Request) (params CancelWorkflowRunParams, _ error) {
+	// Decode path: run.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
 			In:   "path",
 			Err:  err,
 		}
@@ -555,6 +887,92 @@ func decodeCheckSenderParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
+// CloseFormParams is parameters of close-form operation.
+type CloseFormParams struct {
+	// A form id or slug.
+	Form string
+}
+
+func unpackCloseFormParams(packed middleware.Parameters) (params CloseFormParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "form",
+			In:   "path",
+		}
+		params.Form = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCloseFormParams(args [1]string, argsEscaped bool, r *http.Request) (params CloseFormParams, _ error) {
+	// Decode path: form.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "form",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Form = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Form)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CompactThreadParams is parameters of compact-thread operation.
 type CompactThreadParams struct {
 	// A thread id. Subagents are threads as well.
@@ -706,92 +1124,6 @@ func decodeCompleteUploadParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
-// CreateArtifactVersionParams is parameters of create-artifact-version operation.
-type CreateArtifactVersionParams struct {
-	// An artifact id.
-	Artifact string
-}
-
-func unpackCreateArtifactVersionParams(packed middleware.Parameters) (params CreateArtifactVersionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "artifact",
-			In:   "path",
-		}
-		params.Artifact = packed[key].(string)
-	}
-	return params
-}
-
-func decodeCreateArtifactVersionParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateArtifactVersionParams, _ error) {
-	// Decode path: artifact.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Artifact = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // CreateBindingCodeParams is parameters of create-binding-code operation.
 type CreateBindingCodeParams struct {
 	Channel uuid.UUID
@@ -850,6 +1182,92 @@ func decodeCreateBindingCodeParams(args [1]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "channel",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreateDocumentCollabTicketParams is parameters of create-document-collab-ticket operation.
+type CreateDocumentCollabTicketParams struct {
+	// A shared project document id or slug.
+	Document string
+}
+
+func unpackCreateDocumentCollabTicketParams(packed middleware.Parameters) (params CreateDocumentCollabTicketParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateDocumentCollabTicketParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
 			In:   "path",
 			Err:  err,
 		}
@@ -943,6 +1361,92 @@ func decodeDecideToolCallsParams(args [1]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
+// DecideWorkflowRunParams is parameters of decide-workflow-run operation.
+type DecideWorkflowRunParams struct {
+	// A workflow run id.
+	Run string
+}
+
+func unpackDecideWorkflowRunParams(packed middleware.Parameters) (params DecideWorkflowRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDecideWorkflowRunParams(args [1]string, argsEscaped bool, r *http.Request) (params DecideWorkflowRunParams, _ error) {
+	// Decode path: run.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteAgentParams is parameters of delete-agent operation.
 type DeleteAgentParams struct {
 	// A project agent id or slug.
@@ -1029,25 +1533,25 @@ func decodeDeleteAgentParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// DeleteArtifactParams is parameters of delete-artifact operation.
-type DeleteArtifactParams struct {
-	// An artifact id.
-	Artifact string
+// DeleteAnnotationParams is parameters of delete-annotation operation.
+type DeleteAnnotationParams struct {
+	// An annotation id.
+	Annotation string
 }
 
-func unpackDeleteArtifactParams(packed middleware.Parameters) (params DeleteArtifactParams) {
+func unpackDeleteAnnotationParams(packed middleware.Parameters) (params DeleteAnnotationParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "artifact",
+			Name: "annotation",
 			In:   "path",
 		}
-		params.Artifact = packed[key].(string)
+		params.Annotation = packed[key].(string)
 	}
 	return params
 }
 
-func decodeDeleteArtifactParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteArtifactParams, _ error) {
-	// Decode path: artifact.
+func decodeDeleteAnnotationParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteAnnotationParams, _ error) {
+	// Decode path: annotation.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1059,7 +1563,7 @@ func decodeDeleteArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
+				Param:   "annotation",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1076,7 +1580,7 @@ func decodeDeleteArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				params.Artifact = c
+				params.Annotation = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1094,7 +1598,7 @@ func decodeDeleteArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
+				}).Validate(string(params.Annotation)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -1107,7 +1611,7 @@ func decodeDeleteArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
+			Name: "annotation",
 			In:   "path",
 			Err:  err,
 		}
@@ -1245,6 +1749,92 @@ func decodeDeleteChannelParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
+// DeleteDocumentParams is parameters of delete-document operation.
+type DeleteDocumentParams struct {
+	// A shared project document id or slug.
+	Document string
+}
+
+func unpackDeleteDocumentParams(packed middleware.Parameters) (params DeleteDocumentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeleteDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteDocumentParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteFileParams is parameters of delete-file operation.
 type DeleteFileParams struct {
 	File string
@@ -1310,25 +1900,25 @@ func decodeDeleteFileParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// DeleteFolderParams is parameters of delete-folder operation.
-type DeleteFolderParams struct {
-	// A folder id.
-	Folder string
+// DeleteFormParams is parameters of delete-form operation.
+type DeleteFormParams struct {
+	// A form id or slug.
+	Form string
 }
 
-func unpackDeleteFolderParams(packed middleware.Parameters) (params DeleteFolderParams) {
+func unpackDeleteFormParams(packed middleware.Parameters) (params DeleteFormParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "folder",
+			Name: "form",
 			In:   "path",
 		}
-		params.Folder = packed[key].(string)
+		params.Form = packed[key].(string)
 	}
 	return params
 }
 
-func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteFolderParams, _ error) {
-	// Decode path: folder.
+func decodeDeleteFormParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteFormParams, _ error) {
+	// Decode path: form.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1340,7 +1930,7 @@ func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "folder",
+				Param:   "form",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1357,7 +1947,7 @@ func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				params.Folder = c
+				params.Form = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1375,7 +1965,7 @@ func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Folder)); err != nil {
+				}).Validate(string(params.Form)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -1388,7 +1978,93 @@ func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "folder",
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteGroupParams is parameters of delete-group operation.
+type DeleteGroupParams struct {
+	// An agent group id or slug.
+	Group string
+}
+
+func unpackDeleteGroupParams(packed middleware.Parameters) (params DeleteGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "group",
+			In:   "path",
+		}
+		params.Group = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteGroupParams, _ error) {
+	// Decode path: group.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "group",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Group = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Group)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "group",
 			In:   "path",
 			Err:  err,
 		}
@@ -1400,6 +2076,7 @@ func decodeDeleteFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 type DeleteMemoryParams struct {
 	Memory  string
 	AgentId OptString `json:",omitempty,omitzero"`
+	GroupId OptString `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteMemoryParams(packed middleware.Parameters) (params DeleteMemoryParams) {
@@ -1417,6 +2094,15 @@ func unpackDeleteMemoryParams(packed middleware.Parameters) (params DeleteMemory
 		}
 		if v, ok := packed[key]; ok {
 			params.AgentId = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "groupId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.GroupId = v.(OptString)
 		}
 	}
 	return params
@@ -1534,6 +2220,160 @@ func decodeDeleteMemoryParams(args [1]string, argsEscaped bool, r *http.Request)
 		return params, &ogenerrors.DecodeParamError{
 			Name: "agentId",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: groupId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "groupId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotGroupIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotGroupIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.GroupId.SetTo(paramsDotGroupIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.GroupId.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "groupId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteScheduleParams is parameters of delete-schedule operation.
+type DeleteScheduleParams struct {
+	// A schedule id.
+	Schedule string
+}
+
+func unpackDeleteScheduleParams(packed middleware.Parameters) (params DeleteScheduleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeleteScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteScheduleParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -1777,6 +2617,92 @@ func decodeDeleteThreadParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// DeleteTriggerParams is parameters of delete-trigger operation.
+type DeleteTriggerParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackDeleteTriggerParams(packed middleware.Parameters) (params DeleteTriggerParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeleteTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteTriggerParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteUploadParams is parameters of delete-upload operation.
 type DeleteUploadParams struct {
 	Upload string
@@ -1842,6 +2768,92 @@ func decodeDeleteUploadParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// DeleteWorkflowParams is parameters of delete-workflow operation.
+type DeleteWorkflowParams struct {
+	// A workflow id or slug.
+	Workflow string
+}
+
+func unpackDeleteWorkflowParams(packed middleware.Parameters) (params DeleteWorkflowParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeleteWorkflowParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteWorkflowParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DownloadFileParams is parameters of download-file operation.
 type DownloadFileParams struct {
 	File string
@@ -1900,6 +2912,92 @@ func decodeDownloadFileParams(args [1]string, argsEscaped bool, r *http.Request)
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "file",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ExportFormParams is parameters of export-form operation.
+type ExportFormParams struct {
+	// A form id or slug.
+	Form string
+}
+
+func unpackExportFormParams(packed middleware.Parameters) (params ExportFormParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "form",
+			In:   "path",
+		}
+		params.Form = packed[key].(string)
+	}
+	return params
+}
+
+func decodeExportFormParams(args [1]string, argsEscaped bool, r *http.Request) (params ExportFormParams, _ error) {
+	// Decode path: form.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "form",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Form = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Form)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "form",
 			In:   "path",
 			Err:  err,
 		}
@@ -1986,252 +3084,6 @@ func decodeGetAgentParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "agent",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetArtifactParams is parameters of get-artifact operation.
-type GetArtifactParams struct {
-	// An artifact id.
-	Artifact string
-}
-
-func unpackGetArtifactParams(packed middleware.Parameters) (params GetArtifactParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "artifact",
-			In:   "path",
-		}
-		params.Artifact = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetArtifactParams(args [1]string, argsEscaped bool, r *http.Request) (params GetArtifactParams, _ error) {
-	// Decode path: artifact.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Artifact = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetArtifactVersionParams is parameters of get-artifact-version operation.
-type GetArtifactVersionParams struct {
-	// An artifact id.
-	Artifact string
-	// An artifact version id.
-	Version string
-}
-
-func unpackGetArtifactVersionParams(packed middleware.Parameters) (params GetArtifactVersionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "artifact",
-			In:   "path",
-		}
-		params.Artifact = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "version",
-			In:   "path",
-		}
-		params.Version = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetArtifactVersionParams(args [2]string, argsEscaped bool, r *http.Request) (params GetArtifactVersionParams, _ error) {
-	// Decode path: artifact.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Artifact = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: version.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "version",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Version = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Version)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "version",
 			In:   "path",
 			Err:  err,
 		}
@@ -2369,6 +3221,252 @@ func decodeGetChannelParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
+// GetDocumentParams is parameters of get-document operation.
+type GetDocumentParams struct {
+	// A shared project document id or slug.
+	Document string
+}
+
+func unpackGetDocumentParams(packed middleware.Parameters) (params GetDocumentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params GetDocumentParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetDocumentRevisionParams is parameters of get-document-revision operation.
+type GetDocumentRevisionParams struct {
+	// A shared project document id or slug.
+	Document string
+	// A timestamped revision snapshot id.
+	Revision string
+}
+
+func unpackGetDocumentRevisionParams(packed middleware.Parameters) (params GetDocumentRevisionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "revision",
+			In:   "path",
+		}
+		params.Revision = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetDocumentRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params GetDocumentRevisionParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: revision.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "revision",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Revision = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Revision)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revision",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetFileParams is parameters of get-file operation.
 type GetFileParams struct {
 	File string
@@ -2434,25 +3532,25 @@ func decodeGetFileParams(args [1]string, argsEscaped bool, r *http.Request) (par
 	return params, nil
 }
 
-// GetFolderParams is parameters of get-folder operation.
-type GetFolderParams struct {
-	// A folder id.
-	Folder string
+// GetFormParams is parameters of get-form operation.
+type GetFormParams struct {
+	// A form id or slug.
+	Form string
 }
 
-func unpackGetFolderParams(packed middleware.Parameters) (params GetFolderParams) {
+func unpackGetFormParams(packed middleware.Parameters) (params GetFormParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "folder",
+			Name: "form",
 			In:   "path",
 		}
-		params.Folder = packed[key].(string)
+		params.Form = packed[key].(string)
 	}
 	return params
 }
 
-func decodeGetFolderParams(args [1]string, argsEscaped bool, r *http.Request) (params GetFolderParams, _ error) {
-	// Decode path: folder.
+func decodeGetFormParams(args [1]string, argsEscaped bool, r *http.Request) (params GetFormParams, _ error) {
+	// Decode path: form.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -2464,7 +3562,7 @@ func decodeGetFolderParams(args [1]string, argsEscaped bool, r *http.Request) (p
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "folder",
+				Param:   "form",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -2481,7 +3579,7 @@ func decodeGetFolderParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					return err
 				}
 
-				params.Folder = c
+				params.Form = c
 				return nil
 			}(); err != nil {
 				return err
@@ -2499,7 +3597,7 @@ func decodeGetFolderParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Folder)); err != nil {
+				}).Validate(string(params.Form)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -2512,7 +3610,338 @@ func decodeGetFolderParams(args [1]string, argsEscaped bool, r *http.Request) (p
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "folder",
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetGroupParams is parameters of get-group operation.
+type GetGroupParams struct {
+	// An agent group id or slug.
+	Group string
+}
+
+func unpackGetGroupParams(packed middleware.Parameters) (params GetGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "group",
+			In:   "path",
+		}
+		params.Group = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params GetGroupParams, _ error) {
+	// Decode path: group.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "group",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Group = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Group)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "group",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetScheduleParams is parameters of get-schedule operation.
+type GetScheduleParams struct {
+	// A schedule id.
+	Schedule string
+}
+
+func unpackGetScheduleParams(packed middleware.Parameters) (params GetScheduleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params GetScheduleParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetScheduleRunParams is parameters of get-schedule-run operation.
+type GetScheduleRunParams struct {
+	// A schedule id.
+	Schedule string
+	Run      string
+}
+
+func unpackGetScheduleRunParams(packed middleware.Parameters) (params GetScheduleRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetScheduleRunParams(args [2]string, argsEscaped bool, r *http.Request) (params GetScheduleRunParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: run.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
 			In:   "path",
 			Err:  err,
 		}
@@ -2665,166 +4094,6 @@ func decodeGetTaskParams(args [1]string, argsEscaped bool, r *http.Request) (par
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "task",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetTaskRunParams is parameters of get-task-run operation.
-type GetTaskRunParams struct {
-	// A task id.
-	Task string
-	// A task run id.
-	Run string
-}
-
-func unpackGetTaskRunParams(packed middleware.Parameters) (params GetTaskRunParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "task",
-			In:   "path",
-		}
-		params.Task = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "run",
-			In:   "path",
-		}
-		params.Run = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetTaskRunParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTaskRunParams, _ error) {
-	// Decode path: task.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Task = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: run.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "run",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Run = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Run)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "run",
 			In:   "path",
 			Err:  err,
 		}
@@ -3078,6 +4347,251 @@ func decodeGetThreadItemParams(args [2]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
+// GetTriggerParams is parameters of get-trigger operation.
+type GetTriggerParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackGetTriggerParams(packed middleware.Parameters) (params GetTriggerParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params GetTriggerParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetTriggerRunParams is parameters of get-trigger-run operation.
+type GetTriggerRunParams struct {
+	// A trigger id.
+	Trigger string
+	Run     string
+}
+
+func unpackGetTriggerRunParams(packed middleware.Parameters) (params GetTriggerRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetTriggerRunParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTriggerRunParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: run.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetUploadParams is parameters of get-upload operation.
 type GetUploadParams struct {
 	Upload string
@@ -3208,6 +4722,336 @@ func decodeGetWeixinLoginParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// GetWorkflowParams is parameters of get-workflow operation.
+type GetWorkflowParams struct {
+	// A workflow id or slug.
+	Workflow string
+}
+
+func unpackGetWorkflowParams(packed middleware.Parameters) (params GetWorkflowParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetWorkflowParams(args [1]string, argsEscaped bool, r *http.Request) (params GetWorkflowParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetWorkflowRevisionParams is parameters of get-workflow-revision operation.
+type GetWorkflowRevisionParams struct {
+	// A workflow id or slug.
+	Workflow string
+	// 1-based immutable workflow revision number.
+	RevisionNumber int64
+}
+
+func unpackGetWorkflowRevisionParams(packed middleware.Parameters) (params GetWorkflowRevisionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "revisionNumber",
+			In:   "path",
+		}
+		params.RevisionNumber = packed[key].(int64)
+	}
+	return params
+}
+
+func decodeGetWorkflowRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params GetWorkflowRevisionParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: revisionNumber.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "revisionNumber",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.RevisionNumber = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        false,
+					Max:           0,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(params.RevisionNumber)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revisionNumber",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetWorkflowRunParams is parameters of get-workflow-run operation.
+type GetWorkflowRunParams struct {
+	// A workflow run id.
+	Run string
+}
+
+func unpackGetWorkflowRunParams(packed middleware.Parameters) (params GetWorkflowRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetWorkflowRunParams(args [1]string, argsEscaped bool, r *http.Request) (params GetWorkflowRunParams, _ error) {
+	// Decode path: run.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // InterruptThreadParams is parameters of interrupt-thread operation.
 type InterruptThreadParams struct {
 	// A thread id. Subagents are threads as well.
@@ -3294,58 +5138,38 @@ func decodeInterruptThreadParams(args [1]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
-// ListArtifactVersionsParams is parameters of list-artifact-versions operation.
-type ListArtifactVersionsParams struct {
-	// The next_cursor returned by the previous page. Omit it for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Items returned in this page. Defaults to 50; at most 200.
-	Limit OptInt64 `json:",omitempty,omitzero"`
-	// An artifact id.
-	Artifact string
+// ListAgentsParams is parameters of list-agents operation.
+type ListAgentsParams struct {
+	// Filter by group id or `@slug`, or pass `none` for ungrouped agents.
+	GroupId OptString `json:",omitempty,omitzero"`
 }
 
-func unpackListArtifactVersionsParams(packed middleware.Parameters) (params ListArtifactVersionsParams) {
+func unpackListAgentsParams(packed middleware.Parameters) (params ListAgentsParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "groupId",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.GroupId = v.(OptString)
 		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "limit",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt64)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "artifact",
-			In:   "path",
-		}
-		params.Artifact = packed[key].(string)
 	}
 	return params
 }
 
-func decodeListArtifactVersionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListArtifactVersionsParams, _ error) {
+func decodeListAgentsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAgentsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
+	// Decode query: groupId.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
+			Name:    "groupId",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
+				var paramsDotGroupIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3357,268 +5181,18 @@ func decodeListArtifactVersionsParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotCursorVal = c
+					paramsDotGroupIdVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Cursor.SetTo(paramsDotCursorVal)
+				params.GroupId.SetTo(paramsDotGroupIdVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Cursor.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     1024,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
-	{
-		val := int64(50)
-		params.Limit.SetTo(val)
-	}
-	// Decode query: limit.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotLimitVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Limit.SetTo(paramsDotLimitVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
-					if err := func() error {
-						if err := (validate.Int{
-							MinSet:        true,
-							Min:           1,
-							MaxSet:        true,
-							Max:           200,
-							MinExclusive:  false,
-							MaxExclusive:  false,
-							MultipleOfSet: false,
-							MultipleOf:    0,
-							Pattern:       nil,
-						}).Validate(int64(value)); err != nil {
-							return errors.Wrap(err, "int")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode path: artifact.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Artifact = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// ListArtifactsParams is parameters of list-artifacts operation.
-type ListArtifactsParams struct {
-	// Only artifacts with a version created in this conversation.
-	Thread OptString `json:",omitempty,omitzero"`
-	// The next_cursor returned by the previous page. Omit it for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Items returned in this page. Defaults to 50; at most 200.
-	Limit OptInt64 `json:",omitempty,omitzero"`
-}
-
-func unpackListArtifactsParams(packed middleware.Parameters) (params ListArtifactsParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "thread",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Thread = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cursor",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "limit",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt64)
-		}
-	}
-	return params
-}
-
-func decodeListArtifactsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListArtifactsParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: thread.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "thread",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotThreadVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotThreadVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Thread.SetTo(paramsDotThreadVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Thread.Get(); ok {
+				if value, ok := params.GroupId.Get(); ok {
 					if err := func() error {
 						if err := (validate.String{
 							MinLength:     0,
@@ -3648,22 +5222,110 @@ func decodeListArtifactsParams(args [0]string, argsEscaped bool, r *http.Request
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "thread",
+			Name: "groupId",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: cursor.
+	return params, nil
+}
+
+// ListAnnotationsParams is parameters of list-annotations operation.
+type ListAnnotationsParams struct {
+	// A shared project document id or slug.
+	DocumentId string
+	Status     OptAnnotationStatus `json:",omitempty,omitzero"`
+}
+
+func unpackListAnnotationsParams(packed middleware.Parameters) (params ListAnnotationsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "documentId",
+			In:   "query",
+		}
+		params.DocumentId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "status",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Status = v.(OptAnnotationStatus)
+		}
+	}
+	return params
+}
+
+func decodeListAnnotationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAnnotationsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: documentId.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
+			Name:    "documentId",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.DocumentId = c
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.DocumentId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "documentId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: status.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStatusVal AnnotationStatus
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3675,33 +5337,21 @@ func decodeListArtifactsParams(args [0]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotCursorVal = c
+					paramsDotStatusVal = AnnotationStatus(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Cursor.SetTo(paramsDotCursorVal)
+				params.Status.SetTo(paramsDotStatusVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Cursor.Get(); ok {
+				if value, ok := params.Status.Get(); ok {
 					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     1024,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
+						if err := value.Validate(); err != nil {
+							return err
 						}
 						return nil
 					}(); err != nil {
@@ -3716,78 +5366,7 @@ func decodeListArtifactsParams(args [0]string, argsEscaped bool, r *http.Request
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
-	{
-		val := int64(50)
-		params.Limit.SetTo(val)
-	}
-	// Decode query: limit.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotLimitVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Limit.SetTo(paramsDotLimitVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
-					if err := func() error {
-						if err := (validate.Int{
-							MinSet:        true,
-							Min:           1,
-							MaxSet:        true,
-							Max:           200,
-							MinExclusive:  false,
-							MaxExclusive:  false,
-							MultipleOfSet: false,
-							MultipleOf:    0,
-							Pattern:       nil,
-						}).Validate(int64(value)); err != nil {
-							return errors.Wrap(err, "int")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "status",
 			In:   "query",
 			Err:  err,
 		}
@@ -4553,109 +6132,17 @@ func decodeListChannelsParams(args [0]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
-// ListMemoriesParams is parameters of list-memories operation.
-type ListMemoriesParams struct {
-	// Return memories belonging to this project agent instead of the caller's personal assistant.
-	AgentId OptString `json:",omitempty,omitzero"`
-}
-
-func unpackListMemoriesParams(packed middleware.Parameters) (params ListMemoriesParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "agentId",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.AgentId = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeListMemoriesParams(args [0]string, argsEscaped bool, r *http.Request) (params ListMemoriesParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: agentId.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "agentId",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotAgentIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotAgentIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.AgentId.SetTo(paramsDotAgentIdVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.AgentId.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     0,
-							MinLengthSet:  false,
-							MaxLength:     64,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "agentId",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// ListTaskRunsParams is parameters of list-task-runs operation.
-type ListTaskRunsParams struct {
+// ListDocumentRevisionsParams is parameters of list-document-revisions operation.
+type ListDocumentRevisionsParams struct {
 	// The next_cursor returned by the previous page. Omit it for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Items returned in this page. Defaults to 50; at most 200.
 	Limit OptInt64 `json:",omitempty,omitzero"`
-	// A task id.
-	Task string
+	// A shared project document id or slug.
+	Document string
 }
 
-func unpackListTaskRunsParams(packed middleware.Parameters) (params ListTaskRunsParams) {
+func unpackListDocumentRevisionsParams(packed middleware.Parameters) (params ListDocumentRevisionsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "cursor",
@@ -4676,15 +6163,15 @@ func unpackListTaskRunsParams(packed middleware.Parameters) (params ListTaskRuns
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "task",
+			Name: "document",
 			In:   "path",
 		}
-		params.Task = packed[key].(string)
+		params.Document = packed[key].(string)
 	}
 	return params
 }
 
-func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListTaskRunsParams, _ error) {
+func decodeListDocumentRevisionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListDocumentRevisionsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode query: cursor.
 	if err := func() error {
@@ -4825,7 +6312,7 @@ func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request)
 			Err:  err,
 		}
 	}
-	// Decode path: task.
+	// Decode path: document.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -4837,7 +6324,7 @@ func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request)
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
+				Param:   "document",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -4854,7 +6341,870 @@ func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				params.Task = c
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListFormsParams is parameters of list-forms operation.
+type ListFormsParams struct {
+	Status     OptFormStatus    `json:",omitempty,omitzero"`
+	Mine       OptListFormsMine `json:",omitempty,omitzero"`
+	IsTemplate OptBool          `json:",omitempty,omitzero"`
+	Q          OptString        `json:",omitempty,omitzero"`
+}
+
+func unpackListFormsParams(packed middleware.Parameters) (params ListFormsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "status",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Status = v.(OptFormStatus)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "mine",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Mine = v.(OptListFormsMine)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "isTemplate",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.IsTemplate = v.(OptBool)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "q",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Q = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListFormsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListFormsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: status.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStatusVal FormStatus
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotStatusVal = FormStatus(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Status.SetTo(paramsDotStatusVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Status.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "status",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: mine.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "mine",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMineVal ListFormsMine
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMineVal = ListFormsMine(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Mine.SetTo(paramsDotMineVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Mine.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "mine",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: isTemplate.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "isTemplate",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIsTemplateVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIsTemplateVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IsTemplate.SetTo(paramsDotIsTemplateVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "isTemplate",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: q.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotQVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Q.SetTo(paramsDotQVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Q.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     120,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "q",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListGroupsParams is parameters of list-groups operation.
+type ListGroupsParams struct {
+	Q OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListGroupsParams(packed middleware.Parameters) (params ListGroupsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "q",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Q = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListGroupsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListGroupsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: q.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotQVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Q.SetTo(paramsDotQVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Q.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     100,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "q",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListMemoriesParams is parameters of list-memories operation.
+type ListMemoriesParams struct {
+	// Return memories belonging to this project agent instead of the caller's personal assistant.
+	AgentId OptString `json:",omitempty,omitzero"`
+	// Return shared memories belonging to this agent group.
+	GroupId OptString `json:",omitempty,omitzero"`
+	// Optional keyword search query across memory names and bodies.
+	Q OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListMemoriesParams(packed middleware.Parameters) (params ListMemoriesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "agentId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AgentId = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "groupId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.GroupId = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "q",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Q = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListMemoriesParams(args [0]string, argsEscaped bool, r *http.Request) (params ListMemoriesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: agentId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "agentId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAgentIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotAgentIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.AgentId.SetTo(paramsDotAgentIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.AgentId.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "agentId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: groupId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "groupId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotGroupIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotGroupIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.GroupId.SetTo(paramsDotGroupIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.GroupId.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "groupId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: q.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotQVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Q.SetTo(paramsDotQVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Q.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     200,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "q",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListScheduleRunsParams is parameters of list-schedule-runs operation.
+type ListScheduleRunsParams struct {
+	// The next_cursor returned by the previous page. Omit it for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Items returned in this page. Defaults to 50; at most 200.
+	Limit OptInt64 `json:",omitempty,omitzero"`
+	// A schedule id.
+	Schedule string
+}
+
+func unpackListScheduleRunsParams(packed middleware.Parameters) (params ListScheduleRunsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListScheduleRunsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListScheduleRunsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Cursor.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     1024,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int64(50)
+		params.Limit.SetTo(val)
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLimitVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
 				return nil
 			}(); err != nil {
 				return err
@@ -4872,7 +7222,7 @@ func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request)
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
+				}).Validate(string(params.Schedule)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -4885,7 +7235,160 @@ func decodeListTaskRunsParams(args [1]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
+			Name: "schedule",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListThreadCommandsParams is parameters of list-thread-commands operation.
+type ListThreadCommandsParams struct {
+	State OptListThreadCommandsState `json:",omitempty,omitzero"`
+	// A thread id. Subagents are threads as well.
+	Thread string
+}
+
+func unpackListThreadCommandsParams(packed middleware.Parameters) (params ListThreadCommandsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "state",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.State = v.(OptListThreadCommandsState)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "thread",
+			In:   "path",
+		}
+		params.Thread = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListThreadCommandsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListThreadCommandsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: state.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "state",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStateVal ListThreadCommandsState
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotStateVal = ListThreadCommandsState(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.State.SetTo(paramsDotStateVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.State.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "state",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode path: thread.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "thread",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Thread = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Thread)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "thread",
 			In:   "path",
 			Err:  err,
 		}
@@ -5865,6 +8368,1081 @@ func decodeListThreadTurnsParams(args [1]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
+// ListTriggerRunsParams is parameters of list-trigger-runs operation.
+type ListTriggerRunsParams struct {
+	// The next_cursor returned by the previous page. Omit it for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Items returned in this page. Defaults to 50; at most 200.
+	Limit OptInt64 `json:",omitempty,omitzero"`
+	// A trigger id.
+	Trigger string
+}
+
+func unpackListTriggerRunsParams(packed middleware.Parameters) (params ListTriggerRunsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListTriggerRunsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListTriggerRunsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Cursor.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     1024,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int64(50)
+		params.Limit.SetTo(val)
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLimitVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListWorkflowRevisionsParams is parameters of list-workflow-revisions operation.
+type ListWorkflowRevisionsParams struct {
+	// A workflow id or slug.
+	Workflow string
+}
+
+func unpackListWorkflowRevisionsParams(packed middleware.Parameters) (params ListWorkflowRevisionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListWorkflowRevisionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListWorkflowRevisionsParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListWorkflowRunsParams is parameters of list-workflow-runs operation.
+type ListWorkflowRunsParams struct {
+	WorkflowId   OptString               `json:",omitempty,omitzero"`
+	Status       OptWorkflowRunStatus    `json:",omitempty,omitzero"`
+	ExternalRef  OptString               `json:",omitempty,omitzero"`
+	Mine         OptListWorkflowRunsMine `json:",omitempty,omitzero"`
+	BreachedOnly OptBool                 `json:",omitempty,omitzero"`
+	Q            OptString               `json:",omitempty,omitzero"`
+	Cursor       OptString               `json:",omitempty,omitzero"`
+	Limit        OptInt                  `json:",omitempty,omitzero"`
+}
+
+func unpackListWorkflowRunsParams(packed middleware.Parameters) (params ListWorkflowRunsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflowId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.WorkflowId = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "status",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Status = v.(OptWorkflowRunStatus)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "externalRef",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ExternalRef = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "mine",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Mine = v.(OptListWorkflowRunsMine)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "breachedOnly",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.BreachedOnly = v.(OptBool)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "q",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Q = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptInt)
+		}
+	}
+	return params
+}
+
+func decodeListWorkflowRunsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListWorkflowRunsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: workflowId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "workflowId",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotWorkflowIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkflowIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkflowId.SetTo(paramsDotWorkflowIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.WorkflowId.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflowId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: status.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStatusVal WorkflowRunStatus
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotStatusVal = WorkflowRunStatus(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Status.SetTo(paramsDotStatusVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Status.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "status",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: externalRef.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "externalRef",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotExternalRefVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotExternalRefVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ExternalRef.SetTo(paramsDotExternalRefVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ExternalRef.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     160,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "externalRef",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: mine.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "mine",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMineVal ListWorkflowRunsMine
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMineVal = ListWorkflowRunsMine(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Mine.SetTo(paramsDotMineVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Mine.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "mine",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: breachedOnly.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "breachedOnly",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotBreachedOnlyVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBreachedOnlyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BreachedOnly.SetTo(paramsDotBreachedOnlyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "breachedOnly",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: q.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotQVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Q.SetTo(paramsDotQVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Q.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     120,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "q",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Cursor.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     200,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLimitVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           100,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListWorkflowsParams is parameters of list-workflows operation.
+type ListWorkflowsParams struct {
+	Status OptWorkflowStatus `json:",omitempty,omitzero"`
+	Q      OptString         `json:",omitempty,omitzero"`
+}
+
+func unpackListWorkflowsParams(packed middleware.Parameters) (params ListWorkflowsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "status",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Status = v.(OptWorkflowStatus)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "q",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Q = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListWorkflowsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListWorkflowsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: status.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStatusVal WorkflowStatus
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotStatusVal = WorkflowStatus(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Status.SetTo(paramsDotStatusVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Status.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "status",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: q.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotQVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Q.SetTo(paramsDotQVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Q.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     120,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "q",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // MarkThreadReadParams is parameters of mark-thread-read operation.
 type MarkThreadReadParams struct {
 	// A thread id. Subagents are threads as well.
@@ -5951,25 +9529,25 @@ func decodeMarkThreadReadParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
-// MoveFolderParams is parameters of move-folder operation.
-type MoveFolderParams struct {
-	// A folder id.
-	Folder string
+// PauseScheduleParams is parameters of pause-schedule operation.
+type PauseScheduleParams struct {
+	// A schedule id.
+	Schedule string
 }
 
-func unpackMoveFolderParams(packed middleware.Parameters) (params MoveFolderParams) {
+func unpackPauseScheduleParams(packed middleware.Parameters) (params PauseScheduleParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "folder",
+			Name: "schedule",
 			In:   "path",
 		}
-		params.Folder = packed[key].(string)
+		params.Schedule = packed[key].(string)
 	}
 	return params
 }
 
-func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (params MoveFolderParams, _ error) {
-	// Decode path: folder.
+func decodePauseScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params PauseScheduleParams, _ error) {
+	// Decode path: schedule.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -5981,7 +9559,7 @@ func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "folder",
+				Param:   "schedule",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -5998,7 +9576,7 @@ func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 
-				params.Folder = c
+				params.Schedule = c
 				return nil
 			}(); err != nil {
 				return err
@@ -6016,7 +9594,7 @@ func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Folder)); err != nil {
+				}).Validate(string(params.Schedule)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -6029,7 +9607,7 @@ func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "folder",
+			Name: "schedule",
 			In:   "path",
 			Err:  err,
 		}
@@ -6037,25 +9615,25 @@ func decodeMoveFolderParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// PauseTaskParams is parameters of pause-task operation.
-type PauseTaskParams struct {
-	// A task id.
-	Task string
+// PauseTriggerParams is parameters of pause-trigger operation.
+type PauseTriggerParams struct {
+	// A trigger id.
+	Trigger string
 }
 
-func unpackPauseTaskParams(packed middleware.Parameters) (params PauseTaskParams) {
+func unpackPauseTriggerParams(packed middleware.Parameters) (params PauseTriggerParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "task",
+			Name: "trigger",
 			In:   "path",
 		}
-		params.Task = packed[key].(string)
+		params.Trigger = packed[key].(string)
 	}
 	return params
 }
 
-func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (params PauseTaskParams, _ error) {
-	// Decode path: task.
+func decodePauseTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params PauseTriggerParams, _ error) {
+	// Decode path: trigger.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -6067,7 +9645,7 @@ func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (p
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
+				Param:   "trigger",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -6084,7 +9662,7 @@ func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					return err
 				}
 
-				params.Task = c
+				params.Trigger = c
 				return nil
 			}(); err != nil {
 				return err
@@ -6102,7 +9680,7 @@ func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
+				}).Validate(string(params.Trigger)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -6115,7 +9693,7 @@ func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (p
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
+			Name: "trigger",
 			In:   "path",
 			Err:  err,
 		}
@@ -6123,34 +9701,25 @@ func decodePauseTaskParams(args [1]string, argsEscaped bool, r *http.Request) (p
 	return params, nil
 }
 
-// PlaceThreadParams is parameters of place-thread operation.
-type PlaceThreadParams struct {
-	// A folder id.
-	Folder string
-	// A thread id. Subagents are threads as well.
-	Thread string
+// PublishWorkflowParams is parameters of publish-workflow operation.
+type PublishWorkflowParams struct {
+	// A workflow id or slug.
+	Workflow string
 }
 
-func unpackPlaceThreadParams(packed middleware.Parameters) (params PlaceThreadParams) {
+func unpackPublishWorkflowParams(packed middleware.Parameters) (params PublishWorkflowParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "folder",
+			Name: "workflow",
 			In:   "path",
 		}
-		params.Folder = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "thread",
-			In:   "path",
-		}
-		params.Thread = packed[key].(string)
+		params.Workflow = packed[key].(string)
 	}
 	return params
 }
 
-func decodePlaceThreadParams(args [2]string, argsEscaped bool, r *http.Request) (params PlaceThreadParams, _ error) {
-	// Decode path: folder.
+func decodePublishWorkflowParams(args [1]string, argsEscaped bool, r *http.Request) (params PublishWorkflowParams, _ error) {
+	// Decode path: workflow.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -6162,7 +9731,7 @@ func decodePlaceThreadParams(args [2]string, argsEscaped bool, r *http.Request) 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "folder",
+				Param:   "workflow",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -6179,7 +9748,7 @@ func decodePlaceThreadParams(args [2]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				params.Folder = c
+				params.Workflow = c
 				return nil
 			}(); err != nil {
 				return err
@@ -6197,7 +9766,7 @@ func decodePlaceThreadParams(args [2]string, argsEscaped bool, r *http.Request) 
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Folder)); err != nil {
+				}).Validate(string(params.Workflow)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -6210,72 +9779,7 @@ func decodePlaceThreadParams(args [2]string, argsEscaped bool, r *http.Request) 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "folder",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: thread.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "thread",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Thread = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Thread)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "thread",
+			Name: "workflow",
 			In:   "path",
 			Err:  err,
 		}
@@ -6525,6 +10029,92 @@ func decodePutUploadPartParams(args [2]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
+// RemindFormParams is parameters of remind-form operation.
+type RemindFormParams struct {
+	// A form id or slug.
+	Form string
+}
+
+func unpackRemindFormParams(packed middleware.Parameters) (params RemindFormParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "form",
+			In:   "path",
+		}
+		params.Form = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRemindFormParams(args [1]string, argsEscaped bool, r *http.Request) (params RemindFormParams, _ error) {
+	// Decode path: form.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "form",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Form = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Form)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RenewThreadPresenceParams is parameters of renew-thread-presence operation.
 type RenewThreadPresenceParams struct {
 	// A thread id. Subagents are threads as well.
@@ -6611,25 +10201,25 @@ func decodeRenewThreadPresenceParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// ResumeTaskParams is parameters of resume-task operation.
-type ResumeTaskParams struct {
-	// A task id.
-	Task string
+// ReplyAnnotationParams is parameters of reply-annotation operation.
+type ReplyAnnotationParams struct {
+	// An annotation id.
+	Annotation string
 }
 
-func unpackResumeTaskParams(packed middleware.Parameters) (params ResumeTaskParams) {
+func unpackReplyAnnotationParams(packed middleware.Parameters) (params ReplyAnnotationParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "task",
+			Name: "annotation",
 			In:   "path",
 		}
-		params.Task = packed[key].(string)
+		params.Annotation = packed[key].(string)
 	}
 	return params
 }
 
-func decodeResumeTaskParams(args [1]string, argsEscaped bool, r *http.Request) (params ResumeTaskParams, _ error) {
-	// Decode path: task.
+func decodeReplyAnnotationParams(args [1]string, argsEscaped bool, r *http.Request) (params ReplyAnnotationParams, _ error) {
+	// Decode path: annotation.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -6641,7 +10231,7 @@ func decodeResumeTaskParams(args [1]string, argsEscaped bool, r *http.Request) (
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
+				Param:   "annotation",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -6658,7 +10248,7 @@ func decodeResumeTaskParams(args [1]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 
-				params.Task = c
+				params.Annotation = c
 				return nil
 			}(); err != nil {
 				return err
@@ -6676,7 +10266,7 @@ func decodeResumeTaskParams(args [1]string, argsEscaped bool, r *http.Request) (
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
+				}).Validate(string(params.Annotation)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -6689,7 +10279,339 @@ func decodeResumeTaskParams(args [1]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
+			Name: "annotation",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RestoreDocumentRevisionParams is parameters of restore-document-revision operation.
+type RestoreDocumentRevisionParams struct {
+	// A shared project document id or slug.
+	Document string
+	// A timestamped revision snapshot id.
+	Revision string
+}
+
+func unpackRestoreDocumentRevisionParams(packed middleware.Parameters) (params RestoreDocumentRevisionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "revision",
+			In:   "path",
+		}
+		params.Revision = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params RestoreDocumentRevisionParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: revision.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "revision",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Revision = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Revision)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revision",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ResubmitWorkflowRunParams is parameters of resubmit-workflow-run operation.
+type ResubmitWorkflowRunParams struct {
+	// A workflow run id.
+	Run string
+}
+
+func unpackResubmitWorkflowRunParams(packed middleware.Parameters) (params ResubmitWorkflowRunParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "run",
+			In:   "path",
+		}
+		params.Run = packed[key].(string)
+	}
+	return params
+}
+
+func decodeResubmitWorkflowRunParams(args [1]string, argsEscaped bool, r *http.Request) (params ResubmitWorkflowRunParams, _ error) {
+	// Decode path: run.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "run",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Run = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Run)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "run",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ResumeScheduleParams is parameters of resume-schedule operation.
+type ResumeScheduleParams struct {
+	// A schedule id.
+	Schedule string
+}
+
+func unpackResumeScheduleParams(packed middleware.Parameters) (params ResumeScheduleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeResumeScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params ResumeScheduleParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
 			In:   "path",
 			Err:  err,
 		}
@@ -6783,6 +10705,252 @@ func decodeResumeThreadParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// ResumeTriggerParams is parameters of resume-trigger operation.
+type ResumeTriggerParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackResumeTriggerParams(packed middleware.Parameters) (params ResumeTriggerParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeResumeTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params ResumeTriggerParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ReturnFormSubmissionParams is parameters of return-form-submission operation.
+type ReturnFormSubmissionParams struct {
+	// A form id or slug.
+	Form string
+	// A form submission id.
+	Submission string
+}
+
+func unpackReturnFormSubmissionParams(packed middleware.Parameters) (params ReturnFormSubmissionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "form",
+			In:   "path",
+		}
+		params.Form = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "submission",
+			In:   "path",
+		}
+		params.Submission = packed[key].(string)
+	}
+	return params
+}
+
+func decodeReturnFormSubmissionParams(args [2]string, argsEscaped bool, r *http.Request) (params ReturnFormSubmissionParams, _ error) {
+	// Decode path: form.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "form",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Form = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Form)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: submission.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "submission",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Submission = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Submission)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "submission",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RevertThreadParams is parameters of revert-thread operation.
 type RevertThreadParams struct {
 	// A thread id. Subagents are threads as well.
@@ -6869,6 +11037,250 @@ func decodeRevertThreadParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// RollbackWorkflowRevisionParams is parameters of rollback-workflow-revision operation.
+type RollbackWorkflowRevisionParams struct {
+	// A workflow id or slug.
+	Workflow string
+	// 1-based immutable workflow revision number.
+	RevisionNumber int64
+}
+
+func unpackRollbackWorkflowRevisionParams(packed middleware.Parameters) (params RollbackWorkflowRevisionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "revisionNumber",
+			In:   "path",
+		}
+		params.RevisionNumber = packed[key].(int64)
+	}
+	return params
+}
+
+func decodeRollbackWorkflowRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params RollbackWorkflowRevisionParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: revisionNumber.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "revisionNumber",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.RevisionNumber = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        false,
+					Max:           0,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(params.RevisionNumber)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revisionNumber",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RotateAgentWebhookTokenParams is parameters of rotate-agent-webhook-token operation.
+type RotateAgentWebhookTokenParams struct {
+	// A project agent id or slug.
+	Agent string
+}
+
+func unpackRotateAgentWebhookTokenParams(packed middleware.Parameters) (params RotateAgentWebhookTokenParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "agent",
+			In:   "path",
+		}
+		params.Agent = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRotateAgentWebhookTokenParams(args [1]string, argsEscaped bool, r *http.Request) (params RotateAgentWebhookTokenParams, _ error) {
+	// Decode path: agent.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "agent",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Agent = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Agent)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "agent",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RotateChannelSecretParams is parameters of rotate-channel-secret operation.
 type RotateChannelSecretParams struct {
 	Channel uuid.UUID
@@ -6934,25 +11346,25 @@ func decodeRotateChannelSecretParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// RunTaskParams is parameters of run-task operation.
-type RunTaskParams struct {
-	// A task id.
-	Task string
+// RotateGroupWebhookTokenParams is parameters of rotate-group-webhook-token operation.
+type RotateGroupWebhookTokenParams struct {
+	// An agent group id or slug.
+	Group string
 }
 
-func unpackRunTaskParams(packed middleware.Parameters) (params RunTaskParams) {
+func unpackRotateGroupWebhookTokenParams(packed middleware.Parameters) (params RotateGroupWebhookTokenParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "task",
+			Name: "group",
 			In:   "path",
 		}
-		params.Task = packed[key].(string)
+		params.Group = packed[key].(string)
 	}
 	return params
 }
 
-func decodeRunTaskParams(args [1]string, argsEscaped bool, r *http.Request) (params RunTaskParams, _ error) {
-	// Decode path: task.
+func decodeRotateGroupWebhookTokenParams(args [1]string, argsEscaped bool, r *http.Request) (params RotateGroupWebhookTokenParams, _ error) {
+	// Decode path: group.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -6964,7 +11376,7 @@ func decodeRunTaskParams(args [1]string, argsEscaped bool, r *http.Request) (par
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "task",
+				Param:   "group",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -6981,7 +11393,7 @@ func decodeRunTaskParams(args [1]string, argsEscaped bool, r *http.Request) (par
 					return err
 				}
 
-				params.Task = c
+				params.Group = c
 				return nil
 			}(); err != nil {
 				return err
@@ -6999,7 +11411,7 @@ func decodeRunTaskParams(args [1]string, argsEscaped bool, r *http.Request) (par
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Task)); err != nil {
+				}).Validate(string(params.Group)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -7012,7 +11424,179 @@ func decodeRunTaskParams(args [1]string, argsEscaped bool, r *http.Request) (par
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "task",
+			Name: "group",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RunScheduleParams is parameters of run-schedule operation.
+type RunScheduleParams struct {
+	// A schedule id.
+	Schedule string
+}
+
+func unpackRunScheduleParams(packed middleware.Parameters) (params RunScheduleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRunScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params RunScheduleParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RunTriggerParams is parameters of run-trigger operation.
+type RunTriggerParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackRunTriggerParams(packed middleware.Parameters) (params RunTriggerParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRunTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params RunTriggerParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
 			In:   "path",
 			Err:  err,
 		}
@@ -7164,6 +11748,498 @@ func decodeSetSkillEnabledParams(args [1]string, argsEscaped bool, r *http.Reque
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "skill",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SimulateWorkflowParams is parameters of simulate-workflow operation.
+type SimulateWorkflowParams struct {
+	// A workflow id or slug.
+	Workflow string
+}
+
+func unpackSimulateWorkflowParams(packed middleware.Parameters) (params SimulateWorkflowParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSimulateWorkflowParams(args [1]string, argsEscaped bool, r *http.Request) (params SimulateWorkflowParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// StopThreadCommandParams is parameters of stop-thread-command operation.
+type StopThreadCommandParams struct {
+	// A thread id. Subagents are threads as well.
+	Thread string
+	// Fleet background command identifier (`cmd_...`).
+	Command string
+}
+
+func unpackStopThreadCommandParams(packed middleware.Parameters) (params StopThreadCommandParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "thread",
+			In:   "path",
+		}
+		params.Thread = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "command",
+			In:   "path",
+		}
+		params.Command = packed[key].(string)
+	}
+	return params
+}
+
+func decodeStopThreadCommandParams(args [2]string, argsEscaped bool, r *http.Request) (params StopThreadCommandParams, _ error) {
+	// Decode path: thread.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "thread",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Thread = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Thread)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "thread",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: command.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "command",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Command = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Command)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "command",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SubmitFormParams is parameters of submit-form operation.
+type SubmitFormParams struct {
+	// A form id or slug.
+	Form string
+}
+
+func unpackSubmitFormParams(packed middleware.Parameters) (params SubmitFormParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "form",
+			In:   "path",
+		}
+		params.Form = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSubmitFormParams(args [1]string, argsEscaped bool, r *http.Request) (params SubmitFormParams, _ error) {
+	// Decode path: form.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "form",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Form = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Form)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SubmitSecretInputParams is parameters of submit-secret-input operation.
+type SubmitSecretInputParams struct {
+	// A thread id. Subagents are threads as well.
+	Thread string
+	// A transcript item id.
+	Item string
+}
+
+func unpackSubmitSecretInputParams(packed middleware.Parameters) (params SubmitSecretInputParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "thread",
+			In:   "path",
+		}
+		params.Thread = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "item",
+			In:   "path",
+		}
+		params.Item = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSubmitSecretInputParams(args [2]string, argsEscaped bool, r *http.Request) (params SubmitSecretInputParams, _ error) {
+	// Decode path: thread.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "thread",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Thread = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Thread)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "thread",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: item.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "item",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Item = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Item)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "item",
 			In:   "path",
 			Err:  err,
 		}
@@ -7482,25 +12558,25 @@ func decodeUpdateAgentParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// UpdateArtifactParams is parameters of update-artifact operation.
-type UpdateArtifactParams struct {
-	// An artifact id.
-	Artifact string
+// UpdateAnnotationParams is parameters of update-annotation operation.
+type UpdateAnnotationParams struct {
+	// An annotation id.
+	Annotation string
 }
 
-func unpackUpdateArtifactParams(packed middleware.Parameters) (params UpdateArtifactParams) {
+func unpackUpdateAnnotationParams(packed middleware.Parameters) (params UpdateAnnotationParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "artifact",
+			Name: "annotation",
 			In:   "path",
 		}
-		params.Artifact = packed[key].(string)
+		params.Annotation = packed[key].(string)
 	}
 	return params
 }
 
-func decodeUpdateArtifactParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateArtifactParams, _ error) {
-	// Decode path: artifact.
+func decodeUpdateAnnotationParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateAnnotationParams, _ error) {
+	// Decode path: annotation.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -7512,7 +12588,7 @@ func decodeUpdateArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "artifact",
+				Param:   "annotation",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -7529,7 +12605,7 @@ func decodeUpdateArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				params.Artifact = c
+				params.Annotation = c
 				return nil
 			}(); err != nil {
 				return err
@@ -7547,7 +12623,7 @@ func decodeUpdateArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Artifact)); err != nil {
+				}).Validate(string(params.Annotation)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -7560,7 +12636,7 @@ func decodeUpdateArtifactParams(args [1]string, argsEscaped bool, r *http.Reques
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "artifact",
+			Name: "annotation",
 			In:   "path",
 			Err:  err,
 		}
@@ -7633,6 +12709,92 @@ func decodeUpdateChannelParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
+// UpdateDocumentParams is parameters of update-document operation.
+type UpdateDocumentParams struct {
+	// A shared project document id or slug.
+	Document string
+}
+
+func unpackUpdateDocumentParams(packed middleware.Parameters) (params UpdateDocumentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "document",
+			In:   "path",
+		}
+		params.Document = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateDocumentParams, _ error) {
+	// Decode path: document.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "document",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Document = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Document)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "document",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UpdateFileParams is parameters of update-file operation.
 type UpdateFileParams struct {
 	File string
@@ -7698,25 +12860,25 @@ func decodeUpdateFileParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// UpdateFolderParams is parameters of update-folder operation.
-type UpdateFolderParams struct {
-	// A folder id.
-	Folder string
+// UpdateFormParams is parameters of update-form operation.
+type UpdateFormParams struct {
+	// A form id or slug.
+	Form string
 }
 
-func unpackUpdateFolderParams(packed middleware.Parameters) (params UpdateFolderParams) {
+func unpackUpdateFormParams(packed middleware.Parameters) (params UpdateFormParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "folder",
+			Name: "form",
 			In:   "path",
 		}
-		params.Folder = packed[key].(string)
+		params.Form = packed[key].(string)
 	}
 	return params
 }
 
-func decodeUpdateFolderParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateFolderParams, _ error) {
-	// Decode path: folder.
+func decodeUpdateFormParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateFormParams, _ error) {
+	// Decode path: form.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -7728,7 +12890,7 @@ func decodeUpdateFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "folder",
+				Param:   "form",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -7745,7 +12907,7 @@ func decodeUpdateFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				params.Folder = c
+				params.Form = c
 				return nil
 			}(); err != nil {
 				return err
@@ -7763,7 +12925,7 @@ func decodeUpdateFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Folder)); err != nil {
+				}).Validate(string(params.Form)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -7776,7 +12938,179 @@ func decodeUpdateFolderParams(args [1]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "folder",
+			Name: "form",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateGroupParams is parameters of update-group operation.
+type UpdateGroupParams struct {
+	// An agent group id or slug.
+	Group string
+}
+
+func unpackUpdateGroupParams(packed middleware.Parameters) (params UpdateGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "group",
+			In:   "path",
+		}
+		params.Group = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateGroupParams, _ error) {
+	// Decode path: group.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "group",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Group = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Group)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "group",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateScheduleParams is parameters of update-schedule operation.
+type UpdateScheduleParams struct {
+	// A schedule id.
+	Schedule string
+}
+
+func unpackUpdateScheduleParams(packed middleware.Parameters) (params UpdateScheduleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "schedule",
+			In:   "path",
+		}
+		params.Schedule = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateScheduleParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateScheduleParams, _ error) {
+	// Decode path: schedule.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "schedule",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Schedule = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Schedule)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "schedule",
 			In:   "path",
 			Err:  err,
 		}
@@ -7956,6 +13290,92 @@ func decodeUpdateThreadParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// UpdateTriggerParams is parameters of update-trigger operation.
+type UpdateTriggerParams struct {
+	// A trigger id.
+	Trigger string
+}
+
+func unpackUpdateTriggerParams(packed middleware.Parameters) (params UpdateTriggerParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "trigger",
+			In:   "path",
+		}
+		params.Trigger = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateTriggerParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateTriggerParams, _ error) {
+	// Decode path: trigger.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "trigger",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Trigger = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Trigger)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "trigger",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UpdateUploadParams is parameters of update-upload operation.
 type UpdateUploadParams struct {
 	Upload string
@@ -8014,6 +13434,92 @@ func decodeUpdateUploadParams(args [1]string, argsEscaped bool, r *http.Request)
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "upload",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateWorkflowParams is parameters of update-workflow operation.
+type UpdateWorkflowParams struct {
+	// A workflow id or slug.
+	Workflow string
+}
+
+func unpackUpdateWorkflowParams(packed middleware.Parameters) (params UpdateWorkflowParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workflow",
+			In:   "path",
+		}
+		params.Workflow = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateWorkflowParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateWorkflowParams, _ error) {
+	// Decode path: workflow.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workflow",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Workflow = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Workflow)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workflow",
 			In:   "path",
 			Err:  err,
 		}

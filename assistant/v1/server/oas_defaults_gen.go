@@ -3,6 +3,14 @@
 package assistantv1server
 
 // setDefaults set default value of fields.
+func (s *AutomationAction) setDefaults() {
+	{
+		val := int64(3600)
+		s.TimeoutSeconds.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *ClientActionRequest) setDefaults() {
 	{
 		val := ClientActionRequestType("function")
@@ -11,7 +19,43 @@ func (s *ClientActionRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *RevertRequestBody) setDefaults() {
+	{
+		val := bool(false)
+		s.RewindFiles.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *ScheduleSpec) setDefaults() {
+	{
+		val := string("UTC")
+		s.Timezone.SetTo(val)
+	}
+	{
+		val := int64(300)
+		s.CatchupSeconds.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchDocumentsRequestBody) setDefaults() {
+	{
+		val := int(50)
+		s.Limit.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchFilesRequestBody) setDefaults() {
+	{
+		val := int(50)
+		s.Limit.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchSchedulesRequestBody) setDefaults() {
 	{
 		val := int(50)
 		s.Limit.SetTo(val)
@@ -43,6 +87,14 @@ func (s *SearchThreadsRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchTriggersRequestBody) setDefaults() {
+	{
+		val := int(50)
+		s.Limit.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SkillRequestBody) setDefaults() {
 	{
 		val := bool(true)
@@ -51,27 +103,7 @@ func (s *SkillRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *TaskAction) setDefaults() {
-	{
-		val := int64(3600)
-		s.TimeoutSeconds.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *TaskTrigger) setDefaults() {
-	{
-		val := string("UTC")
-		s.Timezone.SetTo(val)
-	}
-	{
-		val := TaskTriggerOverlapPolicy("buffer_one")
-		s.OverlapPolicy.SetTo(val)
-	}
-	{
-		val := int64(300)
-		s.CatchupSeconds.SetTo(val)
-	}
+func (s *TriggerFilter) setDefaults() {
 	{
 		val := int64(60)
 		s.CooldownSeconds.SetTo(val)
