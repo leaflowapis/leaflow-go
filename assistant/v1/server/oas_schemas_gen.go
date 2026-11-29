@@ -170,51 +170,6 @@ func (s *AgentCreatorResourceType) UnmarshalText(data []byte) error {
 	}
 }
 
-// `standard` allows the agent to run mutating platform/machine/vault operations within its IAM
-// permissions; `workflow_gated` physically blocks mutating external tool executions at runtime unless
-// the turn was dispatched by the workflow engine for an approved execution step.
-// Ref: #/components/schemas/AgentExecutionPolicy
-type AgentExecutionPolicy string
-
-const (
-	AgentExecutionPolicyStandard      AgentExecutionPolicy = "standard"
-	AgentExecutionPolicyWorkflowGated AgentExecutionPolicy = "workflow_gated"
-)
-
-// AllValues returns all AgentExecutionPolicy values.
-func (AgentExecutionPolicy) AllValues() []AgentExecutionPolicy {
-	return []AgentExecutionPolicy{
-		AgentExecutionPolicyStandard,
-		AgentExecutionPolicyWorkflowGated,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AgentExecutionPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case AgentExecutionPolicyStandard:
-		return []byte(s), nil
-	case AgentExecutionPolicyWorkflowGated:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AgentExecutionPolicy) UnmarshalText(data []byte) error {
-	switch AgentExecutionPolicy(data) {
-	case AgentExecutionPolicyStandard:
-		*s = AgentExecutionPolicyStandard
-		return nil
-	case AgentExecutionPolicyWorkflowGated:
-		*s = AgentExecutionPolicyWorkflowGated
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/AgentListResponseBody
 type AgentListResponseBody struct {
 	Agents []AgentResource `json:"agents"`
@@ -238,12 +193,11 @@ type AgentResource struct {
 	// Optional project group id this agent belongs to. Null when ungrouped.
 	GroupId NilString `json:"groupId"`
 	// Unique handle within the project, used in `@slug` mentions.
-	Slug            string               `json:"slug"`
-	Name            string               `json:"name"`
-	Description     string               `json:"description"`
-	Instructions    string               `json:"instructions"`
-	Runtime         AgentRuntime         `json:"runtime"`
-	ExecutionPolicy AgentExecutionPolicy `json:"executionPolicy"`
+	Slug         string       `json:"slug"`
+	Name         string       `json:"name"`
+	Description  string       `json:"description"`
+	Instructions string       `json:"instructions"`
+	Runtime      AgentRuntime `json:"runtime"`
 	// The IAM service account user id this agent acts as.
 	ServiceAccountId string `json:"serviceAccountId"`
 	// The single conversation thread belonging to this agent.
@@ -300,11 +254,6 @@ func (s *AgentResource) GetInstructions() string {
 // GetRuntime returns the value of Runtime.
 func (s *AgentResource) GetRuntime() AgentRuntime {
 	return s.Runtime
-}
-
-// GetExecutionPolicy returns the value of ExecutionPolicy.
-func (s *AgentResource) GetExecutionPolicy() AgentExecutionPolicy {
-	return s.ExecutionPolicy
 }
 
 // GetServiceAccountId returns the value of ServiceAccountId.
@@ -430,11 +379,6 @@ func (s *AgentResource) SetInstructions(val string) {
 // SetRuntime sets the value of Runtime.
 func (s *AgentResource) SetRuntime(val AgentRuntime) {
 	s.Runtime = val
-}
-
-// SetExecutionPolicy sets the value of ExecutionPolicy.
-func (s *AgentResource) SetExecutionPolicy(val AgentExecutionPolicy) {
-	s.ExecutionPolicy = val
 }
 
 // SetServiceAccountId sets the value of ServiceAccountId.
@@ -2835,18 +2779,17 @@ func (s *ContextUsageResource) SetWindowTokens(val NilInt64) {
 // Ref: #/components/schemas/CreateAgentRequestBody
 type CreateAgentRequestBody struct {
 	// Optional group id or slug to place this agent into.
-	GroupId                OptNilString            `json:"groupId"`
-	Slug                   string                  `json:"slug"`
-	Name                   string                  `json:"name"`
-	Description            OptString               `json:"description"`
-	Instructions           OptString               `json:"instructions"`
-	Runtime                OptAgentRuntime         `json:"runtime"`
-	ExecutionPolicy        OptAgentExecutionPolicy `json:"executionPolicy"`
-	ModelId                OptString               `json:"modelId"`
-	ReasoningEffort        OptReasoningEffort      `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode         `json:"approvalMode"`
-	WebhookEnabled         OptBool                 `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64                `json:"webhookDebounceSeconds"`
+	GroupId                OptNilString       `json:"groupId"`
+	Slug                   string             `json:"slug"`
+	Name                   string             `json:"name"`
+	Description            OptString          `json:"description"`
+	Instructions           OptString          `json:"instructions"`
+	Runtime                OptAgentRuntime    `json:"runtime"`
+	ModelId                OptString          `json:"modelId"`
+	ReasoningEffort        OptReasoningEffort `json:"reasoningEffort"`
+	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
+	WebhookEnabled         OptBool            `json:"webhookEnabled"`
+	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -2877,11 +2820,6 @@ func (s *CreateAgentRequestBody) GetInstructions() OptString {
 // GetRuntime returns the value of Runtime.
 func (s *CreateAgentRequestBody) GetRuntime() OptAgentRuntime {
 	return s.Runtime
-}
-
-// GetExecutionPolicy returns the value of ExecutionPolicy.
-func (s *CreateAgentRequestBody) GetExecutionPolicy() OptAgentExecutionPolicy {
-	return s.ExecutionPolicy
 }
 
 // GetModelId returns the value of ModelId.
@@ -2937,11 +2875,6 @@ func (s *CreateAgentRequestBody) SetInstructions(val OptString) {
 // SetRuntime sets the value of Runtime.
 func (s *CreateAgentRequestBody) SetRuntime(val OptAgentRuntime) {
 	s.Runtime = val
-}
-
-// SetExecutionPolicy sets the value of ExecutionPolicy.
-func (s *CreateAgentRequestBody) SetExecutionPolicy(val OptAgentExecutionPolicy) {
-	s.ExecutionPolicy = val
 }
 
 // SetModelId sets the value of ModelId.
@@ -3442,17 +3375,16 @@ func (s *CreateFormRequestBody) SetDueAt(val OptNilDateTime) {
 
 // Ref: #/components/schemas/CreateGroupRequestBody
 type CreateGroupRequestBody struct {
-	Slug                   string                  `json:"slug"`
-	Name                   string                  `json:"name"`
-	Description            OptString               `json:"description"`
-	Instructions           OptString               `json:"instructions"`
-	Runtime                OptAgentRuntime         `json:"runtime"`
-	ExecutionPolicy        OptAgentExecutionPolicy `json:"executionPolicy"`
-	ModelId                OptString               `json:"modelId"`
-	ReasoningEffort        OptReasoningEffort      `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode         `json:"approvalMode"`
-	WebhookEnabled         OptBool                 `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64                `json:"webhookDebounceSeconds"`
+	Slug                   string             `json:"slug"`
+	Name                   string             `json:"name"`
+	Description            OptString          `json:"description"`
+	Instructions           OptString          `json:"instructions"`
+	Runtime                OptAgentRuntime    `json:"runtime"`
+	ModelId                OptString          `json:"modelId"`
+	ReasoningEffort        OptReasoningEffort `json:"reasoningEffort"`
+	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
+	WebhookEnabled         OptBool            `json:"webhookEnabled"`
+	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3478,11 +3410,6 @@ func (s *CreateGroupRequestBody) GetInstructions() OptString {
 // GetRuntime returns the value of Runtime.
 func (s *CreateGroupRequestBody) GetRuntime() OptAgentRuntime {
 	return s.Runtime
-}
-
-// GetExecutionPolicy returns the value of ExecutionPolicy.
-func (s *CreateGroupRequestBody) GetExecutionPolicy() OptAgentExecutionPolicy {
-	return s.ExecutionPolicy
 }
 
 // GetModelId returns the value of ModelId.
@@ -3533,11 +3460,6 @@ func (s *CreateGroupRequestBody) SetInstructions(val OptString) {
 // SetRuntime sets the value of Runtime.
 func (s *CreateGroupRequestBody) SetRuntime(val OptAgentRuntime) {
 	s.Runtime = val
-}
-
-// SetExecutionPolicy sets the value of ExecutionPolicy.
-func (s *CreateGroupRequestBody) SetExecutionPolicy(val OptAgentExecutionPolicy) {
-	s.ExecutionPolicy = val
 }
 
 // SetModelId sets the value of ModelId.
@@ -3973,15 +3895,14 @@ func (s *CreateUploadRequestBody) SetPartSizeBytes(val int64) {
 
 // Ref: #/components/schemas/CreateWorkflowRequestBody
 type CreateWorkflowRequestBody struct {
-	Slug                string                `json:"slug"`
-	Name                string                `json:"name"`
-	Description         OptString             `json:"description"`
-	WhenToUse           OptString             `json:"whenToUse"`
-	EligibilityRules    OptString             `json:"eligibilityRules"`
-	RequirePersonalUser OptBool               `json:"requirePersonalUser"`
-	Visibility          OptWorkflowVisibility `json:"visibility"`
-	InputSchema         FormSchema            `json:"inputSchema"`
-	Nodes               []WorkflowNode        `json:"nodes"`
+	Slug             string                `json:"slug"`
+	Name             string                `json:"name"`
+	Description      OptString             `json:"description"`
+	WhenToUse        OptString             `json:"whenToUse"`
+	EligibilityRules OptString             `json:"eligibilityRules"`
+	Visibility       OptWorkflowVisibility `json:"visibility"`
+	InputSchema      FormSchema            `json:"inputSchema"`
+	Nodes            []WorkflowNode        `json:"nodes"`
 }
 
 // GetSlug returns the value of Slug.
@@ -4007,11 +3928,6 @@ func (s *CreateWorkflowRequestBody) GetWhenToUse() OptString {
 // GetEligibilityRules returns the value of EligibilityRules.
 func (s *CreateWorkflowRequestBody) GetEligibilityRules() OptString {
 	return s.EligibilityRules
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *CreateWorkflowRequestBody) GetRequirePersonalUser() OptBool {
-	return s.RequirePersonalUser
 }
 
 // GetVisibility returns the value of Visibility.
@@ -4052,11 +3968,6 @@ func (s *CreateWorkflowRequestBody) SetWhenToUse(val OptString) {
 // SetEligibilityRules sets the value of EligibilityRules.
 func (s *CreateWorkflowRequestBody) SetEligibilityRules(val OptString) {
 	s.EligibilityRules = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *CreateWorkflowRequestBody) SetRequirePersonalUser(val OptBool) {
-	s.RequirePersonalUser = val
 }
 
 // SetVisibility sets the value of Visibility.
@@ -10404,52 +10315,6 @@ func (o NilWorkflowStepRunResourceOutputs) Or(d WorkflowStepRunResourceOutputs) 
 	return d
 }
 
-// NewOptAgentExecutionPolicy returns new OptAgentExecutionPolicy with value set to v.
-func NewOptAgentExecutionPolicy(v AgentExecutionPolicy) OptAgentExecutionPolicy {
-	return OptAgentExecutionPolicy{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAgentExecutionPolicy is optional AgentExecutionPolicy.
-type OptAgentExecutionPolicy struct {
-	Value AgentExecutionPolicy
-	Set   bool
-}
-
-// IsSet returns true if OptAgentExecutionPolicy was set.
-func (o OptAgentExecutionPolicy) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAgentExecutionPolicy) Reset() {
-	var v AgentExecutionPolicy
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAgentExecutionPolicy) SetTo(v AgentExecutionPolicy) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAgentExecutionPolicy) Get() (v AgentExecutionPolicy, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAgentExecutionPolicy) Or(d AgentExecutionPolicy) AgentExecutionPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptAgentRuntime returns new OptAgentRuntime with value set to v.
 func NewOptAgentRuntime(v AgentRuntime) OptAgentRuntime {
 	return OptAgentRuntime{
@@ -14042,6 +13907,52 @@ func (o OptWorkflowAssignmentPhase) Or(d WorkflowAssignmentPhase) WorkflowAssign
 	return d
 }
 
+// NewOptWorkflowInFlightPolicy returns new OptWorkflowInFlightPolicy with value set to v.
+func NewOptWorkflowInFlightPolicy(v WorkflowInFlightPolicy) OptWorkflowInFlightPolicy {
+	return OptWorkflowInFlightPolicy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWorkflowInFlightPolicy is optional WorkflowInFlightPolicy.
+type OptWorkflowInFlightPolicy struct {
+	Value WorkflowInFlightPolicy
+	Set   bool
+}
+
+// IsSet returns true if OptWorkflowInFlightPolicy was set.
+func (o OptWorkflowInFlightPolicy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWorkflowInFlightPolicy) Reset() {
+	var v WorkflowInFlightPolicy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWorkflowInFlightPolicy) SetTo(v WorkflowInFlightPolicy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWorkflowInFlightPolicy) Get() (v WorkflowInFlightPolicy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWorkflowInFlightPolicy) Or(d WorkflowInFlightPolicy) WorkflowInFlightPolicy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptWorkflowNotifyPolicy returns new OptWorkflowNotifyPolicy with value set to v.
 func NewOptWorkflowNotifyPolicy(v WorkflowNotifyPolicy) OptWorkflowNotifyPolicy {
 	return OptWorkflowNotifyPolicy{
@@ -14777,8 +14688,9 @@ func (s *PresentationResourceType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/PublishWorkflowRequestBody
 type PublishWorkflowRequestBody struct {
-	ChangeSummary         string  `json:"changeSummary"`
-	WakeStakeholderAgents OptBool `json:"wakeStakeholderAgents"`
+	ChangeSummary         string                    `json:"changeSummary"`
+	WakeStakeholderAgents OptBool                   `json:"wakeStakeholderAgents"`
+	InFlightPolicy        OptWorkflowInFlightPolicy `json:"inFlightPolicy"`
 }
 
 // GetChangeSummary returns the value of ChangeSummary.
@@ -14791,6 +14703,11 @@ func (s *PublishWorkflowRequestBody) GetWakeStakeholderAgents() OptBool {
 	return s.WakeStakeholderAgents
 }
 
+// GetInFlightPolicy returns the value of InFlightPolicy.
+func (s *PublishWorkflowRequestBody) GetInFlightPolicy() OptWorkflowInFlightPolicy {
+	return s.InFlightPolicy
+}
+
 // SetChangeSummary sets the value of ChangeSummary.
 func (s *PublishWorkflowRequestBody) SetChangeSummary(val string) {
 	s.ChangeSummary = val
@@ -14799,6 +14716,11 @@ func (s *PublishWorkflowRequestBody) SetChangeSummary(val string) {
 // SetWakeStakeholderAgents sets the value of WakeStakeholderAgents.
 func (s *PublishWorkflowRequestBody) SetWakeStakeholderAgents(val OptBool) {
 	s.WakeStakeholderAgents = val
+}
+
+// SetInFlightPolicy sets the value of InFlightPolicy.
+func (s *PublishWorkflowRequestBody) SetInFlightPolicy(val OptWorkflowInFlightPolicy) {
+	s.InFlightPolicy = val
 }
 
 type PutUploadPartReq struct {
@@ -15183,7 +15105,8 @@ func (s *RevertedCountResponseBody) SetWarnings(val []string) {
 
 // Ref: #/components/schemas/RollbackWorkflowRequestBody
 type RollbackWorkflowRequestBody struct {
-	ChangeSummary string `json:"changeSummary"`
+	ChangeSummary  string                    `json:"changeSummary"`
+	InFlightPolicy OptWorkflowInFlightPolicy `json:"inFlightPolicy"`
 }
 
 // GetChangeSummary returns the value of ChangeSummary.
@@ -15191,9 +15114,19 @@ func (s *RollbackWorkflowRequestBody) GetChangeSummary() string {
 	return s.ChangeSummary
 }
 
+// GetInFlightPolicy returns the value of InFlightPolicy.
+func (s *RollbackWorkflowRequestBody) GetInFlightPolicy() OptWorkflowInFlightPolicy {
+	return s.InFlightPolicy
+}
+
 // SetChangeSummary sets the value of ChangeSummary.
 func (s *RollbackWorkflowRequestBody) SetChangeSummary(val string) {
 	s.ChangeSummary = val
+}
+
+// SetInFlightPolicy sets the value of InFlightPolicy.
+func (s *RollbackWorkflowRequestBody) SetInFlightPolicy(val OptWorkflowInFlightPolicy) {
+	s.InFlightPolicy = val
 }
 
 // Ref: #/components/schemas/RotateSecretRequestBody
@@ -17607,13 +17540,12 @@ func (s *SettingsResource) SetDefaultModel(val DefaultModelResource) {
 
 // Ref: #/components/schemas/SimulateWorkflowNodePreview
 type SimulateWorkflowNodePreview struct {
-	NodeId              string           `json:"nodeId"`
-	Name                string           `json:"name"`
-	Type                WorkflowNodeType `json:"type"`
-	RequirePersonalUser bool             `json:"requirePersonalUser"`
-	WillExecute         bool             `json:"willExecute"`
-	SkipReason          NilString        `json:"skipReason"`
-	SlaSeconds          int64            `json:"slaSeconds"`
+	NodeId      string           `json:"nodeId"`
+	Name        string           `json:"name"`
+	Type        WorkflowNodeType `json:"type"`
+	WillExecute bool             `json:"willExecute"`
+	SkipReason  NilString        `json:"skipReason"`
+	SlaSeconds  int64            `json:"slaSeconds"`
 }
 
 // GetNodeId returns the value of NodeId.
@@ -17629,11 +17561,6 @@ func (s *SimulateWorkflowNodePreview) GetName() string {
 // GetType returns the value of Type.
 func (s *SimulateWorkflowNodePreview) GetType() WorkflowNodeType {
 	return s.Type
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *SimulateWorkflowNodePreview) GetRequirePersonalUser() bool {
-	return s.RequirePersonalUser
 }
 
 // GetWillExecute returns the value of WillExecute.
@@ -17664,11 +17591,6 @@ func (s *SimulateWorkflowNodePreview) SetName(val string) {
 // SetType sets the value of Type.
 func (s *SimulateWorkflowNodePreview) SetType(val WorkflowNodeType) {
 	s.Type = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *SimulateWorkflowNodePreview) SetRequirePersonalUser(val bool) {
-	s.RequirePersonalUser = val
 }
 
 // SetWillExecute sets the value of WillExecute.
@@ -17725,10 +17647,9 @@ func (s *SimulateWorkflowRequestBodyInputs) init() SimulateWorkflowRequestBodyIn
 
 // Ref: #/components/schemas/SimulateWorkflowResponseBody
 type SimulateWorkflowResponseBody struct {
-	Revision                      int64                         `json:"revision"`
-	EstimatedDurationSeconds      int64                         `json:"estimatedDurationSeconds"`
-	HasPersonalUserApprovalOnPath bool                          `json:"hasPersonalUserApprovalOnPath"`
-	Nodes                         []SimulateWorkflowNodePreview `json:"nodes"`
+	Revision                 int64                         `json:"revision"`
+	EstimatedDurationSeconds int64                         `json:"estimatedDurationSeconds"`
+	Nodes                    []SimulateWorkflowNodePreview `json:"nodes"`
 }
 
 // GetRevision returns the value of Revision.
@@ -17739,11 +17660,6 @@ func (s *SimulateWorkflowResponseBody) GetRevision() int64 {
 // GetEstimatedDurationSeconds returns the value of EstimatedDurationSeconds.
 func (s *SimulateWorkflowResponseBody) GetEstimatedDurationSeconds() int64 {
 	return s.EstimatedDurationSeconds
-}
-
-// GetHasPersonalUserApprovalOnPath returns the value of HasPersonalUserApprovalOnPath.
-func (s *SimulateWorkflowResponseBody) GetHasPersonalUserApprovalOnPath() bool {
-	return s.HasPersonalUserApprovalOnPath
 }
 
 // GetNodes returns the value of Nodes.
@@ -17759,11 +17675,6 @@ func (s *SimulateWorkflowResponseBody) SetRevision(val int64) {
 // SetEstimatedDurationSeconds sets the value of EstimatedDurationSeconds.
 func (s *SimulateWorkflowResponseBody) SetEstimatedDurationSeconds(val int64) {
 	s.EstimatedDurationSeconds = val
-}
-
-// SetHasPersonalUserApprovalOnPath sets the value of HasPersonalUserApprovalOnPath.
-func (s *SimulateWorkflowResponseBody) SetHasPersonalUserApprovalOnPath(val bool) {
-	s.HasPersonalUserApprovalOnPath = val
 }
 
 // SetNodes sets the value of Nodes.
@@ -21994,18 +21905,17 @@ func (s *TurnType) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/UpdateAgentRequestBody
 type UpdateAgentRequestBody struct {
 	// Move this agent to another group (id or slug), or pass null to ungroup it.
-	GroupId                OptNilString            `json:"groupId"`
-	Slug                   OptString               `json:"slug"`
-	Name                   OptString               `json:"name"`
-	Description            OptString               `json:"description"`
-	Instructions           OptString               `json:"instructions"`
-	Runtime                OptAgentRuntime         `json:"runtime"`
-	ExecutionPolicy        OptAgentExecutionPolicy `json:"executionPolicy"`
-	ModelId                OptString               `json:"modelId"`
-	ReasoningEffort        OptNilReasoningEffort   `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode         `json:"approvalMode"`
-	WebhookEnabled         OptBool                 `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64                `json:"webhookDebounceSeconds"`
+	GroupId                OptNilString          `json:"groupId"`
+	Slug                   OptString             `json:"slug"`
+	Name                   OptString             `json:"name"`
+	Description            OptString             `json:"description"`
+	Instructions           OptString             `json:"instructions"`
+	Runtime                OptAgentRuntime       `json:"runtime"`
+	ModelId                OptString             `json:"modelId"`
+	ReasoningEffort        OptNilReasoningEffort `json:"reasoningEffort"`
+	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
+	WebhookEnabled         OptBool               `json:"webhookEnabled"`
+	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -22036,11 +21946,6 @@ func (s *UpdateAgentRequestBody) GetInstructions() OptString {
 // GetRuntime returns the value of Runtime.
 func (s *UpdateAgentRequestBody) GetRuntime() OptAgentRuntime {
 	return s.Runtime
-}
-
-// GetExecutionPolicy returns the value of ExecutionPolicy.
-func (s *UpdateAgentRequestBody) GetExecutionPolicy() OptAgentExecutionPolicy {
-	return s.ExecutionPolicy
 }
 
 // GetModelId returns the value of ModelId.
@@ -22096,11 +22001,6 @@ func (s *UpdateAgentRequestBody) SetInstructions(val OptString) {
 // SetRuntime sets the value of Runtime.
 func (s *UpdateAgentRequestBody) SetRuntime(val OptAgentRuntime) {
 	s.Runtime = val
-}
-
-// SetExecutionPolicy sets the value of ExecutionPolicy.
-func (s *UpdateAgentRequestBody) SetExecutionPolicy(val OptAgentExecutionPolicy) {
-	s.ExecutionPolicy = val
 }
 
 // SetModelId sets the value of ModelId.
@@ -22516,17 +22416,16 @@ func (s *UpdateFormRequestBody) SetDueAt(val OptNilDateTime) {
 
 // Ref: #/components/schemas/UpdateGroupRequestBody
 type UpdateGroupRequestBody struct {
-	Slug                   OptString               `json:"slug"`
-	Name                   OptString               `json:"name"`
-	Description            OptString               `json:"description"`
-	Instructions           OptString               `json:"instructions"`
-	Runtime                OptAgentRuntime         `json:"runtime"`
-	ExecutionPolicy        OptAgentExecutionPolicy `json:"executionPolicy"`
-	ModelId                OptString               `json:"modelId"`
-	ReasoningEffort        OptNilReasoningEffort   `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode         `json:"approvalMode"`
-	WebhookEnabled         OptBool                 `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64                `json:"webhookDebounceSeconds"`
+	Slug                   OptString             `json:"slug"`
+	Name                   OptString             `json:"name"`
+	Description            OptString             `json:"description"`
+	Instructions           OptString             `json:"instructions"`
+	Runtime                OptAgentRuntime       `json:"runtime"`
+	ModelId                OptString             `json:"modelId"`
+	ReasoningEffort        OptNilReasoningEffort `json:"reasoningEffort"`
+	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
+	WebhookEnabled         OptBool               `json:"webhookEnabled"`
+	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
 }
 
 // GetSlug returns the value of Slug.
@@ -22552,11 +22451,6 @@ func (s *UpdateGroupRequestBody) GetInstructions() OptString {
 // GetRuntime returns the value of Runtime.
 func (s *UpdateGroupRequestBody) GetRuntime() OptAgentRuntime {
 	return s.Runtime
-}
-
-// GetExecutionPolicy returns the value of ExecutionPolicy.
-func (s *UpdateGroupRequestBody) GetExecutionPolicy() OptAgentExecutionPolicy {
-	return s.ExecutionPolicy
 }
 
 // GetModelId returns the value of ModelId.
@@ -22607,11 +22501,6 @@ func (s *UpdateGroupRequestBody) SetInstructions(val OptString) {
 // SetRuntime sets the value of Runtime.
 func (s *UpdateGroupRequestBody) SetRuntime(val OptAgentRuntime) {
 	s.Runtime = val
-}
-
-// SetExecutionPolicy sets the value of ExecutionPolicy.
-func (s *UpdateGroupRequestBody) SetExecutionPolicy(val OptAgentExecutionPolicy) {
-	s.ExecutionPolicy = val
 }
 
 // SetModelId sets the value of ModelId.
@@ -22930,15 +22819,14 @@ func (s *UpdateUploadRequestBody) SetFilename(val string) {
 
 // Ref: #/components/schemas/UpdateWorkflowRequestBody
 type UpdateWorkflowRequestBody struct {
-	Name                OptString                          `json:"name"`
-	Description         OptString                          `json:"description"`
-	WhenToUse           OptString                          `json:"whenToUse"`
-	EligibilityRules    OptString                          `json:"eligibilityRules"`
-	Status              OptUpdateWorkflowRequestBodyStatus `json:"status"`
-	RequirePersonalUser OptBool                            `json:"requirePersonalUser"`
-	Visibility          OptWorkflowVisibility              `json:"visibility"`
-	InputSchema         OptFormSchema                      `json:"inputSchema"`
-	Nodes               []WorkflowNode                     `json:"nodes"`
+	Name             OptString                          `json:"name"`
+	Description      OptString                          `json:"description"`
+	WhenToUse        OptString                          `json:"whenToUse"`
+	EligibilityRules OptString                          `json:"eligibilityRules"`
+	Status           OptUpdateWorkflowRequestBodyStatus `json:"status"`
+	Visibility       OptWorkflowVisibility              `json:"visibility"`
+	InputSchema      OptFormSchema                      `json:"inputSchema"`
+	Nodes            []WorkflowNode                     `json:"nodes"`
 }
 
 // GetName returns the value of Name.
@@ -22964,11 +22852,6 @@ func (s *UpdateWorkflowRequestBody) GetEligibilityRules() OptString {
 // GetStatus returns the value of Status.
 func (s *UpdateWorkflowRequestBody) GetStatus() OptUpdateWorkflowRequestBodyStatus {
 	return s.Status
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *UpdateWorkflowRequestBody) GetRequirePersonalUser() OptBool {
-	return s.RequirePersonalUser
 }
 
 // GetVisibility returns the value of Visibility.
@@ -23009,11 +22892,6 @@ func (s *UpdateWorkflowRequestBody) SetEligibilityRules(val OptString) {
 // SetStatus sets the value of Status.
 func (s *UpdateWorkflowRequestBody) SetStatus(val OptUpdateWorkflowRequestBodyStatus) {
 	s.Status = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *UpdateWorkflowRequestBody) SetRequirePersonalUser(val OptBool) {
-	s.RequirePersonalUser = val
 }
 
 // SetVisibility sets the value of Visibility.
@@ -24131,6 +24009,59 @@ func (s *WorkflowEventResourcePayload) init() WorkflowEventResourcePayload {
 	return m
 }
 
+// Controls how existing in-flight runs on older revisions are handled when publishing or rolling back
+// a workflow revision: `keep_running` lets old runs finish on their pinned revision,
+// `return_in_flight` returns running runs to their initiators so resubmitting upgrades them to the new
+// revision, and `cancel_in_flight` immediately cancels all in-flight runs on older revisions.
+// Ref: #/components/schemas/WorkflowInFlightPolicy
+type WorkflowInFlightPolicy string
+
+const (
+	WorkflowInFlightPolicyKeepRunning    WorkflowInFlightPolicy = "keep_running"
+	WorkflowInFlightPolicyReturnInFlight WorkflowInFlightPolicy = "return_in_flight"
+	WorkflowInFlightPolicyCancelInFlight WorkflowInFlightPolicy = "cancel_in_flight"
+)
+
+// AllValues returns all WorkflowInFlightPolicy values.
+func (WorkflowInFlightPolicy) AllValues() []WorkflowInFlightPolicy {
+	return []WorkflowInFlightPolicy{
+		WorkflowInFlightPolicyKeepRunning,
+		WorkflowInFlightPolicyReturnInFlight,
+		WorkflowInFlightPolicyCancelInFlight,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WorkflowInFlightPolicy) MarshalText() ([]byte, error) {
+	switch s {
+	case WorkflowInFlightPolicyKeepRunning:
+		return []byte(s), nil
+	case WorkflowInFlightPolicyReturnInFlight:
+		return []byte(s), nil
+	case WorkflowInFlightPolicyCancelInFlight:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WorkflowInFlightPolicy) UnmarshalText(data []byte) error {
+	switch WorkflowInFlightPolicy(data) {
+	case WorkflowInFlightPolicyKeepRunning:
+		*s = WorkflowInFlightPolicyKeepRunning
+		return nil
+	case WorkflowInFlightPolicyReturnInFlight:
+		*s = WorkflowInFlightPolicyReturnInFlight
+		return nil
+	case WorkflowInFlightPolicyCancelInFlight:
+		*s = WorkflowInFlightPolicyCancelInFlight
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/WorkflowJoinMode
 type WorkflowJoinMode string
 
@@ -24190,21 +24121,18 @@ func (s *WorkflowListResponseBody) SetWorkflows(val []WorkflowResource) {
 
 // Ref: #/components/schemas/WorkflowNode
 type WorkflowNode struct {
-	ID          string                      `json:"id"`
-	Name        string                      `json:"name"`
-	Description string                      `json:"description"`
-	Type        WorkflowNodeType            `json:"type"`
-	DependsOn   []string                    `json:"dependsOn"`
-	JoinMode    WorkflowJoinMode            `json:"joinMode"`
-	Condition   OptNilWorkflowNodeCondition `json:"condition"`
-	Assignees   []WorkflowAssignee          `json:"assignees"`
-	Quorum      WorkflowQuorum              `json:"quorum"`
-	// When true, only real personal IAM users (`owner_project_id == ""`) may approve or complete this
-	// node; any service account or agent SA is rejected with 403 `SERVICE_ACCOUNT_FORBIDDEN`.
-	RequirePersonalUser OptBool                        `json:"requirePersonalUser"`
-	SlaSeconds          int64                          `json:"slaSeconds"`
-	OutputSchema        OptNilFormSchema               `json:"outputSchema"`
-	Compensation        OptNilWorkflowCompensationSpec `json:"compensation"`
+	ID           string                         `json:"id"`
+	Name         string                         `json:"name"`
+	Description  string                         `json:"description"`
+	Type         WorkflowNodeType               `json:"type"`
+	DependsOn    []string                       `json:"dependsOn"`
+	JoinMode     WorkflowJoinMode               `json:"joinMode"`
+	Condition    OptNilWorkflowNodeCondition    `json:"condition"`
+	Assignees    []WorkflowAssignee             `json:"assignees"`
+	Quorum       WorkflowQuorum                 `json:"quorum"`
+	SlaSeconds   int64                          `json:"slaSeconds"`
+	OutputSchema OptNilFormSchema               `json:"outputSchema"`
+	Compensation OptNilWorkflowCompensationSpec `json:"compensation"`
 }
 
 // GetID returns the value of ID.
@@ -24250,11 +24178,6 @@ func (s *WorkflowNode) GetAssignees() []WorkflowAssignee {
 // GetQuorum returns the value of Quorum.
 func (s *WorkflowNode) GetQuorum() WorkflowQuorum {
 	return s.Quorum
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *WorkflowNode) GetRequirePersonalUser() OptBool {
-	return s.RequirePersonalUser
 }
 
 // GetSlaSeconds returns the value of SlaSeconds.
@@ -24315,11 +24238,6 @@ func (s *WorkflowNode) SetAssignees(val []WorkflowAssignee) {
 // SetQuorum sets the value of Quorum.
 func (s *WorkflowNode) SetQuorum(val WorkflowQuorum) {
 	s.Quorum = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *WorkflowNode) SetRequirePersonalUser(val OptBool) {
-	s.RequirePersonalUser = val
 }
 
 // SetSlaSeconds sets the value of SlaSeconds.
@@ -24490,25 +24408,26 @@ func (s *WorkflowQuorum) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/WorkflowResource
 type WorkflowResource struct {
-	ID                  string                      `json:"id"`
-	Slug                string                      `json:"slug"`
-	Name                string                      `json:"name"`
-	Description         string                      `json:"description"`
-	WhenToUse           string                      `json:"whenToUse"`
-	EligibilityRules    string                      `json:"eligibilityRules"`
-	Status              WorkflowStatus              `json:"status"`
-	RequirePersonalUser bool                        `json:"requirePersonalUser"`
-	Visibility          WorkflowVisibility          `json:"visibility"`
-	ActiveRevision      int64                       `json:"activeRevision"`
-	DraftRevision       NilInt64                    `json:"draftRevision"`
-	MinDurationSeconds  int64                       `json:"minDurationSeconds"`
-	MaxDurationSeconds  int64                       `json:"maxDurationSeconds"`
-	CanManage           bool                        `json:"canManage"`
-	CanSubmit           bool                        `json:"canSubmit"`
-	CanApprove          bool                        `json:"canApprove"`
-	CanHalt             bool                        `json:"canHalt"`
-	ActiveDefinition    NilWorkflowRevisionResource `json:"activeDefinition"`
-	DraftDefinition     NilWorkflowRevisionResource `json:"draftDefinition"`
+	ID               string             `json:"id"`
+	Slug             string             `json:"slug"`
+	Name             string             `json:"name"`
+	Description      string             `json:"description"`
+	WhenToUse        string             `json:"whenToUse"`
+	EligibilityRules string             `json:"eligibilityRules"`
+	Status           WorkflowStatus     `json:"status"`
+	Visibility       WorkflowVisibility `json:"visibility"`
+	ActiveRevision   int64              `json:"activeRevision"`
+	DraftRevision    NilInt64           `json:"draftRevision"`
+	// Number of currently non-terminal runs on this workflow.
+	InFlightRunCount   int64                       `json:"inFlightRunCount"`
+	MinDurationSeconds int64                       `json:"minDurationSeconds"`
+	MaxDurationSeconds int64                       `json:"maxDurationSeconds"`
+	CanManage          bool                        `json:"canManage"`
+	CanSubmit          bool                        `json:"canSubmit"`
+	CanApprove         bool                        `json:"canApprove"`
+	CanHalt            bool                        `json:"canHalt"`
+	ActiveDefinition   NilWorkflowRevisionResource `json:"activeDefinition"`
+	DraftDefinition    NilWorkflowRevisionResource `json:"draftDefinition"`
 	// IAM user id that created this workflow.
 	CreatedBy NilString `json:"createdBy"`
 	CreatedAt time.Time `json:"createdAt"`
@@ -24550,11 +24469,6 @@ func (s *WorkflowResource) GetStatus() WorkflowStatus {
 	return s.Status
 }
 
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *WorkflowResource) GetRequirePersonalUser() bool {
-	return s.RequirePersonalUser
-}
-
 // GetVisibility returns the value of Visibility.
 func (s *WorkflowResource) GetVisibility() WorkflowVisibility {
 	return s.Visibility
@@ -24568,6 +24482,11 @@ func (s *WorkflowResource) GetActiveRevision() int64 {
 // GetDraftRevision returns the value of DraftRevision.
 func (s *WorkflowResource) GetDraftRevision() NilInt64 {
 	return s.DraftRevision
+}
+
+// GetInFlightRunCount returns the value of InFlightRunCount.
+func (s *WorkflowResource) GetInFlightRunCount() int64 {
+	return s.InFlightRunCount
 }
 
 // GetMinDurationSeconds returns the value of MinDurationSeconds.
@@ -24660,11 +24579,6 @@ func (s *WorkflowResource) SetStatus(val WorkflowStatus) {
 	s.Status = val
 }
 
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *WorkflowResource) SetRequirePersonalUser(val bool) {
-	s.RequirePersonalUser = val
-}
-
 // SetVisibility sets the value of Visibility.
 func (s *WorkflowResource) SetVisibility(val WorkflowVisibility) {
 	s.Visibility = val
@@ -24678,6 +24592,11 @@ func (s *WorkflowResource) SetActiveRevision(val int64) {
 // SetDraftRevision sets the value of DraftRevision.
 func (s *WorkflowResource) SetDraftRevision(val NilInt64) {
 	s.DraftRevision = val
+}
+
+// SetInFlightRunCount sets the value of InFlightRunCount.
+func (s *WorkflowResource) SetInFlightRunCount(val int64) {
+	s.InFlightRunCount = val
 }
 
 // SetMinDurationSeconds sets the value of MinDurationSeconds.
@@ -24756,14 +24675,13 @@ type WorkflowRevisionResource struct {
 	WorkflowId           string                `json:"workflowId"`
 	Revision             int64                 `json:"revision"`
 	State                WorkflowRevisionState `json:"state"`
-	RequirePersonalUser  bool                  `json:"requirePersonalUser"`
 	InputSchema          FormSchema            `json:"inputSchema"`
 	Nodes                []WorkflowNode        `json:"nodes"`
 	MinDurationSeconds   int64                 `json:"minDurationSeconds"`
 	MaxDurationSeconds   int64                 `json:"maxDurationSeconds"`
 	RestoredFromRevision NilInt64              `json:"restoredFromRevision"`
 	ChangeSummary        string                `json:"changeSummary"`
-	// IAM user id of the personal user who published this revision.
+	// IAM user id that published this revision.
 	PublishedBy NilString   `json:"publishedBy"`
 	PublishedAt NilDateTime `json:"publishedAt"`
 	CreatedAt   time.Time   `json:"createdAt"`
@@ -24787,11 +24705,6 @@ func (s *WorkflowRevisionResource) GetRevision() int64 {
 // GetState returns the value of State.
 func (s *WorkflowRevisionResource) GetState() WorkflowRevisionState {
 	return s.State
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *WorkflowRevisionResource) GetRequirePersonalUser() bool {
-	return s.RequirePersonalUser
 }
 
 // GetInputSchema returns the value of InputSchema.
@@ -24857,11 +24770,6 @@ func (s *WorkflowRevisionResource) SetRevision(val int64) {
 // SetState sets the value of State.
 func (s *WorkflowRevisionResource) SetState(val WorkflowRevisionState) {
 	s.State = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *WorkflowRevisionResource) SetRequirePersonalUser(val bool) {
-	s.RequirePersonalUser = val
 }
 
 // SetInputSchema sets the value of InputSchema.
@@ -24997,14 +24905,17 @@ func (s *WorkflowRunListResponseBody) SetNextCursor(val NilString) {
 
 // Ref: #/components/schemas/WorkflowRunResource
 type WorkflowRunResource struct {
-	ID               string            `json:"id"`
-	WorkflowId       string            `json:"workflowId"`
-	WorkflowSlug     string            `json:"workflowSlug"`
-	WorkflowName     string            `json:"workflowName"`
-	WorkflowRevision int64             `json:"workflowRevision"`
-	ExternalRef      NilString         `json:"externalRef"`
-	Title            string            `json:"title"`
-	Status           WorkflowRunStatus `json:"status"`
+	ID               string `json:"id"`
+	WorkflowId       string `json:"workflowId"`
+	WorkflowSlug     string `json:"workflowSlug"`
+	WorkflowName     string `json:"workflowName"`
+	WorkflowRevision int64  `json:"workflowRevision"`
+	// Current active published revision of the parent workflow (greater than workflowRevision when the
+	// workflow was updated after this run started).
+	ActiveWorkflowRevision int64             `json:"activeWorkflowRevision"`
+	ExternalRef            NilString         `json:"externalRef"`
+	Title                  string            `json:"title"`
+	Status                 WorkflowRunStatus `json:"status"`
 	// IAM user id (personal account, external SA, or agent/group SA) that submitted this run.
 	InitiatorId              string                      `json:"initiatorId"`
 	SourceThreadId           NilString                   `json:"sourceThreadId"`
@@ -25051,6 +24962,11 @@ func (s *WorkflowRunResource) GetWorkflowName() string {
 // GetWorkflowRevision returns the value of WorkflowRevision.
 func (s *WorkflowRunResource) GetWorkflowRevision() int64 {
 	return s.WorkflowRevision
+}
+
+// GetActiveWorkflowRevision returns the value of ActiveWorkflowRevision.
+func (s *WorkflowRunResource) GetActiveWorkflowRevision() int64 {
+	return s.ActiveWorkflowRevision
 }
 
 // GetExternalRef returns the value of ExternalRef.
@@ -25191,6 +25107,11 @@ func (s *WorkflowRunResource) SetWorkflowName(val string) {
 // SetWorkflowRevision sets the value of WorkflowRevision.
 func (s *WorkflowRunResource) SetWorkflowRevision(val int64) {
 	s.WorkflowRevision = val
+}
+
+// SetActiveWorkflowRevision sets the value of ActiveWorkflowRevision.
+func (s *WorkflowRunResource) SetActiveWorkflowRevision(val int64) {
+	s.ActiveWorkflowRevision = val
 }
 
 // SetExternalRef sets the value of ExternalRef.
@@ -25406,14 +25327,17 @@ func (s *WorkflowRunStatus) UnmarshalText(data []byte) error {
 // Lightweight workflow run summary returned by list endpoints without joining step or audit tables.
 // Ref: #/components/schemas/WorkflowRunSummaryResource
 type WorkflowRunSummaryResource struct {
-	ID               string            `json:"id"`
-	WorkflowId       string            `json:"workflowId"`
-	WorkflowSlug     string            `json:"workflowSlug"`
-	WorkflowName     string            `json:"workflowName"`
-	WorkflowRevision int64             `json:"workflowRevision"`
-	ExternalRef      NilString         `json:"externalRef"`
-	Title            string            `json:"title"`
-	Status           WorkflowRunStatus `json:"status"`
+	ID               string `json:"id"`
+	WorkflowId       string `json:"workflowId"`
+	WorkflowSlug     string `json:"workflowSlug"`
+	WorkflowName     string `json:"workflowName"`
+	WorkflowRevision int64  `json:"workflowRevision"`
+	// Current active published revision of the parent workflow (greater than workflowRevision when the
+	// workflow was updated after this run started).
+	ActiveWorkflowRevision int64             `json:"activeWorkflowRevision"`
+	ExternalRef            NilString         `json:"externalRef"`
+	Title                  string            `json:"title"`
+	Status                 WorkflowRunStatus `json:"status"`
 	// IAM user id (personal account, external SA, or agent/group SA) that submitted this run.
 	InitiatorId              string               `json:"initiatorId"`
 	SourceThreadId           NilString            `json:"sourceThreadId"`
@@ -25455,6 +25379,11 @@ func (s *WorkflowRunSummaryResource) GetWorkflowName() string {
 // GetWorkflowRevision returns the value of WorkflowRevision.
 func (s *WorkflowRunSummaryResource) GetWorkflowRevision() int64 {
 	return s.WorkflowRevision
+}
+
+// GetActiveWorkflowRevision returns the value of ActiveWorkflowRevision.
+func (s *WorkflowRunSummaryResource) GetActiveWorkflowRevision() int64 {
+	return s.ActiveWorkflowRevision
 }
 
 // GetExternalRef returns the value of ExternalRef.
@@ -25570,6 +25499,11 @@ func (s *WorkflowRunSummaryResource) SetWorkflowName(val string) {
 // SetWorkflowRevision sets the value of WorkflowRevision.
 func (s *WorkflowRunSummaryResource) SetWorkflowRevision(val int64) {
 	s.WorkflowRevision = val
+}
+
+// SetActiveWorkflowRevision sets the value of ActiveWorkflowRevision.
+func (s *WorkflowRunSummaryResource) SetActiveWorkflowRevision(val int64) {
+	s.ActiveWorkflowRevision = val
 }
 
 // SetExternalRef sets the value of ExternalRef.
@@ -25720,23 +25654,22 @@ func (s *WorkflowStatus) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/WorkflowStepRunResource
 type WorkflowStepRunResource struct {
-	ID                  string                            `json:"id"`
-	RunId               string                            `json:"runId"`
-	NodeId              string                            `json:"nodeId"`
-	NodeName            string                            `json:"nodeName"`
-	NodeType            WorkflowNodeType                  `json:"nodeType"`
-	RequirePersonalUser bool                              `json:"requirePersonalUser"`
-	IsCompensation      bool                              `json:"isCompensation"`
-	Attempt             int64                             `json:"attempt"`
-	Status              WorkflowStepStatus                `json:"status"`
-	Quorum              WorkflowQuorum                    `json:"quorum"`
-	SlaSeconds          int64                             `json:"slaSeconds"`
-	Outputs             NilWorkflowStepRunResourceOutputs `json:"outputs"`
-	Assignments         []WorkflowAssignmentResource      `json:"assignments"`
-	StartedAt           NilDateTime                       `json:"startedAt"`
-	DueAt               NilDateTime                       `json:"dueAt"`
-	SlaBreachedAt       NilDateTime                       `json:"slaBreachedAt"`
-	CompletedAt         NilDateTime                       `json:"completedAt"`
+	ID             string                            `json:"id"`
+	RunId          string                            `json:"runId"`
+	NodeId         string                            `json:"nodeId"`
+	NodeName       string                            `json:"nodeName"`
+	NodeType       WorkflowNodeType                  `json:"nodeType"`
+	IsCompensation bool                              `json:"isCompensation"`
+	Attempt        int64                             `json:"attempt"`
+	Status         WorkflowStepStatus                `json:"status"`
+	Quorum         WorkflowQuorum                    `json:"quorum"`
+	SlaSeconds     int64                             `json:"slaSeconds"`
+	Outputs        NilWorkflowStepRunResourceOutputs `json:"outputs"`
+	Assignments    []WorkflowAssignmentResource      `json:"assignments"`
+	StartedAt      NilDateTime                       `json:"startedAt"`
+	DueAt          NilDateTime                       `json:"dueAt"`
+	SlaBreachedAt  NilDateTime                       `json:"slaBreachedAt"`
+	CompletedAt    NilDateTime                       `json:"completedAt"`
 }
 
 // GetID returns the value of ID.
@@ -25762,11 +25695,6 @@ func (s *WorkflowStepRunResource) GetNodeName() string {
 // GetNodeType returns the value of NodeType.
 func (s *WorkflowStepRunResource) GetNodeType() WorkflowNodeType {
 	return s.NodeType
-}
-
-// GetRequirePersonalUser returns the value of RequirePersonalUser.
-func (s *WorkflowStepRunResource) GetRequirePersonalUser() bool {
-	return s.RequirePersonalUser
 }
 
 // GetIsCompensation returns the value of IsCompensation.
@@ -25847,11 +25775,6 @@ func (s *WorkflowStepRunResource) SetNodeName(val string) {
 // SetNodeType sets the value of NodeType.
 func (s *WorkflowStepRunResource) SetNodeType(val WorkflowNodeType) {
 	s.NodeType = val
-}
-
-// SetRequirePersonalUser sets the value of RequirePersonalUser.
-func (s *WorkflowStepRunResource) SetRequirePersonalUser(val bool) {
-	s.RequirePersonalUser = val
 }
 
 // SetIsCompensation sets the value of IsCompensation.

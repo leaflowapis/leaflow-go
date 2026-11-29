@@ -101,17 +101,6 @@ func (s AgentCreatorResourceType) Validate() error {
 	}
 }
 
-func (s AgentExecutionPolicy) Validate() error {
-	switch s {
-	case "standard":
-		return nil
-	case "workflow_gated":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *AgentListResponseBody) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -166,17 +155,6 @@ func (s *AgentResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "runtime",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ExecutionPolicy.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "executionPolicy",
 			Error: err,
 		})
 	}
@@ -1705,24 +1683,6 @@ func (s *CreateAgentRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.ExecutionPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "executionPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ModelId.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -2770,24 +2730,6 @@ func (s *CreateGroupRequestBody) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "runtime",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ExecutionPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "executionPolicy",
 			Error: err,
 		})
 	}
@@ -6848,6 +6790,24 @@ func (s *PublishWorkflowRequestBody) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.InFlightPolicy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inFlightPolicy",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -7201,6 +7161,24 @@ func (s *RollbackWorkflowRequestBody) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "changeSummary",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.InFlightPolicy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inFlightPolicy",
 			Error: err,
 		})
 	}
@@ -12809,24 +12787,6 @@ func (s *UpdateAgentRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.ExecutionPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "executionPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ModelId.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -13760,24 +13720,6 @@ func (s *UpdateGroupRequestBody) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "runtime",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ExecutionPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "executionPolicy",
 			Error: err,
 		})
 	}
@@ -15314,6 +15256,19 @@ func (s WorkflowDynamicSource) Validate() error {
 	}
 }
 
+func (s WorkflowInFlightPolicy) Validate() error {
+	switch s {
+	case "keep_running":
+		return nil
+	case "return_in_flight":
+		return nil
+	case "cancel_in_flight":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s WorkflowJoinMode) Validate() error {
 	switch s {
 	case "all":
@@ -15687,6 +15642,27 @@ func (s *WorkflowResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "activeRevision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.Int{
+			MinSet:        true,
+			Min:           0,
+			MaxSet:        false,
+			Max:           0,
+			MinExclusive:  false,
+			MaxExclusive:  false,
+			MultipleOfSet: false,
+			MultipleOf:    0,
+			Pattern:       nil,
+		}).Validate(int64(s.InFlightRunCount)); err != nil {
+			return errors.Wrap(err, "int")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inFlightRunCount",
 			Error: err,
 		})
 	}

@@ -272,46 +272,6 @@ func (s *AgentCreatorResourceType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes AgentExecutionPolicy as json.
-func (s AgentExecutionPolicy) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes AgentExecutionPolicy from json.
-func (s *AgentExecutionPolicy) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AgentExecutionPolicy to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch AgentExecutionPolicy(v) {
-	case AgentExecutionPolicyStandard:
-		*s = AgentExecutionPolicyStandard
-	case AgentExecutionPolicyWorkflowGated:
-		*s = AgentExecutionPolicyWorkflowGated
-	default:
-		*s = AgentExecutionPolicy(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s AgentExecutionPolicy) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AgentExecutionPolicy) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *AgentListResponseBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -456,10 +416,6 @@ func (s *AgentResource) encodeFields(e *jx.Encoder) {
 		s.Runtime.Encode(e)
 	}
 	{
-		e.FieldStart("executionPolicy")
-		s.ExecutionPolicy.Encode(e)
-	}
-	{
 		e.FieldStart("serviceAccountId")
 		e.Str(s.ServiceAccountId)
 	}
@@ -533,7 +489,7 @@ func (s *AgentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAgentResource = [26]string{
+var jsonFieldsNameOfAgentResource = [25]string{
 	0:  "id",
 	1:  "groupId",
 	2:  "slug",
@@ -541,25 +497,24 @@ var jsonFieldsNameOfAgentResource = [26]string{
 	4:  "description",
 	5:  "instructions",
 	6:  "runtime",
-	7:  "executionPolicy",
-	8:  "serviceAccountId",
-	9:  "threadId",
-	10: "modelId",
-	11: "reasoningEffort",
-	12: "mode",
-	13: "approvalMode",
-	14: "status",
-	15: "activity",
-	16: "recentMessage",
-	17: "unread",
-	18: "taskSummary",
-	19: "pendingAction",
-	20: "subagents",
-	21: "lastTurn",
-	22: "webhook",
-	23: "creator",
-	24: "createdAt",
-	25: "updatedAt",
+	7:  "serviceAccountId",
+	8:  "threadId",
+	9:  "modelId",
+	10: "reasoningEffort",
+	11: "mode",
+	12: "approvalMode",
+	13: "status",
+	14: "activity",
+	15: "recentMessage",
+	16: "unread",
+	17: "taskSummary",
+	18: "pendingAction",
+	19: "subagents",
+	20: "lastTurn",
+	21: "webhook",
+	22: "creator",
+	23: "createdAt",
+	24: "updatedAt",
 }
 
 // Decode decodes AgentResource from json.
@@ -651,18 +606,8 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"runtime\"")
 			}
-		case "executionPolicy":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				if err := s.ExecutionPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"executionPolicy\"")
-			}
 		case "serviceAccountId":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.ServiceAccountId = string(v)
@@ -674,7 +619,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"serviceAccountId\"")
 			}
 		case "threadId":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.ThreadId = string(v)
@@ -686,7 +631,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"threadId\"")
 			}
 		case "modelId":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.ModelId = string(v)
@@ -698,7 +643,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"modelId\"")
 			}
 		case "reasoningEffort":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.ReasoningEffort.Decode(d); err != nil {
 					return err
@@ -708,7 +653,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reasoningEffort\"")
 			}
 		case "mode":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Mode.Decode(d); err != nil {
 					return err
@@ -718,7 +663,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mode\"")
 			}
 		case "approvalMode":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ApprovalMode.Decode(d); err != nil {
 					return err
@@ -728,7 +673,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"approvalMode\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -738,7 +683,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "activity":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Activity.Decode(d); err != nil {
 					return err
@@ -748,7 +693,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activity\"")
 			}
 		case "recentMessage":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.RecentMessage.Decode(d); err != nil {
 					return err
@@ -758,7 +703,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recentMessage\"")
 			}
 		case "unread":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.Unread = bool(v)
@@ -770,7 +715,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unread\"")
 			}
 		case "taskSummary":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.TaskSummary.Decode(d); err != nil {
 					return err
@@ -780,7 +725,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"taskSummary\"")
 			}
 		case "pendingAction":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.PendingAction.Decode(d); err != nil {
 					return err
@@ -790,7 +735,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pendingAction\"")
 			}
 		case "subagents":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.Subagents.Decode(d); err != nil {
 					return err
@@ -800,7 +745,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subagents\"")
 			}
 		case "lastTurn":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.LastTurn.Decode(d); err != nil {
 					return err
@@ -810,7 +755,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastTurn\"")
 			}
 		case "webhook":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.Webhook.Decode(d); err != nil {
 					return err
@@ -820,7 +765,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"webhook\"")
 			}
 		case "creator":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.Creator.Decode(d); err != nil {
 					return err
@@ -830,7 +775,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"creator\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -842,7 +787,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -866,7 +811,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000011,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5535,12 +5480,6 @@ func (s *CreateAgentRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ExecutionPolicy.Set {
-			e.FieldStart("executionPolicy")
-			s.ExecutionPolicy.Encode(e)
-		}
-	}
-	{
 		if s.ModelId.Set {
 			e.FieldStart("modelId")
 			s.ModelId.Encode(e)
@@ -5572,19 +5511,18 @@ func (s *CreateAgentRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateAgentRequestBody = [12]string{
+var jsonFieldsNameOfCreateAgentRequestBody = [11]string{
 	0:  "groupId",
 	1:  "slug",
 	2:  "name",
 	3:  "description",
 	4:  "instructions",
 	5:  "runtime",
-	6:  "executionPolicy",
-	7:  "modelId",
-	8:  "reasoningEffort",
-	9:  "approvalMode",
-	10: "webhookEnabled",
-	11: "webhookDebounceSeconds",
+	6:  "modelId",
+	7:  "reasoningEffort",
+	8:  "approvalMode",
+	9:  "webhookEnabled",
+	10: "webhookDebounceSeconds",
 }
 
 // Decode decodes CreateAgentRequestBody from json.
@@ -5659,16 +5597,6 @@ func (s *CreateAgentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"runtime\"")
-			}
-		case "executionPolicy":
-			if err := func() error {
-				s.ExecutionPolicy.Reset()
-				if err := s.ExecutionPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"executionPolicy\"")
 			}
 		case "modelId":
 			if err := func() error {
@@ -6864,12 +6792,6 @@ func (s *CreateGroupRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ExecutionPolicy.Set {
-			e.FieldStart("executionPolicy")
-			s.ExecutionPolicy.Encode(e)
-		}
-	}
-	{
 		if s.ModelId.Set {
 			e.FieldStart("modelId")
 			s.ModelId.Encode(e)
@@ -6901,18 +6823,17 @@ func (s *CreateGroupRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateGroupRequestBody = [11]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "instructions",
-	4:  "runtime",
-	5:  "executionPolicy",
-	6:  "modelId",
-	7:  "reasoningEffort",
-	8:  "approvalMode",
-	9:  "webhookEnabled",
-	10: "webhookDebounceSeconds",
+var jsonFieldsNameOfCreateGroupRequestBody = [10]string{
+	0: "slug",
+	1: "name",
+	2: "description",
+	3: "instructions",
+	4: "runtime",
+	5: "modelId",
+	6: "reasoningEffort",
+	7: "approvalMode",
+	8: "webhookEnabled",
+	9: "webhookDebounceSeconds",
 }
 
 // Decode decodes CreateGroupRequestBody from json.
@@ -6977,16 +6898,6 @@ func (s *CreateGroupRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"runtime\"")
-			}
-		case "executionPolicy":
-			if err := func() error {
-				s.ExecutionPolicy.Reset()
-				if err := s.ExecutionPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"executionPolicy\"")
 			}
 		case "modelId":
 			if err := func() error {
@@ -8141,12 +8052,6 @@ func (s *CreateWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.RequirePersonalUser.Set {
-			e.FieldStart("requirePersonalUser")
-			s.RequirePersonalUser.Encode(e)
-		}
-	}
-	{
 		if s.Visibility.Set {
 			e.FieldStart("visibility")
 			s.Visibility.Encode(e)
@@ -8166,16 +8071,15 @@ func (s *CreateWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateWorkflowRequestBody = [9]string{
+var jsonFieldsNameOfCreateWorkflowRequestBody = [8]string{
 	0: "slug",
 	1: "name",
 	2: "description",
 	3: "whenToUse",
 	4: "eligibilityRules",
-	5: "requirePersonalUser",
-	6: "visibility",
-	7: "inputSchema",
-	8: "nodes",
+	5: "visibility",
+	6: "inputSchema",
+	7: "nodes",
 }
 
 // Decode decodes CreateWorkflowRequestBody from json.
@@ -8183,7 +8087,7 @@ func (s *CreateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode CreateWorkflowRequestBody to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -8241,16 +8145,6 @@ func (s *CreateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"eligibilityRules\"")
 			}
-		case "requirePersonalUser":
-			if err := func() error {
-				s.RequirePersonalUser.Reset()
-				if err := s.RequirePersonalUser.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "visibility":
 			if err := func() error {
 				s.Visibility.Reset()
@@ -8262,7 +8156,7 @@ func (s *CreateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"visibility\"")
 			}
 		case "inputSchema":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.InputSchema.Decode(d); err != nil {
 					return err
@@ -8272,7 +8166,7 @@ func (s *CreateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inputSchema\"")
 			}
 		case "nodes":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Nodes = make([]WorkflowNode, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -8298,9 +8192,8 @@ func (s *CreateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b10000011,
-		0b00000001,
+	for i, mask := range [1]uint8{
+		0b11000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -18977,39 +18870,6 @@ func (s *NilWorkflowStepRunResourceOutputs) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes AgentExecutionPolicy as json.
-func (o OptAgentExecutionPolicy) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes AgentExecutionPolicy from json.
-func (o *OptAgentExecutionPolicy) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptAgentExecutionPolicy to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptAgentExecutionPolicy) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptAgentExecutionPolicy) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes AgentRuntime as json.
 func (o OptAgentRuntime) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -21512,6 +21372,39 @@ func (s *OptWorkflowAssignmentPhase) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes WorkflowInFlightPolicy as json.
+func (o OptWorkflowInFlightPolicy) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes WorkflowInFlightPolicy from json.
+func (o *OptWorkflowInFlightPolicy) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptWorkflowInFlightPolicy to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptWorkflowInFlightPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptWorkflowInFlightPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes WorkflowNotifyPolicy as json.
 func (o OptWorkflowNotifyPolicy) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -22721,11 +22614,18 @@ func (s *PublishWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 			s.WakeStakeholderAgents.Encode(e)
 		}
 	}
+	{
+		if s.InFlightPolicy.Set {
+			e.FieldStart("inFlightPolicy")
+			s.InFlightPolicy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfPublishWorkflowRequestBody = [2]string{
+var jsonFieldsNameOfPublishWorkflowRequestBody = [3]string{
 	0: "changeSummary",
 	1: "wakeStakeholderAgents",
+	2: "inFlightPolicy",
 }
 
 // Decode decodes PublishWorkflowRequestBody from json.
@@ -22758,6 +22658,16 @@ func (s *PublishWorkflowRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"wakeStakeholderAgents\"")
+			}
+		case "inFlightPolicy":
+			if err := func() error {
+				s.InFlightPolicy.Reset()
+				if err := s.InFlightPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inFlightPolicy\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -24118,10 +24028,17 @@ func (s *RollbackWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("changeSummary")
 		e.Str(s.ChangeSummary)
 	}
+	{
+		if s.InFlightPolicy.Set {
+			e.FieldStart("inFlightPolicy")
+			s.InFlightPolicy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfRollbackWorkflowRequestBody = [1]string{
+var jsonFieldsNameOfRollbackWorkflowRequestBody = [2]string{
 	0: "changeSummary",
+	1: "inFlightPolicy",
 }
 
 // Decode decodes RollbackWorkflowRequestBody from json.
@@ -24144,6 +24061,16 @@ func (s *RollbackWorkflowRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"changeSummary\"")
+			}
+		case "inFlightPolicy":
+			if err := func() error {
+				s.InFlightPolicy.Reset()
+				if err := s.InFlightPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inFlightPolicy\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -28526,10 +28453,6 @@ func (s *SimulateWorkflowNodePreview) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
-		e.FieldStart("requirePersonalUser")
-		e.Bool(s.RequirePersonalUser)
-	}
-	{
 		e.FieldStart("willExecute")
 		e.Bool(s.WillExecute)
 	}
@@ -28543,14 +28466,13 @@ func (s *SimulateWorkflowNodePreview) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSimulateWorkflowNodePreview = [7]string{
+var jsonFieldsNameOfSimulateWorkflowNodePreview = [6]string{
 	0: "nodeId",
 	1: "name",
 	2: "type",
-	3: "requirePersonalUser",
-	4: "willExecute",
-	5: "skipReason",
-	6: "slaSeconds",
+	3: "willExecute",
+	4: "skipReason",
+	5: "slaSeconds",
 }
 
 // Decode decodes SimulateWorkflowNodePreview from json.
@@ -28596,20 +28518,8 @@ func (s *SimulateWorkflowNodePreview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
-		case "requirePersonalUser":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Bool()
-				s.RequirePersonalUser = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "willExecute":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.WillExecute = bool(v)
@@ -28621,7 +28531,7 @@ func (s *SimulateWorkflowNodePreview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"willExecute\"")
 			}
 		case "skipReason":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.SkipReason.Decode(d); err != nil {
 					return err
@@ -28631,7 +28541,7 @@ func (s *SimulateWorkflowNodePreview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"skipReason\"")
 			}
 		case "slaSeconds":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.SlaSeconds = int64(v)
@@ -28652,7 +28562,7 @@ func (s *SimulateWorkflowNodePreview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -28885,10 +28795,6 @@ func (s *SimulateWorkflowResponseBody) encodeFields(e *jx.Encoder) {
 		e.Int64(s.EstimatedDurationSeconds)
 	}
 	{
-		e.FieldStart("hasPersonalUserApprovalOnPath")
-		e.Bool(s.HasPersonalUserApprovalOnPath)
-	}
-	{
 		e.FieldStart("nodes")
 		e.ArrStart()
 		for _, elem := range s.Nodes {
@@ -28898,11 +28804,10 @@ func (s *SimulateWorkflowResponseBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSimulateWorkflowResponseBody = [4]string{
+var jsonFieldsNameOfSimulateWorkflowResponseBody = [3]string{
 	0: "revision",
 	1: "estimatedDurationSeconds",
-	2: "hasPersonalUserApprovalOnPath",
-	3: "nodes",
+	2: "nodes",
 }
 
 // Decode decodes SimulateWorkflowResponseBody from json.
@@ -28938,20 +28843,8 @@ func (s *SimulateWorkflowResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"estimatedDurationSeconds\"")
 			}
-		case "hasPersonalUserApprovalOnPath":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Bool()
-				s.HasPersonalUserApprovalOnPath = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"hasPersonalUserApprovalOnPath\"")
-			}
 		case "nodes":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				s.Nodes = make([]SimulateWorkflowNodePreview, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -28978,7 +28871,7 @@ func (s *SimulateWorkflowResponseBody) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -37349,12 +37242,6 @@ func (s *UpdateAgentRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ExecutionPolicy.Set {
-			e.FieldStart("executionPolicy")
-			s.ExecutionPolicy.Encode(e)
-		}
-	}
-	{
 		if s.ModelId.Set {
 			e.FieldStart("modelId")
 			s.ModelId.Encode(e)
@@ -37386,19 +37273,18 @@ func (s *UpdateAgentRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateAgentRequestBody = [12]string{
+var jsonFieldsNameOfUpdateAgentRequestBody = [11]string{
 	0:  "groupId",
 	1:  "slug",
 	2:  "name",
 	3:  "description",
 	4:  "instructions",
 	5:  "runtime",
-	6:  "executionPolicy",
-	7:  "modelId",
-	8:  "reasoningEffort",
-	9:  "approvalMode",
-	10: "webhookEnabled",
-	11: "webhookDebounceSeconds",
+	6:  "modelId",
+	7:  "reasoningEffort",
+	8:  "approvalMode",
+	9:  "webhookEnabled",
+	10: "webhookDebounceSeconds",
 }
 
 // Decode decodes UpdateAgentRequestBody from json.
@@ -37468,16 +37354,6 @@ func (s *UpdateAgentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"runtime\"")
-			}
-		case "executionPolicy":
-			if err := func() error {
-				s.ExecutionPolicy.Reset()
-				if err := s.ExecutionPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"executionPolicy\"")
 			}
 		case "modelId":
 			if err := func() error {
@@ -38454,12 +38330,6 @@ func (s *UpdateGroupRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ExecutionPolicy.Set {
-			e.FieldStart("executionPolicy")
-			s.ExecutionPolicy.Encode(e)
-		}
-	}
-	{
 		if s.ModelId.Set {
 			e.FieldStart("modelId")
 			s.ModelId.Encode(e)
@@ -38491,18 +38361,17 @@ func (s *UpdateGroupRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateGroupRequestBody = [11]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "instructions",
-	4:  "runtime",
-	5:  "executionPolicy",
-	6:  "modelId",
-	7:  "reasoningEffort",
-	8:  "approvalMode",
-	9:  "webhookEnabled",
-	10: "webhookDebounceSeconds",
+var jsonFieldsNameOfUpdateGroupRequestBody = [10]string{
+	0: "slug",
+	1: "name",
+	2: "description",
+	3: "instructions",
+	4: "runtime",
+	5: "modelId",
+	6: "reasoningEffort",
+	7: "approvalMode",
+	8: "webhookEnabled",
+	9: "webhookDebounceSeconds",
 }
 
 // Decode decodes UpdateGroupRequestBody from json.
@@ -38562,16 +38431,6 @@ func (s *UpdateGroupRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"runtime\"")
-			}
-		case "executionPolicy":
-			if err := func() error {
-				s.ExecutionPolicy.Reset()
-				if err := s.ExecutionPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"executionPolicy\"")
 			}
 		case "modelId":
 			if err := func() error {
@@ -39404,12 +39263,6 @@ func (s *UpdateWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.RequirePersonalUser.Set {
-			e.FieldStart("requirePersonalUser")
-			s.RequirePersonalUser.Encode(e)
-		}
-	}
-	{
 		if s.Visibility.Set {
 			e.FieldStart("visibility")
 			s.Visibility.Encode(e)
@@ -39433,16 +39286,15 @@ func (s *UpdateWorkflowRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateWorkflowRequestBody = [9]string{
+var jsonFieldsNameOfUpdateWorkflowRequestBody = [8]string{
 	0: "name",
 	1: "description",
 	2: "whenToUse",
 	3: "eligibilityRules",
 	4: "status",
-	5: "requirePersonalUser",
-	6: "visibility",
-	7: "inputSchema",
-	8: "nodes",
+	5: "visibility",
+	6: "inputSchema",
+	7: "nodes",
 }
 
 // Decode decodes UpdateWorkflowRequestBody from json.
@@ -39502,16 +39354,6 @@ func (s *UpdateWorkflowRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "requirePersonalUser":
-			if err := func() error {
-				s.RequirePersonalUser.Reset()
-				if err := s.RequirePersonalUser.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
 			}
 		case "visibility":
 			if err := func() error {
@@ -41758,6 +41600,48 @@ func (s *WorkflowEventResourcePayload) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes WorkflowInFlightPolicy as json.
+func (s WorkflowInFlightPolicy) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WorkflowInFlightPolicy from json.
+func (s *WorkflowInFlightPolicy) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WorkflowInFlightPolicy to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WorkflowInFlightPolicy(v) {
+	case WorkflowInFlightPolicyKeepRunning:
+		*s = WorkflowInFlightPolicyKeepRunning
+	case WorkflowInFlightPolicyReturnInFlight:
+		*s = WorkflowInFlightPolicyReturnInFlight
+	case WorkflowInFlightPolicyCancelInFlight:
+		*s = WorkflowInFlightPolicyCancelInFlight
+	default:
+		*s = WorkflowInFlightPolicy(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WorkflowInFlightPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WorkflowInFlightPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes WorkflowJoinMode as json.
 func (s WorkflowJoinMode) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -41960,12 +41844,6 @@ func (s *WorkflowNode) encodeFields(e *jx.Encoder) {
 		s.Quorum.Encode(e)
 	}
 	{
-		if s.RequirePersonalUser.Set {
-			e.FieldStart("requirePersonalUser")
-			s.RequirePersonalUser.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("slaSeconds")
 		e.Int64(s.SlaSeconds)
 	}
@@ -41983,7 +41861,7 @@ func (s *WorkflowNode) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkflowNode = [13]string{
+var jsonFieldsNameOfWorkflowNode = [12]string{
 	0:  "id",
 	1:  "name",
 	2:  "description",
@@ -41993,10 +41871,9 @@ var jsonFieldsNameOfWorkflowNode = [13]string{
 	6:  "condition",
 	7:  "assignees",
 	8:  "quorum",
-	9:  "requirePersonalUser",
-	10: "slaSeconds",
-	11: "outputSchema",
-	12: "compensation",
+	9:  "slaSeconds",
+	10: "outputSchema",
+	11: "compensation",
 }
 
 // Decode decodes WorkflowNode from json.
@@ -42122,18 +41999,8 @@ func (s *WorkflowNode) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"quorum\"")
 			}
-		case "requirePersonalUser":
-			if err := func() error {
-				s.RequirePersonalUser.Reset()
-				if err := s.RequirePersonalUser.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "slaSeconds":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int64()
 				s.SlaSeconds = int64(v)
@@ -42175,7 +42042,7 @@ func (s *WorkflowNode) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b10111111,
-		0b00000101,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -42441,10 +42308,6 @@ func (s *WorkflowResource) encodeFields(e *jx.Encoder) {
 		s.Status.Encode(e)
 	}
 	{
-		e.FieldStart("requirePersonalUser")
-		e.Bool(s.RequirePersonalUser)
-	}
-	{
 		e.FieldStart("visibility")
 		s.Visibility.Encode(e)
 	}
@@ -42455,6 +42318,10 @@ func (s *WorkflowResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("draftRevision")
 		s.DraftRevision.Encode(e)
+	}
+	{
+		e.FieldStart("inFlightRunCount")
+		e.Int64(s.InFlightRunCount)
 	}
 	{
 		e.FieldStart("minDurationSeconds")
@@ -42510,10 +42377,10 @@ var jsonFieldsNameOfWorkflowResource = [22]string{
 	4:  "whenToUse",
 	5:  "eligibilityRules",
 	6:  "status",
-	7:  "requirePersonalUser",
-	8:  "visibility",
-	9:  "activeRevision",
-	10: "draftRevision",
+	7:  "visibility",
+	8:  "activeRevision",
+	9:  "draftRevision",
+	10: "inFlightRunCount",
 	11: "minDurationSeconds",
 	12: "maxDurationSeconds",
 	13: "canManage",
@@ -42618,20 +42485,8 @@ func (s *WorkflowResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
-		case "requirePersonalUser":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Bool()
-				s.RequirePersonalUser = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "visibility":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Visibility.Decode(d); err != nil {
 					return err
@@ -42641,7 +42496,7 @@ func (s *WorkflowResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"visibility\"")
 			}
 		case "activeRevision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int64()
 				s.ActiveRevision = int64(v)
@@ -42653,7 +42508,7 @@ func (s *WorkflowResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activeRevision\"")
 			}
 		case "draftRevision":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.DraftRevision.Decode(d); err != nil {
 					return err
@@ -42661,6 +42516,18 @@ func (s *WorkflowResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"draftRevision\"")
+			}
+		case "inFlightRunCount":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int64()
+				s.InFlightRunCount = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inFlightRunCount\"")
 			}
 		case "minDurationSeconds":
 			requiredBitSet[1] |= 1 << 3
@@ -42978,10 +42845,6 @@ func (s *WorkflowRevisionResource) encodeFields(e *jx.Encoder) {
 		s.State.Encode(e)
 	}
 	{
-		e.FieldStart("requirePersonalUser")
-		e.Bool(s.RequirePersonalUser)
-	}
-	{
 		e.FieldStart("inputSchema")
 		s.InputSchema.Encode(e)
 	}
@@ -43023,21 +42886,20 @@ func (s *WorkflowRevisionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkflowRevisionResource = [14]string{
+var jsonFieldsNameOfWorkflowRevisionResource = [13]string{
 	0:  "id",
 	1:  "workflowId",
 	2:  "revision",
 	3:  "state",
-	4:  "requirePersonalUser",
-	5:  "inputSchema",
-	6:  "nodes",
-	7:  "minDurationSeconds",
-	8:  "maxDurationSeconds",
-	9:  "restoredFromRevision",
-	10: "changeSummary",
-	11: "publishedBy",
-	12: "publishedAt",
-	13: "createdAt",
+	4:  "inputSchema",
+	5:  "nodes",
+	6:  "minDurationSeconds",
+	7:  "maxDurationSeconds",
+	8:  "restoredFromRevision",
+	9:  "changeSummary",
+	10: "publishedBy",
+	11: "publishedAt",
+	12: "createdAt",
 }
 
 // Decode decodes WorkflowRevisionResource from json.
@@ -43095,20 +42957,8 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"state\"")
 			}
-		case "requirePersonalUser":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Bool()
-				s.RequirePersonalUser = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "inputSchema":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.InputSchema.Decode(d); err != nil {
 					return err
@@ -43118,7 +42968,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inputSchema\"")
 			}
 		case "nodes":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				s.Nodes = make([]WorkflowNode, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -43136,7 +42986,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"nodes\"")
 			}
 		case "minDurationSeconds":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.MinDurationSeconds = int64(v)
@@ -43148,7 +42998,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"minDurationSeconds\"")
 			}
 		case "maxDurationSeconds":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int64()
 				s.MaxDurationSeconds = int64(v)
@@ -43160,7 +43010,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"maxDurationSeconds\"")
 			}
 		case "restoredFromRevision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.RestoredFromRevision.Decode(d); err != nil {
 					return err
@@ -43170,7 +43020,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"restoredFromRevision\"")
 			}
 		case "changeSummary":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.ChangeSummary = string(v)
@@ -43182,7 +43032,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"changeSummary\"")
 			}
 		case "publishedBy":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.PublishedBy.Decode(d); err != nil {
 					return err
@@ -43192,7 +43042,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"publishedBy\"")
 			}
 		case "publishedAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.PublishedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -43202,7 +43052,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"publishedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -43224,7 +43074,7 @@ func (s *WorkflowRevisionResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -43480,6 +43330,10 @@ func (s *WorkflowRunResource) encodeFields(e *jx.Encoder) {
 		e.Int64(s.WorkflowRevision)
 	}
 	{
+		e.FieldStart("activeWorkflowRevision")
+		e.Int64(s.ActiveWorkflowRevision)
+	}
+	{
 		e.FieldStart("externalRef")
 		s.ExternalRef.Encode(e)
 	}
@@ -43585,35 +43439,36 @@ func (s *WorkflowRunResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkflowRunResource = [28]string{
+var jsonFieldsNameOfWorkflowRunResource = [29]string{
 	0:  "id",
 	1:  "workflowId",
 	2:  "workflowSlug",
 	3:  "workflowName",
 	4:  "workflowRevision",
-	5:  "externalRef",
-	6:  "title",
-	7:  "status",
-	8:  "initiatorId",
-	9:  "sourceThreadId",
-	10: "notifyPolicy",
-	11: "inputs",
-	12: "activeStepNames",
-	13: "estimatedDurationSeconds",
-	14: "estimatedCompletionAt",
-	15: "dueAt",
-	16: "slaBreachedAt",
-	17: "isSlaBreached",
-	18: "overdueSeconds",
-	19: "canAct",
-	20: "canHalt",
-	21: "closeReason",
-	22: "steps",
-	23: "events",
-	24: "definition",
-	25: "startedAt",
-	26: "completedAt",
-	27: "updatedAt",
+	5:  "activeWorkflowRevision",
+	6:  "externalRef",
+	7:  "title",
+	8:  "status",
+	9:  "initiatorId",
+	10: "sourceThreadId",
+	11: "notifyPolicy",
+	12: "inputs",
+	13: "activeStepNames",
+	14: "estimatedDurationSeconds",
+	15: "estimatedCompletionAt",
+	16: "dueAt",
+	17: "slaBreachedAt",
+	18: "isSlaBreached",
+	19: "overdueSeconds",
+	20: "canAct",
+	21: "canHalt",
+	22: "closeReason",
+	23: "steps",
+	24: "events",
+	25: "definition",
+	26: "startedAt",
+	27: "completedAt",
+	28: "updatedAt",
 }
 
 // Decode decodes WorkflowRunResource from json.
@@ -43685,8 +43540,20 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"workflowRevision\"")
 			}
-		case "externalRef":
+		case "activeWorkflowRevision":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int64()
+				s.ActiveWorkflowRevision = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"activeWorkflowRevision\"")
+			}
+		case "externalRef":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.ExternalRef.Decode(d); err != nil {
 					return err
@@ -43696,7 +43563,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"externalRef\"")
 			}
 		case "title":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Title = string(v)
@@ -43708,7 +43575,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"title\"")
 			}
 		case "status":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -43718,7 +43585,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "initiatorId":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.InitiatorId = string(v)
@@ -43730,7 +43597,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"initiatorId\"")
 			}
 		case "sourceThreadId":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.SourceThreadId.Decode(d); err != nil {
 					return err
@@ -43740,7 +43607,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sourceThreadId\"")
 			}
 		case "notifyPolicy":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.NotifyPolicy.Decode(d); err != nil {
 					return err
@@ -43750,7 +43617,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"notifyPolicy\"")
 			}
 		case "inputs":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Inputs.Decode(d); err != nil {
 					return err
@@ -43760,7 +43627,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inputs\"")
 			}
 		case "activeStepNames":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.ActiveStepNames = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -43780,7 +43647,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activeStepNames\"")
 			}
 		case "estimatedDurationSeconds":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.EstimatedDurationSeconds = int64(v)
@@ -43792,7 +43659,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"estimatedDurationSeconds\"")
 			}
 		case "estimatedCompletionAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -43802,7 +43669,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"estimatedCompletionAt\"")
 			}
 		case "dueAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.DueAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -43812,7 +43679,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dueAt\"")
 			}
 		case "slaBreachedAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.SlaBreachedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -43822,7 +43689,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"slaBreachedAt\"")
 			}
 		case "isSlaBreached":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.IsSlaBreached = bool(v)
@@ -43834,7 +43701,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"isSlaBreached\"")
 			}
 		case "overdueSeconds":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
 				s.OverdueSeconds = int64(v)
@@ -43846,7 +43713,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"overdueSeconds\"")
 			}
 		case "canAct":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
 				s.CanAct = bool(v)
@@ -43858,7 +43725,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"canAct\"")
 			}
 		case "canHalt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.CanHalt = bool(v)
@@ -43870,7 +43737,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"canHalt\"")
 			}
 		case "closeReason":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.CloseReason.Decode(d); err != nil {
 					return err
@@ -43880,7 +43747,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"closeReason\"")
 			}
 		case "steps":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				s.Steps = make([]WorkflowStepRunResource, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -43898,7 +43765,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"steps\"")
 			}
 		case "events":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				s.Events = make([]WorkflowEventResource, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -43916,7 +43783,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"events\"")
 			}
 		case "definition":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.Definition.Decode(d); err != nil {
 					return err
@@ -43926,7 +43793,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"definition\"")
 			}
 		case "startedAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.StartedAt = v
@@ -43938,7 +43805,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"startedAt\"")
 			}
 		case "completedAt":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -43948,7 +43815,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"completedAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -43972,7 +43839,7 @@ func (s *WorkflowRunResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -44158,6 +44025,10 @@ func (s *WorkflowRunSummaryResource) encodeFields(e *jx.Encoder) {
 		e.Int64(s.WorkflowRevision)
 	}
 	{
+		e.FieldStart("activeWorkflowRevision")
+		e.Int64(s.ActiveWorkflowRevision)
+	}
+	{
 		e.FieldStart("externalRef")
 		s.ExternalRef.Encode(e)
 	}
@@ -44235,30 +44106,31 @@ func (s *WorkflowRunSummaryResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkflowRunSummaryResource = [23]string{
+var jsonFieldsNameOfWorkflowRunSummaryResource = [24]string{
 	0:  "id",
 	1:  "workflowId",
 	2:  "workflowSlug",
 	3:  "workflowName",
 	4:  "workflowRevision",
-	5:  "externalRef",
-	6:  "title",
-	7:  "status",
-	8:  "initiatorId",
-	9:  "sourceThreadId",
-	10: "notifyPolicy",
-	11: "activeStepNames",
-	12: "estimatedDurationSeconds",
-	13: "estimatedCompletionAt",
-	14: "dueAt",
-	15: "slaBreachedAt",
-	16: "isSlaBreached",
-	17: "overdueSeconds",
-	18: "canAct",
-	19: "closeReason",
-	20: "startedAt",
-	21: "completedAt",
-	22: "updatedAt",
+	5:  "activeWorkflowRevision",
+	6:  "externalRef",
+	7:  "title",
+	8:  "status",
+	9:  "initiatorId",
+	10: "sourceThreadId",
+	11: "notifyPolicy",
+	12: "activeStepNames",
+	13: "estimatedDurationSeconds",
+	14: "estimatedCompletionAt",
+	15: "dueAt",
+	16: "slaBreachedAt",
+	17: "isSlaBreached",
+	18: "overdueSeconds",
+	19: "canAct",
+	20: "closeReason",
+	21: "startedAt",
+	22: "completedAt",
+	23: "updatedAt",
 }
 
 // Decode decodes WorkflowRunSummaryResource from json.
@@ -44330,8 +44202,20 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"workflowRevision\"")
 			}
-		case "externalRef":
+		case "activeWorkflowRevision":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int64()
+				s.ActiveWorkflowRevision = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"activeWorkflowRevision\"")
+			}
+		case "externalRef":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.ExternalRef.Decode(d); err != nil {
 					return err
@@ -44341,7 +44225,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"externalRef\"")
 			}
 		case "title":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Title = string(v)
@@ -44353,7 +44237,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"title\"")
 			}
 		case "status":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -44363,7 +44247,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "initiatorId":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.InitiatorId = string(v)
@@ -44375,7 +44259,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"initiatorId\"")
 			}
 		case "sourceThreadId":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.SourceThreadId.Decode(d); err != nil {
 					return err
@@ -44385,7 +44269,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sourceThreadId\"")
 			}
 		case "notifyPolicy":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.NotifyPolicy.Decode(d); err != nil {
 					return err
@@ -44395,7 +44279,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"notifyPolicy\"")
 			}
 		case "activeStepNames":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.ActiveStepNames = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -44415,7 +44299,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activeStepNames\"")
 			}
 		case "estimatedDurationSeconds":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.EstimatedDurationSeconds = int64(v)
@@ -44427,7 +44311,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"estimatedDurationSeconds\"")
 			}
 		case "estimatedCompletionAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44437,7 +44321,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"estimatedCompletionAt\"")
 			}
 		case "dueAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.DueAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44447,7 +44331,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dueAt\"")
 			}
 		case "slaBreachedAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.SlaBreachedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44457,7 +44341,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"slaBreachedAt\"")
 			}
 		case "isSlaBreached":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.IsSlaBreached = bool(v)
@@ -44469,7 +44353,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"isSlaBreached\"")
 			}
 		case "overdueSeconds":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.OverdueSeconds = int64(v)
@@ -44481,7 +44365,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"overdueSeconds\"")
 			}
 		case "canAct":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.CanAct = bool(v)
@@ -44493,7 +44377,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"canAct\"")
 			}
 		case "closeReason":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.CloseReason.Decode(d); err != nil {
 					return err
@@ -44503,7 +44387,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"closeReason\"")
 			}
 		case "startedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.StartedAt = v
@@ -44515,7 +44399,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"startedAt\"")
 			}
 		case "completedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44525,7 +44409,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"completedAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -44548,7 +44432,7 @@ func (s *WorkflowRunSummaryResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -44668,10 +44552,6 @@ func (s *WorkflowStepRunResource) encodeFields(e *jx.Encoder) {
 		s.NodeType.Encode(e)
 	}
 	{
-		e.FieldStart("requirePersonalUser")
-		e.Bool(s.RequirePersonalUser)
-	}
-	{
 		e.FieldStart("isCompensation")
 		e.Bool(s.IsCompensation)
 	}
@@ -44721,24 +44601,23 @@ func (s *WorkflowStepRunResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkflowStepRunResource = [17]string{
+var jsonFieldsNameOfWorkflowStepRunResource = [16]string{
 	0:  "id",
 	1:  "runId",
 	2:  "nodeId",
 	3:  "nodeName",
 	4:  "nodeType",
-	5:  "requirePersonalUser",
-	6:  "isCompensation",
-	7:  "attempt",
-	8:  "status",
-	9:  "quorum",
-	10: "slaSeconds",
-	11: "outputs",
-	12: "assignments",
-	13: "startedAt",
-	14: "dueAt",
-	15: "slaBreachedAt",
-	16: "completedAt",
+	5:  "isCompensation",
+	6:  "attempt",
+	7:  "status",
+	8:  "quorum",
+	9:  "slaSeconds",
+	10: "outputs",
+	11: "assignments",
+	12: "startedAt",
+	13: "dueAt",
+	14: "slaBreachedAt",
+	15: "completedAt",
 }
 
 // Decode decodes WorkflowStepRunResource from json.
@@ -44746,7 +44625,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode WorkflowStepRunResource to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -44808,20 +44687,8 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"nodeType\"")
 			}
-		case "requirePersonalUser":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Bool()
-				s.RequirePersonalUser = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requirePersonalUser\"")
-			}
 		case "isCompensation":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.IsCompensation = bool(v)
@@ -44833,7 +44700,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"isCompensation\"")
 			}
 		case "attempt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.Attempt = int64(v)
@@ -44845,7 +44712,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"attempt\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -44855,7 +44722,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "quorum":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Quorum.Decode(d); err != nil {
 					return err
@@ -44865,7 +44732,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"quorum\"")
 			}
 		case "slaSeconds":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int64()
 				s.SlaSeconds = int64(v)
@@ -44877,7 +44744,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"slaSeconds\"")
 			}
 		case "outputs":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Outputs.Decode(d); err != nil {
 					return err
@@ -44887,7 +44754,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"outputs\"")
 			}
 		case "assignments":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Assignments = make([]WorkflowAssignmentResource, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -44905,7 +44772,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"assignments\"")
 			}
 		case "startedAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.StartedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44915,7 +44782,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"startedAt\"")
 			}
 		case "dueAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.DueAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44925,7 +44792,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dueAt\"")
 			}
 		case "slaBreachedAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.SlaBreachedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44935,7 +44802,7 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"slaBreachedAt\"")
 			}
 		case "completedAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -44953,10 +44820,9 @@ func (s *WorkflowStepRunResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
