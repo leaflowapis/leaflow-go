@@ -3213,16 +3213,15 @@ func (s *CreateChannelRequestBodySenderPolicy) UnmarshalText(data []byte) error 
 type CreateDocumentRequestBody struct {
 	// Optional group id or slug to isolate this document to a specific agent group. Omit or pass null for
 	// project-wide access.
-	GroupId        OptNilString         `json:"groupId"`
-	Slug           OptNilString         `json:"slug"`
-	Title          string               `json:"title"`
-	Summary        OptString            `json:"summary"`
-	Format         OptDocumentFormat    `json:"format"`
-	Status         OptNilDocumentStatus `json:"status"`
-	Content        OptString            `json:"content"`
-	Tags           []string             `json:"tags"`
-	Pinned         OptBool              `json:"pinned"`
-	SourceThreadId OptString            `json:"sourceThreadId"`
+	GroupId        OptNilString      `json:"groupId"`
+	Slug           OptNilString      `json:"slug"`
+	Title          string            `json:"title"`
+	Summary        OptString         `json:"summary"`
+	Format         OptDocumentFormat `json:"format"`
+	Content        OptString         `json:"content"`
+	Tags           []string          `json:"tags"`
+	Pinned         OptBool           `json:"pinned"`
+	SourceThreadId OptString         `json:"sourceThreadId"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -3248,11 +3247,6 @@ func (s *CreateDocumentRequestBody) GetSummary() OptString {
 // GetFormat returns the value of Format.
 func (s *CreateDocumentRequestBody) GetFormat() OptDocumentFormat {
 	return s.Format
-}
-
-// GetStatus returns the value of Status.
-func (s *CreateDocumentRequestBody) GetStatus() OptNilDocumentStatus {
-	return s.Status
 }
 
 // GetContent returns the value of Content.
@@ -3298,11 +3292,6 @@ func (s *CreateDocumentRequestBody) SetSummary(val OptString) {
 // SetFormat sets the value of Format.
 func (s *CreateDocumentRequestBody) SetFormat(val OptDocumentFormat) {
 	s.Format = val
-}
-
-// SetStatus sets the value of Status.
-func (s *CreateDocumentRequestBody) SetStatus(val OptNilDocumentStatus) {
-	s.Status = val
 }
 
 // SetContent sets the value of Content.
@@ -4557,12 +4546,11 @@ func (s *DocumentListResponseBody) SetNextCursor(val NilString) {
 
 // Ref: #/components/schemas/DocumentRefResource
 type DocumentRefResource struct {
-	DocumentId string            `json:"documentId"`
-	Slug       NilString         `json:"slug"`
-	Title      string            `json:"title"`
-	Format     DocumentFormat    `json:"format"`
-	Status     NilDocumentStatus `json:"status"`
-	Revision   int64             `json:"revision"`
+	DocumentId string         `json:"documentId"`
+	Slug       NilString      `json:"slug"`
+	Title      string         `json:"title"`
+	Format     DocumentFormat `json:"format"`
+	Revision   int64          `json:"revision"`
 }
 
 // GetDocumentId returns the value of DocumentId.
@@ -4583,11 +4571,6 @@ func (s *DocumentRefResource) GetTitle() string {
 // GetFormat returns the value of Format.
 func (s *DocumentRefResource) GetFormat() DocumentFormat {
 	return s.Format
-}
-
-// GetStatus returns the value of Status.
-func (s *DocumentRefResource) GetStatus() NilDocumentStatus {
-	return s.Status
 }
 
 // GetRevision returns the value of Revision.
@@ -4615,11 +4598,6 @@ func (s *DocumentRefResource) SetFormat(val DocumentFormat) {
 	s.Format = val
 }
 
-// SetStatus sets the value of Status.
-func (s *DocumentRefResource) SetStatus(val NilDocumentStatus) {
-	s.Status = val
-}
-
 // SetRevision sets the value of Revision.
 func (s *DocumentRefResource) SetRevision(val int64) {
 	s.Revision = val
@@ -4629,18 +4607,17 @@ func (s *DocumentRefResource) SetRevision(val int64) {
 type DocumentResource struct {
 	ID string `json:"id"`
 	// Optional group id isolating this document to that group's agents; null for project-wide documents.
-	GroupId        NilString         `json:"groupId"`
-	Slug           NilString         `json:"slug"`
-	Title          string            `json:"title"`
-	Summary        string            `json:"summary"`
-	Format         DocumentFormat    `json:"format"`
-	Status         NilDocumentStatus `json:"status"`
-	Content        string            `json:"content"`
-	ContentHash    string            `json:"contentHash"`
-	Tags           []string          `json:"tags"`
-	Pinned         bool              `json:"pinned"`
-	Revision       int64             `json:"revision"`
-	SourceThreadId NilString         `json:"sourceThreadId"`
+	GroupId        NilString      `json:"groupId"`
+	Slug           NilString      `json:"slug"`
+	Title          string         `json:"title"`
+	Summary        string         `json:"summary"`
+	Format         DocumentFormat `json:"format"`
+	Content        string         `json:"content"`
+	ContentHash    string         `json:"contentHash"`
+	Tags           []string       `json:"tags"`
+	Pinned         bool           `json:"pinned"`
+	Revision       int64          `json:"revision"`
+	SourceThreadId NilString      `json:"sourceThreadId"`
 	// IAM user id (personal account or agent/group service account) that created the document.
 	CreatedBy NilString `json:"createdBy"`
 	// IAM user id that last updated the document.
@@ -4680,11 +4657,6 @@ func (s *DocumentResource) GetSummary() string {
 // GetFormat returns the value of Format.
 func (s *DocumentResource) GetFormat() DocumentFormat {
 	return s.Format
-}
-
-// GetStatus returns the value of Status.
-func (s *DocumentResource) GetStatus() NilDocumentStatus {
-	return s.Status
 }
 
 // GetContent returns the value of Content.
@@ -4780,11 +4752,6 @@ func (s *DocumentResource) SetSummary(val string) {
 // SetFormat sets the value of Format.
 func (s *DocumentResource) SetFormat(val DocumentFormat) {
 	s.Format = val
-}
-
-// SetStatus sets the value of Status.
-func (s *DocumentResource) SetStatus(val NilDocumentStatus) {
-	s.Status = val
 }
 
 // SetContent sets the value of Content.
@@ -5064,81 +5031,15 @@ func (s *DocumentRevisionSummaryResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
 }
 
-// Actionable plan lifecycle status (`draft`, `approved`, `executing`, `completed`, `archived`). Null
-// on ordinary shared documents and structured data assets that do not track execution status.
-// Ref: #/components/schemas/DocumentStatus
-type DocumentStatus string
-
-const (
-	DocumentStatusDraft     DocumentStatus = "draft"
-	DocumentStatusApproved  DocumentStatus = "approved"
-	DocumentStatusExecuting DocumentStatus = "executing"
-	DocumentStatusCompleted DocumentStatus = "completed"
-	DocumentStatusArchived  DocumentStatus = "archived"
-)
-
-// AllValues returns all DocumentStatus values.
-func (DocumentStatus) AllValues() []DocumentStatus {
-	return []DocumentStatus{
-		DocumentStatusDraft,
-		DocumentStatusApproved,
-		DocumentStatusExecuting,
-		DocumentStatusCompleted,
-		DocumentStatusArchived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s DocumentStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case DocumentStatusDraft:
-		return []byte(s), nil
-	case DocumentStatusApproved:
-		return []byte(s), nil
-	case DocumentStatusExecuting:
-		return []byte(s), nil
-	case DocumentStatusCompleted:
-		return []byte(s), nil
-	case DocumentStatusArchived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *DocumentStatus) UnmarshalText(data []byte) error {
-	switch DocumentStatus(data) {
-	case DocumentStatusDraft:
-		*s = DocumentStatusDraft
-		return nil
-	case DocumentStatusApproved:
-		*s = DocumentStatusApproved
-		return nil
-	case DocumentStatusExecuting:
-		*s = DocumentStatusExecuting
-		return nil
-	case DocumentStatusCompleted:
-		*s = DocumentStatusCompleted
-		return nil
-	case DocumentStatusArchived:
-		*s = DocumentStatusArchived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/DocumentSummaryResource
 type DocumentSummaryResource struct {
 	ID string `json:"id"`
 	// Optional group id isolating this document to that group's agents; null for project-wide documents.
-	GroupId NilString         `json:"groupId"`
-	Slug    NilString         `json:"slug"`
-	Title   string            `json:"title"`
-	Summary string            `json:"summary"`
-	Format  DocumentFormat    `json:"format"`
-	Status  NilDocumentStatus `json:"status"`
+	GroupId NilString      `json:"groupId"`
+	Slug    NilString      `json:"slug"`
+	Title   string         `json:"title"`
+	Summary string         `json:"summary"`
+	Format  DocumentFormat `json:"format"`
 	// Optional first inline image URL extracted from the document body for card cover thumbnails.
 	CoverUrl NilString `json:"coverUrl"`
 	// Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card
@@ -5187,11 +5088,6 @@ func (s *DocumentSummaryResource) GetSummary() string {
 // GetFormat returns the value of Format.
 func (s *DocumentSummaryResource) GetFormat() DocumentFormat {
 	return s.Format
-}
-
-// GetStatus returns the value of Status.
-func (s *DocumentSummaryResource) GetStatus() NilDocumentStatus {
-	return s.Status
 }
 
 // GetCoverUrl returns the value of CoverUrl.
@@ -5287,11 +5183,6 @@ func (s *DocumentSummaryResource) SetSummary(val string) {
 // SetFormat sets the value of Format.
 func (s *DocumentSummaryResource) SetFormat(val DocumentFormat) {
 	s.Format = val
-}
-
-// SetStatus sets the value of Status.
-func (s *DocumentSummaryResource) SetStatus(val NilDocumentStatus) {
-	s.Status = val
 }
 
 // SetCoverUrl sets the value of CoverUrl.
@@ -9073,51 +8964,6 @@ func (o NilDocumentResource) Or(d DocumentResource) DocumentResource {
 	return d
 }
 
-// NewNilDocumentStatus returns new NilDocumentStatus with value set to v.
-func NewNilDocumentStatus(v DocumentStatus) NilDocumentStatus {
-	return NilDocumentStatus{
-		Value: v,
-	}
-}
-
-// NilDocumentStatus is nullable DocumentStatus.
-type NilDocumentStatus struct {
-	Value DocumentStatus
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilDocumentStatus) SetTo(v DocumentStatus) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilDocumentStatus) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilDocumentStatus) SetToNull() {
-	o.Null = true
-	var v DocumentStatus
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilDocumentStatus) Get() (v DocumentStatus, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilDocumentStatus) Or(d DocumentStatus) DocumentStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilFileCountsResource returns new NilFileCountsResource with value set to v.
 func NewNilFileCountsResource(v FileCountsResource) NilFileCountsResource {
 	return NilFileCountsResource{
@@ -11294,52 +11140,6 @@ func (o OptDocumentFormat) Or(d DocumentFormat) DocumentFormat {
 	return d
 }
 
-// NewOptDocumentStatus returns new OptDocumentStatus with value set to v.
-func NewOptDocumentStatus(v DocumentStatus) OptDocumentStatus {
-	return OptDocumentStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptDocumentStatus is optional DocumentStatus.
-type OptDocumentStatus struct {
-	Value DocumentStatus
-	Set   bool
-}
-
-// IsSet returns true if OptDocumentStatus was set.
-func (o OptDocumentStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptDocumentStatus) Reset() {
-	var v DocumentStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptDocumentStatus) SetTo(v DocumentStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptDocumentStatus) Get() (v DocumentStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptDocumentStatus) Or(d DocumentStatus) DocumentStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -12088,74 +11888,6 @@ func (o OptNilDecideWorkflowRunRequestBodyOutputs) Get() (v DecideWorkflowRunReq
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilDecideWorkflowRunRequestBodyOutputs) Or(d DecideWorkflowRunRequestBodyOutputs) DecideWorkflowRunRequestBodyOutputs {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilDocumentStatus returns new OptNilDocumentStatus with value set to v.
-func NewOptNilDocumentStatus(v DocumentStatus) OptNilDocumentStatus {
-	return OptNilDocumentStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilDocumentStatus is optional nullable DocumentStatus.
-type OptNilDocumentStatus struct {
-	Value DocumentStatus
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilDocumentStatus was set.
-func (o OptNilDocumentStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilDocumentStatus) Reset() {
-	var v DocumentStatus
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilDocumentStatus) SetTo(v DocumentStatus) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilDocumentStatus) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilDocumentStatus) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v DocumentStatus
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilDocumentStatus) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilDocumentStatus) Get() (v DocumentStatus, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilDocumentStatus) Or(d DocumentStatus) DocumentStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16126,13 +15858,9 @@ func (s *ScheduleType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/SearchDocumentsRequestBody
 type SearchDocumentsRequestBody struct {
-	Ids    []string          `json:"ids"`
-	Format OptDocumentFormat `json:"format"`
-	Status OptDocumentStatus `json:"status"`
-	// When `true`, returns only actionable plan documents (`status IS NOT NULL`); when `false`, returns
-	// only ordinary documents (`status IS NULL`).
-	HasStatus      OptBool   `json:"hasStatus"`
-	SourceThreadId OptString `json:"sourceThreadId"`
+	Ids            []string          `json:"ids"`
+	Format         OptDocumentFormat `json:"format"`
+	SourceThreadId OptString         `json:"sourceThreadId"`
 	// Filter by group id (`"none"` returns only project-wide documents with null `groupId`).
 	GroupId    OptString `json:"groupId"`
 	Tag        OptString `json:"tag"`
@@ -16150,16 +15878,6 @@ func (s *SearchDocumentsRequestBody) GetIds() []string {
 // GetFormat returns the value of Format.
 func (s *SearchDocumentsRequestBody) GetFormat() OptDocumentFormat {
 	return s.Format
-}
-
-// GetStatus returns the value of Status.
-func (s *SearchDocumentsRequestBody) GetStatus() OptDocumentStatus {
-	return s.Status
-}
-
-// GetHasStatus returns the value of HasStatus.
-func (s *SearchDocumentsRequestBody) GetHasStatus() OptBool {
-	return s.HasStatus
 }
 
 // GetSourceThreadId returns the value of SourceThreadId.
@@ -16205,16 +15923,6 @@ func (s *SearchDocumentsRequestBody) SetIds(val []string) {
 // SetFormat sets the value of Format.
 func (s *SearchDocumentsRequestBody) SetFormat(val OptDocumentFormat) {
 	s.Format = val
-}
-
-// SetStatus sets the value of Status.
-func (s *SearchDocumentsRequestBody) SetStatus(val OptDocumentStatus) {
-	s.Status = val
-}
-
-// SetHasStatus sets the value of HasStatus.
-func (s *SearchDocumentsRequestBody) SetHasStatus(val OptBool) {
-	s.HasStatus = val
 }
 
 // SetSourceThreadId sets the value of SourceThreadId.
@@ -22609,15 +22317,14 @@ func (s *UpdateChannelRequestBodySenderPolicy) UnmarshalText(data []byte) error 
 // Ref: #/components/schemas/UpdateDocumentRequestBody
 type UpdateDocumentRequestBody struct {
 	// Move this document into a group (id or slug), or pass null to share across the whole project.
-	GroupId          OptNilString         `json:"groupId"`
-	Slug             OptNilString         `json:"slug"`
-	Title            OptString            `json:"title"`
-	Summary          OptString            `json:"summary"`
-	Status           OptNilDocumentStatus `json:"status"`
-	Content          OptString            `json:"content"`
-	Tags             []string             `json:"tags"`
-	Pinned           OptBool              `json:"pinned"`
-	ExpectedRevision OptInt64             `json:"expectedRevision"`
+	GroupId          OptNilString `json:"groupId"`
+	Slug             OptNilString `json:"slug"`
+	Title            OptString    `json:"title"`
+	Summary          OptString    `json:"summary"`
+	Content          OptString    `json:"content"`
+	Tags             []string     `json:"tags"`
+	Pinned           OptBool      `json:"pinned"`
+	ExpectedRevision OptInt64     `json:"expectedRevision"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -22638,11 +22345,6 @@ func (s *UpdateDocumentRequestBody) GetTitle() OptString {
 // GetSummary returns the value of Summary.
 func (s *UpdateDocumentRequestBody) GetSummary() OptString {
 	return s.Summary
-}
-
-// GetStatus returns the value of Status.
-func (s *UpdateDocumentRequestBody) GetStatus() OptNilDocumentStatus {
-	return s.Status
 }
 
 // GetContent returns the value of Content.
@@ -22683,11 +22385,6 @@ func (s *UpdateDocumentRequestBody) SetTitle(val OptString) {
 // SetSummary sets the value of Summary.
 func (s *UpdateDocumentRequestBody) SetSummary(val OptString) {
 	s.Summary = val
-}
-
-// SetStatus sets the value of Status.
-func (s *UpdateDocumentRequestBody) SetStatus(val OptNilDocumentStatus) {
-	s.Status = val
 }
 
 // SetContent sets the value of Content.

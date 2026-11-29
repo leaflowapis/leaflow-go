@@ -6342,12 +6342,6 @@ func (s *CreateDocumentRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Status.Set {
-			e.FieldStart("status")
-			s.Status.Encode(e)
-		}
-	}
-	{
 		if s.Content.Set {
 			e.FieldStart("content")
 			s.Content.Encode(e)
@@ -6377,17 +6371,16 @@ func (s *CreateDocumentRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateDocumentRequestBody = [10]string{
+var jsonFieldsNameOfCreateDocumentRequestBody = [9]string{
 	0: "groupId",
 	1: "slug",
 	2: "title",
 	3: "summary",
 	4: "format",
-	5: "status",
-	6: "content",
-	7: "tags",
-	8: "pinned",
-	9: "sourceThreadId",
+	5: "content",
+	6: "tags",
+	7: "pinned",
+	8: "sourceThreadId",
 }
 
 // Decode decodes CreateDocumentRequestBody from json.
@@ -6450,16 +6443,6 @@ func (s *CreateDocumentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"format\"")
-			}
-		case "status":
-			if err := func() error {
-				s.Status.Reset()
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "content":
 			if err := func() error {
@@ -9429,22 +9412,17 @@ func (s *DocumentRefResource) encodeFields(e *jx.Encoder) {
 		s.Format.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
 		e.FieldStart("revision")
 		e.Int64(s.Revision)
 	}
 }
 
-var jsonFieldsNameOfDocumentRefResource = [6]string{
+var jsonFieldsNameOfDocumentRefResource = [5]string{
 	0: "documentId",
 	1: "slug",
 	2: "title",
 	3: "format",
-	4: "status",
-	5: "revision",
+	4: "revision",
 }
 
 // Decode decodes DocumentRefResource from json.
@@ -9500,18 +9478,8 @@ func (s *DocumentRefResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
-		case "status":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
 		case "revision":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -9532,7 +9500,7 @@ func (s *DocumentRefResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -9612,10 +9580,6 @@ func (s *DocumentResource) encodeFields(e *jx.Encoder) {
 		s.Format.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
 		e.FieldStart("content")
 		e.Str(s.Content)
 	}
@@ -9675,27 +9639,26 @@ func (s *DocumentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDocumentResource = [20]string{
+var jsonFieldsNameOfDocumentResource = [19]string{
 	0:  "id",
 	1:  "groupId",
 	2:  "slug",
 	3:  "title",
 	4:  "summary",
 	5:  "format",
-	6:  "status",
-	7:  "content",
-	8:  "contentHash",
-	9:  "tags",
-	10: "pinned",
-	11: "revision",
-	12: "sourceThreadId",
-	13: "createdBy",
-	14: "updatedBy",
-	15: "createdFromItemId",
-	16: "taskCounts",
-	17: "annotationCounts",
-	18: "createdAt",
-	19: "updatedAt",
+	6:  "content",
+	7:  "contentHash",
+	8:  "tags",
+	9:  "pinned",
+	10: "revision",
+	11: "sourceThreadId",
+	12: "createdBy",
+	13: "updatedBy",
+	14: "createdFromItemId",
+	15: "taskCounts",
+	16: "annotationCounts",
+	17: "createdAt",
+	18: "updatedAt",
 }
 
 // Decode decodes DocumentResource from json.
@@ -9773,18 +9736,8 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
-		case "status":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
 		case "content":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.Content = string(v)
@@ -9796,7 +9749,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "contentHash":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.ContentHash = string(v)
@@ -9808,7 +9761,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contentHash\"")
 			}
 		case "tags":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Tags = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -9828,7 +9781,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tags\"")
 			}
 		case "pinned":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.Pinned = bool(v)
@@ -9840,7 +9793,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pinned\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -9852,7 +9805,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "sourceThreadId":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.SourceThreadId.Decode(d); err != nil {
 					return err
@@ -9862,7 +9815,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sourceThreadId\"")
 			}
 		case "createdBy":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedBy.Decode(d); err != nil {
 					return err
@@ -9872,7 +9825,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdBy\"")
 			}
 		case "updatedBy":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UpdatedBy.Decode(d); err != nil {
 					return err
@@ -9882,7 +9835,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedBy\"")
 			}
 		case "createdFromItemId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedFromItemId.Decode(d); err != nil {
 					return err
@@ -9892,7 +9845,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdFromItemId\"")
 			}
 		case "taskCounts":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.TaskCounts.Decode(d); err != nil {
 					return err
@@ -9912,7 +9865,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"annotationCounts\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -9924,7 +9877,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -9947,7 +9900,7 @@ func (s *DocumentResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00001101,
+		0b00000110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -10539,52 +10492,6 @@ func (s *DocumentRevisionSummaryResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes DocumentStatus as json.
-func (s DocumentStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes DocumentStatus from json.
-func (s *DocumentStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode DocumentStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch DocumentStatus(v) {
-	case DocumentStatusDraft:
-		*s = DocumentStatusDraft
-	case DocumentStatusApproved:
-		*s = DocumentStatusApproved
-	case DocumentStatusExecuting:
-		*s = DocumentStatusExecuting
-	case DocumentStatusCompleted:
-		*s = DocumentStatusCompleted
-	case DocumentStatusArchived:
-		*s = DocumentStatusArchived
-	default:
-		*s = DocumentStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s DocumentStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *DocumentStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *DocumentSummaryResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -10617,10 +10524,6 @@ func (s *DocumentSummaryResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("format")
 		s.Format.Encode(e)
-	}
-	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
 	}
 	{
 		e.FieldStart("coverUrl")
@@ -10682,27 +10585,26 @@ func (s *DocumentSummaryResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDocumentSummaryResource = [20]string{
+var jsonFieldsNameOfDocumentSummaryResource = [19]string{
 	0:  "id",
 	1:  "groupId",
 	2:  "slug",
 	3:  "title",
 	4:  "summary",
 	5:  "format",
-	6:  "status",
-	7:  "coverUrl",
-	8:  "preview",
-	9:  "tags",
-	10: "pinned",
-	11: "revision",
-	12: "sourceThreadId",
-	13: "createdBy",
-	14: "updatedBy",
-	15: "createdFromItemId",
-	16: "taskCounts",
-	17: "annotationCounts",
-	18: "createdAt",
-	19: "updatedAt",
+	6:  "coverUrl",
+	7:  "preview",
+	8:  "tags",
+	9:  "pinned",
+	10: "revision",
+	11: "sourceThreadId",
+	12: "createdBy",
+	13: "updatedBy",
+	14: "createdFromItemId",
+	15: "taskCounts",
+	16: "annotationCounts",
+	17: "createdAt",
+	18: "updatedAt",
 }
 
 // Decode decodes DocumentSummaryResource from json.
@@ -10780,18 +10682,8 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"format\"")
 			}
-		case "status":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
 		case "coverUrl":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.CoverUrl.Decode(d); err != nil {
 					return err
@@ -10801,7 +10693,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"coverUrl\"")
 			}
 		case "preview":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Preview = string(v)
@@ -10813,7 +10705,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"preview\"")
 			}
 		case "tags":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Tags = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -10833,7 +10725,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tags\"")
 			}
 		case "pinned":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.Pinned = bool(v)
@@ -10845,7 +10737,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pinned\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -10857,7 +10749,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "sourceThreadId":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.SourceThreadId.Decode(d); err != nil {
 					return err
@@ -10867,7 +10759,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sourceThreadId\"")
 			}
 		case "createdBy":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedBy.Decode(d); err != nil {
 					return err
@@ -10877,7 +10769,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdBy\"")
 			}
 		case "updatedBy":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UpdatedBy.Decode(d); err != nil {
 					return err
@@ -10887,7 +10779,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedBy\"")
 			}
 		case "createdFromItemId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedFromItemId.Decode(d); err != nil {
 					return err
@@ -10897,7 +10789,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdFromItemId\"")
 			}
 		case "taskCounts":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.TaskCounts.Decode(d); err != nil {
 					return err
@@ -10917,7 +10809,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"annotationCounts\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -10929,7 +10821,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -10952,7 +10844,7 @@ func (s *DocumentSummaryResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00001101,
+		0b00000110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17666,50 +17558,6 @@ func (s *NilDocumentResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes DocumentStatus as json.
-func (o NilDocumentStatus) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes DocumentStatus from json.
-func (o *NilDocumentStatus) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilDocumentStatus to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v DocumentStatus
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilDocumentStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilDocumentStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes FileCountsResource as json.
 func (o NilFileCountsResource) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -19662,39 +19510,6 @@ func (s *OptDocumentFormat) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes DocumentStatus as json.
-func (o OptDocumentStatus) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes DocumentStatus from json.
-func (o *OptDocumentStatus) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptDocumentStatus to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptDocumentStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptDocumentStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ErrorStatusMetadata as json.
 func (o OptErrorStatusMetadata) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -20156,55 +19971,6 @@ func (s OptNilDecideWorkflowRunRequestBodyOutputs) MarshalJSON() ([]byte, error)
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilDecideWorkflowRunRequestBodyOutputs) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes DocumentStatus as json.
-func (o OptNilDocumentStatus) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes DocumentStatus from json.
-func (o *OptNilDocumentStatus) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilDocumentStatus to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v DocumentStatus
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilDocumentStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilDocumentStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -25672,18 +25438,6 @@ func (s *SearchDocumentsRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Status.Set {
-			e.FieldStart("status")
-			s.Status.Encode(e)
-		}
-	}
-	{
-		if s.HasStatus.Set {
-			e.FieldStart("hasStatus")
-			s.HasStatus.Encode(e)
-		}
-	}
-	{
 		if s.SourceThreadId.Set {
 			e.FieldStart("sourceThreadId")
 			s.SourceThreadId.Encode(e)
@@ -25727,18 +25481,16 @@ func (s *SearchDocumentsRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSearchDocumentsRequestBody = [11]string{
-	0:  "ids",
-	1:  "format",
-	2:  "status",
-	3:  "hasStatus",
-	4:  "sourceThreadId",
-	5:  "groupId",
-	6:  "tag",
-	7:  "pinnedOnly",
-	8:  "q",
-	9:  "cursor",
-	10: "limit",
+var jsonFieldsNameOfSearchDocumentsRequestBody = [9]string{
+	0: "ids",
+	1: "format",
+	2: "sourceThreadId",
+	3: "groupId",
+	4: "tag",
+	5: "pinnedOnly",
+	6: "q",
+	7: "cursor",
+	8: "limit",
 }
 
 // Decode decodes SearchDocumentsRequestBody from json.
@@ -25778,26 +25530,6 @@ func (s *SearchDocumentsRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"format\"")
-			}
-		case "status":
-			if err := func() error {
-				s.Status.Reset()
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "hasStatus":
-			if err := func() error {
-				s.HasStatus.Reset()
-				if err := s.HasStatus.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"hasStatus\"")
 			}
 		case "sourceThreadId":
 			if err := func() error {
@@ -38230,12 +37962,6 @@ func (s *UpdateDocumentRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Status.Set {
-			e.FieldStart("status")
-			s.Status.Encode(e)
-		}
-	}
-	{
 		if s.Content.Set {
 			e.FieldStart("content")
 			s.Content.Encode(e)
@@ -38265,16 +37991,15 @@ func (s *UpdateDocumentRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateDocumentRequestBody = [9]string{
+var jsonFieldsNameOfUpdateDocumentRequestBody = [8]string{
 	0: "groupId",
 	1: "slug",
 	2: "title",
 	3: "summary",
-	4: "status",
-	5: "content",
-	6: "tags",
-	7: "pinned",
-	8: "expectedRevision",
+	4: "content",
+	5: "tags",
+	6: "pinned",
+	7: "expectedRevision",
 }
 
 // Decode decodes UpdateDocumentRequestBody from json.
@@ -38324,16 +38049,6 @@ func (s *UpdateDocumentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"summary\"")
-			}
-		case "status":
-			if err := func() error {
-				s.Status.Reset()
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "content":
 			if err := func() error {
