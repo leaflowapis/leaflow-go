@@ -442,6 +442,9 @@ type ListNotificationsParams struct {
 	Scope OptNotificationScope `json:",omitempty,omitzero"`
 	// Return only notifications of this type; omit for all types.
 	Type OptString `json:",omitempty,omitzero"`
+	// Return only notifications reported by this service; omit for all services. The value is the
+	// `service` of an entry in the catalogue at `/api/v1/notification-types`.
+	Service OptString `json:",omitempty,omitzero"`
 	// Return only notifications at or above this severity; omit for all severities.
 	MinSeverity OptNotificationSeverity `json:",omitempty,omitzero"`
 	// Restrict to unread, to read, or to neither; omit for both.
@@ -485,6 +488,15 @@ func unpackListNotificationsParams(packed middleware.Parameters) (params ListNot
 		}
 		if v, ok := packed[key]; ok {
 			params.Type = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "service",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Service = v.(OptString)
 		}
 	}
 	{
@@ -781,6 +793,74 @@ func decodeListNotificationsParams(args [0]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "type",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: service.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "service",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotServiceVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotServiceVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Service.SetTo(paramsDotServiceVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Service.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "service",
 			In:   "query",
 			Err:  err,
 		}

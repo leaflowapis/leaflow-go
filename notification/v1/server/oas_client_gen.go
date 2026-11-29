@@ -1859,6 +1859,23 @@ func (c *Client) sendListNotifications(ctx context.Context, params ListNotificat
 		}
 	}
 	{
+		// Encode "service" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "service",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Service.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "min_severity" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "min_severity",

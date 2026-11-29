@@ -2342,6 +2342,10 @@ func (s *Server) handleListNotificationsRequest(args [0]string, argsEscaped bool
 					In:   "query",
 				}: params.Type,
 				{
+					Name: "service",
+					In:   "query",
+				}: params.Service,
+				{
 					Name: "min_severity",
 					In:   "query",
 				}: params.MinSeverity,
