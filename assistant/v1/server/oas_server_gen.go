@@ -105,7 +105,7 @@ type Handler interface {
 	CreateAgent(ctx context.Context, req *CreateAgentRequestBody) (*AgentResource, error)
 	// CreateAnnotation implements create-annotation operation.
 	//
-	// Create a document annotation.
+	// Create a plan annotation.
 	//
 	// POST /api/v1/annotations
 	CreateAnnotation(ctx context.Context, req *CreateAnnotationRequestBody) (*AnnotationResource, error)
@@ -128,21 +128,6 @@ type Handler interface {
 	//
 	// POST /api/v1/channels
 	CreateChannel(ctx context.Context, req *CreateChannelRequestBody) (*ChannelWithSecretResponseBody, error)
-	// CreateDocument implements create-document operation.
-	//
-	// Creates a persistent shared project document or structured data asset (`markdown`, `json`, `csv` or
-	// `text`) visible to project members and project agents, with revision 1, and publishes
-	// `leaflow.assistant.document.updated`.
-	//
-	// POST /api/v1/documents
-	CreateDocument(ctx context.Context, req *CreateDocumentRequestBody) (*DocumentResource, error)
-	// CreateDocumentCollabTicket implements create-document-collab-ticket operation.
-	//
-	// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
-	// `/api/v1/collab/ws/{room}?ticket=...` of this document.
-	//
-	// POST /api/v1/documents/{document}:collabTicket
-	CreateDocumentCollabTicket(ctx context.Context, params CreateDocumentCollabTicketParams) (*DocumentCollabTicketResponseBody, error)
 	// CreateForm implements create-form operation.
 	//
 	// Create an information collection form or template.
@@ -157,6 +142,20 @@ type Handler interface {
 	//
 	// POST /api/v1/groups
 	CreateGroup(ctx context.Context, req *CreateGroupRequestBody) (*GroupResource, error)
+	// CreatePlan implements create-plan operation.
+	//
+	// Creates an actionable Markdown plan blueprint visible to project members and project agents (or
+	// isolated to a specific agent group when `groupId` is set), starting at revision 1.
+	//
+	// POST /api/v1/plans
+	CreatePlan(ctx context.Context, req *CreatePlanRequestBody) (*PlanResource, error)
+	// CreatePlanCollabTicket implements create-plan-collab-ticket operation.
+	//
+	// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
+	// `/api/v1/collab/ws/{room}?ticket=...` of this plan.
+	//
+	// POST /api/v1/plans/{plan}:collabTicket
+	CreatePlanCollabTicket(ctx context.Context, params CreatePlanCollabTicketParams) (*PlanCollabTicketResponseBody, error)
 	// CreateSchedule implements create-schedule operation.
 	//
 	// Creates a time-driven schedule (`now`, `at`, `interval`, or `cron`) backed by Temporal that sends a
@@ -189,9 +188,7 @@ type Handler interface {
 	// CreateTrigger implements create-trigger operation.
 	//
 	// Subscribes a conversation to EventBus messages (such as cloud resource events or
-	// `leaflow.assistant.document.updated` for a specific document) with optional CEL filtering and
-	// cooldown. Self-authored document updates by the same agent/conversation are automatically ignored to
-	// prevent self-excitation loops.
+	// `leaflow.assistant.task.updated`) with optional CEL filtering and cooldown.
 	//
 	// POST /api/v1/triggers
 	CreateTrigger(ctx context.Context, req *CreateTriggerRequestBody) (*TriggerResource, error)
@@ -250,12 +247,6 @@ type Handler interface {
 	//
 	// DELETE /api/v1/channels/{channel}
 	DeleteChannel(ctx context.Context, params DeleteChannelParams) error
-	// DeleteDocument implements delete-document operation.
-	//
-	// Delete a shared project document.
-	//
-	// DELETE /api/v1/documents/{document}
-	DeleteDocument(ctx context.Context, params DeleteDocumentParams) error
 	// DeleteFile implements delete-file operation.
 	//
 	// Hides the file from the library. Conversations that already use it keep it: the file stays readable
@@ -285,6 +276,12 @@ type Handler interface {
 	//
 	// DELETE /api/v1/memories/{memory}
 	DeleteMemory(ctx context.Context, params DeleteMemoryParams) error
+	// DeletePlan implements delete-plan operation.
+	//
+	// Delete a project plan.
+	//
+	// DELETE /api/v1/plans/{plan}
+	DeletePlan(ctx context.Context, params DeletePlanParams) error
 	// DeleteSchedule implements delete-schedule operation.
 	//
 	// Delete a schedule.
@@ -377,18 +374,6 @@ type Handler interface {
 	//
 	// GET /api/v1/threads/companion
 	GetCompanionThread(ctx context.Context) (*ThreadResource, error)
-	// GetDocument implements get-document operation.
-	//
-	// Get a shared project document.
-	//
-	// GET /api/v1/documents/{document}
-	GetDocument(ctx context.Context, params GetDocumentParams) (*DocumentResource, error)
-	// GetDocumentRevision implements get-document-revision operation.
-	//
-	// Get a document revision snapshot.
-	//
-	// GET /api/v1/documents/{document}/revisions/{revision}
-	GetDocumentRevision(ctx context.Context, params GetDocumentRevisionParams) (*DocumentRevisionResource, error)
 	// GetFile implements get-file operation.
 	//
 	// Metadata for one file. The bytes are at /api/v1/files/{file}:download.
@@ -411,6 +396,18 @@ type Handler interface {
 	//
 	// GET /api/v1/groups/{group}
 	GetGroup(ctx context.Context, params GetGroupParams) (*GroupResource, error)
+	// GetPlan implements get-plan operation.
+	//
+	// Get a project plan.
+	//
+	// GET /api/v1/plans/{plan}
+	GetPlan(ctx context.Context, params GetPlanParams) (*PlanResource, error)
+	// GetPlanRevision implements get-plan-revision operation.
+	//
+	// Get a plan revision snapshot.
+	//
+	// GET /api/v1/plans/{plan}/revisions/{revision}
+	GetPlanRevision(ctx context.Context, params GetPlanRevisionParams) (*PlanRevisionResource, error)
 	// GetSchedule implements get-schedule operation.
 	//
 	// Get a schedule.
@@ -528,7 +525,7 @@ type Handler interface {
 	ListAgents(ctx context.Context, params ListAgentsParams) (*AgentListResponseBody, error)
 	// ListAnnotations implements list-annotations operation.
 	//
-	// List annotations on a document.
+	// List annotations on a plan.
 	//
 	// GET /api/v1/annotations
 	ListAnnotations(ctx context.Context, params ListAnnotationsParams) (*AnnotationListResponseBody, error)
@@ -552,12 +549,6 @@ type Handler interface {
 	//
 	// GET /api/v1/channels
 	ListChannels(ctx context.Context, params ListChannelsParams) (*LengthAwarePageChannelResource, error)
-	// ListDocumentRevisions implements list-document-revisions operation.
-	//
-	// Timestamped editing snapshots of this document, newest first.
-	//
-	// GET /api/v1/documents/{document}/revisions
-	ListDocumentRevisions(ctx context.Context, params ListDocumentRevisionsParams) (*DocumentRevisionListResponseBody, error)
 	// ListForms implements list-forms operation.
 	//
 	// List project information collection forms.
@@ -569,7 +560,7 @@ type Handler interface {
 	// Lists agent groups in this project, ordered by name. Each group is an independent entity backed 1:1
 	// by its dedicated group-lead `Agent` (`agentId`, `threadId`, `serviceAccountId`, `mailbox`,
 	// `webhook`), shares `@slug` mention space with project agents, holds group-scoped memories and
-	// isolated documents, and coordinates its member specialist agents.
+	// isolated plans, and coordinates its member specialist agents.
 	//
 	// GET /api/v1/groups
 	ListGroups(ctx context.Context, params ListGroupsParams) (*GroupListResponseBody, error)
@@ -582,6 +573,12 @@ type Handler interface {
 	//
 	// GET /api/v1/memories
 	ListMemories(ctx context.Context, params ListMemoriesParams) (*MemoryListResponseBody, error)
+	// ListPlanRevisions implements list-plan-revisions operation.
+	//
+	// Timestamped editing snapshots of this plan, newest first.
+	//
+	// GET /api/v1/plans/{plan}/revisions
+	ListPlanRevisions(ctx context.Context, params ListPlanRevisionsParams) (*PlanRevisionListResponseBody, error)
 	// ListPlatforms implements list-platforms operation.
 	//
 	// The instant messaging platforms that can currently be connected, along with the flow and the
@@ -753,13 +750,13 @@ type Handler interface {
 	//
 	// POST /api/v1/annotations/{annotation}/replies
 	ReplyAnnotation(ctx context.Context, req *ReplyAnnotationRequestBody, params ReplyAnnotationParams) (*AnnotationResource, error)
-	// RestoreDocumentRevision implements restore-document-revision operation.
+	// RestorePlanRevision implements restore-plan-revision operation.
 	//
-	// Saves a snapshot of the current live state if needed, then restores the document's title and content
-	// to the selected historical snapshot and broadcasts the update to any active Yjs session.
+	// Saves a snapshot of the current live state if needed, then restores the plan's title and content to
+	// the selected historical snapshot and broadcasts the update to any active Yjs session.
 	//
-	// POST /api/v1/documents/{document}/revisions/{revision}:restore
-	RestoreDocumentRevision(ctx context.Context, params RestoreDocumentRevisionParams) (*DocumentResource, error)
+	// POST /api/v1/plans/{plan}/revisions/{revision}:restore
+	RestorePlanRevision(ctx context.Context, params RestorePlanRevisionParams) (*PlanResource, error)
 	// ResubmitWorkflowRun implements resubmit-workflow-run operation.
 	//
 	// Resubmit a returned workflow run after updating inputs.
@@ -843,13 +840,6 @@ type Handler interface {
 	//
 	// POST /api/v1/triggers/{trigger}:run
 	RunTrigger(ctx context.Context, params RunTriggerParams) (*TriggerRunResource, error)
-	// SearchDocuments implements search-documents operation.
-	//
-	// Persistent shared documents and structured data assets in this project, pinned and recently updated
-	// first.
-	//
-	// QUERY /api/v1/documents
-	SearchDocuments(ctx context.Context, req *SearchDocumentsRequestBody) (*DocumentListResponseBody, error)
 	// SearchFiles implements search-files operation.
 	//
 	// The caller's library in this project, most recently uploaded first: the files they attached to
@@ -864,6 +854,12 @@ type Handler interface {
 	//
 	// QUERY /api/v1/files
 	SearchFiles(ctx context.Context, req *SearchFilesRequestBody) (*FileListResponseBody, error)
+	// SearchPlans implements search-plans operation.
+	//
+	// Actionable Markdown plans in this project, pinned and recently updated first.
+	//
+	// QUERY /api/v1/plans
+	SearchPlans(ctx context.Context, req *SearchPlansRequestBody) (*PlanListResponseBody, error)
 	// SearchSchedules implements search-schedules operation.
 	//
 	// Time-driven schedules visible to the caller in this project, newest first.
@@ -994,14 +990,6 @@ type Handler interface {
 	//
 	// PATCH /api/v1/channels/{channel}
 	UpdateChannel(ctx context.Context, req *UpdateChannelRequestBody, params UpdateChannelParams) (*ChannelResource, error)
-	// UpdateDocument implements update-document operation.
-	//
-	// Updates the document's metadata or content and increments `revision` when changed. When
-	// `expectedRevision` is given and does not match the current revision, fails with 409 and code
-	// DOCUMENT_REVISION_CONFLICT.
-	//
-	// PATCH /api/v1/documents/{document}
-	UpdateDocument(ctx context.Context, req *UpdateDocumentRequestBody, params UpdateDocumentParams) (*DocumentResource, error)
 	// UpdateFile implements update-file operation.
 	//
 	// Changes the name shown in the library and given to the assistant. The bytes and the file id do not
@@ -1021,6 +1009,14 @@ type Handler interface {
 	//
 	// PATCH /api/v1/groups/{group}
 	UpdateGroup(ctx context.Context, req *UpdateGroupRequestBody, params UpdateGroupParams) (*GroupResource, error)
+	// UpdatePlan implements update-plan operation.
+	//
+	// Updates the plan's metadata or Markdown content and increments `revision` when changed. When
+	// `expectedRevision` is given and does not match the current revision, fails with 409 and code
+	// PLAN_REVISION_CONFLICT.
+	//
+	// PATCH /api/v1/plans/{plan}
+	UpdatePlan(ctx context.Context, req *UpdatePlanRequestBody, params UpdatePlanParams) (*PlanResource, error)
 	// UpdateSchedule implements update-schedule operation.
 	//
 	// Update a schedule.

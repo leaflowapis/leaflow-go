@@ -714,16 +714,16 @@ func (s *AnnotationReplyResource) SetCreatedAt(val time.Time) {
 
 // Ref: #/components/schemas/AnnotationResource
 type AnnotationResource struct {
-	ID               string           `json:"id"`
-	DocumentId       string           `json:"documentId"`
-	DocumentRevision int64            `json:"documentRevision"`
-	Type             AnnotationType   `json:"type"`
-	Status           AnnotationStatus `json:"status"`
-	Quote            string           `json:"quote"`
-	Prefix           string           `json:"prefix"`
-	Suffix           string           `json:"suffix"`
-	AnchorHeading    string           `json:"anchorHeading"`
-	Body             string           `json:"body"`
+	ID            string           `json:"id"`
+	PlanId        string           `json:"planId"`
+	PlanRevision  int64            `json:"planRevision"`
+	Type          AnnotationType   `json:"type"`
+	Status        AnnotationStatus `json:"status"`
+	Quote         string           `json:"quote"`
+	Prefix        string           `json:"prefix"`
+	Suffix        string           `json:"suffix"`
+	AnchorHeading string           `json:"anchorHeading"`
+	Body          string           `json:"body"`
 	// IAM user id (personal account, external SA, or agent/group service account).
 	AuthorId        string    `json:"authorId"`
 	AuthorAgentSlug NilString `json:"authorAgentSlug"`
@@ -742,14 +742,14 @@ func (s *AnnotationResource) GetID() string {
 	return s.ID
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *AnnotationResource) GetDocumentId() string {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *AnnotationResource) GetPlanId() string {
+	return s.PlanId
 }
 
-// GetDocumentRevision returns the value of DocumentRevision.
-func (s *AnnotationResource) GetDocumentRevision() int64 {
-	return s.DocumentRevision
+// GetPlanRevision returns the value of PlanRevision.
+func (s *AnnotationResource) GetPlanRevision() int64 {
+	return s.PlanRevision
 }
 
 // GetType returns the value of Type.
@@ -837,14 +837,14 @@ func (s *AnnotationResource) SetID(val string) {
 	s.ID = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *AnnotationResource) SetDocumentId(val string) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *AnnotationResource) SetPlanId(val string) {
+	s.PlanId = val
 }
 
-// SetDocumentRevision sets the value of DocumentRevision.
-func (s *AnnotationResource) SetDocumentRevision(val int64) {
-	s.DocumentRevision = val
+// SetPlanRevision sets the value of PlanRevision.
+func (s *AnnotationResource) SetPlanRevision(val int64) {
+	s.PlanRevision = val
 }
 
 // SetType sets the value of Type.
@@ -1209,8 +1209,8 @@ type BackgroundToolCallNoContent struct{}
 
 // Ref: #/components/schemas/BatchCreateTasksRequestBody
 type BatchCreateTasksRequestBody struct {
-	ThreadId   OptString `json:"threadId"`
-	DocumentId OptString `json:"documentId"`
+	ThreadId OptString `json:"threadId"`
+	PlanId   OptString `json:"planId"`
 	// Default assignee IAM user id, `@slug`, agent id, or group id for tasks in the batch.
 	AssigneeId OptString               `json:"assigneeId"`
 	Tasks      []CreateTaskRequestBody `json:"tasks"`
@@ -1221,9 +1221,9 @@ func (s *BatchCreateTasksRequestBody) GetThreadId() OptString {
 	return s.ThreadId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *BatchCreateTasksRequestBody) GetDocumentId() OptString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *BatchCreateTasksRequestBody) GetPlanId() OptString {
+	return s.PlanId
 }
 
 // GetAssigneeId returns the value of AssigneeId.
@@ -1241,9 +1241,9 @@ func (s *BatchCreateTasksRequestBody) SetThreadId(val OptString) {
 	s.ThreadId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *BatchCreateTasksRequestBody) SetDocumentId(val OptString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *BatchCreateTasksRequestBody) SetPlanId(val OptString) {
+	s.PlanId = val
 }
 
 // SetAssigneeId sets the value of AssigneeId.
@@ -2904,7 +2904,7 @@ func (s *CreateAgentRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 
 // Ref: #/components/schemas/CreateAnnotationRequestBody
 type CreateAnnotationRequestBody struct {
-	DocumentId    string            `json:"documentId"`
+	PlanId        string            `json:"planId"`
 	Type          OptAnnotationType `json:"type"`
 	Quote         OptString         `json:"quote"`
 	Prefix        OptString         `json:"prefix"`
@@ -2913,9 +2913,9 @@ type CreateAnnotationRequestBody struct {
 	Body          string            `json:"body"`
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *CreateAnnotationRequestBody) GetDocumentId() string {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *CreateAnnotationRequestBody) GetPlanId() string {
+	return s.PlanId
 }
 
 // GetType returns the value of Type.
@@ -2948,9 +2948,9 @@ func (s *CreateAnnotationRequestBody) GetBody() string {
 	return s.Body
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *CreateAnnotationRequestBody) SetDocumentId(val string) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *CreateAnnotationRequestBody) SetPlanId(val string) {
+	s.PlanId = val
 }
 
 // SetType sets the value of Type.
@@ -3140,111 +3140,6 @@ func (s *CreateChannelRequestBodySenderPolicy) UnmarshalText(data []byte) error 
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Ref: #/components/schemas/CreateDocumentRequestBody
-type CreateDocumentRequestBody struct {
-	// Optional group id or slug to isolate this document to a specific agent group. Omit or pass null for
-	// project-wide access.
-	GroupId        OptNilString      `json:"groupId"`
-	Slug           OptNilString      `json:"slug"`
-	Title          string            `json:"title"`
-	Summary        OptString         `json:"summary"`
-	Format         OptDocumentFormat `json:"format"`
-	Content        OptString         `json:"content"`
-	Tags           []string          `json:"tags"`
-	Pinned         OptBool           `json:"pinned"`
-	SourceThreadId OptString         `json:"sourceThreadId"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *CreateDocumentRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreateDocumentRequestBody) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *CreateDocumentRequestBody) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *CreateDocumentRequestBody) GetSummary() OptString {
-	return s.Summary
-}
-
-// GetFormat returns the value of Format.
-func (s *CreateDocumentRequestBody) GetFormat() OptDocumentFormat {
-	return s.Format
-}
-
-// GetContent returns the value of Content.
-func (s *CreateDocumentRequestBody) GetContent() OptString {
-	return s.Content
-}
-
-// GetTags returns the value of Tags.
-func (s *CreateDocumentRequestBody) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *CreateDocumentRequestBody) GetPinned() OptBool {
-	return s.Pinned
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *CreateDocumentRequestBody) GetSourceThreadId() OptString {
-	return s.SourceThreadId
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *CreateDocumentRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreateDocumentRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *CreateDocumentRequestBody) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *CreateDocumentRequestBody) SetSummary(val OptString) {
-	s.Summary = val
-}
-
-// SetFormat sets the value of Format.
-func (s *CreateDocumentRequestBody) SetFormat(val OptDocumentFormat) {
-	s.Format = val
-}
-
-// SetContent sets the value of Content.
-func (s *CreateDocumentRequestBody) SetContent(val OptString) {
-	s.Content = val
-}
-
-// SetTags sets the value of Tags.
-func (s *CreateDocumentRequestBody) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *CreateDocumentRequestBody) SetPinned(val OptBool) {
-	s.Pinned = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *CreateDocumentRequestBody) SetSourceThreadId(val OptString) {
-	s.SourceThreadId = val
 }
 
 // Ref: #/components/schemas/CreateFormRequestBody
@@ -3487,6 +3382,100 @@ func (s *CreateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
 }
 
+// Ref: #/components/schemas/CreatePlanRequestBody
+type CreatePlanRequestBody struct {
+	// Optional group id or slug to isolate this plan to a specific agent group. Omit or pass null for
+	// project-wide access.
+	GroupId        OptNilString `json:"groupId"`
+	Slug           OptNilString `json:"slug"`
+	Title          string       `json:"title"`
+	Summary        OptString    `json:"summary"`
+	Content        OptString    `json:"content"`
+	Tags           []string     `json:"tags"`
+	Pinned         OptBool      `json:"pinned"`
+	SourceThreadId OptString    `json:"sourceThreadId"`
+}
+
+// GetGroupId returns the value of GroupId.
+func (s *CreatePlanRequestBody) GetGroupId() OptNilString {
+	return s.GroupId
+}
+
+// GetSlug returns the value of Slug.
+func (s *CreatePlanRequestBody) GetSlug() OptNilString {
+	return s.Slug
+}
+
+// GetTitle returns the value of Title.
+func (s *CreatePlanRequestBody) GetTitle() string {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *CreatePlanRequestBody) GetSummary() OptString {
+	return s.Summary
+}
+
+// GetContent returns the value of Content.
+func (s *CreatePlanRequestBody) GetContent() OptString {
+	return s.Content
+}
+
+// GetTags returns the value of Tags.
+func (s *CreatePlanRequestBody) GetTags() []string {
+	return s.Tags
+}
+
+// GetPinned returns the value of Pinned.
+func (s *CreatePlanRequestBody) GetPinned() OptBool {
+	return s.Pinned
+}
+
+// GetSourceThreadId returns the value of SourceThreadId.
+func (s *CreatePlanRequestBody) GetSourceThreadId() OptString {
+	return s.SourceThreadId
+}
+
+// SetGroupId sets the value of GroupId.
+func (s *CreatePlanRequestBody) SetGroupId(val OptNilString) {
+	s.GroupId = val
+}
+
+// SetSlug sets the value of Slug.
+func (s *CreatePlanRequestBody) SetSlug(val OptNilString) {
+	s.Slug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *CreatePlanRequestBody) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *CreatePlanRequestBody) SetSummary(val OptString) {
+	s.Summary = val
+}
+
+// SetContent sets the value of Content.
+func (s *CreatePlanRequestBody) SetContent(val OptString) {
+	s.Content = val
+}
+
+// SetTags sets the value of Tags.
+func (s *CreatePlanRequestBody) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetPinned sets the value of Pinned.
+func (s *CreatePlanRequestBody) SetPinned(val OptBool) {
+	s.Pinned = val
+}
+
+// SetSourceThreadId sets the value of SourceThreadId.
+func (s *CreatePlanRequestBody) SetSourceThreadId(val OptString) {
+	s.SourceThreadId = val
+}
+
 // Ref: #/components/schemas/CreateScheduleRequestBody
 type CreateScheduleRequestBody struct {
 	ThreadId string           `json:"threadId"`
@@ -3543,7 +3532,7 @@ type CreateTaskRequestBody struct {
 	Priority    OptTaskPriority `json:"priority"`
 	Ordinal     OptInt64        `json:"ordinal"`
 	ParentId    OptString       `json:"parentId"`
-	DocumentId  OptString       `json:"documentId"`
+	PlanId      OptString       `json:"planId"`
 	ThreadId    OptString       `json:"threadId"`
 	// Assignee IAM user id, `@slug`, agent id, or group id.
 	AssigneeId OptString   `json:"assigneeId"`
@@ -3580,9 +3569,9 @@ func (s *CreateTaskRequestBody) GetParentId() OptString {
 	return s.ParentId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *CreateTaskRequestBody) GetDocumentId() OptString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *CreateTaskRequestBody) GetPlanId() OptString {
+	return s.PlanId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -3630,9 +3619,9 @@ func (s *CreateTaskRequestBody) SetParentId(val OptString) {
 	s.ParentId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *CreateTaskRequestBody) SetDocumentId(val OptString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *CreateTaskRequestBody) SetPlanId(val OptString) {
+	s.PlanId = val
 }
 
 // SetThreadId sets the value of ThreadId.
@@ -3754,8 +3743,6 @@ func (s *CreateThreadResponseBody) SetTurnId(val NilString) {
 type CreateTriggerRequestBody struct {
 	ThreadId string `json:"threadId"`
 	Name     string `json:"name"`
-	// Optional shorthand that subscribes to `leaflow.assistant.document.updated` for this document.
-	DocumentId OptString `json:"documentId"`
 	// Optional shorthand (`*` or a task id) that subscribes to `leaflow.assistant.task.updated` (matching
 	// the task itself and its subtasks).
 	TaskId OptString        `json:"taskId"`
@@ -3771,11 +3758,6 @@ func (s *CreateTriggerRequestBody) GetThreadId() string {
 // GetName returns the value of Name.
 func (s *CreateTriggerRequestBody) GetName() string {
 	return s.Name
-}
-
-// GetDocumentId returns the value of DocumentId.
-func (s *CreateTriggerRequestBody) GetDocumentId() OptString {
-	return s.DocumentId
 }
 
 // GetTaskId returns the value of TaskId.
@@ -3801,11 +3783,6 @@ func (s *CreateTriggerRequestBody) SetThreadId(val string) {
 // SetName sets the value of Name.
 func (s *CreateTriggerRequestBody) SetName(val string) {
 	s.Name = val
-}
-
-// SetDocumentId sets the value of DocumentId.
-func (s *CreateTriggerRequestBody) SetDocumentId(val OptString) {
-	s.DocumentId = val
 }
 
 // SetTaskId sets the value of TaskId.
@@ -4300,9 +4277,6 @@ type DeleteBindingNoContent struct{}
 // DeleteChannelNoContent is response for DeleteChannel operation.
 type DeleteChannelNoContent struct{}
 
-// DeleteDocumentNoContent is response for DeleteDocument operation.
-type DeleteDocumentNoContent struct{}
-
 // DeleteFileNoContent is response for DeleteFile operation.
 type DeleteFileNoContent struct{}
 
@@ -4314,6 +4288,9 @@ type DeleteGroupNoContent struct{}
 
 // DeleteMemoryNoContent is response for DeleteMemory operation.
 type DeleteMemoryNoContent struct{}
+
+// DeletePlanNoContent is response for DeletePlan operation.
+type DeletePlanNoContent struct{}
 
 // DeleteScheduleNoContent is response for DeleteSchedule operation.
 type DeleteScheduleNoContent struct{}
@@ -4335,868 +4312,6 @@ type DeleteUploadOK struct{}
 
 // DeleteWorkflowNoContent is response for DeleteWorkflow operation.
 type DeleteWorkflowNoContent struct{}
-
-// Ref: #/components/schemas/DocumentCollabTicketResponseBody
-type DocumentCollabTicketResponseBody struct {
-	Room     string `json:"room"`
-	Ticket   string `json:"ticket"`
-	Revision int64  `json:"revision"`
-}
-
-// GetRoom returns the value of Room.
-func (s *DocumentCollabTicketResponseBody) GetRoom() string {
-	return s.Room
-}
-
-// GetTicket returns the value of Ticket.
-func (s *DocumentCollabTicketResponseBody) GetTicket() string {
-	return s.Ticket
-}
-
-// GetRevision returns the value of Revision.
-func (s *DocumentCollabTicketResponseBody) GetRevision() int64 {
-	return s.Revision
-}
-
-// SetRoom sets the value of Room.
-func (s *DocumentCollabTicketResponseBody) SetRoom(val string) {
-	s.Room = val
-}
-
-// SetTicket sets the value of Ticket.
-func (s *DocumentCollabTicketResponseBody) SetTicket(val string) {
-	s.Ticket = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *DocumentCollabTicketResponseBody) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// Ref: #/components/schemas/DocumentFormat
-type DocumentFormat string
-
-const (
-	DocumentFormatMarkdown DocumentFormat = "markdown"
-	DocumentFormatJSON     DocumentFormat = "json"
-	DocumentFormatCsv      DocumentFormat = "csv"
-	DocumentFormatText     DocumentFormat = "text"
-)
-
-// AllValues returns all DocumentFormat values.
-func (DocumentFormat) AllValues() []DocumentFormat {
-	return []DocumentFormat{
-		DocumentFormatMarkdown,
-		DocumentFormatJSON,
-		DocumentFormatCsv,
-		DocumentFormatText,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s DocumentFormat) MarshalText() ([]byte, error) {
-	switch s {
-	case DocumentFormatMarkdown:
-		return []byte(s), nil
-	case DocumentFormatJSON:
-		return []byte(s), nil
-	case DocumentFormatCsv:
-		return []byte(s), nil
-	case DocumentFormatText:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *DocumentFormat) UnmarshalText(data []byte) error {
-	switch DocumentFormat(data) {
-	case DocumentFormatMarkdown:
-		*s = DocumentFormatMarkdown
-		return nil
-	case DocumentFormatJSON:
-		*s = DocumentFormatJSON
-		return nil
-	case DocumentFormatCsv:
-		*s = DocumentFormatCsv
-		return nil
-	case DocumentFormatText:
-		*s = DocumentFormatText
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/DocumentListResponseBody
-type DocumentListResponseBody struct {
-	Documents  []DocumentSummaryResource `json:"documents"`
-	NextCursor NilString                 `json:"nextCursor"`
-}
-
-// GetDocuments returns the value of Documents.
-func (s *DocumentListResponseBody) GetDocuments() []DocumentSummaryResource {
-	return s.Documents
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *DocumentListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetDocuments sets the value of Documents.
-func (s *DocumentListResponseBody) SetDocuments(val []DocumentSummaryResource) {
-	s.Documents = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *DocumentListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// Ref: #/components/schemas/DocumentRefResource
-type DocumentRefResource struct {
-	DocumentId string         `json:"documentId"`
-	Slug       NilString      `json:"slug"`
-	Title      string         `json:"title"`
-	Format     DocumentFormat `json:"format"`
-	Revision   int64          `json:"revision"`
-}
-
-// GetDocumentId returns the value of DocumentId.
-func (s *DocumentRefResource) GetDocumentId() string {
-	return s.DocumentId
-}
-
-// GetSlug returns the value of Slug.
-func (s *DocumentRefResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *DocumentRefResource) GetTitle() string {
-	return s.Title
-}
-
-// GetFormat returns the value of Format.
-func (s *DocumentRefResource) GetFormat() DocumentFormat {
-	return s.Format
-}
-
-// GetRevision returns the value of Revision.
-func (s *DocumentRefResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// SetDocumentId sets the value of DocumentId.
-func (s *DocumentRefResource) SetDocumentId(val string) {
-	s.DocumentId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *DocumentRefResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *DocumentRefResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetFormat sets the value of Format.
-func (s *DocumentRefResource) SetFormat(val DocumentFormat) {
-	s.Format = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *DocumentRefResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// Ref: #/components/schemas/DocumentResource
-type DocumentResource struct {
-	ID string `json:"id"`
-	// Optional group id isolating this document to that group's agents; null for project-wide documents.
-	GroupId        NilString      `json:"groupId"`
-	Slug           NilString      `json:"slug"`
-	Title          string         `json:"title"`
-	Summary        string         `json:"summary"`
-	Format         DocumentFormat `json:"format"`
-	Content        string         `json:"content"`
-	ContentHash    string         `json:"contentHash"`
-	Tags           []string       `json:"tags"`
-	Pinned         bool           `json:"pinned"`
-	Revision       int64          `json:"revision"`
-	SourceThreadId NilString      `json:"sourceThreadId"`
-	// IAM user id (personal account or agent/group service account) that created the document.
-	CreatedBy NilString `json:"createdBy"`
-	// IAM user id that last updated the document.
-	UpdatedBy         NilString                   `json:"updatedBy"`
-	CreatedFromItemId NilString                   `json:"createdFromItemId"`
-	TaskCounts        DocumentTaskCountsResource  `json:"taskCounts"`
-	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
-	CreatedAt         time.Time                   `json:"createdAt"`
-	UpdatedAt         time.Time                   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *DocumentResource) GetID() string {
-	return s.ID
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *DocumentResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *DocumentResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *DocumentResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *DocumentResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetFormat returns the value of Format.
-func (s *DocumentResource) GetFormat() DocumentFormat {
-	return s.Format
-}
-
-// GetContent returns the value of Content.
-func (s *DocumentResource) GetContent() string {
-	return s.Content
-}
-
-// GetContentHash returns the value of ContentHash.
-func (s *DocumentResource) GetContentHash() string {
-	return s.ContentHash
-}
-
-// GetTags returns the value of Tags.
-func (s *DocumentResource) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *DocumentResource) GetPinned() bool {
-	return s.Pinned
-}
-
-// GetRevision returns the value of Revision.
-func (s *DocumentResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *DocumentResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *DocumentResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetUpdatedBy returns the value of UpdatedBy.
-func (s *DocumentResource) GetUpdatedBy() NilString {
-	return s.UpdatedBy
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *DocumentResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetTaskCounts returns the value of TaskCounts.
-func (s *DocumentResource) GetTaskCounts() DocumentTaskCountsResource {
-	return s.TaskCounts
-}
-
-// GetAnnotationCounts returns the value of AnnotationCounts.
-func (s *DocumentResource) GetAnnotationCounts() OptAnnotationCountsResource {
-	return s.AnnotationCounts
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *DocumentResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *DocumentResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *DocumentResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *DocumentResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *DocumentResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *DocumentResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *DocumentResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetFormat sets the value of Format.
-func (s *DocumentResource) SetFormat(val DocumentFormat) {
-	s.Format = val
-}
-
-// SetContent sets the value of Content.
-func (s *DocumentResource) SetContent(val string) {
-	s.Content = val
-}
-
-// SetContentHash sets the value of ContentHash.
-func (s *DocumentResource) SetContentHash(val string) {
-	s.ContentHash = val
-}
-
-// SetTags sets the value of Tags.
-func (s *DocumentResource) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *DocumentResource) SetPinned(val bool) {
-	s.Pinned = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *DocumentResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *DocumentResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *DocumentResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetUpdatedBy sets the value of UpdatedBy.
-func (s *DocumentResource) SetUpdatedBy(val NilString) {
-	s.UpdatedBy = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *DocumentResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetTaskCounts sets the value of TaskCounts.
-func (s *DocumentResource) SetTaskCounts(val DocumentTaskCountsResource) {
-	s.TaskCounts = val
-}
-
-// SetAnnotationCounts sets the value of AnnotationCounts.
-func (s *DocumentResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
-	s.AnnotationCounts = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *DocumentResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *DocumentResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/DocumentRevisionListResponseBody
-type DocumentRevisionListResponseBody struct {
-	Revisions  []DocumentRevisionSummaryResource `json:"revisions"`
-	NextCursor NilString                         `json:"nextCursor"`
-}
-
-// GetRevisions returns the value of Revisions.
-func (s *DocumentRevisionListResponseBody) GetRevisions() []DocumentRevisionSummaryResource {
-	return s.Revisions
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *DocumentRevisionListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetRevisions sets the value of Revisions.
-func (s *DocumentRevisionListResponseBody) SetRevisions(val []DocumentRevisionSummaryResource) {
-	s.Revisions = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *DocumentRevisionListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// Ref: #/components/schemas/DocumentRevisionResource
-type DocumentRevisionResource struct {
-	ID         string         `json:"id"`
-	DocumentId string         `json:"documentId"`
-	Title      string         `json:"title"`
-	Summary    string         `json:"summary"`
-	Format     DocumentFormat `json:"format"`
-	Content    string         `json:"content"`
-	// IAM user id (personal account or agent/group service account) of this revision's author.
-	AuthorId  NilString `json:"authorId"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *DocumentRevisionResource) GetID() string {
-	return s.ID
-}
-
-// GetDocumentId returns the value of DocumentId.
-func (s *DocumentRevisionResource) GetDocumentId() string {
-	return s.DocumentId
-}
-
-// GetTitle returns the value of Title.
-func (s *DocumentRevisionResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *DocumentRevisionResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetFormat returns the value of Format.
-func (s *DocumentRevisionResource) GetFormat() DocumentFormat {
-	return s.Format
-}
-
-// GetContent returns the value of Content.
-func (s *DocumentRevisionResource) GetContent() string {
-	return s.Content
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *DocumentRevisionResource) GetAuthorId() NilString {
-	return s.AuthorId
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *DocumentRevisionResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *DocumentRevisionResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *DocumentRevisionResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetDocumentId sets the value of DocumentId.
-func (s *DocumentRevisionResource) SetDocumentId(val string) {
-	s.DocumentId = val
-}
-
-// SetTitle sets the value of Title.
-func (s *DocumentRevisionResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *DocumentRevisionResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetFormat sets the value of Format.
-func (s *DocumentRevisionResource) SetFormat(val DocumentFormat) {
-	s.Format = val
-}
-
-// SetContent sets the value of Content.
-func (s *DocumentRevisionResource) SetContent(val string) {
-	s.Content = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *DocumentRevisionResource) SetAuthorId(val NilString) {
-	s.AuthorId = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *DocumentRevisionResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *DocumentRevisionResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/DocumentRevisionSummaryResource
-type DocumentRevisionSummaryResource struct {
-	ID         string `json:"id"`
-	DocumentId string `json:"documentId"`
-	Title      string `json:"title"`
-	Summary    string `json:"summary"`
-	// IAM user id (personal account or agent/group service account) of this revision's author.
-	AuthorId  NilString `json:"authorId"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *DocumentRevisionSummaryResource) GetID() string {
-	return s.ID
-}
-
-// GetDocumentId returns the value of DocumentId.
-func (s *DocumentRevisionSummaryResource) GetDocumentId() string {
-	return s.DocumentId
-}
-
-// GetTitle returns the value of Title.
-func (s *DocumentRevisionSummaryResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *DocumentRevisionSummaryResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *DocumentRevisionSummaryResource) GetAuthorId() NilString {
-	return s.AuthorId
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *DocumentRevisionSummaryResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *DocumentRevisionSummaryResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *DocumentRevisionSummaryResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetDocumentId sets the value of DocumentId.
-func (s *DocumentRevisionSummaryResource) SetDocumentId(val string) {
-	s.DocumentId = val
-}
-
-// SetTitle sets the value of Title.
-func (s *DocumentRevisionSummaryResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *DocumentRevisionSummaryResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *DocumentRevisionSummaryResource) SetAuthorId(val NilString) {
-	s.AuthorId = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *DocumentRevisionSummaryResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *DocumentRevisionSummaryResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/DocumentSummaryResource
-type DocumentSummaryResource struct {
-	ID string `json:"id"`
-	// Optional group id isolating this document to that group's agents; null for project-wide documents.
-	GroupId NilString      `json:"groupId"`
-	Slug    NilString      `json:"slug"`
-	Title   string         `json:"title"`
-	Summary string         `json:"summary"`
-	Format  DocumentFormat `json:"format"`
-	// Optional first inline image URL extracted from the document body for card cover thumbnails.
-	CoverUrl NilString `json:"coverUrl"`
-	// Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card
-	// previews without returning the full document body.
-	Preview        string    `json:"preview"`
-	Tags           []string  `json:"tags"`
-	Pinned         bool      `json:"pinned"`
-	Revision       int64     `json:"revision"`
-	SourceThreadId NilString `json:"sourceThreadId"`
-	// IAM user id (personal account or agent/group service account) that created the document.
-	CreatedBy NilString `json:"createdBy"`
-	// IAM user id that last updated the document.
-	UpdatedBy         NilString                   `json:"updatedBy"`
-	CreatedFromItemId NilString                   `json:"createdFromItemId"`
-	TaskCounts        DocumentTaskCountsResource  `json:"taskCounts"`
-	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
-	CreatedAt         time.Time                   `json:"createdAt"`
-	UpdatedAt         time.Time                   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *DocumentSummaryResource) GetID() string {
-	return s.ID
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *DocumentSummaryResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *DocumentSummaryResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *DocumentSummaryResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *DocumentSummaryResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetFormat returns the value of Format.
-func (s *DocumentSummaryResource) GetFormat() DocumentFormat {
-	return s.Format
-}
-
-// GetCoverUrl returns the value of CoverUrl.
-func (s *DocumentSummaryResource) GetCoverUrl() NilString {
-	return s.CoverUrl
-}
-
-// GetPreview returns the value of Preview.
-func (s *DocumentSummaryResource) GetPreview() string {
-	return s.Preview
-}
-
-// GetTags returns the value of Tags.
-func (s *DocumentSummaryResource) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *DocumentSummaryResource) GetPinned() bool {
-	return s.Pinned
-}
-
-// GetRevision returns the value of Revision.
-func (s *DocumentSummaryResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *DocumentSummaryResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *DocumentSummaryResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetUpdatedBy returns the value of UpdatedBy.
-func (s *DocumentSummaryResource) GetUpdatedBy() NilString {
-	return s.UpdatedBy
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *DocumentSummaryResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetTaskCounts returns the value of TaskCounts.
-func (s *DocumentSummaryResource) GetTaskCounts() DocumentTaskCountsResource {
-	return s.TaskCounts
-}
-
-// GetAnnotationCounts returns the value of AnnotationCounts.
-func (s *DocumentSummaryResource) GetAnnotationCounts() OptAnnotationCountsResource {
-	return s.AnnotationCounts
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *DocumentSummaryResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *DocumentSummaryResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *DocumentSummaryResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *DocumentSummaryResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *DocumentSummaryResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *DocumentSummaryResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *DocumentSummaryResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetFormat sets the value of Format.
-func (s *DocumentSummaryResource) SetFormat(val DocumentFormat) {
-	s.Format = val
-}
-
-// SetCoverUrl sets the value of CoverUrl.
-func (s *DocumentSummaryResource) SetCoverUrl(val NilString) {
-	s.CoverUrl = val
-}
-
-// SetPreview sets the value of Preview.
-func (s *DocumentSummaryResource) SetPreview(val string) {
-	s.Preview = val
-}
-
-// SetTags sets the value of Tags.
-func (s *DocumentSummaryResource) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *DocumentSummaryResource) SetPinned(val bool) {
-	s.Pinned = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *DocumentSummaryResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *DocumentSummaryResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *DocumentSummaryResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetUpdatedBy sets the value of UpdatedBy.
-func (s *DocumentSummaryResource) SetUpdatedBy(val NilString) {
-	s.UpdatedBy = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *DocumentSummaryResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetTaskCounts sets the value of TaskCounts.
-func (s *DocumentSummaryResource) SetTaskCounts(val DocumentTaskCountsResource) {
-	s.TaskCounts = val
-}
-
-// SetAnnotationCounts sets the value of AnnotationCounts.
-func (s *DocumentSummaryResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
-	s.AnnotationCounts = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *DocumentSummaryResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *DocumentSummaryResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/DocumentTaskCountsResource
-type DocumentTaskCountsResource struct {
-	Total      int64 `json:"total"`
-	Completed  int64 `json:"completed"`
-	InProgress int64 `json:"inProgress"`
-}
-
-// GetTotal returns the value of Total.
-func (s *DocumentTaskCountsResource) GetTotal() int64 {
-	return s.Total
-}
-
-// GetCompleted returns the value of Completed.
-func (s *DocumentTaskCountsResource) GetCompleted() int64 {
-	return s.Completed
-}
-
-// GetInProgress returns the value of InProgress.
-func (s *DocumentTaskCountsResource) GetInProgress() int64 {
-	return s.InProgress
-}
-
-// SetTotal sets the value of Total.
-func (s *DocumentTaskCountsResource) SetTotal(val int64) {
-	s.Total = val
-}
-
-// SetCompleted sets the value of Completed.
-func (s *DocumentTaskCountsResource) SetCompleted(val int64) {
-	s.Completed = val
-}
-
-// SetInProgress sets the value of InProgress.
-func (s *DocumentTaskCountsResource) SetInProgress(val int64) {
-	s.InProgress = val
-}
 
 type DownloadFileOK struct {
 	Data io.Reader
@@ -5699,8 +4814,8 @@ type FileResource struct {
 	Width NilInt64 `json:"width"`
 	// Null unless type is image.
 	Height NilInt64 `json:"height"`
-	// When this upload is cleared if no message ever references it. Null once a message, shared
-	// document/plan, or tool call uses it; such a file is kept until `expiresAt`.
+	// When this upload is cleared if no message ever references it. Null once a message, actionable plan,
+	// or tool call uses it; such a file is kept until `expiresAt`.
 	DraftExpiresAt NilDateTime `json:"draftExpiresAt"`
 	// How the file entered storage (`upload`, `generated`, or `fleet_cache`).
 	Source FileResourceSource `json:"source"`
@@ -7231,7 +6346,7 @@ func (s *GroupListResponseBody) SetGroups(val []GroupResource) {
 // A project group (`@slug`) backed 1:1 by its dedicated group-lead `Agent` (`agentId` and hydrated
 // `agent`), which owns its own IAM `serviceAccountId`, single permanent main conversation
 // (`agent.threadId`), dedicated `@agents.onleaflow.cloud` mailbox, and rotatable inbound webhook,
-// while organizing specialist member agents, shared group memories, and group-isolated documents.
+// while organizing specialist member agents, shared group memories, and group-isolated plans.
 // Ref: #/components/schemas/GroupResource
 type GroupResource struct {
 	ID string `json:"id"`
@@ -7383,17 +6498,17 @@ type ItemOriginResource struct {
 	ThreadId   NilString `json:"threadId"`
 	TurnId     NilString `json:"turnId"`
 	// 1-based turn number of `turnId` in the origin conversation.
-	TurnNumber       NilInt64                  `json:"turnNumber"`
-	ItemId           NilString                 `json:"itemId"`
-	ItemOrdinal      NilInt64                  `json:"itemOrdinal"`
-	ItemType         NilString                 `json:"itemType"`
-	ToolCall         NilOriginToolCallResource `json:"toolCall"`
-	TaskId           NilString                 `json:"taskId"`
-	ScheduleId       NilString                 `json:"scheduleId"`
-	TriggerId        NilString                 `json:"triggerId"`
-	DocumentId       NilString                 `json:"documentId"`
-	DocumentRevision NilInt64                  `json:"documentRevision"`
-	DispatchedAt     NilDateTime               `json:"dispatchedAt"`
+	TurnNumber   NilInt64                  `json:"turnNumber"`
+	ItemId       NilString                 `json:"itemId"`
+	ItemOrdinal  NilInt64                  `json:"itemOrdinal"`
+	ItemType     NilString                 `json:"itemType"`
+	ToolCall     NilOriginToolCallResource `json:"toolCall"`
+	TaskId       NilString                 `json:"taskId"`
+	ScheduleId   NilString                 `json:"scheduleId"`
+	TriggerId    NilString                 `json:"triggerId"`
+	PlanId       NilString                 `json:"planId"`
+	PlanRevision NilInt64                  `json:"planRevision"`
+	DispatchedAt NilDateTime               `json:"dispatchedAt"`
 }
 
 // GetType returns the value of Type.
@@ -7486,14 +6601,14 @@ func (s *ItemOriginResource) GetTriggerId() NilString {
 	return s.TriggerId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *ItemOriginResource) GetDocumentId() NilString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *ItemOriginResource) GetPlanId() NilString {
+	return s.PlanId
 }
 
-// GetDocumentRevision returns the value of DocumentRevision.
-func (s *ItemOriginResource) GetDocumentRevision() NilInt64 {
-	return s.DocumentRevision
+// GetPlanRevision returns the value of PlanRevision.
+func (s *ItemOriginResource) GetPlanRevision() NilInt64 {
+	return s.PlanRevision
 }
 
 // GetDispatchedAt returns the value of DispatchedAt.
@@ -7591,14 +6706,14 @@ func (s *ItemOriginResource) SetTriggerId(val NilString) {
 	s.TriggerId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *ItemOriginResource) SetDocumentId(val NilString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *ItemOriginResource) SetPlanId(val NilString) {
+	s.PlanId = val
 }
 
-// SetDocumentRevision sets the value of DocumentRevision.
-func (s *ItemOriginResource) SetDocumentRevision(val NilInt64) {
-	s.DocumentRevision = val
+// SetPlanRevision sets the value of PlanRevision.
+func (s *ItemOriginResource) SetPlanRevision(val NilInt64) {
+	s.PlanRevision = val
 }
 
 // SetDispatchedAt sets the value of DispatchedAt.
@@ -7617,7 +6732,7 @@ const (
 	ItemOriginResourceTypeTrigger   ItemOriginResourceType = "trigger"
 	ItemOriginResourceTypeChannel   ItemOriginResourceType = "channel"
 	ItemOriginResourceTypeMail      ItemOriginResourceType = "mail"
-	ItemOriginResourceTypeDocument  ItemOriginResourceType = "document"
+	ItemOriginResourceTypePlan      ItemOriginResourceType = "plan"
 	ItemOriginResourceTypeGroup     ItemOriginResourceType = "group"
 	ItemOriginResourceTypeWebhook   ItemOriginResourceType = "webhook"
 	ItemOriginResourceTypeWorkflow  ItemOriginResourceType = "workflow"
@@ -7635,7 +6750,7 @@ func (ItemOriginResourceType) AllValues() []ItemOriginResourceType {
 		ItemOriginResourceTypeTrigger,
 		ItemOriginResourceTypeChannel,
 		ItemOriginResourceTypeMail,
-		ItemOriginResourceTypeDocument,
+		ItemOriginResourceTypePlan,
 		ItemOriginResourceTypeGroup,
 		ItemOriginResourceTypeWebhook,
 		ItemOriginResourceTypeWorkflow,
@@ -7662,7 +6777,7 @@ func (s ItemOriginResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ItemOriginResourceTypeMail:
 		return []byte(s), nil
-	case ItemOriginResourceTypeDocument:
+	case ItemOriginResourceTypePlan:
 		return []byte(s), nil
 	case ItemOriginResourceTypeGroup:
 		return []byte(s), nil
@@ -7704,8 +6819,8 @@ func (s *ItemOriginResourceType) UnmarshalText(data []byte) error {
 	case ItemOriginResourceTypeMail:
 		*s = ItemOriginResourceTypeMail
 		return nil
-	case ItemOriginResourceTypeDocument:
-		*s = ItemOriginResourceTypeDocument
+	case ItemOriginResourceTypePlan:
+		*s = ItemOriginResourceTypePlan
 		return nil
 	case ItemOriginResourceTypeGroup:
 		*s = ItemOriginResourceTypeGroup
@@ -7728,9 +6843,9 @@ func (s *ItemOriginResourceType) UnmarshalText(data []byte) error {
 type ItemSourceResource struct {
 	// `subagent` for a subagent or its parent conversation, `thread` for another conversation, `agent` for
 	// a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app, or
-	// `document` for a shared document / actionable plan notification.
+	// `plan` for a plan notification.
 	Type ItemSourceResourceType `json:"type"`
-	// The conversation, agent, group, task, channel or document the message came from.
+	// The conversation, agent, group, task, channel or plan the message came from.
 	ID string `json:"id"`
 	// For `agent` sources or agent-owned subagents, the sending agent's slug.
 	Slug OptNilString `json:"slug"`
@@ -7768,7 +6883,7 @@ func (s *ItemSourceResource) SetSlug(val OptNilString) {
 
 // `subagent` for a subagent or its parent conversation, `thread` for another conversation, `agent` for
 // a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app, or
-// `document` for a shared document / actionable plan notification.
+// `plan` for a plan notification.
 type ItemSourceResourceType string
 
 const (
@@ -7780,7 +6895,7 @@ const (
 	ItemSourceResourceTypeTrigger  ItemSourceResourceType = "trigger"
 	ItemSourceResourceTypeChannel  ItemSourceResourceType = "channel"
 	ItemSourceResourceTypeMail     ItemSourceResourceType = "mail"
-	ItemSourceResourceTypeDocument ItemSourceResourceType = "document"
+	ItemSourceResourceTypePlan     ItemSourceResourceType = "plan"
 	ItemSourceResourceTypeGroup    ItemSourceResourceType = "group"
 	ItemSourceResourceTypeWebhook  ItemSourceResourceType = "webhook"
 	ItemSourceResourceTypeWorkflow ItemSourceResourceType = "workflow"
@@ -7798,7 +6913,7 @@ func (ItemSourceResourceType) AllValues() []ItemSourceResourceType {
 		ItemSourceResourceTypeTrigger,
 		ItemSourceResourceTypeChannel,
 		ItemSourceResourceTypeMail,
-		ItemSourceResourceTypeDocument,
+		ItemSourceResourceTypePlan,
 		ItemSourceResourceTypeGroup,
 		ItemSourceResourceTypeWebhook,
 		ItemSourceResourceTypeWorkflow,
@@ -7825,7 +6940,7 @@ func (s ItemSourceResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ItemSourceResourceTypeMail:
 		return []byte(s), nil
-	case ItemSourceResourceTypeDocument:
+	case ItemSourceResourceTypePlan:
 		return []byte(s), nil
 	case ItemSourceResourceTypeGroup:
 		return []byte(s), nil
@@ -7867,8 +6982,8 @@ func (s *ItemSourceResourceType) UnmarshalText(data []byte) error {
 	case ItemSourceResourceTypeMail:
 		*s = ItemSourceResourceTypeMail
 		return nil
-	case ItemSourceResourceTypeDocument:
-		*s = ItemSourceResourceTypeDocument
+	case ItemSourceResourceTypePlan:
+		*s = ItemSourceResourceTypePlan
 		return nil
 	case ItemSourceResourceTypeGroup:
 		*s = ItemSourceResourceTypeGroup
@@ -8564,9 +7679,9 @@ type MessagePart struct {
 	AgentId OptNilString `json:"agentId"`
 	// For `mention` parts. Identifies the project agent by slug without `@`.
 	Slug OptNilString `json:"slug"`
-	// For `document` parts. Identifies a shared project document or actionable plan by id or slug.
-	DocumentId OptNilString          `json:"documentId"`
-	Data       OptNilMessagePartData `json:"data"`
+	// For `plan` parts. Identifies an actionable project plan by id or slug.
+	PlanId OptNilString          `json:"planId"`
+	Data   OptNilMessagePartData `json:"data"`
 }
 
 // GetType returns the value of Type.
@@ -8594,9 +7709,9 @@ func (s *MessagePart) GetSlug() OptNilString {
 	return s.Slug
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *MessagePart) GetDocumentId() OptNilString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *MessagePart) GetPlanId() OptNilString {
+	return s.PlanId
 }
 
 // GetData returns the value of Data.
@@ -8629,9 +7744,9 @@ func (s *MessagePart) SetSlug(val OptNilString) {
 	s.Slug = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *MessagePart) SetDocumentId(val OptNilString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *MessagePart) SetPlanId(val OptNilString) {
+	s.PlanId = val
 }
 
 // SetData sets the value of Data.
@@ -8779,96 +7894,6 @@ func (o NilDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilDocumentRefResource returns new NilDocumentRefResource with value set to v.
-func NewNilDocumentRefResource(v DocumentRefResource) NilDocumentRefResource {
-	return NilDocumentRefResource{
-		Value: v,
-	}
-}
-
-// NilDocumentRefResource is nullable DocumentRefResource.
-type NilDocumentRefResource struct {
-	Value DocumentRefResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilDocumentRefResource) SetTo(v DocumentRefResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilDocumentRefResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilDocumentRefResource) SetToNull() {
-	o.Null = true
-	var v DocumentRefResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilDocumentRefResource) Get() (v DocumentRefResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilDocumentRefResource) Or(d DocumentRefResource) DocumentRefResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilDocumentResource returns new NilDocumentResource with value set to v.
-func NewNilDocumentResource(v DocumentResource) NilDocumentResource {
-	return NilDocumentResource{
-		Value: v,
-	}
-}
-
-// NilDocumentResource is nullable DocumentResource.
-type NilDocumentResource struct {
-	Value DocumentResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilDocumentResource) SetTo(v DocumentResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilDocumentResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilDocumentResource) SetToNull() {
-	o.Null = true
-	var v DocumentResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilDocumentResource) Get() (v DocumentResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilDocumentResource) Or(d DocumentResource) DocumentResource {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9409,6 +8434,96 @@ func (o NilPendingActionResource) Get() (v PendingActionResource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilPendingActionResource) Or(d PendingActionResource) PendingActionResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilPlanRefResource returns new NilPlanRefResource with value set to v.
+func NewNilPlanRefResource(v PlanRefResource) NilPlanRefResource {
+	return NilPlanRefResource{
+		Value: v,
+	}
+}
+
+// NilPlanRefResource is nullable PlanRefResource.
+type NilPlanRefResource struct {
+	Value PlanRefResource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPlanRefResource) SetTo(v PlanRefResource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPlanRefResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPlanRefResource) SetToNull() {
+	o.Null = true
+	var v PlanRefResource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPlanRefResource) Get() (v PlanRefResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPlanRefResource) Or(d PlanRefResource) PlanRefResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilPlanResource returns new NilPlanResource with value set to v.
+func NewNilPlanResource(v PlanResource) NilPlanResource {
+	return NilPlanResource{
+		Value: v,
+	}
+}
+
+// NilPlanResource is nullable PlanResource.
+type NilPlanResource struct {
+	Value PlanResource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPlanResource) SetTo(v PlanResource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPlanResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPlanResource) SetToNull() {
+	o.Null = true
+	var v PlanResource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPlanResource) Get() (v PlanResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPlanResource) Or(d PlanResource) PlanResource {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10953,52 +10068,6 @@ func (o OptDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptDocumentFormat returns new OptDocumentFormat with value set to v.
-func NewOptDocumentFormat(v DocumentFormat) OptDocumentFormat {
-	return OptDocumentFormat{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptDocumentFormat is optional DocumentFormat.
-type OptDocumentFormat struct {
-	Value DocumentFormat
-	Set   bool
-}
-
-// IsSet returns true if OptDocumentFormat was set.
-func (o OptDocumentFormat) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptDocumentFormat) Reset() {
-	var v DocumentFormat
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptDocumentFormat) SetTo(v DocumentFormat) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptDocumentFormat) Get() (v DocumentFormat, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptDocumentFormat) Or(d DocumentFormat) DocumentFormat {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14177,8 +13246,8 @@ type PartResource struct {
 	File NilFileResource `json:"file"`
 	// For `mention` parts. A project agent referenced inline.
 	Mention NilMentionResource `json:"mention"`
-	// For `document` parts. A shared project document or actionable plan referenced inline.
-	Document NilDocumentRefResource `json:"document"`
+	// For `plan` parts. An actionable project plan referenced inline.
+	Plan NilPlanRefResource `json:"plan"`
 }
 
 // GetID returns the value of ID.
@@ -14206,9 +13275,9 @@ func (s *PartResource) GetMention() NilMentionResource {
 	return s.Mention
 }
 
-// GetDocument returns the value of Document.
-func (s *PartResource) GetDocument() NilDocumentRefResource {
-	return s.Document
+// GetPlan returns the value of Plan.
+func (s *PartResource) GetPlan() NilPlanRefResource {
+	return s.Plan
 }
 
 // SetID sets the value of ID.
@@ -14236,18 +13305,18 @@ func (s *PartResource) SetMention(val NilMentionResource) {
 	s.Mention = val
 }
 
-// SetDocument sets the value of Document.
-func (s *PartResource) SetDocument(val NilDocumentRefResource) {
-	s.Document = val
+// SetPlan sets the value of Plan.
+func (s *PartResource) SetPlan(val NilPlanRefResource) {
+	s.Plan = val
 }
 
 type PartResourceType string
 
 const (
-	PartResourceTypeText     PartResourceType = "text"
-	PartResourceTypeFile     PartResourceType = "file"
-	PartResourceTypeMention  PartResourceType = "mention"
-	PartResourceTypeDocument PartResourceType = "document"
+	PartResourceTypeText    PartResourceType = "text"
+	PartResourceTypeFile    PartResourceType = "file"
+	PartResourceTypeMention PartResourceType = "mention"
+	PartResourceTypePlan    PartResourceType = "plan"
 )
 
 // AllValues returns all PartResourceType values.
@@ -14256,7 +13325,7 @@ func (PartResourceType) AllValues() []PartResourceType {
 		PartResourceTypeText,
 		PartResourceTypeFile,
 		PartResourceTypeMention,
-		PartResourceTypeDocument,
+		PartResourceTypePlan,
 	}
 }
 
@@ -14269,7 +13338,7 @@ func (s PartResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case PartResourceTypeMention:
 		return []byte(s), nil
-	case PartResourceTypeDocument:
+	case PartResourceTypePlan:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -14288,8 +13357,8 @@ func (s *PartResourceType) UnmarshalText(data []byte) error {
 	case PartResourceTypeMention:
 		*s = PartResourceTypeMention
 		return nil
-	case PartResourceTypeDocument:
-		*s = PartResourceTypeDocument
+	case PartResourceTypePlan:
+		*s = PartResourceTypePlan
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -14375,6 +13444,768 @@ func (s *PendingActionResourceType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/PlanCollabTicketResponseBody
+type PlanCollabTicketResponseBody struct {
+	Room     string `json:"room"`
+	Ticket   string `json:"ticket"`
+	Revision int64  `json:"revision"`
+}
+
+// GetRoom returns the value of Room.
+func (s *PlanCollabTicketResponseBody) GetRoom() string {
+	return s.Room
+}
+
+// GetTicket returns the value of Ticket.
+func (s *PlanCollabTicketResponseBody) GetTicket() string {
+	return s.Ticket
+}
+
+// GetRevision returns the value of Revision.
+func (s *PlanCollabTicketResponseBody) GetRevision() int64 {
+	return s.Revision
+}
+
+// SetRoom sets the value of Room.
+func (s *PlanCollabTicketResponseBody) SetRoom(val string) {
+	s.Room = val
+}
+
+// SetTicket sets the value of Ticket.
+func (s *PlanCollabTicketResponseBody) SetTicket(val string) {
+	s.Ticket = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *PlanCollabTicketResponseBody) SetRevision(val int64) {
+	s.Revision = val
+}
+
+// Ref: #/components/schemas/PlanListResponseBody
+type PlanListResponseBody struct {
+	Plans      []PlanSummaryResource `json:"plans"`
+	NextCursor NilString             `json:"nextCursor"`
+}
+
+// GetPlans returns the value of Plans.
+func (s *PlanListResponseBody) GetPlans() []PlanSummaryResource {
+	return s.Plans
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *PlanListResponseBody) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetPlans sets the value of Plans.
+func (s *PlanListResponseBody) SetPlans(val []PlanSummaryResource) {
+	s.Plans = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *PlanListResponseBody) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// Ref: #/components/schemas/PlanRefResource
+type PlanRefResource struct {
+	PlanId   string    `json:"planId"`
+	Slug     NilString `json:"slug"`
+	Title    string    `json:"title"`
+	Revision int64     `json:"revision"`
+}
+
+// GetPlanId returns the value of PlanId.
+func (s *PlanRefResource) GetPlanId() string {
+	return s.PlanId
+}
+
+// GetSlug returns the value of Slug.
+func (s *PlanRefResource) GetSlug() NilString {
+	return s.Slug
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanRefResource) GetTitle() string {
+	return s.Title
+}
+
+// GetRevision returns the value of Revision.
+func (s *PlanRefResource) GetRevision() int64 {
+	return s.Revision
+}
+
+// SetPlanId sets the value of PlanId.
+func (s *PlanRefResource) SetPlanId(val string) {
+	s.PlanId = val
+}
+
+// SetSlug sets the value of Slug.
+func (s *PlanRefResource) SetSlug(val NilString) {
+	s.Slug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanRefResource) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *PlanRefResource) SetRevision(val int64) {
+	s.Revision = val
+}
+
+// Ref: #/components/schemas/PlanResource
+type PlanResource struct {
+	ID string `json:"id"`
+	// Optional group id isolating this plan to that group's agents; null for project-wide plans.
+	GroupId        NilString `json:"groupId"`
+	Slug           NilString `json:"slug"`
+	Title          string    `json:"title"`
+	Summary        string    `json:"summary"`
+	Content        string    `json:"content"`
+	ContentHash    string    `json:"contentHash"`
+	Tags           []string  `json:"tags"`
+	Pinned         bool      `json:"pinned"`
+	Revision       int64     `json:"revision"`
+	SourceThreadId NilString `json:"sourceThreadId"`
+	// IAM user id (personal account or agent/group service account) that created the plan.
+	CreatedBy NilString `json:"createdBy"`
+	// IAM user id that last updated the plan.
+	UpdatedBy         NilString                   `json:"updatedBy"`
+	CreatedFromItemId NilString                   `json:"createdFromItemId"`
+	TaskCounts        PlanTaskCountsResource      `json:"taskCounts"`
+	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
+	CreatedAt         time.Time                   `json:"createdAt"`
+	UpdatedAt         time.Time                   `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanResource) GetID() string {
+	return s.ID
+}
+
+// GetGroupId returns the value of GroupId.
+func (s *PlanResource) GetGroupId() NilString {
+	return s.GroupId
+}
+
+// GetSlug returns the value of Slug.
+func (s *PlanResource) GetSlug() NilString {
+	return s.Slug
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanResource) GetTitle() string {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *PlanResource) GetSummary() string {
+	return s.Summary
+}
+
+// GetContent returns the value of Content.
+func (s *PlanResource) GetContent() string {
+	return s.Content
+}
+
+// GetContentHash returns the value of ContentHash.
+func (s *PlanResource) GetContentHash() string {
+	return s.ContentHash
+}
+
+// GetTags returns the value of Tags.
+func (s *PlanResource) GetTags() []string {
+	return s.Tags
+}
+
+// GetPinned returns the value of Pinned.
+func (s *PlanResource) GetPinned() bool {
+	return s.Pinned
+}
+
+// GetRevision returns the value of Revision.
+func (s *PlanResource) GetRevision() int64 {
+	return s.Revision
+}
+
+// GetSourceThreadId returns the value of SourceThreadId.
+func (s *PlanResource) GetSourceThreadId() NilString {
+	return s.SourceThreadId
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *PlanResource) GetCreatedBy() NilString {
+	return s.CreatedBy
+}
+
+// GetUpdatedBy returns the value of UpdatedBy.
+func (s *PlanResource) GetUpdatedBy() NilString {
+	return s.UpdatedBy
+}
+
+// GetCreatedFromItemId returns the value of CreatedFromItemId.
+func (s *PlanResource) GetCreatedFromItemId() NilString {
+	return s.CreatedFromItemId
+}
+
+// GetTaskCounts returns the value of TaskCounts.
+func (s *PlanResource) GetTaskCounts() PlanTaskCountsResource {
+	return s.TaskCounts
+}
+
+// GetAnnotationCounts returns the value of AnnotationCounts.
+func (s *PlanResource) GetAnnotationCounts() OptAnnotationCountsResource {
+	return s.AnnotationCounts
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PlanResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PlanResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PlanResource) SetID(val string) {
+	s.ID = val
+}
+
+// SetGroupId sets the value of GroupId.
+func (s *PlanResource) SetGroupId(val NilString) {
+	s.GroupId = val
+}
+
+// SetSlug sets the value of Slug.
+func (s *PlanResource) SetSlug(val NilString) {
+	s.Slug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanResource) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *PlanResource) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetContent sets the value of Content.
+func (s *PlanResource) SetContent(val string) {
+	s.Content = val
+}
+
+// SetContentHash sets the value of ContentHash.
+func (s *PlanResource) SetContentHash(val string) {
+	s.ContentHash = val
+}
+
+// SetTags sets the value of Tags.
+func (s *PlanResource) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetPinned sets the value of Pinned.
+func (s *PlanResource) SetPinned(val bool) {
+	s.Pinned = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *PlanResource) SetRevision(val int64) {
+	s.Revision = val
+}
+
+// SetSourceThreadId sets the value of SourceThreadId.
+func (s *PlanResource) SetSourceThreadId(val NilString) {
+	s.SourceThreadId = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *PlanResource) SetCreatedBy(val NilString) {
+	s.CreatedBy = val
+}
+
+// SetUpdatedBy sets the value of UpdatedBy.
+func (s *PlanResource) SetUpdatedBy(val NilString) {
+	s.UpdatedBy = val
+}
+
+// SetCreatedFromItemId sets the value of CreatedFromItemId.
+func (s *PlanResource) SetCreatedFromItemId(val NilString) {
+	s.CreatedFromItemId = val
+}
+
+// SetTaskCounts sets the value of TaskCounts.
+func (s *PlanResource) SetTaskCounts(val PlanTaskCountsResource) {
+	s.TaskCounts = val
+}
+
+// SetAnnotationCounts sets the value of AnnotationCounts.
+func (s *PlanResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
+	s.AnnotationCounts = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PlanResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PlanResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/PlanRevisionListResponseBody
+type PlanRevisionListResponseBody struct {
+	Revisions  []PlanRevisionSummaryResource `json:"revisions"`
+	NextCursor NilString                     `json:"nextCursor"`
+}
+
+// GetRevisions returns the value of Revisions.
+func (s *PlanRevisionListResponseBody) GetRevisions() []PlanRevisionSummaryResource {
+	return s.Revisions
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *PlanRevisionListResponseBody) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetRevisions sets the value of Revisions.
+func (s *PlanRevisionListResponseBody) SetRevisions(val []PlanRevisionSummaryResource) {
+	s.Revisions = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *PlanRevisionListResponseBody) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// Ref: #/components/schemas/PlanRevisionResource
+type PlanRevisionResource struct {
+	ID      string `json:"id"`
+	PlanId  string `json:"planId"`
+	Title   string `json:"title"`
+	Summary string `json:"summary"`
+	Content string `json:"content"`
+	// IAM user id (personal account or agent/group service account) of this revision's author.
+	AuthorId  NilString `json:"authorId"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanRevisionResource) GetID() string {
+	return s.ID
+}
+
+// GetPlanId returns the value of PlanId.
+func (s *PlanRevisionResource) GetPlanId() string {
+	return s.PlanId
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanRevisionResource) GetTitle() string {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *PlanRevisionResource) GetSummary() string {
+	return s.Summary
+}
+
+// GetContent returns the value of Content.
+func (s *PlanRevisionResource) GetContent() string {
+	return s.Content
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *PlanRevisionResource) GetAuthorId() NilString {
+	return s.AuthorId
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PlanRevisionResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PlanRevisionResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PlanRevisionResource) SetID(val string) {
+	s.ID = val
+}
+
+// SetPlanId sets the value of PlanId.
+func (s *PlanRevisionResource) SetPlanId(val string) {
+	s.PlanId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanRevisionResource) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *PlanRevisionResource) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetContent sets the value of Content.
+func (s *PlanRevisionResource) SetContent(val string) {
+	s.Content = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *PlanRevisionResource) SetAuthorId(val NilString) {
+	s.AuthorId = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PlanRevisionResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PlanRevisionResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/PlanRevisionSummaryResource
+type PlanRevisionSummaryResource struct {
+	ID      string `json:"id"`
+	PlanId  string `json:"planId"`
+	Title   string `json:"title"`
+	Summary string `json:"summary"`
+	// IAM user id (personal account or agent/group service account) of this revision's author.
+	AuthorId  NilString `json:"authorId"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanRevisionSummaryResource) GetID() string {
+	return s.ID
+}
+
+// GetPlanId returns the value of PlanId.
+func (s *PlanRevisionSummaryResource) GetPlanId() string {
+	return s.PlanId
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanRevisionSummaryResource) GetTitle() string {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *PlanRevisionSummaryResource) GetSummary() string {
+	return s.Summary
+}
+
+// GetAuthorId returns the value of AuthorId.
+func (s *PlanRevisionSummaryResource) GetAuthorId() NilString {
+	return s.AuthorId
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PlanRevisionSummaryResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PlanRevisionSummaryResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PlanRevisionSummaryResource) SetID(val string) {
+	s.ID = val
+}
+
+// SetPlanId sets the value of PlanId.
+func (s *PlanRevisionSummaryResource) SetPlanId(val string) {
+	s.PlanId = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanRevisionSummaryResource) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *PlanRevisionSummaryResource) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetAuthorId sets the value of AuthorId.
+func (s *PlanRevisionSummaryResource) SetAuthorId(val NilString) {
+	s.AuthorId = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PlanRevisionSummaryResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PlanRevisionSummaryResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/PlanSummaryResource
+type PlanSummaryResource struct {
+	ID string `json:"id"`
+	// Optional group id isolating this plan to that group's agents; null for project-wide plans.
+	GroupId NilString `json:"groupId"`
+	Slug    NilString `json:"slug"`
+	Title   string    `json:"title"`
+	Summary string    `json:"summary"`
+	// Optional first inline image URL extracted from the plan body for card cover thumbnails.
+	CoverUrl NilString `json:"coverUrl"`
+	// Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card
+	// previews without returning the full plan body.
+	Preview        string    `json:"preview"`
+	Tags           []string  `json:"tags"`
+	Pinned         bool      `json:"pinned"`
+	Revision       int64     `json:"revision"`
+	SourceThreadId NilString `json:"sourceThreadId"`
+	// IAM user id (personal account or agent/group service account) that created the plan.
+	CreatedBy NilString `json:"createdBy"`
+	// IAM user id that last updated the plan.
+	UpdatedBy         NilString                   `json:"updatedBy"`
+	CreatedFromItemId NilString                   `json:"createdFromItemId"`
+	TaskCounts        PlanTaskCountsResource      `json:"taskCounts"`
+	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
+	CreatedAt         time.Time                   `json:"createdAt"`
+	UpdatedAt         time.Time                   `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanSummaryResource) GetID() string {
+	return s.ID
+}
+
+// GetGroupId returns the value of GroupId.
+func (s *PlanSummaryResource) GetGroupId() NilString {
+	return s.GroupId
+}
+
+// GetSlug returns the value of Slug.
+func (s *PlanSummaryResource) GetSlug() NilString {
+	return s.Slug
+}
+
+// GetTitle returns the value of Title.
+func (s *PlanSummaryResource) GetTitle() string {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *PlanSummaryResource) GetSummary() string {
+	return s.Summary
+}
+
+// GetCoverUrl returns the value of CoverUrl.
+func (s *PlanSummaryResource) GetCoverUrl() NilString {
+	return s.CoverUrl
+}
+
+// GetPreview returns the value of Preview.
+func (s *PlanSummaryResource) GetPreview() string {
+	return s.Preview
+}
+
+// GetTags returns the value of Tags.
+func (s *PlanSummaryResource) GetTags() []string {
+	return s.Tags
+}
+
+// GetPinned returns the value of Pinned.
+func (s *PlanSummaryResource) GetPinned() bool {
+	return s.Pinned
+}
+
+// GetRevision returns the value of Revision.
+func (s *PlanSummaryResource) GetRevision() int64 {
+	return s.Revision
+}
+
+// GetSourceThreadId returns the value of SourceThreadId.
+func (s *PlanSummaryResource) GetSourceThreadId() NilString {
+	return s.SourceThreadId
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *PlanSummaryResource) GetCreatedBy() NilString {
+	return s.CreatedBy
+}
+
+// GetUpdatedBy returns the value of UpdatedBy.
+func (s *PlanSummaryResource) GetUpdatedBy() NilString {
+	return s.UpdatedBy
+}
+
+// GetCreatedFromItemId returns the value of CreatedFromItemId.
+func (s *PlanSummaryResource) GetCreatedFromItemId() NilString {
+	return s.CreatedFromItemId
+}
+
+// GetTaskCounts returns the value of TaskCounts.
+func (s *PlanSummaryResource) GetTaskCounts() PlanTaskCountsResource {
+	return s.TaskCounts
+}
+
+// GetAnnotationCounts returns the value of AnnotationCounts.
+func (s *PlanSummaryResource) GetAnnotationCounts() OptAnnotationCountsResource {
+	return s.AnnotationCounts
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PlanSummaryResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PlanSummaryResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PlanSummaryResource) SetID(val string) {
+	s.ID = val
+}
+
+// SetGroupId sets the value of GroupId.
+func (s *PlanSummaryResource) SetGroupId(val NilString) {
+	s.GroupId = val
+}
+
+// SetSlug sets the value of Slug.
+func (s *PlanSummaryResource) SetSlug(val NilString) {
+	s.Slug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *PlanSummaryResource) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *PlanSummaryResource) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetCoverUrl sets the value of CoverUrl.
+func (s *PlanSummaryResource) SetCoverUrl(val NilString) {
+	s.CoverUrl = val
+}
+
+// SetPreview sets the value of Preview.
+func (s *PlanSummaryResource) SetPreview(val string) {
+	s.Preview = val
+}
+
+// SetTags sets the value of Tags.
+func (s *PlanSummaryResource) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetPinned sets the value of Pinned.
+func (s *PlanSummaryResource) SetPinned(val bool) {
+	s.Pinned = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *PlanSummaryResource) SetRevision(val int64) {
+	s.Revision = val
+}
+
+// SetSourceThreadId sets the value of SourceThreadId.
+func (s *PlanSummaryResource) SetSourceThreadId(val NilString) {
+	s.SourceThreadId = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *PlanSummaryResource) SetCreatedBy(val NilString) {
+	s.CreatedBy = val
+}
+
+// SetUpdatedBy sets the value of UpdatedBy.
+func (s *PlanSummaryResource) SetUpdatedBy(val NilString) {
+	s.UpdatedBy = val
+}
+
+// SetCreatedFromItemId sets the value of CreatedFromItemId.
+func (s *PlanSummaryResource) SetCreatedFromItemId(val NilString) {
+	s.CreatedFromItemId = val
+}
+
+// SetTaskCounts sets the value of TaskCounts.
+func (s *PlanSummaryResource) SetTaskCounts(val PlanTaskCountsResource) {
+	s.TaskCounts = val
+}
+
+// SetAnnotationCounts sets the value of AnnotationCounts.
+func (s *PlanSummaryResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
+	s.AnnotationCounts = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PlanSummaryResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PlanSummaryResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/PlanTaskCountsResource
+type PlanTaskCountsResource struct {
+	Total      int64 `json:"total"`
+	Completed  int64 `json:"completed"`
+	InProgress int64 `json:"inProgress"`
+}
+
+// GetTotal returns the value of Total.
+func (s *PlanTaskCountsResource) GetTotal() int64 {
+	return s.Total
+}
+
+// GetCompleted returns the value of Completed.
+func (s *PlanTaskCountsResource) GetCompleted() int64 {
+	return s.Completed
+}
+
+// GetInProgress returns the value of InProgress.
+func (s *PlanTaskCountsResource) GetInProgress() int64 {
+	return s.InProgress
+}
+
+// SetTotal sets the value of Total.
+func (s *PlanTaskCountsResource) SetTotal(val int64) {
+	s.Total = val
+}
+
+// SetCompleted sets the value of Completed.
+func (s *PlanTaskCountsResource) SetCompleted(val int64) {
+	s.Completed = val
+}
+
+// SetInProgress sets the value of InProgress.
+func (s *PlanTaskCountsResource) SetInProgress(val int64) {
+	s.InProgress = val
 }
 
 // Ref: #/components/schemas/PlatformListResponseBody
@@ -15789,110 +15620,6 @@ func (s *ScheduleType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/SearchDocumentsRequestBody
-type SearchDocumentsRequestBody struct {
-	Ids            []string          `json:"ids"`
-	Format         OptDocumentFormat `json:"format"`
-	SourceThreadId OptString         `json:"sourceThreadId"`
-	// Filter by group id (`"none"` returns only project-wide documents with null `groupId`).
-	GroupId    OptString `json:"groupId"`
-	Tag        OptString `json:"tag"`
-	PinnedOnly OptBool   `json:"pinnedOnly"`
-	Q          OptString `json:"q"`
-	Cursor     OptString `json:"cursor"`
-	Limit      OptInt    `json:"limit"`
-}
-
-// GetIds returns the value of Ids.
-func (s *SearchDocumentsRequestBody) GetIds() []string {
-	return s.Ids
-}
-
-// GetFormat returns the value of Format.
-func (s *SearchDocumentsRequestBody) GetFormat() OptDocumentFormat {
-	return s.Format
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *SearchDocumentsRequestBody) GetSourceThreadId() OptString {
-	return s.SourceThreadId
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *SearchDocumentsRequestBody) GetGroupId() OptString {
-	return s.GroupId
-}
-
-// GetTag returns the value of Tag.
-func (s *SearchDocumentsRequestBody) GetTag() OptString {
-	return s.Tag
-}
-
-// GetPinnedOnly returns the value of PinnedOnly.
-func (s *SearchDocumentsRequestBody) GetPinnedOnly() OptBool {
-	return s.PinnedOnly
-}
-
-// GetQ returns the value of Q.
-func (s *SearchDocumentsRequestBody) GetQ() OptString {
-	return s.Q
-}
-
-// GetCursor returns the value of Cursor.
-func (s *SearchDocumentsRequestBody) GetCursor() OptString {
-	return s.Cursor
-}
-
-// GetLimit returns the value of Limit.
-func (s *SearchDocumentsRequestBody) GetLimit() OptInt {
-	return s.Limit
-}
-
-// SetIds sets the value of Ids.
-func (s *SearchDocumentsRequestBody) SetIds(val []string) {
-	s.Ids = val
-}
-
-// SetFormat sets the value of Format.
-func (s *SearchDocumentsRequestBody) SetFormat(val OptDocumentFormat) {
-	s.Format = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *SearchDocumentsRequestBody) SetSourceThreadId(val OptString) {
-	s.SourceThreadId = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *SearchDocumentsRequestBody) SetGroupId(val OptString) {
-	s.GroupId = val
-}
-
-// SetTag sets the value of Tag.
-func (s *SearchDocumentsRequestBody) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetPinnedOnly sets the value of PinnedOnly.
-func (s *SearchDocumentsRequestBody) SetPinnedOnly(val OptBool) {
-	s.PinnedOnly = val
-}
-
-// SetQ sets the value of Q.
-func (s *SearchDocumentsRequestBody) SetQ(val OptString) {
-	s.Q = val
-}
-
-// SetCursor sets the value of Cursor.
-func (s *SearchDocumentsRequestBody) SetCursor(val OptString) {
-	s.Cursor = val
-}
-
-// SetLimit sets the value of Limit.
-func (s *SearchDocumentsRequestBody) SetLimit(val OptInt) {
-	s.Limit = val
-}
-
 // Ref: #/components/schemas/SearchFilesRequestBody
 type SearchFilesRequestBody struct {
 	// Read these files. Cannot be combined with cursor.
@@ -16062,6 +15789,99 @@ func (s *SearchFilesRequestBodyType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SearchPlansRequestBody
+type SearchPlansRequestBody struct {
+	Ids            []string  `json:"ids"`
+	SourceThreadId OptString `json:"sourceThreadId"`
+	// Filter by group id (`"none"` returns only project-wide plans with null `groupId`).
+	GroupId    OptString `json:"groupId"`
+	Tag        OptString `json:"tag"`
+	PinnedOnly OptBool   `json:"pinnedOnly"`
+	Q          OptString `json:"q"`
+	Cursor     OptString `json:"cursor"`
+	Limit      OptInt    `json:"limit"`
+}
+
+// GetIds returns the value of Ids.
+func (s *SearchPlansRequestBody) GetIds() []string {
+	return s.Ids
+}
+
+// GetSourceThreadId returns the value of SourceThreadId.
+func (s *SearchPlansRequestBody) GetSourceThreadId() OptString {
+	return s.SourceThreadId
+}
+
+// GetGroupId returns the value of GroupId.
+func (s *SearchPlansRequestBody) GetGroupId() OptString {
+	return s.GroupId
+}
+
+// GetTag returns the value of Tag.
+func (s *SearchPlansRequestBody) GetTag() OptString {
+	return s.Tag
+}
+
+// GetPinnedOnly returns the value of PinnedOnly.
+func (s *SearchPlansRequestBody) GetPinnedOnly() OptBool {
+	return s.PinnedOnly
+}
+
+// GetQ returns the value of Q.
+func (s *SearchPlansRequestBody) GetQ() OptString {
+	return s.Q
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchPlansRequestBody) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetLimit returns the value of Limit.
+func (s *SearchPlansRequestBody) GetLimit() OptInt {
+	return s.Limit
+}
+
+// SetIds sets the value of Ids.
+func (s *SearchPlansRequestBody) SetIds(val []string) {
+	s.Ids = val
+}
+
+// SetSourceThreadId sets the value of SourceThreadId.
+func (s *SearchPlansRequestBody) SetSourceThreadId(val OptString) {
+	s.SourceThreadId = val
+}
+
+// SetGroupId sets the value of GroupId.
+func (s *SearchPlansRequestBody) SetGroupId(val OptString) {
+	s.GroupId = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SearchPlansRequestBody) SetTag(val OptString) {
+	s.Tag = val
+}
+
+// SetPinnedOnly sets the value of PinnedOnly.
+func (s *SearchPlansRequestBody) SetPinnedOnly(val OptBool) {
+	s.PinnedOnly = val
+}
+
+// SetQ sets the value of Q.
+func (s *SearchPlansRequestBody) SetQ(val OptString) {
+	s.Q = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchPlansRequestBody) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetLimit sets the value of Limit.
+func (s *SearchPlansRequestBody) SetLimit(val OptInt) {
+	s.Limit = val
+}
+
 // Ref: #/components/schemas/SearchSchedulesRequestBody
 type SearchSchedulesRequestBody struct {
 	AgentId    OptString                               `json:"agentId"`
@@ -16188,10 +16008,10 @@ func (s *SearchSchedulesRequestBodyActionType) UnmarshalText(data []byte) error 
 type SearchTasksRequestBody struct {
 	Ids []string `json:"ids"`
 	// `project` (default) lists all project-shared tasks; `mine` lists tasks assigned to the caller.
-	Scope      OptSearchTasksRequestBodyScope `json:"scope"`
-	ThreadId   OptString                      `json:"threadId"`
-	DocumentId OptString                      `json:"documentId"`
-	ParentId   OptString                      `json:"parentId"`
+	Scope    OptSearchTasksRequestBodyScope `json:"scope"`
+	ThreadId OptString                      `json:"threadId"`
+	PlanId   OptString                      `json:"planId"`
+	ParentId OptString                      `json:"parentId"`
 	// Filter by assignee IAM user id, `@slug`, agent id, or group id.
 	AssigneeId OptString                           `json:"assigneeId"`
 	Status     OptTaskStatus                       `json:"status"`
@@ -16216,9 +16036,9 @@ func (s *SearchTasksRequestBody) GetThreadId() OptString {
 	return s.ThreadId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *SearchTasksRequestBody) GetDocumentId() OptString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *SearchTasksRequestBody) GetPlanId() OptString {
+	return s.PlanId
 }
 
 // GetParentId returns the value of ParentId.
@@ -16271,9 +16091,9 @@ func (s *SearchTasksRequestBody) SetThreadId(val OptString) {
 	s.ThreadId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *SearchTasksRequestBody) SetDocumentId(val OptString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *SearchTasksRequestBody) SetPlanId(val OptString) {
+	s.PlanId = val
 }
 
 // SetParentId sets the value of ParentId.
@@ -16696,7 +16516,6 @@ func (s *SearchThreadsRequestBodyState) UnmarshalText(data []byte) error {
 type SearchTriggersRequestBody struct {
 	AgentId    OptString                              `json:"agentId"`
 	ThreadId   OptString                              `json:"threadId"`
-	DocumentId OptString                              `json:"documentId"`
 	TaskId     OptString                              `json:"taskId"`
 	Event      OptString                              `json:"event"`
 	Status     OptTriggerStatus                       `json:"status"`
@@ -16713,11 +16532,6 @@ func (s *SearchTriggersRequestBody) GetAgentId() OptString {
 // GetThreadId returns the value of ThreadId.
 func (s *SearchTriggersRequestBody) GetThreadId() OptString {
 	return s.ThreadId
-}
-
-// GetDocumentId returns the value of DocumentId.
-func (s *SearchTriggersRequestBody) GetDocumentId() OptString {
-	return s.DocumentId
 }
 
 // GetTaskId returns the value of TaskId.
@@ -16758,11 +16572,6 @@ func (s *SearchTriggersRequestBody) SetAgentId(val OptString) {
 // SetThreadId sets the value of ThreadId.
 func (s *SearchTriggersRequestBody) SetThreadId(val OptString) {
 	s.ThreadId = val
-}
-
-// SetDocumentId sets the value of DocumentId.
-func (s *SearchTriggersRequestBody) SetDocumentId(val OptString) {
-	s.DocumentId = val
 }
 
 // SetTaskId sets the value of TaskId.
@@ -18604,9 +18413,9 @@ type TaskResource struct {
 	Priority    TaskPriority `json:"priority"`
 	Ordinal     int64        `json:"ordinal"`
 	ParentId    NilString    `json:"parentId"`
-	// Optional linked deliverable, specification, or actionable plan document id.
-	DocumentId NilString `json:"documentId"`
-	ThreadId   NilString `json:"threadId"`
+	// Optional linked actionable plan id.
+	PlanId   NilString `json:"planId"`
+	ThreadId NilString `json:"threadId"`
 	// IAM user id responsible for this task (personal account, agent service account, or group lead
 	// service account).
 	AssigneeId NilString `json:"assigneeId"`
@@ -18657,9 +18466,9 @@ func (s *TaskResource) GetParentId() NilString {
 	return s.ParentId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *TaskResource) GetDocumentId() NilString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *TaskResource) GetPlanId() NilString {
+	return s.PlanId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -18747,9 +18556,9 @@ func (s *TaskResource) SetParentId(val NilString) {
 	s.ParentId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *TaskResource) SetDocumentId(val NilString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *TaskResource) SetPlanId(val NilString) {
+	s.PlanId = val
 }
 
 // SetThreadId sets the value of ThreadId.
@@ -19299,8 +19108,8 @@ type ThreadItemResource struct {
 	// Who wrote an `external_message`. Null for other items.
 	Source NilItemSourceResource `json:"source"`
 	// Structured relational provenance for cross-delivered items (such as messages sent by a parent
-	// conversation, subagent, project agent, personal companion AI, task, or future plan/document
-	// notification). Omitted or null for ordinary in-conversation items.
+	// conversation, subagent, project agent, personal companion AI, or task notification). Omitted or null
+	// for ordinary in-conversation items.
 	Origin OptNilItemOriginResource `json:"origin"`
 	// The project member who sent a `user_message`. Null for other items.
 	AuthorUserId NilString `json:"authorUserId"`
@@ -20666,9 +20475,9 @@ type ToolCallResource struct {
 	// Files produced or returned by this tool call (such as generated images, synthesized speech, or
 	// visual captures).
 	ContentFiles []FileResource `json:"contentFiles"`
-	// Shared project document or actionable plan created or updated by this tool call (`doc__create` /
-	// `doc__edit` / `doc__exit_plan_mode`), if any.
-	Document NilDocumentResource `json:"document"`
+	// Actionable project plan created or updated by this tool call (`plan__create` / `plan__edit` /
+	// `plan__exit`), if any.
+	Plan NilPlanResource `json:"plan"`
 }
 
 // GetNamespace returns the value of Namespace.
@@ -20776,9 +20585,9 @@ func (s *ToolCallResource) GetContentFiles() []FileResource {
 	return s.ContentFiles
 }
 
-// GetDocument returns the value of Document.
-func (s *ToolCallResource) GetDocument() NilDocumentResource {
-	return s.Document
+// GetPlan returns the value of Plan.
+func (s *ToolCallResource) GetPlan() NilPlanResource {
+	return s.Plan
 }
 
 // SetNamespace sets the value of Namespace.
@@ -20886,9 +20695,9 @@ func (s *ToolCallResource) SetContentFiles(val []FileResource) {
 	s.ContentFiles = val
 }
 
-// SetDocument sets the value of Document.
-func (s *ToolCallResource) SetDocument(val NilDocumentResource) {
-	s.Document = val
+// SetPlan sets the value of Plan.
+func (s *ToolCallResource) SetPlan(val NilPlanResource) {
+	s.Plan = val
 }
 
 // The answers given so far, by question id. Null for other calls.
@@ -22192,99 +22001,6 @@ func (s *UpdateChannelRequestBodySenderPolicy) UnmarshalText(data []byte) error 
 	}
 }
 
-// Ref: #/components/schemas/UpdateDocumentRequestBody
-type UpdateDocumentRequestBody struct {
-	// Move this document into a group (id or slug), or pass null to share across the whole project.
-	GroupId          OptNilString `json:"groupId"`
-	Slug             OptNilString `json:"slug"`
-	Title            OptString    `json:"title"`
-	Summary          OptString    `json:"summary"`
-	Content          OptString    `json:"content"`
-	Tags             []string     `json:"tags"`
-	Pinned           OptBool      `json:"pinned"`
-	ExpectedRevision OptInt64     `json:"expectedRevision"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *UpdateDocumentRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *UpdateDocumentRequestBody) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *UpdateDocumentRequestBody) GetTitle() OptString {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *UpdateDocumentRequestBody) GetSummary() OptString {
-	return s.Summary
-}
-
-// GetContent returns the value of Content.
-func (s *UpdateDocumentRequestBody) GetContent() OptString {
-	return s.Content
-}
-
-// GetTags returns the value of Tags.
-func (s *UpdateDocumentRequestBody) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *UpdateDocumentRequestBody) GetPinned() OptBool {
-	return s.Pinned
-}
-
-// GetExpectedRevision returns the value of ExpectedRevision.
-func (s *UpdateDocumentRequestBody) GetExpectedRevision() OptInt64 {
-	return s.ExpectedRevision
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *UpdateDocumentRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *UpdateDocumentRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *UpdateDocumentRequestBody) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *UpdateDocumentRequestBody) SetSummary(val OptString) {
-	s.Summary = val
-}
-
-// SetContent sets the value of Content.
-func (s *UpdateDocumentRequestBody) SetContent(val OptString) {
-	s.Content = val
-}
-
-// SetTags sets the value of Tags.
-func (s *UpdateDocumentRequestBody) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *UpdateDocumentRequestBody) SetPinned(val OptBool) {
-	s.Pinned = val
-}
-
-// SetExpectedRevision sets the value of ExpectedRevision.
-func (s *UpdateDocumentRequestBody) SetExpectedRevision(val OptInt64) {
-	s.ExpectedRevision = val
-}
-
 // Ref: #/components/schemas/UpdateFileRequestBody
 type UpdateFileRequestBody struct {
 	Filename string `json:"filename"`
@@ -22506,6 +22222,99 @@ func (s *UpdateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
 }
 
+// Ref: #/components/schemas/UpdatePlanRequestBody
+type UpdatePlanRequestBody struct {
+	// Move this plan into a group (id or slug), or pass null to share across the whole project.
+	GroupId          OptNilString `json:"groupId"`
+	Slug             OptNilString `json:"slug"`
+	Title            OptString    `json:"title"`
+	Summary          OptString    `json:"summary"`
+	Content          OptString    `json:"content"`
+	Tags             []string     `json:"tags"`
+	Pinned           OptBool      `json:"pinned"`
+	ExpectedRevision OptInt64     `json:"expectedRevision"`
+}
+
+// GetGroupId returns the value of GroupId.
+func (s *UpdatePlanRequestBody) GetGroupId() OptNilString {
+	return s.GroupId
+}
+
+// GetSlug returns the value of Slug.
+func (s *UpdatePlanRequestBody) GetSlug() OptNilString {
+	return s.Slug
+}
+
+// GetTitle returns the value of Title.
+func (s *UpdatePlanRequestBody) GetTitle() OptString {
+	return s.Title
+}
+
+// GetSummary returns the value of Summary.
+func (s *UpdatePlanRequestBody) GetSummary() OptString {
+	return s.Summary
+}
+
+// GetContent returns the value of Content.
+func (s *UpdatePlanRequestBody) GetContent() OptString {
+	return s.Content
+}
+
+// GetTags returns the value of Tags.
+func (s *UpdatePlanRequestBody) GetTags() []string {
+	return s.Tags
+}
+
+// GetPinned returns the value of Pinned.
+func (s *UpdatePlanRequestBody) GetPinned() OptBool {
+	return s.Pinned
+}
+
+// GetExpectedRevision returns the value of ExpectedRevision.
+func (s *UpdatePlanRequestBody) GetExpectedRevision() OptInt64 {
+	return s.ExpectedRevision
+}
+
+// SetGroupId sets the value of GroupId.
+func (s *UpdatePlanRequestBody) SetGroupId(val OptNilString) {
+	s.GroupId = val
+}
+
+// SetSlug sets the value of Slug.
+func (s *UpdatePlanRequestBody) SetSlug(val OptNilString) {
+	s.Slug = val
+}
+
+// SetTitle sets the value of Title.
+func (s *UpdatePlanRequestBody) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *UpdatePlanRequestBody) SetSummary(val OptString) {
+	s.Summary = val
+}
+
+// SetContent sets the value of Content.
+func (s *UpdatePlanRequestBody) SetContent(val OptString) {
+	s.Content = val
+}
+
+// SetTags sets the value of Tags.
+func (s *UpdatePlanRequestBody) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetPinned sets the value of Pinned.
+func (s *UpdatePlanRequestBody) SetPinned(val OptBool) {
+	s.Pinned = val
+}
+
+// SetExpectedRevision sets the value of ExpectedRevision.
+func (s *UpdatePlanRequestBody) SetExpectedRevision(val OptInt64) {
+	s.ExpectedRevision = val
+}
+
 // Ref: #/components/schemas/UpdateScheduleRequestBody
 type UpdateScheduleRequestBody struct {
 	Name   OptString           `json:"name"`
@@ -22577,7 +22386,7 @@ type UpdateTaskRequestBody struct {
 	Priority    OptTaskPriority `json:"priority"`
 	Ordinal     OptInt64        `json:"ordinal"`
 	ParentId    OptNilString    `json:"parentId"`
-	DocumentId  OptNilString    `json:"documentId"`
+	PlanId      OptNilString    `json:"planId"`
 	// Assignee IAM user id, `@slug`, agent id, or group id (null clears the assignee).
 	AssigneeId OptNilString   `json:"assigneeId"`
 	DueAt      OptNilDateTime `json:"dueAt"`
@@ -22613,9 +22422,9 @@ func (s *UpdateTaskRequestBody) GetParentId() OptNilString {
 	return s.ParentId
 }
 
-// GetDocumentId returns the value of DocumentId.
-func (s *UpdateTaskRequestBody) GetDocumentId() OptNilString {
-	return s.DocumentId
+// GetPlanId returns the value of PlanId.
+func (s *UpdateTaskRequestBody) GetPlanId() OptNilString {
+	return s.PlanId
 }
 
 // GetAssigneeId returns the value of AssigneeId.
@@ -22658,9 +22467,9 @@ func (s *UpdateTaskRequestBody) SetParentId(val OptNilString) {
 	s.ParentId = val
 }
 
-// SetDocumentId sets the value of DocumentId.
-func (s *UpdateTaskRequestBody) SetDocumentId(val OptNilString) {
-	s.DocumentId = val
+// SetPlanId sets the value of PlanId.
+func (s *UpdateTaskRequestBody) SetPlanId(val OptNilString) {
+	s.PlanId = val
 }
 
 // SetAssigneeId sets the value of AssigneeId.

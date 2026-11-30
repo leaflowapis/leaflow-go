@@ -109,20 +109,6 @@ func encodeCreateChannelRequest(
 	return nil
 }
 
-func encodeCreateDocumentRequest(
-	req *CreateDocumentRequestBody,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeCreateFormRequest(
 	req *CreateFormRequestBody,
 	r *http.Request,
@@ -139,6 +125,20 @@ func encodeCreateFormRequest(
 
 func encodeCreateGroupRequest(
 	req *CreateGroupRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreatePlanRequest(
+	req *CreatePlanRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -405,8 +405,8 @@ func encodeRotateChannelSecretRequest(
 	return nil
 }
 
-func encodeSearchDocumentsRequest(
-	req *SearchDocumentsRequestBody,
+func encodeSearchFilesRequest(
+	req *SearchFilesRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -419,8 +419,8 @@ func encodeSearchDocumentsRequest(
 	return nil
 }
 
-func encodeSearchFilesRequest(
-	req *SearchFilesRequestBody,
+func encodeSearchPlansRequest(
+	req *SearchPlansRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -663,20 +663,6 @@ func encodeUpdateChannelRequest(
 	return nil
 }
 
-func encodeUpdateDocumentRequest(
-	req *UpdateDocumentRequestBody,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeUpdateFileRequest(
 	req *UpdateFileRequestBody,
 	r *http.Request,
@@ -707,6 +693,20 @@ func encodeUpdateFormRequest(
 
 func encodeUpdateGroupRequest(
 	req *UpdateGroupRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdatePlanRequest(
+	req *UpdatePlanRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

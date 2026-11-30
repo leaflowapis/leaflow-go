@@ -202,32 +202,6 @@ func encodeCreateChannelResponse(response *ChannelWithSecretResponseBody, w http
 	return nil
 }
 
-func encodeCreateDocumentResponse(response *DocumentResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeCreateDocumentCollabTicketResponse(response *DocumentCollabTicketResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeCreateFormResponse(response *FormResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -244,6 +218,32 @@ func encodeCreateFormResponse(response *FormResource, w http.ResponseWriter, spa
 func encodeCreateGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeCreatePlanResponse(response *PlanResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeCreatePlanCollabTicketResponse(response *PlanCollabTicketResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -375,12 +375,6 @@ func encodeDeleteChannelResponse(response *DeleteChannelNoContent, w http.Respon
 	return nil
 }
 
-func encodeDeleteDocumentResponse(response *DeleteDocumentNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
 func encodeDeleteFileResponse(response *DeleteFileNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -400,6 +394,12 @@ func encodeDeleteGroupResponse(response *DeleteGroupNoContent, w http.ResponseWr
 }
 
 func encodeDeleteMemoryResponse(response *DeleteMemoryNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeDeletePlanResponse(response *DeletePlanNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -573,32 +573,6 @@ func encodeGetCompanionThreadResponse(response *ThreadResource, w http.ResponseW
 	return nil
 }
 
-func encodeGetDocumentResponse(response *DocumentResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeGetDocumentRevisionResponse(response *DocumentRevisionResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetFileResponse(response *FileResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -626,6 +600,32 @@ func encodeGetFormResponse(response *FormResource, w http.ResponseWriter, span t
 }
 
 func encodeGetGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetPlanResponse(response *PlanResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetPlanRevisionResponse(response *PlanRevisionResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -904,19 +904,6 @@ func encodeListChannelsResponse(response *LengthAwarePageChannelResource, w http
 	return nil
 }
 
-func encodeListDocumentRevisionsResponse(response *DocumentRevisionListResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListFormsResponse(response *FormListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -944,6 +931,19 @@ func encodeListGroupsResponse(response *GroupListResponseBody, w http.ResponseWr
 }
 
 func encodeListMemoriesResponse(response *MemoryListResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeListPlanRevisionsResponse(response *PlanRevisionListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1215,7 +1215,7 @@ func encodeReplyAnnotationResponse(response *AnnotationResource, w http.Response
 	return nil
 }
 
-func encodeRestoreDocumentRevisionResponse(response *DocumentResource, w http.ResponseWriter, span trace.Span) error {
+func encodeRestorePlanRevisionResponse(response *PlanResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1384,7 +1384,7 @@ func encodeRunTriggerResponse(response *TriggerRunResource, w http.ResponseWrite
 	return nil
 }
 
-func encodeSearchDocumentsResponse(response *DocumentListResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeSearchFilesResponse(response *FileListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1397,7 +1397,7 @@ func encodeSearchDocumentsResponse(response *DocumentListResponseBody, w http.Re
 	return nil
 }
 
-func encodeSearchFilesResponse(response *FileListResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeSearchPlansResponse(response *PlanListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1604,19 +1604,6 @@ func encodeUpdateChannelResponse(response *ChannelResource, w http.ResponseWrite
 	return nil
 }
 
-func encodeUpdateDocumentResponse(response *DocumentResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeUpdateFileResponse(response *FileResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1644,6 +1631,19 @@ func encodeUpdateFormResponse(response *FormResource, w http.ResponseWriter, spa
 }
 
 func encodeUpdateGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdatePlanResponse(response *PlanResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

@@ -149,7 +149,7 @@ func (UnimplementedHandler) CreateAgent(ctx context.Context, req *CreateAgentReq
 
 // CreateAnnotation implements create-annotation operation.
 //
-// Create a document annotation.
+// Create a plan annotation.
 //
 // POST /api/v1/annotations
 func (UnimplementedHandler) CreateAnnotation(ctx context.Context, req *CreateAnnotationRequestBody) (r *AnnotationResource, _ error) {
@@ -181,27 +181,6 @@ func (UnimplementedHandler) CreateChannel(ctx context.Context, req *CreateChanne
 	return r, ht.ErrNotImplemented
 }
 
-// CreateDocument implements create-document operation.
-//
-// Creates a persistent shared project document or structured data asset (`markdown`, `json`, `csv` or
-// `text`) visible to project members and project agents, with revision 1, and publishes
-// `leaflow.assistant.document.updated`.
-//
-// POST /api/v1/documents
-func (UnimplementedHandler) CreateDocument(ctx context.Context, req *CreateDocumentRequestBody) (r *DocumentResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateDocumentCollabTicket implements create-document-collab-ticket operation.
-//
-// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
-// `/api/v1/collab/ws/{room}?ticket=...` of this document.
-//
-// POST /api/v1/documents/{document}:collabTicket
-func (UnimplementedHandler) CreateDocumentCollabTicket(ctx context.Context, params CreateDocumentCollabTicketParams) (r *DocumentCollabTicketResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // CreateForm implements create-form operation.
 //
 // Create an information collection form or template.
@@ -219,6 +198,26 @@ func (UnimplementedHandler) CreateForm(ctx context.Context, req *CreateFormReque
 //
 // POST /api/v1/groups
 func (UnimplementedHandler) CreateGroup(ctx context.Context, req *CreateGroupRequestBody) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreatePlan implements create-plan operation.
+//
+// Creates an actionable Markdown plan blueprint visible to project members and project agents (or
+// isolated to a specific agent group when `groupId` is set), starting at revision 1.
+//
+// POST /api/v1/plans
+func (UnimplementedHandler) CreatePlan(ctx context.Context, req *CreatePlanRequestBody) (r *PlanResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreatePlanCollabTicket implements create-plan-collab-ticket operation.
+//
+// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
+// `/api/v1/collab/ws/{room}?ticket=...` of this plan.
+//
+// POST /api/v1/plans/{plan}:collabTicket
+func (UnimplementedHandler) CreatePlanCollabTicket(ctx context.Context, params CreatePlanCollabTicketParams) (r *PlanCollabTicketResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -263,9 +262,7 @@ func (UnimplementedHandler) CreateThread(ctx context.Context, req *CreateThreadR
 // CreateTrigger implements create-trigger operation.
 //
 // Subscribes a conversation to EventBus messages (such as cloud resource events or
-// `leaflow.assistant.document.updated` for a specific document) with optional CEL filtering and
-// cooldown. Self-authored document updates by the same agent/conversation are automatically ignored to
-// prevent self-excitation loops.
+// `leaflow.assistant.task.updated`) with optional CEL filtering and cooldown.
 //
 // POST /api/v1/triggers
 func (UnimplementedHandler) CreateTrigger(ctx context.Context, req *CreateTriggerRequestBody) (r *TriggerResource, _ error) {
@@ -351,15 +348,6 @@ func (UnimplementedHandler) DeleteChannel(ctx context.Context, params DeleteChan
 	return ht.ErrNotImplemented
 }
 
-// DeleteDocument implements delete-document operation.
-//
-// Delete a shared project document.
-//
-// DELETE /api/v1/documents/{document}
-func (UnimplementedHandler) DeleteDocument(ctx context.Context, params DeleteDocumentParams) error {
-	return ht.ErrNotImplemented
-}
-
 // DeleteFile implements delete-file operation.
 //
 // Hides the file from the library. Conversations that already use it keep it: the file stays readable
@@ -398,6 +386,15 @@ func (UnimplementedHandler) DeleteGroup(ctx context.Context, params DeleteGroupP
 //
 // DELETE /api/v1/memories/{memory}
 func (UnimplementedHandler) DeleteMemory(ctx context.Context, params DeleteMemoryParams) error {
+	return ht.ErrNotImplemented
+}
+
+// DeletePlan implements delete-plan operation.
+//
+// Delete a project plan.
+//
+// DELETE /api/v1/plans/{plan}
+func (UnimplementedHandler) DeletePlan(ctx context.Context, params DeletePlanParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -532,24 +529,6 @@ func (UnimplementedHandler) GetCompanionThread(ctx context.Context) (r *ThreadRe
 	return r, ht.ErrNotImplemented
 }
 
-// GetDocument implements get-document operation.
-//
-// Get a shared project document.
-//
-// GET /api/v1/documents/{document}
-func (UnimplementedHandler) GetDocument(ctx context.Context, params GetDocumentParams) (r *DocumentResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetDocumentRevision implements get-document-revision operation.
-//
-// Get a document revision snapshot.
-//
-// GET /api/v1/documents/{document}/revisions/{revision}
-func (UnimplementedHandler) GetDocumentRevision(ctx context.Context, params GetDocumentRevisionParams) (r *DocumentRevisionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetFile implements get-file operation.
 //
 // Metadata for one file. The bytes are at /api/v1/files/{file}:download.
@@ -578,6 +557,24 @@ func (UnimplementedHandler) GetForm(ctx context.Context, params GetFormParams) (
 //
 // GET /api/v1/groups/{group}
 func (UnimplementedHandler) GetGroup(ctx context.Context, params GetGroupParams) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPlan implements get-plan operation.
+//
+// Get a project plan.
+//
+// GET /api/v1/plans/{plan}
+func (UnimplementedHandler) GetPlan(ctx context.Context, params GetPlanParams) (r *PlanResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPlanRevision implements get-plan-revision operation.
+//
+// Get a plan revision snapshot.
+//
+// GET /api/v1/plans/{plan}/revisions/{revision}
+func (UnimplementedHandler) GetPlanRevision(ctx context.Context, params GetPlanRevisionParams) (r *PlanRevisionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -749,7 +746,7 @@ func (UnimplementedHandler) ListAgents(ctx context.Context, params ListAgentsPar
 
 // ListAnnotations implements list-annotations operation.
 //
-// List annotations on a document.
+// List annotations on a plan.
 //
 // GET /api/v1/annotations
 func (UnimplementedHandler) ListAnnotations(ctx context.Context, params ListAnnotationsParams) (r *AnnotationListResponseBody, _ error) {
@@ -785,15 +782,6 @@ func (UnimplementedHandler) ListChannels(ctx context.Context, params ListChannel
 	return r, ht.ErrNotImplemented
 }
 
-// ListDocumentRevisions implements list-document-revisions operation.
-//
-// Timestamped editing snapshots of this document, newest first.
-//
-// GET /api/v1/documents/{document}/revisions
-func (UnimplementedHandler) ListDocumentRevisions(ctx context.Context, params ListDocumentRevisionsParams) (r *DocumentRevisionListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListForms implements list-forms operation.
 //
 // List project information collection forms.
@@ -808,7 +796,7 @@ func (UnimplementedHandler) ListForms(ctx context.Context, params ListFormsParam
 // Lists agent groups in this project, ordered by name. Each group is an independent entity backed 1:1
 // by its dedicated group-lead `Agent` (`agentId`, `threadId`, `serviceAccountId`, `mailbox`,
 // `webhook`), shares `@slug` mention space with project agents, holds group-scoped memories and
-// isolated documents, and coordinates its member specialist agents.
+// isolated plans, and coordinates its member specialist agents.
 //
 // GET /api/v1/groups
 func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsParams) (r *GroupListResponseBody, _ error) {
@@ -824,6 +812,15 @@ func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsPar
 //
 // GET /api/v1/memories
 func (UnimplementedHandler) ListMemories(ctx context.Context, params ListMemoriesParams) (r *MemoryListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListPlanRevisions implements list-plan-revisions operation.
+//
+// Timestamped editing snapshots of this plan, newest first.
+//
+// GET /api/v1/plans/{plan}/revisions
+func (UnimplementedHandler) ListPlanRevisions(ctx context.Context, params ListPlanRevisionsParams) (r *PlanRevisionListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1061,13 +1058,13 @@ func (UnimplementedHandler) ReplyAnnotation(ctx context.Context, req *ReplyAnnot
 	return r, ht.ErrNotImplemented
 }
 
-// RestoreDocumentRevision implements restore-document-revision operation.
+// RestorePlanRevision implements restore-plan-revision operation.
 //
-// Saves a snapshot of the current live state if needed, then restores the document's title and content
-// to the selected historical snapshot and broadcasts the update to any active Yjs session.
+// Saves a snapshot of the current live state if needed, then restores the plan's title and content to
+// the selected historical snapshot and broadcasts the update to any active Yjs session.
 //
-// POST /api/v1/documents/{document}/revisions/{revision}:restore
-func (UnimplementedHandler) RestoreDocumentRevision(ctx context.Context, params RestoreDocumentRevisionParams) (r *DocumentResource, _ error) {
+// POST /api/v1/plans/{plan}/revisions/{revision}:restore
+func (UnimplementedHandler) RestorePlanRevision(ctx context.Context, params RestorePlanRevisionParams) (r *PlanResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1190,16 +1187,6 @@ func (UnimplementedHandler) RunTrigger(ctx context.Context, params RunTriggerPar
 	return r, ht.ErrNotImplemented
 }
 
-// SearchDocuments implements search-documents operation.
-//
-// Persistent shared documents and structured data assets in this project, pinned and recently updated
-// first.
-//
-// QUERY /api/v1/documents
-func (UnimplementedHandler) SearchDocuments(ctx context.Context, req *SearchDocumentsRequestBody) (r *DocumentListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SearchFiles implements search-files operation.
 //
 // The caller's library in this project, most recently uploaded first: the files they attached to
@@ -1214,6 +1201,15 @@ func (UnimplementedHandler) SearchDocuments(ctx context.Context, req *SearchDocu
 //
 // QUERY /api/v1/files
 func (UnimplementedHandler) SearchFiles(ctx context.Context, req *SearchFilesRequestBody) (r *FileListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchPlans implements search-plans operation.
+//
+// Actionable Markdown plans in this project, pinned and recently updated first.
+//
+// QUERY /api/v1/plans
+func (UnimplementedHandler) SearchPlans(ctx context.Context, req *SearchPlansRequestBody) (r *PlanListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1395,17 +1391,6 @@ func (UnimplementedHandler) UpdateChannel(ctx context.Context, req *UpdateChanne
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateDocument implements update-document operation.
-//
-// Updates the document's metadata or content and increments `revision` when changed. When
-// `expectedRevision` is given and does not match the current revision, fails with 409 and code
-// DOCUMENT_REVISION_CONFLICT.
-//
-// PATCH /api/v1/documents/{document}
-func (UnimplementedHandler) UpdateDocument(ctx context.Context, req *UpdateDocumentRequestBody, params UpdateDocumentParams) (r *DocumentResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // UpdateFile implements update-file operation.
 //
 // Changes the name shown in the library and given to the assistant. The bytes and the file id do not
@@ -1431,6 +1416,17 @@ func (UnimplementedHandler) UpdateForm(ctx context.Context, req *UpdateFormReque
 //
 // PATCH /api/v1/groups/{group}
 func (UnimplementedHandler) UpdateGroup(ctx context.Context, req *UpdateGroupRequestBody, params UpdateGroupParams) (r *GroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdatePlan implements update-plan operation.
+//
+// Updates the plan's metadata or Markdown content and increments `revision` when changed. When
+// `expectedRevision` is given and does not match the current revision, fails with 409 and code
+// PLAN_REVISION_CONFLICT.
+//
+// PATCH /api/v1/plans/{plan}
+func (UnimplementedHandler) UpdatePlan(ctx context.Context, req *UpdatePlanRequestBody, params UpdatePlanParams) (r *PlanResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -1189,25 +1189,25 @@ func decodeCreateBindingCodeParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// CreateDocumentCollabTicketParams is parameters of create-document-collab-ticket operation.
-type CreateDocumentCollabTicketParams struct {
-	// A shared project document id or slug.
-	Document string
+// CreatePlanCollabTicketParams is parameters of create-plan-collab-ticket operation.
+type CreatePlanCollabTicketParams struct {
+	// An actionable project plan id or slug.
+	Plan string
 }
 
-func unpackCreateDocumentCollabTicketParams(packed middleware.Parameters) (params CreateDocumentCollabTicketParams) {
+func unpackCreatePlanCollabTicketParams(packed middleware.Parameters) (params CreatePlanCollabTicketParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "document",
+			Name: "plan",
 			In:   "path",
 		}
-		params.Document = packed[key].(string)
+		params.Plan = packed[key].(string)
 	}
 	return params
 }
 
-func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateDocumentCollabTicketParams, _ error) {
-	// Decode path: document.
+func decodeCreatePlanCollabTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params CreatePlanCollabTicketParams, _ error) {
+	// Decode path: plan.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1219,7 +1219,7 @@ func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
+				Param:   "plan",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1236,7 +1236,7 @@ func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r 
 					return err
 				}
 
-				params.Document = c
+				params.Plan = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1254,7 +1254,7 @@ func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r 
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
+				}).Validate(string(params.Plan)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -1267,7 +1267,7 @@ func decodeCreateDocumentCollabTicketParams(args [1]string, argsEscaped bool, r 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
+			Name: "plan",
 			In:   "path",
 			Err:  err,
 		}
@@ -1749,92 +1749,6 @@ func decodeDeleteChannelParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
-// DeleteDocumentParams is parameters of delete-document operation.
-type DeleteDocumentParams struct {
-	// A shared project document id or slug.
-	Document string
-}
-
-func unpackDeleteDocumentParams(packed middleware.Parameters) (params DeleteDocumentParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "document",
-			In:   "path",
-		}
-		params.Document = packed[key].(string)
-	}
-	return params
-}
-
-func decodeDeleteDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteDocumentParams, _ error) {
-	// Decode path: document.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Document = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // DeleteFileParams is parameters of delete-file operation.
 type DeleteFileParams struct {
 	File string
@@ -2288,6 +2202,92 @@ func decodeDeleteMemoryParams(args [1]string, argsEscaped bool, r *http.Request)
 		return params, &ogenerrors.DecodeParamError{
 			Name: "groupId",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeletePlanParams is parameters of delete-plan operation.
+type DeletePlanParams struct {
+	// An actionable project plan id or slug.
+	Plan string
+}
+
+func unpackDeletePlanParams(packed middleware.Parameters) (params DeletePlanParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "plan",
+			In:   "path",
+		}
+		params.Plan = packed[key].(string)
+	}
+	return params
+}
+
+func decodeDeletePlanParams(args [1]string, argsEscaped bool, r *http.Request) (params DeletePlanParams, _ error) {
+	// Decode path: plan.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "plan",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Plan = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Plan)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "plan",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -3221,252 +3221,6 @@ func decodeGetChannelParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// GetDocumentParams is parameters of get-document operation.
-type GetDocumentParams struct {
-	// A shared project document id or slug.
-	Document string
-}
-
-func unpackGetDocumentParams(packed middleware.Parameters) (params GetDocumentParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "document",
-			In:   "path",
-		}
-		params.Document = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params GetDocumentParams, _ error) {
-	// Decode path: document.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Document = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetDocumentRevisionParams is parameters of get-document-revision operation.
-type GetDocumentRevisionParams struct {
-	// A shared project document id or slug.
-	Document string
-	// A timestamped revision snapshot id.
-	Revision string
-}
-
-func unpackGetDocumentRevisionParams(packed middleware.Parameters) (params GetDocumentRevisionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "document",
-			In:   "path",
-		}
-		params.Document = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "revision",
-			In:   "path",
-		}
-		params.Revision = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetDocumentRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params GetDocumentRevisionParams, _ error) {
-	// Decode path: document.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Document = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: revision.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "revision",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Revision = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Revision)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "revision",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // GetFileParams is parameters of get-file operation.
 type GetFileParams struct {
 	File string
@@ -3697,6 +3451,252 @@ func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "group",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetPlanParams is parameters of get-plan operation.
+type GetPlanParams struct {
+	// An actionable project plan id or slug.
+	Plan string
+}
+
+func unpackGetPlanParams(packed middleware.Parameters) (params GetPlanParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "plan",
+			In:   "path",
+		}
+		params.Plan = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetPlanParams(args [1]string, argsEscaped bool, r *http.Request) (params GetPlanParams, _ error) {
+	// Decode path: plan.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "plan",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Plan = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Plan)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "plan",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetPlanRevisionParams is parameters of get-plan-revision operation.
+type GetPlanRevisionParams struct {
+	// An actionable project plan id or slug.
+	Plan string
+	// A timestamped revision snapshot id.
+	Revision string
+}
+
+func unpackGetPlanRevisionParams(packed middleware.Parameters) (params GetPlanRevisionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "plan",
+			In:   "path",
+		}
+		params.Plan = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "revision",
+			In:   "path",
+		}
+		params.Revision = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetPlanRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params GetPlanRevisionParams, _ error) {
+	// Decode path: plan.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "plan",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Plan = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Plan)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "plan",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: revision.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "revision",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Revision = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Revision)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revision",
 			In:   "path",
 			Err:  err,
 		}
@@ -5232,18 +5232,18 @@ func decodeListAgentsParams(args [0]string, argsEscaped bool, r *http.Request) (
 
 // ListAnnotationsParams is parameters of list-annotations operation.
 type ListAnnotationsParams struct {
-	// A shared project document id or slug.
-	DocumentId string
-	Status     OptAnnotationStatus `json:",omitempty,omitzero"`
+	// An actionable project plan id or slug.
+	PlanId string
+	Status OptAnnotationStatus `json:",omitempty,omitzero"`
 }
 
 func unpackListAnnotationsParams(packed middleware.Parameters) (params ListAnnotationsParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "documentId",
+			Name: "planId",
 			In:   "query",
 		}
-		params.DocumentId = packed[key].(string)
+		params.PlanId = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -5259,10 +5259,10 @@ func unpackListAnnotationsParams(packed middleware.Parameters) (params ListAnnot
 
 func decodeListAnnotationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAnnotationsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: documentId.
+	// Decode query: planId.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "documentId",
+			Name:    "planId",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
@@ -5279,7 +5279,7 @@ func decodeListAnnotationsParams(args [0]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 
-				params.DocumentId = c
+				params.PlanId = c
 				return nil
 			}); err != nil {
 				return err
@@ -5297,7 +5297,7 @@ func decodeListAnnotationsParams(args [0]string, argsEscaped bool, r *http.Reque
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.DocumentId)); err != nil {
+				}).Validate(string(params.PlanId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -5310,7 +5310,7 @@ func decodeListAnnotationsParams(args [0]string, argsEscaped bool, r *http.Reque
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "documentId",
+			Name: "planId",
 			In:   "query",
 			Err:  err,
 		}
@@ -6132,254 +6132,6 @@ func decodeListChannelsParams(args [0]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
-// ListDocumentRevisionsParams is parameters of list-document-revisions operation.
-type ListDocumentRevisionsParams struct {
-	// The next_cursor returned by the previous page. Omit it for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Items returned in this page. Defaults to 50; at most 200.
-	Limit OptInt64 `json:",omitempty,omitzero"`
-	// A shared project document id or slug.
-	Document string
-}
-
-func unpackListDocumentRevisionsParams(packed middleware.Parameters) (params ListDocumentRevisionsParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "cursor",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "limit",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt64)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "document",
-			In:   "path",
-		}
-		params.Document = packed[key].(string)
-	}
-	return params
-}
-
-func decodeListDocumentRevisionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListDocumentRevisionsParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Cursor.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     1024,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
-	{
-		val := int64(50)
-		params.Limit.SetTo(val)
-	}
-	// Decode query: limit.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotLimitVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Limit.SetTo(paramsDotLimitVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
-					if err := func() error {
-						if err := (validate.Int{
-							MinSet:        true,
-							Min:           1,
-							MaxSet:        true,
-							Max:           200,
-							MinExclusive:  false,
-							MaxExclusive:  false,
-							MultipleOfSet: false,
-							MultipleOf:    0,
-							Pattern:       nil,
-						}).Validate(int64(value)); err != nil {
-							return errors.Wrap(err, "int")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode path: document.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Document = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ListFormsParams is parameters of list-forms operation.
 type ListFormsParams struct {
 	Status     OptFormStatus    `json:",omitempty,omitzero"`
@@ -6989,6 +6741,254 @@ func decodeListMemoriesParams(args [0]string, argsEscaped bool, r *http.Request)
 		return params, &ogenerrors.DecodeParamError{
 			Name: "q",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListPlanRevisionsParams is parameters of list-plan-revisions operation.
+type ListPlanRevisionsParams struct {
+	// The next_cursor returned by the previous page. Omit it for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Items returned in this page. Defaults to 50; at most 200.
+	Limit OptInt64 `json:",omitempty,omitzero"`
+	// An actionable project plan id or slug.
+	Plan string
+}
+
+func unpackListPlanRevisionsParams(packed middleware.Parameters) (params ListPlanRevisionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "plan",
+			In:   "path",
+		}
+		params.Plan = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListPlanRevisionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListPlanRevisionsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Cursor.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     1024,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int64(50)
+		params.Limit.SetTo(val)
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLimitVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode path: plan.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "plan",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Plan = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Plan)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "plan",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -10287,21 +10287,21 @@ func decodeReplyAnnotationParams(args [1]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
-// RestoreDocumentRevisionParams is parameters of restore-document-revision operation.
-type RestoreDocumentRevisionParams struct {
-	// A shared project document id or slug.
-	Document string
+// RestorePlanRevisionParams is parameters of restore-plan-revision operation.
+type RestorePlanRevisionParams struct {
+	// An actionable project plan id or slug.
+	Plan string
 	// A timestamped revision snapshot id.
 	Revision string
 }
 
-func unpackRestoreDocumentRevisionParams(packed middleware.Parameters) (params RestoreDocumentRevisionParams) {
+func unpackRestorePlanRevisionParams(packed middleware.Parameters) (params RestorePlanRevisionParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "document",
+			Name: "plan",
 			In:   "path",
 		}
-		params.Document = packed[key].(string)
+		params.Plan = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -10313,8 +10313,8 @@ func unpackRestoreDocumentRevisionParams(packed middleware.Parameters) (params R
 	return params
 }
 
-func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params RestoreDocumentRevisionParams, _ error) {
-	// Decode path: document.
+func decodeRestorePlanRevisionParams(args [2]string, argsEscaped bool, r *http.Request) (params RestorePlanRevisionParams, _ error) {
+	// Decode path: plan.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -10326,7 +10326,7 @@ func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *ht
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
+				Param:   "plan",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -10343,7 +10343,7 @@ func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *ht
 					return err
 				}
 
-				params.Document = c
+				params.Plan = c
 				return nil
 			}(); err != nil {
 				return err
@@ -10361,7 +10361,7 @@ func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *ht
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
+				}).Validate(string(params.Plan)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -10374,7 +10374,7 @@ func decodeRestoreDocumentRevisionParams(args [2]string, argsEscaped bool, r *ht
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
+			Name: "plan",
 			In:   "path",
 			Err:  err,
 		}
@@ -12709,92 +12709,6 @@ func decodeUpdateChannelParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
-// UpdateDocumentParams is parameters of update-document operation.
-type UpdateDocumentParams struct {
-	// A shared project document id or slug.
-	Document string
-}
-
-func unpackUpdateDocumentParams(packed middleware.Parameters) (params UpdateDocumentParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "document",
-			In:   "path",
-		}
-		params.Document = packed[key].(string)
-	}
-	return params
-}
-
-func decodeUpdateDocumentParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateDocumentParams, _ error) {
-	// Decode path: document.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "document",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Document = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     128,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Document)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "document",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // UpdateFileParams is parameters of update-file operation.
 type UpdateFileParams struct {
 	File string
@@ -13025,6 +12939,92 @@ func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "group",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdatePlanParams is parameters of update-plan operation.
+type UpdatePlanParams struct {
+	// An actionable project plan id or slug.
+	Plan string
+}
+
+func unpackUpdatePlanParams(packed middleware.Parameters) (params UpdatePlanParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "plan",
+			In:   "path",
+		}
+		params.Plan = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdatePlanParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdatePlanParams, _ error) {
+	// Decode path: plan.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "plan",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Plan = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     128,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Plan)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "plan",
 			In:   "path",
 			Err:  err,
 		}

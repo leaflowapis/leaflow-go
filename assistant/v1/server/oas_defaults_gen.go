@@ -39,7 +39,7 @@ func (s *ScheduleSpec) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *SearchDocumentsRequestBody) setDefaults() {
+func (s *SearchFilesRequestBody) setDefaults() {
 	{
 		val := int(50)
 		s.Limit.SetTo(val)
@@ -47,7 +47,7 @@ func (s *SearchDocumentsRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *SearchFilesRequestBody) setDefaults() {
+func (s *SearchPlansRequestBody) setDefaults() {
 	{
 		val := int(50)
 		s.Limit.SetTo(val)
