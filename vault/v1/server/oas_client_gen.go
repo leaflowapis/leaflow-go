@@ -1441,7 +1441,7 @@ func (c *Client) sendDeleteAPIKey(ctx context.Context, params DeleteAPIKeyParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1572,7 +1572,7 @@ func (c *Client) sendDeleteBasicAuth(ctx context.Context, params DeleteBasicAuth
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1703,7 +1703,7 @@ func (c *Client) sendDeleteDockerRegistry(ctx context.Context, params DeleteDock
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1834,7 +1834,7 @@ func (c *Client) sendDeleteKvSecret(ctx context.Context, params DeleteKvSecretPa
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1965,7 +1965,7 @@ func (c *Client) sendDeleteLogin(ctx context.Context, params DeleteLoginParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2096,7 +2096,7 @@ func (c *Client) sendDeleteSSHKey(ctx context.Context, params DeleteSSHKeyParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2227,7 +2227,7 @@ func (c *Client) sendDeleteSecret(ctx context.Context, params DeleteSecretParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2358,7 +2358,7 @@ func (c *Client) sendDeleteSecureNote(ctx context.Context, params DeleteSecureNo
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2489,7 +2489,7 @@ func (c *Client) sendDeleteTLSCertificate(ctx context.Context, params DeleteTLSC
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2620,7 +2620,7 @@ func (c *Client) sendGenerateLoginTotp(ctx context.Context, params GenerateLogin
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2752,7 +2752,7 @@ func (c *Client) sendGetAPIKey(ctx context.Context, params GetAPIKeyParams) (res
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2883,7 +2883,7 @@ func (c *Client) sendGetBasicAuth(ctx context.Context, params GetBasicAuthParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3014,7 +3014,7 @@ func (c *Client) sendGetDockerRegistry(ctx context.Context, params GetDockerRegi
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3145,7 +3145,7 @@ func (c *Client) sendGetKvSecret(ctx context.Context, params GetKvSecretParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3276,7 +3276,7 @@ func (c *Client) sendGetLogin(ctx context.Context, params GetLoginParams) (res *
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3407,7 +3407,7 @@ func (c *Client) sendGetSSHKey(ctx context.Context, params GetSSHKeyParams) (res
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3538,7 +3538,7 @@ func (c *Client) sendGetSecureNote(ctx context.Context, params GetSecureNotePara
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3669,7 +3669,7 @@ func (c *Client) sendGetTLSCertificate(ctx context.Context, params GetTLSCertifi
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5936,7 +5936,7 @@ func (c *Client) sendRevealAPIKey(ctx context.Context, params RevealAPIKeyParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6068,7 +6068,7 @@ func (c *Client) sendRevealBasicAuth(ctx context.Context, params RevealBasicAuth
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6200,7 +6200,7 @@ func (c *Client) sendRevealDockerRegistry(ctx context.Context, params RevealDock
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6332,7 +6332,7 @@ func (c *Client) sendRevealKvSecret(ctx context.Context, params RevealKvSecretPa
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6464,7 +6464,7 @@ func (c *Client) sendRevealLogin(ctx context.Context, params RevealLoginParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6596,7 +6596,7 @@ func (c *Client) sendRevealSSHKey(ctx context.Context, params RevealSSHKeyParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6728,7 +6728,7 @@ func (c *Client) sendRevealSecureNote(ctx context.Context, params RevealSecureNo
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6860,7 +6860,7 @@ func (c *Client) sendRevealTLSCertificate(ctx context.Context, params RevealTLSC
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7001,7 +7001,7 @@ func (c *Client) sendUpdateAPIKey(ctx context.Context, request *UpdateApiKeyRequ
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7144,7 +7144,7 @@ func (c *Client) sendUpdateBasicAuth(ctx context.Context, request *UpdateBasicAu
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7287,7 +7287,7 @@ func (c *Client) sendUpdateDockerRegistry(ctx context.Context, request *UpdateDo
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7430,7 +7430,7 @@ func (c *Client) sendUpdateKvSecret(ctx context.Context, request *UpdateKvSecret
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7573,7 +7573,7 @@ func (c *Client) sendUpdateLogin(ctx context.Context, request *UpdateLoginReques
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7716,7 +7716,7 @@ func (c *Client) sendUpdateSSHKey(ctx context.Context, request *UpdateSshKeyRequ
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -7859,7 +7859,7 @@ func (c *Client) sendUpdateSecureNote(ctx context.Context, request *UpdateSecure
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -8002,7 +8002,7 @@ func (c *Client) sendUpdateTLSCertificate(ctx context.Context, request *UpdateTl
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SecretId))
+			return e.EncodeValue(conv.StringToString(params.SecretId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}

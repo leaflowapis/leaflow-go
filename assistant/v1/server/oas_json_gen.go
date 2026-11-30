@@ -27255,8 +27255,8 @@ func (s *SecretInputRequestResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SecretInputRequestResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("secretId")
+		e.Str(s.SecretId)
 	}
 	{
 		e.FieldStart("name")
@@ -27293,7 +27293,7 @@ func (s *SecretInputRequestResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfSecretInputRequestResource = [7]string{
-	0: "slug",
+	0: "secretId",
 	1: "name",
 	2: "secretType",
 	3: "mode",
@@ -27311,17 +27311,17 @@ func (s *SecretInputRequestResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "secretId":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Slug = string(v)
+				s.SecretId = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"secretId\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -27568,11 +27568,7 @@ func (s *SecretInputResultResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("secretId")
-		s.SecretId.Encode(e)
-	}
-	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.Str(s.SecretId)
 	}
 	{
 		e.FieldStart("secretType")
@@ -27596,14 +27592,13 @@ func (s *SecretInputResultResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSecretInputResultResource = [7]string{
+var jsonFieldsNameOfSecretInputResultResource = [6]string{
 	0: "status",
 	1: "secretId",
-	2: "slug",
-	3: "secretType",
-	4: "fieldKeys",
-	5: "submittedByUserId",
-	6: "decidedAt",
+	2: "secretType",
+	3: "fieldKeys",
+	4: "submittedByUserId",
+	5: "decidedAt",
 }
 
 // Decode decodes SecretInputResultResource from json.
@@ -27628,27 +27623,17 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 		case "secretId":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.SecretId.Decode(d); err != nil {
+				v, err := d.Str()
+				s.SecretId = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secretId\"")
 			}
-		case "slug":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "secretType":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.SecretType = string(v)
@@ -27660,7 +27645,7 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secretType\"")
 			}
 		case "fieldKeys":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.FieldKeys = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -27680,7 +27665,7 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"fieldKeys\"")
 			}
 		case "submittedByUserId":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.SubmittedByUserId.Decode(d); err != nil {
 					return err
@@ -27690,7 +27675,7 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"submittedByUserId\"")
 			}
 		case "decidedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.DecidedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -27709,7 +27694,7 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -30490,12 +30475,6 @@ func (s *SubmitSecretInputRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Slug.Set {
-			e.FieldStart("slug")
-			s.Slug.Encode(e)
-		}
-	}
-	{
 		if s.SecretType.Set {
 			e.FieldStart("secretType")
 			s.SecretType.Encode(e)
@@ -30513,12 +30492,11 @@ func (s *SubmitSecretInputRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSubmitSecretInputRequestBody = [5]string{
+var jsonFieldsNameOfSubmitSecretInputRequestBody = [4]string{
 	0: "declined",
 	1: "secretId",
-	2: "slug",
-	3: "secretType",
-	4: "fieldKeys",
+	2: "secretType",
+	3: "fieldKeys",
 }
 
 // Decode decodes SubmitSecretInputRequestBody from json.
@@ -30548,16 +30526,6 @@ func (s *SubmitSecretInputRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secretId\"")
-			}
-		case "slug":
-			if err := func() error {
-				s.Slug.Reset()
-				if err := s.Slug.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
 			}
 		case "secretType":
 			if err := func() error {

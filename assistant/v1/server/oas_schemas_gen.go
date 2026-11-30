@@ -16963,7 +16963,8 @@ func (s *SecretInputFieldResourceKind) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/SecretInputRequestResource
 type SecretInputRequestResource struct {
-	Slug        string                               `json:"slug"`
+	// Id to store the secret under; the assistant chooses it.
+	SecretId    string                               `json:"secretId"`
 	Name        string                               `json:"name"`
 	SecretType  SecretInputRequestResourceSecretType `json:"secretType"`
 	Mode        SecretInputRequestResourceMode       `json:"mode"`
@@ -16972,9 +16973,9 @@ type SecretInputRequestResource struct {
 	Fields      []SecretInputFieldResource           `json:"fields"`
 }
 
-// GetSlug returns the value of Slug.
-func (s *SecretInputRequestResource) GetSlug() string {
-	return s.Slug
+// GetSecretId returns the value of SecretId.
+func (s *SecretInputRequestResource) GetSecretId() string {
+	return s.SecretId
 }
 
 // GetName returns the value of Name.
@@ -17007,9 +17008,9 @@ func (s *SecretInputRequestResource) GetFields() []SecretInputFieldResource {
 	return s.Fields
 }
 
-// SetSlug sets the value of Slug.
-func (s *SecretInputRequestResource) SetSlug(val string) {
-	s.Slug = val
+// SetSecretId sets the value of SecretId.
+func (s *SecretInputRequestResource) SetSecretId(val string) {
+	s.SecretId = val
 }
 
 // SetName sets the value of Name.
@@ -17169,8 +17170,7 @@ func (s *SecretInputRequestResourceSecretType) UnmarshalText(data []byte) error 
 // Ref: #/components/schemas/SecretInputResultResource
 type SecretInputResultResource struct {
 	Status            SecretInputResultResourceStatus `json:"status"`
-	SecretId          NilString                       `json:"secretId"`
-	Slug              string                          `json:"slug"`
+	SecretId          string                          `json:"secretId"`
 	SecretType        string                          `json:"secretType"`
 	FieldKeys         []string                        `json:"fieldKeys"`
 	SubmittedByUserId NilString                       `json:"submittedByUserId"`
@@ -17183,13 +17183,8 @@ func (s *SecretInputResultResource) GetStatus() SecretInputResultResourceStatus 
 }
 
 // GetSecretId returns the value of SecretId.
-func (s *SecretInputResultResource) GetSecretId() NilString {
+func (s *SecretInputResultResource) GetSecretId() string {
 	return s.SecretId
-}
-
-// GetSlug returns the value of Slug.
-func (s *SecretInputResultResource) GetSlug() string {
-	return s.Slug
 }
 
 // GetSecretType returns the value of SecretType.
@@ -17218,13 +17213,8 @@ func (s *SecretInputResultResource) SetStatus(val SecretInputResultResourceStatu
 }
 
 // SetSecretId sets the value of SecretId.
-func (s *SecretInputResultResource) SetSecretId(val NilString) {
+func (s *SecretInputResultResource) SetSecretId(val string) {
 	s.SecretId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *SecretInputResultResource) SetSlug(val string) {
-	s.Slug = val
 }
 
 // SetSecretType sets the value of SecretType.
@@ -18299,10 +18289,8 @@ func (s *SubmitFormRequestBodyValues) init() SubmitFormRequestBodyValues {
 type SubmitSecretInputRequestBody struct {
 	// Set true when the person chooses to skip or decline providing the credential.
 	Declined OptBool `json:"declined"`
-	// Vault secret identifier (`sec_...`) returned after the client wrote directly to Vault.
-	SecretId OptNilString `json:"secretId"`
-	// Vault secret slug stored by the client.
-	Slug       OptNilString `json:"slug"`
+	// Id of the secret, as chosen when it was stored. Required unless declined.
+	SecretId   OptNilString `json:"secretId"`
 	SecretType OptNilString `json:"secretType"`
 	// Names of the Vault fields populated by the client (no values).
 	FieldKeys []string `json:"fieldKeys"`
@@ -18316,11 +18304,6 @@ func (s *SubmitSecretInputRequestBody) GetDeclined() OptBool {
 // GetSecretId returns the value of SecretId.
 func (s *SubmitSecretInputRequestBody) GetSecretId() OptNilString {
 	return s.SecretId
-}
-
-// GetSlug returns the value of Slug.
-func (s *SubmitSecretInputRequestBody) GetSlug() OptNilString {
-	return s.Slug
 }
 
 // GetSecretType returns the value of SecretType.
@@ -18341,11 +18324,6 @@ func (s *SubmitSecretInputRequestBody) SetDeclined(val OptBool) {
 // SetSecretId sets the value of SecretId.
 func (s *SubmitSecretInputRequestBody) SetSecretId(val OptNilString) {
 	s.SecretId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *SubmitSecretInputRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
 }
 
 // SetSecretType sets the value of SecretType.

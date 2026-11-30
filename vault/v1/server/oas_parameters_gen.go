@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
-	"github.com/google/uuid"
 	"github.com/ogen-go/ogen/conv"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -18,8 +17,8 @@ import (
 
 // DeleteAPIKeyParams is parameters of delete-api-key operation.
 type DeleteAPIKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteAPIKeyParams(packed middleware.Parameters) (params DeleteAPIKeyParams) {
@@ -28,7 +27,7 @@ func unpackDeleteAPIKeyParams(packed middleware.Parameters) (params DeleteAPIKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -58,12 +57,32 @@ func decodeDeleteAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -84,8 +103,8 @@ func decodeDeleteAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // DeleteBasicAuthParams is parameters of delete-basic-auth operation.
 type DeleteBasicAuthParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteBasicAuthParams(packed middleware.Parameters) (params DeleteBasicAuthParams) {
@@ -94,7 +113,7 @@ func unpackDeleteBasicAuthParams(packed middleware.Parameters) (params DeleteBas
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -124,12 +143,32 @@ func decodeDeleteBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -150,8 +189,8 @@ func decodeDeleteBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // DeleteDockerRegistryParams is parameters of delete-docker-registry operation.
 type DeleteDockerRegistryParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteDockerRegistryParams(packed middleware.Parameters) (params DeleteDockerRegistryParams) {
@@ -160,7 +199,7 @@ func unpackDeleteDockerRegistryParams(packed middleware.Parameters) (params Dele
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -190,12 +229,32 @@ func decodeDeleteDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -216,8 +275,8 @@ func decodeDeleteDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 
 // DeleteKvSecretParams is parameters of delete-kv-secret operation.
 type DeleteKvSecretParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteKvSecretParams(packed middleware.Parameters) (params DeleteKvSecretParams) {
@@ -226,7 +285,7 @@ func unpackDeleteKvSecretParams(packed middleware.Parameters) (params DeleteKvSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -256,12 +315,32 @@ func decodeDeleteKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -282,8 +361,8 @@ func decodeDeleteKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // DeleteLoginParams is parameters of delete-login operation.
 type DeleteLoginParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteLoginParams(packed middleware.Parameters) (params DeleteLoginParams) {
@@ -292,7 +371,7 @@ func unpackDeleteLoginParams(packed middleware.Parameters) (params DeleteLoginPa
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -322,12 +401,32 @@ func decodeDeleteLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -348,8 +447,8 @@ func decodeDeleteLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // DeleteSSHKeyParams is parameters of delete-ssh-key operation.
 type DeleteSSHKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteSSHKeyParams(packed middleware.Parameters) (params DeleteSSHKeyParams) {
@@ -358,7 +457,7 @@ func unpackDeleteSSHKeyParams(packed middleware.Parameters) (params DeleteSSHKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -388,12 +487,32 @@ func decodeDeleteSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -414,8 +533,8 @@ func decodeDeleteSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // DeleteSecretParams is parameters of delete-secret operation.
 type DeleteSecretParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteSecretParams(packed middleware.Parameters) (params DeleteSecretParams) {
@@ -424,7 +543,7 @@ func unpackDeleteSecretParams(packed middleware.Parameters) (params DeleteSecret
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -454,12 +573,32 @@ func decodeDeleteSecretParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -480,8 +619,8 @@ func decodeDeleteSecretParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // DeleteSecureNoteParams is parameters of delete-secure-note operation.
 type DeleteSecureNoteParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteSecureNoteParams(packed middleware.Parameters) (params DeleteSecureNoteParams) {
@@ -490,7 +629,7 @@ func unpackDeleteSecureNoteParams(packed middleware.Parameters) (params DeleteSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -520,12 +659,32 @@ func decodeDeleteSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -546,8 +705,8 @@ func decodeDeleteSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // DeleteTLSCertificateParams is parameters of delete-tls-certificate operation.
 type DeleteTLSCertificateParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackDeleteTLSCertificateParams(packed middleware.Parameters) (params DeleteTLSCertificateParams) {
@@ -556,7 +715,7 @@ func unpackDeleteTLSCertificateParams(packed middleware.Parameters) (params Dele
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -586,12 +745,32 @@ func decodeDeleteTLSCertificateParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -612,8 +791,8 @@ func decodeDeleteTLSCertificateParams(args [1]string, argsEscaped bool, r *http.
 
 // GenerateLoginTotpParams is parameters of generate-login-totp operation.
 type GenerateLoginTotpParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGenerateLoginTotpParams(packed middleware.Parameters) (params GenerateLoginTotpParams) {
@@ -622,7 +801,7 @@ func unpackGenerateLoginTotpParams(packed middleware.Parameters) (params Generat
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -652,12 +831,32 @@ func decodeGenerateLoginTotpParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -678,8 +877,8 @@ func decodeGenerateLoginTotpParams(args [1]string, argsEscaped bool, r *http.Req
 
 // GetAPIKeyParams is parameters of get-api-key operation.
 type GetAPIKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetAPIKeyParams(packed middleware.Parameters) (params GetAPIKeyParams) {
@@ -688,7 +887,7 @@ func unpackGetAPIKeyParams(packed middleware.Parameters) (params GetAPIKeyParams
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -718,12 +917,32 @@ func decodeGetAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -744,8 +963,8 @@ func decodeGetAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // GetBasicAuthParams is parameters of get-basic-auth operation.
 type GetBasicAuthParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetBasicAuthParams(packed middleware.Parameters) (params GetBasicAuthParams) {
@@ -754,7 +973,7 @@ func unpackGetBasicAuthParams(packed middleware.Parameters) (params GetBasicAuth
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -784,12 +1003,32 @@ func decodeGetBasicAuthParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -810,8 +1049,8 @@ func decodeGetBasicAuthParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // GetDockerRegistryParams is parameters of get-docker-registry operation.
 type GetDockerRegistryParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetDockerRegistryParams(packed middleware.Parameters) (params GetDockerRegistryParams) {
@@ -820,7 +1059,7 @@ func unpackGetDockerRegistryParams(packed middleware.Parameters) (params GetDock
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -850,12 +1089,32 @@ func decodeGetDockerRegistryParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -876,8 +1135,8 @@ func decodeGetDockerRegistryParams(args [1]string, argsEscaped bool, r *http.Req
 
 // GetKvSecretParams is parameters of get-kv-secret operation.
 type GetKvSecretParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetKvSecretParams(packed middleware.Parameters) (params GetKvSecretParams) {
@@ -886,7 +1145,7 @@ func unpackGetKvSecretParams(packed middleware.Parameters) (params GetKvSecretPa
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -916,12 +1175,32 @@ func decodeGetKvSecretParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -942,8 +1221,8 @@ func decodeGetKvSecretParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // GetLoginParams is parameters of get-login operation.
 type GetLoginParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetLoginParams(packed middleware.Parameters) (params GetLoginParams) {
@@ -952,7 +1231,7 @@ func unpackGetLoginParams(packed middleware.Parameters) (params GetLoginParams) 
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -982,12 +1261,32 @@ func decodeGetLoginParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1008,8 +1307,8 @@ func decodeGetLoginParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 
 // GetSSHKeyParams is parameters of get-ssh-key operation.
 type GetSSHKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetSSHKeyParams(packed middleware.Parameters) (params GetSSHKeyParams) {
@@ -1018,7 +1317,7 @@ func unpackGetSSHKeyParams(packed middleware.Parameters) (params GetSSHKeyParams
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -1048,12 +1347,32 @@ func decodeGetSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1074,8 +1393,8 @@ func decodeGetSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // GetSecureNoteParams is parameters of get-secure-note operation.
 type GetSecureNoteParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetSecureNoteParams(packed middleware.Parameters) (params GetSecureNoteParams) {
@@ -1084,7 +1403,7 @@ func unpackGetSecureNoteParams(packed middleware.Parameters) (params GetSecureNo
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -1114,12 +1433,32 @@ func decodeGetSecureNoteParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1140,8 +1479,8 @@ func decodeGetSecureNoteParams(args [1]string, argsEscaped bool, r *http.Request
 
 // GetTLSCertificateParams is parameters of get-tls-certificate operation.
 type GetTLSCertificateParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackGetTLSCertificateParams(packed middleware.Parameters) (params GetTLSCertificateParams) {
@@ -1150,7 +1489,7 @@ func unpackGetTLSCertificateParams(packed middleware.Parameters) (params GetTLSC
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -1180,12 +1519,32 @@ func decodeGetTLSCertificateParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5537,7 +5896,7 @@ func decodeListTLSCertificatesParams(args [0]string, argsEscaped bool, r *http.R
 
 // LookupSecretParams is parameters of lookup-secret operation.
 type LookupSecretParams struct {
-	// Project-unique slug of the secret.
+	// Slug of the secret.
 	Slug string
 }
 
@@ -5615,8 +5974,8 @@ func decodeLookupSecretParams(args [0]string, argsEscaped bool, r *http.Request)
 
 // RevealAPIKeyParams is parameters of reveal-api-key operation.
 type RevealAPIKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealAPIKeyParams(packed middleware.Parameters) (params RevealAPIKeyParams) {
@@ -5625,7 +5984,7 @@ func unpackRevealAPIKeyParams(packed middleware.Parameters) (params RevealAPIKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5655,12 +6014,32 @@ func decodeRevealAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5681,8 +6060,8 @@ func decodeRevealAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // RevealBasicAuthParams is parameters of reveal-basic-auth operation.
 type RevealBasicAuthParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealBasicAuthParams(packed middleware.Parameters) (params RevealBasicAuthParams) {
@@ -5691,7 +6070,7 @@ func unpackRevealBasicAuthParams(packed middleware.Parameters) (params RevealBas
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5721,12 +6100,32 @@ func decodeRevealBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5747,8 +6146,8 @@ func decodeRevealBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // RevealDockerRegistryParams is parameters of reveal-docker-registry operation.
 type RevealDockerRegistryParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealDockerRegistryParams(packed middleware.Parameters) (params RevealDockerRegistryParams) {
@@ -5757,7 +6156,7 @@ func unpackRevealDockerRegistryParams(packed middleware.Parameters) (params Reve
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5787,12 +6186,32 @@ func decodeRevealDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5813,8 +6232,8 @@ func decodeRevealDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 
 // RevealKvSecretParams is parameters of reveal-kv-secret operation.
 type RevealKvSecretParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealKvSecretParams(packed middleware.Parameters) (params RevealKvSecretParams) {
@@ -5823,7 +6242,7 @@ func unpackRevealKvSecretParams(packed middleware.Parameters) (params RevealKvSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5853,12 +6272,32 @@ func decodeRevealKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5879,8 +6318,8 @@ func decodeRevealKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // RevealLoginParams is parameters of reveal-login operation.
 type RevealLoginParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealLoginParams(packed middleware.Parameters) (params RevealLoginParams) {
@@ -5889,7 +6328,7 @@ func unpackRevealLoginParams(packed middleware.Parameters) (params RevealLoginPa
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5919,12 +6358,32 @@ func decodeRevealLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5945,8 +6404,8 @@ func decodeRevealLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // RevealSSHKeyParams is parameters of reveal-ssh-key operation.
 type RevealSSHKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealSSHKeyParams(packed middleware.Parameters) (params RevealSSHKeyParams) {
@@ -5955,7 +6414,7 @@ func unpackRevealSSHKeyParams(packed middleware.Parameters) (params RevealSSHKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -5985,12 +6444,32 @@ func decodeRevealSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6011,8 +6490,8 @@ func decodeRevealSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // RevealSecureNoteParams is parameters of reveal-secure-note operation.
 type RevealSecureNoteParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealSecureNoteParams(packed middleware.Parameters) (params RevealSecureNoteParams) {
@@ -6021,7 +6500,7 @@ func unpackRevealSecureNoteParams(packed middleware.Parameters) (params RevealSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6051,12 +6530,32 @@ func decodeRevealSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6077,8 +6576,8 @@ func decodeRevealSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // RevealTLSCertificateParams is parameters of reveal-tls-certificate operation.
 type RevealTLSCertificateParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackRevealTLSCertificateParams(packed middleware.Parameters) (params RevealTLSCertificateParams) {
@@ -6087,7 +6586,7 @@ func unpackRevealTLSCertificateParams(packed middleware.Parameters) (params Reve
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6117,12 +6616,32 @@ func decodeRevealTLSCertificateParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6143,8 +6662,8 @@ func decodeRevealTLSCertificateParams(args [1]string, argsEscaped bool, r *http.
 
 // UpdateAPIKeyParams is parameters of update-api-key operation.
 type UpdateAPIKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateAPIKeyParams(packed middleware.Parameters) (params UpdateAPIKeyParams) {
@@ -6153,7 +6672,7 @@ func unpackUpdateAPIKeyParams(packed middleware.Parameters) (params UpdateAPIKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6183,12 +6702,32 @@ func decodeUpdateAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6209,8 +6748,8 @@ func decodeUpdateAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // UpdateBasicAuthParams is parameters of update-basic-auth operation.
 type UpdateBasicAuthParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateBasicAuthParams(packed middleware.Parameters) (params UpdateBasicAuthParams) {
@@ -6219,7 +6758,7 @@ func unpackUpdateBasicAuthParams(packed middleware.Parameters) (params UpdateBas
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6249,12 +6788,32 @@ func decodeUpdateBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6275,8 +6834,8 @@ func decodeUpdateBasicAuthParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // UpdateDockerRegistryParams is parameters of update-docker-registry operation.
 type UpdateDockerRegistryParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateDockerRegistryParams(packed middleware.Parameters) (params UpdateDockerRegistryParams) {
@@ -6285,7 +6844,7 @@ func unpackUpdateDockerRegistryParams(packed middleware.Parameters) (params Upda
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6315,12 +6874,32 @@ func decodeUpdateDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6341,8 +6920,8 @@ func decodeUpdateDockerRegistryParams(args [1]string, argsEscaped bool, r *http.
 
 // UpdateKvSecretParams is parameters of update-kv-secret operation.
 type UpdateKvSecretParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateKvSecretParams(packed middleware.Parameters) (params UpdateKvSecretParams) {
@@ -6351,7 +6930,7 @@ func unpackUpdateKvSecretParams(packed middleware.Parameters) (params UpdateKvSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6381,12 +6960,32 @@ func decodeUpdateKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6407,8 +7006,8 @@ func decodeUpdateKvSecretParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // UpdateLoginParams is parameters of update-login operation.
 type UpdateLoginParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateLoginParams(packed middleware.Parameters) (params UpdateLoginParams) {
@@ -6417,7 +7016,7 @@ func unpackUpdateLoginParams(packed middleware.Parameters) (params UpdateLoginPa
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6447,12 +7046,32 @@ func decodeUpdateLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6473,8 +7092,8 @@ func decodeUpdateLoginParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // UpdateSSHKeyParams is parameters of update-ssh-key operation.
 type UpdateSSHKeyParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateSSHKeyParams(packed middleware.Parameters) (params UpdateSSHKeyParams) {
@@ -6483,7 +7102,7 @@ func unpackUpdateSSHKeyParams(packed middleware.Parameters) (params UpdateSSHKey
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6513,12 +7132,32 @@ func decodeUpdateSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6539,8 +7178,8 @@ func decodeUpdateSSHKeyParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // UpdateSecureNoteParams is parameters of update-secure-note operation.
 type UpdateSecureNoteParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateSecureNoteParams(packed middleware.Parameters) (params UpdateSecureNoteParams) {
@@ -6549,7 +7188,7 @@ func unpackUpdateSecureNoteParams(packed middleware.Parameters) (params UpdateSe
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6579,12 +7218,32 @@ func decodeUpdateSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6605,8 +7264,8 @@ func decodeUpdateSecureNoteParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // UpdateTLSCertificateParams is parameters of update-tls-certificate operation.
 type UpdateTLSCertificateParams struct {
-	// Secret identifier.
-	SecretId uuid.UUID
+	// Slug of the secret.
+	SecretId string
 }
 
 func unpackUpdateTLSCertificateParams(packed middleware.Parameters) (params UpdateTLSCertificateParams) {
@@ -6615,7 +7274,7 @@ func unpackUpdateTLSCertificateParams(packed middleware.Parameters) (params Upda
 			Name: "secretId",
 			In:   "path",
 		}
-		params.SecretId = packed[key].(uuid.UUID)
+		params.SecretId = packed[key].(string)
 	}
 	return params
 }
@@ -6645,12 +7304,32 @@ func decodeUpdateTLSCertificateParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				c, err := conv.ToUUID(val)
+				c, err := conv.ToString(val)
 				if err != nil {
 					return err
 				}
 
 				params.SecretId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SecretId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
 				return nil
 			}(); err != nil {
 				return err

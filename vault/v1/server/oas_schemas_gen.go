@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
-	"github.com/google/uuid"
 )
 
 func (s *ErrorStatusCode) Error() string {
@@ -64,7 +63,6 @@ func (s *ApiKeySecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/ApiKeySecretResource
 type ApiKeySecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -84,11 +82,6 @@ type ApiKeySecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *ApiKeySecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -174,11 +167,6 @@ func (s *ApiKeySecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *ApiKeySecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *ApiKeySecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -316,7 +304,6 @@ func (s *BasicAuthSecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/BasicAuthSecretResource
 type BasicAuthSecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -334,11 +321,6 @@ type BasicAuthSecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *BasicAuthSecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -414,11 +396,6 @@ func (s *BasicAuthSecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *BasicAuthSecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *BasicAuthSecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -523,7 +500,7 @@ func (s *BearerAuth) SetRoles(val []string) {
 
 // Ref: #/components/schemas/CreateApiKeyRequest
 type CreateApiKeyRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -540,7 +517,7 @@ type CreateApiKeyRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateApiKeyRequest) GetSlug() OptString {
+func (s *CreateApiKeyRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -595,7 +572,7 @@ func (s *CreateApiKeyRequest) GetFields() OptCreateApiKeyRequestFields {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateApiKeyRequest) SetSlug(val OptString) {
+func (s *CreateApiKeyRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -662,7 +639,7 @@ func (s *CreateApiKeyRequestFields) init() CreateApiKeyRequestFields {
 
 // Ref: #/components/schemas/CreateBasicAuthRequest
 type CreateBasicAuthRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -678,7 +655,7 @@ type CreateBasicAuthRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateBasicAuthRequest) GetSlug() OptString {
+func (s *CreateBasicAuthRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -728,7 +705,7 @@ func (s *CreateBasicAuthRequest) GetPassword() string {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateBasicAuthRequest) SetSlug(val OptString) {
+func (s *CreateBasicAuthRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -779,7 +756,7 @@ func (s *CreateBasicAuthRequest) SetPassword(val string) {
 
 // Ref: #/components/schemas/CreateDockerRegistryRequest
 type CreateDockerRegistryRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -797,7 +774,7 @@ type CreateDockerRegistryRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateDockerRegistryRequest) GetSlug() OptString {
+func (s *CreateDockerRegistryRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -857,7 +834,7 @@ func (s *CreateDockerRegistryRequest) GetEmail() OptString {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateDockerRegistryRequest) SetSlug(val OptString) {
+func (s *CreateDockerRegistryRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -918,7 +895,7 @@ func (s *CreateDockerRegistryRequest) SetEmail(val OptString) {
 
 // Ref: #/components/schemas/CreateKvSecretRequest
 type CreateKvSecretRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -933,7 +910,7 @@ type CreateKvSecretRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateKvSecretRequest) GetSlug() OptString {
+func (s *CreateKvSecretRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -978,7 +955,7 @@ func (s *CreateKvSecretRequest) GetData() CreateKvSecretRequestData {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateKvSecretRequest) SetSlug(val OptString) {
+func (s *CreateKvSecretRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -1035,7 +1012,7 @@ func (s *CreateKvSecretRequestData) init() CreateKvSecretRequestData {
 
 // Ref: #/components/schemas/CreateLoginRequest
 type CreateLoginRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -1055,7 +1032,7 @@ type CreateLoginRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateLoginRequest) GetSlug() OptString {
+func (s *CreateLoginRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -1120,7 +1097,7 @@ func (s *CreateLoginRequest) GetFields() OptCreateLoginRequestFields {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateLoginRequest) SetSlug(val OptString) {
+func (s *CreateLoginRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -1197,7 +1174,7 @@ func (s *CreateLoginRequestFields) init() CreateLoginRequestFields {
 
 // Ref: #/components/schemas/CreateSecureNoteRequest
 type CreateSecureNoteRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -1212,7 +1189,7 @@ type CreateSecureNoteRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateSecureNoteRequest) GetSlug() OptString {
+func (s *CreateSecureNoteRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -1257,7 +1234,7 @@ func (s *CreateSecureNoteRequest) GetContent() string {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateSecureNoteRequest) SetSlug(val OptString) {
+func (s *CreateSecureNoteRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -1303,7 +1280,7 @@ func (s *CreateSecureNoteRequest) SetContent(val string) {
 
 // Ref: #/components/schemas/CreateSshKeyRequest
 type CreateSshKeyRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -1320,7 +1297,7 @@ type CreateSshKeyRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateSshKeyRequest) GetSlug() OptString {
+func (s *CreateSshKeyRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -1370,7 +1347,7 @@ func (s *CreateSshKeyRequest) GetPassphrase() OptString {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateSshKeyRequest) SetSlug(val OptString) {
+func (s *CreateSshKeyRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -1421,7 +1398,7 @@ func (s *CreateSshKeyRequest) SetPassphrase(val OptString) {
 
 // Ref: #/components/schemas/CreateTlsCertificateRequest
 type CreateTlsCertificateRequest struct {
-	Slug        OptString `json:"slug"`
+	Slug        string    `json:"slug"`
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	Tags        []string  `json:"tags"`
@@ -1440,7 +1417,7 @@ type CreateTlsCertificateRequest struct {
 }
 
 // GetSlug returns the value of Slug.
-func (s *CreateTlsCertificateRequest) GetSlug() OptString {
+func (s *CreateTlsCertificateRequest) GetSlug() string {
 	return s.Slug
 }
 
@@ -1495,7 +1472,7 @@ func (s *CreateTlsCertificateRequest) GetCaCertificate() OptString {
 }
 
 // SetSlug sets the value of Slug.
-func (s *CreateTlsCertificateRequest) SetSlug(val OptString) {
+func (s *CreateTlsCertificateRequest) SetSlug(val string) {
 	s.Slug = val
 }
 
@@ -1626,7 +1603,6 @@ func (s *DockerRegistrySecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/DockerRegistrySecretResource
 type DockerRegistrySecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -1646,11 +1622,6 @@ type DockerRegistrySecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *DockerRegistrySecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -1736,11 +1707,6 @@ func (s *DockerRegistrySecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *DockerRegistrySecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *DockerRegistrySecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -2070,7 +2036,6 @@ func (s *KvSecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/KvSecretResource
 type KvSecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -2088,11 +2053,6 @@ type KvSecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *KvSecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -2168,11 +2128,6 @@ func (s *KvSecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *KvSecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *KvSecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -2300,7 +2255,6 @@ func (s *LoginSecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/LoginSecretResource
 type LoginSecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -2321,11 +2275,6 @@ type LoginSecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *LoginSecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -2416,11 +2365,6 @@ func (s *LoginSecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *LoginSecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *LoginSecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3247,17 +3191,11 @@ func (o OptUpdateLoginRequestFields) Or(d UpdateLoginRequestFields) UpdateLoginR
 
 // Ref: #/components/schemas/RevealApiKeyResponse
 type RevealApiKeyResponse struct {
-	ID       uuid.UUID                  `json:"id"`
 	Slug     string                     `json:"slug"`
 	Version  int64                      `json:"version"`
 	Provider string                     `json:"provider"`
 	Token    string                     `json:"token"`
 	Fields   RevealApiKeyResponseFields `json:"fields"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealApiKeyResponse) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -3283,11 +3221,6 @@ func (s *RevealApiKeyResponse) GetToken() string {
 // GetFields returns the value of Fields.
 func (s *RevealApiKeyResponse) GetFields() RevealApiKeyResponseFields {
 	return s.Fields
-}
-
-// SetID sets the value of ID.
-func (s *RevealApiKeyResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3328,16 +3261,10 @@ func (s *RevealApiKeyResponseFields) init() RevealApiKeyResponseFields {
 
 // Ref: #/components/schemas/RevealBasicAuthResponse
 type RevealBasicAuthResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Slug     string    `json:"slug"`
-	Version  int64     `json:"version"`
-	Username string    `json:"username"`
-	Password string    `json:"password"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealBasicAuthResponse) GetID() uuid.UUID {
-	return s.ID
+	Slug     string `json:"slug"`
+	Version  int64  `json:"version"`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3358,11 +3285,6 @@ func (s *RevealBasicAuthResponse) GetUsername() string {
 // GetPassword returns the value of Password.
 func (s *RevealBasicAuthResponse) GetPassword() string {
 	return s.Password
-}
-
-// SetID sets the value of ID.
-func (s *RevealBasicAuthResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3387,20 +3309,14 @@ func (s *RevealBasicAuthResponse) SetPassword(val string) {
 
 // Ref: #/components/schemas/RevealDockerRegistryResponse
 type RevealDockerRegistryResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Slug     string    `json:"slug"`
-	Version  int64     `json:"version"`
-	Server   string    `json:"server"`
-	Username string    `json:"username"`
-	Password string    `json:"password"`
-	Email    string    `json:"email"`
+	Slug     string `json:"slug"`
+	Version  int64  `json:"version"`
+	Server   string `json:"server"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+	Email    string `json:"email"`
 	// Standard `.dockerconfigjson` document ready for container runtime or Kubernetes consumption.
 	Dockerconfigjson string `json:"dockerconfigjson"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealDockerRegistryResponse) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -3436,11 +3352,6 @@ func (s *RevealDockerRegistryResponse) GetEmail() string {
 // GetDockerconfigjson returns the value of Dockerconfigjson.
 func (s *RevealDockerRegistryResponse) GetDockerconfigjson() string {
 	return s.Dockerconfigjson
-}
-
-// SetID sets the value of ID.
-func (s *RevealDockerRegistryResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3480,15 +3391,9 @@ func (s *RevealDockerRegistryResponse) SetDockerconfigjson(val string) {
 
 // Ref: #/components/schemas/RevealKvSecretResponse
 type RevealKvSecretResponse struct {
-	ID      uuid.UUID                  `json:"id"`
 	Slug    string                     `json:"slug"`
 	Version int64                      `json:"version"`
 	Data    RevealKvSecretResponseData `json:"data"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealKvSecretResponse) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -3504,11 +3409,6 @@ func (s *RevealKvSecretResponse) GetVersion() int64 {
 // GetData returns the value of Data.
 func (s *RevealKvSecretResponse) GetData() RevealKvSecretResponseData {
 	return s.Data
-}
-
-// SetID sets the value of ID.
-func (s *RevealKvSecretResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3539,7 +3439,6 @@ func (s *RevealKvSecretResponseData) init() RevealKvSecretResponseData {
 
 // Ref: #/components/schemas/RevealLoginResponse
 type RevealLoginResponse struct {
-	ID       uuid.UUID                 `json:"id"`
 	Slug     string                    `json:"slug"`
 	Version  int64                     `json:"version"`
 	Username string                    `json:"username"`
@@ -3547,11 +3446,6 @@ type RevealLoginResponse struct {
 	Totp     string                    `json:"totp"`
 	Uris     []string                  `json:"uris"`
 	Fields   RevealLoginResponseFields `json:"fields"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealLoginResponse) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -3587,11 +3481,6 @@ func (s *RevealLoginResponse) GetUris() []string {
 // GetFields returns the value of Fields.
 func (s *RevealLoginResponse) GetFields() RevealLoginResponseFields {
 	return s.Fields
-}
-
-// SetID sets the value of ID.
-func (s *RevealLoginResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3642,15 +3531,9 @@ func (s *RevealLoginResponseFields) init() RevealLoginResponseFields {
 
 // Ref: #/components/schemas/RevealSecureNoteResponse
 type RevealSecureNoteResponse struct {
-	ID      uuid.UUID `json:"id"`
-	Slug    string    `json:"slug"`
-	Version int64     `json:"version"`
-	Content string    `json:"content"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealSecureNoteResponse) GetID() uuid.UUID {
-	return s.ID
+	Slug    string `json:"slug"`
+	Version int64  `json:"version"`
+	Content string `json:"content"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3666,11 +3549,6 @@ func (s *RevealSecureNoteResponse) GetVersion() int64 {
 // GetContent returns the value of Content.
 func (s *RevealSecureNoteResponse) GetContent() string {
 	return s.Content
-}
-
-// SetID sets the value of ID.
-func (s *RevealSecureNoteResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3690,17 +3568,11 @@ func (s *RevealSecureNoteResponse) SetContent(val string) {
 
 // Ref: #/components/schemas/RevealSshKeyResponse
 type RevealSshKeyResponse struct {
-	ID         uuid.UUID `json:"id"`
-	Slug       string    `json:"slug"`
-	Version    int64     `json:"version"`
-	PublicKey  string    `json:"public_key"`
-	PrivateKey string    `json:"private_key"`
-	Passphrase string    `json:"passphrase"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealSshKeyResponse) GetID() uuid.UUID {
-	return s.ID
+	Slug       string `json:"slug"`
+	Version    int64  `json:"version"`
+	PublicKey  string `json:"public_key"`
+	PrivateKey string `json:"private_key"`
+	Passphrase string `json:"passphrase"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3726,11 +3598,6 @@ func (s *RevealSshKeyResponse) GetPrivateKey() string {
 // GetPassphrase returns the value of Passphrase.
 func (s *RevealSshKeyResponse) GetPassphrase() string {
 	return s.Passphrase
-}
-
-// SetID sets the value of ID.
-func (s *RevealSshKeyResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3760,17 +3627,11 @@ func (s *RevealSshKeyResponse) SetPassphrase(val string) {
 
 // Ref: #/components/schemas/RevealTlsCertificateResponse
 type RevealTlsCertificateResponse struct {
-	ID            uuid.UUID `json:"id"`
-	Slug          string    `json:"slug"`
-	Version       int64     `json:"version"`
-	Certificate   string    `json:"certificate"`
-	CaCertificate string    `json:"ca_certificate"`
-	PrivateKey    string    `json:"private_key"`
-}
-
-// GetID returns the value of ID.
-func (s *RevealTlsCertificateResponse) GetID() uuid.UUID {
-	return s.ID
+	Slug          string `json:"slug"`
+	Version       int64  `json:"version"`
+	Certificate   string `json:"certificate"`
+	CaCertificate string `json:"ca_certificate"`
+	PrivateKey    string `json:"private_key"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3796,11 +3657,6 @@ func (s *RevealTlsCertificateResponse) GetCaCertificate() string {
 // GetPrivateKey returns the value of PrivateKey.
 func (s *RevealTlsCertificateResponse) GetPrivateKey() string {
 	return s.PrivateKey
-}
-
-// SetID sets the value of ID.
-func (s *RevealTlsCertificateResponse) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -3921,7 +3777,6 @@ func (s *SecretSummaryListResponse) SetTotalCount(val int64) {
 // Cross-type summary returned by unified search and lookup.
 // Ref: #/components/schemas/SecretSummaryResource
 type SecretSummaryResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -3944,11 +3799,6 @@ type SecretSummaryResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *SecretSummaryResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -4039,11 +3889,6 @@ func (s *SecretSummaryResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *SecretSummaryResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SecretSummaryResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -4270,7 +4115,6 @@ func (s *SecureNoteSecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/SecureNoteSecretResource
 type SecureNoteSecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -4288,11 +4132,6 @@ type SecureNoteSecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *SecureNoteSecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -4368,11 +4207,6 @@ func (s *SecureNoteSecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *SecureNoteSecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SecureNoteSecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -4500,7 +4334,6 @@ func (s *SshKeySecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/SshKeySecretResource
 type SshKeySecretResource struct {
-	ID            uuid.UUID    `json:"id"`
 	Slug          string       `json:"slug"`
 	Name          string       `json:"name"`
 	Description   string       `json:"description"`
@@ -4521,11 +4354,6 @@ type SshKeySecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *SshKeySecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -4616,11 +4444,6 @@ func (s *SshKeySecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *SshKeySecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SshKeySecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
@@ -4763,7 +4586,6 @@ func (s *TlsCertificateSecretListResponse) SetTotalCount(val int64) {
 
 // Ref: #/components/schemas/TlsCertificateSecretResource
 type TlsCertificateSecretResource struct {
-	ID          uuid.UUID    `json:"id"`
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -4791,11 +4613,6 @@ type TlsCertificateSecretResource struct {
 	ManagedResourceID NilString `json:"managed_resource_id"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *TlsCertificateSecretResource) GetID() uuid.UUID {
-	return s.ID
 }
 
 // GetSlug returns the value of Slug.
@@ -4916,11 +4733,6 @@ func (s *TlsCertificateSecretResource) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *TlsCertificateSecretResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *TlsCertificateSecretResource) SetID(val uuid.UUID) {
-	s.ID = val
 }
 
 // SetSlug sets the value of Slug.
