@@ -440,6 +440,14 @@ func (s *AgentResource) encodeFields(e *jx.Encoder) {
 		s.ApprovalMode.Encode(e)
 	}
 	{
+		e.FieldStart("disabledToolsets")
+		e.ArrStart()
+		for _, elem := range s.DisabledToolsets {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -489,7 +497,7 @@ func (s *AgentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAgentResource = [25]string{
+var jsonFieldsNameOfAgentResource = [26]string{
 	0:  "id",
 	1:  "groupId",
 	2:  "slug",
@@ -503,18 +511,19 @@ var jsonFieldsNameOfAgentResource = [25]string{
 	10: "reasoningEffort",
 	11: "mode",
 	12: "approvalMode",
-	13: "status",
-	14: "activity",
-	15: "recentMessage",
-	16: "unread",
-	17: "taskSummary",
-	18: "pendingAction",
-	19: "subagents",
-	20: "lastTurn",
-	21: "webhook",
-	22: "creator",
-	23: "createdAt",
-	24: "updatedAt",
+	13: "disabledToolsets",
+	14: "status",
+	15: "activity",
+	16: "recentMessage",
+	17: "unread",
+	18: "taskSummary",
+	19: "pendingAction",
+	20: "subagents",
+	21: "lastTurn",
+	22: "webhook",
+	23: "creator",
+	24: "createdAt",
+	25: "updatedAt",
 }
 
 // Decode decodes AgentResource from json.
@@ -672,8 +681,26 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"approvalMode\"")
 			}
-		case "status":
+		case "disabledToolsets":
 			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				s.DisabledToolsets = make([]AgentToolset, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AgentToolset
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DisabledToolsets = append(s.DisabledToolsets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"disabledToolsets\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -683,7 +710,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "activity":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Activity.Decode(d); err != nil {
 					return err
@@ -693,7 +720,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activity\"")
 			}
 		case "recentMessage":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.RecentMessage.Decode(d); err != nil {
 					return err
@@ -703,7 +730,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recentMessage\"")
 			}
 		case "unread":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.Unread = bool(v)
@@ -715,7 +742,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unread\"")
 			}
 		case "taskSummary":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.TaskSummary.Decode(d); err != nil {
 					return err
@@ -725,7 +752,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"taskSummary\"")
 			}
 		case "pendingAction":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.PendingAction.Decode(d); err != nil {
 					return err
@@ -735,7 +762,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pendingAction\"")
 			}
 		case "subagents":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Subagents.Decode(d); err != nil {
 					return err
@@ -745,7 +772,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subagents\"")
 			}
 		case "lastTurn":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.LastTurn.Decode(d); err != nil {
 					return err
@@ -755,7 +782,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastTurn\"")
 			}
 		case "webhook":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.Webhook.Decode(d); err != nil {
 					return err
@@ -765,7 +792,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"webhook\"")
 			}
 		case "creator":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.Creator.Decode(d); err != nil {
 					return err
@@ -775,7 +802,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"creator\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -787,7 +814,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -811,7 +838,7 @@ func (s *AgentResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -893,6 +920,52 @@ func (s AgentRuntime) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AgentRuntime) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AgentToolset as json.
+func (s AgentToolset) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AgentToolset from json.
+func (s *AgentToolset) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AgentToolset to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AgentToolset(v) {
+	case AgentToolsetLeaflow:
+		*s = AgentToolsetLeaflow
+	case AgentToolsetWeb:
+		*s = AgentToolsetWeb
+	case AgentToolsetFleet:
+		*s = AgentToolsetFleet
+	case AgentToolsetCompute:
+		*s = AgentToolsetCompute
+	case AgentToolsetMedia:
+		*s = AgentToolsetMedia
+	default:
+		*s = AgentToolset(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AgentToolset) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AgentToolset) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -5509,9 +5582,19 @@ func (s *CreateAgentRequestBody) encodeFields(e *jx.Encoder) {
 			s.WebhookDebounceSeconds.Encode(e)
 		}
 	}
+	{
+		if s.DisabledToolsets != nil {
+			e.FieldStart("disabledToolsets")
+			e.ArrStart()
+			for _, elem := range s.DisabledToolsets {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfCreateAgentRequestBody = [11]string{
+var jsonFieldsNameOfCreateAgentRequestBody = [12]string{
 	0:  "groupId",
 	1:  "slug",
 	2:  "name",
@@ -5523,6 +5606,7 @@ var jsonFieldsNameOfCreateAgentRequestBody = [11]string{
 	8:  "approvalMode",
 	9:  "webhookEnabled",
 	10: "webhookDebounceSeconds",
+	11: "disabledToolsets",
 }
 
 // Decode decodes CreateAgentRequestBody from json.
@@ -5647,6 +5731,23 @@ func (s *CreateAgentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"webhookDebounceSeconds\"")
+			}
+		case "disabledToolsets":
+			if err := func() error {
+				s.DisabledToolsets = make([]AgentToolset, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AgentToolset
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DisabledToolsets = append(s.DisabledToolsets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"disabledToolsets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -6575,19 +6676,30 @@ func (s *CreateGroupRequestBody) encodeFields(e *jx.Encoder) {
 			s.WebhookDebounceSeconds.Encode(e)
 		}
 	}
+	{
+		if s.DisabledToolsets != nil {
+			e.FieldStart("disabledToolsets")
+			e.ArrStart()
+			for _, elem := range s.DisabledToolsets {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfCreateGroupRequestBody = [10]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "instructions",
-	4: "runtime",
-	5: "modelId",
-	6: "reasoningEffort",
-	7: "approvalMode",
-	8: "webhookEnabled",
-	9: "webhookDebounceSeconds",
+var jsonFieldsNameOfCreateGroupRequestBody = [11]string{
+	0:  "slug",
+	1:  "name",
+	2:  "description",
+	3:  "instructions",
+	4:  "runtime",
+	5:  "modelId",
+	6:  "reasoningEffort",
+	7:  "approvalMode",
+	8:  "webhookEnabled",
+	9:  "webhookDebounceSeconds",
+	10: "disabledToolsets",
 }
 
 // Decode decodes CreateGroupRequestBody from json.
@@ -6702,6 +6814,23 @@ func (s *CreateGroupRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"webhookDebounceSeconds\"")
+			}
+		case "disabledToolsets":
+			if err := func() error {
+				s.DisabledToolsets = make([]AgentToolset, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AgentToolset
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DisabledToolsets = append(s.DisabledToolsets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"disabledToolsets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -37032,9 +37161,19 @@ func (s *UpdateAgentRequestBody) encodeFields(e *jx.Encoder) {
 			s.WebhookDebounceSeconds.Encode(e)
 		}
 	}
+	{
+		if s.DisabledToolsets != nil {
+			e.FieldStart("disabledToolsets")
+			e.ArrStart()
+			for _, elem := range s.DisabledToolsets {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfUpdateAgentRequestBody = [11]string{
+var jsonFieldsNameOfUpdateAgentRequestBody = [12]string{
 	0:  "groupId",
 	1:  "slug",
 	2:  "name",
@@ -37046,6 +37185,7 @@ var jsonFieldsNameOfUpdateAgentRequestBody = [11]string{
 	8:  "approvalMode",
 	9:  "webhookEnabled",
 	10: "webhookDebounceSeconds",
+	11: "disabledToolsets",
 }
 
 // Decode decodes UpdateAgentRequestBody from json.
@@ -37165,6 +37305,23 @@ func (s *UpdateAgentRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"webhookDebounceSeconds\"")
+			}
+		case "disabledToolsets":
+			if err := func() error {
+				s.DisabledToolsets = make([]AgentToolset, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AgentToolset
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DisabledToolsets = append(s.DisabledToolsets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"disabledToolsets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -37925,19 +38082,30 @@ func (s *UpdateGroupRequestBody) encodeFields(e *jx.Encoder) {
 			s.WebhookDebounceSeconds.Encode(e)
 		}
 	}
+	{
+		if s.DisabledToolsets != nil {
+			e.FieldStart("disabledToolsets")
+			e.ArrStart()
+			for _, elem := range s.DisabledToolsets {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfUpdateGroupRequestBody = [10]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "instructions",
-	4: "runtime",
-	5: "modelId",
-	6: "reasoningEffort",
-	7: "approvalMode",
-	8: "webhookEnabled",
-	9: "webhookDebounceSeconds",
+var jsonFieldsNameOfUpdateGroupRequestBody = [11]string{
+	0:  "slug",
+	1:  "name",
+	2:  "description",
+	3:  "instructions",
+	4:  "runtime",
+	5:  "modelId",
+	6:  "reasoningEffort",
+	7:  "approvalMode",
+	8:  "webhookEnabled",
+	9:  "webhookDebounceSeconds",
+	10: "disabledToolsets",
 }
 
 // Decode decodes UpdateGroupRequestBody from json.
@@ -38047,6 +38215,23 @@ func (s *UpdateGroupRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"webhookDebounceSeconds\"")
+			}
+		case "disabledToolsets":
+			if err := func() error {
+				s.DisabledToolsets = make([]AgentToolset, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AgentToolset
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DisabledToolsets = append(s.DisabledToolsets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"disabledToolsets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

@@ -201,20 +201,22 @@ type AgentResource struct {
 	// The IAM service account user id this agent acts as.
 	ServiceAccountId string `json:"serviceAccountId"`
 	// The single conversation thread belonging to this agent.
-	ThreadId        string                    `json:"threadId"`
-	ModelId         string                    `json:"modelId"`
-	ReasoningEffort NilReasoningEffort        `json:"reasoningEffort"`
-	Mode            CollaborationMode         `json:"mode"`
-	ApprovalMode    ApprovalMode              `json:"approvalMode"`
-	Status          ThreadStatus              `json:"status"`
-	Activity        NilString                 `json:"activity"`
-	RecentMessage   NilString                 `json:"recentMessage"`
-	Unread          bool                      `json:"unread"`
-	TaskSummary     ThreadTaskSummaryResource `json:"taskSummary"`
-	PendingAction   NilPendingActionResource  `json:"pendingAction"`
-	Subagents       SubagentCountResource     `json:"subagents"`
-	LastTurn        NilLastTurnResource       `json:"lastTurn"`
-	Webhook         AgentWebhookResource      `json:"webhook"`
+	ThreadId        string             `json:"threadId"`
+	ModelId         string             `json:"modelId"`
+	ReasoningEffort NilReasoningEffort `json:"reasoningEffort"`
+	Mode            CollaborationMode  `json:"mode"`
+	ApprovalMode    ApprovalMode       `json:"approvalMode"`
+	// Optional built-in toolsets disabled for this agent (`[]` when all built-in toolsets are enabled).
+	DisabledToolsets []AgentToolset            `json:"disabledToolsets"`
+	Status           ThreadStatus              `json:"status"`
+	Activity         NilString                 `json:"activity"`
+	RecentMessage    NilString                 `json:"recentMessage"`
+	Unread           bool                      `json:"unread"`
+	TaskSummary      ThreadTaskSummaryResource `json:"taskSummary"`
+	PendingAction    NilPendingActionResource  `json:"pendingAction"`
+	Subagents        SubagentCountResource     `json:"subagents"`
+	LastTurn         NilLastTurnResource       `json:"lastTurn"`
+	Webhook          AgentWebhookResource      `json:"webhook"`
 	// Who created this agent and via which channel (`console`, `companion`, or `plan`). Null when unknown.
 	Creator   NilAgentCreatorResource `json:"creator"`
 	CreatedAt time.Time               `json:"createdAt"`
@@ -284,6 +286,11 @@ func (s *AgentResource) GetMode() CollaborationMode {
 // GetApprovalMode returns the value of ApprovalMode.
 func (s *AgentResource) GetApprovalMode() ApprovalMode {
 	return s.ApprovalMode
+}
+
+// GetDisabledToolsets returns the value of DisabledToolsets.
+func (s *AgentResource) GetDisabledToolsets() []AgentToolset {
+	return s.DisabledToolsets
 }
 
 // GetStatus returns the value of Status.
@@ -411,6 +418,11 @@ func (s *AgentResource) SetApprovalMode(val ApprovalMode) {
 	s.ApprovalMode = val
 }
 
+// SetDisabledToolsets sets the value of DisabledToolsets.
+func (s *AgentResource) SetDisabledToolsets(val []AgentToolset) {
+	s.DisabledToolsets = val
+}
+
 // SetStatus sets the value of Status.
 func (s *AgentResource) SetStatus(val ThreadStatus) {
 	s.Status = val
@@ -509,6 +521,73 @@ func (s *AgentRuntime) UnmarshalText(data []byte) error {
 		return nil
 	case AgentRuntimeExternal:
 		*s = AgentRuntimeExternal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Optional built-in capability packs that may be disabled per agent or group lead while keeping core
+// collaboration, governance, memory, files, and subagent tools active: `leaflow` (`leaflow__*`
+// user-facing console API), `web` (`web__search`, `web__fetch`), `fleet` (`machine__*` and Fleet host
+// tools), `compute` (`instance__*`), and `media` (`images__*`, `audio__*`).
+// Ref: #/components/schemas/AgentToolset
+type AgentToolset string
+
+const (
+	AgentToolsetLeaflow AgentToolset = "leaflow"
+	AgentToolsetWeb     AgentToolset = "web"
+	AgentToolsetFleet   AgentToolset = "fleet"
+	AgentToolsetCompute AgentToolset = "compute"
+	AgentToolsetMedia   AgentToolset = "media"
+)
+
+// AllValues returns all AgentToolset values.
+func (AgentToolset) AllValues() []AgentToolset {
+	return []AgentToolset{
+		AgentToolsetLeaflow,
+		AgentToolsetWeb,
+		AgentToolsetFleet,
+		AgentToolsetCompute,
+		AgentToolsetMedia,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AgentToolset) MarshalText() ([]byte, error) {
+	switch s {
+	case AgentToolsetLeaflow:
+		return []byte(s), nil
+	case AgentToolsetWeb:
+		return []byte(s), nil
+	case AgentToolsetFleet:
+		return []byte(s), nil
+	case AgentToolsetCompute:
+		return []byte(s), nil
+	case AgentToolsetMedia:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AgentToolset) UnmarshalText(data []byte) error {
+	switch AgentToolset(data) {
+	case AgentToolsetLeaflow:
+		*s = AgentToolsetLeaflow
+		return nil
+	case AgentToolsetWeb:
+		*s = AgentToolsetWeb
+		return nil
+	case AgentToolsetFleet:
+		*s = AgentToolsetFleet
+		return nil
+	case AgentToolsetCompute:
+		*s = AgentToolsetCompute
+		return nil
+	case AgentToolsetMedia:
+		*s = AgentToolsetMedia
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2790,6 +2869,9 @@ type CreateAgentRequestBody struct {
 	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
 	WebhookEnabled         OptBool            `json:"webhookEnabled"`
 	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
+	// Optional built-in toolsets to disable for this agent (`leaflow`, `web`, `fleet`, `compute`,
+	// `media`).
+	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -2847,6 +2929,11 @@ func (s *CreateAgentRequestBody) GetWebhookDebounceSeconds() OptInt64 {
 	return s.WebhookDebounceSeconds
 }
 
+// GetDisabledToolsets returns the value of DisabledToolsets.
+func (s *CreateAgentRequestBody) GetDisabledToolsets() []AgentToolset {
+	return s.DisabledToolsets
+}
+
 // SetGroupId sets the value of GroupId.
 func (s *CreateAgentRequestBody) SetGroupId(val OptNilString) {
 	s.GroupId = val
@@ -2900,6 +2987,11 @@ func (s *CreateAgentRequestBody) SetWebhookEnabled(val OptBool) {
 // SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
 func (s *CreateAgentRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
+}
+
+// SetDisabledToolsets sets the value of DisabledToolsets.
+func (s *CreateAgentRequestBody) SetDisabledToolsets(val []AgentToolset) {
+	s.DisabledToolsets = val
 }
 
 // Ref: #/components/schemas/CreateAnnotationRequestBody
@@ -3280,6 +3372,9 @@ type CreateGroupRequestBody struct {
 	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
 	WebhookEnabled         OptBool            `json:"webhookEnabled"`
 	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
+	// Optional built-in toolsets to disable for this group's 1:1 lead agent (`leaflow`, `web`, `fleet`,
+	// `compute`, `media`).
+	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
 }
 
 // GetSlug returns the value of Slug.
@@ -3332,6 +3427,11 @@ func (s *CreateGroupRequestBody) GetWebhookDebounceSeconds() OptInt64 {
 	return s.WebhookDebounceSeconds
 }
 
+// GetDisabledToolsets returns the value of DisabledToolsets.
+func (s *CreateGroupRequestBody) GetDisabledToolsets() []AgentToolset {
+	return s.DisabledToolsets
+}
+
 // SetSlug sets the value of Slug.
 func (s *CreateGroupRequestBody) SetSlug(val string) {
 	s.Slug = val
@@ -3380,6 +3480,11 @@ func (s *CreateGroupRequestBody) SetWebhookEnabled(val OptBool) {
 // SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
 func (s *CreateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
+}
+
+// SetDisabledToolsets sets the value of DisabledToolsets.
+func (s *CreateGroupRequestBody) SetDisabledToolsets(val []AgentToolset) {
+	s.DisabledToolsets = val
 }
 
 // Ref: #/components/schemas/CreatePlanRequestBody
@@ -21703,6 +21808,8 @@ type UpdateAgentRequestBody struct {
 	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
 	WebhookEnabled         OptBool               `json:"webhookEnabled"`
 	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
+	// Replace disabled built-in toolsets (`[]` re-enables all built-in toolsets).
+	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
 }
 
 // GetGroupId returns the value of GroupId.
@@ -21760,6 +21867,11 @@ func (s *UpdateAgentRequestBody) GetWebhookDebounceSeconds() OptInt64 {
 	return s.WebhookDebounceSeconds
 }
 
+// GetDisabledToolsets returns the value of DisabledToolsets.
+func (s *UpdateAgentRequestBody) GetDisabledToolsets() []AgentToolset {
+	return s.DisabledToolsets
+}
+
 // SetGroupId sets the value of GroupId.
 func (s *UpdateAgentRequestBody) SetGroupId(val OptNilString) {
 	s.GroupId = val
@@ -21813,6 +21925,11 @@ func (s *UpdateAgentRequestBody) SetWebhookEnabled(val OptBool) {
 // SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
 func (s *UpdateAgentRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
+}
+
+// SetDisabledToolsets sets the value of DisabledToolsets.
+func (s *UpdateAgentRequestBody) SetDisabledToolsets(val []AgentToolset) {
+	s.DisabledToolsets = val
 }
 
 // Ref: #/components/schemas/UpdateAnnotationRequestBody
@@ -22120,6 +22237,9 @@ type UpdateGroupRequestBody struct {
 	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
 	WebhookEnabled         OptBool               `json:"webhookEnabled"`
 	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
+	// Replace disabled built-in toolsets for this group's lead agent (`[]` re-enables all built-in
+	// toolsets).
+	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
 }
 
 // GetSlug returns the value of Slug.
@@ -22172,6 +22292,11 @@ func (s *UpdateGroupRequestBody) GetWebhookDebounceSeconds() OptInt64 {
 	return s.WebhookDebounceSeconds
 }
 
+// GetDisabledToolsets returns the value of DisabledToolsets.
+func (s *UpdateGroupRequestBody) GetDisabledToolsets() []AgentToolset {
+	return s.DisabledToolsets
+}
+
 // SetSlug sets the value of Slug.
 func (s *UpdateGroupRequestBody) SetSlug(val OptString) {
 	s.Slug = val
@@ -22220,6 +22345,11 @@ func (s *UpdateGroupRequestBody) SetWebhookEnabled(val OptBool) {
 // SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
 func (s *UpdateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
 	s.WebhookDebounceSeconds = val
+}
+
+// SetDisabledToolsets sets the value of DisabledToolsets.
+func (s *UpdateGroupRequestBody) SetDisabledToolsets(val []AgentToolset) {
+	s.DisabledToolsets = val
 }
 
 // Ref: #/components/schemas/UpdatePlanRequestBody
