@@ -1347,28 +1347,29 @@ func (s *Server) handleCommitParticipantMigrationRequest(args [2]string, argsEsc
 	}
 }
 
-// handleCreateGroupRequest handles create-group operation.
+// handleCreateDirectoryGroupRequest handles create-directory-group operation.
 //
-// Creates a group in the project's directory. It reaches the machines within about a minute.
+// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
 //
-// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the name.
+// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of the
+// project, uses the name.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups
-func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /api/v1/directory/groups
+func (s *Server) handleCreateDirectoryGroupRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-group"),
+		otelogen.OperationID("create-directory-group"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/groups"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateGroupOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -1423,15 +1424,15 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: CreateGroupOperation,
-			ID:   "create-group",
+			Name: CreateDirectoryGroupOperation,
+			ID:   "create-directory-group",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, CreateGroupOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateDirectoryGroupOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -1475,7 +1476,7 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeCreateGroupRequest(r)
+	request, rawBody, close, err := s.decodeCreateDirectoryGroupRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -1491,13 +1492,13 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response *GroupResource
+	var response *DirectoryGroupResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    CreateGroupOperation,
-			OperationSummary: "Create a group",
-			OperationID:      "create-group",
+			OperationName:    CreateDirectoryGroupOperation,
+			OperationSummary: "Create a directory group",
+			OperationID:      "create-directory-group",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -1505,9 +1506,9 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 		}
 
 		type (
-			Request  = *CreateGroupRequest
+			Request  = *CreateDirectoryGroupRequest
 			Params   = struct{}
-			Response = *GroupResource
+			Response = *DirectoryGroupResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1518,12 +1519,12 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CreateGroup(ctx, request)
+				response, err = s.h.CreateDirectoryGroup(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.CreateGroup(ctx, request)
+		response, err = s.h.CreateDirectoryGroup(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -1542,7 +1543,7 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 		return
 	}
 
-	if err := encodeCreateGroupResponse(response, w, span); err != nil {
+	if err := encodeCreateDirectoryGroupResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -1551,27 +1552,27 @@ func (s *Server) handleCreateGroupRequest(args [0]string, argsEscaped bool, w ht
 	}
 }
 
-// handleCreateGroupMemberRequest handles create-group-member operation.
+// handleCreateDirectoryGroupMemberRequest handles create-directory-group-member operation.
 //
-// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is already in the
-// group.
+// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when the
+// directory account is already in the group.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups/{groupId}/members
-func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /api/v1/directory/groups/{directoryGroupId}/members
+func (s *Server) handleCreateDirectoryGroupMemberRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-group-member"),
+		otelogen.OperationID("create-directory-group-member"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}/members"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}/members"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateGroupMemberOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateDirectoryGroupMemberOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -1626,15 +1627,15 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: CreateGroupMemberOperation,
-			ID:   "create-group-member",
+			Name: CreateDirectoryGroupMemberOperation,
+			ID:   "create-directory-group-member",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, CreateGroupMemberOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateDirectoryGroupMemberOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -1676,7 +1677,7 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 			return
 		}
 	}
-	params, err := decodeCreateGroupMemberParams(args, argsEscaped, r)
+	params, err := decodeCreateDirectoryGroupMemberParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -1688,7 +1689,7 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeCreateGroupMemberRequest(r)
+	request, rawBody, close, err := s.decodeCreateDirectoryGroupMemberRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -1704,28 +1705,28 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 		}
 	}()
 
-	var response *AccountResource
+	var response *DirectoryAccountResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    CreateGroupMemberOperation,
-			OperationSummary: "Add an account to a group",
-			OperationID:      "create-group-member",
+			OperationName:    CreateDirectoryGroupMemberOperation,
+			OperationSummary: "Add a directory account to a directory group",
+			OperationID:      "create-directory-group-member",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = *CreateGroupMemberRequest
-			Params   = CreateGroupMemberParams
-			Response = *AccountResource
+			Request  = *CreateDirectoryGroupMemberRequest
+			Params   = CreateDirectoryGroupMemberParams
+			Response = *DirectoryAccountResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1734,14 +1735,14 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			unpackCreateGroupMemberParams,
+			unpackCreateDirectoryGroupMemberParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CreateGroupMember(ctx, request, params)
+				response, err = s.h.CreateDirectoryGroupMember(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.CreateGroupMember(ctx, request, params)
+		response, err = s.h.CreateDirectoryGroupMember(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -1760,7 +1761,7 @@ func (s *Server) handleCreateGroupMemberRequest(args [1]string, argsEscaped bool
 		return
 	}
 
-	if err := encodeCreateGroupMemberResponse(response, w, span); err != nil {
+	if err := encodeCreateDirectoryGroupMemberResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -2926,27 +2927,27 @@ func (s *Server) handleCreateSessionRequest(args [0]string, argsEscaped bool, w 
 	}
 }
 
-// handleDeleteGroupRequest handles delete-group operation.
+// handleDeleteDirectoryGroupRequest handles delete-directory-group operation.
 //
-// Removes the group from the directory. Machines stop resolving it within about a minute; files keep
-// its gid.
+// Removes the group from the directory. Machines stop resolving it once cached entries are
+// invalidated; files keep its gid.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}
-func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /api/v1/directory/groups/{directoryGroupId}
+func (s *Server) handleDeleteDirectoryGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-group"),
+		otelogen.OperationID("delete-directory-group"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteGroupOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -3001,15 +3002,15 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: DeleteGroupOperation,
-			ID:   "delete-group",
+			Name: DeleteDirectoryGroupOperation,
+			ID:   "delete-directory-group",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, DeleteGroupOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteDirectoryGroupOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -3051,7 +3052,7 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 			return
 		}
 	}
-	params, err := decodeDeleteGroupParams(args, argsEscaped, r)
+	params, err := decodeDeleteDirectoryGroupParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -3064,28 +3065,28 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *DeleteGroupNoContent
+	var response *DeleteDirectoryGroupNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    DeleteGroupOperation,
-			OperationSummary: "Delete a group",
-			OperationID:      "delete-group",
+			OperationName:    DeleteDirectoryGroupOperation,
+			OperationSummary: "Delete a directory group",
+			OperationID:      "delete-directory-group",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = DeleteGroupParams
-			Response = *DeleteGroupNoContent
+			Params   = DeleteDirectoryGroupParams
+			Response = *DeleteDirectoryGroupNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3094,14 +3095,14 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 		](
 			m,
 			mreq,
-			unpackDeleteGroupParams,
+			unpackDeleteDirectoryGroupParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.DeleteGroup(ctx, params)
+				err = s.h.DeleteDirectoryGroup(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.DeleteGroup(ctx, params)
+		err = s.h.DeleteDirectoryGroup(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -3120,7 +3121,7 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 		return
 	}
 
-	if err := encodeDeleteGroupResponse(response, w, span); err != nil {
+	if err := encodeDeleteDirectoryGroupResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -3129,26 +3130,26 @@ func (s *Server) handleDeleteGroupRequest(args [1]string, argsEscaped bool, w ht
 	}
 }
 
-// handleDeleteGroupMemberRequest handles delete-group-member operation.
+// handleDeleteDirectoryGroupMemberRequest handles delete-directory-group-member operation.
 //
-// Removing an account that is not in the group succeeds.
+// Removing a directory account that is not in the group succeeds.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}/members/{accountId}
-func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}
+func (s *Server) handleDeleteDirectoryGroupMemberRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-group-member"),
+		otelogen.OperationID("delete-directory-group-member"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}/members/{accountId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteGroupMemberOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteDirectoryGroupMemberOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -3203,15 +3204,15 @@ func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: DeleteGroupMemberOperation,
-			ID:   "delete-group-member",
+			Name: DeleteDirectoryGroupMemberOperation,
+			ID:   "delete-directory-group-member",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, DeleteGroupMemberOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteDirectoryGroupMemberOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -3253,7 +3254,7 @@ func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool
 			return
 		}
 	}
-	params, err := decodeDeleteGroupMemberParams(args, argsEscaped, r)
+	params, err := decodeDeleteDirectoryGroupMemberParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -3266,32 +3267,32 @@ func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *DeleteGroupMemberNoContent
+	var response *DeleteDirectoryGroupMemberNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    DeleteGroupMemberOperation,
-			OperationSummary: "Remove an account from a group",
-			OperationID:      "delete-group-member",
+			OperationName:    DeleteDirectoryGroupMemberOperation,
+			OperationSummary: "Remove a directory account from a directory group",
+			OperationID:      "delete-directory-group-member",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 				{
-					Name: "accountId",
+					Name: "directoryAccountId",
 					In:   "path",
-				}: params.AccountId,
+				}: params.DirectoryAccountId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = DeleteGroupMemberParams
-			Response = *DeleteGroupMemberNoContent
+			Params   = DeleteDirectoryGroupMemberParams
+			Response = *DeleteDirectoryGroupMemberNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3300,14 +3301,14 @@ func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			unpackDeleteGroupMemberParams,
+			unpackDeleteDirectoryGroupMemberParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.DeleteGroupMember(ctx, params)
+				err = s.h.DeleteDirectoryGroupMember(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.DeleteGroupMember(ctx, params)
+		err = s.h.DeleteDirectoryGroupMember(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -3326,7 +3327,7 @@ func (s *Server) handleDeleteGroupMemberRequest(args [2]string, argsEscaped bool
 		return
 	}
 
-	if err := encodeDeleteGroupMemberResponse(response, w, span); err != nil {
+	if err := encodeDeleteDirectoryGroupMemberResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -5413,24 +5414,24 @@ func (s *Server) handleFindEnrollmentByPairingCodeRequest(args [0]string, argsEs
 	}
 }
 
-// handleGetAccountRequest handles get-account operation.
+// handleGetDirectoryAccountRequest handles get-directory-account operation.
 //
-// Returns the account of a member of the project.
+// Returns the directory account of a member of the project.
 //
-// GET /api/v1/accounts/{accountId}
-func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/directory/accounts/{directoryAccountId}
+func (s *Server) handleGetDirectoryAccountRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-account"),
+		otelogen.OperationID("get-directory-account"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/accounts/{accountId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/accounts/{directoryAccountId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetAccountOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetDirectoryAccountOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -5485,15 +5486,15 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetAccountOperation,
-			ID:   "get-account",
+			Name: GetDirectoryAccountOperation,
+			ID:   "get-directory-account",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetAccountOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, GetDirectoryAccountOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -5535,7 +5536,7 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 			return
 		}
 	}
-	params, err := decodeGetAccountParams(args, argsEscaped, r)
+	params, err := decodeGetDirectoryAccountParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -5548,28 +5549,28 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 
 	var rawBody []byte
 
-	var response *AccountResource
+	var response *DirectoryAccountResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetAccountOperation,
-			OperationSummary: "Get an account",
-			OperationID:      "get-account",
+			OperationName:    GetDirectoryAccountOperation,
+			OperationSummary: "Get a directory account",
+			OperationID:      "get-directory-account",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "accountId",
+					Name: "directoryAccountId",
 					In:   "path",
-				}: params.AccountId,
+				}: params.DirectoryAccountId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = GetAccountParams
-			Response = *AccountResource
+			Params   = GetDirectoryAccountParams
+			Response = *DirectoryAccountResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5578,14 +5579,14 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 		](
 			m,
 			mreq,
-			unpackGetAccountParams,
+			unpackGetDirectoryAccountParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetAccount(ctx, params)
+				response, err = s.h.GetDirectoryAccount(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetAccount(ctx, params)
+		response, err = s.h.GetDirectoryAccount(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -5604,7 +5605,7 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 		return
 	}
 
-	if err := encodeGetAccountResponse(response, w, span); err != nil {
+	if err := encodeGetDirectoryAccountResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -5613,24 +5614,24 @@ func (s *Server) handleGetAccountRequest(args [1]string, argsEscaped bool, w htt
 	}
 }
 
-// handleGetGroupRequest handles get-group operation.
+// handleGetDirectoryGroupRequest handles get-directory-group operation.
 //
-// Get a group.
+// Get a directory group.
 //
-// GET /api/v1/groups/{groupId}
-func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/directory/groups/{directoryGroupId}
+func (s *Server) handleGetDirectoryGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-group"),
+		otelogen.OperationID("get-directory-group"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetGroupOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -5685,15 +5686,15 @@ func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetGroupOperation,
-			ID:   "get-group",
+			Name: GetDirectoryGroupOperation,
+			ID:   "get-directory-group",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetGroupOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, GetDirectoryGroupOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -5735,7 +5736,7 @@ func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.
 			return
 		}
 	}
-	params, err := decodeGetGroupParams(args, argsEscaped, r)
+	params, err := decodeGetDirectoryGroupParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -5748,28 +5749,28 @@ func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.
 
 	var rawBody []byte
 
-	var response *GroupResource
+	var response *DirectoryGroupResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetGroupOperation,
-			OperationSummary: "Get a group",
-			OperationID:      "get-group",
+			OperationName:    GetDirectoryGroupOperation,
+			OperationSummary: "Get a directory group",
+			OperationID:      "get-directory-group",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = GetGroupParams
-			Response = *GroupResource
+			Params   = GetDirectoryGroupParams
+			Response = *DirectoryGroupResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5778,14 +5779,14 @@ func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.
 		](
 			m,
 			mreq,
-			unpackGetGroupParams,
+			unpackGetDirectoryGroupParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetGroup(ctx, params)
+				response, err = s.h.GetDirectoryGroup(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetGroup(ctx, params)
+		response, err = s.h.GetDirectoryGroup(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -5804,7 +5805,7 @@ func (s *Server) handleGetGroupRequest(args [1]string, argsEscaped bool, w http.
 		return
 	}
 
-	if err := encodeGetGroupResponse(response, w, span); err != nil {
+	if err := encodeGetDirectoryGroupResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8078,25 +8079,25 @@ func (s *Server) handleGetSessionRtcConfigurationRequest(args [1]string, argsEsc
 	}
 }
 
-// handleListAccountsRequest handles list-accounts operation.
+// handleListDirectoryAccountsRequest handles list-directory-accounts operation.
 //
-// Returns the accounts of the project's members, ordered by username. A member who has never been able
-// to log in to a machine has no account yet.
+// Returns the directory accounts of the project's members, ordered by username. A member who has never
+// been able to log in to a machine has no directory account yet.
 //
-// GET /api/v1/accounts
-func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/directory/accounts
+func (s *Server) handleListDirectoryAccountsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-accounts"),
+		otelogen.OperationID("list-directory-accounts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/accounts"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/accounts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListAccountsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListDirectoryAccountsOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -8151,15 +8152,15 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListAccountsOperation,
-			ID:   "list-accounts",
+			Name: ListDirectoryAccountsOperation,
+			ID:   "list-directory-accounts",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListAccountsOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListDirectoryAccountsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -8201,7 +8202,7 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 			return
 		}
 	}
-	params, err := decodeListAccountsParams(args, argsEscaped, r)
+	params, err := decodeListDirectoryAccountsParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -8214,13 +8215,13 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *AccountList
+	var response *DirectoryAccountList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListAccountsOperation,
-			OperationSummary: "List accounts",
-			OperationID:      "list-accounts",
+			OperationName:    ListDirectoryAccountsOperation,
+			OperationSummary: "List directory accounts",
+			OperationID:      "list-directory-accounts",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -8246,8 +8247,8 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 
 		type (
 			Request  = struct{}
-			Params   = ListAccountsParams
-			Response = *AccountList
+			Params   = ListDirectoryAccountsParams
+			Response = *DirectoryAccountList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8256,14 +8257,14 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 		](
 			m,
 			mreq,
-			unpackListAccountsParams,
+			unpackListDirectoryAccountsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListAccounts(ctx, params)
+				response, err = s.h.ListDirectoryAccounts(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListAccounts(ctx, params)
+		response, err = s.h.ListDirectoryAccounts(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -8282,7 +8283,7 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 		return
 	}
 
-	if err := encodeListAccountsResponse(response, w, span); err != nil {
+	if err := encodeListDirectoryAccountsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8291,24 +8292,24 @@ func (s *Server) handleListAccountsRequest(args [0]string, argsEscaped bool, w h
 	}
 }
 
-// handleListGroupMembersRequest handles list-group-members operation.
+// handleListDirectoryGroupMembersRequest handles list-directory-group-members operation.
 //
-// Returns the accounts in the group, ordered by username.
+// Returns the directory accounts in the group, ordered by username.
 //
-// GET /api/v1/groups/{groupId}/members
-func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/directory/groups/{directoryGroupId}/members
+func (s *Server) handleListDirectoryGroupMembersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-group-members"),
+		otelogen.OperationID("list-directory-group-members"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}/members"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}/members"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListGroupMembersOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListDirectoryGroupMembersOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -8363,15 +8364,15 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListGroupMembersOperation,
-			ID:   "list-group-members",
+			Name: ListDirectoryGroupMembersOperation,
+			ID:   "list-directory-group-members",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListGroupMembersOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListDirectoryGroupMembersOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -8413,7 +8414,7 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 			return
 		}
 	}
-	params, err := decodeListGroupMembersParams(args, argsEscaped, r)
+	params, err := decodeListDirectoryGroupMembersParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -8426,20 +8427,20 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *AccountList
+	var response *DirectoryAccountList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListGroupMembersOperation,
-			OperationSummary: "List the members of a group",
-			OperationID:      "list-group-members",
+			OperationName:    ListDirectoryGroupMembersOperation,
+			OperationSummary: "List the members of a directory group",
+			OperationID:      "list-directory-group-members",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 				{
 					Name: "page",
 					In:   "query",
@@ -8454,8 +8455,8 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 
 		type (
 			Request  = struct{}
-			Params   = ListGroupMembersParams
-			Response = *AccountList
+			Params   = ListDirectoryGroupMembersParams
+			Response = *DirectoryAccountList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8464,14 +8465,14 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 		](
 			m,
 			mreq,
-			unpackListGroupMembersParams,
+			unpackListDirectoryGroupMembersParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListGroupMembers(ctx, params)
+				response, err = s.h.ListDirectoryGroupMembers(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListGroupMembers(ctx, params)
+		response, err = s.h.ListDirectoryGroupMembers(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -8490,7 +8491,7 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 		return
 	}
 
-	if err := encodeListGroupMembersResponse(response, w, span); err != nil {
+	if err := encodeListDirectoryGroupMembersResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8499,24 +8500,24 @@ func (s *Server) handleListGroupMembersRequest(args [1]string, argsEscaped bool,
 	}
 }
 
-// handleListGroupsRequest handles list-groups operation.
+// handleListDirectoryGroupsRequest handles list-directory-groups operation.
 //
 // Returns the groups of the project's directory, ordered by name.
 //
-// GET /api/v1/groups
-func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/directory/groups
+func (s *Server) handleListDirectoryGroupsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-groups"),
+		otelogen.OperationID("list-directory-groups"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/groups"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListGroupsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListDirectoryGroupsOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -8571,15 +8572,15 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListGroupsOperation,
-			ID:   "list-groups",
+			Name: ListDirectoryGroupsOperation,
+			ID:   "list-directory-groups",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListGroupsOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListDirectoryGroupsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -8621,7 +8622,7 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 			return
 		}
 	}
-	params, err := decodeListGroupsParams(args, argsEscaped, r)
+	params, err := decodeListDirectoryGroupsParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -8634,13 +8635,13 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 
 	var rawBody []byte
 
-	var response *GroupList
+	var response *DirectoryGroupList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListGroupsOperation,
-			OperationSummary: "List groups",
-			OperationID:      "list-groups",
+			OperationName:    ListDirectoryGroupsOperation,
+			OperationSummary: "List directory groups",
+			OperationID:      "list-directory-groups",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -8658,8 +8659,8 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 
 		type (
 			Request  = struct{}
-			Params   = ListGroupsParams
-			Response = *GroupList
+			Params   = ListDirectoryGroupsParams
+			Response = *DirectoryGroupList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8668,14 +8669,14 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 		](
 			m,
 			mreq,
-			unpackListGroupsParams,
+			unpackListDirectoryGroupsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListGroups(ctx, params)
+				response, err = s.h.ListDirectoryGroups(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListGroups(ctx, params)
+		response, err = s.h.ListDirectoryGroups(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -8694,7 +8695,7 @@ func (s *Server) handleListGroupsRequest(args [0]string, argsEscaped bool, w htt
 		return
 	}
 
-	if err := encodeListGroupsResponse(response, w, span); err != nil {
+	if err := encodeListDirectoryGroupsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -12863,31 +12864,31 @@ func (s *Server) handleTerminateSessionRequest(args [1]string, argsEscaped bool,
 	}
 }
 
-// handleUpdateAccountRequest handles update-account operation.
+// handleUpdateDirectoryAccountRequest handles update-directory-account operation.
 //
-// Changes the caller's own account, only the fields present in the request. The account is the same in
-// every project, and a new username takes effect on the machines of all of them within about a minute;
-// the uid stays, so files keep their owner.
+// Changes the caller's own directory account, only the fields present in the request. The directory
+// account is the same in every project, and a new username takes effect on the machines of all of them
+// shortly after; the uid stays, so files keep their owner.
 //
 // Fails with:
 //
-//   - `ACCOUNT_NOT_OWNED` when the account is another member's;
-//   - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+//   - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+//   - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the username.
 //
-// PATCH /api/v1/accounts/{accountId}
-func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PATCH /api/v1/directory/accounts/{directoryAccountId}
+func (s *Server) handleUpdateDirectoryAccountRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-account"),
+		otelogen.OperationID("update-directory-account"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/api/v1/accounts/{accountId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/accounts/{directoryAccountId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateAccountOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateDirectoryAccountOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -12942,15 +12943,15 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: UpdateAccountOperation,
-			ID:   "update-account",
+			Name: UpdateDirectoryAccountOperation,
+			ID:   "update-directory-account",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, UpdateAccountOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateDirectoryAccountOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -12992,7 +12993,7 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 			return
 		}
 	}
-	params, err := decodeUpdateAccountParams(args, argsEscaped, r)
+	params, err := decodeUpdateDirectoryAccountParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -13004,7 +13005,7 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeUpdateAccountRequest(r)
+	request, rawBody, close, err := s.decodeUpdateDirectoryAccountRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -13020,28 +13021,28 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 		}
 	}()
 
-	var response *AccountResource
+	var response *DirectoryAccountResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    UpdateAccountOperation,
-			OperationSummary: "Update an account",
-			OperationID:      "update-account",
+			OperationName:    UpdateDirectoryAccountOperation,
+			OperationSummary: "Update a directory account",
+			OperationID:      "update-directory-account",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "accountId",
+					Name: "directoryAccountId",
 					In:   "path",
-				}: params.AccountId,
+				}: params.DirectoryAccountId,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = *UpdateAccountRequest
-			Params   = UpdateAccountParams
-			Response = *AccountResource
+			Request  = *UpdateDirectoryAccountRequest
+			Params   = UpdateDirectoryAccountParams
+			Response = *DirectoryAccountResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -13050,14 +13051,14 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 		](
 			m,
 			mreq,
-			unpackUpdateAccountParams,
+			unpackUpdateDirectoryAccountParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.UpdateAccount(ctx, request, params)
+				response, err = s.h.UpdateDirectoryAccount(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.UpdateAccount(ctx, request, params)
+		response, err = s.h.UpdateDirectoryAccount(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -13076,7 +13077,7 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 		return
 	}
 
-	if err := encodeUpdateAccountResponse(response, w, span); err != nil {
+	if err := encodeUpdateDirectoryAccountResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -13085,26 +13086,27 @@ func (s *Server) handleUpdateAccountRequest(args [1]string, argsEscaped bool, w 
 	}
 }
 
-// handleUpdateGroupRequest handles update-group operation.
+// handleUpdateDirectoryGroupRequest handles update-directory-group operation.
 //
-// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a group.
+// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a
+// directory group.
 //
 // Requires `fleet:directory.manage`.
 //
-// PATCH /api/v1/groups/{groupId}
-func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PATCH /api/v1/directory/groups/{directoryGroupId}
+func (s *Server) handleUpdateDirectoryGroupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-group"),
+		otelogen.OperationID("update-directory-group"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/api/v1/groups/{groupId}"),
+		semconv.HTTPRouteKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateGroupOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -13159,15 +13161,15 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: UpdateGroupOperation,
-			ID:   "update-group",
+			Name: UpdateDirectoryGroupOperation,
+			ID:   "update-directory-group",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, UpdateGroupOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateDirectoryGroupOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -13209,7 +13211,7 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 			return
 		}
 	}
-	params, err := decodeUpdateGroupParams(args, argsEscaped, r)
+	params, err := decodeUpdateDirectoryGroupParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -13221,7 +13223,7 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeUpdateGroupRequest(r)
+	request, rawBody, close, err := s.decodeUpdateDirectoryGroupRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -13237,28 +13239,28 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response *GroupResource
+	var response *DirectoryGroupResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    UpdateGroupOperation,
-			OperationSummary: "Rename a group",
-			OperationID:      "update-group",
+			OperationName:    UpdateDirectoryGroupOperation,
+			OperationSummary: "Rename a directory group",
+			OperationID:      "update-directory-group",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "groupId",
+					Name: "directoryGroupId",
 					In:   "path",
-				}: params.GroupId,
+				}: params.DirectoryGroupId,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = *UpdateGroupRequest
-			Params   = UpdateGroupParams
-			Response = *GroupResource
+			Request  = *UpdateDirectoryGroupRequest
+			Params   = UpdateDirectoryGroupParams
+			Response = *DirectoryGroupResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -13267,14 +13269,14 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 		](
 			m,
 			mreq,
-			unpackUpdateGroupParams,
+			unpackUpdateDirectoryGroupParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.UpdateGroup(ctx, request, params)
+				response, err = s.h.UpdateDirectoryGroup(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.UpdateGroup(ctx, request, params)
+		response, err = s.h.UpdateDirectoryGroup(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -13293,7 +13295,7 @@ func (s *Server) handleUpdateGroupRequest(args [1]string, argsEscaped bool, w ht
 		return
 	}
 
-	if err := encodeUpdateGroupResponse(response, w, span); err != nil {
+	if err := encodeUpdateDirectoryGroupResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

@@ -1189,16 +1189,16 @@ const file_leaflow_fleet_controlplane_directory_v1_directory_proto_rawDesc = "" 
 	"\vgroup_names\x18\x03 \x03(\tR\n" +
 	"groupNames\x12\x10\n" +
 	"\x03all\x18\x04 \x01(\bR\x03all\"\x1d\n" +
-	"\x1bInvalidateDirectoryResponse2\xf0\x03\n" +
-	"\x17MachineDirectoryService\x12\x90\x01\n" +
-	"\fSetDirectory\x12<.leaflow.fleet.controlplane.directory.v1.SetDirectoryRequest\x1a=.leaflow.fleet.controlplane.directory.v1.SetDirectoryResponse\"\x03\x90\x02\x02\x12\x99\x01\n" +
-	"\x0fUpdateDirectory\x12?.leaflow.fleet.controlplane.directory.v1.UpdateDirectoryRequest\x1a@.leaflow.fleet.controlplane.directory.v1.UpdateDirectoryResponse\"\x03\x90\x02\x02\x12\xa5\x01\n" +
-	"\x13InvalidateDirectory\x12C.leaflow.fleet.controlplane.directory.v1.InvalidateDirectoryRequest\x1aD.leaflow.fleet.controlplane.directory.v1.InvalidateDirectoryResponse\"\x03\x90\x02\x022\xd4\x03\n" +
+	"\x1bInvalidateDirectoryResponse2\xf6\x03\n" +
+	"\x17MachineDirectoryService\x12\x93\x01\n" +
+	"\fSetDirectory\x12<.leaflow.fleet.controlplane.directory.v1.SetDirectoryRequest\x1a=.leaflow.fleet.controlplane.directory.v1.SetDirectoryResponse\"\x06\x88\x02\x01\x90\x02\x02\x12\x9c\x01\n" +
+	"\x0fUpdateDirectory\x12?.leaflow.fleet.controlplane.directory.v1.UpdateDirectoryRequest\x1a@.leaflow.fleet.controlplane.directory.v1.UpdateDirectoryResponse\"\x06\x88\x02\x01\x90\x02\x02\x12\xa5\x01\n" +
+	"\x13InvalidateDirectory\x12C.leaflow.fleet.controlplane.directory.v1.InvalidateDirectoryRequest\x1aD.leaflow.fleet.controlplane.directory.v1.InvalidateDirectoryResponse\"\x03\x90\x02\x022\xd7\x03\n" +
 	"\x10DirectoryService\x12\x8a\x01\n" +
 	"\n" +
 	"GetAccount\x12:.leaflow.fleet.controlplane.directory.v1.GetAccountRequest\x1a;.leaflow.fleet.controlplane.directory.v1.GetAccountResponse\"\x03\x90\x02\x01\x12\x84\x01\n" +
-	"\bGetGroup\x128.leaflow.fleet.controlplane.directory.v1.GetGroupRequest\x1a9.leaflow.fleet.controlplane.directory.v1.GetGroupResponse\"\x03\x90\x02\x01\x12\xab\x01\n" +
-	"\x15ReportDirectoryStatus\x12E.leaflow.fleet.controlplane.directory.v1.ReportDirectoryStatusRequest\x1aF.leaflow.fleet.controlplane.directory.v1.ReportDirectoryStatusResponse\"\x03\x90\x02\x02BOZMgithub.com/leaflowapis/leaflow-go/fleet/controlplane/directory/v1;directoryv1b\x06proto3"
+	"\bGetGroup\x128.leaflow.fleet.controlplane.directory.v1.GetGroupRequest\x1a9.leaflow.fleet.controlplane.directory.v1.GetGroupResponse\"\x03\x90\x02\x01\x12\xae\x01\n" +
+	"\x15ReportDirectoryStatus\x12E.leaflow.fleet.controlplane.directory.v1.ReportDirectoryStatusRequest\x1aF.leaflow.fleet.controlplane.directory.v1.ReportDirectoryStatusResponse\"\x06\x88\x02\x01\x90\x02\x02BOZMgithub.com/leaflowapis/leaflow-go/fleet/controlplane/directory/v1;directoryv1b\x06proto3"
 
 var (
 	file_leaflow_fleet_controlplane_directory_v1_directory_proto_rawDescOnce sync.Once

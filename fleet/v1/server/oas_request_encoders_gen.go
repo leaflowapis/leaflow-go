@@ -66,8 +66,8 @@ func encodeCommitParticipantMigrationRequest(
 	return nil
 }
 
-func encodeCreateGroupRequest(
-	req *CreateGroupRequest,
+func encodeCreateDirectoryGroupRequest(
+	req *CreateDirectoryGroupRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -80,8 +80,8 @@ func encodeCreateGroupRequest(
 	return nil
 }
 
-func encodeCreateGroupMemberRequest(
-	req *CreateGroupMemberRequest,
+func encodeCreateDirectoryGroupMemberRequest(
+	req *CreateDirectoryGroupMemberRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -254,8 +254,8 @@ func encodeSendMcpRequestRequest(
 	return nil
 }
 
-func encodeUpdateAccountRequest(
-	req *UpdateAccountRequest,
+func encodeUpdateDirectoryAccountRequest(
+	req *UpdateDirectoryAccountRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -268,8 +268,8 @@ func encodeUpdateAccountRequest(
 	return nil
 }
 
-func encodeUpdateGroupRequest(
-	req *UpdateGroupRequest,
+func encodeUpdateDirectoryGroupRequest(
+	req *UpdateDirectoryGroupRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

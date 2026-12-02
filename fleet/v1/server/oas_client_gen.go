@@ -107,25 +107,26 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, request *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
-	// CreateGroup invokes create-group operation.
+	// CreateDirectoryGroup invokes create-directory-group operation.
 	//
-	// Creates a group in the project's directory. It reaches the machines within about a minute.
+	// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
 	//
-	// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the name.
-	//
-	// Requires `fleet:directory.manage`.
-	//
-	// POST /api/v1/groups
-	CreateGroup(ctx context.Context, request *CreateGroupRequest) (*GroupResource, error)
-	// CreateGroupMember invokes create-group-member operation.
-	//
-	// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is already in the
-	// group.
+	// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of the
+	// project, uses the name.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// POST /api/v1/groups/{groupId}/members
-	CreateGroupMember(ctx context.Context, request *CreateGroupMemberRequest, params CreateGroupMemberParams) (*AccountResource, error)
+	// POST /api/v1/directory/groups
+	CreateDirectoryGroup(ctx context.Context, request *CreateDirectoryGroupRequest) (*DirectoryGroupResource, error)
+	// CreateDirectoryGroupMember invokes create-directory-group-member operation.
+	//
+	// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when the
+	// directory account is already in the group.
+	//
+	// Requires `fleet:directory.manage`.
+	//
+	// POST /api/v1/directory/groups/{directoryGroupId}/members
+	CreateDirectoryGroupMember(ctx context.Context, request *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (*DirectoryAccountResource, error)
 	// CreateMachineRegistration invokes create-machine-registration operation.
 	//
 	// Reserves a machine in the current project under the given name and returns the registration with a
@@ -256,23 +257,23 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, request *CreateSessionRequest) (*SessionResource, error)
-	// DeleteGroup invokes delete-group operation.
+	// DeleteDirectoryGroup invokes delete-directory-group operation.
 	//
-	// Removes the group from the directory. Machines stop resolving it within about a minute; files keep
-	// its gid.
-	//
-	// Requires `fleet:directory.manage`.
-	//
-	// DELETE /api/v1/groups/{groupId}
-	DeleteGroup(ctx context.Context, params DeleteGroupParams) error
-	// DeleteGroupMember invokes delete-group-member operation.
-	//
-	// Removing an account that is not in the group succeeds.
+	// Removes the group from the directory. Machines stop resolving it once cached entries are
+	// invalidated; files keep its gid.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// DELETE /api/v1/groups/{groupId}/members/{accountId}
-	DeleteGroupMember(ctx context.Context, params DeleteGroupMemberParams) error
+	// DELETE /api/v1/directory/groups/{directoryGroupId}
+	DeleteDirectoryGroup(ctx context.Context, params DeleteDirectoryGroupParams) error
+	// DeleteDirectoryGroupMember invokes delete-directory-group-member operation.
+	//
+	// Removing a directory account that is not in the group succeeds.
+	//
+	// Requires `fleet:directory.manage`.
+	//
+	// DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}
+	DeleteDirectoryGroupMember(ctx context.Context, params DeleteDirectoryGroupMemberParams) error
 	// DeleteMachine invokes delete-machine operation.
 	//
 	// Removes the machine from the project. Every participant of its sessions is disconnected at once and
@@ -372,18 +373,18 @@ type Invoker interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
-	// GetAccount invokes get-account operation.
+	// GetDirectoryAccount invokes get-directory-account operation.
 	//
-	// Returns the account of a member of the project.
+	// Returns the directory account of a member of the project.
 	//
-	// GET /api/v1/accounts/{accountId}
-	GetAccount(ctx context.Context, params GetAccountParams) (*AccountResource, error)
-	// GetGroup invokes get-group operation.
+	// GET /api/v1/directory/accounts/{directoryAccountId}
+	GetDirectoryAccount(ctx context.Context, params GetDirectoryAccountParams) (*DirectoryAccountResource, error)
+	// GetDirectoryGroup invokes get-directory-group operation.
 	//
-	// Get a group.
+	// Get a directory group.
 	//
-	// GET /api/v1/groups/{groupId}
-	GetGroup(ctx context.Context, params GetGroupParams) (*GroupResource, error)
+	// GET /api/v1/directory/groups/{directoryGroupId}
+	GetDirectoryGroup(ctx context.Context, params GetDirectoryGroupParams) (*DirectoryGroupResource, error)
 	// GetMachine invokes get-machine operation.
 	//
 	// Get a machine.
@@ -491,25 +492,25 @@ type Invoker interface {
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
-	// ListAccounts invokes list-accounts operation.
+	// ListDirectoryAccounts invokes list-directory-accounts operation.
 	//
-	// Returns the accounts of the project's members, ordered by username. A member who has never been able
-	// to log in to a machine has no account yet.
+	// Returns the directory accounts of the project's members, ordered by username. A member who has never
+	// been able to log in to a machine has no directory account yet.
 	//
-	// GET /api/v1/accounts
-	ListAccounts(ctx context.Context, params ListAccountsParams) (*AccountList, error)
-	// ListGroupMembers invokes list-group-members operation.
+	// GET /api/v1/directory/accounts
+	ListDirectoryAccounts(ctx context.Context, params ListDirectoryAccountsParams) (*DirectoryAccountList, error)
+	// ListDirectoryGroupMembers invokes list-directory-group-members operation.
 	//
-	// Returns the accounts in the group, ordered by username.
+	// Returns the directory accounts in the group, ordered by username.
 	//
-	// GET /api/v1/groups/{groupId}/members
-	ListGroupMembers(ctx context.Context, params ListGroupMembersParams) (*AccountList, error)
-	// ListGroups invokes list-groups operation.
+	// GET /api/v1/directory/groups/{directoryGroupId}/members
+	ListDirectoryGroupMembers(ctx context.Context, params ListDirectoryGroupMembersParams) (*DirectoryAccountList, error)
+	// ListDirectoryGroups invokes list-directory-groups operation.
 	//
 	// Returns the groups of the project's directory, ordered by name.
 	//
-	// GET /api/v1/groups
-	ListGroups(ctx context.Context, params ListGroupsParams) (*GroupList, error)
+	// GET /api/v1/directory/groups
+	ListDirectoryGroups(ctx context.Context, params ListDirectoryGroupsParams) (*DirectoryGroupList, error)
 	// ListMachineCommands invokes list-machine-commands operation.
 	//
 	// Queries the machine's Agent live for background commands belonging to the caller since the machine
@@ -761,27 +762,28 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
-	// UpdateAccount invokes update-account operation.
+	// UpdateDirectoryAccount invokes update-directory-account operation.
 	//
-	// Changes the caller's own account, only the fields present in the request. The account is the same in
-	// every project, and a new username takes effect on the machines of all of them within about a minute;
-	// the uid stays, so files keep their owner.
+	// Changes the caller's own directory account, only the fields present in the request. The directory
+	// account is the same in every project, and a new username takes effect on the machines of all of them
+	// shortly after; the uid stays, so files keep their owner.
 	//
 	// Fails with:
 	//
-	//  - `ACCOUNT_NOT_OWNED` when the account is another member's;
-	//  - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+	//  - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+	//  - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the username.
 	//
-	// PATCH /api/v1/accounts/{accountId}
-	UpdateAccount(ctx context.Context, request *UpdateAccountRequest, params UpdateAccountParams) (*AccountResource, error)
-	// UpdateGroup invokes update-group operation.
+	// PATCH /api/v1/directory/accounts/{directoryAccountId}
+	UpdateDirectoryAccount(ctx context.Context, request *UpdateDirectoryAccountRequest, params UpdateDirectoryAccountParams) (*DirectoryAccountResource, error)
+	// UpdateDirectoryGroup invokes update-directory-group operation.
 	//
-	// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a group.
+	// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a
+	// directory group.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// PATCH /api/v1/groups/{groupId}
-	UpdateGroup(ctx context.Context, request *UpdateGroupRequest, params UpdateGroupParams) (*GroupResource, error)
+	// PATCH /api/v1/directory/groups/{directoryGroupId}
+	UpdateDirectoryGroup(ctx context.Context, request *UpdateDirectoryGroupRequest, params UpdateDirectoryGroupParams) (*DirectoryGroupResource, error)
 	// UpdateMachine invokes update-machine operation.
 	//
 	// Changes the machine's name. Requires `fleet:machines.manage`.
@@ -1827,21 +1829,22 @@ func (c *Client) sendCommitParticipantMigration(ctx context.Context, request *Mi
 	return result, nil
 }
 
-// CreateGroup invokes create-group operation.
+// CreateDirectoryGroup invokes create-directory-group operation.
 //
-// Creates a group in the project's directory. It reaches the machines within about a minute.
+// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
 //
-// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the name.
+// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of the
+// project, uses the name.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups
-func (c *Client) CreateGroup(ctx context.Context, request *CreateGroupRequest) (*GroupResource, error) {
-	res, err := c.sendCreateGroup(ctx, request)
+// POST /api/v1/directory/groups
+func (c *Client) CreateDirectoryGroup(ctx context.Context, request *CreateDirectoryGroupRequest) (*DirectoryGroupResource, error) {
+	res, err := c.sendCreateDirectoryGroup(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupRequest) (res *GroupResource, err error) {
+func (c *Client) sendCreateDirectoryGroup(ctx context.Context, request *CreateDirectoryGroupRequest) (res *DirectoryGroupResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1852,9 +1855,9 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-group"),
+		otelogen.OperationID("create-directory-group"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/groups"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1870,7 +1873,7 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, CreateGroupOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -1888,7 +1891,7 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/groups"
+	pathParts[0] = "/api/v1/directory/groups"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1896,7 +1899,7 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeCreateGroupRequest(request, r); err != nil {
+	if err := encodeCreateDirectoryGroupRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -1905,7 +1908,7 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, CreateGroupOperation, r); {
+			switch err := c.securityBearerAuth(ctx, CreateDirectoryGroupOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -1948,7 +1951,7 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeCreateGroupResponse(resp)
+	result, err := decodeCreateDirectoryGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1956,24 +1959,24 @@ func (c *Client) sendCreateGroup(ctx context.Context, request *CreateGroupReques
 	return result, nil
 }
 
-// CreateGroupMember invokes create-group-member operation.
+// CreateDirectoryGroupMember invokes create-directory-group-member operation.
 //
-// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is already in the
-// group.
+// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when the
+// directory account is already in the group.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups/{groupId}/members
-func (c *Client) CreateGroupMember(ctx context.Context, request *CreateGroupMemberRequest, params CreateGroupMemberParams) (*AccountResource, error) {
-	res, err := c.sendCreateGroupMember(ctx, request, params)
+// POST /api/v1/directory/groups/{directoryGroupId}/members
+func (c *Client) CreateDirectoryGroupMember(ctx context.Context, request *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (*DirectoryAccountResource, error) {
+	res, err := c.sendCreateDirectoryGroupMember(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroupMemberRequest, params CreateGroupMemberParams) (res *AccountResource, err error) {
+func (c *Client) sendCreateDirectoryGroupMember(ctx context.Context, request *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (res *DirectoryAccountResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-group-member"),
+		otelogen.OperationID("create-directory-group-member"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}/members"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}/members"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1989,7 +1992,7 @@ func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroup
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, CreateGroupMemberOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateDirectoryGroupMemberOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -2007,16 +2010,16 @@ func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroup
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2034,7 +2037,7 @@ func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroup
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeCreateGroupMemberRequest(request, r); err != nil {
+	if err := encodeCreateDirectoryGroupMemberRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -2043,7 +2046,7 @@ func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroup
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, CreateGroupMemberOperation, r); {
+			switch err := c.securityBearerAuth(ctx, CreateDirectoryGroupMemberOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -2086,7 +2089,7 @@ func (c *Client) sendCreateGroupMember(ctx context.Context, request *CreateGroup
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeCreateGroupMemberResponse(resp)
+	result, err := decodeCreateDirectoryGroupMemberResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2933,24 +2936,24 @@ func (c *Client) sendCreateSession(ctx context.Context, request *CreateSessionRe
 	return result, nil
 }
 
-// DeleteGroup invokes delete-group operation.
+// DeleteDirectoryGroup invokes delete-directory-group operation.
 //
-// Removes the group from the directory. Machines stop resolving it within about a minute; files keep
-// its gid.
+// Removes the group from the directory. Machines stop resolving it once cached entries are
+// invalidated; files keep its gid.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}
-func (c *Client) DeleteGroup(ctx context.Context, params DeleteGroupParams) error {
-	_, err := c.sendDeleteGroup(ctx, params)
+// DELETE /api/v1/directory/groups/{directoryGroupId}
+func (c *Client) DeleteDirectoryGroup(ctx context.Context, params DeleteDirectoryGroupParams) error {
+	_, err := c.sendDeleteDirectoryGroup(ctx, params)
 	return err
 }
 
-func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) (res *DeleteGroupNoContent, err error) {
+func (c *Client) sendDeleteDirectoryGroup(ctx context.Context, params DeleteDirectoryGroupParams) (res *DeleteDirectoryGroupNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-group"),
+		otelogen.OperationID("delete-directory-group"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2966,7 +2969,7 @@ func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) 
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeleteGroupOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -2984,16 +2987,16 @@ func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3016,7 +3019,7 @@ func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) 
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, DeleteGroupOperation, r); {
+			switch err := c.securityBearerAuth(ctx, DeleteDirectoryGroupOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -3059,7 +3062,7 @@ func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) 
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeDeleteGroupResponse(resp)
+	result, err := decodeDeleteDirectoryGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3067,23 +3070,23 @@ func (c *Client) sendDeleteGroup(ctx context.Context, params DeleteGroupParams) 
 	return result, nil
 }
 
-// DeleteGroupMember invokes delete-group-member operation.
+// DeleteDirectoryGroupMember invokes delete-directory-group-member operation.
 //
-// Removing an account that is not in the group succeeds.
+// Removing a directory account that is not in the group succeeds.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}/members/{accountId}
-func (c *Client) DeleteGroupMember(ctx context.Context, params DeleteGroupMemberParams) error {
-	_, err := c.sendDeleteGroupMember(ctx, params)
+// DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}
+func (c *Client) DeleteDirectoryGroupMember(ctx context.Context, params DeleteDirectoryGroupMemberParams) error {
+	_, err := c.sendDeleteDirectoryGroupMember(ctx, params)
 	return err
 }
 
-func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMemberParams) (res *DeleteGroupMemberNoContent, err error) {
+func (c *Client) sendDeleteDirectoryGroupMember(ctx context.Context, params DeleteDirectoryGroupMemberParams) (res *DeleteDirectoryGroupMemberNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-group-member"),
+		otelogen.OperationID("delete-directory-group-member"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}/members/{accountId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3099,7 +3102,7 @@ func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMe
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeleteGroupMemberOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteDirectoryGroupMemberOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3117,16 +3120,16 @@ func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [4]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3138,14 +3141,14 @@ func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMe
 	}
 	pathParts[2] = "/members/"
 	{
-		// Encode "accountId" parameter.
+		// Encode "directoryAccountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "accountId",
+			Param:   "directoryAccountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.AccountId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryAccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3168,7 +3171,7 @@ func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMe
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, DeleteGroupMemberOperation, r); {
+			switch err := c.securityBearerAuth(ctx, DeleteDirectoryGroupMemberOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -3211,7 +3214,7 @@ func (c *Client) sendDeleteGroupMember(ctx context.Context, params DeleteGroupMe
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeDeleteGroupMemberResponse(resp)
+	result, err := decodeDeleteDirectoryGroupMemberResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4706,21 +4709,21 @@ func (c *Client) sendFindEnrollmentByPairingCode(ctx context.Context, params Fin
 	return result, nil
 }
 
-// GetAccount invokes get-account operation.
+// GetDirectoryAccount invokes get-directory-account operation.
 //
-// Returns the account of a member of the project.
+// Returns the directory account of a member of the project.
 //
-// GET /api/v1/accounts/{accountId}
-func (c *Client) GetAccount(ctx context.Context, params GetAccountParams) (*AccountResource, error) {
-	res, err := c.sendGetAccount(ctx, params)
+// GET /api/v1/directory/accounts/{directoryAccountId}
+func (c *Client) GetDirectoryAccount(ctx context.Context, params GetDirectoryAccountParams) (*DirectoryAccountResource, error) {
+	res, err := c.sendGetDirectoryAccount(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (res *AccountResource, err error) {
+func (c *Client) sendGetDirectoryAccount(ctx context.Context, params GetDirectoryAccountParams) (res *DirectoryAccountResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-account"),
+		otelogen.OperationID("get-directory-account"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/accounts/{accountId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/accounts/{directoryAccountId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4736,7 +4739,7 @@ func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (r
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetAccountOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetDirectoryAccountOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -4754,16 +4757,16 @@ func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (r
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/accounts/"
+	pathParts[0] = "/api/v1/directory/accounts/"
 	{
-		// Encode "accountId" parameter.
+		// Encode "directoryAccountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "accountId",
+			Param:   "directoryAccountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.AccountId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryAccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4786,7 +4789,7 @@ func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (r
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetAccountOperation, r); {
+			switch err := c.securityBearerAuth(ctx, GetDirectoryAccountOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4829,7 +4832,7 @@ func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (r
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetAccountResponse(resp)
+	result, err := decodeGetDirectoryAccountResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4837,21 +4840,21 @@ func (c *Client) sendGetAccount(ctx context.Context, params GetAccountParams) (r
 	return result, nil
 }
 
-// GetGroup invokes get-group operation.
+// GetDirectoryGroup invokes get-directory-group operation.
 //
-// Get a group.
+// Get a directory group.
 //
-// GET /api/v1/groups/{groupId}
-func (c *Client) GetGroup(ctx context.Context, params GetGroupParams) (*GroupResource, error) {
-	res, err := c.sendGetGroup(ctx, params)
+// GET /api/v1/directory/groups/{directoryGroupId}
+func (c *Client) GetDirectoryGroup(ctx context.Context, params GetDirectoryGroupParams) (*DirectoryGroupResource, error) {
+	res, err := c.sendGetDirectoryGroup(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetGroup(ctx context.Context, params GetGroupParams) (res *GroupResource, err error) {
+func (c *Client) sendGetDirectoryGroup(ctx context.Context, params GetDirectoryGroupParams) (res *DirectoryGroupResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-group"),
+		otelogen.OperationID("get-directory-group"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4867,7 +4870,7 @@ func (c *Client) sendGetGroup(ctx context.Context, params GetGroupParams) (res *
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetGroupOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -4885,16 +4888,16 @@ func (c *Client) sendGetGroup(ctx context.Context, params GetGroupParams) (res *
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4917,7 +4920,7 @@ func (c *Client) sendGetGroup(ctx context.Context, params GetGroupParams) (res *
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetGroupOperation, r); {
+			switch err := c.securityBearerAuth(ctx, GetDirectoryGroupOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4960,7 +4963,7 @@ func (c *Client) sendGetGroup(ctx context.Context, params GetGroupParams) (res *
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetGroupResponse(resp)
+	result, err := decodeGetDirectoryGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6569,22 +6572,22 @@ func (c *Client) sendGetSessionRtcConfiguration(ctx context.Context, params GetS
 	return result, nil
 }
 
-// ListAccounts invokes list-accounts operation.
+// ListDirectoryAccounts invokes list-directory-accounts operation.
 //
-// Returns the accounts of the project's members, ordered by username. A member who has never been able
-// to log in to a machine has no account yet.
+// Returns the directory accounts of the project's members, ordered by username. A member who has never
+// been able to log in to a machine has no directory account yet.
 //
-// GET /api/v1/accounts
-func (c *Client) ListAccounts(ctx context.Context, params ListAccountsParams) (*AccountList, error) {
-	res, err := c.sendListAccounts(ctx, params)
+// GET /api/v1/directory/accounts
+func (c *Client) ListDirectoryAccounts(ctx context.Context, params ListDirectoryAccountsParams) (*DirectoryAccountList, error) {
+	res, err := c.sendListDirectoryAccounts(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams) (res *AccountList, err error) {
+func (c *Client) sendListDirectoryAccounts(ctx context.Context, params ListDirectoryAccountsParams) (res *DirectoryAccountList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-accounts"),
+		otelogen.OperationID("list-directory-accounts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/accounts"),
+		semconv.URLTemplateKey.String("/api/v1/directory/accounts"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6600,7 +6603,7 @@ func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListAccountsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListDirectoryAccountsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -6618,7 +6621,7 @@ func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/accounts"
+	pathParts[0] = "/api/v1/directory/accounts"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -6704,7 +6707,7 @@ func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListAccountsOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListDirectoryAccountsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -6747,7 +6750,7 @@ func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListAccountsResponse(resp)
+	result, err := decodeListDirectoryAccountsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6755,21 +6758,21 @@ func (c *Client) sendListAccounts(ctx context.Context, params ListAccountsParams
 	return result, nil
 }
 
-// ListGroupMembers invokes list-group-members operation.
+// ListDirectoryGroupMembers invokes list-directory-group-members operation.
 //
-// Returns the accounts in the group, ordered by username.
+// Returns the directory accounts in the group, ordered by username.
 //
-// GET /api/v1/groups/{groupId}/members
-func (c *Client) ListGroupMembers(ctx context.Context, params ListGroupMembersParams) (*AccountList, error) {
-	res, err := c.sendListGroupMembers(ctx, params)
+// GET /api/v1/directory/groups/{directoryGroupId}/members
+func (c *Client) ListDirectoryGroupMembers(ctx context.Context, params ListDirectoryGroupMembersParams) (*DirectoryAccountList, error) {
+	res, err := c.sendListDirectoryGroupMembers(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembersParams) (res *AccountList, err error) {
+func (c *Client) sendListDirectoryGroupMembers(ctx context.Context, params ListDirectoryGroupMembersParams) (res *DirectoryAccountList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-group-members"),
+		otelogen.OperationID("list-directory-group-members"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}/members"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}/members"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6785,7 +6788,7 @@ func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembe
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListGroupMembersOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListDirectoryGroupMembersOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -6803,16 +6806,16 @@ func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6874,7 +6877,7 @@ func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembe
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListGroupMembersOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListDirectoryGroupMembersOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -6917,7 +6920,7 @@ func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembe
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListGroupMembersResponse(resp)
+	result, err := decodeListDirectoryGroupMembersResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6925,21 +6928,21 @@ func (c *Client) sendListGroupMembers(ctx context.Context, params ListGroupMembe
 	return result, nil
 }
 
-// ListGroups invokes list-groups operation.
+// ListDirectoryGroups invokes list-directory-groups operation.
 //
 // Returns the groups of the project's directory, ordered by name.
 //
-// GET /api/v1/groups
-func (c *Client) ListGroups(ctx context.Context, params ListGroupsParams) (*GroupList, error) {
-	res, err := c.sendListGroups(ctx, params)
+// GET /api/v1/directory/groups
+func (c *Client) ListDirectoryGroups(ctx context.Context, params ListDirectoryGroupsParams) (*DirectoryGroupList, error) {
+	res, err := c.sendListDirectoryGroups(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListGroups(ctx context.Context, params ListGroupsParams) (res *GroupList, err error) {
+func (c *Client) sendListDirectoryGroups(ctx context.Context, params ListDirectoryGroupsParams) (res *DirectoryGroupList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-groups"),
+		otelogen.OperationID("list-directory-groups"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/groups"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6955,7 +6958,7 @@ func (c *Client) sendListGroups(ctx context.Context, params ListGroupsParams) (r
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListGroupsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListDirectoryGroupsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -6973,7 +6976,7 @@ func (c *Client) sendListGroups(ctx context.Context, params ListGroupsParams) (r
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/groups"
+	pathParts[0] = "/api/v1/directory/groups"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -7025,7 +7028,7 @@ func (c *Client) sendListGroups(ctx context.Context, params ListGroupsParams) (r
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListGroupsOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListDirectoryGroupsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7068,7 +7071,7 @@ func (c *Client) sendListGroups(ctx context.Context, params ListGroupsParams) (r
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListGroupsResponse(resp)
+	result, err := decodeListDirectoryGroupsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10447,24 +10450,24 @@ func (c *Client) sendTerminateSession(ctx context.Context, params TerminateSessi
 	return result, nil
 }
 
-// UpdateAccount invokes update-account operation.
+// UpdateDirectoryAccount invokes update-directory-account operation.
 //
-// Changes the caller's own account, only the fields present in the request. The account is the same in
-// every project, and a new username takes effect on the machines of all of them within about a minute;
-// the uid stays, so files keep their owner.
+// Changes the caller's own directory account, only the fields present in the request. The directory
+// account is the same in every project, and a new username takes effect on the machines of all of them
+// shortly after; the uid stays, so files keep their owner.
 //
 // Fails with:
 //
-//   - `ACCOUNT_NOT_OWNED` when the account is another member's;
-//   - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+//   - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+//   - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the username.
 //
-// PATCH /api/v1/accounts/{accountId}
-func (c *Client) UpdateAccount(ctx context.Context, request *UpdateAccountRequest, params UpdateAccountParams) (*AccountResource, error) {
-	res, err := c.sendUpdateAccount(ctx, request, params)
+// PATCH /api/v1/directory/accounts/{directoryAccountId}
+func (c *Client) UpdateDirectoryAccount(ctx context.Context, request *UpdateDirectoryAccountRequest, params UpdateDirectoryAccountParams) (*DirectoryAccountResource, error) {
+	res, err := c.sendUpdateDirectoryAccount(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRequest, params UpdateAccountParams) (res *AccountResource, err error) {
+func (c *Client) sendUpdateDirectoryAccount(ctx context.Context, request *UpdateDirectoryAccountRequest, params UpdateDirectoryAccountParams) (res *DirectoryAccountResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -10475,9 +10478,9 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-account"),
+		otelogen.OperationID("update-directory-account"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/api/v1/accounts/{accountId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/accounts/{directoryAccountId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10493,7 +10496,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateAccountOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateDirectoryAccountOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -10511,16 +10514,16 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/accounts/"
+	pathParts[0] = "/api/v1/directory/accounts/"
 	{
-		// Encode "accountId" parameter.
+		// Encode "directoryAccountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "accountId",
+			Param:   "directoryAccountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.AccountId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryAccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -10537,7 +10540,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeUpdateAccountRequest(request, r); err != nil {
+	if err := encodeUpdateDirectoryAccountRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -10546,7 +10549,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, UpdateAccountOperation, r); {
+			switch err := c.securityBearerAuth(ctx, UpdateDirectoryAccountOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -10589,7 +10592,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeUpdateAccountResponse(resp)
+	result, err := decodeUpdateDirectoryAccountResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10597,19 +10600,20 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	return result, nil
 }
 
-// UpdateGroup invokes update-group operation.
+// UpdateDirectoryGroup invokes update-directory-group operation.
 //
-// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a group.
+// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a
+// directory group.
 //
 // Requires `fleet:directory.manage`.
 //
-// PATCH /api/v1/groups/{groupId}
-func (c *Client) UpdateGroup(ctx context.Context, request *UpdateGroupRequest, params UpdateGroupParams) (*GroupResource, error) {
-	res, err := c.sendUpdateGroup(ctx, request, params)
+// PATCH /api/v1/directory/groups/{directoryGroupId}
+func (c *Client) UpdateDirectoryGroup(ctx context.Context, request *UpdateDirectoryGroupRequest, params UpdateDirectoryGroupParams) (*DirectoryGroupResource, error) {
+	res, err := c.sendUpdateDirectoryGroup(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupRequest, params UpdateGroupParams) (res *GroupResource, err error) {
+func (c *Client) sendUpdateDirectoryGroup(ctx context.Context, request *UpdateDirectoryGroupRequest, params UpdateDirectoryGroupParams) (res *DirectoryGroupResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -10620,9 +10624,9 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-group"),
+		otelogen.OperationID("update-directory-group"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/api/v1/groups/{groupId}"),
+		semconv.URLTemplateKey.String("/api/v1/directory/groups/{directoryGroupId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10638,7 +10642,7 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateGroupOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateDirectoryGroupOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -10656,16 +10660,16 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/groups/"
+	pathParts[0] = "/api/v1/directory/groups/"
 	{
-		// Encode "groupId" parameter.
+		// Encode "directoryGroupId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "groupId",
+			Param:   "directoryGroupId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.GroupId))
+			return e.EncodeValue(conv.UUIDToString(params.DirectoryGroupId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -10682,7 +10686,7 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeUpdateGroupRequest(request, r); err != nil {
+	if err := encodeUpdateDirectoryGroupRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -10691,7 +10695,7 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, UpdateGroupOperation, r); {
+			switch err := c.securityBearerAuth(ctx, UpdateDirectoryGroupOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -10734,7 +10738,7 @@ func (c *Client) sendUpdateGroup(ctx context.Context, request *UpdateGroupReques
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeUpdateGroupResponse(resp)
+	result, err := decodeUpdateDirectoryGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

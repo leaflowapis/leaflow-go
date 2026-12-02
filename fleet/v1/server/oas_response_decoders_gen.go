@@ -556,7 +556,7 @@ func decodeCommitParticipantMigrationResponse(resp *http.Response) (res *Migrati
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateGroupResponse(resp *http.Response) (res *GroupResource, _ error) {
+func decodeCreateDirectoryGroupResponse(resp *http.Response) (res *DirectoryGroupResource, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -572,7 +572,7 @@ func decodeCreateGroupResponse(resp *http.Response) (res *GroupResource, _ error
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GroupResource
+			var response DirectoryGroupResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -648,7 +648,7 @@ func decodeCreateGroupResponse(resp *http.Response) (res *GroupResource, _ error
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateGroupMemberResponse(resp *http.Response) (res *AccountResource, _ error) {
+func decodeCreateDirectoryGroupMemberResponse(resp *http.Response) (res *DirectoryAccountResource, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -664,7 +664,7 @@ func decodeCreateGroupMemberResponse(resp *http.Response) (res *AccountResource,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AccountResource
+			var response DirectoryAccountResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1159,11 +1159,11 @@ func decodeCreateSessionResponse(resp *http.Response) (res *SessionResource, _ e
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteGroupResponse(resp *http.Response) (res *DeleteGroupNoContent, _ error) {
+func decodeDeleteDirectoryGroupResponse(resp *http.Response) (res *DeleteDirectoryGroupNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &DeleteGroupNoContent{}, nil
+		return &DeleteDirectoryGroupNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -1210,11 +1210,11 @@ func decodeDeleteGroupResponse(resp *http.Response) (res *DeleteGroupNoContent, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteGroupMemberResponse(resp *http.Response) (res *DeleteGroupMemberNoContent, _ error) {
+func decodeDeleteDirectoryGroupMemberResponse(resp *http.Response) (res *DeleteDirectoryGroupMemberNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &DeleteGroupMemberNoContent{}, nil
+		return &DeleteDirectoryGroupMemberNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -1935,7 +1935,7 @@ func decodeFindEnrollmentByPairingCodeResponse(resp *http.Response) (res *FindEn
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetAccountResponse(resp *http.Response) (res *AccountResource, _ error) {
+func decodeGetDirectoryAccountResponse(resp *http.Response) (res *DirectoryAccountResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -1951,7 +1951,7 @@ func decodeGetAccountResponse(resp *http.Response) (res *AccountResource, _ erro
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AccountResource
+			var response DirectoryAccountResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2027,7 +2027,7 @@ func decodeGetAccountResponse(resp *http.Response) (res *AccountResource, _ erro
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetGroupResponse(resp *http.Response) (res *GroupResource, _ error) {
+func decodeGetDirectoryGroupResponse(resp *http.Response) (res *DirectoryGroupResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -2043,7 +2043,7 @@ func decodeGetGroupResponse(resp *http.Response) (res *GroupResource, _ error) {
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GroupResource
+			var response DirectoryGroupResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3131,7 +3131,7 @@ func decodeGetSessionRtcConfigurationResponse(resp *http.Response) (res *RtcConf
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeListAccountsResponse(resp *http.Response) (res *AccountList, _ error) {
+func decodeListDirectoryAccountsResponse(resp *http.Response) (res *DirectoryAccountList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3147,7 +3147,7 @@ func decodeListAccountsResponse(resp *http.Response) (res *AccountList, _ error)
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AccountList
+			var response DirectoryAccountList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3223,7 +3223,7 @@ func decodeListAccountsResponse(resp *http.Response) (res *AccountList, _ error)
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeListGroupMembersResponse(resp *http.Response) (res *AccountList, _ error) {
+func decodeListDirectoryGroupMembersResponse(resp *http.Response) (res *DirectoryAccountList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3239,7 +3239,7 @@ func decodeListGroupMembersResponse(resp *http.Response) (res *AccountList, _ er
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AccountList
+			var response DirectoryAccountList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3315,7 +3315,7 @@ func decodeListGroupMembersResponse(resp *http.Response) (res *AccountList, _ er
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeListGroupsResponse(resp *http.Response) (res *GroupList, _ error) {
+func decodeListDirectoryGroupsResponse(resp *http.Response) (res *DirectoryGroupList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3331,7 +3331,7 @@ func decodeListGroupsResponse(resp *http.Response) (res *GroupList, _ error) {
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GroupList
+			var response DirectoryGroupList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5146,7 +5146,7 @@ func decodeTerminateSessionResponse(resp *http.Response) (res *SessionResource, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeUpdateAccountResponse(resp *http.Response) (res *AccountResource, _ error) {
+func decodeUpdateDirectoryAccountResponse(resp *http.Response) (res *DirectoryAccountResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5162,7 +5162,7 @@ func decodeUpdateAccountResponse(resp *http.Response) (res *AccountResource, _ e
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AccountResource
+			var response DirectoryAccountResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5238,7 +5238,7 @@ func decodeUpdateAccountResponse(resp *http.Response) (res *AccountResource, _ e
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeUpdateGroupResponse(resp *http.Response) (res *GroupResource, _ error) {
+func decodeUpdateDirectoryGroupResponse(resp *http.Response) (res *DirectoryGroupResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5254,7 +5254,7 @@ func decodeUpdateGroupResponse(resp *http.Response) (res *GroupResource, _ error
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GroupResource
+			var response DirectoryGroupResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

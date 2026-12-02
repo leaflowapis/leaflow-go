@@ -90,7 +90,7 @@ func encodeCommitParticipantMigrationResponse(response *MigrationStep, w http.Re
 	return nil
 }
 
-func encodeCreateGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
+func encodeCreateDirectoryGroupResponse(response *DirectoryGroupResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -103,7 +103,7 @@ func encodeCreateGroupResponse(response *GroupResource, w http.ResponseWriter, s
 	return nil
 }
 
-func encodeCreateGroupMemberResponse(response *AccountResource, w http.ResponseWriter, span trace.Span) error {
+func encodeCreateDirectoryGroupMemberResponse(response *DirectoryAccountResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -174,13 +174,13 @@ func encodeCreateSessionResponse(response *SessionResource, w http.ResponseWrite
 	return nil
 }
 
-func encodeDeleteGroupResponse(response *DeleteGroupNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeDeleteDirectoryGroupResponse(response *DeleteDirectoryGroupNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeDeleteGroupMemberResponse(response *DeleteGroupMemberNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeDeleteDirectoryGroupMemberResponse(response *DeleteDirectoryGroupMemberNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -274,7 +274,7 @@ func encodeFindEnrollmentByPairingCodeResponse(response *FindEnrollmentResponse,
 	return nil
 }
 
-func encodeGetAccountResponse(response *AccountResource, w http.ResponseWriter, span trace.Span) error {
+func encodeGetDirectoryAccountResponse(response *DirectoryAccountResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -287,7 +287,7 @@ func encodeGetAccountResponse(response *AccountResource, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeGetGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
+func encodeGetDirectoryGroupResponse(response *DirectoryGroupResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -443,7 +443,7 @@ func encodeGetSessionRtcConfigurationResponse(response *RtcConfiguration, w http
 	return nil
 }
 
-func encodeListAccountsResponse(response *AccountList, w http.ResponseWriter, span trace.Span) error {
+func encodeListDirectoryAccountsResponse(response *DirectoryAccountList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -456,7 +456,7 @@ func encodeListAccountsResponse(response *AccountList, w http.ResponseWriter, sp
 	return nil
 }
 
-func encodeListGroupMembersResponse(response *AccountList, w http.ResponseWriter, span trace.Span) error {
+func encodeListDirectoryGroupMembersResponse(response *DirectoryAccountList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -469,7 +469,7 @@ func encodeListGroupMembersResponse(response *AccountList, w http.ResponseWriter
 	return nil
 }
 
-func encodeListGroupsResponse(response *GroupList, w http.ResponseWriter, span trace.Span) error {
+func encodeListDirectoryGroupsResponse(response *DirectoryGroupList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -729,7 +729,7 @@ func encodeTerminateSessionResponse(response *SessionResource, w http.ResponseWr
 	return nil
 }
 
-func encodeUpdateAccountResponse(response *AccountResource, w http.ResponseWriter, span trace.Span) error {
+func encodeUpdateDirectoryAccountResponse(response *DirectoryAccountResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -742,7 +742,7 @@ func encodeUpdateAccountResponse(response *AccountResource, w http.ResponseWrite
 	return nil
 }
 
-func encodeUpdateGroupResponse(response *GroupResource, w http.ResponseWriter, span trace.Span) error {
+func encodeUpdateDirectoryGroupResponse(response *DirectoryGroupResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

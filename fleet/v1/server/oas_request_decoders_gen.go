@@ -330,8 +330,8 @@ func (s *Server) decodeCommitParticipantMigrationRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeCreateGroupRequest(r *http.Request) (
-	req *CreateGroupRequest,
+func (s *Server) decodeCreateDirectoryGroupRequest(r *http.Request) (
+	req *CreateDirectoryGroupRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -378,7 +378,7 @@ func (s *Server) decodeCreateGroupRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CreateGroupRequest
+		var request CreateDirectoryGroupRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -409,8 +409,8 @@ func (s *Server) decodeCreateGroupRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeCreateGroupMemberRequest(r *http.Request) (
-	req *CreateGroupMemberRequest,
+func (s *Server) decodeCreateDirectoryGroupMemberRequest(r *http.Request) (
+	req *CreateDirectoryGroupMemberRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -457,7 +457,7 @@ func (s *Server) decodeCreateGroupMemberRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CreateGroupMemberRequest
+		var request CreateDirectoryGroupMemberRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1360,8 +1360,8 @@ func (s *Server) decodeSendMcpRequestRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeUpdateAccountRequest(r *http.Request) (
-	req *UpdateAccountRequest,
+func (s *Server) decodeUpdateDirectoryAccountRequest(r *http.Request) (
+	req *UpdateDirectoryAccountRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1408,7 +1408,7 @@ func (s *Server) decodeUpdateAccountRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateAccountRequest
+		var request UpdateDirectoryAccountRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1439,8 +1439,8 @@ func (s *Server) decodeUpdateAccountRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeUpdateGroupRequest(r *http.Request) (
-	req *UpdateGroupRequest,
+func (s *Server) decodeUpdateDirectoryGroupRequest(r *http.Request) (
+	req *UpdateDirectoryGroupRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1487,7 +1487,7 @@ func (s *Server) decodeUpdateGroupRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateGroupRequest
+		var request UpdateDirectoryGroupRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

@@ -86,25 +86,26 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, req *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
-	// CreateGroup implements create-group operation.
+	// CreateDirectoryGroup implements create-directory-group operation.
 	//
-	// Creates a group in the project's directory. It reaches the machines within about a minute.
+	// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
 	//
-	// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the name.
-	//
-	// Requires `fleet:directory.manage`.
-	//
-	// POST /api/v1/groups
-	CreateGroup(ctx context.Context, req *CreateGroupRequest) (*GroupResource, error)
-	// CreateGroupMember implements create-group-member operation.
-	//
-	// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is already in the
-	// group.
+	// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of the
+	// project, uses the name.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// POST /api/v1/groups/{groupId}/members
-	CreateGroupMember(ctx context.Context, req *CreateGroupMemberRequest, params CreateGroupMemberParams) (*AccountResource, error)
+	// POST /api/v1/directory/groups
+	CreateDirectoryGroup(ctx context.Context, req *CreateDirectoryGroupRequest) (*DirectoryGroupResource, error)
+	// CreateDirectoryGroupMember implements create-directory-group-member operation.
+	//
+	// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when the
+	// directory account is already in the group.
+	//
+	// Requires `fleet:directory.manage`.
+	//
+	// POST /api/v1/directory/groups/{directoryGroupId}/members
+	CreateDirectoryGroupMember(ctx context.Context, req *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (*DirectoryAccountResource, error)
 	// CreateMachineRegistration implements create-machine-registration operation.
 	//
 	// Reserves a machine in the current project under the given name and returns the registration with a
@@ -235,23 +236,23 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, req *CreateSessionRequest) (*SessionResource, error)
-	// DeleteGroup implements delete-group operation.
+	// DeleteDirectoryGroup implements delete-directory-group operation.
 	//
-	// Removes the group from the directory. Machines stop resolving it within about a minute; files keep
-	// its gid.
-	//
-	// Requires `fleet:directory.manage`.
-	//
-	// DELETE /api/v1/groups/{groupId}
-	DeleteGroup(ctx context.Context, params DeleteGroupParams) error
-	// DeleteGroupMember implements delete-group-member operation.
-	//
-	// Removing an account that is not in the group succeeds.
+	// Removes the group from the directory. Machines stop resolving it once cached entries are
+	// invalidated; files keep its gid.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// DELETE /api/v1/groups/{groupId}/members/{accountId}
-	DeleteGroupMember(ctx context.Context, params DeleteGroupMemberParams) error
+	// DELETE /api/v1/directory/groups/{directoryGroupId}
+	DeleteDirectoryGroup(ctx context.Context, params DeleteDirectoryGroupParams) error
+	// DeleteDirectoryGroupMember implements delete-directory-group-member operation.
+	//
+	// Removing a directory account that is not in the group succeeds.
+	//
+	// Requires `fleet:directory.manage`.
+	//
+	// DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}
+	DeleteDirectoryGroupMember(ctx context.Context, params DeleteDirectoryGroupMemberParams) error
 	// DeleteMachine implements delete-machine operation.
 	//
 	// Removes the machine from the project. Every participant of its sessions is disconnected at once and
@@ -351,18 +352,18 @@ type Handler interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
-	// GetAccount implements get-account operation.
+	// GetDirectoryAccount implements get-directory-account operation.
 	//
-	// Returns the account of a member of the project.
+	// Returns the directory account of a member of the project.
 	//
-	// GET /api/v1/accounts/{accountId}
-	GetAccount(ctx context.Context, params GetAccountParams) (*AccountResource, error)
-	// GetGroup implements get-group operation.
+	// GET /api/v1/directory/accounts/{directoryAccountId}
+	GetDirectoryAccount(ctx context.Context, params GetDirectoryAccountParams) (*DirectoryAccountResource, error)
+	// GetDirectoryGroup implements get-directory-group operation.
 	//
-	// Get a group.
+	// Get a directory group.
 	//
-	// GET /api/v1/groups/{groupId}
-	GetGroup(ctx context.Context, params GetGroupParams) (*GroupResource, error)
+	// GET /api/v1/directory/groups/{directoryGroupId}
+	GetDirectoryGroup(ctx context.Context, params GetDirectoryGroupParams) (*DirectoryGroupResource, error)
 	// GetMachine implements get-machine operation.
 	//
 	// Get a machine.
@@ -470,25 +471,25 @@ type Handler interface {
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
-	// ListAccounts implements list-accounts operation.
+	// ListDirectoryAccounts implements list-directory-accounts operation.
 	//
-	// Returns the accounts of the project's members, ordered by username. A member who has never been able
-	// to log in to a machine has no account yet.
+	// Returns the directory accounts of the project's members, ordered by username. A member who has never
+	// been able to log in to a machine has no directory account yet.
 	//
-	// GET /api/v1/accounts
-	ListAccounts(ctx context.Context, params ListAccountsParams) (*AccountList, error)
-	// ListGroupMembers implements list-group-members operation.
+	// GET /api/v1/directory/accounts
+	ListDirectoryAccounts(ctx context.Context, params ListDirectoryAccountsParams) (*DirectoryAccountList, error)
+	// ListDirectoryGroupMembers implements list-directory-group-members operation.
 	//
-	// Returns the accounts in the group, ordered by username.
+	// Returns the directory accounts in the group, ordered by username.
 	//
-	// GET /api/v1/groups/{groupId}/members
-	ListGroupMembers(ctx context.Context, params ListGroupMembersParams) (*AccountList, error)
-	// ListGroups implements list-groups operation.
+	// GET /api/v1/directory/groups/{directoryGroupId}/members
+	ListDirectoryGroupMembers(ctx context.Context, params ListDirectoryGroupMembersParams) (*DirectoryAccountList, error)
+	// ListDirectoryGroups implements list-directory-groups operation.
 	//
 	// Returns the groups of the project's directory, ordered by name.
 	//
-	// GET /api/v1/groups
-	ListGroups(ctx context.Context, params ListGroupsParams) (*GroupList, error)
+	// GET /api/v1/directory/groups
+	ListDirectoryGroups(ctx context.Context, params ListDirectoryGroupsParams) (*DirectoryGroupList, error)
 	// ListMachineCommands implements list-machine-commands operation.
 	//
 	// Queries the machine's Agent live for background commands belonging to the caller since the machine
@@ -740,27 +741,28 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
-	// UpdateAccount implements update-account operation.
+	// UpdateDirectoryAccount implements update-directory-account operation.
 	//
-	// Changes the caller's own account, only the fields present in the request. The account is the same in
-	// every project, and a new username takes effect on the machines of all of them within about a minute;
-	// the uid stays, so files keep their owner.
+	// Changes the caller's own directory account, only the fields present in the request. The directory
+	// account is the same in every project, and a new username takes effect on the machines of all of them
+	// shortly after; the uid stays, so files keep their owner.
 	//
 	// Fails with:
 	//
-	//  - `ACCOUNT_NOT_OWNED` when the account is another member's;
-	//  - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+	//  - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+	//  - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the username.
 	//
-	// PATCH /api/v1/accounts/{accountId}
-	UpdateAccount(ctx context.Context, req *UpdateAccountRequest, params UpdateAccountParams) (*AccountResource, error)
-	// UpdateGroup implements update-group operation.
+	// PATCH /api/v1/directory/accounts/{directoryAccountId}
+	UpdateDirectoryAccount(ctx context.Context, req *UpdateDirectoryAccountRequest, params UpdateDirectoryAccountParams) (*DirectoryAccountResource, error)
+	// UpdateDirectoryGroup implements update-directory-group operation.
 	//
-	// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a group.
+	// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a
+	// directory group.
 	//
 	// Requires `fleet:directory.manage`.
 	//
-	// PATCH /api/v1/groups/{groupId}
-	UpdateGroup(ctx context.Context, req *UpdateGroupRequest, params UpdateGroupParams) (*GroupResource, error)
+	// PATCH /api/v1/directory/groups/{directoryGroupId}
+	UpdateDirectoryGroup(ctx context.Context, req *UpdateDirectoryGroupRequest, params UpdateDirectoryGroupParams) (*DirectoryGroupResource, error)
 	// UpdateMachine implements update-machine operation.
 	//
 	// Changes the machine's name. Requires `fleet:machines.manage`.

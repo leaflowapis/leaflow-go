@@ -15,184 +15,6 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// Ref: #/components/schemas/AccountList
-type AccountList struct {
-	Items      []AccountResource `json:"items"`
-	TotalCount int64             `json:"total_count"`
-	Page       int64             `json:"page"`
-	PageSize   int64             `json:"page_size"`
-}
-
-// GetItems returns the value of Items.
-func (s *AccountList) GetItems() []AccountResource {
-	return s.Items
-}
-
-// GetTotalCount returns the value of TotalCount.
-func (s *AccountList) GetTotalCount() int64 {
-	return s.TotalCount
-}
-
-// GetPage returns the value of Page.
-func (s *AccountList) GetPage() int64 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *AccountList) GetPageSize() int64 {
-	return s.PageSize
-}
-
-// SetItems sets the value of Items.
-func (s *AccountList) SetItems(val []AccountResource) {
-	s.Items = val
-}
-
-// SetTotalCount sets the value of TotalCount.
-func (s *AccountList) SetTotalCount(val int64) {
-	s.TotalCount = val
-}
-
-// SetPage sets the value of Page.
-func (s *AccountList) SetPage(val int64) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *AccountList) SetPageSize(val int64) {
-	s.PageSize = val
-}
-
-// Ref: #/components/schemas/AccountResource
-type AccountResource struct {
-	ID   uuid.UUID     `json:"id"`
-	User NamedIdentity `json:"user"`
-	// The login name on every machine.
-	Username string `json:"username"`
-	// The user id on every machine.
-	UID int64 `json:"uid"`
-	// The id of the account's own group, which has its username as name.
-	Gid int64 `json:"gid"`
-	// The full name on the machines.
-	DisplayName   string `json:"display_name"`
-	HomeDirectory string `json:"home_directory"`
-	Shell         string `json:"shell"`
-	// The names of the project's groups the account is in, besides its own.
-	Groups    []string  `json:"groups"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *AccountResource) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetUser returns the value of User.
-func (s *AccountResource) GetUser() NamedIdentity {
-	return s.User
-}
-
-// GetUsername returns the value of Username.
-func (s *AccountResource) GetUsername() string {
-	return s.Username
-}
-
-// GetUID returns the value of UID.
-func (s *AccountResource) GetUID() int64 {
-	return s.UID
-}
-
-// GetGid returns the value of Gid.
-func (s *AccountResource) GetGid() int64 {
-	return s.Gid
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *AccountResource) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetHomeDirectory returns the value of HomeDirectory.
-func (s *AccountResource) GetHomeDirectory() string {
-	return s.HomeDirectory
-}
-
-// GetShell returns the value of Shell.
-func (s *AccountResource) GetShell() string {
-	return s.Shell
-}
-
-// GetGroups returns the value of Groups.
-func (s *AccountResource) GetGroups() []string {
-	return s.Groups
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *AccountResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *AccountResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *AccountResource) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetUser sets the value of User.
-func (s *AccountResource) SetUser(val NamedIdentity) {
-	s.User = val
-}
-
-// SetUsername sets the value of Username.
-func (s *AccountResource) SetUsername(val string) {
-	s.Username = val
-}
-
-// SetUID sets the value of UID.
-func (s *AccountResource) SetUID(val int64) {
-	s.UID = val
-}
-
-// SetGid sets the value of Gid.
-func (s *AccountResource) SetGid(val int64) {
-	s.Gid = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *AccountResource) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetHomeDirectory sets the value of HomeDirectory.
-func (s *AccountResource) SetHomeDirectory(val string) {
-	s.HomeDirectory = val
-}
-
-// SetShell sets the value of Shell.
-func (s *AccountResource) SetShell(val string) {
-	s.Shell = val
-}
-
-// SetGroups sets the value of Groups.
-func (s *AccountResource) SetGroups(val []string) {
-	s.Groups = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *AccountResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *AccountResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
 // Ref: #/components/schemas/ApproveEnrollmentRequest
 type ApproveEnrollmentRequest struct {
 	// The name of the machine in the project.
@@ -561,33 +383,33 @@ func (s *CommandState) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/CreateGroupMemberRequest
-type CreateGroupMemberRequest struct {
-	AccountID uuid.UUID `json:"account_id"`
+// Ref: #/components/schemas/CreateDirectoryGroupMemberRequest
+type CreateDirectoryGroupMemberRequest struct {
+	DirectoryAccountID uuid.UUID `json:"directory_account_id"`
 }
 
-// GetAccountID returns the value of AccountID.
-func (s *CreateGroupMemberRequest) GetAccountID() uuid.UUID {
-	return s.AccountID
+// GetDirectoryAccountID returns the value of DirectoryAccountID.
+func (s *CreateDirectoryGroupMemberRequest) GetDirectoryAccountID() uuid.UUID {
+	return s.DirectoryAccountID
 }
 
-// SetAccountID sets the value of AccountID.
-func (s *CreateGroupMemberRequest) SetAccountID(val uuid.UUID) {
-	s.AccountID = val
+// SetDirectoryAccountID sets the value of DirectoryAccountID.
+func (s *CreateDirectoryGroupMemberRequest) SetDirectoryAccountID(val uuid.UUID) {
+	s.DirectoryAccountID = val
 }
 
-// Ref: #/components/schemas/CreateGroupRequest
-type CreateGroupRequest struct {
+// Ref: #/components/schemas/CreateDirectoryGroupRequest
+type CreateDirectoryGroupRequest struct {
 	Name DirectoryName `json:"name"`
 }
 
 // GetName returns the value of Name.
-func (s *CreateGroupRequest) GetName() DirectoryName {
+func (s *CreateDirectoryGroupRequest) GetName() DirectoryName {
 	return s.Name
 }
 
 // SetName sets the value of Name.
-func (s *CreateGroupRequest) SetName(val DirectoryName) {
+func (s *CreateDirectoryGroupRequest) SetName(val DirectoryName) {
 	s.Name = val
 }
 
@@ -951,11 +773,11 @@ func (s *CreateSessionRequest) SetDesktop(val OptDesktopOptions) {
 	s.Desktop = val
 }
 
-// DeleteGroupMemberNoContent is response for DeleteGroupMember operation.
-type DeleteGroupMemberNoContent struct{}
+// DeleteDirectoryGroupMemberNoContent is response for DeleteDirectoryGroupMember operation.
+type DeleteDirectoryGroupMemberNoContent struct{}
 
-// DeleteGroupNoContent is response for DeleteGroup operation.
-type DeleteGroupNoContent struct{}
+// DeleteDirectoryGroupNoContent is response for DeleteDirectoryGroup operation.
+type DeleteDirectoryGroupNoContent struct{}
 
 // DeleteMachineLocalAccountNoContent is response for DeleteMachineLocalAccount operation.
 type DeleteMachineLocalAccountNoContent struct{}
@@ -1070,6 +892,303 @@ func (s *DesktopState) SetMode(val SessionMode) {
 // SetDisplay sets the value of Display.
 func (s *DesktopState) SetDisplay(val string) {
 	s.Display = val
+}
+
+// Ref: #/components/schemas/DirectoryAccountList
+type DirectoryAccountList struct {
+	Items      []DirectoryAccountResource `json:"items"`
+	TotalCount int64                      `json:"total_count"`
+	Page       int64                      `json:"page"`
+	PageSize   int64                      `json:"page_size"`
+}
+
+// GetItems returns the value of Items.
+func (s *DirectoryAccountList) GetItems() []DirectoryAccountResource {
+	return s.Items
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *DirectoryAccountList) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetPage returns the value of Page.
+func (s *DirectoryAccountList) GetPage() int64 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *DirectoryAccountList) GetPageSize() int64 {
+	return s.PageSize
+}
+
+// SetItems sets the value of Items.
+func (s *DirectoryAccountList) SetItems(val []DirectoryAccountResource) {
+	s.Items = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *DirectoryAccountList) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetPage sets the value of Page.
+func (s *DirectoryAccountList) SetPage(val int64) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *DirectoryAccountList) SetPageSize(val int64) {
+	s.PageSize = val
+}
+
+// Ref: #/components/schemas/DirectoryAccountResource
+type DirectoryAccountResource struct {
+	ID   uuid.UUID     `json:"id"`
+	User NamedIdentity `json:"user"`
+	// The login name on every machine.
+	Username string `json:"username"`
+	// The user id on every machine.
+	UID int64 `json:"uid"`
+	// The id of the directory account's own group, which has its username as name.
+	Gid int64 `json:"gid"`
+	// The full name on the machines.
+	DisplayName   string `json:"display_name"`
+	HomeDirectory string `json:"home_directory"`
+	Shell         string `json:"shell"`
+	// The names of the project's directory groups the account is in, besides its own.
+	Groups    []string  `json:"groups"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *DirectoryAccountResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetUser returns the value of User.
+func (s *DirectoryAccountResource) GetUser() NamedIdentity {
+	return s.User
+}
+
+// GetUsername returns the value of Username.
+func (s *DirectoryAccountResource) GetUsername() string {
+	return s.Username
+}
+
+// GetUID returns the value of UID.
+func (s *DirectoryAccountResource) GetUID() int64 {
+	return s.UID
+}
+
+// GetGid returns the value of Gid.
+func (s *DirectoryAccountResource) GetGid() int64 {
+	return s.Gid
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *DirectoryAccountResource) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetHomeDirectory returns the value of HomeDirectory.
+func (s *DirectoryAccountResource) GetHomeDirectory() string {
+	return s.HomeDirectory
+}
+
+// GetShell returns the value of Shell.
+func (s *DirectoryAccountResource) GetShell() string {
+	return s.Shell
+}
+
+// GetGroups returns the value of Groups.
+func (s *DirectoryAccountResource) GetGroups() []string {
+	return s.Groups
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *DirectoryAccountResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *DirectoryAccountResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *DirectoryAccountResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetUser sets the value of User.
+func (s *DirectoryAccountResource) SetUser(val NamedIdentity) {
+	s.User = val
+}
+
+// SetUsername sets the value of Username.
+func (s *DirectoryAccountResource) SetUsername(val string) {
+	s.Username = val
+}
+
+// SetUID sets the value of UID.
+func (s *DirectoryAccountResource) SetUID(val int64) {
+	s.UID = val
+}
+
+// SetGid sets the value of Gid.
+func (s *DirectoryAccountResource) SetGid(val int64) {
+	s.Gid = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *DirectoryAccountResource) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetHomeDirectory sets the value of HomeDirectory.
+func (s *DirectoryAccountResource) SetHomeDirectory(val string) {
+	s.HomeDirectory = val
+}
+
+// SetShell sets the value of Shell.
+func (s *DirectoryAccountResource) SetShell(val string) {
+	s.Shell = val
+}
+
+// SetGroups sets the value of Groups.
+func (s *DirectoryAccountResource) SetGroups(val []string) {
+	s.Groups = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *DirectoryAccountResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *DirectoryAccountResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/DirectoryGroupList
+type DirectoryGroupList struct {
+	Items      []DirectoryGroupResource `json:"items"`
+	TotalCount int64                    `json:"total_count"`
+	Page       int64                    `json:"page"`
+	PageSize   int64                    `json:"page_size"`
+}
+
+// GetItems returns the value of Items.
+func (s *DirectoryGroupList) GetItems() []DirectoryGroupResource {
+	return s.Items
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *DirectoryGroupList) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetPage returns the value of Page.
+func (s *DirectoryGroupList) GetPage() int64 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *DirectoryGroupList) GetPageSize() int64 {
+	return s.PageSize
+}
+
+// SetItems sets the value of Items.
+func (s *DirectoryGroupList) SetItems(val []DirectoryGroupResource) {
+	s.Items = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *DirectoryGroupList) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetPage sets the value of Page.
+func (s *DirectoryGroupList) SetPage(val int64) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *DirectoryGroupList) SetPageSize(val int64) {
+	s.PageSize = val
+}
+
+// Ref: #/components/schemas/DirectoryGroupResource
+type DirectoryGroupResource struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	// The group id on every machine of the project.
+	Gid         int64     `json:"gid"`
+	MemberCount int64     `json:"member_count"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *DirectoryGroupResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DirectoryGroupResource) GetName() string {
+	return s.Name
+}
+
+// GetGid returns the value of Gid.
+func (s *DirectoryGroupResource) GetGid() int64 {
+	return s.Gid
+}
+
+// GetMemberCount returns the value of MemberCount.
+func (s *DirectoryGroupResource) GetMemberCount() int64 {
+	return s.MemberCount
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *DirectoryGroupResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *DirectoryGroupResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *DirectoryGroupResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DirectoryGroupResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetGid sets the value of Gid.
+func (s *DirectoryGroupResource) SetGid(val int64) {
+	s.Gid = val
+}
+
+// SetMemberCount sets the value of MemberCount.
+func (s *DirectoryGroupResource) SetMemberCount(val int64) {
+	s.MemberCount = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *DirectoryGroupResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *DirectoryGroupResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
 }
 
 type DirectoryName string
@@ -1483,125 +1602,6 @@ func (s *FindEnrollmentResponse) GetEnrollment() OptEnrollmentResource {
 // SetEnrollment sets the value of Enrollment.
 func (s *FindEnrollmentResponse) SetEnrollment(val OptEnrollmentResource) {
 	s.Enrollment = val
-}
-
-// Ref: #/components/schemas/GroupList
-type GroupList struct {
-	Items      []GroupResource `json:"items"`
-	TotalCount int64           `json:"total_count"`
-	Page       int64           `json:"page"`
-	PageSize   int64           `json:"page_size"`
-}
-
-// GetItems returns the value of Items.
-func (s *GroupList) GetItems() []GroupResource {
-	return s.Items
-}
-
-// GetTotalCount returns the value of TotalCount.
-func (s *GroupList) GetTotalCount() int64 {
-	return s.TotalCount
-}
-
-// GetPage returns the value of Page.
-func (s *GroupList) GetPage() int64 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *GroupList) GetPageSize() int64 {
-	return s.PageSize
-}
-
-// SetItems sets the value of Items.
-func (s *GroupList) SetItems(val []GroupResource) {
-	s.Items = val
-}
-
-// SetTotalCount sets the value of TotalCount.
-func (s *GroupList) SetTotalCount(val int64) {
-	s.TotalCount = val
-}
-
-// SetPage sets the value of Page.
-func (s *GroupList) SetPage(val int64) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *GroupList) SetPageSize(val int64) {
-	s.PageSize = val
-}
-
-// Ref: #/components/schemas/GroupResource
-type GroupResource struct {
-	ID   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
-	// The group id on every machine of the project.
-	Gid         int64     `json:"gid"`
-	MemberCount int64     `json:"member_count"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *GroupResource) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *GroupResource) GetName() string {
-	return s.Name
-}
-
-// GetGid returns the value of Gid.
-func (s *GroupResource) GetGid() int64 {
-	return s.Gid
-}
-
-// GetMemberCount returns the value of MemberCount.
-func (s *GroupResource) GetMemberCount() int64 {
-	return s.MemberCount
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *GroupResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *GroupResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *GroupResource) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *GroupResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetGid sets the value of Gid.
-func (s *GroupResource) SetGid(val int64) {
-	s.Gid = val
-}
-
-// SetMemberCount sets the value of MemberCount.
-func (s *GroupResource) SetMemberCount(val int64) {
-	s.MemberCount = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *GroupResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *GroupResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
 }
 
 // An ICE candidate (RFC 8445), as W3C RTCIceCandidateInit.
@@ -2449,11 +2449,11 @@ type MachineLocalAccountResource struct {
 	MachineID uuid.UUID `json:"machine_id"`
 	// The existing local login name on the machine (`/etc/passwd`).
 	Username string `json:"username"`
-	// The bound member's account id.
-	AccountID uuid.UUID     `json:"account_id"`
-	User      NamedIdentity `json:"user"`
-	CreatedAt time.Time     `json:"created_at"`
-	UpdatedAt time.Time     `json:"updated_at"`
+	// The bound member's directory account id.
+	DirectoryAccountID uuid.UUID     `json:"directory_account_id"`
+	User               NamedIdentity `json:"user"`
+	CreatedAt          time.Time     `json:"created_at"`
+	UpdatedAt          time.Time     `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -2471,9 +2471,9 @@ func (s *MachineLocalAccountResource) GetUsername() string {
 	return s.Username
 }
 
-// GetAccountID returns the value of AccountID.
-func (s *MachineLocalAccountResource) GetAccountID() uuid.UUID {
-	return s.AccountID
+// GetDirectoryAccountID returns the value of DirectoryAccountID.
+func (s *MachineLocalAccountResource) GetDirectoryAccountID() uuid.UUID {
+	return s.DirectoryAccountID
 }
 
 // GetUser returns the value of User.
@@ -2506,9 +2506,9 @@ func (s *MachineLocalAccountResource) SetUsername(val string) {
 	s.Username = val
 }
 
-// SetAccountID sets the value of AccountID.
-func (s *MachineLocalAccountResource) SetAccountID(val uuid.UUID) {
-	s.AccountID = val
+// SetDirectoryAccountID sets the value of DirectoryAccountID.
+func (s *MachineLocalAccountResource) SetDirectoryAccountID(val uuid.UUID) {
+	s.DirectoryAccountID = val
 }
 
 // SetUser sets the value of User.
@@ -7535,45 +7535,45 @@ func (s *ToolListUnavailableSourcesItemSource) UnmarshalText(data []byte) error 
 	}
 }
 
-// Ref: #/components/schemas/UpdateAccountRequest
-type UpdateAccountRequest struct {
+// Ref: #/components/schemas/UpdateDirectoryAccountRequest
+type UpdateDirectoryAccountRequest struct {
 	Username OptDirectoryName `json:"username"`
 	// An absolute path, such as `/bin/bash`.
 	Shell OptString `json:"shell"`
 }
 
 // GetUsername returns the value of Username.
-func (s *UpdateAccountRequest) GetUsername() OptDirectoryName {
+func (s *UpdateDirectoryAccountRequest) GetUsername() OptDirectoryName {
 	return s.Username
 }
 
 // GetShell returns the value of Shell.
-func (s *UpdateAccountRequest) GetShell() OptString {
+func (s *UpdateDirectoryAccountRequest) GetShell() OptString {
 	return s.Shell
 }
 
 // SetUsername sets the value of Username.
-func (s *UpdateAccountRequest) SetUsername(val OptDirectoryName) {
+func (s *UpdateDirectoryAccountRequest) SetUsername(val OptDirectoryName) {
 	s.Username = val
 }
 
 // SetShell sets the value of Shell.
-func (s *UpdateAccountRequest) SetShell(val OptString) {
+func (s *UpdateDirectoryAccountRequest) SetShell(val OptString) {
 	s.Shell = val
 }
 
-// Ref: #/components/schemas/UpdateGroupRequest
-type UpdateGroupRequest struct {
+// Ref: #/components/schemas/UpdateDirectoryGroupRequest
+type UpdateDirectoryGroupRequest struct {
 	Name DirectoryName `json:"name"`
 }
 
 // GetName returns the value of Name.
-func (s *UpdateGroupRequest) GetName() DirectoryName {
+func (s *UpdateDirectoryGroupRequest) GetName() DirectoryName {
 	return s.Name
 }
 
 // SetName sets the value of Name.
-func (s *UpdateGroupRequest) SetName(val DirectoryName) {
+func (s *UpdateDirectoryGroupRequest) SetName(val DirectoryName) {
 	s.Name = val
 }
 

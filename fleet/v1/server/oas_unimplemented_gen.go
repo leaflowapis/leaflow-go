@@ -109,28 +109,29 @@ func (UnimplementedHandler) CommitParticipantMigration(ctx context.Context, req 
 	return r, ht.ErrNotImplemented
 }
 
-// CreateGroup implements create-group operation.
+// CreateDirectoryGroup implements create-directory-group operation.
 //
-// Creates a group in the project's directory. It reaches the machines within about a minute.
+// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
 //
-// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the name.
+// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of the
+// project, uses the name.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups
-func (UnimplementedHandler) CreateGroup(ctx context.Context, req *CreateGroupRequest) (r *GroupResource, _ error) {
+// POST /api/v1/directory/groups
+func (UnimplementedHandler) CreateDirectoryGroup(ctx context.Context, req *CreateDirectoryGroupRequest) (r *DirectoryGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// CreateGroupMember implements create-group-member operation.
+// CreateDirectoryGroupMember implements create-directory-group-member operation.
 //
-// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is already in the
-// group.
+// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when the
+// directory account is already in the group.
 //
 // Requires `fleet:directory.manage`.
 //
-// POST /api/v1/groups/{groupId}/members
-func (UnimplementedHandler) CreateGroupMember(ctx context.Context, req *CreateGroupMemberRequest, params CreateGroupMemberParams) (r *AccountResource, _ error) {
+// POST /api/v1/directory/groups/{directoryGroupId}/members
+func (UnimplementedHandler) CreateDirectoryGroupMember(ctx context.Context, req *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (r *DirectoryAccountResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -279,26 +280,26 @@ func (UnimplementedHandler) CreateSession(ctx context.Context, req *CreateSessio
 	return r, ht.ErrNotImplemented
 }
 
-// DeleteGroup implements delete-group operation.
+// DeleteDirectoryGroup implements delete-directory-group operation.
 //
-// Removes the group from the directory. Machines stop resolving it within about a minute; files keep
-// its gid.
+// Removes the group from the directory. Machines stop resolving it once cached entries are
+// invalidated; files keep its gid.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}
-func (UnimplementedHandler) DeleteGroup(ctx context.Context, params DeleteGroupParams) error {
+// DELETE /api/v1/directory/groups/{directoryGroupId}
+func (UnimplementedHandler) DeleteDirectoryGroup(ctx context.Context, params DeleteDirectoryGroupParams) error {
 	return ht.ErrNotImplemented
 }
 
-// DeleteGroupMember implements delete-group-member operation.
+// DeleteDirectoryGroupMember implements delete-directory-group-member operation.
 //
-// Removing an account that is not in the group succeeds.
+// Removing a directory account that is not in the group succeeds.
 //
 // Requires `fleet:directory.manage`.
 //
-// DELETE /api/v1/groups/{groupId}/members/{accountId}
-func (UnimplementedHandler) DeleteGroupMember(ctx context.Context, params DeleteGroupMemberParams) error {
+// DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}
+func (UnimplementedHandler) DeleteDirectoryGroupMember(ctx context.Context, params DeleteDirectoryGroupMemberParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -431,21 +432,21 @@ func (UnimplementedHandler) FindEnrollmentByPairingCode(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
-// GetAccount implements get-account operation.
+// GetDirectoryAccount implements get-directory-account operation.
 //
-// Returns the account of a member of the project.
+// Returns the directory account of a member of the project.
 //
-// GET /api/v1/accounts/{accountId}
-func (UnimplementedHandler) GetAccount(ctx context.Context, params GetAccountParams) (r *AccountResource, _ error) {
+// GET /api/v1/directory/accounts/{directoryAccountId}
+func (UnimplementedHandler) GetDirectoryAccount(ctx context.Context, params GetDirectoryAccountParams) (r *DirectoryAccountResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// GetGroup implements get-group operation.
+// GetDirectoryGroup implements get-directory-group operation.
 //
-// Get a group.
+// Get a directory group.
 //
-// GET /api/v1/groups/{groupId}
-func (UnimplementedHandler) GetGroup(ctx context.Context, params GetGroupParams) (r *GroupResource, _ error) {
+// GET /api/v1/directory/groups/{directoryGroupId}
+func (UnimplementedHandler) GetDirectoryGroup(ctx context.Context, params GetDirectoryGroupParams) (r *DirectoryGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -589,31 +590,31 @@ func (UnimplementedHandler) GetSessionRtcConfiguration(ctx context.Context, para
 	return r, ht.ErrNotImplemented
 }
 
-// ListAccounts implements list-accounts operation.
+// ListDirectoryAccounts implements list-directory-accounts operation.
 //
-// Returns the accounts of the project's members, ordered by username. A member who has never been able
-// to log in to a machine has no account yet.
+// Returns the directory accounts of the project's members, ordered by username. A member who has never
+// been able to log in to a machine has no directory account yet.
 //
-// GET /api/v1/accounts
-func (UnimplementedHandler) ListAccounts(ctx context.Context, params ListAccountsParams) (r *AccountList, _ error) {
+// GET /api/v1/directory/accounts
+func (UnimplementedHandler) ListDirectoryAccounts(ctx context.Context, params ListDirectoryAccountsParams) (r *DirectoryAccountList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// ListGroupMembers implements list-group-members operation.
+// ListDirectoryGroupMembers implements list-directory-group-members operation.
 //
-// Returns the accounts in the group, ordered by username.
+// Returns the directory accounts in the group, ordered by username.
 //
-// GET /api/v1/groups/{groupId}/members
-func (UnimplementedHandler) ListGroupMembers(ctx context.Context, params ListGroupMembersParams) (r *AccountList, _ error) {
+// GET /api/v1/directory/groups/{directoryGroupId}/members
+func (UnimplementedHandler) ListDirectoryGroupMembers(ctx context.Context, params ListDirectoryGroupMembersParams) (r *DirectoryAccountList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// ListGroups implements list-groups operation.
+// ListDirectoryGroups implements list-directory-groups operation.
 //
 // Returns the groups of the project's directory, ordered by name.
 //
-// GET /api/v1/groups
-func (UnimplementedHandler) ListGroups(ctx context.Context, params ListGroupsParams) (r *GroupList, _ error) {
+// GET /api/v1/directory/groups
+func (UnimplementedHandler) ListDirectoryGroups(ctx context.Context, params ListDirectoryGroupsParams) (r *DirectoryGroupList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -925,30 +926,31 @@ func (UnimplementedHandler) TerminateSession(ctx context.Context, params Termina
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateAccount implements update-account operation.
+// UpdateDirectoryAccount implements update-directory-account operation.
 //
-// Changes the caller's own account, only the fields present in the request. The account is the same in
-// every project, and a new username takes effect on the machines of all of them within about a minute;
-// the uid stays, so files keep their owner.
+// Changes the caller's own directory account, only the fields present in the request. The directory
+// account is the same in every project, and a new username takes effect on the machines of all of them
+// shortly after; the uid stays, so files keep their owner.
 //
 // Fails with:
 //
-//   - `ACCOUNT_NOT_OWNED` when the account is another member's;
-//   - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+//   - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+//   - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the username.
 //
-// PATCH /api/v1/accounts/{accountId}
-func (UnimplementedHandler) UpdateAccount(ctx context.Context, req *UpdateAccountRequest, params UpdateAccountParams) (r *AccountResource, _ error) {
+// PATCH /api/v1/directory/accounts/{directoryAccountId}
+func (UnimplementedHandler) UpdateDirectoryAccount(ctx context.Context, req *UpdateDirectoryAccountRequest, params UpdateDirectoryAccountParams) (r *DirectoryAccountResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateGroup implements update-group operation.
+// UpdateDirectoryGroup implements update-directory-group operation.
 //
-// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a group.
+// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating a
+// directory group.
 //
 // Requires `fleet:directory.manage`.
 //
-// PATCH /api/v1/groups/{groupId}
-func (UnimplementedHandler) UpdateGroup(ctx context.Context, req *UpdateGroupRequest, params UpdateGroupParams) (r *GroupResource, _ error) {
+// PATCH /api/v1/directory/groups/{directoryGroupId}
+func (UnimplementedHandler) UpdateDirectoryGroup(ctx context.Context, req *UpdateDirectoryGroupRequest, params UpdateDirectoryGroupParams) (r *DirectoryGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

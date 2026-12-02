@@ -664,24 +664,24 @@ func decodeCommitParticipantMigrationParams(args [2]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// CreateGroupMemberParams is parameters of create-group-member operation.
-type CreateGroupMemberParams struct {
-	GroupId uuid.UUID
+// CreateDirectoryGroupMemberParams is parameters of create-directory-group-member operation.
+type CreateDirectoryGroupMemberParams struct {
+	DirectoryGroupId uuid.UUID
 }
 
-func unpackCreateGroupMemberParams(packed middleware.Parameters) (params CreateGroupMemberParams) {
+func unpackCreateDirectoryGroupMemberParams(packed middleware.Parameters) (params CreateDirectoryGroupMemberParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeCreateGroupMemberParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateGroupMemberParams, _ error) {
-	// Decode path: groupId.
+func decodeCreateDirectoryGroupMemberParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateDirectoryGroupMemberParams, _ error) {
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -693,7 +693,7 @@ func decodeCreateGroupMemberParams(args [1]string, argsEscaped bool, r *http.Req
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -710,7 +710,7 @@ func decodeCreateGroupMemberParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -721,7 +721,7 @@ func decodeCreateGroupMemberParams(args [1]string, argsEscaped bool, r *http.Req
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1179,24 +1179,24 @@ func decodeCreatePeerConnectionCandidatesParams(args [3]string, argsEscaped bool
 	return params, nil
 }
 
-// DeleteGroupParams is parameters of delete-group operation.
-type DeleteGroupParams struct {
-	GroupId uuid.UUID
+// DeleteDirectoryGroupParams is parameters of delete-directory-group operation.
+type DeleteDirectoryGroupParams struct {
+	DirectoryGroupId uuid.UUID
 }
 
-func unpackDeleteGroupParams(packed middleware.Parameters) (params DeleteGroupParams) {
+func unpackDeleteDirectoryGroupParams(packed middleware.Parameters) (params DeleteDirectoryGroupParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteGroupParams, _ error) {
-	// Decode path: groupId.
+func decodeDeleteDirectoryGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteDirectoryGroupParams, _ error) {
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1208,7 +1208,7 @@ func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1225,7 +1225,7 @@ func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1236,7 +1236,7 @@ func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1244,32 +1244,32 @@ func decodeDeleteGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// DeleteGroupMemberParams is parameters of delete-group-member operation.
-type DeleteGroupMemberParams struct {
-	GroupId   uuid.UUID
-	AccountId uuid.UUID
+// DeleteDirectoryGroupMemberParams is parameters of delete-directory-group-member operation.
+type DeleteDirectoryGroupMemberParams struct {
+	DirectoryGroupId   uuid.UUID
+	DirectoryAccountId uuid.UUID
 }
 
-func unpackDeleteGroupMemberParams(packed middleware.Parameters) (params DeleteGroupMemberParams) {
+func unpackDeleteDirectoryGroupMemberParams(packed middleware.Parameters) (params DeleteDirectoryGroupMemberParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 		}
-		params.AccountId = packed[key].(uuid.UUID)
+		params.DirectoryAccountId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteGroupMemberParams, _ error) {
-	// Decode path: groupId.
+func decodeDeleteDirectoryGroupMemberParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteDirectoryGroupMemberParams, _ error) {
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1281,7 +1281,7 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1298,7 +1298,7 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1309,12 +1309,12 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
 	}
-	// Decode path: accountId.
+	// Decode path: directoryAccountId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -1326,7 +1326,7 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "accountId",
+				Param:   "directoryAccountId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1343,7 +1343,7 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.AccountId = c
+				params.DirectoryAccountId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1354,7 +1354,7 @@ func decodeDeleteGroupMemberParams(args [2]string, argsEscaped bool, r *http.Req
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 			Err:  err,
 		}
@@ -2490,24 +2490,24 @@ func decodeFindEnrollmentByPairingCodeParams(args [0]string, argsEscaped bool, r
 	return params, nil
 }
 
-// GetAccountParams is parameters of get-account operation.
-type GetAccountParams struct {
-	AccountId uuid.UUID
+// GetDirectoryAccountParams is parameters of get-directory-account operation.
+type GetDirectoryAccountParams struct {
+	DirectoryAccountId uuid.UUID
 }
 
-func unpackGetAccountParams(packed middleware.Parameters) (params GetAccountParams) {
+func unpackGetDirectoryAccountParams(packed middleware.Parameters) (params GetDirectoryAccountParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 		}
-		params.AccountId = packed[key].(uuid.UUID)
+		params.DirectoryAccountId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeGetAccountParams(args [1]string, argsEscaped bool, r *http.Request) (params GetAccountParams, _ error) {
-	// Decode path: accountId.
+func decodeGetDirectoryAccountParams(args [1]string, argsEscaped bool, r *http.Request) (params GetDirectoryAccountParams, _ error) {
+	// Decode path: directoryAccountId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -2519,7 +2519,7 @@ func decodeGetAccountParams(args [1]string, argsEscaped bool, r *http.Request) (
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "accountId",
+				Param:   "directoryAccountId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -2536,7 +2536,7 @@ func decodeGetAccountParams(args [1]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 
-				params.AccountId = c
+				params.DirectoryAccountId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -2547,7 +2547,7 @@ func decodeGetAccountParams(args [1]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 			Err:  err,
 		}
@@ -2555,24 +2555,24 @@ func decodeGetAccountParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// GetGroupParams is parameters of get-group operation.
-type GetGroupParams struct {
-	GroupId uuid.UUID
+// GetDirectoryGroupParams is parameters of get-directory-group operation.
+type GetDirectoryGroupParams struct {
+	DirectoryGroupId uuid.UUID
 }
 
-func unpackGetGroupParams(packed middleware.Parameters) (params GetGroupParams) {
+func unpackGetDirectoryGroupParams(packed middleware.Parameters) (params GetDirectoryGroupParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params GetGroupParams, _ error) {
-	// Decode path: groupId.
+func decodeGetDirectoryGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params GetDirectoryGroupParams, _ error) {
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -2584,7 +2584,7 @@ func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -2601,7 +2601,7 @@ func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -2612,7 +2612,7 @@ func decodeGetGroupParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
@@ -3838,19 +3838,19 @@ func decodeGetSessionRtcConfigurationParams(args [1]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// ListAccountsParams is parameters of list-accounts operation.
-type ListAccountsParams struct {
+// ListDirectoryAccountsParams is parameters of list-directory-accounts operation.
+type ListDirectoryAccountsParams struct {
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
 	PageSize OptInt64 `json:",omitempty,omitzero"`
-	// Return only the account of this member.
+	// Return only the directory account of this member.
 	UserID OptUUID `json:",omitempty,omitzero"`
 	// Match the username or the display name, case-insensitively.
 	Keyword OptString `json:",omitempty,omitzero"`
 }
 
-func unpackListAccountsParams(packed middleware.Parameters) (params ListAccountsParams) {
+func unpackListDirectoryAccountsParams(packed middleware.Parameters) (params ListDirectoryAccountsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "page",
@@ -3890,7 +3890,7 @@ func unpackListAccountsParams(packed middleware.Parameters) (params ListAccounts
 	return params
 }
 
-func decodeListAccountsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAccountsParams, _ error) {
+func decodeListDirectoryAccountsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListDirectoryAccountsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Set default value for query: page.
 	{
@@ -4146,22 +4146,22 @@ func decodeListAccountsParams(args [0]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
-// ListGroupMembersParams is parameters of list-group-members operation.
-type ListGroupMembersParams struct {
-	GroupId uuid.UUID
+// ListDirectoryGroupMembersParams is parameters of list-directory-group-members operation.
+type ListDirectoryGroupMembersParams struct {
+	DirectoryGroupId uuid.UUID
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
 	PageSize OptInt64 `json:",omitempty,omitzero"`
 }
 
-func unpackListGroupMembersParams(packed middleware.Parameters) (params ListGroupMembersParams) {
+func unpackListDirectoryGroupMembersParams(packed middleware.Parameters) (params ListDirectoryGroupMembersParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4184,9 +4184,9 @@ func unpackListGroupMembersParams(packed middleware.Parameters) (params ListGrou
 	return params
 }
 
-func decodeListGroupMembersParams(args [1]string, argsEscaped bool, r *http.Request) (params ListGroupMembersParams, _ error) {
+func decodeListDirectoryGroupMembersParams(args [1]string, argsEscaped bool, r *http.Request) (params ListDirectoryGroupMembersParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode path: groupId.
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -4198,7 +4198,7 @@ func decodeListGroupMembersParams(args [1]string, argsEscaped bool, r *http.Requ
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -4215,7 +4215,7 @@ func decodeListGroupMembersParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -4226,7 +4226,7 @@ func decodeListGroupMembersParams(args [1]string, argsEscaped bool, r *http.Requ
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
@@ -4376,15 +4376,15 @@ func decodeListGroupMembersParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// ListGroupsParams is parameters of list-groups operation.
-type ListGroupsParams struct {
+// ListDirectoryGroupsParams is parameters of list-directory-groups operation.
+type ListDirectoryGroupsParams struct {
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
 	PageSize OptInt64 `json:",omitempty,omitzero"`
 }
 
-func unpackListGroupsParams(packed middleware.Parameters) (params ListGroupsParams) {
+func unpackListDirectoryGroupsParams(packed middleware.Parameters) (params ListDirectoryGroupsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "page",
@@ -4406,7 +4406,7 @@ func unpackListGroupsParams(packed middleware.Parameters) (params ListGroupsPara
 	return params
 }
 
-func decodeListGroupsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListGroupsParams, _ error) {
+func decodeListDirectoryGroupsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListDirectoryGroupsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Set default value for query: page.
 	{
@@ -8712,24 +8712,24 @@ func decodeTerminateSessionParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// UpdateAccountParams is parameters of update-account operation.
-type UpdateAccountParams struct {
-	AccountId uuid.UUID
+// UpdateDirectoryAccountParams is parameters of update-directory-account operation.
+type UpdateDirectoryAccountParams struct {
+	DirectoryAccountId uuid.UUID
 }
 
-func unpackUpdateAccountParams(packed middleware.Parameters) (params UpdateAccountParams) {
+func unpackUpdateDirectoryAccountParams(packed middleware.Parameters) (params UpdateDirectoryAccountParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 		}
-		params.AccountId = packed[key].(uuid.UUID)
+		params.DirectoryAccountId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeUpdateAccountParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateAccountParams, _ error) {
-	// Decode path: accountId.
+func decodeUpdateDirectoryAccountParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateDirectoryAccountParams, _ error) {
+	// Decode path: directoryAccountId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -8741,7 +8741,7 @@ func decodeUpdateAccountParams(args [1]string, argsEscaped bool, r *http.Request
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "accountId",
+				Param:   "directoryAccountId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -8758,7 +8758,7 @@ func decodeUpdateAccountParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 
-				params.AccountId = c
+				params.DirectoryAccountId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -8769,7 +8769,7 @@ func decodeUpdateAccountParams(args [1]string, argsEscaped bool, r *http.Request
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "accountId",
+			Name: "directoryAccountId",
 			In:   "path",
 			Err:  err,
 		}
@@ -8777,24 +8777,24 @@ func decodeUpdateAccountParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
-// UpdateGroupParams is parameters of update-group operation.
-type UpdateGroupParams struct {
-	GroupId uuid.UUID
+// UpdateDirectoryGroupParams is parameters of update-directory-group operation.
+type UpdateDirectoryGroupParams struct {
+	DirectoryGroupId uuid.UUID
 }
 
-func unpackUpdateGroupParams(packed middleware.Parameters) (params UpdateGroupParams) {
+func unpackUpdateDirectoryGroupParams(packed middleware.Parameters) (params UpdateDirectoryGroupParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 		}
-		params.GroupId = packed[key].(uuid.UUID)
+		params.DirectoryGroupId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateGroupParams, _ error) {
-	// Decode path: groupId.
+func decodeUpdateDirectoryGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateDirectoryGroupParams, _ error) {
+	// Decode path: directoryGroupId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -8806,7 +8806,7 @@ func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "groupId",
+				Param:   "directoryGroupId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -8823,7 +8823,7 @@ func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				params.GroupId = c
+				params.DirectoryGroupId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -8834,7 +8834,7 @@ func decodeUpdateGroupParams(args [1]string, argsEscaped bool, r *http.Request) 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "groupId",
+			Name: "directoryGroupId",
 			In:   "path",
 			Err:  err,
 		}
