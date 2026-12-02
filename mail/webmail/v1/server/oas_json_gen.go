@@ -10228,6 +10228,18 @@ func (s *MessageQueryRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.NewerCursor.Set {
+			e.FieldStart("newer_cursor")
+			s.NewerCursor.Encode(e)
+		}
+	}
+	{
+		if s.AroundMessageID.Set {
+			e.FieldStart("around_message_id")
+			s.AroundMessageID.Encode(e)
+		}
+	}
+	{
 		if s.Limit.Set {
 			e.FieldStart("limit")
 			s.Limit.Encode(e)
@@ -10327,21 +10339,23 @@ func (s *MessageQueryRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfMessageQueryRequestBody = [14]string{
+var jsonFieldsNameOfMessageQueryRequestBody = [16]string{
 	0:  "cursor",
-	1:  "limit",
-	2:  "q",
-	3:  "mailbox_ids",
-	4:  "folder_ids",
-	5:  "folder_roles",
-	6:  "categories",
-	7:  "contact_email",
-	8:  "flagged",
-	9:  "seen",
-	10: "has_attachments",
-	11: "received_at",
-	12: "include_category_counts",
-	13: "order_by",
+	1:  "newer_cursor",
+	2:  "around_message_id",
+	3:  "limit",
+	4:  "q",
+	5:  "mailbox_ids",
+	6:  "folder_ids",
+	7:  "folder_roles",
+	8:  "categories",
+	9:  "contact_email",
+	10: "flagged",
+	11: "seen",
+	12: "has_attachments",
+	13: "received_at",
+	14: "include_category_counts",
+	15: "order_by",
 }
 
 // Decode decodes MessageQueryRequestBody from json.
@@ -10362,6 +10376,26 @@ func (s *MessageQueryRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"cursor\"")
+			}
+		case "newer_cursor":
+			if err := func() error {
+				s.NewerCursor.Reset()
+				if err := s.NewerCursor.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"newer_cursor\"")
+			}
+		case "around_message_id":
+			if err := func() error {
+				s.AroundMessageID.Reset()
+				if err := s.AroundMessageID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"around_message_id\"")
 			}
 		case "limit":
 			if err := func() error {

@@ -4775,8 +4775,17 @@ func (s *MessageListResponseBody) SetCategoryCounts(val OptCategoryCounts) {
 // Structured query and search conditions for messages, combined with AND.
 // Ref: #/components/schemas/MessageQueryRequestBody
 type MessageQueryRequestBody struct {
+	// Forward pagination cursor (older messages) returned in `pagination.next_cursor`. Mutually exclusive
+	// with `newer_cursor` and `around_message_id`.
 	Cursor OptString `json:"cursor"`
-	Limit  OptInt64  `json:"limit"`
+	// Backward pagination cursor (newer messages) returned in `newer_cursor`. Mutually exclusive with
+	// `cursor` and `around_message_id`.
+	NewerCursor OptString `json:"newer_cursor"`
+	// Target message ID to center the returned page around for deep links and cross-view jumps. Returns
+	// newer and older neighbors around the target with `has_newer`/`newer_cursor` and
+	// `pagination.next_cursor`. Mutually exclusive with `cursor` and `newer_cursor`.
+	AroundMessageID OptUUID  `json:"around_message_id"`
+	Limit           OptInt64 `json:"limit"`
 	// Optional full-text search query supporting operators (`from:`, `to:`, `subject:`, `has:attachment`,
 	// `is:unread`, `is:read`, `is:flagged`).
 	Q                     OptString         `json:"q"`
@@ -4796,6 +4805,16 @@ type MessageQueryRequestBody struct {
 // GetCursor returns the value of Cursor.
 func (s *MessageQueryRequestBody) GetCursor() OptString {
 	return s.Cursor
+}
+
+// GetNewerCursor returns the value of NewerCursor.
+func (s *MessageQueryRequestBody) GetNewerCursor() OptString {
+	return s.NewerCursor
+}
+
+// GetAroundMessageID returns the value of AroundMessageID.
+func (s *MessageQueryRequestBody) GetAroundMessageID() OptUUID {
+	return s.AroundMessageID
 }
 
 // GetLimit returns the value of Limit.
@@ -4866,6 +4885,16 @@ func (s *MessageQueryRequestBody) GetOrderBy() []MessageSort {
 // SetCursor sets the value of Cursor.
 func (s *MessageQueryRequestBody) SetCursor(val OptString) {
 	s.Cursor = val
+}
+
+// SetNewerCursor sets the value of NewerCursor.
+func (s *MessageQueryRequestBody) SetNewerCursor(val OptString) {
+	s.NewerCursor = val
+}
+
+// SetAroundMessageID sets the value of AroundMessageID.
+func (s *MessageQueryRequestBody) SetAroundMessageID(val OptUUID) {
+	s.AroundMessageID = val
 }
 
 // SetLimit sets the value of Limit.
