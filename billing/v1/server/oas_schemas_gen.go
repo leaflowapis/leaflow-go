@@ -13208,52 +13208,6 @@ func (o OptProductId) Or(d ProductId) ProductId {
 	return d
 }
 
-// NewOptRefundDestination returns new OptRefundDestination with value set to v.
-func NewOptRefundDestination(v RefundDestination) OptRefundDestination {
-	return OptRefundDestination{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptRefundDestination is optional RefundDestination.
-type OptRefundDestination struct {
-	Value RefundDestination
-	Set   bool
-}
-
-// IsSet returns true if OptRefundDestination was set.
-func (o OptRefundDestination) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptRefundDestination) Reset() {
-	var v RefundDestination
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptRefundDestination) SetTo(v RefundDestination) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptRefundDestination) Get() (v RefundDestination, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptRefundDestination) Or(d RefundDestination) RefundDestination {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptRefundPolicy returns new OptRefundPolicy with value set to v.
 func NewOptRefundPolicy(v RefundPolicy) OptRefundPolicy {
 	return OptRefundPolicy{
@@ -18159,14 +18113,9 @@ type Refund struct {
 	// The part returned to the payment method it was paid with.
 	GatewayAmount Money `json:"gateway_amount"`
 	// What has actually been returned.
-	SettledAmount OptMoney `json:"settled_amount"`
-	Currency      string   `json:"currency"`
-	// Use balance_amount, credit_amount and gateway_amount, which also show a refund split between
-	// destinations.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Destination OptRefundDestination `json:"destination"`
-	Status      RefundStatus         `json:"status"`
+	SettledAmount OptMoney     `json:"settled_amount"`
+	Currency      string       `json:"currency"`
+	Status        RefundStatus `json:"status"`
 	// When the last part was returned. Present with `succeeded`.
 	SettledAt OptDateTime  `json:"settled_at"`
 	Reason    RefundReason `json:"reason"`
@@ -18236,11 +18185,6 @@ func (s *Refund) GetSettledAmount() OptMoney {
 // GetCurrency returns the value of Currency.
 func (s *Refund) GetCurrency() string {
 	return s.Currency
-}
-
-// GetDestination returns the value of Destination.
-func (s *Refund) GetDestination() OptRefundDestination {
-	return s.Destination
 }
 
 // GetStatus returns the value of Status.
@@ -18328,11 +18272,6 @@ func (s *Refund) SetCurrency(val string) {
 	s.Currency = val
 }
 
-// SetDestination sets the value of Destination.
-func (s *Refund) SetDestination(val OptRefundDestination) {
-	s.Destination = val
-}
-
 // SetStatus sets the value of Status.
 func (s *Refund) SetStatus(val RefundStatus) {
 	s.Status = val
@@ -18351,51 +18290,6 @@ func (s *Refund) SetReason(val RefundReason) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *Refund) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
-}
-
-// Use balance_amount, credit_amount and gateway_amount, which also show a refund split between
-// destinations.
-//
-// Deprecated: schema marks this type as deprecated.
-type RefundDestination string
-
-const (
-	RefundDestinationBalance RefundDestination = "balance"
-	RefundDestinationGateway RefundDestination = "gateway"
-)
-
-// AllValues returns all RefundDestination values.
-func (RefundDestination) AllValues() []RefundDestination {
-	return []RefundDestination{
-		RefundDestinationBalance,
-		RefundDestinationGateway,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s RefundDestination) MarshalText() ([]byte, error) {
-	switch s {
-	case RefundDestinationBalance:
-		return []byte(s), nil
-	case RefundDestinationGateway:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *RefundDestination) UnmarshalText(data []byte) error {
-	switch RefundDestination(data) {
-	case RefundDestinationBalance:
-		*s = RefundDestinationBalance
-		return nil
-	case RefundDestinationGateway:
-		*s = RefundDestinationGateway
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/RefundList
@@ -21944,7 +21838,7 @@ func (s *TopUpStatus) UnmarshalText(data []byte) error {
 type Transaction struct {
 	InvoiceID     OptUUID `json:"invoice_id"`
 	TransactionID OptUUID `json:"transaction_id"`
-	// The credit grant that paid, or for a refund, the credit grant restored.
+	// The credit grant that paid, or for a refund, the credit grant allocated back to.
 	CreditGrantID OptUUID           `json:"credit_grant_id"`
 	CreditGrant   OptObjectIdentity `json:"credit_grant"`
 	RefundID      OptUUID           `json:"refund_id"`

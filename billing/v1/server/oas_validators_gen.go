@@ -8082,24 +8082,6 @@ func (s *Refund) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Destination.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "destination",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Status.Validate(); err != nil {
 			return err
 		}
@@ -8125,17 +8107,6 @@ func (s *Refund) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s RefundDestination) Validate() error {
-	switch s {
-	case "balance":
-		return nil
-	case "gateway":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *RefundList) Validate() error {

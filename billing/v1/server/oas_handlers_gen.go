@@ -15621,6 +15621,10 @@ func (s *Server) handleListTransactionsRequest(args [0]string, argsEscaped bool,
 					In:   "query",
 				}: params.To,
 				{
+					Name: "credit_grant_id",
+					In:   "query",
+				}: params.CreditGrantID,
+				{
 					Name: "type",
 					In:   "query",
 				}: params.Type,

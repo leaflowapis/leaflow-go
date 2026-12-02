@@ -20809,39 +20809,6 @@ func (s *OptProductId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes RefundDestination as json.
-func (o OptRefundDestination) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes RefundDestination from json.
-func (o *OptRefundDestination) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptRefundDestination to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptRefundDestination) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptRefundDestination) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes RefundPolicy as json.
 func (o OptRefundPolicy) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -29150,12 +29117,6 @@ func (s *Refund) encodeFields(e *jx.Encoder) {
 		e.Str(s.Currency)
 	}
 	{
-		if s.Destination.Set {
-			e.FieldStart("destination")
-			s.Destination.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -29175,7 +29136,7 @@ func (s *Refund) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfRefund = [18]string{
+var jsonFieldsNameOfRefund = [17]string{
 	0:  "transaction_id",
 	1:  "cancellation_item_id",
 	2:  "transactions",
@@ -29189,11 +29150,10 @@ var jsonFieldsNameOfRefund = [18]string{
 	10: "gateway_amount",
 	11: "settled_amount",
 	12: "currency",
-	13: "destination",
-	14: "status",
-	15: "settled_at",
-	16: "reason",
-	17: "created_at",
+	13: "status",
+	14: "settled_at",
+	15: "reason",
+	16: "created_at",
 }
 
 // Decode decodes Refund from json.
@@ -29347,18 +29307,8 @@ func (s *Refund) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"currency\"")
 			}
-		case "destination":
-			if err := func() error {
-				s.Destination.Reset()
-				if err := s.Destination.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"destination\"")
-			}
 		case "status":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -29378,7 +29328,7 @@ func (s *Refund) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"settled_at\"")
 			}
 		case "reason":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Reason.Decode(d); err != nil {
 					return err
@@ -29388,7 +29338,7 @@ func (s *Refund) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reason\"")
 			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -29410,8 +29360,8 @@ func (s *Refund) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b10001100,
-		0b01010111,
-		0b00000011,
+		0b10110111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -29453,46 +29403,6 @@ func (s *Refund) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Refund) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes RefundDestination as json.
-func (s RefundDestination) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes RefundDestination from json.
-func (s *RefundDestination) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode RefundDestination to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch RefundDestination(v) {
-	case RefundDestinationBalance:
-		*s = RefundDestinationBalance
-	case RefundDestinationGateway:
-		*s = RefundDestinationGateway
-	default:
-		*s = RefundDestination(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s RefundDestination) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *RefundDestination) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

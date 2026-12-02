@@ -15069,6 +15069,8 @@ type ListTransactionsParams struct {
 	From             OptDateTime `json:",omitempty,omitzero"`
 	// Exclusive.
 	To OptDateTime `json:",omitempty,omitzero"`
+	// Payments from this credit grant and refunds allocated back to it.
+	CreditGrantID OptUUID `json:",omitempty,omitzero"`
 	// Only transactions of these types; omit for every type. Comma-separated, for example
 	// `type=topup,refund`.
 	Type []TransactionType `json:",omitempty"`
@@ -15121,6 +15123,15 @@ func unpackListTransactionsParams(packed middleware.Parameters) (params ListTran
 		}
 		if v, ok := packed[key]; ok {
 			params.To = v.(OptDateTime)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "credit_grant_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.CreditGrantID = v.(OptUUID)
 		}
 	}
 	{
@@ -15407,6 +15418,47 @@ func decodeListTransactionsParams(args [0]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: credit_grant_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "credit_grant_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCreditGrantIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCreditGrantIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.CreditGrantID.SetTo(paramsDotCreditGrantIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "credit_grant_id",
 			In:   "query",
 			Err:  err,
 		}
