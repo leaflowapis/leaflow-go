@@ -14,21 +14,6 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// Ref: #/components/schemas/AcceptConsentsRequestBody
-type AcceptConsentsRequestBody struct {
-	Consents []ConsentBody `json:"consents"`
-}
-
-// GetConsents returns the value of Consents.
-func (s *AcceptConsentsRequestBody) GetConsents() []ConsentBody {
-	return s.Consents
-}
-
-// SetConsents sets the value of Consents.
-func (s *AcceptConsentsRequestBody) SetConsents(val []ConsentBody) {
-	s.Consents = val
-}
-
 // Ref: #/components/schemas/AcceptInvitationByTokenRequestBody
 type AcceptInvitationByTokenRequestBody struct {
 	// The token carried by the invitation link.
@@ -249,14 +234,12 @@ type AccountResource struct {
 	ID string `json:"id"`
 	// Taken from the sign-in claims; may be empty.
 	LastName string `json:"last_name"`
-	// ISO 3166-1 alpha-2. Empty on an account that registered before this was required; such an account
-	// continues to work and can set it from the settings page.
+	// ISO 3166-1 alpha-2. Empty while never set; can be updated from the settings page.
 	Country OptString `json:"country"`
 	// Empty while never set, in which case `Accept-Language` applies, and the platform default when that
 	// is absent as well.
-	Locale            OptString             `json:"locale"`
-	PendingAgreements []AgreementResource   `json:"pending_agreements"`
-	Status            AccountResourceStatus `json:"status"`
+	Locale OptString             `json:"locale"`
+	Status AccountResourceStatus `json:"status"`
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -297,11 +280,6 @@ func (s *AccountResource) GetCountry() OptString {
 // GetLocale returns the value of Locale.
 func (s *AccountResource) GetLocale() OptString {
 	return s.Locale
-}
-
-// GetPendingAgreements returns the value of PendingAgreements.
-func (s *AccountResource) GetPendingAgreements() []AgreementResource {
-	return s.PendingAgreements
 }
 
 // GetStatus returns the value of Status.
@@ -347,11 +325,6 @@ func (s *AccountResource) SetCountry(val OptString) {
 // SetLocale sets the value of Locale.
 func (s *AccountResource) SetLocale(val OptString) {
 	s.Locale = val
-}
-
-// SetPendingAgreements sets the value of PendingAgreements.
-func (s *AccountResource) SetPendingAgreements(val []AgreementResource) {
-	s.PendingAgreements = val
 }
 
 // SetStatus sets the value of Status.
@@ -408,120 +381,6 @@ func (s *AccountResourceStatus) UnmarshalText(data []byte) error {
 		return nil
 	case AccountResourceStatusDELETING:
 		*s = AccountResourceStatusDELETING
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/AgreementListResponseBody
-type AgreementListResponseBody struct {
-	Items []AgreementResource `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *AgreementListResponseBody) GetItems() []AgreementResource {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *AgreementListResponseBody) SetItems(val []AgreementResource) {
-	s.Items = val
-}
-
-// Ref: #/components/schemas/AgreementResource
-type AgreementResource struct {
-	// From this moment on, registration requires this version.
-	EffectiveAt time.Time             `json:"effective_at"`
-	Type        AgreementResourceType `json:"type"`
-	// Where the text is published.
-	URL string `json:"url"`
-	// Send this value back unchanged when consenting.
-	Version string `json:"version"`
-}
-
-// GetEffectiveAt returns the value of EffectiveAt.
-func (s *AgreementResource) GetEffectiveAt() time.Time {
-	return s.EffectiveAt
-}
-
-// GetType returns the value of Type.
-func (s *AgreementResource) GetType() AgreementResourceType {
-	return s.Type
-}
-
-// GetURL returns the value of URL.
-func (s *AgreementResource) GetURL() string {
-	return s.URL
-}
-
-// GetVersion returns the value of Version.
-func (s *AgreementResource) GetVersion() string {
-	return s.Version
-}
-
-// SetEffectiveAt sets the value of EffectiveAt.
-func (s *AgreementResource) SetEffectiveAt(val time.Time) {
-	s.EffectiveAt = val
-}
-
-// SetType sets the value of Type.
-func (s *AgreementResource) SetType(val AgreementResourceType) {
-	s.Type = val
-}
-
-// SetURL sets the value of URL.
-func (s *AgreementResource) SetURL(val string) {
-	s.URL = val
-}
-
-// SetVersion sets the value of Version.
-func (s *AgreementResource) SetVersion(val string) {
-	s.Version = val
-}
-
-type AgreementResourceType string
-
-const (
-	AgreementResourceTypeTERMS   AgreementResourceType = "TERMS"
-	AgreementResourceTypePRIVACY AgreementResourceType = "PRIVACY"
-	AgreementResourceTypeDPA     AgreementResourceType = "DPA"
-)
-
-// AllValues returns all AgreementResourceType values.
-func (AgreementResourceType) AllValues() []AgreementResourceType {
-	return []AgreementResourceType{
-		AgreementResourceTypeTERMS,
-		AgreementResourceTypePRIVACY,
-		AgreementResourceTypeDPA,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AgreementResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case AgreementResourceTypeTERMS:
-		return []byte(s), nil
-	case AgreementResourceTypePRIVACY:
-		return []byte(s), nil
-	case AgreementResourceTypeDPA:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AgreementResourceType) UnmarshalText(data []byte) error {
-	switch AgreementResourceType(data) {
-	case AgreementResourceTypeTERMS:
-		*s = AgreementResourceTypeTERMS
-		return nil
-	case AgreementResourceTypePRIVACY:
-		*s = AgreementResourceTypePRIVACY
-		return nil
-	case AgreementResourceTypeDPA:
-		*s = AgreementResourceTypeDPA
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -778,234 +637,6 @@ func (s *BearerAuth) SetToken(val string) {
 // SetRoles sets the value of Roles.
 func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
-}
-
-// Ref: #/components/schemas/ConsentBody
-type ConsentBody struct {
-	Type    ConsentBodyType `json:"type"`
-	Version string          `json:"version"`
-}
-
-// GetType returns the value of Type.
-func (s *ConsentBody) GetType() ConsentBodyType {
-	return s.Type
-}
-
-// GetVersion returns the value of Version.
-func (s *ConsentBody) GetVersion() string {
-	return s.Version
-}
-
-// SetType sets the value of Type.
-func (s *ConsentBody) SetType(val ConsentBodyType) {
-	s.Type = val
-}
-
-// SetVersion sets the value of Version.
-func (s *ConsentBody) SetVersion(val string) {
-	s.Version = val
-}
-
-type ConsentBodyType string
-
-const (
-	ConsentBodyTypeTERMS   ConsentBodyType = "TERMS"
-	ConsentBodyTypePRIVACY ConsentBodyType = "PRIVACY"
-	ConsentBodyTypeDPA     ConsentBodyType = "DPA"
-)
-
-// AllValues returns all ConsentBodyType values.
-func (ConsentBodyType) AllValues() []ConsentBodyType {
-	return []ConsentBodyType{
-		ConsentBodyTypeTERMS,
-		ConsentBodyTypePRIVACY,
-		ConsentBodyTypeDPA,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConsentBodyType) MarshalText() ([]byte, error) {
-	switch s {
-	case ConsentBodyTypeTERMS:
-		return []byte(s), nil
-	case ConsentBodyTypePRIVACY:
-		return []byte(s), nil
-	case ConsentBodyTypeDPA:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConsentBodyType) UnmarshalText(data []byte) error {
-	switch ConsentBodyType(data) {
-	case ConsentBodyTypeTERMS:
-		*s = ConsentBodyTypeTERMS
-		return nil
-	case ConsentBodyTypePRIVACY:
-		*s = ConsentBodyTypePRIVACY
-		return nil
-	case ConsentBodyTypeDPA:
-		*s = ConsentBodyTypeDPA
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/ConsentListResponseBody
-type ConsentListResponseBody struct {
-	Items []ConsentResource `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *ConsentListResponseBody) GetItems() []ConsentResource {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *ConsentListResponseBody) SetItems(val []ConsentResource) {
-	s.Items = val
-}
-
-// Ref: #/components/schemas/ConsentResource
-type ConsentResource struct {
-	ConsentedAt time.Time `json:"consented_at"`
-	// OFFLINE is a consent given off the platform and recorded by an operator.
-	Method  ConsentResourceMethod `json:"method"`
-	Type    ConsentResourceType   `json:"type"`
-	Version string                `json:"version"`
-}
-
-// GetConsentedAt returns the value of ConsentedAt.
-func (s *ConsentResource) GetConsentedAt() time.Time {
-	return s.ConsentedAt
-}
-
-// GetMethod returns the value of Method.
-func (s *ConsentResource) GetMethod() ConsentResourceMethod {
-	return s.Method
-}
-
-// GetType returns the value of Type.
-func (s *ConsentResource) GetType() ConsentResourceType {
-	return s.Type
-}
-
-// GetVersion returns the value of Version.
-func (s *ConsentResource) GetVersion() string {
-	return s.Version
-}
-
-// SetConsentedAt sets the value of ConsentedAt.
-func (s *ConsentResource) SetConsentedAt(val time.Time) {
-	s.ConsentedAt = val
-}
-
-// SetMethod sets the value of Method.
-func (s *ConsentResource) SetMethod(val ConsentResourceMethod) {
-	s.Method = val
-}
-
-// SetType sets the value of Type.
-func (s *ConsentResource) SetType(val ConsentResourceType) {
-	s.Type = val
-}
-
-// SetVersion sets the value of Version.
-func (s *ConsentResource) SetVersion(val string) {
-	s.Version = val
-}
-
-// OFFLINE is a consent given off the platform and recorded by an operator.
-type ConsentResourceMethod string
-
-const (
-	ConsentResourceMethodCLICKWRAP ConsentResourceMethod = "CLICKWRAP"
-	ConsentResourceMethodOFFLINE   ConsentResourceMethod = "OFFLINE"
-)
-
-// AllValues returns all ConsentResourceMethod values.
-func (ConsentResourceMethod) AllValues() []ConsentResourceMethod {
-	return []ConsentResourceMethod{
-		ConsentResourceMethodCLICKWRAP,
-		ConsentResourceMethodOFFLINE,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConsentResourceMethod) MarshalText() ([]byte, error) {
-	switch s {
-	case ConsentResourceMethodCLICKWRAP:
-		return []byte(s), nil
-	case ConsentResourceMethodOFFLINE:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConsentResourceMethod) UnmarshalText(data []byte) error {
-	switch ConsentResourceMethod(data) {
-	case ConsentResourceMethodCLICKWRAP:
-		*s = ConsentResourceMethodCLICKWRAP
-		return nil
-	case ConsentResourceMethodOFFLINE:
-		*s = ConsentResourceMethodOFFLINE
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConsentResourceType string
-
-const (
-	ConsentResourceTypeTERMS   ConsentResourceType = "TERMS"
-	ConsentResourceTypePRIVACY ConsentResourceType = "PRIVACY"
-	ConsentResourceTypeDPA     ConsentResourceType = "DPA"
-)
-
-// AllValues returns all ConsentResourceType values.
-func (ConsentResourceType) AllValues() []ConsentResourceType {
-	return []ConsentResourceType{
-		ConsentResourceTypeTERMS,
-		ConsentResourceTypePRIVACY,
-		ConsentResourceTypeDPA,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConsentResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case ConsentResourceTypeTERMS:
-		return []byte(s), nil
-	case ConsentResourceTypePRIVACY:
-		return []byte(s), nil
-	case ConsentResourceTypeDPA:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConsentResourceType) UnmarshalText(data []byte) error {
-	switch ConsentResourceType(data) {
-	case ConsentResourceTypeTERMS:
-		*s = ConsentResourceTypeTERMS
-		return nil
-	case ConsentResourceTypePRIVACY:
-		*s = ConsentResourceTypePRIVACY
-		return nil
-	case ConsentResourceTypeDPA:
-		*s = ConsentResourceTypeDPA
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/CountryOption
@@ -2846,47 +2477,6 @@ func (s *ProjectTraitResourceEffect) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/RegisterRequestBody
-type RegisterRequestBody struct {
-	// Must cover every agreement currently in force, at the versions returned by GET
-	// /account/v1/agreements.
-	Consents []ConsentBody `json:"consents"`
-	// ISO 3166-1 alpha-2 (CN, HK, US). Must denote a country or territory that exists; codes such as EU
-	// and ZZ hold a place in the standard without denoting one and are refused.
-	Country string `json:"country"`
-	Locale  Locale `json:"locale"`
-}
-
-// GetConsents returns the value of Consents.
-func (s *RegisterRequestBody) GetConsents() []ConsentBody {
-	return s.Consents
-}
-
-// GetCountry returns the value of Country.
-func (s *RegisterRequestBody) GetCountry() string {
-	return s.Country
-}
-
-// GetLocale returns the value of Locale.
-func (s *RegisterRequestBody) GetLocale() Locale {
-	return s.Locale
-}
-
-// SetConsents sets the value of Consents.
-func (s *RegisterRequestBody) SetConsents(val []ConsentBody) {
-	s.Consents = val
-}
-
-// SetCountry sets the value of Country.
-func (s *RegisterRequestBody) SetCountry(val string) {
-	s.Country = val
-}
-
-// SetLocale sets the value of Locale.
-func (s *RegisterRequestBody) SetLocale(val Locale) {
-	s.Locale = val
-}
-
 // Ref: #/components/schemas/RenameSSHKeyRequestBody
 type RenameSSHKeyRequestBody struct {
 	Name string `json:"name"`
@@ -3276,8 +2866,6 @@ type SettingsResource struct {
 	// VERIFIED_ONLY requires identity verification to have completed; a submission under review does not
 	// qualify.
 	ProjectCreationMode SettingsResourceProjectCreationMode `json:"project_creation_mode"`
-	// INVITE_ONLY accepts only an email address holding a project invitation.
-	RegistrationMode SettingsResourceRegistrationMode `json:"registration_mode"`
 }
 
 // GetMaxMembersPerProject returns the value of MaxMembersPerProject.
@@ -3295,11 +2883,6 @@ func (s *SettingsResource) GetProjectCreationMode() SettingsResourceProjectCreat
 	return s.ProjectCreationMode
 }
 
-// GetRegistrationMode returns the value of RegistrationMode.
-func (s *SettingsResource) GetRegistrationMode() SettingsResourceRegistrationMode {
-	return s.RegistrationMode
-}
-
 // SetMaxMembersPerProject sets the value of MaxMembersPerProject.
 func (s *SettingsResource) SetMaxMembersPerProject(val int64) {
 	s.MaxMembersPerProject = val
@@ -3313,11 +2896,6 @@ func (s *SettingsResource) SetMaxProjectsPerUser(val int64) {
 // SetProjectCreationMode sets the value of ProjectCreationMode.
 func (s *SettingsResource) SetProjectCreationMode(val SettingsResourceProjectCreationMode) {
 	s.ProjectCreationMode = val
-}
-
-// SetRegistrationMode sets the value of RegistrationMode.
-func (s *SettingsResource) SetRegistrationMode(val SettingsResourceRegistrationMode) {
-	s.RegistrationMode = val
 }
 
 // VERIFIED_ONLY requires identity verification to have completed; a submission under review does not
@@ -3364,55 +2942,6 @@ func (s *SettingsResourceProjectCreationMode) UnmarshalText(data []byte) error {
 		return nil
 	case SettingsResourceProjectCreationModeCLOSED:
 		*s = SettingsResourceProjectCreationModeCLOSED
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// INVITE_ONLY accepts only an email address holding a project invitation.
-type SettingsResourceRegistrationMode string
-
-const (
-	SettingsResourceRegistrationModeOPEN       SettingsResourceRegistrationMode = "OPEN"
-	SettingsResourceRegistrationModeINVITEONLY SettingsResourceRegistrationMode = "INVITE_ONLY"
-	SettingsResourceRegistrationModeCLOSED     SettingsResourceRegistrationMode = "CLOSED"
-)
-
-// AllValues returns all SettingsResourceRegistrationMode values.
-func (SettingsResourceRegistrationMode) AllValues() []SettingsResourceRegistrationMode {
-	return []SettingsResourceRegistrationMode{
-		SettingsResourceRegistrationModeOPEN,
-		SettingsResourceRegistrationModeINVITEONLY,
-		SettingsResourceRegistrationModeCLOSED,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SettingsResourceRegistrationMode) MarshalText() ([]byte, error) {
-	switch s {
-	case SettingsResourceRegistrationModeOPEN:
-		return []byte(s), nil
-	case SettingsResourceRegistrationModeINVITEONLY:
-		return []byte(s), nil
-	case SettingsResourceRegistrationModeCLOSED:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SettingsResourceRegistrationMode) UnmarshalText(data []byte) error {
-	switch SettingsResourceRegistrationMode(data) {
-	case SettingsResourceRegistrationModeOPEN:
-		*s = SettingsResourceRegistrationModeOPEN
-		return nil
-	case SettingsResourceRegistrationModeINVITEONLY:
-		*s = SettingsResourceRegistrationModeINVITEONLY
-		return nil
-	case SettingsResourceRegistrationModeCLOSED:
-		*s = SettingsResourceRegistrationModeCLOSED
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

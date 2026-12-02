@@ -37,7 +37,6 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesBearerAuth is a private map storing roles per operation.
 var operationRolesBearerAuth = map[string][]string{
-	AcceptAgreementsOperation:            []string{},
 	AcceptInvitationOperation:            []string{},
 	AcceptInvitationByTokenOperation:     []string{},
 	AuthorizeApplicationOperation:        []string{},
@@ -54,11 +53,9 @@ var operationRolesBearerAuth = map[string][]string{
 	GetProjectSlugAvailabilityOperation:  []string{},
 	GetSSHKeyOperation:                   []string{},
 	ListAuthorizedApplicationsOperation:  []string{},
-	ListConsentsOperation:                []string{},
 	ListMyInvitationsOperation:           []string{},
 	ListProjectsOperation:                []string{},
 	ListSSHKeysOperation:                 []string{},
-	RegisterOperation:                    []string{},
 	RenameSSHKeyOperation:                []string{},
 	RequestAccountDeletionOperation:      []string{},
 	RevokeAuthorizedApplicationOperation: []string{},

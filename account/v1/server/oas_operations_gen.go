@@ -6,7 +6,6 @@ package accountv1server
 type OperationName = string
 
 const (
-	AcceptAgreementsOperation            OperationName = "AcceptAgreements"
 	AcceptInvitationOperation            OperationName = "AcceptInvitation"
 	AcceptInvitationByTokenOperation     OperationName = "AcceptInvitationByToken"
 	AuthorizeApplicationOperation        OperationName = "AuthorizeApplication"
@@ -24,15 +23,12 @@ const (
 	GetProjectSlugAvailabilityOperation  OperationName = "GetProjectSlugAvailability"
 	GetSSHKeyOperation                   OperationName = "GetSSHKey"
 	GetSettingsOperation                 OperationName = "GetSettings"
-	ListAgreementsOperation              OperationName = "ListAgreements"
 	ListAuthorizedApplicationsOperation  OperationName = "ListAuthorizedApplications"
-	ListConsentsOperation                OperationName = "ListConsents"
 	ListLocalesOperation                 OperationName = "ListLocales"
 	ListMyInvitationsOperation           OperationName = "ListMyInvitations"
 	ListProjectsOperation                OperationName = "ListProjects"
 	ListSSHKeysOperation                 OperationName = "ListSSHKeys"
 	PreviewInvitationByTokenOperation    OperationName = "PreviewInvitationByToken"
-	RegisterOperation                    OperationName = "Register"
 	RenameSSHKeyOperation                OperationName = "RenameSSHKey"
 	RequestAccountDeletionOperation      OperationName = "RequestAccountDeletion"
 	RevokeAuthorizedApplicationOperation OperationName = "RevokeAuthorizedApplication"

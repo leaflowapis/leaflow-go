@@ -13,19 +13,6 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// AcceptAgreements implements accept-agreements operation.
-//
-// Call this once a new version is published, which is whenever `pending_agreements` on
-// `GET /account/v1/me` is not empty.
-//
-// Only the version currently in force is accepted; consenting to an earlier one answers 409.
-// Submitting the same version twice is not an error and leaves the first record in place.
-//
-// POST /account/v1/me/consents
-func (UnimplementedHandler) AcceptAgreements(ctx context.Context, req *AcceptConsentsRequestBody) (r *AccountResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // AcceptInvitation implements accept-invitation operation.
 //
 // No token is required; the invitation is addressed to the email address of the current account.
@@ -151,8 +138,8 @@ func (UnimplementedHandler) ExchangeServiceAccountToken(ctx context.Context, req
 
 // GetAccount implements get-account operation.
 //
-// `pending_agreements` holds the agreements not yet consented to. While it is not empty, obtain
-// consent and call `POST /account/v1/me/consents`.
+// Provisions the account automatically on first sign-in using the name, email address and verification
+// status from the token claims.
 //
 // `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
 // account answers 410 `USER_DELETED`.
@@ -266,27 +253,13 @@ func (UnimplementedHandler) GetSSHKey(ctx context.Context, params GetSSHKeyParam
 //
 // No token required.
 //
-// While `registration_mode` is not `OPEN`, `POST /account/v1/me:register` answers 403: `CLOSED`
-// refuses everyone, and `INVITE_ONLY` accepts only an email address holding a project invitation.
-// `project_creation_mode` behaves the same way, and `VERIFIED_ONLY` requires identity verification to
-// have completed.
+// While `project_creation_mode` is not `OPEN`, creating a project answers 403: `CLOSED` refuses
+// everyone, and `VERIFIED_ONLY` requires identity verification to have completed.
 //
 // Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 //
 // GET /account/v1/settings
 func (UnimplementedHandler) GetSettings(ctx context.Context) (r *SettingsResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListAgreements implements list-agreements operation.
-//
-// No token required. Send the `type` and `version` of each one back unchanged to
-// `POST /account/v1/me:register`.
-//
-// The array is empty while no agreement is in force, and registration then takes no `consents`.
-//
-// GET /account/v1/agreements
-func (UnimplementedHandler) ListAgreements(ctx context.Context) (r *AgreementListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -304,18 +277,9 @@ func (UnimplementedHandler) ListAuthorizedApplications(ctx context.Context, para
 	return r, ht.ErrNotImplemented
 }
 
-// ListConsents implements list-consents operation.
-//
-// Every record, most recent first, including versions that are no longer current.
-//
-// GET /account/v1/me/consents
-func (UnimplementedHandler) ListConsents(ctx context.Context) (r *ConsentListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListLocales implements list-locales operation.
 //
-// No token required: the registration page renders both lists before an account exists.
+// No token required.
 //
 // Country names and their order follow `Accept-Language`. A name is rendered in the requested language
 // and the list is ordered by the rules of that language rather than by code point. Simplified Chinese
@@ -375,21 +339,6 @@ func (UnimplementedHandler) PreviewInvitationByToken(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
-// Register implements register operation.
-//
-// Call this after signing in at auth.leaflow.net, carrying the access token. The name and email
-// address are taken from the sign-in claims and are not read from the request body.
-//
-// `consents` must cover every agreement returned by `GET /account/v1/agreements`, at the same
-// versions. A missing agreement answers 400 and a stale version answers 409, in which case fetch the
-// list again. An account that already exists answers 409, and one that has been deleted answers 410
-// `USER_DELETED`: the same sign-in cannot register again.
-//
-// POST /account/v1/me:register
-func (UnimplementedHandler) Register(ctx context.Context, req *RegisterRequestBody) (r *AccountResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RenameSSHKey implements rename-ssh-key operation.
 //
 // Only the name can change. The key, its type and its fingerprint are three statements about one
@@ -413,7 +362,7 @@ func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyR
 //     after the request. The conditions are checked once more at that time.
 //
 // The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-// after. Once carried out it cannot be undone, and the same sign-in cannot register again. Any
+// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 // remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`

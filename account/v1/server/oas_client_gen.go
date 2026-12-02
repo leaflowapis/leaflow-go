@@ -29,16 +29,6 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// AcceptAgreements invokes accept-agreements operation.
-	//
-	// Call this once a new version is published, which is whenever `pending_agreements` on
-	// `GET /account/v1/me` is not empty.
-	//
-	// Only the version currently in force is accepted; consenting to an earlier one answers 409.
-	// Submitting the same version twice is not an error and leaves the first record in place.
-	//
-	// POST /account/v1/me/consents
-	AcceptAgreements(ctx context.Context, request *AcceptConsentsRequestBody) (*AccountResource, error)
 	// AcceptInvitation invokes accept-invitation operation.
 	//
 	// No token is required; the invitation is addressed to the email address of the current account.
@@ -140,8 +130,8 @@ type Invoker interface {
 	ExchangeServiceAccountToken(ctx context.Context, request ExchangeServiceAccountTokenReq) (*OAuthTokenResponseBody, error)
 	// GetAccount invokes get-account operation.
 	//
-	// `pending_agreements` holds the agreements not yet consented to. While it is not empty, obtain
-	// consent and call `POST /account/v1/me/consents`.
+	// Provisions the account automatically on first sign-in using the name, email address and verification
+	// status from the token claims.
 	//
 	// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
 	// account answers 410 `USER_DELETED`.
@@ -231,24 +221,13 @@ type Invoker interface {
 	//
 	// No token required.
 	//
-	// While `registration_mode` is not `OPEN`, `POST /account/v1/me:register` answers 403: `CLOSED`
-	// refuses everyone, and `INVITE_ONLY` accepts only an email address holding a project invitation.
-	// `project_creation_mode` behaves the same way, and `VERIFIED_ONLY` requires identity verification to
-	// have completed.
+	// While `project_creation_mode` is not `OPEN`, creating a project answers 403: `CLOSED` refuses
+	// everyone, and `VERIFIED_ONLY` requires identity verification to have completed.
 	//
 	// Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 	//
 	// GET /account/v1/settings
 	GetSettings(ctx context.Context) (*SettingsResource, error)
-	// ListAgreements invokes list-agreements operation.
-	//
-	// No token required. Send the `type` and `version` of each one back unchanged to
-	// `POST /account/v1/me:register`.
-	//
-	// The array is empty while no agreement is in force, and registration then takes no `consents`.
-	//
-	// GET /account/v1/agreements
-	ListAgreements(ctx context.Context) (*AgreementListResponseBody, error)
 	// ListAuthorizedApplications invokes list-authorized-applications operation.
 	//
 	// Returns one item for each application and project, most recent first. An authorization is omitted
@@ -260,15 +239,9 @@ type Invoker interface {
 	//
 	// GET /account/v1/me/authorized-applications
 	ListAuthorizedApplications(ctx context.Context, params ListAuthorizedApplicationsParams) (*LengthAwarePageAuthorizedApplicationResource, error)
-	// ListConsents invokes list-consents operation.
-	//
-	// Every record, most recent first, including versions that are no longer current.
-	//
-	// GET /account/v1/me/consents
-	ListConsents(ctx context.Context) (*ConsentListResponseBody, error)
 	// ListLocales invokes list-locales operation.
 	//
-	// No token required: the registration page renders both lists before an account exists.
+	// No token required.
 	//
 	// Country names and their order follow `Accept-Language`. A name is rendered in the requested language
 	// and the list is ordered by the rules of that language rather than by code point. Simplified Chinese
@@ -313,18 +286,6 @@ type Invoker interface {
 	//
 	// GET /account/v1/invitations/by-token
 	PreviewInvitationByToken(ctx context.Context, params PreviewInvitationByTokenParams) (*InvitationPreviewResource, error)
-	// Register invokes register operation.
-	//
-	// Call this after signing in at auth.leaflow.net, carrying the access token. The name and email
-	// address are taken from the sign-in claims and are not read from the request body.
-	//
-	// `consents` must cover every agreement returned by `GET /account/v1/agreements`, at the same
-	// versions. A missing agreement answers 400 and a stale version answers 409, in which case fetch the
-	// list again. An account that already exists answers 409, and one that has been deleted answers 410
-	// `USER_DELETED`: the same sign-in cannot register again.
-	//
-	// POST /account/v1/me:register
-	Register(ctx context.Context, request *RegisterRequestBody) (*AccountResource, error)
 	// RenameSSHKey invokes rename-ssh-key operation.
 	//
 	// Only the name can change. The key, its type and its fingerprint are three statements about one
@@ -345,7 +306,7 @@ type Invoker interface {
 	//    after the request. The conditions are checked once more at that time.
 	//
 	// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-	// after. Once carried out it cannot be undone, and the same sign-in cannot register again. Any
+	// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 	// remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 	//
 	// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
@@ -438,135 +399,6 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 		return c.serverURL
 	}
 	return u
-}
-
-// AcceptAgreements invokes accept-agreements operation.
-//
-// Call this once a new version is published, which is whenever `pending_agreements` on
-// `GET /account/v1/me` is not empty.
-//
-// Only the version currently in force is accepted; consenting to an earlier one answers 409.
-// Submitting the same version twice is not an error and leaves the first record in place.
-//
-// POST /account/v1/me/consents
-func (c *Client) AcceptAgreements(ctx context.Context, request *AcceptConsentsRequestBody) (*AccountResource, error) {
-	res, err := c.sendAcceptAgreements(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendAcceptAgreements(ctx context.Context, request *AcceptConsentsRequestBody) (res *AccountResource, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("accept-agreements"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/consents"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, AcceptAgreementsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/consents"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeAcceptAgreementsRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, AcceptAgreementsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeAcceptAgreementsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
 }
 
 // AcceptInvitation invokes accept-invitation operation.
@@ -1605,8 +1437,8 @@ func (c *Client) sendExchangeServiceAccountToken(ctx context.Context, request Ex
 
 // GetAccount invokes get-account operation.
 //
-// `pending_agreements` holds the agreements not yet consented to. While it is not empty, obtain
-// consent and call `POST /account/v1/me/consents`.
+// Provisions the account automatically on first sign-in using the name, email address and verification
+// status from the token claims.
 //
 // `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
 // account answers 410 `USER_DELETED`.
@@ -2643,10 +2475,8 @@ func (c *Client) sendGetSSHKey(ctx context.Context, params GetSSHKeyParams) (res
 //
 // No token required.
 //
-// While `registration_mode` is not `OPEN`, `POST /account/v1/me:register` answers 403: `CLOSED`
-// refuses everyone, and `INVITE_ONLY` accepts only an email address holding a project invitation.
-// `project_creation_mode` behaves the same way, and `VERIFIED_ONLY` requires identity verification to
-// have completed.
+// While `project_creation_mode` is not `OPEN`, creating a project answers 403: `CLOSED` refuses
+// everyone, and `VERIFIED_ONLY` requires identity verification to have completed.
 //
 // Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 //
@@ -2719,89 +2549,6 @@ func (c *Client) sendGetSettings(ctx context.Context) (res *SettingsResource, er
 
 	stage = "DecodeResponse"
 	result, err := decodeGetSettingsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ListAgreements invokes list-agreements operation.
-//
-// No token required. Send the `type` and `version` of each one back unchanged to
-// `POST /account/v1/me:register`.
-//
-// The array is empty while no agreement is in force, and registration then takes no `consents`.
-//
-// GET /account/v1/agreements
-func (c *Client) ListAgreements(ctx context.Context) (*AgreementListResponseBody, error) {
-	res, err := c.sendListAgreements(ctx)
-	return res, err
-}
-
-func (c *Client) sendListAgreements(ctx context.Context) (res *AgreementListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-agreements"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/agreements"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListAgreementsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/account/v1/agreements"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListAgreementsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2965,122 +2712,9 @@ func (c *Client) sendListAuthorizedApplications(ctx context.Context, params List
 	return result, nil
 }
 
-// ListConsents invokes list-consents operation.
-//
-// Every record, most recent first, including versions that are no longer current.
-//
-// GET /account/v1/me/consents
-func (c *Client) ListConsents(ctx context.Context) (*ConsentListResponseBody, error) {
-	res, err := c.sendListConsents(ctx)
-	return res, err
-}
-
-func (c *Client) sendListConsents(ctx context.Context) (res *ConsentListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-consents"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/consents"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListConsentsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/consents"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListConsentsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListConsentsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListLocales invokes list-locales operation.
 //
-// No token required: the registration page renders both lists before an account exists.
+// No token required.
 //
 // Country names and their order follow `Accept-Language`. A name is rendered in the requested language
 // and the list is ordered by the rules of that language rather than by code point. Simplified Chinese
@@ -3777,137 +3411,6 @@ func (c *Client) sendPreviewInvitationByToken(ctx context.Context, params Previe
 	return result, nil
 }
 
-// Register invokes register operation.
-//
-// Call this after signing in at auth.leaflow.net, carrying the access token. The name and email
-// address are taken from the sign-in claims and are not read from the request body.
-//
-// `consents` must cover every agreement returned by `GET /account/v1/agreements`, at the same
-// versions. A missing agreement answers 400 and a stale version answers 409, in which case fetch the
-// list again. An account that already exists answers 409, and one that has been deleted answers 410
-// `USER_DELETED`: the same sign-in cannot register again.
-//
-// POST /account/v1/me:register
-func (c *Client) Register(ctx context.Context, request *RegisterRequestBody) (*AccountResource, error) {
-	res, err := c.sendRegister(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendRegister(ctx context.Context, request *RegisterRequestBody) (res *AccountResource, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("register"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me:register"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, RegisterOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/account/v1/me:register"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeRegisterRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, RegisterOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeRegisterResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // RenameSSHKey invokes rename-ssh-key operation.
 //
 // Only the name can change. The key, its type and its fingerprint are three statements about one
@@ -4065,7 +3568,7 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 //     after the request. The conditions are checked once more at that time.
 //
 // The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-// after. Once carried out it cannot be undone, and the same sign-in cannot register again. Any
+// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 // remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
