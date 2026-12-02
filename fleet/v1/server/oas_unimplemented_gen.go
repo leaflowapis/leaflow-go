@@ -13,6 +13,23 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AddMachineGroupMember implements add-machine-group-member operation.
+//
+// Adds one machine to the group.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+//   - `MACHINE_GROUP_MEMBER_EXISTS` when the machine is already in the group.
+//
+// POST /api/v1/machine-groups/{machineGroupId}/members
+func (UnimplementedHandler) AddMachineGroupMember(ctx context.Context, req *AddMachineGroupMemberRequest, params AddMachineGroupMemberParams) (r *MachineGroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ApproveEnrollment implements approve-enrollment operation.
 //
 // Adds the machine to the current project under the given name and returns it. The Agent learns the
@@ -132,6 +149,23 @@ func (UnimplementedHandler) CreateDirectoryGroup(ctx context.Context, req *Creat
 //
 // POST /api/v1/directory/groups/{directoryGroupId}/members
 func (UnimplementedHandler) CreateDirectoryGroupMember(ctx context.Context, req *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (r *DirectoryAccountResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateMachineGroup implements create-machine-group operation.
+//
+// Creates a machine group in the current project for organizing machines. A machine may belong to
+// multiple groups. A project may have at most 200 machine groups.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name;
+//   - `MACHINE_GROUP_LIMIT_REACHED` when the project already has 200 machine groups.
+//
+// POST /api/v1/machine-groups
+func (UnimplementedHandler) CreateMachineGroup(ctx context.Context, req *CreateMachineGroupRequest) (r *MachineGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -317,6 +351,17 @@ func (UnimplementedHandler) DeleteMachine(ctx context.Context, params DeleteMach
 	return ht.ErrNotImplemented
 }
 
+// DeleteMachineGroup implements delete-machine-group operation.
+//
+// Deletes the machine group and detaches all of its machines; the machines themselves are not removed.
+//
+// Requires `fleet:machines.manage`.
+//
+// DELETE /api/v1/machine-groups/{machineGroupId}
+func (UnimplementedHandler) DeleteMachineGroup(ctx context.Context, params DeleteMachineGroupParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteMachineLocalAccount implements delete-machine-local-account operation.
 //
 // Removes the binding of `username` on the machine; removing one that is not bound succeeds. Open
@@ -466,6 +511,15 @@ func (UnimplementedHandler) GetMachine(ctx context.Context, params GetMachinePar
 //
 // GET /api/v1/machines/{machineId}/commands/{commandId}
 func (UnimplementedHandler) GetMachineCommand(ctx context.Context, params GetMachineCommandParams) (r *MachineCommandResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetMachineGroup implements get-machine-group operation.
+//
+// Get a machine group.
+//
+// GET /api/v1/machine-groups/{machineGroupId}
+func (UnimplementedHandler) GetMachineGroup(ctx context.Context, params GetMachineGroupParams) (r *MachineGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -639,6 +693,16 @@ func (UnimplementedHandler) ListMachineEvents(ctx context.Context, params ListMa
 	return r, ht.ErrNotImplemented
 }
 
+// ListMachineGroups implements list-machine-groups operation.
+//
+// Returns the machine groups of the current project, ordered by `sort_order` ascending and then `name`
+// ascending.
+//
+// GET /api/v1/machine-groups
+func (UnimplementedHandler) ListMachineGroups(ctx context.Context, params ListMachineGroupsParams) (r *MachineGroupList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListMachineLocalAccounts implements list-machine-local-accounts operation.
 //
 // Returns the existing local Linux accounts on the machine that are bound to members of the project,
@@ -772,6 +836,17 @@ func (UnimplementedHandler) ReadMachineCommandOutput(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// RemoveMachineGroupMember implements remove-machine-group-member operation.
+//
+// Removes a machine from the group. Removing a machine that is not in the group succeeds.
+//
+// Requires `fleet:machines.manage`.
+//
+// DELETE /api/v1/machine-groups/{machineGroupId}/members/{machineId}
+func (UnimplementedHandler) RemoveMachineGroupMember(ctx context.Context, params RemoveMachineGroupMemberParams) error {
+	return ht.ErrNotImplemented
+}
+
 // RenewParticipant implements renew-participant operation.
 //
 // Extends the participant's lease and returns renewed PeerAuthorizations for the PeerConnections whose
@@ -902,6 +977,39 @@ func (UnimplementedHandler) SendMcpRequest(ctx context.Context, req *SendMcpRequ
 	return r, ht.ErrNotImplemented
 }
 
+// SetMachineGroupMembers implements set-machine-group-members operation.
+//
+// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_NOT_FOUND` when any machine id does not exist in the current project.
+//
+// PUT /api/v1/machine-groups/{machineGroupId}/members
+func (UnimplementedHandler) SetMachineGroupMembers(ctx context.Context, req *SetMachineGroupMembersRequest, params SetMachineGroupMembersParams) (r *MachineGroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SetMachineGroups implements set-machine-groups operation.
+//
+// Replaces the set of machine groups that the machine belongs to atomically. A machine may belong to
+// zero, one or multiple groups. Pass an empty list to remove the machine from all groups.
+//
+// Requires `fleet:machines.manage` on the machine.
+//
+// Fails with:
+//
+//   - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+//   - `MACHINE_GROUP_NOT_FOUND` when any group id does not exist in the current project.
+//
+// PUT /api/v1/machines/{machineId}/groups
+func (UnimplementedHandler) SetMachineGroups(ctx context.Context, req *SetMachineGroupsRequest, params SetMachineGroupsParams) (r *MachineResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StopMachineCommand implements stop-machine-command operation.
 //
 // Stops a running background command belonging to the caller on the machine. Stopping an already
@@ -960,6 +1068,22 @@ func (UnimplementedHandler) UpdateDirectoryGroup(ctx context.Context, req *Updat
 //
 // PATCH /api/v1/machines/{machineId}
 func (UnimplementedHandler) UpdateMachine(ctx context.Context, req *UpdateMachineRequest, params UpdateMachineParams) (r *MachineResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateMachineGroup implements update-machine-group operation.
+//
+// Changes the fields present in the request. Pass `color: null` to clear the color.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name.
+//
+// PATCH /api/v1/machine-groups/{machineGroupId}
+func (UnimplementedHandler) UpdateMachineGroup(ctx context.Context, req *UpdateMachineGroupRequest, params UpdateMachineGroupParams) (r *MachineGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

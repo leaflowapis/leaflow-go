@@ -15,6 +15,21 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+// Ref: #/components/schemas/AddMachineGroupMemberRequest
+type AddMachineGroupMemberRequest struct {
+	MachineID uuid.UUID `json:"machine_id"`
+}
+
+// GetMachineID returns the value of MachineID.
+func (s *AddMachineGroupMemberRequest) GetMachineID() uuid.UUID {
+	return s.MachineID
+}
+
+// SetMachineID sets the value of MachineID.
+func (s *AddMachineGroupMemberRequest) SetMachineID(val uuid.UUID) {
+	s.MachineID = val
+}
+
 // Ref: #/components/schemas/ApproveEnrollmentRequest
 type ApproveEnrollmentRequest struct {
 	// The name of the machine in the project.
@@ -413,6 +428,54 @@ func (s *CreateDirectoryGroupRequest) SetName(val DirectoryName) {
 	s.Name = val
 }
 
+// Ref: #/components/schemas/CreateMachineGroupRequest
+type CreateMachineGroupRequest struct {
+	Name        string                  `json:"name"`
+	Description OptString               `json:"description"`
+	Color       OptNilMachineGroupColor `json:"color"`
+	SortOrder   OptInt32                `json:"sort_order"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateMachineGroupRequest) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateMachineGroupRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetColor returns the value of Color.
+func (s *CreateMachineGroupRequest) GetColor() OptNilMachineGroupColor {
+	return s.Color
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *CreateMachineGroupRequest) GetSortOrder() OptInt32 {
+	return s.SortOrder
+}
+
+// SetName sets the value of Name.
+func (s *CreateMachineGroupRequest) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateMachineGroupRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetColor sets the value of Color.
+func (s *CreateMachineGroupRequest) SetColor(val OptNilMachineGroupColor) {
+	s.Color = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *CreateMachineGroupRequest) SetSortOrder(val OptInt32) {
+	s.SortOrder = val
+}
+
 // Ref: #/components/schemas/CreateMachineRegistrationRequest
 type CreateMachineRegistrationRequest struct {
 	// The name of the machine in the project.
@@ -778,6 +841,9 @@ type DeleteDirectoryGroupMemberNoContent struct{}
 
 // DeleteDirectoryGroupNoContent is response for DeleteDirectoryGroup operation.
 type DeleteDirectoryGroupNoContent struct{}
+
+// DeleteMachineGroupNoContent is response for DeleteMachineGroup operation.
+type DeleteMachineGroupNoContent struct{}
 
 // DeleteMachineLocalAccountNoContent is response for DeleteMachineLocalAccount operation.
 type DeleteMachineLocalAccountNoContent struct{}
@@ -2347,6 +2413,241 @@ func (s *MachineFeature) SetDetails(val []string) {
 	s.Details = val
 }
 
+// Optional color token for displaying a machine group in the console.
+// Ref: #/components/schemas/MachineGroupColor
+type MachineGroupColor string
+
+const (
+	MachineGroupColorSlate   MachineGroupColor = "slate"
+	MachineGroupColorRed     MachineGroupColor = "red"
+	MachineGroupColorOrange  MachineGroupColor = "orange"
+	MachineGroupColorAmber   MachineGroupColor = "amber"
+	MachineGroupColorEmerald MachineGroupColor = "emerald"
+	MachineGroupColorCyan    MachineGroupColor = "cyan"
+	MachineGroupColorBlue    MachineGroupColor = "blue"
+	MachineGroupColorViolet  MachineGroupColor = "violet"
+	MachineGroupColorPink    MachineGroupColor = "pink"
+)
+
+// AllValues returns all MachineGroupColor values.
+func (MachineGroupColor) AllValues() []MachineGroupColor {
+	return []MachineGroupColor{
+		MachineGroupColorSlate,
+		MachineGroupColorRed,
+		MachineGroupColorOrange,
+		MachineGroupColorAmber,
+		MachineGroupColorEmerald,
+		MachineGroupColorCyan,
+		MachineGroupColorBlue,
+		MachineGroupColorViolet,
+		MachineGroupColorPink,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MachineGroupColor) MarshalText() ([]byte, error) {
+	switch s {
+	case MachineGroupColorSlate:
+		return []byte(s), nil
+	case MachineGroupColorRed:
+		return []byte(s), nil
+	case MachineGroupColorOrange:
+		return []byte(s), nil
+	case MachineGroupColorAmber:
+		return []byte(s), nil
+	case MachineGroupColorEmerald:
+		return []byte(s), nil
+	case MachineGroupColorCyan:
+		return []byte(s), nil
+	case MachineGroupColorBlue:
+		return []byte(s), nil
+	case MachineGroupColorViolet:
+		return []byte(s), nil
+	case MachineGroupColorPink:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MachineGroupColor) UnmarshalText(data []byte) error {
+	switch MachineGroupColor(data) {
+	case MachineGroupColorSlate:
+		*s = MachineGroupColorSlate
+		return nil
+	case MachineGroupColorRed:
+		*s = MachineGroupColorRed
+		return nil
+	case MachineGroupColorOrange:
+		*s = MachineGroupColorOrange
+		return nil
+	case MachineGroupColorAmber:
+		*s = MachineGroupColorAmber
+		return nil
+	case MachineGroupColorEmerald:
+		*s = MachineGroupColorEmerald
+		return nil
+	case MachineGroupColorCyan:
+		*s = MachineGroupColorCyan
+		return nil
+	case MachineGroupColorBlue:
+		*s = MachineGroupColorBlue
+		return nil
+	case MachineGroupColorViolet:
+		*s = MachineGroupColorViolet
+		return nil
+	case MachineGroupColorPink:
+		*s = MachineGroupColorPink
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MachineGroupList
+type MachineGroupList struct {
+	Items      []MachineGroupResource `json:"items"`
+	TotalCount int64                  `json:"total_count"`
+	Page       int64                  `json:"page"`
+	PageSize   int64                  `json:"page_size"`
+}
+
+// GetItems returns the value of Items.
+func (s *MachineGroupList) GetItems() []MachineGroupResource {
+	return s.Items
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *MachineGroupList) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetPage returns the value of Page.
+func (s *MachineGroupList) GetPage() int64 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *MachineGroupList) GetPageSize() int64 {
+	return s.PageSize
+}
+
+// SetItems sets the value of Items.
+func (s *MachineGroupList) SetItems(val []MachineGroupResource) {
+	s.Items = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *MachineGroupList) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetPage sets the value of Page.
+func (s *MachineGroupList) SetPage(val int64) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *MachineGroupList) SetPageSize(val int64) {
+	s.PageSize = val
+}
+
+// Ref: #/components/schemas/MachineGroupResource
+type MachineGroupResource struct {
+	ID          uuid.UUID `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	// Display color token; null when unset.
+	Color NilMachineGroupColor `json:"color"`
+	// Lower values appear earlier in group lists.
+	SortOrder int32 `json:"sort_order"`
+	// Number of machines currently in this group.
+	MachineCount int64     `json:"machine_count"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *MachineGroupResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *MachineGroupResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *MachineGroupResource) GetDescription() string {
+	return s.Description
+}
+
+// GetColor returns the value of Color.
+func (s *MachineGroupResource) GetColor() NilMachineGroupColor {
+	return s.Color
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *MachineGroupResource) GetSortOrder() int32 {
+	return s.SortOrder
+}
+
+// GetMachineCount returns the value of MachineCount.
+func (s *MachineGroupResource) GetMachineCount() int64 {
+	return s.MachineCount
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *MachineGroupResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *MachineGroupResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *MachineGroupResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *MachineGroupResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *MachineGroupResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetColor sets the value of Color.
+func (s *MachineGroupResource) SetColor(val NilMachineGroupColor) {
+	s.Color = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *MachineGroupResource) SetSortOrder(val int32) {
+	s.SortOrder = val
+}
+
+// SetMachineCount sets the value of MachineCount.
+func (s *MachineGroupResource) SetMachineCount(val int64) {
+	s.MachineCount = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *MachineGroupResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *MachineGroupResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
 // Ref: #/components/schemas/MachineList
 type MachineList struct {
 	Items      []MachineResource `json:"items"`
@@ -2763,6 +3064,8 @@ type MachineResource struct {
 	AgentVersion string `json:"agent_version"`
 	// The machine serves the project's current directory.
 	DirectorySynced bool `json:"directory_synced"`
+	// The machine groups this machine belongs to; empty when ungrouped.
+	MachineGroupIds []uuid.UUID `json:"machine_group_ids"`
 	// When the machine was added to the project.
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -2821,6 +3124,11 @@ func (s *MachineResource) GetAgentVersion() string {
 // GetDirectorySynced returns the value of DirectorySynced.
 func (s *MachineResource) GetDirectorySynced() bool {
 	return s.DirectorySynced
+}
+
+// GetMachineGroupIds returns the value of MachineGroupIds.
+func (s *MachineResource) GetMachineGroupIds() []uuid.UUID {
+	return s.MachineGroupIds
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -2886,6 +3194,11 @@ func (s *MachineResource) SetAgentVersion(val string) {
 // SetDirectorySynced sets the value of DirectorySynced.
 func (s *MachineResource) SetDirectorySynced(val bool) {
 	s.DirectorySynced = val
+}
+
+// SetMachineGroupIds sets the value of MachineGroupIds.
+func (s *MachineResource) SetMachineGroupIds(val []uuid.UUID) {
+	s.MachineGroupIds = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -3652,6 +3965,51 @@ func (o NilInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMachineGroupColor returns new NilMachineGroupColor with value set to v.
+func NewNilMachineGroupColor(v MachineGroupColor) NilMachineGroupColor {
+	return NilMachineGroupColor{
+		Value: v,
+	}
+}
+
+// NilMachineGroupColor is nullable MachineGroupColor.
+type NilMachineGroupColor struct {
+	Value MachineGroupColor
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMachineGroupColor) SetTo(v MachineGroupColor) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMachineGroupColor) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMachineGroupColor) SetToNull() {
+	o.Null = true
+	var v MachineGroupColor
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMachineGroupColor) Get() (v MachineGroupColor, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMachineGroupColor) Or(d MachineGroupColor) MachineGroupColor {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -4812,6 +5170,74 @@ func (o OptNilMachineCommandResource) Get() (v MachineCommandResource, ok bool) 
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilMachineCommandResource) Or(d MachineCommandResource) MachineCommandResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilMachineGroupColor returns new OptNilMachineGroupColor with value set to v.
+func NewOptNilMachineGroupColor(v MachineGroupColor) OptNilMachineGroupColor {
+	return OptNilMachineGroupColor{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilMachineGroupColor is optional nullable MachineGroupColor.
+type OptNilMachineGroupColor struct {
+	Value MachineGroupColor
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilMachineGroupColor was set.
+func (o OptNilMachineGroupColor) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilMachineGroupColor) Reset() {
+	var v MachineGroupColor
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilMachineGroupColor) SetTo(v MachineGroupColor) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilMachineGroupColor) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilMachineGroupColor) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v MachineGroupColor
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilMachineGroupColor) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilMachineGroupColor) Get() (v MachineGroupColor, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilMachineGroupColor) Or(d MachineGroupColor) MachineGroupColor {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6117,6 +6543,9 @@ func (s *PrivilegeRequestState) UnmarshalText(data []byte) error {
 
 type PublicKey string
 
+// RemoveMachineGroupMemberNoContent is response for RemoveMachineGroupMember operation.
+type RemoveMachineGroupMemberNoContent struct{}
+
 // Ref: #/components/schemas/RenewParticipantRequest
 type RenewParticipantRequest struct {
 	// The current signed `PeerAuthorization` of each PeerConnection to renew.
@@ -6938,6 +7367,38 @@ func (s *SessionState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SetMachineGroupMembersRequest
+type SetMachineGroupMembersRequest struct {
+	// Complete list of machines that should belong to the group.
+	MachineIds []uuid.UUID `json:"machine_ids"`
+}
+
+// GetMachineIds returns the value of MachineIds.
+func (s *SetMachineGroupMembersRequest) GetMachineIds() []uuid.UUID {
+	return s.MachineIds
+}
+
+// SetMachineIds sets the value of MachineIds.
+func (s *SetMachineGroupMembersRequest) SetMachineIds(val []uuid.UUID) {
+	s.MachineIds = val
+}
+
+// Ref: #/components/schemas/SetMachineGroupsRequest
+type SetMachineGroupsRequest struct {
+	// Complete list of machine groups that the machine should belong to.
+	MachineGroupIds []uuid.UUID `json:"machine_group_ids"`
+}
+
+// GetMachineGroupIds returns the value of MachineGroupIds.
+func (s *SetMachineGroupsRequest) GetMachineGroupIds() []uuid.UUID {
+	return s.MachineGroupIds
+}
+
+// SetMachineGroupIds sets the value of MachineGroupIds.
+func (s *SetMachineGroupsRequest) SetMachineGroupIds(val []uuid.UUID) {
+	s.MachineGroupIds = val
+}
+
 // A message the service signed: the serialized message, the key that signed it and the signature, as
 // in `SignedAuthorization` and `SignedPeerAuthorization` of the protocol. Each byte string is standard
 // Base64.
@@ -7575,6 +8036,54 @@ func (s *UpdateDirectoryGroupRequest) GetName() DirectoryName {
 // SetName sets the value of Name.
 func (s *UpdateDirectoryGroupRequest) SetName(val DirectoryName) {
 	s.Name = val
+}
+
+// Ref: #/components/schemas/UpdateMachineGroupRequest
+type UpdateMachineGroupRequest struct {
+	Name        OptString               `json:"name"`
+	Description OptString               `json:"description"`
+	Color       OptNilMachineGroupColor `json:"color"`
+	SortOrder   OptInt32                `json:"sort_order"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateMachineGroupRequest) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateMachineGroupRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetColor returns the value of Color.
+func (s *UpdateMachineGroupRequest) GetColor() OptNilMachineGroupColor {
+	return s.Color
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *UpdateMachineGroupRequest) GetSortOrder() OptInt32 {
+	return s.SortOrder
+}
+
+// SetName sets the value of Name.
+func (s *UpdateMachineGroupRequest) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateMachineGroupRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetColor sets the value of Color.
+func (s *UpdateMachineGroupRequest) SetColor(val OptNilMachineGroupColor) {
+	s.Color = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *UpdateMachineGroupRequest) SetSortOrder(val OptInt32) {
+	s.SortOrder = val
 }
 
 // Ref: #/components/schemas/UpdateMachineLocalAccountRequest

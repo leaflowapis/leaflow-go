@@ -29,6 +29,20 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
+	// AddMachineGroupMember invokes add-machine-group-member operation.
+	//
+	// Adds one machine to the group.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+	//  - `MACHINE_GROUP_MEMBER_EXISTS` when the machine is already in the group.
+	//
+	// POST /api/v1/machine-groups/{machineGroupId}/members
+	AddMachineGroupMember(ctx context.Context, request *AddMachineGroupMemberRequest, params AddMachineGroupMemberParams) (*MachineGroupResource, error)
 	// ApproveEnrollment invokes approve-enrollment operation.
 	//
 	// Adds the machine to the current project under the given name and returns it. The Agent learns the
@@ -127,6 +141,20 @@ type Invoker interface {
 	//
 	// POST /api/v1/directory/groups/{directoryGroupId}/members
 	CreateDirectoryGroupMember(ctx context.Context, request *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (*DirectoryAccountResource, error)
+	// CreateMachineGroup invokes create-machine-group operation.
+	//
+	// Creates a machine group in the current project for organizing machines. A machine may belong to
+	// multiple groups. A project may have at most 200 machine groups.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name;
+	//  - `MACHINE_GROUP_LIMIT_REACHED` when the project already has 200 machine groups.
+	//
+	// POST /api/v1/machine-groups
+	CreateMachineGroup(ctx context.Context, request *CreateMachineGroupRequest) (*MachineGroupResource, error)
 	// CreateMachineRegistration invokes create-machine-registration operation.
 	//
 	// Reserves a machine in the current project under the given name and returns the registration with a
@@ -285,6 +313,14 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/machines/{machineId}
 	DeleteMachine(ctx context.Context, params DeleteMachineParams) error
+	// DeleteMachineGroup invokes delete-machine-group operation.
+	//
+	// Deletes the machine group and detaches all of its machines; the machines themselves are not removed.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// DELETE /api/v1/machine-groups/{machineGroupId}
+	DeleteMachineGroup(ctx context.Context, params DeleteMachineGroupParams) error
 	// DeleteMachineLocalAccount invokes delete-machine-local-account operation.
 	//
 	// Removes the binding of `username` on the machine; removing one that is not bound succeeds. Open
@@ -398,6 +434,12 @@ type Invoker interface {
 	//
 	// GET /api/v1/machines/{machineId}/commands/{commandId}
 	GetMachineCommand(ctx context.Context, params GetMachineCommandParams) (*MachineCommandResource, error)
+	// GetMachineGroup invokes get-machine-group operation.
+	//
+	// Get a machine group.
+	//
+	// GET /api/v1/machine-groups/{machineGroupId}
+	GetMachineGroup(ctx context.Context, params GetMachineGroupParams) (*MachineGroupResource, error)
 	// GetMachineLocalAccount invokes get-machine-local-account operation.
 	//
 	// Returns the binding of a local account on the machine. Fails with `LOCAL_ACCOUNT_NOT_FOUND` when the
@@ -526,6 +568,13 @@ type Invoker interface {
 	//
 	// GET /api/v1/machines/{machineId}/events
 	ListMachineEvents(ctx context.Context, params ListMachineEventsParams) (*MachineEventList, error)
+	// ListMachineGroups invokes list-machine-groups operation.
+	//
+	// Returns the machine groups of the current project, ordered by `sort_order` ascending and then `name`
+	// ascending.
+	//
+	// GET /api/v1/machine-groups
+	ListMachineGroups(ctx context.Context, params ListMachineGroupsParams) (*MachineGroupList, error)
 	// ListMachineLocalAccounts invokes list-machine-local-accounts operation.
 	//
 	// Returns the existing local Linux accounts on the machine that are bound to members of the project,
@@ -626,6 +675,14 @@ type Invoker interface {
 	//
 	// GET /api/v1/machines/{machineId}/commands/{commandId}/output
 	ReadMachineCommandOutput(ctx context.Context, params ReadMachineCommandOutputParams) (*MachineCommandOutput, error)
+	// RemoveMachineGroupMember invokes remove-machine-group-member operation.
+	//
+	// Removes a machine from the group. Removing a machine that is not in the group succeeds.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// DELETE /api/v1/machine-groups/{machineGroupId}/members/{machineId}
+	RemoveMachineGroupMember(ctx context.Context, params RemoveMachineGroupMemberParams) error
 	// RenewParticipant invokes renew-participant operation.
 	//
 	// Extends the participant's lease and returns renewed PeerAuthorizations for the PeerConnections whose
@@ -744,6 +801,33 @@ type Invoker interface {
 	//
 	// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}:send
 	SendMcpRequest(ctx context.Context, request *SendMcpRequestRequest, params SendMcpRequestParams) (*SendMcpRequestResponse, error)
+	// SetMachineGroupMembers invokes set-machine-group-members operation.
+	//
+	// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_NOT_FOUND` when any machine id does not exist in the current project.
+	//
+	// PUT /api/v1/machine-groups/{machineGroupId}/members
+	SetMachineGroupMembers(ctx context.Context, request *SetMachineGroupMembersRequest, params SetMachineGroupMembersParams) (*MachineGroupResource, error)
+	// SetMachineGroups invokes set-machine-groups operation.
+	//
+	// Replaces the set of machine groups that the machine belongs to atomically. A machine may belong to
+	// zero, one or multiple groups. Pass an empty list to remove the machine from all groups.
+	//
+	// Requires `fleet:machines.manage` on the machine.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+	//  - `MACHINE_GROUP_NOT_FOUND` when any group id does not exist in the current project.
+	//
+	// PUT /api/v1/machines/{machineId}/groups
+	SetMachineGroups(ctx context.Context, request *SetMachineGroupsRequest, params SetMachineGroupsParams) (*MachineResource, error)
 	// StopMachineCommand invokes stop-machine-command operation.
 	//
 	// Stops a running background command belonging to the caller on the machine. Stopping an already
@@ -790,6 +874,19 @@ type Invoker interface {
 	//
 	// PATCH /api/v1/machines/{machineId}
 	UpdateMachine(ctx context.Context, request *UpdateMachineRequest, params UpdateMachineParams) (*MachineResource, error)
+	// UpdateMachineGroup invokes update-machine-group operation.
+	//
+	// Changes the fields present in the request. Pass `color: null` to clear the color.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name.
+	//
+	// PATCH /api/v1/machine-groups/{machineGroupId}
+	UpdateMachineGroup(ctx context.Context, request *UpdateMachineGroupRequest, params UpdateMachineGroupParams) (*MachineGroupResource, error)
 	// UpdateMachineLocalAccount invokes update-machine-local-account operation.
 	//
 	// Binds the existing local Linux account `username` on the machine to the project member `user_id`, or
@@ -888,6 +985,149 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 		return c.serverURL
 	}
 	return u
+}
+
+// AddMachineGroupMember invokes add-machine-group-member operation.
+//
+// Adds one machine to the group.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+//   - `MACHINE_GROUP_MEMBER_EXISTS` when the machine is already in the group.
+//
+// POST /api/v1/machine-groups/{machineGroupId}/members
+func (c *Client) AddMachineGroupMember(ctx context.Context, request *AddMachineGroupMemberRequest, params AddMachineGroupMemberParams) (*MachineGroupResource, error) {
+	res, err := c.sendAddMachineGroupMember(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendAddMachineGroupMember(ctx context.Context, request *AddMachineGroupMemberRequest, params AddMachineGroupMemberParams) (res *MachineGroupResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("add-machine-group-member"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}/members"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AddMachineGroupMemberOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/members"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAddMachineGroupMemberRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AddMachineGroupMemberOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeAddMachineGroupMemberResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
 }
 
 // ApproveEnrollment invokes approve-enrollment operation.
@@ -2090,6 +2330,139 @@ func (c *Client) sendCreateDirectoryGroupMember(ctx context.Context, request *Cr
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateDirectoryGroupMemberResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateMachineGroup invokes create-machine-group operation.
+//
+// Creates a machine group in the current project for organizing machines. A machine may belong to
+// multiple groups. A project may have at most 200 machine groups.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name;
+//   - `MACHINE_GROUP_LIMIT_REACHED` when the project already has 200 machine groups.
+//
+// POST /api/v1/machine-groups
+func (c *Client) CreateMachineGroup(ctx context.Context, request *CreateMachineGroupRequest) (*MachineGroupResource, error) {
+	res, err := c.sendCreateMachineGroup(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateMachineGroup(ctx context.Context, request *CreateMachineGroupRequest) (res *MachineGroupResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-machine-group"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateMachineGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/machine-groups"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateMachineGroupRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateMachineGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateMachineGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3351,6 +3724,139 @@ func (c *Client) sendDeleteMachine(ctx context.Context, params DeleteMachinePara
 
 	stage = "DecodeResponse"
 	result, err := decodeDeleteMachineResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteMachineGroup invokes delete-machine-group operation.
+//
+// Deletes the machine group and detaches all of its machines; the machines themselves are not removed.
+//
+// Requires `fleet:machines.manage`.
+//
+// DELETE /api/v1/machine-groups/{machineGroupId}
+func (c *Client) DeleteMachineGroup(ctx context.Context, params DeleteMachineGroupParams) error {
+	_, err := c.sendDeleteMachineGroup(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteMachineGroup(ctx context.Context, params DeleteMachineGroupParams) (res *DeleteMachineGroupNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-machine-group"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteMachineGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteMachineGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteMachineGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -5246,6 +5752,137 @@ func (c *Client) sendGetMachineCommand(ctx context.Context, params GetMachineCom
 
 	stage = "DecodeResponse"
 	result, err := decodeGetMachineCommandResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetMachineGroup invokes get-machine-group operation.
+//
+// Get a machine group.
+//
+// GET /api/v1/machine-groups/{machineGroupId}
+func (c *Client) GetMachineGroup(ctx context.Context, params GetMachineGroupParams) (*MachineGroupResource, error) {
+	res, err := c.sendGetMachineGroup(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetMachineGroup(ctx context.Context, params GetMachineGroupParams) (res *MachineGroupResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-machine-group"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetMachineGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetMachineGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetMachineGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7422,6 +8059,175 @@ func (c *Client) sendListMachineEvents(ctx context.Context, params ListMachineEv
 	return result, nil
 }
 
+// ListMachineGroups invokes list-machine-groups operation.
+//
+// Returns the machine groups of the current project, ordered by `sort_order` ascending and then `name`
+// ascending.
+//
+// GET /api/v1/machine-groups
+func (c *Client) ListMachineGroups(ctx context.Context, params ListMachineGroupsParams) (*MachineGroupList, error) {
+	res, err := c.sendListMachineGroups(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListMachineGroups(ctx context.Context, params ListMachineGroupsParams) (res *MachineGroupList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-machine-groups"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListMachineGroupsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/machine-groups"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "keyword" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Keyword.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListMachineGroupsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListMachineGroupsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListMachineLocalAccounts invokes list-machine-local-accounts operation.
 //
 // Returns the existing local Linux accounts on the machine that are bound to members of the project,
@@ -7878,6 +8684,40 @@ func (c *Client) sendListMachines(ctx context.Context, params ListMachinesParams
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Keyword.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "machine_group_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "machine_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.MachineGroupID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "ungrouped" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "ungrouped",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Ungrouped.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -9453,6 +10293,158 @@ func (c *Client) sendReadMachineCommandOutput(ctx context.Context, params ReadMa
 	return result, nil
 }
 
+// RemoveMachineGroupMember invokes remove-machine-group-member operation.
+//
+// Removes a machine from the group. Removing a machine that is not in the group succeeds.
+//
+// Requires `fleet:machines.manage`.
+//
+// DELETE /api/v1/machine-groups/{machineGroupId}/members/{machineId}
+func (c *Client) RemoveMachineGroupMember(ctx context.Context, params RemoveMachineGroupMemberParams) error {
+	_, err := c.sendRemoveMachineGroupMember(ctx, params)
+	return err
+}
+
+func (c *Client) sendRemoveMachineGroupMember(ctx context.Context, params RemoveMachineGroupMemberParams) (res *RemoveMachineGroupMemberNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("remove-machine-group-member"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}/members/{machineId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, RemoveMachineGroupMemberOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/members/"
+	{
+		// Encode "machineId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, RemoveMachineGroupMemberOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeRemoveMachineGroupMemberResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // RenewParticipant invokes renew-participant operation.
 //
 // Extends the participant's lease and returns renewed PeerAuthorizations for the PeerConnections whose
@@ -10154,6 +11146,309 @@ func (c *Client) sendSendMcpRequest(ctx context.Context, request *SendMcpRequest
 
 	stage = "DecodeResponse"
 	result, err := decodeSendMcpRequestResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SetMachineGroupMembers invokes set-machine-group-members operation.
+//
+// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_NOT_FOUND` when any machine id does not exist in the current project.
+//
+// PUT /api/v1/machine-groups/{machineGroupId}/members
+func (c *Client) SetMachineGroupMembers(ctx context.Context, request *SetMachineGroupMembersRequest, params SetMachineGroupMembersParams) (*MachineGroupResource, error) {
+	res, err := c.sendSetMachineGroupMembers(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetMachineGroupMembers(ctx context.Context, request *SetMachineGroupMembersRequest, params SetMachineGroupMembersParams) (res *MachineGroupResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-machine-group-members"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}/members"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetMachineGroupMembersOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/members"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetMachineGroupMembersRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetMachineGroupMembersOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetMachineGroupMembersResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SetMachineGroups invokes set-machine-groups operation.
+//
+// Replaces the set of machine groups that the machine belongs to atomically. A machine may belong to
+// zero, one or multiple groups. Pass an empty list to remove the machine from all groups.
+//
+// Requires `fleet:machines.manage` on the machine.
+//
+// Fails with:
+//
+//   - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+//   - `MACHINE_GROUP_NOT_FOUND` when any group id does not exist in the current project.
+//
+// PUT /api/v1/machines/{machineId}/groups
+func (c *Client) SetMachineGroups(ctx context.Context, request *SetMachineGroupsRequest, params SetMachineGroupsParams) (*MachineResource, error) {
+	res, err := c.sendSetMachineGroups(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetMachineGroups(ctx context.Context, request *SetMachineGroupsRequest, params SetMachineGroupsParams) (res *MachineResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-machine-groups"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/machines/{machineId}/groups"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetMachineGroupsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/machines/"
+	{
+		// Encode "machineId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/groups"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetMachineGroupsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetMachineGroupsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetMachineGroupsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10882,6 +12177,156 @@ func (c *Client) sendUpdateMachine(ctx context.Context, request *UpdateMachineRe
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdateMachineResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateMachineGroup invokes update-machine-group operation.
+//
+// Changes the fields present in the request. Pass `color: null` to clear the color.
+//
+// Requires `fleet:machines.manage`.
+//
+// Fails with:
+//
+//   - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+//   - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name.
+//
+// PATCH /api/v1/machine-groups/{machineGroupId}
+func (c *Client) UpdateMachineGroup(ctx context.Context, request *UpdateMachineGroupRequest, params UpdateMachineGroupParams) (*MachineGroupResource, error) {
+	res, err := c.sendUpdateMachineGroup(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateMachineGroup(ctx context.Context, request *UpdateMachineGroupRequest, params UpdateMachineGroupParams) (res *MachineGroupResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-machine-group"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/machine-groups/{machineGroupId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMachineGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/machine-groups/"
+	{
+		// Encode "machineGroupId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "machineGroupId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MachineGroupId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateMachineGroupRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateMachineGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateMachineGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

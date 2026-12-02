@@ -10,6 +10,20 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeAddMachineGroupMemberRequest(
+	req *AddMachineGroupMemberRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeApproveEnrollmentRequest(
 	req *ApproveEnrollmentRequest,
 	r *http.Request,
@@ -82,6 +96,20 @@ func encodeCreateDirectoryGroupRequest(
 
 func encodeCreateDirectoryGroupMemberRequest(
 	req *CreateDirectoryGroupMemberRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateMachineGroupRequest(
+	req *CreateMachineGroupRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -254,6 +282,34 @@ func encodeSendMcpRequestRequest(
 	return nil
 }
 
+func encodeSetMachineGroupMembersRequest(
+	req *SetMachineGroupMembersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSetMachineGroupsRequest(
+	req *SetMachineGroupsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateDirectoryAccountRequest(
 	req *UpdateDirectoryAccountRequest,
 	r *http.Request,
@@ -284,6 +340,20 @@ func encodeUpdateDirectoryGroupRequest(
 
 func encodeUpdateMachineRequest(
 	req *UpdateMachineRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateMachineGroupRequest(
+	req *UpdateMachineGroupRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -8,6 +8,20 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AddMachineGroupMember implements add-machine-group-member operation.
+	//
+	// Adds one machine to the group.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+	//  - `MACHINE_GROUP_MEMBER_EXISTS` when the machine is already in the group.
+	//
+	// POST /api/v1/machine-groups/{machineGroupId}/members
+	AddMachineGroupMember(ctx context.Context, req *AddMachineGroupMemberRequest, params AddMachineGroupMemberParams) (*MachineGroupResource, error)
 	// ApproveEnrollment implements approve-enrollment operation.
 	//
 	// Adds the machine to the current project under the given name and returns it. The Agent learns the
@@ -106,6 +120,20 @@ type Handler interface {
 	//
 	// POST /api/v1/directory/groups/{directoryGroupId}/members
 	CreateDirectoryGroupMember(ctx context.Context, req *CreateDirectoryGroupMemberRequest, params CreateDirectoryGroupMemberParams) (*DirectoryAccountResource, error)
+	// CreateMachineGroup implements create-machine-group operation.
+	//
+	// Creates a machine group in the current project for organizing machines. A machine may belong to
+	// multiple groups. A project may have at most 200 machine groups.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name;
+	//  - `MACHINE_GROUP_LIMIT_REACHED` when the project already has 200 machine groups.
+	//
+	// POST /api/v1/machine-groups
+	CreateMachineGroup(ctx context.Context, req *CreateMachineGroupRequest) (*MachineGroupResource, error)
 	// CreateMachineRegistration implements create-machine-registration operation.
 	//
 	// Reserves a machine in the current project under the given name and returns the registration with a
@@ -264,6 +292,14 @@ type Handler interface {
 	//
 	// DELETE /api/v1/machines/{machineId}
 	DeleteMachine(ctx context.Context, params DeleteMachineParams) error
+	// DeleteMachineGroup implements delete-machine-group operation.
+	//
+	// Deletes the machine group and detaches all of its machines; the machines themselves are not removed.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// DELETE /api/v1/machine-groups/{machineGroupId}
+	DeleteMachineGroup(ctx context.Context, params DeleteMachineGroupParams) error
 	// DeleteMachineLocalAccount implements delete-machine-local-account operation.
 	//
 	// Removes the binding of `username` on the machine; removing one that is not bound succeeds. Open
@@ -377,6 +413,12 @@ type Handler interface {
 	//
 	// GET /api/v1/machines/{machineId}/commands/{commandId}
 	GetMachineCommand(ctx context.Context, params GetMachineCommandParams) (*MachineCommandResource, error)
+	// GetMachineGroup implements get-machine-group operation.
+	//
+	// Get a machine group.
+	//
+	// GET /api/v1/machine-groups/{machineGroupId}
+	GetMachineGroup(ctx context.Context, params GetMachineGroupParams) (*MachineGroupResource, error)
 	// GetMachineLocalAccount implements get-machine-local-account operation.
 	//
 	// Returns the binding of a local account on the machine. Fails with `LOCAL_ACCOUNT_NOT_FOUND` when the
@@ -505,6 +547,13 @@ type Handler interface {
 	//
 	// GET /api/v1/machines/{machineId}/events
 	ListMachineEvents(ctx context.Context, params ListMachineEventsParams) (*MachineEventList, error)
+	// ListMachineGroups implements list-machine-groups operation.
+	//
+	// Returns the machine groups of the current project, ordered by `sort_order` ascending and then `name`
+	// ascending.
+	//
+	// GET /api/v1/machine-groups
+	ListMachineGroups(ctx context.Context, params ListMachineGroupsParams) (*MachineGroupList, error)
 	// ListMachineLocalAccounts implements list-machine-local-accounts operation.
 	//
 	// Returns the existing local Linux accounts on the machine that are bound to members of the project,
@@ -605,6 +654,14 @@ type Handler interface {
 	//
 	// GET /api/v1/machines/{machineId}/commands/{commandId}/output
 	ReadMachineCommandOutput(ctx context.Context, params ReadMachineCommandOutputParams) (*MachineCommandOutput, error)
+	// RemoveMachineGroupMember implements remove-machine-group-member operation.
+	//
+	// Removes a machine from the group. Removing a machine that is not in the group succeeds.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// DELETE /api/v1/machine-groups/{machineGroupId}/members/{machineId}
+	RemoveMachineGroupMember(ctx context.Context, params RemoveMachineGroupMemberParams) error
 	// RenewParticipant implements renew-participant operation.
 	//
 	// Extends the participant's lease and returns renewed PeerAuthorizations for the PeerConnections whose
@@ -723,6 +780,33 @@ type Handler interface {
 	//
 	// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}:send
 	SendMcpRequest(ctx context.Context, req *SendMcpRequestRequest, params SendMcpRequestParams) (*SendMcpRequestResponse, error)
+	// SetMachineGroupMembers implements set-machine-group-members operation.
+	//
+	// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_NOT_FOUND` when any machine id does not exist in the current project.
+	//
+	// PUT /api/v1/machine-groups/{machineGroupId}/members
+	SetMachineGroupMembers(ctx context.Context, req *SetMachineGroupMembersRequest, params SetMachineGroupMembersParams) (*MachineGroupResource, error)
+	// SetMachineGroups implements set-machine-groups operation.
+	//
+	// Replaces the set of machine groups that the machine belongs to atomically. A machine may belong to
+	// zero, one or multiple groups. Pass an empty list to remove the machine from all groups.
+	//
+	// Requires `fleet:machines.manage` on the machine.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+	//  - `MACHINE_GROUP_NOT_FOUND` when any group id does not exist in the current project.
+	//
+	// PUT /api/v1/machines/{machineId}/groups
+	SetMachineGroups(ctx context.Context, req *SetMachineGroupsRequest, params SetMachineGroupsParams) (*MachineResource, error)
 	// StopMachineCommand implements stop-machine-command operation.
 	//
 	// Stops a running background command belonging to the caller on the machine. Stopping an already
@@ -769,6 +853,19 @@ type Handler interface {
 	//
 	// PATCH /api/v1/machines/{machineId}
 	UpdateMachine(ctx context.Context, req *UpdateMachineRequest, params UpdateMachineParams) (*MachineResource, error)
+	// UpdateMachineGroup implements update-machine-group operation.
+	//
+	// Changes the fields present in the request. Pass `color: null` to clear the color.
+	//
+	// Requires `fleet:machines.manage`.
+	//
+	// Fails with:
+	//
+	//  - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+	//  - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name.
+	//
+	// PATCH /api/v1/machine-groups/{machineGroupId}
+	UpdateMachineGroup(ctx context.Context, req *UpdateMachineGroupRequest, params UpdateMachineGroupParams) (*MachineGroupResource, error)
 	// UpdateMachineLocalAccount implements update-machine-local-account operation.
 	//
 	// Binds the existing local Linux account `username` on the machine to the project member `user_id`, or

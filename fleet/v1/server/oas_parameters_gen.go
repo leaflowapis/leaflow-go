@@ -15,6 +15,71 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// AddMachineGroupMemberParams is parameters of add-machine-group-member operation.
+type AddMachineGroupMemberParams struct {
+	MachineGroupId uuid.UUID
+}
+
+func unpackAddMachineGroupMemberParams(packed middleware.Parameters) (params AddMachineGroupMemberParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeAddMachineGroupMemberParams(args [1]string, argsEscaped bool, r *http.Request) (params AddMachineGroupMemberParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ApproveEnrollmentParams is parameters of approve-enrollment operation.
 type ApproveEnrollmentParams struct {
 	EnrollmentId uuid.UUID
@@ -1427,6 +1492,71 @@ func decodeDeleteMachineParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
+// DeleteMachineGroupParams is parameters of delete-machine-group operation.
+type DeleteMachineGroupParams struct {
+	MachineGroupId uuid.UUID
+}
+
+func unpackDeleteMachineGroupParams(packed middleware.Parameters) (params DeleteMachineGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteMachineGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteMachineGroupParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteMachineLocalAccountParams is parameters of delete-machine-local-account operation.
 type DeleteMachineLocalAccountParams struct {
 	MachineId uuid.UUID
@@ -2816,6 +2946,71 @@ func decodeGetMachineCommandParams(args [2]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "commandId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetMachineGroupParams is parameters of get-machine-group operation.
+type GetMachineGroupParams struct {
+	MachineGroupId uuid.UUID
+}
+
+func unpackGetMachineGroupParams(packed middleware.Parameters) (params GetMachineGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeGetMachineGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params GetMachineGroupParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
 			In:   "path",
 			Err:  err,
 		}
@@ -4983,6 +5178,262 @@ func decodeListMachineEventsParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
+// ListMachineGroupsParams is parameters of list-machine-groups operation.
+type ListMachineGroupsParams struct {
+	// 1-based page number. Defaults to 1.
+	Page OptInt64 `json:",omitempty,omitzero"`
+	// Items per page. Defaults to 50; at most 200.
+	PageSize OptInt64 `json:",omitempty,omitzero"`
+	// Match the group name or description, case-insensitively.
+	Keyword OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListMachineGroupsParams(packed middleware.Parameters) (params ListMachineGroupsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "page",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Page = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_size",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PageSize = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "keyword",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Keyword = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListMachineGroupsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListMachineGroupsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Set default value for query: page.
+	{
+		val := int64(1)
+		params.Page.SetTo(val)
+	}
+	// Decode query: page.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Page.SetTo(paramsDotPageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           2147483647,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: page_size.
+	{
+		val := int64(50)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: page_size.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_size",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: keyword.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotKeywordVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKeywordVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Keyword.SetTo(paramsDotKeywordVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Keyword.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     128,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyword",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ListMachineLocalAccountsParams is parameters of list-machine-local-accounts operation.
 type ListMachineLocalAccountsParams struct {
 	MachineId uuid.UUID
@@ -5529,6 +5980,11 @@ type ListMachinesParams struct {
 	PageSize OptInt64 `json:",omitempty,omitzero"`
 	// Match the machine name or host name, case-insensitively.
 	Keyword OptString `json:",omitempty,omitzero"`
+	// Return only machines belonging to this machine group; cannot be combined with `ungrouped=true`.
+	MachineGroupID OptUUID `json:",omitempty,omitzero"`
+	// When true, return only machines that do not belong to any machine group; cannot be combined with
+	// `machine_group_id`.
+	Ungrouped OptBool `json:",omitempty,omitzero"`
 }
 
 func unpackListMachinesParams(packed middleware.Parameters) (params ListMachinesParams) {
@@ -5557,6 +6013,24 @@ func unpackListMachinesParams(packed middleware.Parameters) (params ListMachines
 		}
 		if v, ok := packed[key]; ok {
 			params.Keyword = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "machine_group_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.MachineGroupID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "ungrouped",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Ungrouped = v.(OptBool)
 		}
 	}
 	return params
@@ -5770,6 +6244,88 @@ func decodeListMachinesParams(args [0]string, argsEscaped bool, r *http.Request)
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "keyword",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: machine_group_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "machine_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMachineGroupIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMachineGroupIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.MachineGroupID.SetTo(paramsDotMachineGroupIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machine_group_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: ungrouped.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "ungrouped",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUngroupedVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUngroupedVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Ungrouped.SetTo(paramsDotUngroupedVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ungrouped",
 			In:   "query",
 			Err:  err,
 		}
@@ -8063,6 +8619,124 @@ func decodeReadMachineCommandOutputParams(args [2]string, argsEscaped bool, r *h
 	return params, nil
 }
 
+// RemoveMachineGroupMemberParams is parameters of remove-machine-group-member operation.
+type RemoveMachineGroupMemberParams struct {
+	MachineGroupId uuid.UUID
+	MachineId      uuid.UUID
+}
+
+func unpackRemoveMachineGroupMemberParams(packed middleware.Parameters) (params RemoveMachineGroupMemberParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "machineId",
+			In:   "path",
+		}
+		params.MachineId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeRemoveMachineGroupMemberParams(args [2]string, argsEscaped bool, r *http.Request) (params RemoveMachineGroupMemberParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: machineId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RenewParticipantParams is parameters of renew-participant operation.
 type RenewParticipantParams struct {
 	SessionId     string
@@ -8489,6 +9163,136 @@ func decodeSendMcpRequestParams(args [2]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// SetMachineGroupMembersParams is parameters of set-machine-group-members operation.
+type SetMachineGroupMembersParams struct {
+	MachineGroupId uuid.UUID
+}
+
+func unpackSetMachineGroupMembersParams(packed middleware.Parameters) (params SetMachineGroupMembersParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeSetMachineGroupMembersParams(args [1]string, argsEscaped bool, r *http.Request) (params SetMachineGroupMembersParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SetMachineGroupsParams is parameters of set-machine-groups operation.
+type SetMachineGroupsParams struct {
+	MachineId uuid.UUID
+}
+
+func unpackSetMachineGroupsParams(packed middleware.Parameters) (params SetMachineGroupsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineId",
+			In:   "path",
+		}
+		params.MachineId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeSetMachineGroupsParams(args [1]string, argsEscaped bool, r *http.Request) (params SetMachineGroupsParams, _ error) {
+	// Decode path: machineId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // StopMachineCommandParams is parameters of stop-machine-command operation.
 type StopMachineCommandParams struct {
 	MachineId uuid.UUID
@@ -8900,6 +9704,71 @@ func decodeUpdateMachineParams(args [1]string, argsEscaped bool, r *http.Request
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "machineId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateMachineGroupParams is parameters of update-machine-group operation.
+type UpdateMachineGroupParams struct {
+	MachineGroupId uuid.UUID
+}
+
+func unpackUpdateMachineGroupParams(packed middleware.Parameters) (params UpdateMachineGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "machineGroupId",
+			In:   "path",
+		}
+		params.MachineGroupId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateMachineGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateMachineGroupParams, _ error) {
+	// Decode path: machineGroupId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "machineGroupId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MachineGroupId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machineGroupId",
 			In:   "path",
 			Err:  err,
 		}
