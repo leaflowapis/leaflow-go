@@ -15,6 +15,19 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+func encodeBatchBoostExternalAccountsResponse(response *BoostResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeBatchDeleteMessagesResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -28,33 +41,7 @@ func encodeBatchDeleteMessagesResponse(response *BatchAffectedResponseBody, w ht
 	return nil
 }
 
-func encodeBatchMoveMessagesResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeBatchReadMessagesResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeBoostAllExternalAccountsResponse(response *BoostResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeBatchUpdateMessagesResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -96,6 +83,19 @@ func encodeClassifyMessageResponse(response *ClassificationStatusResource, w htt
 func encodeConfirmForwardVerificationResponse(response *ForwardVerificationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeCreateDraftResponse(response *MessageDetailResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -171,6 +171,12 @@ func encodeCreateMailboxFolderResponse(response *FolderResource, w http.Response
 	return nil
 }
 
+func encodeDeleteAttachmentResponse(response *DeleteAttachmentNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeDeleteAvatarResponse(response *DeleteAvatarNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -178,12 +184,6 @@ func encodeDeleteAvatarResponse(response *DeleteAvatarNoContent, w http.Response
 }
 
 func encodeDeleteDraftResponse(response *DeleteDraftNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeDeleteDraftAttachmentResponse(response *DeleteDraftAttachmentNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -233,12 +233,6 @@ func encodeDeleteMessageResponse(response *DeleteMessageResponseBody, w http.Res
 }
 
 func encodeDeleteMessageEventResponse(response *DeleteMessageEventNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeDeletePushSubscriptionResponse(response *DeletePushSubscriptionNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -352,19 +346,6 @@ func encodeExtractMessageEventsResponse(response *MessageEventsStatusResource, w
 	return nil
 }
 
-func encodeForceSyncExternalAccountResponse(response *BoostResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(202)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetBootstrapResponse(response *BootstrapResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -407,6 +388,19 @@ func encodeGetCalendarTokenResponse(response *CalendarTokenResource, w http.Resp
 }
 
 func encodeGetClassificationStatusResponse(response *ClassificationStatusResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetDraftResponse(response *MessageDetailResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -557,36 +551,6 @@ func encodeGetPublicAvatarResponse(response *GetPublicAvatarOKHeaders, w http.Re
 	return nil
 }
 
-func encodeGetSenderAvatarResponse(response *GetSenderAvatarOKHeaders, w http.ResponseWriter, span trace.Span) error {
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Content-Type" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Content-Type",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(response.ContentType))
-			}); err != nil {
-				return errors.Wrap(err, "encode Content-Type header")
-			}
-		}
-	}
-	w.WriteHeader(200)
-
-	writer := w
-	if closer, ok := response.Response.Data.(io.Closer); ok {
-		defer closer.Close()
-	}
-	if _, err := io.Copy(writer, response.Response); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetStorageUsageResponse(response *StorageUsageResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -669,19 +633,6 @@ func encodeListForwardTargetsResponse(response *ForwardTargetListResponseBody, w
 	return nil
 }
 
-func encodeListHighlightsResponse(response *HighlightListResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListImageProxyRulesResponse(response *ImageProxyRuleListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -734,7 +685,7 @@ func encodeListSenderCategoryRulesResponse(response *SenderCategoryRuleListRespo
 	return nil
 }
 
-func encodeListUpcomingEventsResponse(response *MessageEventListResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeMarkMailboxFolderAllReadResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -747,7 +698,7 @@ func encodeListUpcomingEventsResponse(response *MessageEventListResponseBody, w 
 	return nil
 }
 
-func encodeListViewMessagesResponse(response *MessageListResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeQueryEventsResponse(response *MessageEventListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -760,7 +711,7 @@ func encodeListViewMessagesResponse(response *MessageListResponseBody, w http.Re
 	return nil
 }
 
-func encodeMarkFolderAllReadResponse(response *BatchAffectedResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeQueryHighlightsResponse(response *HighlightListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -773,38 +724,20 @@ func encodeMarkFolderAllReadResponse(response *BatchAffectedResponseBody, w http
 	return nil
 }
 
-func encodeMarkMessageReadResponse(response *MarkMessageReadNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
+func encodeQueryMessagesResponse(response *MessageListResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
-	return nil
-}
-
-func encodeMarkMessageUnreadResponse(response *MarkMessageUnreadNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeMoveMessageResponse(response *MoveMessageNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
 }
 
 func encodeRecategorizeMessageResponse(response *RecategorizeMessageResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeRenameMailboxFolderResponse(response *FolderResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -854,19 +787,6 @@ func encodeResendForwardTargetResponse(response *ResendForwardTargetNoContent, w
 	return nil
 }
 
-func encodeResetCalendarTokenResponse(response *CalendarTokenResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeRespondMessageMdnResponse(response *RespondMessageMdnNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -892,20 +812,7 @@ func encodeRetryFailedMessageResponse(response *MessageDetailResource, w http.Re
 	return nil
 }
 
-func encodeSaveDraftResponse(response *MessageDetailResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSearchMessagesResponse(response *MessageListResponseBody, w http.ResponseWriter, span trace.Span) error {
+func encodeRotateCalendarTokenResponse(response *CalendarTokenResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -933,6 +840,32 @@ func encodeSendMessageResponse(response *MessageDetailResource, w http.ResponseW
 
 func encodeSendTestPushResponse(response *SendTestPushNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSetAvatarResponse(response *AvatarResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSyncExternalAccountResponse(response *SyncExternalAccountResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(202)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
 }
@@ -976,6 +909,25 @@ func encodeTranslateMessageResponse(response *TranslationStatusResource, w http.
 	return nil
 }
 
+func encodeUnsubscribePushSubscriptionResponse(response *UnsubscribePushSubscriptionNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeUpdateDraftResponse(response *MessageDetailResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeUpdateExternalAccountResponse(response *MailboxResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -989,7 +941,7 @@ func encodeUpdateExternalAccountResponse(response *MailboxResource, w http.Respo
 	return nil
 }
 
-func encodeUpdateMailboxPrefsResponse(response *MailboxPrefsResource, w http.ResponseWriter, span trace.Span) error {
+func encodeUpdateMailboxResponse(response *MailboxResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1002,7 +954,7 @@ func encodeUpdateMailboxPrefsResponse(response *MailboxPrefsResource, w http.Res
 	return nil
 }
 
-func encodeUpdateMailboxSettingsResponse(response *MailboxResource, w http.ResponseWriter, span trace.Span) error {
+func encodeUpdateMailboxFolderResponse(response *FolderResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1015,13 +967,20 @@ func encodeUpdateMailboxSettingsResponse(response *MailboxResource, w http.Respo
 	return nil
 }
 
-func encodeUpdateMessageFlagResponse(response *UpdateMessageFlagNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
+func encodeUpdateMailboxPreferencesResponse(response *MailboxPreferencesResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
 }
 
-func encodeUpdateMessageImagePolicyResponse(response *UpdateMessageImagePolicyNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeUpdateMessageResponse(response *UpdateMessageNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1043,19 +1002,6 @@ func encodeUpdatePreferencesResponse(response *UserPreferencesResource, w http.R
 func encodeUploadAttachmentResponse(response *AttachmentResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeUploadAvatarResponse(response *AvatarResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Encode(e)

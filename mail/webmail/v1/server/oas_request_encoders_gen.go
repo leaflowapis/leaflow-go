@@ -24,8 +24,8 @@ func encodeBatchDeleteMessagesRequest(
 	return nil
 }
 
-func encodeBatchMoveMessagesRequest(
-	req *BatchMoveRequestBody,
+func encodeBatchUpdateMessagesRequest(
+	req *BatchUpdateMessagesRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -38,8 +38,8 @@ func encodeBatchMoveMessagesRequest(
 	return nil
 }
 
-func encodeBatchReadMessagesRequest(
-	req *BatchReadRequestBody,
+func encodeCreateDraftRequest(
+	req *CreateDraftRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -122,8 +122,8 @@ func encodeCreateMailboxFolderRequest(
 	return nil
 }
 
-func encodeDeletePushSubscriptionRequest(
-	req *DeletePushSubscriptionRequestBody,
+func encodeQueryEventsRequest(
+	req *EventQueryRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -136,8 +136,22 @@ func encodeDeletePushSubscriptionRequest(
 	return nil
 }
 
-func encodeMoveMessageRequest(
-	req *MoveMessageRequestBody,
+func encodeQueryHighlightsRequest(
+	req *HighlightQueryRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeQueryMessagesRequest(
+	req *MessageQueryRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -152,20 +166,6 @@ func encodeMoveMessageRequest(
 
 func encodeRecategorizeMessageRequest(
 	req *RecategorizeMessageRequestBody,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeRenameMailboxFolderRequest(
-	req *RenameFolderRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -234,8 +234,8 @@ func encodeRespondMessageMdnRequest(
 	return nil
 }
 
-func encodeSaveDraftRequest(
-	req *SaveDraftRequestBody,
+func encodeSendMessageRequest(
+	req *SendMessageRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -248,17 +248,13 @@ func encodeSaveDraftRequest(
 	return nil
 }
 
-func encodeSendMessageRequest(
-	req *SendMessageRequestBody,
+func encodeSetAvatarRequest(
+	req SetAvatarReq,
 	r *http.Request,
 ) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	const contentType = "application/octet-stream"
+	body := req
+	ht.SetBody(r, body, contentType)
 	return nil
 }
 
@@ -290,6 +286,34 @@ func encodeTranslateMessageRequest(
 	return nil
 }
 
+func encodeUnsubscribePushSubscriptionRequest(
+	req *UnsubscribePushSubscriptionRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateDraftRequest(
+	req *UpdateDraftRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateExternalAccountRequest(
 	req *UpdateExternalAccountRequestBody,
 	r *http.Request,
@@ -304,8 +328,8 @@ func encodeUpdateExternalAccountRequest(
 	return nil
 }
 
-func encodeUpdateMailboxPrefsRequest(
-	req *UpdateMailboxPrefsRequestBody,
+func encodeUpdateMailboxRequest(
+	req *UpdateMailboxRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -318,8 +342,8 @@ func encodeUpdateMailboxPrefsRequest(
 	return nil
 }
 
-func encodeUpdateMailboxSettingsRequest(
-	req *UpdateMailboxSettingsRequestBody,
+func encodeUpdateMailboxFolderRequest(
+	req *UpdateFolderRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -332,8 +356,8 @@ func encodeUpdateMailboxSettingsRequest(
 	return nil
 }
 
-func encodeUpdateMessageFlagRequest(
-	req *UpdateFlagRequestBody,
+func encodeUpdateMailboxPreferencesRequest(
+	req *UpdateMailboxPreferencesRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -346,8 +370,8 @@ func encodeUpdateMessageFlagRequest(
 	return nil
 }
 
-func encodeUpdateMessageImagePolicyRequest(
-	req *UpdateMessageImagePolicyRequestBody,
+func encodeUpdateMessageRequest(
+	req *UpdateMessageRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -376,16 +400,6 @@ func encodeUpdatePreferencesRequest(
 
 func encodeUploadAttachmentRequest(
 	req UploadAttachmentReq,
-	r *http.Request,
-) error {
-	const contentType = "application/octet-stream"
-	body := req
-	ht.SetBody(r, body, contentType)
-	return nil
-}
-
-func encodeUploadAvatarRequest(
-	req UploadAvatarReq,
 	r *http.Request,
 ) error {
 	const contentType = "application/octet-stream"

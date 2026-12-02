@@ -8,540 +8,510 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// BatchBoostExternalAccounts implements batch-boost-external-accounts operation.
+	//
+	// Activate short-term fast polling across all external accounts.
+	//
+	// POST /api/v1/external-accounts:batchBoost
+	BatchBoostExternalAccounts(ctx context.Context) (*BoostResponseBody, error)
 	// BatchDeleteMessages implements batch-delete-messages operation.
 	//
 	// Batch move messages to Trash or permanently delete.
 	//
-	// POST /v1/messages:batchDelete
+	// POST /api/v1/messages:batchDelete
 	BatchDeleteMessages(ctx context.Context, req *BatchDeleteRequestBody) (*BatchAffectedResponseBody, error)
-	// BatchMoveMessages implements batch-move-messages operation.
+	// BatchUpdateMessages implements batch-update-messages operation.
 	//
-	// Batch move messages to a target folder.
+	// Batch update read, flagged, or folder state on messages.
 	//
-	// POST /v1/messages:batchMove
-	BatchMoveMessages(ctx context.Context, req *BatchMoveRequestBody) (*BatchAffectedResponseBody, error)
-	// BatchReadMessages implements batch-read-messages operation.
-	//
-	// Batch mark messages read or unread.
-	//
-	// POST /v1/messages:batchRead
-	BatchReadMessages(ctx context.Context, req *BatchReadRequestBody) (*BatchAffectedResponseBody, error)
-	// BoostAllExternalAccounts implements boost-all-external-accounts operation.
-	//
-	// Activate short-term fast polling on all external accounts.
-	//
-	// POST /v1/external-accounts:boostAll
-	BoostAllExternalAccounts(ctx context.Context) (*BoostResponseBody, error)
+	// POST /api/v1/messages:batchUpdate
+	BatchUpdateMessages(ctx context.Context, req *BatchUpdateMessagesRequestBody) (*BatchAffectedResponseBody, error)
 	// BoostExternalAccount implements boost-external-account operation.
 	//
 	// Activate short-term fast polling on an external mailbox.
 	//
-	// POST /v1/external-accounts/{mailboxId}:boost
+	// POST /api/v1/external-accounts/{accountId}:boost
 	BoostExternalAccount(ctx context.Context, params BoostExternalAccountParams) (*BoostResponseBody, error)
 	// ClassifyMessage implements classify-message operation.
 	//
 	// Trigger highlight extraction on a message.
 	//
-	// POST /v1/messages/{messageId}:classify
+	// POST /api/v1/messages/{messageId}:classify
 	ClassifyMessage(ctx context.Context, params ClassifyMessageParams) (*ClassificationStatusResource, error)
 	// ConfirmForwardVerification implements confirm-forward-verification operation.
 	//
 	// Confirm a forwarding target verification token.
 	//
-	// POST /v1/forward-verify/{token}
+	// POST /api/v1/forward-verifications/{token}:confirm
 	ConfirmForwardVerification(ctx context.Context, params ConfirmForwardVerificationParams) (*ForwardVerificationResource, error)
+	// CreateDraft implements create-draft operation.
+	//
+	// Create a draft message.
+	//
+	// POST /api/v1/drafts
+	CreateDraft(ctx context.Context, req *CreateDraftRequestBody) (*MessageDetailResource, error)
 	// CreateExternalAccount implements create-external-account operation.
 	//
 	// Validates the remote IMAP connection before saving the external mailbox and scheduling an initial
 	// sync. Rejects private or non-routable hosts.
 	//
-	// POST /v1/external-accounts
+	// POST /api/v1/external-accounts
 	CreateExternalAccount(ctx context.Context, req *CreateExternalAccountRequestBody) (*MailboxResource, error)
 	// CreateFavorite implements create-favorite operation.
 	//
 	// Pin a folder to sidebar favorites.
 	//
-	// POST /v1/favorites
+	// POST /api/v1/favorites
 	CreateFavorite(ctx context.Context, req *CreateFavoriteRequestBody) (*FavoriteResource, error)
 	// CreateForwardTarget implements create-forward-target operation.
 	//
 	// Registers a recipient address for automatic inbound forwarding and sends a confirmation link to the
 	// recipient. Forwarding begins only after the recipient confirms ownership.
 	//
-	// POST /v1/mailboxes/{mailboxId}/forward-targets
+	// POST /api/v1/mailboxes/{mailboxId}/forward-targets
 	CreateForwardTarget(ctx context.Context, req *CreateForwardTargetRequestBody, params CreateForwardTargetParams) (*ForwardTargetResource, error)
 	// CreateImageProxyRule implements create-image-proxy-rule operation.
 	//
 	// Create or update an image proxy rule.
 	//
-	// POST /v1/image-proxy-rules
+	// POST /api/v1/image-proxy-rules
 	CreateImageProxyRule(ctx context.Context, req *CreateImageProxyRuleRequestBody) (*ImageProxyRuleResource, error)
 	// CreateMailboxFolder implements create-mailbox-folder operation.
 	//
 	// Creates a custom folder on a hosted mailbox or mirrors a new folder on an external IMAP mailbox.
 	//
-	// POST /v1/mailboxes/{mailboxId}/folders
+	// POST /api/v1/mailboxes/{mailboxId}/folders
 	CreateMailboxFolder(ctx context.Context, req *CreateFolderRequestBody, params CreateMailboxFolderParams) (*FolderResource, error)
+	// DeleteAttachment implements delete-attachment operation.
+	//
+	// Delete an unreferenced or draft attachment to reclaim storage.
+	//
+	// DELETE /api/v1/mailboxes/{mailboxId}/attachments/{attachmentId}
+	DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) error
 	// DeleteAvatar implements delete-avatar operation.
 	//
 	// Remove the user's custom avatar.
 	//
-	// DELETE /v1/avatar
+	// DELETE /api/v1/avatar
 	DeleteAvatar(ctx context.Context) error
 	// DeleteDraft implements delete-draft operation.
 	//
 	// Discard a draft message and its attachments.
 	//
-	// DELETE /v1/drafts/{draftId}
+	// DELETE /api/v1/drafts/{draftId}
 	DeleteDraft(ctx context.Context, params DeleteDraftParams) error
-	// DeleteDraftAttachment implements delete-draft-attachment operation.
-	//
-	// Delete an unreferenced or draft attachment to reclaim storage.
-	//
-	// DELETE /v1/draft-attachments/{attachmentId}
-	DeleteDraftAttachment(ctx context.Context, params DeleteDraftAttachmentParams) error
 	// DeleteExternalAccount implements delete-external-account operation.
 	//
 	// Removes the external account configuration and local synchronized cache without deleting mail on the
 	// upstream server.
 	//
-	// DELETE /v1/external-accounts/{mailboxId}
+	// DELETE /api/v1/external-accounts/{accountId}
 	DeleteExternalAccount(ctx context.Context, params DeleteExternalAccountParams) error
 	// DeleteFavorite implements delete-favorite operation.
 	//
-	// Remove a folder from sidebar favorites.
+	// Remove a favorite from the sidebar.
 	//
-	// DELETE /v1/favorites/{folderId}
+	// DELETE /api/v1/favorites/{favoriteId}
 	DeleteFavorite(ctx context.Context, params DeleteFavoriteParams) error
 	// DeleteForwardTarget implements delete-forward-target operation.
 	//
 	// Remove a forwarding target.
 	//
-	// DELETE /v1/mailboxes/{mailboxId}/forward-targets/{targetId}
+	// DELETE /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}
 	DeleteForwardTarget(ctx context.Context, params DeleteForwardTargetParams) error
 	// DeleteImageProxyRule implements delete-image-proxy-rule operation.
 	//
 	// Delete an image proxy rule.
 	//
-	// DELETE /v1/image-proxy-rules/{ruleId}
+	// DELETE /api/v1/image-proxy-rules/{ruleId}
 	DeleteImageProxyRule(ctx context.Context, params DeleteImageProxyRuleParams) error
 	// DeleteMailboxFolder implements delete-mailbox-folder operation.
 	//
 	// Deletes a user-created folder. System folders with a non-null `role` cannot be deleted.
 	//
-	// DELETE /v1/mailboxes/{mailboxId}/folders/{folderId}
+	// DELETE /api/v1/mailboxes/{mailboxId}/folders/{folderId}
 	DeleteMailboxFolder(ctx context.Context, params DeleteMailboxFolderParams) error
 	// DeleteMessage implements delete-message operation.
 	//
 	// Move a message to Trash or permanently delete it.
 	//
-	// DELETE /v1/messages/{messageId}
+	// DELETE /api/v1/messages/{messageId}
 	DeleteMessage(ctx context.Context, params DeleteMessageParams) (*DeleteMessageResponseBody, error)
 	// DeleteMessageEvent implements delete-message-event operation.
 	//
 	// Dismiss an extracted calendar event.
 	//
-	// DELETE /v1/messages/{messageId}/events/{eventId}
+	// DELETE /api/v1/messages/{messageId}/events/{eventId}
 	DeleteMessageEvent(ctx context.Context, params DeleteMessageEventParams) error
-	// DeletePushSubscription implements delete-push-subscription operation.
-	//
-	// Unsubscribe a Web Push endpoint.
-	//
-	// DELETE /v1/push/subscriptions
-	DeletePushSubscription(ctx context.Context, req *DeletePushSubscriptionRequestBody) error
 	// DeleteSenderCategoryRule implements delete-sender-category-rule operation.
 	//
 	// Delete a sender/domain categorization rule.
 	//
-	// DELETE /v1/sender-category-rules/{ruleId}
+	// DELETE /api/v1/sender-category-rules/{ruleId}
 	DeleteSenderCategoryRule(ctx context.Context, params DeleteSenderCategoryRuleParams) error
 	// DetectMessageLanguage implements detect-message-language operation.
 	//
 	// Detect and persist the primary language of a message.
 	//
-	// POST /v1/messages/{messageId}:detectLanguage
+	// POST /api/v1/messages/{messageId}:detectLanguage
 	DetectMessageLanguage(ctx context.Context, params DetectMessageLanguageParams) (*DetectLanguageResponseBody, error)
 	// DownloadAttachment implements download-attachment operation.
 	//
 	// Download or display an email attachment.
 	//
-	// GET /v1/messages/{messageId}/attachments/{attachmentId}/content
+	// GET /api/v1/messages/{messageId}/attachments/{attachmentId}/content
 	DownloadAttachment(ctx context.Context, params DownloadAttachmentParams) (*DownloadAttachmentOKHeaders, error)
 	// DownloadEventIcs implements download-event-ics operation.
 	//
 	// Download an extracted event as an iCalendar (.ics) file.
 	//
-	// GET /v1/messages/{messageId}/events/{eventId}/calendar.ics
+	// GET /api/v1/messages/{messageId}/events/{eventId}/ics
 	DownloadEventIcs(ctx context.Context, params DownloadEventIcsParams) (DownloadEventIcsOK, error)
 	// DownloadMessageRaw implements download-message-raw operation.
 	//
 	// Download raw RFC 5322 .eml message source.
 	//
-	// GET /v1/messages/{messageId}/raw
+	// GET /api/v1/messages/{messageId}/raw
 	DownloadMessageRaw(ctx context.Context, params DownloadMessageRawParams) (DownloadMessageRawOK, error)
 	// ExtractMessageEvents implements extract-message-events operation.
 	//
 	// Trigger calendar event extraction on a message.
 	//
-	// POST /v1/messages/{messageId}:extractEvents
+	// POST /api/v1/messages/{messageId}:extractEvents
 	ExtractMessageEvents(ctx context.Context, params ExtractMessageEventsParams) (*MessageEventsStatusResource, error)
-	// ForceSyncExternalAccount implements force-sync-external-account operation.
-	//
-	// Trigger an immediate sync on an external mailbox.
-	//
-	// POST /v1/external-accounts/{mailboxId}:forceSync
-	ForceSyncExternalAccount(ctx context.Context, params ForceSyncExternalAccountParams) (*BoostResponseBody, error)
 	// GetBootstrap implements get-bootstrap operation.
 	//
 	// Returns the authenticated user's profile, preferences, active entitlements, storage summary,
 	// connected external accounts, authorized hosted mailboxes grouped by project, folders, favorites, and
 	// no-reply address patterns in a single call.
 	//
-	// GET /v1/bootstrap
+	// GET /api/v1/bootstrap
 	GetBootstrap(ctx context.Context) (*BootstrapResponseBody, error)
 	// GetCalendarFeed implements get-calendar-feed operation.
 	//
 	// Public bearer-token iCalendar feed containing extracted message events.
 	//
-	// GET /v1/calendar/{token}.ics
+	// GET /api/v1/calendar-feeds/{token}/calendar.ics
 	GetCalendarFeed(ctx context.Context, params GetCalendarFeedParams) (GetCalendarFeedOK, error)
 	// GetCalendarToken implements get-calendar-token operation.
 	//
 	// Get or initialize the private iCalendar feed token.
 	//
-	// GET /v1/calendar/token
+	// GET /api/v1/calendar/token
 	GetCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// GetClassificationStatus implements get-classification-status operation.
 	//
 	// Get highlight extraction status for a message.
 	//
-	// GET /v1/messages/{messageId}/classification
+	// GET /api/v1/messages/{messageId}/classification
 	GetClassificationStatus(ctx context.Context, params GetClassificationStatusParams) (*ClassificationStatusResource, error)
+	// GetDraft implements get-draft operation.
+	//
+	// Get a draft message.
+	//
+	// GET /api/v1/drafts/{draftId}
+	GetDraft(ctx context.Context, params GetDraftParams) (*MessageDetailResource, error)
 	// GetEntitlements implements get-entitlements operation.
 	//
 	// Returns the caller's current feature entitlements, external account limit, storage quota, and daily
 	// AI usage allowance.
 	//
-	// GET /v1/entitlements
+	// GET /api/v1/entitlements
 	GetEntitlements(ctx context.Context) (*EntitlementsResource, error)
 	// GetForwardVerification implements get-forward-verification operation.
 	//
 	// Read-only lookup used to display confirmation details without consuming the token on link prefetch
 	// or security scanning.
 	//
-	// GET /v1/forward-verify/{token}
+	// GET /api/v1/forward-verifications/{token}
 	GetForwardVerification(ctx context.Context, params GetForwardVerificationParams) (*ForwardVerificationResource, error)
 	// GetMessage implements get-message operation.
 	//
 	// Get message detail and thread context.
 	//
-	// GET /v1/messages/{messageId}
+	// GET /api/v1/messages/{messageId}
 	GetMessage(ctx context.Context, params GetMessageParams) (*MessageDetailResponseBody, error)
 	// GetMessageEventsStatus implements get-message-events-status operation.
 	//
 	// Get extracted calendar events for a message.
 	//
-	// GET /v1/messages/{messageId}/events
+	// GET /api/v1/messages/{messageId}/events
 	GetMessageEventsStatus(ctx context.Context, params GetMessageEventsStatusParams) (*MessageEventsStatusResource, error)
 	// GetMessageHeaders implements get-message-headers operation.
 	//
 	// Get raw RFC 5322 headers for a message.
 	//
-	// GET /v1/messages/{messageId}/headers
+	// GET /api/v1/messages/{messageId}/headers
 	GetMessageHeaders(ctx context.Context, params GetMessageHeadersParams) (*MessageHeadersResource, error)
 	// GetPreferences implements get-preferences operation.
 	//
 	// Get user mail preferences.
 	//
-	// GET /v1/preferences
+	// GET /api/v1/preferences
 	GetPreferences(ctx context.Context) (*UserPreferencesResource, error)
 	// GetProxiedImage implements get-proxied-image operation.
 	//
 	// Streams a cached or lazily fetched external image referenced by one of the caller's messages.
 	//
-	// GET /v1/proxied-images/{hash}
+	// GET /api/v1/proxied-images/{hash}
 	GetProxiedImage(ctx context.Context, params GetProxiedImageParams) (*GetProxiedImageOKHeaders, error)
 	// GetPublicAvatar implements get-public-avatar operation.
 	//
 	// Fetch a public content-addressed avatar image.
 	//
-	// GET /v1/avatars/{hash}
+	// GET /api/v1/avatars/{hash}
 	GetPublicAvatar(ctx context.Context, params GetPublicAvatarParams) (*GetPublicAvatarOKHeaders, error)
-	// GetSenderAvatar implements get-sender-avatar operation.
-	//
-	// Fetch a cached sender avatar image.
-	//
-	// GET /v1/sender-avatars/{hash}
-	GetSenderAvatar(ctx context.Context, params GetSenderAvatarParams) (*GetSenderAvatarOKHeaders, error)
 	// GetStorageUsage implements get-storage-usage operation.
 	//
 	// Get personal storage usage and quota breakdown.
 	//
-	// GET /v1/storage
+	// GET /api/v1/usage
 	GetStorageUsage(ctx context.Context) (*StorageUsageResponseBody, error)
 	// GetTranslationStatus implements get-translation-status operation.
 	//
 	// Get translation progress for a message.
 	//
-	// GET /v1/messages/{messageId}/translation
+	// GET /api/v1/messages/{messageId}/translation
 	GetTranslationStatus(ctx context.Context, params GetTranslationStatusParams) (*TranslationStatusResource, error)
 	// GetUserAvatar implements get-user-avatar operation.
 	//
 	// Fetch a user's public uploaded avatar image.
 	//
-	// GET /v1/user-avatars/{userId}
+	// GET /api/v1/users/{userId}/avatar
 	GetUserAvatar(ctx context.Context, params GetUserAvatarParams) (*GetUserAvatarOKHeaders, error)
 	// GetVapidPublicKey implements get-vapid-public-key operation.
 	//
 	// Get the VAPID public key for Web Push subscriptions.
 	//
-	// GET /v1/push/vapid-public-key
+	// GET /api/v1/push/vapid-public-key
 	GetVapidPublicKey(ctx context.Context) (*VapidPublicKeyResource, error)
 	// ListForwardTargets implements list-forward-targets operation.
 	//
 	// List forwarding targets for a mailbox.
 	//
-	// GET /v1/mailboxes/{mailboxId}/forward-targets
+	// GET /api/v1/mailboxes/{mailboxId}/forward-targets
 	ListForwardTargets(ctx context.Context, params ListForwardTargetsParams) (*ForwardTargetListResponseBody, error)
-	// ListHighlights implements list-highlights operation.
-	//
-	// Returns verification codes, billing/order alerts, important links, and security notices extracted
-	// from messages.
-	//
-	// GET /v1/highlights
-	ListHighlights(ctx context.Context, params ListHighlightsParams) (*HighlightListResponseBody, error)
 	// ListImageProxyRules implements list-image-proxy-rules operation.
 	//
 	// List image proxy allow/block rules.
 	//
-	// GET /v1/image-proxy-rules
+	// GET /api/v1/image-proxy-rules
 	ListImageProxyRules(ctx context.Context) (*ImageProxyRuleListResponseBody, error)
 	// ListMailboxFolders implements list-mailbox-folders operation.
 	//
 	// List folders in a mailbox.
 	//
-	// GET /v1/mailboxes/{mailboxId}/folders
+	// GET /api/v1/mailboxes/{mailboxId}/folders
 	ListMailboxFolders(ctx context.Context, params ListMailboxFoldersParams) (*FolderListResponseBody, error)
 	// ListMailboxes implements list-mailboxes operation.
 	//
 	// Lists all external mailboxes owned by the caller together with all hosted mailboxes the caller is
 	// authorized to read, send from, or manage across active projects.
 	//
-	// GET /v1/mailboxes
+	// GET /api/v1/mailboxes
 	ListMailboxes(ctx context.Context) (*MailboxListResponseBody, error)
 	// ListSenderCategoryRules implements list-sender-category-rules operation.
 	//
 	// List sender/domain inbox categorization rules.
 	//
-	// GET /v1/sender-category-rules
+	// GET /api/v1/sender-category-rules
 	ListSenderCategoryRules(ctx context.Context) (*SenderCategoryRuleListResponseBody, error)
-	// ListUpcomingEvents implements list-upcoming-events operation.
-	//
-	// List upcoming calendar events extracted from messages.
-	//
-	// GET /v1/events/upcoming
-	ListUpcomingEvents(ctx context.Context, params ListUpcomingEventsParams) (*MessageEventListResponseBody, error)
-	// ListViewMessages implements list-view-messages operation.
-	//
-	// Returns lightweight message summaries for unified, single-mailbox, single-folder, starred, or
-	// contact-correspondence views. Supports keyset pagination in both directions and anchored deep-link
-	// windows.
-	//
-	// GET /v1/views/messages
-	ListViewMessages(ctx context.Context, params ListViewMessagesParams) (*MessageListResponseBody, error)
-	// MarkFolderAllRead implements mark-folder-all-read operation.
+	// MarkMailboxFolderAllRead implements mark-mailbox-folder-all-read operation.
 	//
 	// Mark all messages in a folder as read.
 	//
-	// POST /v1/folders/{folderId}:markAllRead
-	MarkFolderAllRead(ctx context.Context, params MarkFolderAllReadParams) (*BatchAffectedResponseBody, error)
-	// MarkMessageRead implements mark-message-read operation.
+	// POST /api/v1/mailboxes/{mailboxId}/folders/{folderId}:markAllRead
+	MarkMailboxFolderAllRead(ctx context.Context, params MarkMailboxFolderAllReadParams) (*BatchAffectedResponseBody, error)
+	// QueryEvents implements query-events operation.
 	//
-	// Mark a message as read.
+	// Returns extracted calendar events matching all supplied conditions, combined with AND. Pass
+	// `starts_at: {gte: <now>}` to query upcoming events.
 	//
-	// POST /v1/messages/{messageId}:read
-	MarkMessageRead(ctx context.Context, params MarkMessageReadParams) error
-	// MarkMessageUnread implements mark-message-unread operation.
+	// QUERY /api/v1/events
+	QueryEvents(ctx context.Context, req *EventQueryRequestBody) (*MessageEventListResponseBody, error)
+	// QueryHighlights implements query-highlights operation.
 	//
-	// Mark a message as unread.
+	// Returns verification codes, billing/order alerts, important links, and security notices extracted
+	// from messages matching all supplied conditions, combined with AND.
 	//
-	// POST /v1/messages/{messageId}:unread
-	MarkMessageUnread(ctx context.Context, params MarkMessageUnreadParams) error
-	// MoveMessage implements move-message operation.
+	// QUERY /api/v1/highlights
+	QueryHighlights(ctx context.Context, req *HighlightQueryRequestBody) (*HighlightListResponseBody, error)
+	// QueryMessages implements query-messages operation.
 	//
-	// Move a message to another folder.
+	// Unified structured query and full-text search across unified, mailbox, folder, flagged, category,
+	// and contact-correspondence views. All supplied filter conditions combine with AND. Supports
+	// Gmail-style search operators in `q` (`from:`, `to:`, `subject:`, `has:attachment`, `is:unread`,
+	// `is:read`, `is:flagged`) and validated multi-field sorting.
 	//
-	// POST /v1/messages/{messageId}:move
-	MoveMessage(ctx context.Context, req *MoveMessageRequestBody, params MoveMessageParams) error
+	// QUERY /api/v1/messages
+	QueryMessages(ctx context.Context, req *MessageQueryRequestBody) (*MessageListResponseBody, error)
 	// RecategorizeMessage implements recategorize-message operation.
 	//
 	// Recategorize a message and optionally save a sender or domain rule.
 	//
-	// POST /v1/messages/{messageId}:recategorize
+	// POST /api/v1/messages/{messageId}:recategorize
 	RecategorizeMessage(ctx context.Context, req *RecategorizeMessageRequestBody, params RecategorizeMessageParams) (*RecategorizeMessageResponseBody, error)
-	// RenameMailboxFolder implements rename-mailbox-folder operation.
-	//
-	// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
-	//
-	// PATCH /v1/mailboxes/{mailboxId}/folders/{folderId}
-	RenameMailboxFolder(ctx context.Context, req *RenameFolderRequestBody, params RenameMailboxFolderParams) (*FolderResource, error)
 	// RenderMessage implements render-message operation.
 	//
 	// Returns sanitized HTML with image-proxy policies applied, suitable for rendering inside a
 	// cross-origin sandbox frame. Optionally returns the cached bilingual translation for `lang`.
 	//
-	// GET /v1/messages/{messageId}/render
+	// GET /api/v1/messages/{messageId}:render
 	RenderMessage(ctx context.Context, params RenderMessageParams) (*RenderMessageResponseBody, error)
 	// ReorderFavorites implements reorder-favorites operation.
 	//
 	// Reorder sidebar favorites.
 	//
-	// POST /v1/favorites:reorder
+	// POST /api/v1/favorites:reorder
 	ReorderFavorites(ctx context.Context, req *ReorderFavoritesRequestBody) error
 	// ReorderMailboxFolders implements reorder-mailbox-folders operation.
 	//
 	// Reorder folders inside a mailbox.
 	//
-	// POST /v1/mailboxes/{mailboxId}/folders:reorder
+	// POST /api/v1/mailboxes/{mailboxId}/folders:reorder
 	ReorderMailboxFolders(ctx context.Context, req *ReorderFoldersRequestBody, params ReorderMailboxFoldersParams) error
 	// ReorderMailboxes implements reorder-mailboxes operation.
 	//
 	// Persists the caller's personal sidebar display order across accessible mailboxes.
 	//
-	// POST /v1/mailboxes:reorder
+	// POST /api/v1/mailboxes:reorder
 	ReorderMailboxes(ctx context.Context, req *ReorderMailboxesRequestBody) error
 	// ResendForwardTarget implements resend-forward-target operation.
 	//
 	// Resend forwarding target verification email.
 	//
-	// POST /v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
+	// POST /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
 	ResendForwardTarget(ctx context.Context, params ResendForwardTargetParams) error
-	// ResetCalendarToken implements reset-calendar-token operation.
-	//
-	// Revokes the previous subscription URL immediately and returns a new token.
-	//
-	// POST /v1/calendar/token:reset
-	ResetCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// RespondMessageMdn implements respond-message-mdn operation.
 	//
 	// Send or ignore a read receipt (MDN) request.
 	//
-	// POST /v1/messages/{messageId}:mdn
+	// POST /api/v1/messages/{messageId}:respondMdn
 	RespondMessageMdn(ctx context.Context, req *RespondMdnRequestBody, params RespondMessageMdnParams) error
 	// RestoreMessage implements restore-message operation.
 	//
 	// Restore a message from Trash to its previous folder.
 	//
-	// POST /v1/messages/{messageId}:restore
+	// POST /api/v1/messages/{messageId}:restore
 	RestoreMessage(ctx context.Context, params RestoreMessageParams) error
 	// RetryFailedMessage implements retry-failed-message operation.
 	//
 	// Retry sending a failed outbound message.
 	//
-	// POST /v1/messages/{messageId}:retry
+	// POST /api/v1/messages/{messageId}:retry
 	RetryFailedMessage(ctx context.Context, params RetryFailedMessageParams) (*MessageDetailResource, error)
-	// SaveDraft implements save-draft operation.
+	// RotateCalendarToken implements rotate-calendar-token operation.
 	//
-	// Save or update a draft message.
+	// Revokes the previous subscription URL immediately and returns a new token.
 	//
-	// POST /v1/drafts
-	SaveDraft(ctx context.Context, req *SaveDraftRequestBody) (*MessageDetailResource, error)
-	// SearchMessages implements search-messages operation.
-	//
-	// Full-text and structured search supporting Gmail-style operators (`from:`, `to:`, `subject:`,
-	// `has:attachment`, `is:unread`, `is:read`, `is:flagged`). Results are always restricted to mailboxes
-	// the caller is authorized to read.
-	//
-	// GET /v1/messages/search
-	SearchMessages(ctx context.Context, params SearchMessagesParams) (*MessageListResponseBody, error)
+	// POST /api/v1/calendar/token:rotate
+	RotateCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// SendMessage implements send-message operation.
 	//
 	// Sends an email through either a connected external SMTP account or an authorized hosted mailbox.
 	// Outbound delivery from a hosted mailbox applies project billing and sending limits. Attachments must
 	// be uploaded first via `upload-attachment`.
 	//
-	// POST /v1/messages:send
+	// POST /api/v1/messages:send
 	SendMessage(ctx context.Context, req *SendMessageRequestBody, params SendMessageParams) (*MessageDetailResource, error)
 	// SendTestPush implements send-test-push operation.
 	//
 	// Send a test Web Push notification to registered devices.
 	//
-	// POST /v1/push:test
+	// POST /api/v1/push:test
 	SendTestPush(ctx context.Context) error
+	// SetAvatar implements set-avatar operation.
+	//
+	// Upload or replace the user's custom avatar image.
+	//
+	// PUT /api/v1/avatar
+	SetAvatar(ctx context.Context, req SetAvatarReq) (*AvatarResource, error)
+	// SyncExternalAccount implements sync-external-account operation.
+	//
+	// Trigger an immediate sync on an external mailbox.
+	//
+	// POST /api/v1/external-accounts/{accountId}:sync
+	SyncExternalAccount(ctx context.Context, params SyncExternalAccountParams) (*SyncExternalAccountResponseBody, error)
 	// SyncGravatarAvatar implements sync-gravatar-avatar operation.
 	//
 	// Import the user's avatar from Gravatar.
 	//
-	// POST /v1/avatar:gravatar
+	// POST /api/v1/avatar:syncGravatar
 	SyncGravatarAvatar(ctx context.Context) (*AvatarResource, error)
 	// TestExternalConnection implements test-external-connection operation.
 	//
 	// Test external IMAP/SMTP connection without saving.
 	//
-	// POST /v1/external-accounts:testConnection
+	// POST /api/v1/external-accounts:testConnection
 	TestExternalConnection(ctx context.Context, req *TestExternalConnectionRequestBody) (*TestExternalConnectionResponseBody, error)
 	// TranslateMessage implements translate-message operation.
 	//
 	// Request asynchronous bilingual translation for a message.
 	//
-	// POST /v1/messages/{messageId}:translate
+	// POST /api/v1/messages/{messageId}:translate
 	TranslateMessage(ctx context.Context, req *TranslateMessageRequestBody, params TranslateMessageParams) (*TranslationStatusResource, error)
+	// UnsubscribePushSubscription implements unsubscribe-push-subscription operation.
+	//
+	// Unsubscribe a Web Push endpoint.
+	//
+	// POST /api/v1/push/subscriptions:unsubscribe
+	UnsubscribePushSubscription(ctx context.Context, req *UnsubscribePushSubscriptionRequestBody) error
+	// UpdateDraft implements update-draft operation.
+	//
+	// Update a draft message.
+	//
+	// PATCH /api/v1/drafts/{draftId}
+	UpdateDraft(ctx context.Context, req *UpdateDraftRequestBody, params UpdateDraftParams) (*MessageDetailResource, error)
 	// UpdateExternalAccount implements update-external-account operation.
 	//
-	// Re-validates connectivity and recovers accounts previously marked `needs_attention`.
+	// Re-validates connectivity and recovers accounts previously marked `error`.
 	//
-	// PATCH /v1/external-accounts/{mailboxId}
+	// PATCH /api/v1/external-accounts/{accountId}
 	UpdateExternalAccount(ctx context.Context, req *UpdateExternalAccountRequestBody, params UpdateExternalAccountParams) (*MailboxResource, error)
-	// UpdateMailboxPrefs implements update-mailbox-prefs operation.
+	// UpdateMailbox implements update-mailbox operation.
+	//
+	// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
+	// toggle, and hosted inbound controls when permitted.
+	//
+	// PATCH /api/v1/mailboxes/{mailboxId}
+	UpdateMailbox(ctx context.Context, req *UpdateMailboxRequestBody, params UpdateMailboxParams) (*MailboxResource, error)
+	// UpdateMailboxFolder implements update-mailbox-folder operation.
+	//
+	// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
+	//
+	// PATCH /api/v1/mailboxes/{mailboxId}/folders/{folderId}
+	UpdateMailboxFolder(ctx context.Context, req *UpdateFolderRequestBody, params UpdateMailboxFolderParams) (*FolderResource, error)
+	// UpdateMailboxPreferences implements update-mailbox-preferences operation.
 	//
 	// Updates caller-specific presentation preferences for a mailbox, including sidebar order, unified
 	// inbox inclusion, mute state, and pin state. Does not affect other viewers of a shared hosted
 	// mailbox.
 	//
-	// PATCH /v1/mailboxes/{mailboxId}/prefs
-	UpdateMailboxPrefs(ctx context.Context, req *UpdateMailboxPrefsRequestBody, params UpdateMailboxPrefsParams) (*MailboxPrefsResource, error)
-	// UpdateMailboxSettings implements update-mailbox-settings operation.
+	// PATCH /api/v1/mailboxes/{mailboxId}/preferences
+	UpdateMailboxPreferences(ctx context.Context, req *UpdateMailboxPreferencesRequestBody, params UpdateMailboxPreferencesParams) (*MailboxPreferencesResource, error)
+	// UpdateMessage implements update-message operation.
 	//
-	// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
-	// toggles, and hosted inbound/spam filter controls when permitted.
+	// Update message flags, folder, or image loading overrides.
 	//
-	// PATCH /v1/mailboxes/{mailboxId}/settings
-	UpdateMailboxSettings(ctx context.Context, req *UpdateMailboxSettingsRequestBody, params UpdateMailboxSettingsParams) (*MailboxResource, error)
-	// UpdateMessageFlag implements update-message-flag operation.
-	//
-	// Toggle flagged/starred state on a message.
-	//
-	// POST /v1/messages/{messageId}:flag
-	UpdateMessageFlag(ctx context.Context, req *UpdateFlagRequestBody, params UpdateMessageFlagParams) error
-	// UpdateMessageImagePolicy implements update-message-image-policy operation.
-	//
-	// Update per-message image loading overrides.
-	//
-	// PATCH /v1/messages/{messageId}/image-policy
-	UpdateMessageImagePolicy(ctx context.Context, req *UpdateMessageImagePolicyRequestBody, params UpdateMessageImagePolicyParams) error
+	// PATCH /api/v1/messages/{messageId}
+	UpdateMessage(ctx context.Context, req *UpdateMessageRequestBody, params UpdateMessageParams) error
 	// UpdatePreferences implements update-preferences operation.
 	//
 	// Update user mail preferences.
 	//
-	// PATCH /v1/preferences
+	// PATCH /api/v1/preferences
 	UpdatePreferences(ctx context.Context, req *UpdatePreferencesRequestBody) (*UserPreferencesResource, error)
 	// UploadAttachment implements upload-attachment operation.
 	//
 	// Upload an email attachment for drafts or outbound sends.
 	//
-	// POST /v1/mailboxes/{mailboxId}/attachments
+	// POST /api/v1/mailboxes/{mailboxId}/attachments
 	UploadAttachment(ctx context.Context, req UploadAttachmentReq, params UploadAttachmentParams) (*AttachmentResource, error)
-	// UploadAvatar implements upload-avatar operation.
-	//
-	// Upload a cropped user avatar image.
-	//
-	// POST /v1/avatar
-	UploadAvatar(ctx context.Context, req UploadAvatarReq) (*AvatarResource, error)
 	// UpsertPushSubscription implements upsert-push-subscription operation.
 	//
 	// Register or update a Web Push subscription.
 	//
-	// POST /v1/push/subscriptions
+	// POST /api/v1/push/subscriptions
 	UpsertPushSubscription(ctx context.Context, req *UpsertPushSubscriptionRequestBody) error
 	// NewError creates *ErrorStatusCode from error returned by handler.
 	//

@@ -9,3 +9,31 @@ func (s *BatchDeleteRequestBody) setDefaults() {
 		s.Permanent.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *EventQueryRequestBody) setDefaults() {
+	{
+		val := int64(50)
+		s.Limit.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *HighlightQueryRequestBody) setDefaults() {
+	{
+		val := int64(50)
+		s.Limit.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *MessageQueryRequestBody) setDefaults() {
+	{
+		val := int64(50)
+		s.Limit.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.IncludeCategoryCounts.SetTo(val)
+	}
+}

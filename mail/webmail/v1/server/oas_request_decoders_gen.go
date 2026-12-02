@@ -93,8 +93,8 @@ func (s *Server) decodeBatchDeleteMessagesRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeBatchMoveMessagesRequest(r *http.Request) (
-	req *BatchMoveRequestBody,
+func (s *Server) decodeBatchUpdateMessagesRequest(r *http.Request) (
+	req *BatchUpdateMessagesRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -141,7 +141,7 @@ func (s *Server) decodeBatchMoveMessagesRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request BatchMoveRequestBody
+		var request BatchUpdateMessagesRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -172,8 +172,8 @@ func (s *Server) decodeBatchMoveMessagesRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeBatchReadMessagesRequest(r *http.Request) (
-	req *BatchReadRequestBody,
+func (s *Server) decodeCreateDraftRequest(r *http.Request) (
+	req *CreateDraftRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -220,7 +220,7 @@ func (s *Server) decodeBatchReadMessagesRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request BatchReadRequestBody
+		var request CreateDraftRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -646,8 +646,8 @@ func (s *Server) decodeCreateMailboxFolderRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeDeletePushSubscriptionRequest(r *http.Request) (
-	req *DeletePushSubscriptionRequestBody,
+func (s *Server) decodeQueryEventsRequest(r *http.Request) (
+	req *EventQueryRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -694,7 +694,7 @@ func (s *Server) decodeDeletePushSubscriptionRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request DeletePushSubscriptionRequestBody
+		var request EventQueryRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -725,8 +725,8 @@ func (s *Server) decodeDeletePushSubscriptionRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeMoveMessageRequest(r *http.Request) (
-	req *MoveMessageRequestBody,
+func (s *Server) decodeQueryHighlightsRequest(r *http.Request) (
+	req *HighlightQueryRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -773,7 +773,7 @@ func (s *Server) decodeMoveMessageRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request MoveMessageRequestBody
+		var request HighlightQueryRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -789,6 +789,93 @@ func (s *Server) decodeMoveMessageRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeQueryMessagesRequest(r *http.Request) (
+	req *MessageQueryRequestBody,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request MessageQueryRequestBody
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -845,85 +932,6 @@ func (s *Server) decodeRecategorizeMessageRequest(r *http.Request) (
 		d := jx.DecodeBytes(buf)
 
 		var request RecategorizeMessageRequestBody
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
-func (s *Server) decodeRenameMailboxFolderRequest(r *http.Request) (
-	req *RenameFolderRequestBody,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request RenameFolderRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1270,85 +1278,6 @@ func (s *Server) decodeRespondMessageMdnRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSaveDraftRequest(r *http.Request) (
-	req *SaveDraftRequestBody,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request SaveDraftRequestBody
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
 func (s *Server) decodeSendMessageRequest(r *http.Request) (
 	req *SendMessageRequestBody,
 	rawBody []byte,
@@ -1423,6 +1352,41 @@ func (s *Server) decodeSendMessageRequest(r *http.Request) (
 			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeSetAvatarRequest(r *http.Request) (
+	req SetAvatarReq,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/octet-stream":
+		reader := r.Body
+		request := SetAvatarReq{Data: reader}
+		return request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)
 	}
@@ -1586,6 +1550,164 @@ func (s *Server) decodeTranslateMessageRequest(r *http.Request) (
 	}
 }
 
+func (s *Server) decodeUnsubscribePushSubscriptionRequest(r *http.Request) (
+	req *UnsubscribePushSubscriptionRequestBody,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request UnsubscribePushSubscriptionRequestBody
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeUpdateDraftRequest(r *http.Request) (
+	req *UpdateDraftRequestBody,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request UpdateDraftRequestBody
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
 func (s *Server) decodeUpdateExternalAccountRequest(r *http.Request) (
 	req *UpdateExternalAccountRequestBody,
 	rawBody []byte,
@@ -1665,8 +1787,8 @@ func (s *Server) decodeUpdateExternalAccountRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeUpdateMailboxPrefsRequest(r *http.Request) (
-	req *UpdateMailboxPrefsRequestBody,
+func (s *Server) decodeUpdateMailboxRequest(r *http.Request) (
+	req *UpdateMailboxRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1713,7 +1835,7 @@ func (s *Server) decodeUpdateMailboxPrefsRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateMailboxPrefsRequestBody
+		var request UpdateMailboxRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1744,8 +1866,8 @@ func (s *Server) decodeUpdateMailboxPrefsRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeUpdateMailboxSettingsRequest(r *http.Request) (
-	req *UpdateMailboxSettingsRequestBody,
+func (s *Server) decodeUpdateMailboxFolderRequest(r *http.Request) (
+	req *UpdateFolderRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1792,7 +1914,7 @@ func (s *Server) decodeUpdateMailboxSettingsRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateMailboxSettingsRequestBody
+		var request UpdateFolderRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1823,8 +1945,8 @@ func (s *Server) decodeUpdateMailboxSettingsRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeUpdateMessageFlagRequest(r *http.Request) (
-	req *UpdateFlagRequestBody,
+func (s *Server) decodeUpdateMailboxPreferencesRequest(r *http.Request) (
+	req *UpdateMailboxPreferencesRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1871,7 +1993,7 @@ func (s *Server) decodeUpdateMessageFlagRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateFlagRequestBody
+		var request UpdateMailboxPreferencesRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1888,14 +2010,22 @@ func (s *Server) decodeUpdateMessageFlagRequest(r *http.Request) (
 			}
 			return req, rawBody, close, err
 		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
 		return &request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)
 	}
 }
 
-func (s *Server) decodeUpdateMessageImagePolicyRequest(r *http.Request) (
-	req *UpdateMessageImagePolicyRequestBody,
+func (s *Server) decodeUpdateMessageRequest(r *http.Request) (
+	req *UpdateMessageRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1942,7 +2072,7 @@ func (s *Server) decodeUpdateMessageImagePolicyRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateMessageImagePolicyRequestBody
+		var request UpdateMessageRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -2073,41 +2203,6 @@ func (s *Server) decodeUploadAttachmentRequest(r *http.Request) (
 	case ct == "application/octet-stream":
 		reader := r.Body
 		request := UploadAttachmentReq{Data: reader}
-		return request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
-func (s *Server) decodeUploadAvatarRequest(r *http.Request) (
-	req UploadAvatarReq,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/octet-stream":
-		reader := r.Body
-		request := UploadAvatarReq{Data: reader}
 		return request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)

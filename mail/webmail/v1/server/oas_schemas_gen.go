@@ -230,56 +230,53 @@ func (s *BatchDeleteRequestBody) SetPermanent(val OptBool) {
 	s.Permanent = val
 }
 
-// Ref: #/components/schemas/BatchMoveRequestBody
-type BatchMoveRequestBody struct {
+// Batch mutation for read, flagged, or folder state across up to 500 messages.
+// Ref: #/components/schemas/BatchUpdateMessagesRequestBody
+type BatchUpdateMessagesRequestBody struct {
 	MessageIds []uuid.UUID `json:"message_ids"`
-	FolderID   uuid.UUID   `json:"folder_id"`
+	Read       OptBool     `json:"read"`
+	Flagged    OptBool     `json:"flagged"`
+	FolderID   OptUUID     `json:"folder_id"`
 }
 
 // GetMessageIds returns the value of MessageIds.
-func (s *BatchMoveRequestBody) GetMessageIds() []uuid.UUID {
-	return s.MessageIds
-}
-
-// GetFolderID returns the value of FolderID.
-func (s *BatchMoveRequestBody) GetFolderID() uuid.UUID {
-	return s.FolderID
-}
-
-// SetMessageIds sets the value of MessageIds.
-func (s *BatchMoveRequestBody) SetMessageIds(val []uuid.UUID) {
-	s.MessageIds = val
-}
-
-// SetFolderID sets the value of FolderID.
-func (s *BatchMoveRequestBody) SetFolderID(val uuid.UUID) {
-	s.FolderID = val
-}
-
-// Ref: #/components/schemas/BatchReadRequestBody
-type BatchReadRequestBody struct {
-	MessageIds []uuid.UUID `json:"message_ids"`
-	Read       bool        `json:"read"`
-}
-
-// GetMessageIds returns the value of MessageIds.
-func (s *BatchReadRequestBody) GetMessageIds() []uuid.UUID {
+func (s *BatchUpdateMessagesRequestBody) GetMessageIds() []uuid.UUID {
 	return s.MessageIds
 }
 
 // GetRead returns the value of Read.
-func (s *BatchReadRequestBody) GetRead() bool {
+func (s *BatchUpdateMessagesRequestBody) GetRead() OptBool {
 	return s.Read
 }
 
+// GetFlagged returns the value of Flagged.
+func (s *BatchUpdateMessagesRequestBody) GetFlagged() OptBool {
+	return s.Flagged
+}
+
+// GetFolderID returns the value of FolderID.
+func (s *BatchUpdateMessagesRequestBody) GetFolderID() OptUUID {
+	return s.FolderID
+}
+
 // SetMessageIds sets the value of MessageIds.
-func (s *BatchReadRequestBody) SetMessageIds(val []uuid.UUID) {
+func (s *BatchUpdateMessagesRequestBody) SetMessageIds(val []uuid.UUID) {
 	s.MessageIds = val
 }
 
 // SetRead sets the value of Read.
-func (s *BatchReadRequestBody) SetRead(val bool) {
+func (s *BatchUpdateMessagesRequestBody) SetRead(val OptBool) {
 	s.Read = val
+}
+
+// SetFlagged sets the value of Flagged.
+func (s *BatchUpdateMessagesRequestBody) SetFlagged(val OptBool) {
+	s.Flagged = val
+}
+
+// SetFolderID sets the value of FolderID.
+func (s *BatchUpdateMessagesRequestBody) SetFolderID(val OptUUID) {
+	s.FolderID = val
 }
 
 // Ref: #/components/schemas/BoostResponseBody
@@ -406,20 +403,17 @@ func (s *CalendarTokenResource) SetFeedURL(val string) {
 
 // Ref: #/components/schemas/CategoryCounts
 type CategoryCounts struct {
-	Primary      int64 `json:"primary"`
-	Transactions int64 `json:"transactions"`
-	Updates      int64 `json:"updates"`
-	Promotions   int64 `json:"promotions"`
+	Primary     int64 `json:"primary"`
+	Updates     int64 `json:"updates"`
+	Promotions  int64 `json:"promotions"`
+	Social      int64 `json:"social"`
+	Forums      int64 `json:"forums"`
+	Newsletters int64 `json:"newsletters"`
 }
 
 // GetPrimary returns the value of Primary.
 func (s *CategoryCounts) GetPrimary() int64 {
 	return s.Primary
-}
-
-// GetTransactions returns the value of Transactions.
-func (s *CategoryCounts) GetTransactions() int64 {
-	return s.Transactions
 }
 
 // GetUpdates returns the value of Updates.
@@ -432,14 +426,24 @@ func (s *CategoryCounts) GetPromotions() int64 {
 	return s.Promotions
 }
 
+// GetSocial returns the value of Social.
+func (s *CategoryCounts) GetSocial() int64 {
+	return s.Social
+}
+
+// GetForums returns the value of Forums.
+func (s *CategoryCounts) GetForums() int64 {
+	return s.Forums
+}
+
+// GetNewsletters returns the value of Newsletters.
+func (s *CategoryCounts) GetNewsletters() int64 {
+	return s.Newsletters
+}
+
 // SetPrimary sets the value of Primary.
 func (s *CategoryCounts) SetPrimary(val int64) {
 	s.Primary = val
-}
-
-// SetTransactions sets the value of Transactions.
-func (s *CategoryCounts) SetTransactions(val int64) {
-	s.Transactions = val
 }
 
 // SetUpdates sets the value of Updates.
@@ -450,6 +454,21 @@ func (s *CategoryCounts) SetUpdates(val int64) {
 // SetPromotions sets the value of Promotions.
 func (s *CategoryCounts) SetPromotions(val int64) {
 	s.Promotions = val
+}
+
+// SetSocial sets the value of Social.
+func (s *CategoryCounts) SetSocial(val int64) {
+	s.Social = val
+}
+
+// SetForums sets the value of Forums.
+func (s *CategoryCounts) SetForums(val int64) {
+	s.Forums = val
+}
+
+// SetNewsletters sets the value of Newsletters.
+func (s *CategoryCounts) SetNewsletters(val int64) {
+	s.Newsletters = val
 }
 
 // Ref: #/components/schemas/ClassificationStatusResource
@@ -538,6 +557,98 @@ func (s *ClassificationStatusResourceStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/CreateDraftRequestBody
+type CreateDraftRequestBody struct {
+	MailboxID          uuid.UUID      `json:"mailbox_id"`
+	To                 []EmailAddress `json:"to"`
+	Cc                 []EmailAddress `json:"cc"`
+	Bcc                []EmailAddress `json:"bcc"`
+	Subject            OptString      `json:"subject"`
+	HTML               OptString      `json:"html"`
+	InReplyToMessageID OptUUID        `json:"in_reply_to_message_id"`
+	AttachmentIds      []uuid.UUID    `json:"attachment_ids"`
+}
+
+// GetMailboxID returns the value of MailboxID.
+func (s *CreateDraftRequestBody) GetMailboxID() uuid.UUID {
+	return s.MailboxID
+}
+
+// GetTo returns the value of To.
+func (s *CreateDraftRequestBody) GetTo() []EmailAddress {
+	return s.To
+}
+
+// GetCc returns the value of Cc.
+func (s *CreateDraftRequestBody) GetCc() []EmailAddress {
+	return s.Cc
+}
+
+// GetBcc returns the value of Bcc.
+func (s *CreateDraftRequestBody) GetBcc() []EmailAddress {
+	return s.Bcc
+}
+
+// GetSubject returns the value of Subject.
+func (s *CreateDraftRequestBody) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetHTML returns the value of HTML.
+func (s *CreateDraftRequestBody) GetHTML() OptString {
+	return s.HTML
+}
+
+// GetInReplyToMessageID returns the value of InReplyToMessageID.
+func (s *CreateDraftRequestBody) GetInReplyToMessageID() OptUUID {
+	return s.InReplyToMessageID
+}
+
+// GetAttachmentIds returns the value of AttachmentIds.
+func (s *CreateDraftRequestBody) GetAttachmentIds() []uuid.UUID {
+	return s.AttachmentIds
+}
+
+// SetMailboxID sets the value of MailboxID.
+func (s *CreateDraftRequestBody) SetMailboxID(val uuid.UUID) {
+	s.MailboxID = val
+}
+
+// SetTo sets the value of To.
+func (s *CreateDraftRequestBody) SetTo(val []EmailAddress) {
+	s.To = val
+}
+
+// SetCc sets the value of Cc.
+func (s *CreateDraftRequestBody) SetCc(val []EmailAddress) {
+	s.Cc = val
+}
+
+// SetBcc sets the value of Bcc.
+func (s *CreateDraftRequestBody) SetBcc(val []EmailAddress) {
+	s.Bcc = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *CreateDraftRequestBody) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetHTML sets the value of HTML.
+func (s *CreateDraftRequestBody) SetHTML(val OptString) {
+	s.HTML = val
+}
+
+// SetInReplyToMessageID sets the value of InReplyToMessageID.
+func (s *CreateDraftRequestBody) SetInReplyToMessageID(val OptUUID) {
+	s.InReplyToMessageID = val
+}
+
+// SetAttachmentIds sets the value of AttachmentIds.
+func (s *CreateDraftRequestBody) SetAttachmentIds(val []uuid.UUID) {
+	s.AttachmentIds = val
 }
 
 // Ref: #/components/schemas/CreateExternalAccountRequestBody
@@ -786,11 +897,11 @@ func (s *CursorPagination) SetNextCursor(val OptNilString) {
 	s.NextCursor = val
 }
 
+// DeleteAttachmentNoContent is response for DeleteAttachment operation.
+type DeleteAttachmentNoContent struct{}
+
 // DeleteAvatarNoContent is response for DeleteAvatar operation.
 type DeleteAvatarNoContent struct{}
-
-// DeleteDraftAttachmentNoContent is response for DeleteDraftAttachment operation.
-type DeleteDraftAttachmentNoContent struct{}
 
 // DeleteDraftNoContent is response for DeleteDraft operation.
 type DeleteDraftNoContent struct{}
@@ -826,24 +937,6 @@ func (s *DeleteMessageResponseBody) GetPermanent() bool {
 // SetPermanent sets the value of Permanent.
 func (s *DeleteMessageResponseBody) SetPermanent(val bool) {
 	s.Permanent = val
-}
-
-// DeletePushSubscriptionNoContent is response for DeletePushSubscription operation.
-type DeletePushSubscriptionNoContent struct{}
-
-// Ref: #/components/schemas/DeletePushSubscriptionRequestBody
-type DeletePushSubscriptionRequestBody struct {
-	Endpoint string `json:"endpoint"`
-}
-
-// GetEndpoint returns the value of Endpoint.
-func (s *DeletePushSubscriptionRequestBody) GetEndpoint() string {
-	return s.Endpoint
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *DeletePushSubscriptionRequestBody) SetEndpoint(val string) {
-	s.Endpoint = val
 }
 
 // DeleteSenderCategoryRuleNoContent is response for DeleteSenderCategoryRule operation.
@@ -1131,28 +1224,28 @@ func (s *EmailAddress) SetName(val OptNilString) {
 type EncryptionMode string
 
 const (
-	EncryptionModeNone     EncryptionMode = "none"
-	EncryptionModeTLS      EncryptionMode = "tls"
+	EncryptionModeSsl      EncryptionMode = "ssl"
 	EncryptionModeStarttls EncryptionMode = "starttls"
+	EncryptionModeNone     EncryptionMode = "none"
 )
 
 // AllValues returns all EncryptionMode values.
 func (EncryptionMode) AllValues() []EncryptionMode {
 	return []EncryptionMode{
-		EncryptionModeNone,
-		EncryptionModeTLS,
+		EncryptionModeSsl,
 		EncryptionModeStarttls,
+		EncryptionModeNone,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s EncryptionMode) MarshalText() ([]byte, error) {
 	switch s {
-	case EncryptionModeNone:
-		return []byte(s), nil
-	case EncryptionModeTLS:
+	case EncryptionModeSsl:
 		return []byte(s), nil
 	case EncryptionModeStarttls:
+		return []byte(s), nil
+	case EncryptionModeNone:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1162,14 +1255,14 @@ func (s EncryptionMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *EncryptionMode) UnmarshalText(data []byte) error {
 	switch EncryptionMode(data) {
-	case EncryptionModeNone:
-		*s = EncryptionModeNone
-		return nil
-	case EncryptionModeTLS:
-		*s = EncryptionModeTLS
+	case EncryptionModeSsl:
+		*s = EncryptionModeSsl
 		return nil
 	case EncryptionModeStarttls:
 		*s = EncryptionModeStarttls
+		return nil
+	case EncryptionModeNone:
+		*s = EncryptionModeNone
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1495,6 +1588,134 @@ func (s *ErrorStatusMetadata) init() ErrorStatusMetadata {
 	return m
 }
 
+// Structured query conditions for extracted calendar events, combined with AND.
+// Ref: #/components/schemas/EventQueryRequestBody
+type EventQueryRequestBody struct {
+	Cursor     OptString         `json:"cursor"`
+	Limit      OptInt64          `json:"limit"`
+	MailboxIds []uuid.UUID       `json:"mailbox_ids"`
+	StartsAt   OptTimestampRange `json:"starts_at"`
+	OrderBy    []EventSort       `json:"order_by"`
+}
+
+// GetCursor returns the value of Cursor.
+func (s *EventQueryRequestBody) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetLimit returns the value of Limit.
+func (s *EventQueryRequestBody) GetLimit() OptInt64 {
+	return s.Limit
+}
+
+// GetMailboxIds returns the value of MailboxIds.
+func (s *EventQueryRequestBody) GetMailboxIds() []uuid.UUID {
+	return s.MailboxIds
+}
+
+// GetStartsAt returns the value of StartsAt.
+func (s *EventQueryRequestBody) GetStartsAt() OptTimestampRange {
+	return s.StartsAt
+}
+
+// GetOrderBy returns the value of OrderBy.
+func (s *EventQueryRequestBody) GetOrderBy() []EventSort {
+	return s.OrderBy
+}
+
+// SetCursor sets the value of Cursor.
+func (s *EventQueryRequestBody) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetLimit sets the value of Limit.
+func (s *EventQueryRequestBody) SetLimit(val OptInt64) {
+	s.Limit = val
+}
+
+// SetMailboxIds sets the value of MailboxIds.
+func (s *EventQueryRequestBody) SetMailboxIds(val []uuid.UUID) {
+	s.MailboxIds = val
+}
+
+// SetStartsAt sets the value of StartsAt.
+func (s *EventQueryRequestBody) SetStartsAt(val OptTimestampRange) {
+	s.StartsAt = val
+}
+
+// SetOrderBy sets the value of OrderBy.
+func (s *EventQueryRequestBody) SetOrderBy(val []EventSort) {
+	s.OrderBy = val
+}
+
+// Ref: #/components/schemas/EventSort
+type EventSort struct {
+	Field     EventSortField   `json:"field"`
+	Direction OptSortDirection `json:"direction"`
+}
+
+// GetField returns the value of Field.
+func (s *EventSort) GetField() EventSortField {
+	return s.Field
+}
+
+// GetDirection returns the value of Direction.
+func (s *EventSort) GetDirection() OptSortDirection {
+	return s.Direction
+}
+
+// SetField sets the value of Field.
+func (s *EventSort) SetField(val EventSortField) {
+	s.Field = val
+}
+
+// SetDirection sets the value of Direction.
+func (s *EventSort) SetDirection(val OptSortDirection) {
+	s.Direction = val
+}
+
+// Ref: #/components/schemas/EventSortField
+type EventSortField string
+
+const (
+	EventSortFieldStartsAt  EventSortField = "starts_at"
+	EventSortFieldCreatedAt EventSortField = "created_at"
+)
+
+// AllValues returns all EventSortField values.
+func (EventSortField) AllValues() []EventSortField {
+	return []EventSortField{
+		EventSortFieldStartsAt,
+		EventSortFieldCreatedAt,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventSortField) MarshalText() ([]byte, error) {
+	switch s {
+	case EventSortFieldStartsAt:
+		return []byte(s), nil
+	case EventSortFieldCreatedAt:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventSortField) UnmarshalText(data []byte) error {
+	switch EventSortField(data) {
+	case EventSortFieldStartsAt:
+		*s = EventSortFieldStartsAt
+		return nil
+	case EventSortFieldCreatedAt:
+		*s = EventSortFieldCreatedAt
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ExternalAuthType
 type ExternalAuthType string
 
@@ -1541,32 +1762,72 @@ func (s *ExternalAuthType) UnmarshalText(data []byte) error {
 type ExternalProvider string
 
 const (
-	ExternalProviderImap    ExternalProvider = "imap"
-	ExternalProviderGmail   ExternalProvider = "gmail"
-	ExternalProviderOutlook ExternalProvider = "outlook"
-	ExternalProviderGeneric ExternalProvider = "generic"
+	ExternalProviderGmail    ExternalProvider = "gmail"
+	ExternalProviderOutlook  ExternalProvider = "outlook"
+	ExternalProviderQq       ExternalProvider = "qq"
+	ExternalProvider163      ExternalProvider = "163"
+	ExternalProvider126      ExternalProvider = "126"
+	ExternalProviderYeah     ExternalProvider = "yeah"
+	ExternalProviderIcloud   ExternalProvider = "icloud"
+	ExternalProviderFastmail ExternalProvider = "fastmail"
+	ExternalProviderYahoo    ExternalProvider = "yahoo"
+	ExternalProviderZoho     ExternalProvider = "zoho"
+	ExternalProviderExmailQq ExternalProvider = "exmail_qq"
+	ExternalProviderFeishu   ExternalProvider = "feishu"
+	ExternalProviderAliyun   ExternalProvider = "aliyun"
+	ExternalProviderCustom   ExternalProvider = "custom"
 )
 
 // AllValues returns all ExternalProvider values.
 func (ExternalProvider) AllValues() []ExternalProvider {
 	return []ExternalProvider{
-		ExternalProviderImap,
 		ExternalProviderGmail,
 		ExternalProviderOutlook,
-		ExternalProviderGeneric,
+		ExternalProviderQq,
+		ExternalProvider163,
+		ExternalProvider126,
+		ExternalProviderYeah,
+		ExternalProviderIcloud,
+		ExternalProviderFastmail,
+		ExternalProviderYahoo,
+		ExternalProviderZoho,
+		ExternalProviderExmailQq,
+		ExternalProviderFeishu,
+		ExternalProviderAliyun,
+		ExternalProviderCustom,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s ExternalProvider) MarshalText() ([]byte, error) {
 	switch s {
-	case ExternalProviderImap:
-		return []byte(s), nil
 	case ExternalProviderGmail:
 		return []byte(s), nil
 	case ExternalProviderOutlook:
 		return []byte(s), nil
-	case ExternalProviderGeneric:
+	case ExternalProviderQq:
+		return []byte(s), nil
+	case ExternalProvider163:
+		return []byte(s), nil
+	case ExternalProvider126:
+		return []byte(s), nil
+	case ExternalProviderYeah:
+		return []byte(s), nil
+	case ExternalProviderIcloud:
+		return []byte(s), nil
+	case ExternalProviderFastmail:
+		return []byte(s), nil
+	case ExternalProviderYahoo:
+		return []byte(s), nil
+	case ExternalProviderZoho:
+		return []byte(s), nil
+	case ExternalProviderExmailQq:
+		return []byte(s), nil
+	case ExternalProviderFeishu:
+		return []byte(s), nil
+	case ExternalProviderAliyun:
+		return []byte(s), nil
+	case ExternalProviderCustom:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1576,17 +1837,47 @@ func (s ExternalProvider) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ExternalProvider) UnmarshalText(data []byte) error {
 	switch ExternalProvider(data) {
-	case ExternalProviderImap:
-		*s = ExternalProviderImap
-		return nil
 	case ExternalProviderGmail:
 		*s = ExternalProviderGmail
 		return nil
 	case ExternalProviderOutlook:
 		*s = ExternalProviderOutlook
 		return nil
-	case ExternalProviderGeneric:
-		*s = ExternalProviderGeneric
+	case ExternalProviderQq:
+		*s = ExternalProviderQq
+		return nil
+	case ExternalProvider163:
+		*s = ExternalProvider163
+		return nil
+	case ExternalProvider126:
+		*s = ExternalProvider126
+		return nil
+	case ExternalProviderYeah:
+		*s = ExternalProviderYeah
+		return nil
+	case ExternalProviderIcloud:
+		*s = ExternalProviderIcloud
+		return nil
+	case ExternalProviderFastmail:
+		*s = ExternalProviderFastmail
+		return nil
+	case ExternalProviderYahoo:
+		*s = ExternalProviderYahoo
+		return nil
+	case ExternalProviderZoho:
+		*s = ExternalProviderZoho
+		return nil
+	case ExternalProviderExmailQq:
+		*s = ExternalProviderExmailQq
+		return nil
+	case ExternalProviderFeishu:
+		*s = ExternalProviderFeishu
+		return nil
+	case ExternalProviderAliyun:
+		*s = ExternalProviderAliyun
+		return nil
+	case ExternalProviderCustom:
+		*s = ExternalProviderCustom
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1597,19 +1888,19 @@ func (s *ExternalProvider) UnmarshalText(data []byte) error {
 type ExternalSyncStatus string
 
 const (
-	ExternalSyncStatusPending        ExternalSyncStatus = "pending"
-	ExternalSyncStatusActive         ExternalSyncStatus = "active"
-	ExternalSyncStatusNeedsAttention ExternalSyncStatus = "needs_attention"
-	ExternalSyncStatusDisabled       ExternalSyncStatus = "disabled"
+	ExternalSyncStatusPending ExternalSyncStatus = "pending"
+	ExternalSyncStatusSyncing ExternalSyncStatus = "syncing"
+	ExternalSyncStatusIdle    ExternalSyncStatus = "idle"
+	ExternalSyncStatusError   ExternalSyncStatus = "error"
 )
 
 // AllValues returns all ExternalSyncStatus values.
 func (ExternalSyncStatus) AllValues() []ExternalSyncStatus {
 	return []ExternalSyncStatus{
 		ExternalSyncStatusPending,
-		ExternalSyncStatusActive,
-		ExternalSyncStatusNeedsAttention,
-		ExternalSyncStatusDisabled,
+		ExternalSyncStatusSyncing,
+		ExternalSyncStatusIdle,
+		ExternalSyncStatusError,
 	}
 }
 
@@ -1618,11 +1909,11 @@ func (s ExternalSyncStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case ExternalSyncStatusPending:
 		return []byte(s), nil
-	case ExternalSyncStatusActive:
+	case ExternalSyncStatusSyncing:
 		return []byte(s), nil
-	case ExternalSyncStatusNeedsAttention:
+	case ExternalSyncStatusIdle:
 		return []byte(s), nil
-	case ExternalSyncStatusDisabled:
+	case ExternalSyncStatusError:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1635,14 +1926,14 @@ func (s *ExternalSyncStatus) UnmarshalText(data []byte) error {
 	case ExternalSyncStatusPending:
 		*s = ExternalSyncStatusPending
 		return nil
-	case ExternalSyncStatusActive:
-		*s = ExternalSyncStatusActive
+	case ExternalSyncStatusSyncing:
+		*s = ExternalSyncStatusSyncing
 		return nil
-	case ExternalSyncStatusNeedsAttention:
-		*s = ExternalSyncStatusNeedsAttention
+	case ExternalSyncStatusIdle:
+		*s = ExternalSyncStatusIdle
 		return nil
-	case ExternalSyncStatusDisabled:
-		*s = ExternalSyncStatusDisabled
+	case ExternalSyncStatusError:
+		*s = ExternalSyncStatusError
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2210,46 +2501,6 @@ func (s *GetPublicAvatarOKHeaders) SetResponse(val GetPublicAvatarOK) {
 	s.Response = val
 }
 
-type GetSenderAvatarOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s GetSenderAvatarOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// GetSenderAvatarOKHeaders wraps GetSenderAvatarOK with response headers.
-type GetSenderAvatarOKHeaders struct {
-	ContentType string
-	Response    GetSenderAvatarOK
-}
-
-// GetContentType returns the value of ContentType.
-func (s *GetSenderAvatarOKHeaders) GetContentType() string {
-	return s.ContentType
-}
-
-// GetResponse returns the value of Response.
-func (s *GetSenderAvatarOKHeaders) GetResponse() GetSenderAvatarOK {
-	return s.Response
-}
-
-// SetContentType sets the value of ContentType.
-func (s *GetSenderAvatarOKHeaders) SetContentType(val string) {
-	s.ContentType = val
-}
-
-// SetResponse sets the value of Response.
-func (s *GetSenderAvatarOKHeaders) SetResponse(val GetSenderAvatarOK) {
-	s.Response = val
-}
-
 type GetUserAvatarOK struct {
 	Data io.Reader
 }
@@ -2351,6 +2602,77 @@ func (s *HighlightListResponseBody) SetItems(val []HighlightResource) {
 // SetPagination sets the value of Pagination.
 func (s *HighlightListResponseBody) SetPagination(val CursorPagination) {
 	s.Pagination = val
+}
+
+// Structured query conditions for extracted highlights, combined with AND.
+// Ref: #/components/schemas/HighlightQueryRequestBody
+type HighlightQueryRequestBody struct {
+	Cursor     OptString         `json:"cursor"`
+	Limit      OptInt64          `json:"limit"`
+	Types      []HighlightType   `json:"types"`
+	MailboxIds []uuid.UUID       `json:"mailbox_ids"`
+	CreatedAt  OptTimestampRange `json:"created_at"`
+	OrderBy    []HighlightSort   `json:"order_by"`
+}
+
+// GetCursor returns the value of Cursor.
+func (s *HighlightQueryRequestBody) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetLimit returns the value of Limit.
+func (s *HighlightQueryRequestBody) GetLimit() OptInt64 {
+	return s.Limit
+}
+
+// GetTypes returns the value of Types.
+func (s *HighlightQueryRequestBody) GetTypes() []HighlightType {
+	return s.Types
+}
+
+// GetMailboxIds returns the value of MailboxIds.
+func (s *HighlightQueryRequestBody) GetMailboxIds() []uuid.UUID {
+	return s.MailboxIds
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *HighlightQueryRequestBody) GetCreatedAt() OptTimestampRange {
+	return s.CreatedAt
+}
+
+// GetOrderBy returns the value of OrderBy.
+func (s *HighlightQueryRequestBody) GetOrderBy() []HighlightSort {
+	return s.OrderBy
+}
+
+// SetCursor sets the value of Cursor.
+func (s *HighlightQueryRequestBody) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetLimit sets the value of Limit.
+func (s *HighlightQueryRequestBody) SetLimit(val OptInt64) {
+	s.Limit = val
+}
+
+// SetTypes sets the value of Types.
+func (s *HighlightQueryRequestBody) SetTypes(val []HighlightType) {
+	s.Types = val
+}
+
+// SetMailboxIds sets the value of MailboxIds.
+func (s *HighlightQueryRequestBody) SetMailboxIds(val []uuid.UUID) {
+	s.MailboxIds = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *HighlightQueryRequestBody) SetCreatedAt(val OptTimestampRange) {
+	s.CreatedAt = val
+}
+
+// SetOrderBy sets the value of OrderBy.
+func (s *HighlightQueryRequestBody) SetOrderBy(val []HighlightSort) {
+	s.OrderBy = val
 }
 
 // Ref: #/components/schemas/HighlightResource
@@ -2522,6 +2844,74 @@ func (s *HighlightResource) SetReceivedAt(val time.Time) {
 	s.ReceivedAt = val
 }
 
+// Ref: #/components/schemas/HighlightSort
+type HighlightSort struct {
+	Field     HighlightSortField `json:"field"`
+	Direction OptSortDirection   `json:"direction"`
+}
+
+// GetField returns the value of Field.
+func (s *HighlightSort) GetField() HighlightSortField {
+	return s.Field
+}
+
+// GetDirection returns the value of Direction.
+func (s *HighlightSort) GetDirection() OptSortDirection {
+	return s.Direction
+}
+
+// SetField sets the value of Field.
+func (s *HighlightSort) SetField(val HighlightSortField) {
+	s.Field = val
+}
+
+// SetDirection sets the value of Direction.
+func (s *HighlightSort) SetDirection(val OptSortDirection) {
+	s.Direction = val
+}
+
+// Ref: #/components/schemas/HighlightSortField
+type HighlightSortField string
+
+const (
+	HighlightSortFieldCreatedAt  HighlightSortField = "created_at"
+	HighlightSortFieldReceivedAt HighlightSortField = "received_at"
+)
+
+// AllValues returns all HighlightSortField values.
+func (HighlightSortField) AllValues() []HighlightSortField {
+	return []HighlightSortField{
+		HighlightSortFieldCreatedAt,
+		HighlightSortFieldReceivedAt,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HighlightSortField) MarshalText() ([]byte, error) {
+	switch s {
+	case HighlightSortFieldCreatedAt:
+		return []byte(s), nil
+	case HighlightSortFieldReceivedAt:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HighlightSortField) UnmarshalText(data []byte) error {
+	switch HighlightSortField(data) {
+	case HighlightSortFieldCreatedAt:
+		*s = HighlightSortFieldCreatedAt
+		return nil
+	case HighlightSortFieldReceivedAt:
+		*s = HighlightSortFieldReceivedAt
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/HighlightType
 type HighlightType string
 
@@ -2582,9 +2972,9 @@ func (s *HighlightType) UnmarshalText(data []byte) error {
 type ImageProxyAction string
 
 const (
-	ImageProxyActionBlock ImageProxyAction = "block"
-	ImageProxyActionProxy ImageProxyAction = "proxy"
-	ImageProxyActionRaw   ImageProxyAction = "raw"
+	ImageProxyActionBlock  ImageProxyAction = "block"
+	ImageProxyActionProxy  ImageProxyAction = "proxy"
+	ImageProxyActionDirect ImageProxyAction = "direct"
 )
 
 // AllValues returns all ImageProxyAction values.
@@ -2592,7 +2982,7 @@ func (ImageProxyAction) AllValues() []ImageProxyAction {
 	return []ImageProxyAction{
 		ImageProxyActionBlock,
 		ImageProxyActionProxy,
-		ImageProxyActionRaw,
+		ImageProxyActionDirect,
 	}
 }
 
@@ -2603,7 +2993,7 @@ func (s ImageProxyAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ImageProxyActionProxy:
 		return []byte(s), nil
-	case ImageProxyActionRaw:
+	case ImageProxyActionDirect:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2619,8 +3009,8 @@ func (s *ImageProxyAction) UnmarshalText(data []byte) error {
 	case ImageProxyActionProxy:
 		*s = ImageProxyActionProxy
 		return nil
-	case ImageProxyActionRaw:
-		*s = ImageProxyActionRaw
+	case ImageProxyActionDirect:
+		*s = ImageProxyActionDirect
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2741,96 +3131,6 @@ func (s *ImageProxyRuleResource) SetAction(val ImageProxyAction) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ImageProxyRuleResource) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
-}
-
-// Ref: #/components/schemas/ListSortMode
-type ListSortMode string
-
-const (
-	ListSortModeDate          ListSortMode = "date"
-	ListSortModeFrom          ListSortMode = "from"
-	ListSortModeHasAttachment ListSortMode = "has_attachment"
-)
-
-// AllValues returns all ListSortMode values.
-func (ListSortMode) AllValues() []ListSortMode {
-	return []ListSortMode{
-		ListSortModeDate,
-		ListSortModeFrom,
-		ListSortModeHasAttachment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListSortMode) MarshalText() ([]byte, error) {
-	switch s {
-	case ListSortModeDate:
-		return []byte(s), nil
-	case ListSortModeFrom:
-		return []byte(s), nil
-	case ListSortModeHasAttachment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListSortMode) UnmarshalText(data []byte) error {
-	switch ListSortMode(data) {
-	case ListSortModeDate:
-		*s = ListSortModeDate
-		return nil
-	case ListSortModeFrom:
-		*s = ListSortModeFrom
-		return nil
-	case ListSortModeHasAttachment:
-		*s = ListSortModeHasAttachment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ListViewMessagesDirection string
-
-const (
-	ListViewMessagesDirectionOlder ListViewMessagesDirection = "older"
-	ListViewMessagesDirectionNewer ListViewMessagesDirection = "newer"
-)
-
-// AllValues returns all ListViewMessagesDirection values.
-func (ListViewMessagesDirection) AllValues() []ListViewMessagesDirection {
-	return []ListViewMessagesDirection{
-		ListViewMessagesDirectionOlder,
-		ListViewMessagesDirectionNewer,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListViewMessagesDirection) MarshalText() ([]byte, error) {
-	switch s {
-	case ListViewMessagesDirectionOlder:
-		return []byte(s), nil
-	case ListViewMessagesDirectionNewer:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListViewMessagesDirection) UnmarshalText(data []byte) error {
-	switch ListViewMessagesDirection(data) {
-	case ListViewMessagesDirectionOlder:
-		*s = ListViewMessagesDirectionOlder
-		return nil
-	case ListViewMessagesDirectionNewer:
-		*s = ListViewMessagesDirectionNewer
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/MailboxExternalInfo
@@ -3012,7 +3312,6 @@ type MailboxHostedInfo struct {
 	PauseReason        NilPauseReason     `json:"pause_reason"`
 	ForwardingEnabled  bool               `json:"forwarding_enabled"`
 	ForwardingVerified bool               `json:"forwarding_verified"`
-	SpamFilterMode     SpamFilterMode     `json:"spam_filter_mode"`
 }
 
 // GetProject returns the value of Project.
@@ -3055,11 +3354,6 @@ func (s *MailboxHostedInfo) GetForwardingVerified() bool {
 	return s.ForwardingVerified
 }
 
-// GetSpamFilterMode returns the value of SpamFilterMode.
-func (s *MailboxHostedInfo) GetSpamFilterMode() SpamFilterMode {
-	return s.SpamFilterMode
-}
-
 // SetProject sets the value of Project.
 func (s *MailboxHostedInfo) SetProject(val MailboxProjectInfo) {
 	s.Project = val
@@ -3098,11 +3392,6 @@ func (s *MailboxHostedInfo) SetForwardingEnabled(val bool) {
 // SetForwardingVerified sets the value of ForwardingVerified.
 func (s *MailboxHostedInfo) SetForwardingVerified(val bool) {
 	s.ForwardingVerified = val
-}
-
-// SetSpamFilterMode sets the value of SpamFilterMode.
-func (s *MailboxHostedInfo) SetSpamFilterMode(val SpamFilterMode) {
-	s.SpamFilterMode = val
 }
 
 // Ref: #/components/schemas/MailboxListResponseBody
@@ -3169,8 +3458,8 @@ func (s *MailboxPermission) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/MailboxPrefsResource
-type MailboxPrefsResource struct {
+// Ref: #/components/schemas/MailboxPreferencesResource
+type MailboxPreferencesResource struct {
 	MailboxID        uuid.UUID `json:"mailbox_id"`
 	SortOrder        int64     `json:"sort_order"`
 	IncludeInUnified bool      `json:"include_in_unified"`
@@ -3179,52 +3468,52 @@ type MailboxPrefsResource struct {
 }
 
 // GetMailboxID returns the value of MailboxID.
-func (s *MailboxPrefsResource) GetMailboxID() uuid.UUID {
+func (s *MailboxPreferencesResource) GetMailboxID() uuid.UUID {
 	return s.MailboxID
 }
 
 // GetSortOrder returns the value of SortOrder.
-func (s *MailboxPrefsResource) GetSortOrder() int64 {
+func (s *MailboxPreferencesResource) GetSortOrder() int64 {
 	return s.SortOrder
 }
 
 // GetIncludeInUnified returns the value of IncludeInUnified.
-func (s *MailboxPrefsResource) GetIncludeInUnified() bool {
+func (s *MailboxPreferencesResource) GetIncludeInUnified() bool {
 	return s.IncludeInUnified
 }
 
 // GetMuted returns the value of Muted.
-func (s *MailboxPrefsResource) GetMuted() bool {
+func (s *MailboxPreferencesResource) GetMuted() bool {
 	return s.Muted
 }
 
 // GetPinned returns the value of Pinned.
-func (s *MailboxPrefsResource) GetPinned() bool {
+func (s *MailboxPreferencesResource) GetPinned() bool {
 	return s.Pinned
 }
 
 // SetMailboxID sets the value of MailboxID.
-func (s *MailboxPrefsResource) SetMailboxID(val uuid.UUID) {
+func (s *MailboxPreferencesResource) SetMailboxID(val uuid.UUID) {
 	s.MailboxID = val
 }
 
 // SetSortOrder sets the value of SortOrder.
-func (s *MailboxPrefsResource) SetSortOrder(val int64) {
+func (s *MailboxPreferencesResource) SetSortOrder(val int64) {
 	s.SortOrder = val
 }
 
 // SetIncludeInUnified sets the value of IncludeInUnified.
-func (s *MailboxPrefsResource) SetIncludeInUnified(val bool) {
+func (s *MailboxPreferencesResource) SetIncludeInUnified(val bool) {
 	s.IncludeInUnified = val
 }
 
 // SetMuted sets the value of Muted.
-func (s *MailboxPrefsResource) SetMuted(val bool) {
+func (s *MailboxPreferencesResource) SetMuted(val bool) {
 	s.Muted = val
 }
 
 // SetPinned sets the value of Pinned.
-func (s *MailboxPrefsResource) SetPinned(val bool) {
+func (s *MailboxPreferencesResource) SetPinned(val bool) {
 	s.Pinned = val
 }
 
@@ -3267,23 +3556,23 @@ func (s *MailboxProjectInfo) SetName(val string) {
 
 // Ref: #/components/schemas/MailboxResource
 type MailboxResource struct {
-	ID                uuid.UUID              `json:"id"`
-	Type              MailboxType            `json:"type"`
-	Email             string                 `json:"email"`
-	DisplayName       string                 `json:"display_name"`
-	SignatureHTML     NilString              `json:"signature_html"`
-	AutoReplyEnabled  bool                   `json:"auto_reply_enabled"`
-	AutoReplySubject  NilString              `json:"auto_reply_subject"`
-	AutoReplyBodyHTML NilString              `json:"auto_reply_body_html"`
-	AutoReplyStartAt  NilDateTime            `json:"auto_reply_start_at"`
-	AutoReplyEndAt    NilDateTime            `json:"auto_reply_end_at"`
-	StorageBytes      int64                  `json:"storage_bytes"`
-	UnreadCount       int64                  `json:"unread_count"`
-	Permissions       []MailboxPermission    `json:"permissions"`
-	Prefs             MailboxPrefsResource   `json:"prefs"`
-	Hosted            OptMailboxHostedInfo   `json:"hosted"`
-	External          OptMailboxExternalInfo `json:"external"`
-	CreatedAt         time.Time              `json:"created_at"`
+	ID                uuid.UUID                  `json:"id"`
+	Type              MailboxType                `json:"type"`
+	Email             string                     `json:"email"`
+	DisplayName       string                     `json:"display_name"`
+	SignatureHTML     NilString                  `json:"signature_html"`
+	AutoReplyEnabled  bool                       `json:"auto_reply_enabled"`
+	AutoReplySubject  NilString                  `json:"auto_reply_subject"`
+	AutoReplyBodyHTML NilString                  `json:"auto_reply_body_html"`
+	AutoReplyStartAt  NilDateTime                `json:"auto_reply_start_at"`
+	AutoReplyEndAt    NilDateTime                `json:"auto_reply_end_at"`
+	StorageBytes      int64                      `json:"storage_bytes"`
+	UnreadCount       int64                      `json:"unread_count"`
+	Permissions       []MailboxPermission        `json:"permissions"`
+	Preferences       MailboxPreferencesResource `json:"preferences"`
+	Hosted            OptMailboxHostedInfo       `json:"hosted"`
+	External          OptMailboxExternalInfo     `json:"external"`
+	CreatedAt         time.Time                  `json:"created_at"`
 }
 
 // GetID returns the value of ID.
@@ -3351,9 +3640,9 @@ func (s *MailboxResource) GetPermissions() []MailboxPermission {
 	return s.Permissions
 }
 
-// GetPrefs returns the value of Prefs.
-func (s *MailboxResource) GetPrefs() MailboxPrefsResource {
-	return s.Prefs
+// GetPreferences returns the value of Preferences.
+func (s *MailboxResource) GetPreferences() MailboxPreferencesResource {
+	return s.Preferences
 }
 
 // GetHosted returns the value of Hosted.
@@ -3436,9 +3725,9 @@ func (s *MailboxResource) SetPermissions(val []MailboxPermission) {
 	s.Permissions = val
 }
 
-// SetPrefs sets the value of Prefs.
-func (s *MailboxResource) SetPrefs(val MailboxPrefsResource) {
-	s.Prefs = val
+// SetPreferences sets the value of Preferences.
+func (s *MailboxResource) SetPreferences(val MailboxPreferencesResource) {
+	s.Preferences = val
 }
 
 // SetHosted sets the value of Hosted.
@@ -3498,12 +3787,6 @@ func (s *MailboxType) UnmarshalText(data []byte) error {
 	}
 }
 
-// MarkMessageReadNoContent is response for MarkMessageRead operation.
-type MarkMessageReadNoContent struct{}
-
-// MarkMessageUnreadNoContent is response for MarkMessageUnread operation.
-type MarkMessageUnreadNoContent struct{}
-
 // Ref: #/components/schemas/MdnPolicy
 type MdnPolicy string
 
@@ -3557,19 +3840,23 @@ func (s *MdnPolicy) UnmarshalText(data []byte) error {
 type MessageCategory string
 
 const (
-	MessageCategoryPrimary      MessageCategory = "primary"
-	MessageCategoryTransactions MessageCategory = "transactions"
-	MessageCategoryUpdates      MessageCategory = "updates"
-	MessageCategoryPromotions   MessageCategory = "promotions"
+	MessageCategoryPrimary     MessageCategory = "primary"
+	MessageCategoryUpdates     MessageCategory = "updates"
+	MessageCategoryPromotions  MessageCategory = "promotions"
+	MessageCategorySocial      MessageCategory = "social"
+	MessageCategoryForums      MessageCategory = "forums"
+	MessageCategoryNewsletters MessageCategory = "newsletters"
 )
 
 // AllValues returns all MessageCategory values.
 func (MessageCategory) AllValues() []MessageCategory {
 	return []MessageCategory{
 		MessageCategoryPrimary,
-		MessageCategoryTransactions,
 		MessageCategoryUpdates,
 		MessageCategoryPromotions,
+		MessageCategorySocial,
+		MessageCategoryForums,
+		MessageCategoryNewsletters,
 	}
 }
 
@@ -3578,11 +3865,15 @@ func (s MessageCategory) MarshalText() ([]byte, error) {
 	switch s {
 	case MessageCategoryPrimary:
 		return []byte(s), nil
-	case MessageCategoryTransactions:
-		return []byte(s), nil
 	case MessageCategoryUpdates:
 		return []byte(s), nil
 	case MessageCategoryPromotions:
+		return []byte(s), nil
+	case MessageCategorySocial:
+		return []byte(s), nil
+	case MessageCategoryForums:
+		return []byte(s), nil
+	case MessageCategoryNewsletters:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3595,14 +3886,20 @@ func (s *MessageCategory) UnmarshalText(data []byte) error {
 	case MessageCategoryPrimary:
 		*s = MessageCategoryPrimary
 		return nil
-	case MessageCategoryTransactions:
-		*s = MessageCategoryTransactions
-		return nil
 	case MessageCategoryUpdates:
 		*s = MessageCategoryUpdates
 		return nil
 	case MessageCategoryPromotions:
 		*s = MessageCategoryPromotions
+		return nil
+	case MessageCategorySocial:
+		*s = MessageCategorySocial
+		return nil
+	case MessageCategoryForums:
+		*s = MessageCategoryForums
+		return nil
+	case MessageCategoryNewsletters:
+		*s = MessageCategoryNewsletters
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4138,7 +4435,8 @@ func (s *MessageDirection) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/MessageEventListResponseBody
 type MessageEventListResponseBody struct {
-	Items []MessageEventResource `json:"items"`
+	Items      []MessageEventResource `json:"items"`
+	Pagination CursorPagination       `json:"pagination"`
 }
 
 // GetItems returns the value of Items.
@@ -4146,9 +4444,19 @@ func (s *MessageEventListResponseBody) GetItems() []MessageEventResource {
 	return s.Items
 }
 
+// GetPagination returns the value of Pagination.
+func (s *MessageEventListResponseBody) GetPagination() CursorPagination {
+	return s.Pagination
+}
+
 // SetItems sets the value of Items.
 func (s *MessageEventListResponseBody) SetItems(val []MessageEventResource) {
 	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *MessageEventListResponseBody) SetPagination(val CursorPagination) {
+	s.Pagination = val
 }
 
 // Ref: #/components/schemas/MessageEventResource
@@ -4462,6 +4770,242 @@ func (s *MessageListResponseBody) SetNewerCursor(val NilString) {
 // SetCategoryCounts sets the value of CategoryCounts.
 func (s *MessageListResponseBody) SetCategoryCounts(val OptCategoryCounts) {
 	s.CategoryCounts = val
+}
+
+// Structured query and search conditions for messages, combined with AND.
+// Ref: #/components/schemas/MessageQueryRequestBody
+type MessageQueryRequestBody struct {
+	Cursor OptString `json:"cursor"`
+	Limit  OptInt64  `json:"limit"`
+	// Optional full-text search query supporting operators (`from:`, `to:`, `subject:`, `has:attachment`,
+	// `is:unread`, `is:read`, `is:flagged`).
+	Q                     OptString         `json:"q"`
+	MailboxIds            []uuid.UUID       `json:"mailbox_ids"`
+	FolderIds             []uuid.UUID       `json:"folder_ids"`
+	FolderRoles           []FolderRole      `json:"folder_roles"`
+	Categories            []MessageCategory `json:"categories"`
+	ContactEmail          OptString         `json:"contact_email"`
+	Flagged               OptBool           `json:"flagged"`
+	Seen                  OptBool           `json:"seen"`
+	HasAttachments        OptBool           `json:"has_attachments"`
+	ReceivedAt            OptTimestampRange `json:"received_at"`
+	IncludeCategoryCounts OptBool           `json:"include_category_counts"`
+	OrderBy               []MessageSort     `json:"order_by"`
+}
+
+// GetCursor returns the value of Cursor.
+func (s *MessageQueryRequestBody) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetLimit returns the value of Limit.
+func (s *MessageQueryRequestBody) GetLimit() OptInt64 {
+	return s.Limit
+}
+
+// GetQ returns the value of Q.
+func (s *MessageQueryRequestBody) GetQ() OptString {
+	return s.Q
+}
+
+// GetMailboxIds returns the value of MailboxIds.
+func (s *MessageQueryRequestBody) GetMailboxIds() []uuid.UUID {
+	return s.MailboxIds
+}
+
+// GetFolderIds returns the value of FolderIds.
+func (s *MessageQueryRequestBody) GetFolderIds() []uuid.UUID {
+	return s.FolderIds
+}
+
+// GetFolderRoles returns the value of FolderRoles.
+func (s *MessageQueryRequestBody) GetFolderRoles() []FolderRole {
+	return s.FolderRoles
+}
+
+// GetCategories returns the value of Categories.
+func (s *MessageQueryRequestBody) GetCategories() []MessageCategory {
+	return s.Categories
+}
+
+// GetContactEmail returns the value of ContactEmail.
+func (s *MessageQueryRequestBody) GetContactEmail() OptString {
+	return s.ContactEmail
+}
+
+// GetFlagged returns the value of Flagged.
+func (s *MessageQueryRequestBody) GetFlagged() OptBool {
+	return s.Flagged
+}
+
+// GetSeen returns the value of Seen.
+func (s *MessageQueryRequestBody) GetSeen() OptBool {
+	return s.Seen
+}
+
+// GetHasAttachments returns the value of HasAttachments.
+func (s *MessageQueryRequestBody) GetHasAttachments() OptBool {
+	return s.HasAttachments
+}
+
+// GetReceivedAt returns the value of ReceivedAt.
+func (s *MessageQueryRequestBody) GetReceivedAt() OptTimestampRange {
+	return s.ReceivedAt
+}
+
+// GetIncludeCategoryCounts returns the value of IncludeCategoryCounts.
+func (s *MessageQueryRequestBody) GetIncludeCategoryCounts() OptBool {
+	return s.IncludeCategoryCounts
+}
+
+// GetOrderBy returns the value of OrderBy.
+func (s *MessageQueryRequestBody) GetOrderBy() []MessageSort {
+	return s.OrderBy
+}
+
+// SetCursor sets the value of Cursor.
+func (s *MessageQueryRequestBody) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetLimit sets the value of Limit.
+func (s *MessageQueryRequestBody) SetLimit(val OptInt64) {
+	s.Limit = val
+}
+
+// SetQ sets the value of Q.
+func (s *MessageQueryRequestBody) SetQ(val OptString) {
+	s.Q = val
+}
+
+// SetMailboxIds sets the value of MailboxIds.
+func (s *MessageQueryRequestBody) SetMailboxIds(val []uuid.UUID) {
+	s.MailboxIds = val
+}
+
+// SetFolderIds sets the value of FolderIds.
+func (s *MessageQueryRequestBody) SetFolderIds(val []uuid.UUID) {
+	s.FolderIds = val
+}
+
+// SetFolderRoles sets the value of FolderRoles.
+func (s *MessageQueryRequestBody) SetFolderRoles(val []FolderRole) {
+	s.FolderRoles = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *MessageQueryRequestBody) SetCategories(val []MessageCategory) {
+	s.Categories = val
+}
+
+// SetContactEmail sets the value of ContactEmail.
+func (s *MessageQueryRequestBody) SetContactEmail(val OptString) {
+	s.ContactEmail = val
+}
+
+// SetFlagged sets the value of Flagged.
+func (s *MessageQueryRequestBody) SetFlagged(val OptBool) {
+	s.Flagged = val
+}
+
+// SetSeen sets the value of Seen.
+func (s *MessageQueryRequestBody) SetSeen(val OptBool) {
+	s.Seen = val
+}
+
+// SetHasAttachments sets the value of HasAttachments.
+func (s *MessageQueryRequestBody) SetHasAttachments(val OptBool) {
+	s.HasAttachments = val
+}
+
+// SetReceivedAt sets the value of ReceivedAt.
+func (s *MessageQueryRequestBody) SetReceivedAt(val OptTimestampRange) {
+	s.ReceivedAt = val
+}
+
+// SetIncludeCategoryCounts sets the value of IncludeCategoryCounts.
+func (s *MessageQueryRequestBody) SetIncludeCategoryCounts(val OptBool) {
+	s.IncludeCategoryCounts = val
+}
+
+// SetOrderBy sets the value of OrderBy.
+func (s *MessageQueryRequestBody) SetOrderBy(val []MessageSort) {
+	s.OrderBy = val
+}
+
+// Ref: #/components/schemas/MessageSort
+type MessageSort struct {
+	Field     MessageSortField `json:"field"`
+	Direction OptSortDirection `json:"direction"`
+}
+
+// GetField returns the value of Field.
+func (s *MessageSort) GetField() MessageSortField {
+	return s.Field
+}
+
+// GetDirection returns the value of Direction.
+func (s *MessageSort) GetDirection() OptSortDirection {
+	return s.Direction
+}
+
+// SetField sets the value of Field.
+func (s *MessageSort) SetField(val MessageSortField) {
+	s.Field = val
+}
+
+// SetDirection sets the value of Direction.
+func (s *MessageSort) SetDirection(val OptSortDirection) {
+	s.Direction = val
+}
+
+// Ref: #/components/schemas/MessageSortField
+type MessageSortField string
+
+const (
+	MessageSortFieldReceivedAt MessageSortField = "received_at"
+	MessageSortFieldFrom       MessageSortField = "from"
+	MessageSortFieldSizeBytes  MessageSortField = "size_bytes"
+)
+
+// AllValues returns all MessageSortField values.
+func (MessageSortField) AllValues() []MessageSortField {
+	return []MessageSortField{
+		MessageSortFieldReceivedAt,
+		MessageSortFieldFrom,
+		MessageSortFieldSizeBytes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageSortField) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageSortFieldReceivedAt:
+		return []byte(s), nil
+	case MessageSortFieldFrom:
+		return []byte(s), nil
+	case MessageSortFieldSizeBytes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageSortField) UnmarshalText(data []byte) error {
+	switch MessageSortField(data) {
+	case MessageSortFieldReceivedAt:
+		*s = MessageSortFieldReceivedAt
+		return nil
+	case MessageSortFieldFrom:
+		*s = MessageSortFieldFrom
+		return nil
+	case MessageSortFieldSizeBytes:
+		*s = MessageSortFieldSizeBytes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/MessageStatus
@@ -4784,24 +5328,6 @@ func (s *MessageSummaryResource) SetSenderAvatar(val OptSenderAvatarInfo) {
 // SetReceivedAt sets the value of ReceivedAt.
 func (s *MessageSummaryResource) SetReceivedAt(val time.Time) {
 	s.ReceivedAt = val
-}
-
-// MoveMessageNoContent is response for MoveMessage operation.
-type MoveMessageNoContent struct{}
-
-// Ref: #/components/schemas/MoveMessageRequestBody
-type MoveMessageRequestBody struct {
-	FolderID uuid.UUID `json:"folder_id"`
-}
-
-// GetFolderID returns the value of FolderID.
-func (s *MoveMessageRequestBody) GetFolderID() uuid.UUID {
-	return s.FolderID
-}
-
-// SetFolderID sets the value of FolderID.
-func (s *MoveMessageRequestBody) SetFolderID(val uuid.UUID) {
-	s.FolderID = val
 }
 
 // NewNilBool returns new NilBool with value set to v.
@@ -5346,6 +5872,52 @@ func (o OptCategoryCounts) Or(d CategoryCounts) CategoryCounts {
 	return d
 }
 
+// NewOptDateTime returns new OptDateTime with value set to v.
+func NewOptDateTime(v time.Time) OptDateTime {
+	return OptDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDateTime is optional time.Time.
+type OptDateTime struct {
+	Value time.Time
+	Set   bool
+}
+
+// IsSet returns true if OptDateTime was set.
+func (o OptDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDateTime) Get() (v time.Time, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptEmailAddress returns new OptEmailAddress with value set to v.
 func NewOptEmailAddress(v EmailAddress) OptEmailAddress {
 	return OptEmailAddress{
@@ -5530,52 +6102,6 @@ func (o OptExternalProvider) Or(d ExternalProvider) ExternalProvider {
 	return d
 }
 
-// NewOptFolderRole returns new OptFolderRole with value set to v.
-func NewOptFolderRole(v FolderRole) OptFolderRole {
-	return OptFolderRole{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptFolderRole is optional FolderRole.
-type OptFolderRole struct {
-	Value FolderRole
-	Set   bool
-}
-
-// IsSet returns true if OptFolderRole was set.
-func (o OptFolderRole) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptFolderRole) Reset() {
-	var v FolderRole
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptFolderRole) SetTo(v FolderRole) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptFolderRole) Get() (v FolderRole, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptFolderRole) Or(d FolderRole) FolderRole {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptHighlightResource returns new OptHighlightResource with value set to v.
 func NewOptHighlightResource(v HighlightResource) OptHighlightResource {
 	return OptHighlightResource{
@@ -5616,52 +6142,6 @@ func (o OptHighlightResource) Get() (v HighlightResource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptHighlightResource) Or(d HighlightResource) HighlightResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptHighlightType returns new OptHighlightType with value set to v.
-func NewOptHighlightType(v HighlightType) OptHighlightType {
-	return OptHighlightType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptHighlightType is optional HighlightType.
-type OptHighlightType struct {
-	Value HighlightType
-	Set   bool
-}
-
-// IsSet returns true if OptHighlightType was set.
-func (o OptHighlightType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptHighlightType) Reset() {
-	var v HighlightType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptHighlightType) SetTo(v HighlightType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptHighlightType) Get() (v HighlightType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptHighlightType) Or(d HighlightType) HighlightType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5754,98 +6234,6 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListSortMode returns new OptListSortMode with value set to v.
-func NewOptListSortMode(v ListSortMode) OptListSortMode {
-	return OptListSortMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListSortMode is optional ListSortMode.
-type OptListSortMode struct {
-	Value ListSortMode
-	Set   bool
-}
-
-// IsSet returns true if OptListSortMode was set.
-func (o OptListSortMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListSortMode) Reset() {
-	var v ListSortMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListSortMode) SetTo(v ListSortMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListSortMode) Get() (v ListSortMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListSortMode) Or(d ListSortMode) ListSortMode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListViewMessagesDirection returns new OptListViewMessagesDirection with value set to v.
-func NewOptListViewMessagesDirection(v ListViewMessagesDirection) OptListViewMessagesDirection {
-	return OptListViewMessagesDirection{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListViewMessagesDirection is optional ListViewMessagesDirection.
-type OptListViewMessagesDirection struct {
-	Value ListViewMessagesDirection
-	Set   bool
-}
-
-// IsSet returns true if OptListViewMessagesDirection was set.
-func (o OptListViewMessagesDirection) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListViewMessagesDirection) Reset() {
-	var v ListViewMessagesDirection
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListViewMessagesDirection) SetTo(v ListViewMessagesDirection) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListViewMessagesDirection) Get() (v ListViewMessagesDirection, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListViewMessagesDirection) Or(d ListViewMessagesDirection) ListViewMessagesDirection {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5984,52 +6372,6 @@ func (o OptMdnPolicy) Get() (v MdnPolicy, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptMdnPolicy) Or(d MdnPolicy) MdnPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptMessageCategory returns new OptMessageCategory with value set to v.
-func NewOptMessageCategory(v MessageCategory) OptMessageCategory {
-	return OptMessageCategory{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptMessageCategory is optional MessageCategory.
-type OptMessageCategory struct {
-	Value MessageCategory
-	Set   bool
-}
-
-// IsSet returns true if OptMessageCategory was set.
-func (o OptMessageCategory) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptMessageCategory) Reset() {
-	var v MessageCategory
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptMessageCategory) SetTo(v MessageCategory) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptMessageCategory) Get() (v MessageCategory, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptMessageCategory) Or(d MessageCategory) MessageCategory {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6536,38 +6878,38 @@ func (o OptReplyScope) Or(d ReplyScope) ReplyScope {
 	return d
 }
 
-// NewOptSearchSortMode returns new OptSearchSortMode with value set to v.
-func NewOptSearchSortMode(v SearchSortMode) OptSearchSortMode {
-	return OptSearchSortMode{
+// NewOptSendMessageRequestBodyHeaders returns new OptSendMessageRequestBodyHeaders with value set to v.
+func NewOptSendMessageRequestBodyHeaders(v SendMessageRequestBodyHeaders) OptSendMessageRequestBodyHeaders {
+	return OptSendMessageRequestBodyHeaders{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptSearchSortMode is optional SearchSortMode.
-type OptSearchSortMode struct {
-	Value SearchSortMode
+// OptSendMessageRequestBodyHeaders is optional SendMessageRequestBodyHeaders.
+type OptSendMessageRequestBodyHeaders struct {
+	Value SendMessageRequestBodyHeaders
 	Set   bool
 }
 
-// IsSet returns true if OptSearchSortMode was set.
-func (o OptSearchSortMode) IsSet() bool { return o.Set }
+// IsSet returns true if OptSendMessageRequestBodyHeaders was set.
+func (o OptSendMessageRequestBodyHeaders) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptSearchSortMode) Reset() {
-	var v SearchSortMode
+func (o *OptSendMessageRequestBodyHeaders) Reset() {
+	var v SendMessageRequestBodyHeaders
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptSearchSortMode) SetTo(v SearchSortMode) {
+func (o *OptSendMessageRequestBodyHeaders) SetTo(v SendMessageRequestBodyHeaders) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptSearchSortMode) Get() (v SearchSortMode, ok bool) {
+func (o OptSendMessageRequestBodyHeaders) Get() (v SendMessageRequestBodyHeaders, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -6575,7 +6917,7 @@ func (o OptSearchSortMode) Get() (v SearchSortMode, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptSearchSortMode) Or(d SearchSortMode) SearchSortMode {
+func (o OptSendMessageRequestBodyHeaders) Or(d SendMessageRequestBodyHeaders) SendMessageRequestBodyHeaders {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6628,38 +6970,38 @@ func (o OptSenderAvatarInfo) Or(d SenderAvatarInfo) SenderAvatarInfo {
 	return d
 }
 
-// NewOptSpamFilterMode returns new OptSpamFilterMode with value set to v.
-func NewOptSpamFilterMode(v SpamFilterMode) OptSpamFilterMode {
-	return OptSpamFilterMode{
+// NewOptSortDirection returns new OptSortDirection with value set to v.
+func NewOptSortDirection(v SortDirection) OptSortDirection {
+	return OptSortDirection{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptSpamFilterMode is optional SpamFilterMode.
-type OptSpamFilterMode struct {
-	Value SpamFilterMode
+// OptSortDirection is optional SortDirection.
+type OptSortDirection struct {
+	Value SortDirection
 	Set   bool
 }
 
-// IsSet returns true if OptSpamFilterMode was set.
-func (o OptSpamFilterMode) IsSet() bool { return o.Set }
+// IsSet returns true if OptSortDirection was set.
+func (o OptSortDirection) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptSpamFilterMode) Reset() {
-	var v SpamFilterMode
+func (o *OptSortDirection) Reset() {
+	var v SortDirection
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptSpamFilterMode) SetTo(v SpamFilterMode) {
+func (o *OptSortDirection) SetTo(v SortDirection) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptSpamFilterMode) Get() (v SpamFilterMode, ok bool) {
+func (o OptSortDirection) Get() (v SortDirection, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -6667,7 +7009,7 @@ func (o OptSpamFilterMode) Get() (v SpamFilterMode, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptSpamFilterMode) Or(d SpamFilterMode) SpamFilterMode {
+func (o OptSortDirection) Or(d SortDirection) SortDirection {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6714,6 +7056,52 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTimestampRange returns new OptTimestampRange with value set to v.
+func NewOptTimestampRange(v TimestampRange) OptTimestampRange {
+	return OptTimestampRange{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTimestampRange is optional TimestampRange.
+type OptTimestampRange struct {
+	Value TimestampRange
+	Set   bool
+}
+
+// IsSet returns true if OptTimestampRange was set.
+func (o OptTimestampRange) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTimestampRange) Reset() {
+	var v TimestampRange
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTimestampRange) SetTo(v TimestampRange) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTimestampRange) Get() (v TimestampRange, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTimestampRange) Or(d TimestampRange) TimestampRange {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7013,21 +7401,6 @@ func (s *RecategorizeMessageResponseBody) SetUpdatedCount(val int64) {
 	s.UpdatedCount = val
 }
 
-// Ref: #/components/schemas/RenameFolderRequestBody
-type RenameFolderRequestBody struct {
-	Name string `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *RenameFolderRequestBody) GetName() string {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *RenameFolderRequestBody) SetName(val string) {
-	s.Name = val
-}
-
 // Ref: #/components/schemas/RenderMessageResponseBody
 type RenderMessageResponseBody struct {
 	HTML                 string           `json:"html"`
@@ -7081,17 +7454,17 @@ type ReorderFavoritesNoContent struct{}
 
 // Ref: #/components/schemas/ReorderFavoritesRequestBody
 type ReorderFavoritesRequestBody struct {
-	FolderIds []uuid.UUID `json:"folder_ids"`
+	FavoriteIds []uuid.UUID `json:"favorite_ids"`
 }
 
-// GetFolderIds returns the value of FolderIds.
-func (s *ReorderFavoritesRequestBody) GetFolderIds() []uuid.UUID {
-	return s.FolderIds
+// GetFavoriteIds returns the value of FavoriteIds.
+func (s *ReorderFavoritesRequestBody) GetFavoriteIds() []uuid.UUID {
+	return s.FavoriteIds
 }
 
-// SetFolderIds sets the value of FolderIds.
-func (s *ReorderFavoritesRequestBody) SetFolderIds(val []uuid.UUID) {
-	s.FolderIds = val
+// SetFavoriteIds sets the value of FavoriteIds.
+func (s *ReorderFavoritesRequestBody) SetFavoriteIds(val []uuid.UUID) {
+	s.FavoriteIds = val
 }
 
 // Ref: #/components/schemas/ReorderFoldersRequestBody
@@ -7237,165 +7610,6 @@ type RespondMessageMdnNoContent struct{}
 // RestoreMessageNoContent is response for RestoreMessage operation.
 type RestoreMessageNoContent struct{}
 
-// Ref: #/components/schemas/SaveDraftRequestBody
-type SaveDraftRequestBody struct {
-	DraftID            OptUUID        `json:"draft_id"`
-	MailboxID          uuid.UUID      `json:"mailbox_id"`
-	To                 []EmailAddress `json:"to"`
-	Cc                 []EmailAddress `json:"cc"`
-	Bcc                []EmailAddress `json:"bcc"`
-	Subject            OptString      `json:"subject"`
-	HTML               OptString      `json:"html"`
-	InReplyToMessageID OptUUID        `json:"in_reply_to_message_id"`
-	AttachmentIds      []uuid.UUID    `json:"attachment_ids"`
-}
-
-// GetDraftID returns the value of DraftID.
-func (s *SaveDraftRequestBody) GetDraftID() OptUUID {
-	return s.DraftID
-}
-
-// GetMailboxID returns the value of MailboxID.
-func (s *SaveDraftRequestBody) GetMailboxID() uuid.UUID {
-	return s.MailboxID
-}
-
-// GetTo returns the value of To.
-func (s *SaveDraftRequestBody) GetTo() []EmailAddress {
-	return s.To
-}
-
-// GetCc returns the value of Cc.
-func (s *SaveDraftRequestBody) GetCc() []EmailAddress {
-	return s.Cc
-}
-
-// GetBcc returns the value of Bcc.
-func (s *SaveDraftRequestBody) GetBcc() []EmailAddress {
-	return s.Bcc
-}
-
-// GetSubject returns the value of Subject.
-func (s *SaveDraftRequestBody) GetSubject() OptString {
-	return s.Subject
-}
-
-// GetHTML returns the value of HTML.
-func (s *SaveDraftRequestBody) GetHTML() OptString {
-	return s.HTML
-}
-
-// GetInReplyToMessageID returns the value of InReplyToMessageID.
-func (s *SaveDraftRequestBody) GetInReplyToMessageID() OptUUID {
-	return s.InReplyToMessageID
-}
-
-// GetAttachmentIds returns the value of AttachmentIds.
-func (s *SaveDraftRequestBody) GetAttachmentIds() []uuid.UUID {
-	return s.AttachmentIds
-}
-
-// SetDraftID sets the value of DraftID.
-func (s *SaveDraftRequestBody) SetDraftID(val OptUUID) {
-	s.DraftID = val
-}
-
-// SetMailboxID sets the value of MailboxID.
-func (s *SaveDraftRequestBody) SetMailboxID(val uuid.UUID) {
-	s.MailboxID = val
-}
-
-// SetTo sets the value of To.
-func (s *SaveDraftRequestBody) SetTo(val []EmailAddress) {
-	s.To = val
-}
-
-// SetCc sets the value of Cc.
-func (s *SaveDraftRequestBody) SetCc(val []EmailAddress) {
-	s.Cc = val
-}
-
-// SetBcc sets the value of Bcc.
-func (s *SaveDraftRequestBody) SetBcc(val []EmailAddress) {
-	s.Bcc = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *SaveDraftRequestBody) SetSubject(val OptString) {
-	s.Subject = val
-}
-
-// SetHTML sets the value of HTML.
-func (s *SaveDraftRequestBody) SetHTML(val OptString) {
-	s.HTML = val
-}
-
-// SetInReplyToMessageID sets the value of InReplyToMessageID.
-func (s *SaveDraftRequestBody) SetInReplyToMessageID(val OptUUID) {
-	s.InReplyToMessageID = val
-}
-
-// SetAttachmentIds sets the value of AttachmentIds.
-func (s *SaveDraftRequestBody) SetAttachmentIds(val []uuid.UUID) {
-	s.AttachmentIds = val
-}
-
-// Ref: #/components/schemas/SearchSortMode
-type SearchSortMode string
-
-const (
-	SearchSortModeRelevance     SearchSortMode = "relevance"
-	SearchSortModeDate          SearchSortMode = "date"
-	SearchSortModeFrom          SearchSortMode = "from"
-	SearchSortModeHasAttachment SearchSortMode = "has_attachment"
-)
-
-// AllValues returns all SearchSortMode values.
-func (SearchSortMode) AllValues() []SearchSortMode {
-	return []SearchSortMode{
-		SearchSortModeRelevance,
-		SearchSortModeDate,
-		SearchSortModeFrom,
-		SearchSortModeHasAttachment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SearchSortMode) MarshalText() ([]byte, error) {
-	switch s {
-	case SearchSortModeRelevance:
-		return []byte(s), nil
-	case SearchSortModeDate:
-		return []byte(s), nil
-	case SearchSortModeFrom:
-		return []byte(s), nil
-	case SearchSortModeHasAttachment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SearchSortMode) UnmarshalText(data []byte) error {
-	switch SearchSortMode(data) {
-	case SearchSortModeRelevance:
-		*s = SearchSortModeRelevance
-		return nil
-	case SearchSortModeDate:
-		*s = SearchSortModeDate
-		return nil
-	case SearchSortModeFrom:
-		*s = SearchSortModeFrom
-		return nil
-	case SearchSortModeHasAttachment:
-		*s = SearchSortModeHasAttachment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/SendMessageRequestBody
 type SendMessageRequestBody struct {
 	MailboxID          uuid.UUID       `json:"mailbox_id"`
@@ -7409,6 +7623,8 @@ type SendMessageRequestBody struct {
 	InReplyToMessageID OptUUID         `json:"in_reply_to_message_id"`
 	DraftID            OptUUID         `json:"draft_id"`
 	AttachmentIds      []uuid.UUID     `json:"attachment_ids"`
+	// Optional custom RFC 5322 headers (`X-*` or safe headers).
+	Headers OptSendMessageRequestBodyHeaders `json:"headers"`
 }
 
 // GetMailboxID returns the value of MailboxID.
@@ -7466,6 +7682,11 @@ func (s *SendMessageRequestBody) GetAttachmentIds() []uuid.UUID {
 	return s.AttachmentIds
 }
 
+// GetHeaders returns the value of Headers.
+func (s *SendMessageRequestBody) GetHeaders() OptSendMessageRequestBodyHeaders {
+	return s.Headers
+}
+
 // SetMailboxID sets the value of MailboxID.
 func (s *SendMessageRequestBody) SetMailboxID(val uuid.UUID) {
 	s.MailboxID = val
@@ -7519,6 +7740,23 @@ func (s *SendMessageRequestBody) SetDraftID(val OptUUID) {
 // SetAttachmentIds sets the value of AttachmentIds.
 func (s *SendMessageRequestBody) SetAttachmentIds(val []uuid.UUID) {
 	s.AttachmentIds = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *SendMessageRequestBody) SetHeaders(val OptSendMessageRequestBodyHeaders) {
+	s.Headers = val
+}
+
+// Optional custom RFC 5322 headers (`X-*` or safe headers).
+type SendMessageRequestBodyHeaders map[string]string
+
+func (s *SendMessageRequestBodyHeaders) init() SendMessageRequestBodyHeaders {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // SendTestPushNoContent is response for SendTestPush operation.
@@ -7666,28 +7904,43 @@ func (s *SenderCategoryRuleResource) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
 }
 
-// Ref: #/components/schemas/SpamFilterMode
-type SpamFilterMode string
+type SetAvatarReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SetAvatarReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// Ordering direction for a sort key. Defaults to ascending when omitted.
+// Ref: #/components/schemas/SortDirection
+type SortDirection string
 
 const (
-	SpamFilterModeStandard SpamFilterMode = "standard"
-	SpamFilterModeStrict   SpamFilterMode = "strict"
+	SortDirectionAsc  SortDirection = "asc"
+	SortDirectionDesc SortDirection = "desc"
 )
 
-// AllValues returns all SpamFilterMode values.
-func (SpamFilterMode) AllValues() []SpamFilterMode {
-	return []SpamFilterMode{
-		SpamFilterModeStandard,
-		SpamFilterModeStrict,
+// AllValues returns all SortDirection values.
+func (SortDirection) AllValues() []SortDirection {
+	return []SortDirection{
+		SortDirectionAsc,
+		SortDirectionDesc,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SpamFilterMode) MarshalText() ([]byte, error) {
+func (s SortDirection) MarshalText() ([]byte, error) {
 	switch s {
-	case SpamFilterModeStandard:
+	case SortDirectionAsc:
 		return []byte(s), nil
-	case SpamFilterModeStrict:
+	case SortDirectionDesc:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7695,13 +7948,13 @@ func (s SpamFilterMode) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SpamFilterMode) UnmarshalText(data []byte) error {
-	switch SpamFilterMode(data) {
-	case SpamFilterModeStandard:
-		*s = SpamFilterModeStandard
+func (s *SortDirection) UnmarshalText(data []byte) error {
+	switch SortDirection(data) {
+	case SortDirectionAsc:
+		*s = SortDirectionAsc
 		return nil
-	case SpamFilterModeStrict:
-		*s = SpamFilterModeStrict
+	case SortDirectionDesc:
+		*s = SortDirectionDesc
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7835,6 +8088,32 @@ func (s *StorageUsageResponseBody) SetMailboxes(val []StorageMailboxBreakdown) {
 // SetDraftAttachments sets the value of DraftAttachments.
 func (s *StorageUsageResponseBody) SetDraftAttachments(val []DraftAttachmentItem) {
 	s.DraftAttachments = val
+}
+
+// Ref: #/components/schemas/SyncExternalAccountResponseBody
+type SyncExternalAccountResponseBody struct {
+	QueuedAt   time.Time `json:"queued_at"`
+	BoostUntil time.Time `json:"boost_until"`
+}
+
+// GetQueuedAt returns the value of QueuedAt.
+func (s *SyncExternalAccountResponseBody) GetQueuedAt() time.Time {
+	return s.QueuedAt
+}
+
+// GetBoostUntil returns the value of BoostUntil.
+func (s *SyncExternalAccountResponseBody) GetBoostUntil() time.Time {
+	return s.BoostUntil
+}
+
+// SetQueuedAt sets the value of QueuedAt.
+func (s *SyncExternalAccountResponseBody) SetQueuedAt(val time.Time) {
+	s.QueuedAt = val
+}
+
+// SetBoostUntil sets the value of BoostUntil.
+func (s *SyncExternalAccountResponseBody) SetBoostUntil(val time.Time) {
+	s.BoostUntil = val
 }
 
 // Ref: #/components/schemas/TestExternalConnectionRequestBody
@@ -8146,6 +8425,55 @@ func (s *ThreadSiblingResource) SetReceivedAt(val time.Time) {
 	s.ReceivedAt = val
 }
 
+// Inclusive and exclusive bounds on a UTC timestamp, combined with AND.
+// Ref: #/components/schemas/TimestampRange
+type TimestampRange struct {
+	Gt  OptDateTime `json:"gt"`
+	Gte OptDateTime `json:"gte"`
+	Lt  OptDateTime `json:"lt"`
+	Lte OptDateTime `json:"lte"`
+}
+
+// GetGt returns the value of Gt.
+func (s *TimestampRange) GetGt() OptDateTime {
+	return s.Gt
+}
+
+// GetGte returns the value of Gte.
+func (s *TimestampRange) GetGte() OptDateTime {
+	return s.Gte
+}
+
+// GetLt returns the value of Lt.
+func (s *TimestampRange) GetLt() OptDateTime {
+	return s.Lt
+}
+
+// GetLte returns the value of Lte.
+func (s *TimestampRange) GetLte() OptDateTime {
+	return s.Lte
+}
+
+// SetGt sets the value of Gt.
+func (s *TimestampRange) SetGt(val OptDateTime) {
+	s.Gt = val
+}
+
+// SetGte sets the value of Gte.
+func (s *TimestampRange) SetGte(val OptDateTime) {
+	s.Gte = val
+}
+
+// SetLt sets the value of Lt.
+func (s *TimestampRange) SetLt(val OptDateTime) {
+	s.Lt = val
+}
+
+// SetLte sets the value of Lte.
+func (s *TimestampRange) SetLte(val OptDateTime) {
+	s.Lte = val
+}
+
 // Ref: #/components/schemas/TranslateMessageRequestBody
 type TranslateMessageRequestBody struct {
 	TargetLanguage string `json:"target_language"`
@@ -8293,6 +8621,116 @@ func (s *TranslationStatusResourceStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// UnsubscribePushSubscriptionNoContent is response for UnsubscribePushSubscription operation.
+type UnsubscribePushSubscriptionNoContent struct{}
+
+// Ref: #/components/schemas/UnsubscribePushSubscriptionRequestBody
+type UnsubscribePushSubscriptionRequestBody struct {
+	Endpoint string `json:"endpoint"`
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *UnsubscribePushSubscriptionRequestBody) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *UnsubscribePushSubscriptionRequestBody) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// Ref: #/components/schemas/UpdateDraftRequestBody
+type UpdateDraftRequestBody struct {
+	MailboxID          OptUUID        `json:"mailbox_id"`
+	To                 []EmailAddress `json:"to"`
+	Cc                 []EmailAddress `json:"cc"`
+	Bcc                []EmailAddress `json:"bcc"`
+	Subject            OptString      `json:"subject"`
+	HTML               OptString      `json:"html"`
+	InReplyToMessageID OptNilUUID     `json:"in_reply_to_message_id"`
+	AttachmentIds      []uuid.UUID    `json:"attachment_ids"`
+}
+
+// GetMailboxID returns the value of MailboxID.
+func (s *UpdateDraftRequestBody) GetMailboxID() OptUUID {
+	return s.MailboxID
+}
+
+// GetTo returns the value of To.
+func (s *UpdateDraftRequestBody) GetTo() []EmailAddress {
+	return s.To
+}
+
+// GetCc returns the value of Cc.
+func (s *UpdateDraftRequestBody) GetCc() []EmailAddress {
+	return s.Cc
+}
+
+// GetBcc returns the value of Bcc.
+func (s *UpdateDraftRequestBody) GetBcc() []EmailAddress {
+	return s.Bcc
+}
+
+// GetSubject returns the value of Subject.
+func (s *UpdateDraftRequestBody) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetHTML returns the value of HTML.
+func (s *UpdateDraftRequestBody) GetHTML() OptString {
+	return s.HTML
+}
+
+// GetInReplyToMessageID returns the value of InReplyToMessageID.
+func (s *UpdateDraftRequestBody) GetInReplyToMessageID() OptNilUUID {
+	return s.InReplyToMessageID
+}
+
+// GetAttachmentIds returns the value of AttachmentIds.
+func (s *UpdateDraftRequestBody) GetAttachmentIds() []uuid.UUID {
+	return s.AttachmentIds
+}
+
+// SetMailboxID sets the value of MailboxID.
+func (s *UpdateDraftRequestBody) SetMailboxID(val OptUUID) {
+	s.MailboxID = val
+}
+
+// SetTo sets the value of To.
+func (s *UpdateDraftRequestBody) SetTo(val []EmailAddress) {
+	s.To = val
+}
+
+// SetCc sets the value of Cc.
+func (s *UpdateDraftRequestBody) SetCc(val []EmailAddress) {
+	s.Cc = val
+}
+
+// SetBcc sets the value of Bcc.
+func (s *UpdateDraftRequestBody) SetBcc(val []EmailAddress) {
+	s.Bcc = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *UpdateDraftRequestBody) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetHTML sets the value of HTML.
+func (s *UpdateDraftRequestBody) SetHTML(val OptString) {
+	s.HTML = val
+}
+
+// SetInReplyToMessageID sets the value of InReplyToMessageID.
+func (s *UpdateDraftRequestBody) SetInReplyToMessageID(val OptNilUUID) {
+	s.InReplyToMessageID = val
+}
+
+// SetAttachmentIds sets the value of AttachmentIds.
+func (s *UpdateDraftRequestBody) SetAttachmentIds(val []uuid.UUID) {
+	s.AttachmentIds = val
+}
+
 // Ref: #/components/schemas/UpdateExternalAccountRequestBody
 type UpdateExternalAccountRequestBody struct {
 	DisplayName    OptString            `json:"display_name"`
@@ -8396,23 +8834,23 @@ func (s *UpdateExternalAccountRequestBody) SetSMTPEncryption(val OptNilEncryptio
 	s.SMTPEncryption = val
 }
 
-// Ref: #/components/schemas/UpdateFlagRequestBody
-type UpdateFlagRequestBody struct {
-	Flagged bool `json:"flagged"`
+// Ref: #/components/schemas/UpdateFolderRequestBody
+type UpdateFolderRequestBody struct {
+	Name string `json:"name"`
 }
 
-// GetFlagged returns the value of Flagged.
-func (s *UpdateFlagRequestBody) GetFlagged() bool {
-	return s.Flagged
+// GetName returns the value of Name.
+func (s *UpdateFolderRequestBody) GetName() string {
+	return s.Name
 }
 
-// SetFlagged sets the value of Flagged.
-func (s *UpdateFlagRequestBody) SetFlagged(val bool) {
-	s.Flagged = val
+// SetName sets the value of Name.
+func (s *UpdateFolderRequestBody) SetName(val string) {
+	s.Name = val
 }
 
-// Ref: #/components/schemas/UpdateMailboxPrefsRequestBody
-type UpdateMailboxPrefsRequestBody struct {
+// Ref: #/components/schemas/UpdateMailboxPreferencesRequestBody
+type UpdateMailboxPreferencesRequestBody struct {
 	SortOrder        OptInt64 `json:"sort_order"`
 	IncludeInUnified OptBool  `json:"include_in_unified"`
 	Muted            OptBool  `json:"muted"`
@@ -8420,199 +8858,220 @@ type UpdateMailboxPrefsRequestBody struct {
 }
 
 // GetSortOrder returns the value of SortOrder.
-func (s *UpdateMailboxPrefsRequestBody) GetSortOrder() OptInt64 {
+func (s *UpdateMailboxPreferencesRequestBody) GetSortOrder() OptInt64 {
 	return s.SortOrder
 }
 
 // GetIncludeInUnified returns the value of IncludeInUnified.
-func (s *UpdateMailboxPrefsRequestBody) GetIncludeInUnified() OptBool {
+func (s *UpdateMailboxPreferencesRequestBody) GetIncludeInUnified() OptBool {
 	return s.IncludeInUnified
 }
 
 // GetMuted returns the value of Muted.
-func (s *UpdateMailboxPrefsRequestBody) GetMuted() OptBool {
+func (s *UpdateMailboxPreferencesRequestBody) GetMuted() OptBool {
 	return s.Muted
 }
 
 // GetPinned returns the value of Pinned.
-func (s *UpdateMailboxPrefsRequestBody) GetPinned() OptBool {
+func (s *UpdateMailboxPreferencesRequestBody) GetPinned() OptBool {
 	return s.Pinned
 }
 
 // SetSortOrder sets the value of SortOrder.
-func (s *UpdateMailboxPrefsRequestBody) SetSortOrder(val OptInt64) {
+func (s *UpdateMailboxPreferencesRequestBody) SetSortOrder(val OptInt64) {
 	s.SortOrder = val
 }
 
 // SetIncludeInUnified sets the value of IncludeInUnified.
-func (s *UpdateMailboxPrefsRequestBody) SetIncludeInUnified(val OptBool) {
+func (s *UpdateMailboxPreferencesRequestBody) SetIncludeInUnified(val OptBool) {
 	s.IncludeInUnified = val
 }
 
 // SetMuted sets the value of Muted.
-func (s *UpdateMailboxPrefsRequestBody) SetMuted(val OptBool) {
+func (s *UpdateMailboxPreferencesRequestBody) SetMuted(val OptBool) {
 	s.Muted = val
 }
 
 // SetPinned sets the value of Pinned.
-func (s *UpdateMailboxPrefsRequestBody) SetPinned(val OptBool) {
+func (s *UpdateMailboxPreferencesRequestBody) SetPinned(val OptBool) {
 	s.Pinned = val
 }
 
-// Ref: #/components/schemas/UpdateMailboxSettingsRequestBody
-type UpdateMailboxSettingsRequestBody struct {
-	DisplayName       OptString         `json:"display_name"`
-	SignatureHTML     OptNilString      `json:"signature_html"`
-	AutoReplyEnabled  OptBool           `json:"auto_reply_enabled"`
-	AutoReplySubject  OptNilString      `json:"auto_reply_subject"`
-	AutoReplyBodyHTML OptNilString      `json:"auto_reply_body_html"`
-	AutoReplyStartAt  OptNilDateTime    `json:"auto_reply_start_at"`
-	AutoReplyEndAt    OptNilDateTime    `json:"auto_reply_end_at"`
-	ForwardEnabled    OptBool           `json:"forward_enabled"`
-	ForwardKeepLocal  OptBool           `json:"forward_keep_local"`
-	InboundEnabled    OptBool           `json:"inbound_enabled"`
-	SpamFilterMode    OptSpamFilterMode `json:"spam_filter_mode"`
+// Ref: #/components/schemas/UpdateMailboxRequestBody
+type UpdateMailboxRequestBody struct {
+	DisplayName       OptString      `json:"display_name"`
+	SignatureHTML     OptNilString   `json:"signature_html"`
+	AutoReplyEnabled  OptBool        `json:"auto_reply_enabled"`
+	AutoReplySubject  OptNilString   `json:"auto_reply_subject"`
+	AutoReplyBodyHTML OptNilString   `json:"auto_reply_body_html"`
+	AutoReplyStartAt  OptNilDateTime `json:"auto_reply_start_at"`
+	AutoReplyEndAt    OptNilDateTime `json:"auto_reply_end_at"`
+	ForwardEnabled    OptBool        `json:"forward_enabled"`
+	ForwardKeepLocal  OptBool        `json:"forward_keep_local"`
+	InboundEnabled    OptBool        `json:"inbound_enabled"`
 }
 
 // GetDisplayName returns the value of DisplayName.
-func (s *UpdateMailboxSettingsRequestBody) GetDisplayName() OptString {
+func (s *UpdateMailboxRequestBody) GetDisplayName() OptString {
 	return s.DisplayName
 }
 
 // GetSignatureHTML returns the value of SignatureHTML.
-func (s *UpdateMailboxSettingsRequestBody) GetSignatureHTML() OptNilString {
+func (s *UpdateMailboxRequestBody) GetSignatureHTML() OptNilString {
 	return s.SignatureHTML
 }
 
 // GetAutoReplyEnabled returns the value of AutoReplyEnabled.
-func (s *UpdateMailboxSettingsRequestBody) GetAutoReplyEnabled() OptBool {
+func (s *UpdateMailboxRequestBody) GetAutoReplyEnabled() OptBool {
 	return s.AutoReplyEnabled
 }
 
 // GetAutoReplySubject returns the value of AutoReplySubject.
-func (s *UpdateMailboxSettingsRequestBody) GetAutoReplySubject() OptNilString {
+func (s *UpdateMailboxRequestBody) GetAutoReplySubject() OptNilString {
 	return s.AutoReplySubject
 }
 
 // GetAutoReplyBodyHTML returns the value of AutoReplyBodyHTML.
-func (s *UpdateMailboxSettingsRequestBody) GetAutoReplyBodyHTML() OptNilString {
+func (s *UpdateMailboxRequestBody) GetAutoReplyBodyHTML() OptNilString {
 	return s.AutoReplyBodyHTML
 }
 
 // GetAutoReplyStartAt returns the value of AutoReplyStartAt.
-func (s *UpdateMailboxSettingsRequestBody) GetAutoReplyStartAt() OptNilDateTime {
+func (s *UpdateMailboxRequestBody) GetAutoReplyStartAt() OptNilDateTime {
 	return s.AutoReplyStartAt
 }
 
 // GetAutoReplyEndAt returns the value of AutoReplyEndAt.
-func (s *UpdateMailboxSettingsRequestBody) GetAutoReplyEndAt() OptNilDateTime {
+func (s *UpdateMailboxRequestBody) GetAutoReplyEndAt() OptNilDateTime {
 	return s.AutoReplyEndAt
 }
 
 // GetForwardEnabled returns the value of ForwardEnabled.
-func (s *UpdateMailboxSettingsRequestBody) GetForwardEnabled() OptBool {
+func (s *UpdateMailboxRequestBody) GetForwardEnabled() OptBool {
 	return s.ForwardEnabled
 }
 
 // GetForwardKeepLocal returns the value of ForwardKeepLocal.
-func (s *UpdateMailboxSettingsRequestBody) GetForwardKeepLocal() OptBool {
+func (s *UpdateMailboxRequestBody) GetForwardKeepLocal() OptBool {
 	return s.ForwardKeepLocal
 }
 
 // GetInboundEnabled returns the value of InboundEnabled.
-func (s *UpdateMailboxSettingsRequestBody) GetInboundEnabled() OptBool {
+func (s *UpdateMailboxRequestBody) GetInboundEnabled() OptBool {
 	return s.InboundEnabled
 }
 
-// GetSpamFilterMode returns the value of SpamFilterMode.
-func (s *UpdateMailboxSettingsRequestBody) GetSpamFilterMode() OptSpamFilterMode {
-	return s.SpamFilterMode
-}
-
 // SetDisplayName sets the value of DisplayName.
-func (s *UpdateMailboxSettingsRequestBody) SetDisplayName(val OptString) {
+func (s *UpdateMailboxRequestBody) SetDisplayName(val OptString) {
 	s.DisplayName = val
 }
 
 // SetSignatureHTML sets the value of SignatureHTML.
-func (s *UpdateMailboxSettingsRequestBody) SetSignatureHTML(val OptNilString) {
+func (s *UpdateMailboxRequestBody) SetSignatureHTML(val OptNilString) {
 	s.SignatureHTML = val
 }
 
 // SetAutoReplyEnabled sets the value of AutoReplyEnabled.
-func (s *UpdateMailboxSettingsRequestBody) SetAutoReplyEnabled(val OptBool) {
+func (s *UpdateMailboxRequestBody) SetAutoReplyEnabled(val OptBool) {
 	s.AutoReplyEnabled = val
 }
 
 // SetAutoReplySubject sets the value of AutoReplySubject.
-func (s *UpdateMailboxSettingsRequestBody) SetAutoReplySubject(val OptNilString) {
+func (s *UpdateMailboxRequestBody) SetAutoReplySubject(val OptNilString) {
 	s.AutoReplySubject = val
 }
 
 // SetAutoReplyBodyHTML sets the value of AutoReplyBodyHTML.
-func (s *UpdateMailboxSettingsRequestBody) SetAutoReplyBodyHTML(val OptNilString) {
+func (s *UpdateMailboxRequestBody) SetAutoReplyBodyHTML(val OptNilString) {
 	s.AutoReplyBodyHTML = val
 }
 
 // SetAutoReplyStartAt sets the value of AutoReplyStartAt.
-func (s *UpdateMailboxSettingsRequestBody) SetAutoReplyStartAt(val OptNilDateTime) {
+func (s *UpdateMailboxRequestBody) SetAutoReplyStartAt(val OptNilDateTime) {
 	s.AutoReplyStartAt = val
 }
 
 // SetAutoReplyEndAt sets the value of AutoReplyEndAt.
-func (s *UpdateMailboxSettingsRequestBody) SetAutoReplyEndAt(val OptNilDateTime) {
+func (s *UpdateMailboxRequestBody) SetAutoReplyEndAt(val OptNilDateTime) {
 	s.AutoReplyEndAt = val
 }
 
 // SetForwardEnabled sets the value of ForwardEnabled.
-func (s *UpdateMailboxSettingsRequestBody) SetForwardEnabled(val OptBool) {
+func (s *UpdateMailboxRequestBody) SetForwardEnabled(val OptBool) {
 	s.ForwardEnabled = val
 }
 
 // SetForwardKeepLocal sets the value of ForwardKeepLocal.
-func (s *UpdateMailboxSettingsRequestBody) SetForwardKeepLocal(val OptBool) {
+func (s *UpdateMailboxRequestBody) SetForwardKeepLocal(val OptBool) {
 	s.ForwardKeepLocal = val
 }
 
 // SetInboundEnabled sets the value of InboundEnabled.
-func (s *UpdateMailboxSettingsRequestBody) SetInboundEnabled(val OptBool) {
+func (s *UpdateMailboxRequestBody) SetInboundEnabled(val OptBool) {
 	s.InboundEnabled = val
 }
 
-// SetSpamFilterMode sets the value of SpamFilterMode.
-func (s *UpdateMailboxSettingsRequestBody) SetSpamFilterMode(val OptSpamFilterMode) {
-	s.SpamFilterMode = val
-}
+// UpdateMessageNoContent is response for UpdateMessage operation.
+type UpdateMessageNoContent struct{}
 
-// UpdateMessageFlagNoContent is response for UpdateMessageFlag operation.
-type UpdateMessageFlagNoContent struct{}
-
-// UpdateMessageImagePolicyNoContent is response for UpdateMessageImagePolicy operation.
-type UpdateMessageImagePolicyNoContent struct{}
-
-// Ref: #/components/schemas/UpdateMessageImagePolicyRequestBody
-type UpdateMessageImagePolicyRequestBody struct {
+// Partial update for a single message's read/flagged state, folder, or per-message image loading
+// overrides.
+// Ref: #/components/schemas/UpdateMessageRequestBody
+type UpdateMessageRequestBody struct {
+	Read          OptBool    `json:"read"`
+	Flagged       OptBool    `json:"flagged"`
+	FolderID      OptUUID    `json:"folder_id"`
 	ImagesAllowed OptNilBool `json:"images_allowed"`
 	ImagesDirect  OptNilBool `json:"images_direct"`
 }
 
+// GetRead returns the value of Read.
+func (s *UpdateMessageRequestBody) GetRead() OptBool {
+	return s.Read
+}
+
+// GetFlagged returns the value of Flagged.
+func (s *UpdateMessageRequestBody) GetFlagged() OptBool {
+	return s.Flagged
+}
+
+// GetFolderID returns the value of FolderID.
+func (s *UpdateMessageRequestBody) GetFolderID() OptUUID {
+	return s.FolderID
+}
+
 // GetImagesAllowed returns the value of ImagesAllowed.
-func (s *UpdateMessageImagePolicyRequestBody) GetImagesAllowed() OptNilBool {
+func (s *UpdateMessageRequestBody) GetImagesAllowed() OptNilBool {
 	return s.ImagesAllowed
 }
 
 // GetImagesDirect returns the value of ImagesDirect.
-func (s *UpdateMessageImagePolicyRequestBody) GetImagesDirect() OptNilBool {
+func (s *UpdateMessageRequestBody) GetImagesDirect() OptNilBool {
 	return s.ImagesDirect
 }
 
+// SetRead sets the value of Read.
+func (s *UpdateMessageRequestBody) SetRead(val OptBool) {
+	s.Read = val
+}
+
+// SetFlagged sets the value of Flagged.
+func (s *UpdateMessageRequestBody) SetFlagged(val OptBool) {
+	s.Flagged = val
+}
+
+// SetFolderID sets the value of FolderID.
+func (s *UpdateMessageRequestBody) SetFolderID(val OptUUID) {
+	s.FolderID = val
+}
+
 // SetImagesAllowed sets the value of ImagesAllowed.
-func (s *UpdateMessageImagePolicyRequestBody) SetImagesAllowed(val OptNilBool) {
+func (s *UpdateMessageRequestBody) SetImagesAllowed(val OptNilBool) {
 	s.ImagesAllowed = val
 }
 
 // SetImagesDirect sets the value of ImagesDirect.
-func (s *UpdateMessageImagePolicyRequestBody) SetImagesDirect(val OptNilBool) {
+func (s *UpdateMessageRequestBody) SetImagesDirect(val OptNilBool) {
 	s.ImagesDirect = val
 }
 
@@ -8630,9 +9089,6 @@ type UpdatePreferencesRequestBody struct {
 	EventsEnabled           OptBool             `json:"events_enabled"`
 	Timezone                OptNilString        `json:"timezone"`
 	PreferredLocale         OptNilString        `json:"preferred_locale"`
-	ArchiveAfterDays        OptNilInt64         `json:"archive_after_days"`
-	DraftPruneDays          OptNilInt64         `json:"draft_prune_days"`
-	UnifiedRoleOrder        []FolderRole        `json:"unified_role_order"`
 }
 
 // GetDefaultReplyScope returns the value of DefaultReplyScope.
@@ -8695,21 +9151,6 @@ func (s *UpdatePreferencesRequestBody) GetPreferredLocale() OptNilString {
 	return s.PreferredLocale
 }
 
-// GetArchiveAfterDays returns the value of ArchiveAfterDays.
-func (s *UpdatePreferencesRequestBody) GetArchiveAfterDays() OptNilInt64 {
-	return s.ArchiveAfterDays
-}
-
-// GetDraftPruneDays returns the value of DraftPruneDays.
-func (s *UpdatePreferencesRequestBody) GetDraftPruneDays() OptNilInt64 {
-	return s.DraftPruneDays
-}
-
-// GetUnifiedRoleOrder returns the value of UnifiedRoleOrder.
-func (s *UpdatePreferencesRequestBody) GetUnifiedRoleOrder() []FolderRole {
-	return s.UnifiedRoleOrder
-}
-
 // SetDefaultReplyScope sets the value of DefaultReplyScope.
 func (s *UpdatePreferencesRequestBody) SetDefaultReplyScope(val OptReplyScope) {
 	s.DefaultReplyScope = val
@@ -8770,21 +9211,6 @@ func (s *UpdatePreferencesRequestBody) SetPreferredLocale(val OptNilString) {
 	s.PreferredLocale = val
 }
 
-// SetArchiveAfterDays sets the value of ArchiveAfterDays.
-func (s *UpdatePreferencesRequestBody) SetArchiveAfterDays(val OptNilInt64) {
-	s.ArchiveAfterDays = val
-}
-
-// SetDraftPruneDays sets the value of DraftPruneDays.
-func (s *UpdatePreferencesRequestBody) SetDraftPruneDays(val OptNilInt64) {
-	s.DraftPruneDays = val
-}
-
-// SetUnifiedRoleOrder sets the value of UnifiedRoleOrder.
-func (s *UpdatePreferencesRequestBody) SetUnifiedRoleOrder(val []FolderRole) {
-	s.UnifiedRoleOrder = val
-}
-
 type UploadAttachmentReq struct {
 	Data io.Reader
 }
@@ -8793,20 +9219,6 @@ type UploadAttachmentReq struct {
 //
 // Kept to satisfy the io.Reader interface.
 func (s UploadAttachmentReq) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-type UploadAvatarReq struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s UploadAvatarReq) Read(p []byte) (n int, err error) {
 	if s.Data == nil {
 		return 0, io.EOF
 	}
@@ -8878,9 +9290,6 @@ type UserPreferencesResource struct {
 	EventsEnabled           bool             `json:"events_enabled"`
 	Timezone                NilString        `json:"timezone"`
 	PreferredLocale         NilString        `json:"preferred_locale"`
-	ArchiveAfterDays        NilInt64         `json:"archive_after_days"`
-	DraftPruneDays          NilInt64         `json:"draft_prune_days"`
-	UnifiedRoleOrder        []FolderRole     `json:"unified_role_order"`
 }
 
 // GetDefaultReplyScope returns the value of DefaultReplyScope.
@@ -8943,21 +9352,6 @@ func (s *UserPreferencesResource) GetPreferredLocale() NilString {
 	return s.PreferredLocale
 }
 
-// GetArchiveAfterDays returns the value of ArchiveAfterDays.
-func (s *UserPreferencesResource) GetArchiveAfterDays() NilInt64 {
-	return s.ArchiveAfterDays
-}
-
-// GetDraftPruneDays returns the value of DraftPruneDays.
-func (s *UserPreferencesResource) GetDraftPruneDays() NilInt64 {
-	return s.DraftPruneDays
-}
-
-// GetUnifiedRoleOrder returns the value of UnifiedRoleOrder.
-func (s *UserPreferencesResource) GetUnifiedRoleOrder() []FolderRole {
-	return s.UnifiedRoleOrder
-}
-
 // SetDefaultReplyScope sets the value of DefaultReplyScope.
 func (s *UserPreferencesResource) SetDefaultReplyScope(val ReplyScope) {
 	s.DefaultReplyScope = val
@@ -9016,21 +9410,6 @@ func (s *UserPreferencesResource) SetTimezone(val NilString) {
 // SetPreferredLocale sets the value of PreferredLocale.
 func (s *UserPreferencesResource) SetPreferredLocale(val NilString) {
 	s.PreferredLocale = val
-}
-
-// SetArchiveAfterDays sets the value of ArchiveAfterDays.
-func (s *UserPreferencesResource) SetArchiveAfterDays(val NilInt64) {
-	s.ArchiveAfterDays = val
-}
-
-// SetDraftPruneDays sets the value of DraftPruneDays.
-func (s *UserPreferencesResource) SetDraftPruneDays(val NilInt64) {
-	s.DraftPruneDays = val
-}
-
-// SetUnifiedRoleOrder sets the value of UnifiedRoleOrder.
-func (s *UserPreferencesResource) SetUnifiedRoleOrder(val []FolderRole) {
-	s.UnifiedRoleOrder = val
 }
 
 // Ref: #/components/schemas/UserProfileResource
@@ -9105,67 +9484,4 @@ func (s *VapidPublicKeyResource) GetPublicKey() string {
 // SetPublicKey sets the value of PublicKey.
 func (s *VapidPublicKeyResource) SetPublicKey(val string) {
 	s.PublicKey = val
-}
-
-// Ref: #/components/schemas/ViewScope
-type ViewScope string
-
-const (
-	ViewScopeUnified ViewScope = "unified"
-	ViewScopeMailbox ViewScope = "mailbox"
-	ViewScopeFolder  ViewScope = "folder"
-	ViewScopeStarred ViewScope = "starred"
-	ViewScopeContact ViewScope = "contact"
-)
-
-// AllValues returns all ViewScope values.
-func (ViewScope) AllValues() []ViewScope {
-	return []ViewScope{
-		ViewScopeUnified,
-		ViewScopeMailbox,
-		ViewScopeFolder,
-		ViewScopeStarred,
-		ViewScopeContact,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ViewScope) MarshalText() ([]byte, error) {
-	switch s {
-	case ViewScopeUnified:
-		return []byte(s), nil
-	case ViewScopeMailbox:
-		return []byte(s), nil
-	case ViewScopeFolder:
-		return []byte(s), nil
-	case ViewScopeStarred:
-		return []byte(s), nil
-	case ViewScopeContact:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ViewScope) UnmarshalText(data []byte) error {
-	switch ViewScope(data) {
-	case ViewScopeUnified:
-		*s = ViewScopeUnified
-		return nil
-	case ViewScopeMailbox:
-		*s = ViewScopeMailbox
-		return nil
-	case ViewScopeFolder:
-		*s = ViewScopeFolder
-		return nil
-	case ViewScopeStarred:
-		*s = ViewScopeStarred
-		return nil
-	case ViewScopeContact:
-		*s = ViewScopeContact
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }

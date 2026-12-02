@@ -29,540 +29,510 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
+	// BatchBoostExternalAccounts invokes batch-boost-external-accounts operation.
+	//
+	// Activate short-term fast polling across all external accounts.
+	//
+	// POST /api/v1/external-accounts:batchBoost
+	BatchBoostExternalAccounts(ctx context.Context) (*BoostResponseBody, error)
 	// BatchDeleteMessages invokes batch-delete-messages operation.
 	//
 	// Batch move messages to Trash or permanently delete.
 	//
-	// POST /v1/messages:batchDelete
+	// POST /api/v1/messages:batchDelete
 	BatchDeleteMessages(ctx context.Context, request *BatchDeleteRequestBody) (*BatchAffectedResponseBody, error)
-	// BatchMoveMessages invokes batch-move-messages operation.
+	// BatchUpdateMessages invokes batch-update-messages operation.
 	//
-	// Batch move messages to a target folder.
+	// Batch update read, flagged, or folder state on messages.
 	//
-	// POST /v1/messages:batchMove
-	BatchMoveMessages(ctx context.Context, request *BatchMoveRequestBody) (*BatchAffectedResponseBody, error)
-	// BatchReadMessages invokes batch-read-messages operation.
-	//
-	// Batch mark messages read or unread.
-	//
-	// POST /v1/messages:batchRead
-	BatchReadMessages(ctx context.Context, request *BatchReadRequestBody) (*BatchAffectedResponseBody, error)
-	// BoostAllExternalAccounts invokes boost-all-external-accounts operation.
-	//
-	// Activate short-term fast polling on all external accounts.
-	//
-	// POST /v1/external-accounts:boostAll
-	BoostAllExternalAccounts(ctx context.Context) (*BoostResponseBody, error)
+	// POST /api/v1/messages:batchUpdate
+	BatchUpdateMessages(ctx context.Context, request *BatchUpdateMessagesRequestBody) (*BatchAffectedResponseBody, error)
 	// BoostExternalAccount invokes boost-external-account operation.
 	//
 	// Activate short-term fast polling on an external mailbox.
 	//
-	// POST /v1/external-accounts/{mailboxId}:boost
+	// POST /api/v1/external-accounts/{accountId}:boost
 	BoostExternalAccount(ctx context.Context, params BoostExternalAccountParams) (*BoostResponseBody, error)
 	// ClassifyMessage invokes classify-message operation.
 	//
 	// Trigger highlight extraction on a message.
 	//
-	// POST /v1/messages/{messageId}:classify
+	// POST /api/v1/messages/{messageId}:classify
 	ClassifyMessage(ctx context.Context, params ClassifyMessageParams) (*ClassificationStatusResource, error)
 	// ConfirmForwardVerification invokes confirm-forward-verification operation.
 	//
 	// Confirm a forwarding target verification token.
 	//
-	// POST /v1/forward-verify/{token}
+	// POST /api/v1/forward-verifications/{token}:confirm
 	ConfirmForwardVerification(ctx context.Context, params ConfirmForwardVerificationParams) (*ForwardVerificationResource, error)
+	// CreateDraft invokes create-draft operation.
+	//
+	// Create a draft message.
+	//
+	// POST /api/v1/drafts
+	CreateDraft(ctx context.Context, request *CreateDraftRequestBody) (*MessageDetailResource, error)
 	// CreateExternalAccount invokes create-external-account operation.
 	//
 	// Validates the remote IMAP connection before saving the external mailbox and scheduling an initial
 	// sync. Rejects private or non-routable hosts.
 	//
-	// POST /v1/external-accounts
+	// POST /api/v1/external-accounts
 	CreateExternalAccount(ctx context.Context, request *CreateExternalAccountRequestBody) (*MailboxResource, error)
 	// CreateFavorite invokes create-favorite operation.
 	//
 	// Pin a folder to sidebar favorites.
 	//
-	// POST /v1/favorites
+	// POST /api/v1/favorites
 	CreateFavorite(ctx context.Context, request *CreateFavoriteRequestBody) (*FavoriteResource, error)
 	// CreateForwardTarget invokes create-forward-target operation.
 	//
 	// Registers a recipient address for automatic inbound forwarding and sends a confirmation link to the
 	// recipient. Forwarding begins only after the recipient confirms ownership.
 	//
-	// POST /v1/mailboxes/{mailboxId}/forward-targets
+	// POST /api/v1/mailboxes/{mailboxId}/forward-targets
 	CreateForwardTarget(ctx context.Context, request *CreateForwardTargetRequestBody, params CreateForwardTargetParams) (*ForwardTargetResource, error)
 	// CreateImageProxyRule invokes create-image-proxy-rule operation.
 	//
 	// Create or update an image proxy rule.
 	//
-	// POST /v1/image-proxy-rules
+	// POST /api/v1/image-proxy-rules
 	CreateImageProxyRule(ctx context.Context, request *CreateImageProxyRuleRequestBody) (*ImageProxyRuleResource, error)
 	// CreateMailboxFolder invokes create-mailbox-folder operation.
 	//
 	// Creates a custom folder on a hosted mailbox or mirrors a new folder on an external IMAP mailbox.
 	//
-	// POST /v1/mailboxes/{mailboxId}/folders
+	// POST /api/v1/mailboxes/{mailboxId}/folders
 	CreateMailboxFolder(ctx context.Context, request *CreateFolderRequestBody, params CreateMailboxFolderParams) (*FolderResource, error)
+	// DeleteAttachment invokes delete-attachment operation.
+	//
+	// Delete an unreferenced or draft attachment to reclaim storage.
+	//
+	// DELETE /api/v1/mailboxes/{mailboxId}/attachments/{attachmentId}
+	DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) error
 	// DeleteAvatar invokes delete-avatar operation.
 	//
 	// Remove the user's custom avatar.
 	//
-	// DELETE /v1/avatar
+	// DELETE /api/v1/avatar
 	DeleteAvatar(ctx context.Context) error
 	// DeleteDraft invokes delete-draft operation.
 	//
 	// Discard a draft message and its attachments.
 	//
-	// DELETE /v1/drafts/{draftId}
+	// DELETE /api/v1/drafts/{draftId}
 	DeleteDraft(ctx context.Context, params DeleteDraftParams) error
-	// DeleteDraftAttachment invokes delete-draft-attachment operation.
-	//
-	// Delete an unreferenced or draft attachment to reclaim storage.
-	//
-	// DELETE /v1/draft-attachments/{attachmentId}
-	DeleteDraftAttachment(ctx context.Context, params DeleteDraftAttachmentParams) error
 	// DeleteExternalAccount invokes delete-external-account operation.
 	//
 	// Removes the external account configuration and local synchronized cache without deleting mail on the
 	// upstream server.
 	//
-	// DELETE /v1/external-accounts/{mailboxId}
+	// DELETE /api/v1/external-accounts/{accountId}
 	DeleteExternalAccount(ctx context.Context, params DeleteExternalAccountParams) error
 	// DeleteFavorite invokes delete-favorite operation.
 	//
-	// Remove a folder from sidebar favorites.
+	// Remove a favorite from the sidebar.
 	//
-	// DELETE /v1/favorites/{folderId}
+	// DELETE /api/v1/favorites/{favoriteId}
 	DeleteFavorite(ctx context.Context, params DeleteFavoriteParams) error
 	// DeleteForwardTarget invokes delete-forward-target operation.
 	//
 	// Remove a forwarding target.
 	//
-	// DELETE /v1/mailboxes/{mailboxId}/forward-targets/{targetId}
+	// DELETE /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}
 	DeleteForwardTarget(ctx context.Context, params DeleteForwardTargetParams) error
 	// DeleteImageProxyRule invokes delete-image-proxy-rule operation.
 	//
 	// Delete an image proxy rule.
 	//
-	// DELETE /v1/image-proxy-rules/{ruleId}
+	// DELETE /api/v1/image-proxy-rules/{ruleId}
 	DeleteImageProxyRule(ctx context.Context, params DeleteImageProxyRuleParams) error
 	// DeleteMailboxFolder invokes delete-mailbox-folder operation.
 	//
 	// Deletes a user-created folder. System folders with a non-null `role` cannot be deleted.
 	//
-	// DELETE /v1/mailboxes/{mailboxId}/folders/{folderId}
+	// DELETE /api/v1/mailboxes/{mailboxId}/folders/{folderId}
 	DeleteMailboxFolder(ctx context.Context, params DeleteMailboxFolderParams) error
 	// DeleteMessage invokes delete-message operation.
 	//
 	// Move a message to Trash or permanently delete it.
 	//
-	// DELETE /v1/messages/{messageId}
+	// DELETE /api/v1/messages/{messageId}
 	DeleteMessage(ctx context.Context, params DeleteMessageParams) (*DeleteMessageResponseBody, error)
 	// DeleteMessageEvent invokes delete-message-event operation.
 	//
 	// Dismiss an extracted calendar event.
 	//
-	// DELETE /v1/messages/{messageId}/events/{eventId}
+	// DELETE /api/v1/messages/{messageId}/events/{eventId}
 	DeleteMessageEvent(ctx context.Context, params DeleteMessageEventParams) error
-	// DeletePushSubscription invokes delete-push-subscription operation.
-	//
-	// Unsubscribe a Web Push endpoint.
-	//
-	// DELETE /v1/push/subscriptions
-	DeletePushSubscription(ctx context.Context, request *DeletePushSubscriptionRequestBody) error
 	// DeleteSenderCategoryRule invokes delete-sender-category-rule operation.
 	//
 	// Delete a sender/domain categorization rule.
 	//
-	// DELETE /v1/sender-category-rules/{ruleId}
+	// DELETE /api/v1/sender-category-rules/{ruleId}
 	DeleteSenderCategoryRule(ctx context.Context, params DeleteSenderCategoryRuleParams) error
 	// DetectMessageLanguage invokes detect-message-language operation.
 	//
 	// Detect and persist the primary language of a message.
 	//
-	// POST /v1/messages/{messageId}:detectLanguage
+	// POST /api/v1/messages/{messageId}:detectLanguage
 	DetectMessageLanguage(ctx context.Context, params DetectMessageLanguageParams) (*DetectLanguageResponseBody, error)
 	// DownloadAttachment invokes download-attachment operation.
 	//
 	// Download or display an email attachment.
 	//
-	// GET /v1/messages/{messageId}/attachments/{attachmentId}/content
+	// GET /api/v1/messages/{messageId}/attachments/{attachmentId}/content
 	DownloadAttachment(ctx context.Context, params DownloadAttachmentParams) (*DownloadAttachmentOKHeaders, error)
 	// DownloadEventIcs invokes download-event-ics operation.
 	//
 	// Download an extracted event as an iCalendar (.ics) file.
 	//
-	// GET /v1/messages/{messageId}/events/{eventId}/calendar.ics
+	// GET /api/v1/messages/{messageId}/events/{eventId}/ics
 	DownloadEventIcs(ctx context.Context, params DownloadEventIcsParams) (DownloadEventIcsOK, error)
 	// DownloadMessageRaw invokes download-message-raw operation.
 	//
 	// Download raw RFC 5322 .eml message source.
 	//
-	// GET /v1/messages/{messageId}/raw
+	// GET /api/v1/messages/{messageId}/raw
 	DownloadMessageRaw(ctx context.Context, params DownloadMessageRawParams) (DownloadMessageRawOK, error)
 	// ExtractMessageEvents invokes extract-message-events operation.
 	//
 	// Trigger calendar event extraction on a message.
 	//
-	// POST /v1/messages/{messageId}:extractEvents
+	// POST /api/v1/messages/{messageId}:extractEvents
 	ExtractMessageEvents(ctx context.Context, params ExtractMessageEventsParams) (*MessageEventsStatusResource, error)
-	// ForceSyncExternalAccount invokes force-sync-external-account operation.
-	//
-	// Trigger an immediate sync on an external mailbox.
-	//
-	// POST /v1/external-accounts/{mailboxId}:forceSync
-	ForceSyncExternalAccount(ctx context.Context, params ForceSyncExternalAccountParams) (*BoostResponseBody, error)
 	// GetBootstrap invokes get-bootstrap operation.
 	//
 	// Returns the authenticated user's profile, preferences, active entitlements, storage summary,
 	// connected external accounts, authorized hosted mailboxes grouped by project, folders, favorites, and
 	// no-reply address patterns in a single call.
 	//
-	// GET /v1/bootstrap
+	// GET /api/v1/bootstrap
 	GetBootstrap(ctx context.Context) (*BootstrapResponseBody, error)
 	// GetCalendarFeed invokes get-calendar-feed operation.
 	//
 	// Public bearer-token iCalendar feed containing extracted message events.
 	//
-	// GET /v1/calendar/{token}.ics
+	// GET /api/v1/calendar-feeds/{token}/calendar.ics
 	GetCalendarFeed(ctx context.Context, params GetCalendarFeedParams) (GetCalendarFeedOK, error)
 	// GetCalendarToken invokes get-calendar-token operation.
 	//
 	// Get or initialize the private iCalendar feed token.
 	//
-	// GET /v1/calendar/token
+	// GET /api/v1/calendar/token
 	GetCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// GetClassificationStatus invokes get-classification-status operation.
 	//
 	// Get highlight extraction status for a message.
 	//
-	// GET /v1/messages/{messageId}/classification
+	// GET /api/v1/messages/{messageId}/classification
 	GetClassificationStatus(ctx context.Context, params GetClassificationStatusParams) (*ClassificationStatusResource, error)
+	// GetDraft invokes get-draft operation.
+	//
+	// Get a draft message.
+	//
+	// GET /api/v1/drafts/{draftId}
+	GetDraft(ctx context.Context, params GetDraftParams) (*MessageDetailResource, error)
 	// GetEntitlements invokes get-entitlements operation.
 	//
 	// Returns the caller's current feature entitlements, external account limit, storage quota, and daily
 	// AI usage allowance.
 	//
-	// GET /v1/entitlements
+	// GET /api/v1/entitlements
 	GetEntitlements(ctx context.Context) (*EntitlementsResource, error)
 	// GetForwardVerification invokes get-forward-verification operation.
 	//
 	// Read-only lookup used to display confirmation details without consuming the token on link prefetch
 	// or security scanning.
 	//
-	// GET /v1/forward-verify/{token}
+	// GET /api/v1/forward-verifications/{token}
 	GetForwardVerification(ctx context.Context, params GetForwardVerificationParams) (*ForwardVerificationResource, error)
 	// GetMessage invokes get-message operation.
 	//
 	// Get message detail and thread context.
 	//
-	// GET /v1/messages/{messageId}
+	// GET /api/v1/messages/{messageId}
 	GetMessage(ctx context.Context, params GetMessageParams) (*MessageDetailResponseBody, error)
 	// GetMessageEventsStatus invokes get-message-events-status operation.
 	//
 	// Get extracted calendar events for a message.
 	//
-	// GET /v1/messages/{messageId}/events
+	// GET /api/v1/messages/{messageId}/events
 	GetMessageEventsStatus(ctx context.Context, params GetMessageEventsStatusParams) (*MessageEventsStatusResource, error)
 	// GetMessageHeaders invokes get-message-headers operation.
 	//
 	// Get raw RFC 5322 headers for a message.
 	//
-	// GET /v1/messages/{messageId}/headers
+	// GET /api/v1/messages/{messageId}/headers
 	GetMessageHeaders(ctx context.Context, params GetMessageHeadersParams) (*MessageHeadersResource, error)
 	// GetPreferences invokes get-preferences operation.
 	//
 	// Get user mail preferences.
 	//
-	// GET /v1/preferences
+	// GET /api/v1/preferences
 	GetPreferences(ctx context.Context) (*UserPreferencesResource, error)
 	// GetProxiedImage invokes get-proxied-image operation.
 	//
 	// Streams a cached or lazily fetched external image referenced by one of the caller's messages.
 	//
-	// GET /v1/proxied-images/{hash}
+	// GET /api/v1/proxied-images/{hash}
 	GetProxiedImage(ctx context.Context, params GetProxiedImageParams) (*GetProxiedImageOKHeaders, error)
 	// GetPublicAvatar invokes get-public-avatar operation.
 	//
 	// Fetch a public content-addressed avatar image.
 	//
-	// GET /v1/avatars/{hash}
+	// GET /api/v1/avatars/{hash}
 	GetPublicAvatar(ctx context.Context, params GetPublicAvatarParams) (*GetPublicAvatarOKHeaders, error)
-	// GetSenderAvatar invokes get-sender-avatar operation.
-	//
-	// Fetch a cached sender avatar image.
-	//
-	// GET /v1/sender-avatars/{hash}
-	GetSenderAvatar(ctx context.Context, params GetSenderAvatarParams) (*GetSenderAvatarOKHeaders, error)
 	// GetStorageUsage invokes get-storage-usage operation.
 	//
 	// Get personal storage usage and quota breakdown.
 	//
-	// GET /v1/storage
+	// GET /api/v1/usage
 	GetStorageUsage(ctx context.Context) (*StorageUsageResponseBody, error)
 	// GetTranslationStatus invokes get-translation-status operation.
 	//
 	// Get translation progress for a message.
 	//
-	// GET /v1/messages/{messageId}/translation
+	// GET /api/v1/messages/{messageId}/translation
 	GetTranslationStatus(ctx context.Context, params GetTranslationStatusParams) (*TranslationStatusResource, error)
 	// GetUserAvatar invokes get-user-avatar operation.
 	//
 	// Fetch a user's public uploaded avatar image.
 	//
-	// GET /v1/user-avatars/{userId}
+	// GET /api/v1/users/{userId}/avatar
 	GetUserAvatar(ctx context.Context, params GetUserAvatarParams) (*GetUserAvatarOKHeaders, error)
 	// GetVapidPublicKey invokes get-vapid-public-key operation.
 	//
 	// Get the VAPID public key for Web Push subscriptions.
 	//
-	// GET /v1/push/vapid-public-key
+	// GET /api/v1/push/vapid-public-key
 	GetVapidPublicKey(ctx context.Context) (*VapidPublicKeyResource, error)
 	// ListForwardTargets invokes list-forward-targets operation.
 	//
 	// List forwarding targets for a mailbox.
 	//
-	// GET /v1/mailboxes/{mailboxId}/forward-targets
+	// GET /api/v1/mailboxes/{mailboxId}/forward-targets
 	ListForwardTargets(ctx context.Context, params ListForwardTargetsParams) (*ForwardTargetListResponseBody, error)
-	// ListHighlights invokes list-highlights operation.
-	//
-	// Returns verification codes, billing/order alerts, important links, and security notices extracted
-	// from messages.
-	//
-	// GET /v1/highlights
-	ListHighlights(ctx context.Context, params ListHighlightsParams) (*HighlightListResponseBody, error)
 	// ListImageProxyRules invokes list-image-proxy-rules operation.
 	//
 	// List image proxy allow/block rules.
 	//
-	// GET /v1/image-proxy-rules
+	// GET /api/v1/image-proxy-rules
 	ListImageProxyRules(ctx context.Context) (*ImageProxyRuleListResponseBody, error)
 	// ListMailboxFolders invokes list-mailbox-folders operation.
 	//
 	// List folders in a mailbox.
 	//
-	// GET /v1/mailboxes/{mailboxId}/folders
+	// GET /api/v1/mailboxes/{mailboxId}/folders
 	ListMailboxFolders(ctx context.Context, params ListMailboxFoldersParams) (*FolderListResponseBody, error)
 	// ListMailboxes invokes list-mailboxes operation.
 	//
 	// Lists all external mailboxes owned by the caller together with all hosted mailboxes the caller is
 	// authorized to read, send from, or manage across active projects.
 	//
-	// GET /v1/mailboxes
+	// GET /api/v1/mailboxes
 	ListMailboxes(ctx context.Context) (*MailboxListResponseBody, error)
 	// ListSenderCategoryRules invokes list-sender-category-rules operation.
 	//
 	// List sender/domain inbox categorization rules.
 	//
-	// GET /v1/sender-category-rules
+	// GET /api/v1/sender-category-rules
 	ListSenderCategoryRules(ctx context.Context) (*SenderCategoryRuleListResponseBody, error)
-	// ListUpcomingEvents invokes list-upcoming-events operation.
-	//
-	// List upcoming calendar events extracted from messages.
-	//
-	// GET /v1/events/upcoming
-	ListUpcomingEvents(ctx context.Context, params ListUpcomingEventsParams) (*MessageEventListResponseBody, error)
-	// ListViewMessages invokes list-view-messages operation.
-	//
-	// Returns lightweight message summaries for unified, single-mailbox, single-folder, starred, or
-	// contact-correspondence views. Supports keyset pagination in both directions and anchored deep-link
-	// windows.
-	//
-	// GET /v1/views/messages
-	ListViewMessages(ctx context.Context, params ListViewMessagesParams) (*MessageListResponseBody, error)
-	// MarkFolderAllRead invokes mark-folder-all-read operation.
+	// MarkMailboxFolderAllRead invokes mark-mailbox-folder-all-read operation.
 	//
 	// Mark all messages in a folder as read.
 	//
-	// POST /v1/folders/{folderId}:markAllRead
-	MarkFolderAllRead(ctx context.Context, params MarkFolderAllReadParams) (*BatchAffectedResponseBody, error)
-	// MarkMessageRead invokes mark-message-read operation.
+	// POST /api/v1/mailboxes/{mailboxId}/folders/{folderId}:markAllRead
+	MarkMailboxFolderAllRead(ctx context.Context, params MarkMailboxFolderAllReadParams) (*BatchAffectedResponseBody, error)
+	// QueryEvents invokes query-events operation.
 	//
-	// Mark a message as read.
+	// Returns extracted calendar events matching all supplied conditions, combined with AND. Pass
+	// `starts_at: {gte: <now>}` to query upcoming events.
 	//
-	// POST /v1/messages/{messageId}:read
-	MarkMessageRead(ctx context.Context, params MarkMessageReadParams) error
-	// MarkMessageUnread invokes mark-message-unread operation.
+	// QUERY /api/v1/events
+	QueryEvents(ctx context.Context, request *EventQueryRequestBody) (*MessageEventListResponseBody, error)
+	// QueryHighlights invokes query-highlights operation.
 	//
-	// Mark a message as unread.
+	// Returns verification codes, billing/order alerts, important links, and security notices extracted
+	// from messages matching all supplied conditions, combined with AND.
 	//
-	// POST /v1/messages/{messageId}:unread
-	MarkMessageUnread(ctx context.Context, params MarkMessageUnreadParams) error
-	// MoveMessage invokes move-message operation.
+	// QUERY /api/v1/highlights
+	QueryHighlights(ctx context.Context, request *HighlightQueryRequestBody) (*HighlightListResponseBody, error)
+	// QueryMessages invokes query-messages operation.
 	//
-	// Move a message to another folder.
+	// Unified structured query and full-text search across unified, mailbox, folder, flagged, category,
+	// and contact-correspondence views. All supplied filter conditions combine with AND. Supports
+	// Gmail-style search operators in `q` (`from:`, `to:`, `subject:`, `has:attachment`, `is:unread`,
+	// `is:read`, `is:flagged`) and validated multi-field sorting.
 	//
-	// POST /v1/messages/{messageId}:move
-	MoveMessage(ctx context.Context, request *MoveMessageRequestBody, params MoveMessageParams) error
+	// QUERY /api/v1/messages
+	QueryMessages(ctx context.Context, request *MessageQueryRequestBody) (*MessageListResponseBody, error)
 	// RecategorizeMessage invokes recategorize-message operation.
 	//
 	// Recategorize a message and optionally save a sender or domain rule.
 	//
-	// POST /v1/messages/{messageId}:recategorize
+	// POST /api/v1/messages/{messageId}:recategorize
 	RecategorizeMessage(ctx context.Context, request *RecategorizeMessageRequestBody, params RecategorizeMessageParams) (*RecategorizeMessageResponseBody, error)
-	// RenameMailboxFolder invokes rename-mailbox-folder operation.
-	//
-	// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
-	//
-	// PATCH /v1/mailboxes/{mailboxId}/folders/{folderId}
-	RenameMailboxFolder(ctx context.Context, request *RenameFolderRequestBody, params RenameMailboxFolderParams) (*FolderResource, error)
 	// RenderMessage invokes render-message operation.
 	//
 	// Returns sanitized HTML with image-proxy policies applied, suitable for rendering inside a
 	// cross-origin sandbox frame. Optionally returns the cached bilingual translation for `lang`.
 	//
-	// GET /v1/messages/{messageId}/render
+	// GET /api/v1/messages/{messageId}:render
 	RenderMessage(ctx context.Context, params RenderMessageParams) (*RenderMessageResponseBody, error)
 	// ReorderFavorites invokes reorder-favorites operation.
 	//
 	// Reorder sidebar favorites.
 	//
-	// POST /v1/favorites:reorder
+	// POST /api/v1/favorites:reorder
 	ReorderFavorites(ctx context.Context, request *ReorderFavoritesRequestBody) error
 	// ReorderMailboxFolders invokes reorder-mailbox-folders operation.
 	//
 	// Reorder folders inside a mailbox.
 	//
-	// POST /v1/mailboxes/{mailboxId}/folders:reorder
+	// POST /api/v1/mailboxes/{mailboxId}/folders:reorder
 	ReorderMailboxFolders(ctx context.Context, request *ReorderFoldersRequestBody, params ReorderMailboxFoldersParams) error
 	// ReorderMailboxes invokes reorder-mailboxes operation.
 	//
 	// Persists the caller's personal sidebar display order across accessible mailboxes.
 	//
-	// POST /v1/mailboxes:reorder
+	// POST /api/v1/mailboxes:reorder
 	ReorderMailboxes(ctx context.Context, request *ReorderMailboxesRequestBody) error
 	// ResendForwardTarget invokes resend-forward-target operation.
 	//
 	// Resend forwarding target verification email.
 	//
-	// POST /v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
+	// POST /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
 	ResendForwardTarget(ctx context.Context, params ResendForwardTargetParams) error
-	// ResetCalendarToken invokes reset-calendar-token operation.
-	//
-	// Revokes the previous subscription URL immediately and returns a new token.
-	//
-	// POST /v1/calendar/token:reset
-	ResetCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// RespondMessageMdn invokes respond-message-mdn operation.
 	//
 	// Send or ignore a read receipt (MDN) request.
 	//
-	// POST /v1/messages/{messageId}:mdn
+	// POST /api/v1/messages/{messageId}:respondMdn
 	RespondMessageMdn(ctx context.Context, request *RespondMdnRequestBody, params RespondMessageMdnParams) error
 	// RestoreMessage invokes restore-message operation.
 	//
 	// Restore a message from Trash to its previous folder.
 	//
-	// POST /v1/messages/{messageId}:restore
+	// POST /api/v1/messages/{messageId}:restore
 	RestoreMessage(ctx context.Context, params RestoreMessageParams) error
 	// RetryFailedMessage invokes retry-failed-message operation.
 	//
 	// Retry sending a failed outbound message.
 	//
-	// POST /v1/messages/{messageId}:retry
+	// POST /api/v1/messages/{messageId}:retry
 	RetryFailedMessage(ctx context.Context, params RetryFailedMessageParams) (*MessageDetailResource, error)
-	// SaveDraft invokes save-draft operation.
+	// RotateCalendarToken invokes rotate-calendar-token operation.
 	//
-	// Save or update a draft message.
+	// Revokes the previous subscription URL immediately and returns a new token.
 	//
-	// POST /v1/drafts
-	SaveDraft(ctx context.Context, request *SaveDraftRequestBody) (*MessageDetailResource, error)
-	// SearchMessages invokes search-messages operation.
-	//
-	// Full-text and structured search supporting Gmail-style operators (`from:`, `to:`, `subject:`,
-	// `has:attachment`, `is:unread`, `is:read`, `is:flagged`). Results are always restricted to mailboxes
-	// the caller is authorized to read.
-	//
-	// GET /v1/messages/search
-	SearchMessages(ctx context.Context, params SearchMessagesParams) (*MessageListResponseBody, error)
+	// POST /api/v1/calendar/token:rotate
+	RotateCalendarToken(ctx context.Context) (*CalendarTokenResource, error)
 	// SendMessage invokes send-message operation.
 	//
 	// Sends an email through either a connected external SMTP account or an authorized hosted mailbox.
 	// Outbound delivery from a hosted mailbox applies project billing and sending limits. Attachments must
 	// be uploaded first via `upload-attachment`.
 	//
-	// POST /v1/messages:send
+	// POST /api/v1/messages:send
 	SendMessage(ctx context.Context, request *SendMessageRequestBody, params SendMessageParams) (*MessageDetailResource, error)
 	// SendTestPush invokes send-test-push operation.
 	//
 	// Send a test Web Push notification to registered devices.
 	//
-	// POST /v1/push:test
+	// POST /api/v1/push:test
 	SendTestPush(ctx context.Context) error
+	// SetAvatar invokes set-avatar operation.
+	//
+	// Upload or replace the user's custom avatar image.
+	//
+	// PUT /api/v1/avatar
+	SetAvatar(ctx context.Context, request SetAvatarReq) (*AvatarResource, error)
+	// SyncExternalAccount invokes sync-external-account operation.
+	//
+	// Trigger an immediate sync on an external mailbox.
+	//
+	// POST /api/v1/external-accounts/{accountId}:sync
+	SyncExternalAccount(ctx context.Context, params SyncExternalAccountParams) (*SyncExternalAccountResponseBody, error)
 	// SyncGravatarAvatar invokes sync-gravatar-avatar operation.
 	//
 	// Import the user's avatar from Gravatar.
 	//
-	// POST /v1/avatar:gravatar
+	// POST /api/v1/avatar:syncGravatar
 	SyncGravatarAvatar(ctx context.Context) (*AvatarResource, error)
 	// TestExternalConnection invokes test-external-connection operation.
 	//
 	// Test external IMAP/SMTP connection without saving.
 	//
-	// POST /v1/external-accounts:testConnection
+	// POST /api/v1/external-accounts:testConnection
 	TestExternalConnection(ctx context.Context, request *TestExternalConnectionRequestBody) (*TestExternalConnectionResponseBody, error)
 	// TranslateMessage invokes translate-message operation.
 	//
 	// Request asynchronous bilingual translation for a message.
 	//
-	// POST /v1/messages/{messageId}:translate
+	// POST /api/v1/messages/{messageId}:translate
 	TranslateMessage(ctx context.Context, request *TranslateMessageRequestBody, params TranslateMessageParams) (*TranslationStatusResource, error)
+	// UnsubscribePushSubscription invokes unsubscribe-push-subscription operation.
+	//
+	// Unsubscribe a Web Push endpoint.
+	//
+	// POST /api/v1/push/subscriptions:unsubscribe
+	UnsubscribePushSubscription(ctx context.Context, request *UnsubscribePushSubscriptionRequestBody) error
+	// UpdateDraft invokes update-draft operation.
+	//
+	// Update a draft message.
+	//
+	// PATCH /api/v1/drafts/{draftId}
+	UpdateDraft(ctx context.Context, request *UpdateDraftRequestBody, params UpdateDraftParams) (*MessageDetailResource, error)
 	// UpdateExternalAccount invokes update-external-account operation.
 	//
-	// Re-validates connectivity and recovers accounts previously marked `needs_attention`.
+	// Re-validates connectivity and recovers accounts previously marked `error`.
 	//
-	// PATCH /v1/external-accounts/{mailboxId}
+	// PATCH /api/v1/external-accounts/{accountId}
 	UpdateExternalAccount(ctx context.Context, request *UpdateExternalAccountRequestBody, params UpdateExternalAccountParams) (*MailboxResource, error)
-	// UpdateMailboxPrefs invokes update-mailbox-prefs operation.
+	// UpdateMailbox invokes update-mailbox operation.
+	//
+	// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
+	// toggle, and hosted inbound controls when permitted.
+	//
+	// PATCH /api/v1/mailboxes/{mailboxId}
+	UpdateMailbox(ctx context.Context, request *UpdateMailboxRequestBody, params UpdateMailboxParams) (*MailboxResource, error)
+	// UpdateMailboxFolder invokes update-mailbox-folder operation.
+	//
+	// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
+	//
+	// PATCH /api/v1/mailboxes/{mailboxId}/folders/{folderId}
+	UpdateMailboxFolder(ctx context.Context, request *UpdateFolderRequestBody, params UpdateMailboxFolderParams) (*FolderResource, error)
+	// UpdateMailboxPreferences invokes update-mailbox-preferences operation.
 	//
 	// Updates caller-specific presentation preferences for a mailbox, including sidebar order, unified
 	// inbox inclusion, mute state, and pin state. Does not affect other viewers of a shared hosted
 	// mailbox.
 	//
-	// PATCH /v1/mailboxes/{mailboxId}/prefs
-	UpdateMailboxPrefs(ctx context.Context, request *UpdateMailboxPrefsRequestBody, params UpdateMailboxPrefsParams) (*MailboxPrefsResource, error)
-	// UpdateMailboxSettings invokes update-mailbox-settings operation.
+	// PATCH /api/v1/mailboxes/{mailboxId}/preferences
+	UpdateMailboxPreferences(ctx context.Context, request *UpdateMailboxPreferencesRequestBody, params UpdateMailboxPreferencesParams) (*MailboxPreferencesResource, error)
+	// UpdateMessage invokes update-message operation.
 	//
-	// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
-	// toggles, and hosted inbound/spam filter controls when permitted.
+	// Update message flags, folder, or image loading overrides.
 	//
-	// PATCH /v1/mailboxes/{mailboxId}/settings
-	UpdateMailboxSettings(ctx context.Context, request *UpdateMailboxSettingsRequestBody, params UpdateMailboxSettingsParams) (*MailboxResource, error)
-	// UpdateMessageFlag invokes update-message-flag operation.
-	//
-	// Toggle flagged/starred state on a message.
-	//
-	// POST /v1/messages/{messageId}:flag
-	UpdateMessageFlag(ctx context.Context, request *UpdateFlagRequestBody, params UpdateMessageFlagParams) error
-	// UpdateMessageImagePolicy invokes update-message-image-policy operation.
-	//
-	// Update per-message image loading overrides.
-	//
-	// PATCH /v1/messages/{messageId}/image-policy
-	UpdateMessageImagePolicy(ctx context.Context, request *UpdateMessageImagePolicyRequestBody, params UpdateMessageImagePolicyParams) error
+	// PATCH /api/v1/messages/{messageId}
+	UpdateMessage(ctx context.Context, request *UpdateMessageRequestBody, params UpdateMessageParams) error
 	// UpdatePreferences invokes update-preferences operation.
 	//
 	// Update user mail preferences.
 	//
-	// PATCH /v1/preferences
+	// PATCH /api/v1/preferences
 	UpdatePreferences(ctx context.Context, request *UpdatePreferencesRequestBody) (*UserPreferencesResource, error)
 	// UploadAttachment invokes upload-attachment operation.
 	//
 	// Upload an email attachment for drafts or outbound sends.
 	//
-	// POST /v1/mailboxes/{mailboxId}/attachments
+	// POST /api/v1/mailboxes/{mailboxId}/attachments
 	UploadAttachment(ctx context.Context, request UploadAttachmentReq, params UploadAttachmentParams) (*AttachmentResource, error)
-	// UploadAvatar invokes upload-avatar operation.
-	//
-	// Upload a cropped user avatar image.
-	//
-	// POST /v1/avatar
-	UploadAvatar(ctx context.Context, request UploadAvatarReq) (*AvatarResource, error)
 	// UpsertPushSubscription invokes upsert-push-subscription operation.
 	//
 	// Register or update a Web Push subscription.
 	//
-	// POST /v1/push/subscriptions
+	// POST /api/v1/push/subscriptions
 	UpsertPushSubscription(ctx context.Context, request *UpsertPushSubscriptionRequestBody) error
 }
 
@@ -607,11 +577,124 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
+// BatchBoostExternalAccounts invokes batch-boost-external-accounts operation.
+//
+// Activate short-term fast polling across all external accounts.
+//
+// POST /api/v1/external-accounts:batchBoost
+func (c *Client) BatchBoostExternalAccounts(ctx context.Context) (*BoostResponseBody, error) {
+	res, err := c.sendBatchBoostExternalAccounts(ctx)
+	return res, err
+}
+
+func (c *Client) sendBatchBoostExternalAccounts(ctx context.Context) (res *BoostResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("batch-boost-external-accounts"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts:batchBoost"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BatchBoostExternalAccountsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/external-accounts:batchBoost"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, BatchBoostExternalAccountsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBatchBoostExternalAccountsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // BatchDeleteMessages invokes batch-delete-messages operation.
 //
 // Batch move messages to Trash or permanently delete.
 //
-// POST /v1/messages:batchDelete
+// POST /api/v1/messages:batchDelete
 func (c *Client) BatchDeleteMessages(ctx context.Context, request *BatchDeleteRequestBody) (*BatchAffectedResponseBody, error) {
 	res, err := c.sendBatchDeleteMessages(ctx, request)
 	return res, err
@@ -630,7 +713,7 @@ func (c *Client) sendBatchDeleteMessages(ctx context.Context, request *BatchDele
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-delete-messages"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages:batchDelete"),
+		semconv.URLTemplateKey.String("/api/v1/messages:batchDelete"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -664,7 +747,7 @@ func (c *Client) sendBatchDeleteMessages(ctx context.Context, request *BatchDele
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/messages:batchDelete"
+	pathParts[0] = "/api/v1/messages:batchDelete"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -732,17 +815,17 @@ func (c *Client) sendBatchDeleteMessages(ctx context.Context, request *BatchDele
 	return result, nil
 }
 
-// BatchMoveMessages invokes batch-move-messages operation.
+// BatchUpdateMessages invokes batch-update-messages operation.
 //
-// Batch move messages to a target folder.
+// Batch update read, flagged, or folder state on messages.
 //
-// POST /v1/messages:batchMove
-func (c *Client) BatchMoveMessages(ctx context.Context, request *BatchMoveRequestBody) (*BatchAffectedResponseBody, error) {
-	res, err := c.sendBatchMoveMessages(ctx, request)
+// POST /api/v1/messages:batchUpdate
+func (c *Client) BatchUpdateMessages(ctx context.Context, request *BatchUpdateMessagesRequestBody) (*BatchAffectedResponseBody, error) {
+	res, err := c.sendBatchUpdateMessages(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRequestBody) (res *BatchAffectedResponseBody, err error) {
+func (c *Client) sendBatchUpdateMessages(ctx context.Context, request *BatchUpdateMessagesRequestBody) (res *BatchAffectedResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -753,9 +836,9 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-move-messages"),
+		otelogen.OperationID("batch-update-messages"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages:batchMove"),
+		semconv.URLTemplateKey.String("/api/v1/messages:batchUpdate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -771,7 +854,7 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BatchMoveMessagesOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, BatchUpdateMessagesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -789,7 +872,7 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/messages:batchMove"
+	pathParts[0] = "/api/v1/messages:batchUpdate"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -797,7 +880,7 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeBatchMoveMessagesRequest(request, r); err != nil {
+	if err := encodeBatchUpdateMessagesRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -806,7 +889,7 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, BatchMoveMessagesOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, BatchUpdateMessagesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -849,245 +932,7 @@ func (c *Client) sendBatchMoveMessages(ctx context.Context, request *BatchMoveRe
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeBatchMoveMessagesResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BatchReadMessages invokes batch-read-messages operation.
-//
-// Batch mark messages read or unread.
-//
-// POST /v1/messages:batchRead
-func (c *Client) BatchReadMessages(ctx context.Context, request *BatchReadRequestBody) (*BatchAffectedResponseBody, error) {
-	res, err := c.sendBatchReadMessages(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendBatchReadMessages(ctx context.Context, request *BatchReadRequestBody) (res *BatchAffectedResponseBody, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-read-messages"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages:batchRead"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BatchReadMessagesOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/messages:batchRead"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBatchReadMessagesRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, BatchReadMessagesOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBatchReadMessagesResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BoostAllExternalAccounts invokes boost-all-external-accounts operation.
-//
-// Activate short-term fast polling on all external accounts.
-//
-// POST /v1/external-accounts:boostAll
-func (c *Client) BoostAllExternalAccounts(ctx context.Context) (*BoostResponseBody, error) {
-	res, err := c.sendBoostAllExternalAccounts(ctx)
-	return res, err
-}
-
-func (c *Client) sendBoostAllExternalAccounts(ctx context.Context) (res *BoostResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("boost-all-external-accounts"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/external-accounts:boostAll"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BoostAllExternalAccountsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/external-accounts:boostAll"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, BoostAllExternalAccountsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBoostAllExternalAccountsResponse(resp)
+	result, err := decodeBatchUpdateMessagesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1099,7 +944,7 @@ func (c *Client) sendBoostAllExternalAccounts(ctx context.Context) (res *BoostRe
 //
 // Activate short-term fast polling on an external mailbox.
 //
-// POST /v1/external-accounts/{mailboxId}:boost
+// POST /api/v1/external-accounts/{accountId}:boost
 func (c *Client) BoostExternalAccount(ctx context.Context, params BoostExternalAccountParams) (*BoostResponseBody, error) {
 	res, err := c.sendBoostExternalAccount(ctx, params)
 	return res, err
@@ -1109,7 +954,7 @@ func (c *Client) sendBoostExternalAccount(ctx context.Context, params BoostExter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("boost-external-account"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/external-accounts/{mailboxId}:boost"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts/{accountId}:boost"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1143,16 +988,16 @@ func (c *Client) sendBoostExternalAccount(ctx context.Context, params BoostExter
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/external-accounts/"
+	pathParts[0] = "/api/v1/external-accounts/"
 	{
-		// Encode "mailboxId" parameter.
+		// Encode "accountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
+			Param:   "accountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+			return e.EncodeValue(conv.UUIDToString(params.AccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1231,7 +1076,7 @@ func (c *Client) sendBoostExternalAccount(ctx context.Context, params BoostExter
 //
 // Trigger highlight extraction on a message.
 //
-// POST /v1/messages/{messageId}:classify
+// POST /api/v1/messages/{messageId}:classify
 func (c *Client) ClassifyMessage(ctx context.Context, params ClassifyMessageParams) (*ClassificationStatusResource, error) {
 	res, err := c.sendClassifyMessage(ctx, params)
 	return res, err
@@ -1241,7 +1086,7 @@ func (c *Client) sendClassifyMessage(ctx context.Context, params ClassifyMessage
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("classify-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:classify"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:classify"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1275,7 +1120,7 @@ func (c *Client) sendClassifyMessage(ctx context.Context, params ClassifyMessage
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -1363,7 +1208,7 @@ func (c *Client) sendClassifyMessage(ctx context.Context, params ClassifyMessage
 //
 // Confirm a forwarding target verification token.
 //
-// POST /v1/forward-verify/{token}
+// POST /api/v1/forward-verifications/{token}:confirm
 func (c *Client) ConfirmForwardVerification(ctx context.Context, params ConfirmForwardVerificationParams) (*ForwardVerificationResource, error) {
 	res, err := c.sendConfirmForwardVerification(ctx, params)
 	return res, err
@@ -1373,7 +1218,7 @@ func (c *Client) sendConfirmForwardVerification(ctx context.Context, params Conf
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("confirm-forward-verification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/forward-verify/{token}"),
+		semconv.URLTemplateKey.String("/api/v1/forward-verifications/{token}:confirm"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1406,8 +1251,8 @@ func (c *Client) sendConfirmForwardVerification(ctx context.Context, params Conf
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/v1/forward-verify/"
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/forward-verifications/"
 	{
 		// Encode "token" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -1426,6 +1271,7 @@ func (c *Client) sendConfirmForwardVerification(ctx context.Context, params Conf
 		}
 		pathParts[1] = encoded
 	}
+	pathParts[2] = ":confirm"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1457,12 +1303,137 @@ func (c *Client) sendConfirmForwardVerification(ctx context.Context, params Conf
 	return result, nil
 }
 
+// CreateDraft invokes create-draft operation.
+//
+// Create a draft message.
+//
+// POST /api/v1/drafts
+func (c *Client) CreateDraft(ctx context.Context, request *CreateDraftRequestBody) (*MessageDetailResource, error) {
+	res, err := c.sendCreateDraft(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateDraft(ctx context.Context, request *CreateDraftRequestBody) (res *MessageDetailResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-draft"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/drafts"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateDraftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/drafts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateDraftRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, CreateDraftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateExternalAccount invokes create-external-account operation.
 //
 // Validates the remote IMAP connection before saving the external mailbox and scheduling an initial
 // sync. Rejects private or non-routable hosts.
 //
-// POST /v1/external-accounts
+// POST /api/v1/external-accounts
 func (c *Client) CreateExternalAccount(ctx context.Context, request *CreateExternalAccountRequestBody) (*MailboxResource, error) {
 	res, err := c.sendCreateExternalAccount(ctx, request)
 	return res, err
@@ -1481,7 +1452,7 @@ func (c *Client) sendCreateExternalAccount(ctx context.Context, request *CreateE
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-external-account"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/external-accounts"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1515,7 +1486,7 @@ func (c *Client) sendCreateExternalAccount(ctx context.Context, request *CreateE
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/external-accounts"
+	pathParts[0] = "/api/v1/external-accounts"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1587,7 +1558,7 @@ func (c *Client) sendCreateExternalAccount(ctx context.Context, request *CreateE
 //
 // Pin a folder to sidebar favorites.
 //
-// POST /v1/favorites
+// POST /api/v1/favorites
 func (c *Client) CreateFavorite(ctx context.Context, request *CreateFavoriteRequestBody) (*FavoriteResource, error) {
 	res, err := c.sendCreateFavorite(ctx, request)
 	return res, err
@@ -1606,7 +1577,7 @@ func (c *Client) sendCreateFavorite(ctx context.Context, request *CreateFavorite
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-favorite"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/favorites"),
+		semconv.URLTemplateKey.String("/api/v1/favorites"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1640,7 +1611,7 @@ func (c *Client) sendCreateFavorite(ctx context.Context, request *CreateFavorite
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/favorites"
+	pathParts[0] = "/api/v1/favorites"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1713,7 +1684,7 @@ func (c *Client) sendCreateFavorite(ctx context.Context, request *CreateFavorite
 // Registers a recipient address for automatic inbound forwarding and sends a confirmation link to the
 // recipient. Forwarding begins only after the recipient confirms ownership.
 //
-// POST /v1/mailboxes/{mailboxId}/forward-targets
+// POST /api/v1/mailboxes/{mailboxId}/forward-targets
 func (c *Client) CreateForwardTarget(ctx context.Context, request *CreateForwardTargetRequestBody, params CreateForwardTargetParams) (*ForwardTargetResource, error) {
 	res, err := c.sendCreateForwardTarget(ctx, request, params)
 	return res, err
@@ -1732,7 +1703,7 @@ func (c *Client) sendCreateForwardTarget(ctx context.Context, request *CreateFor
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-forward-target"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/forward-targets"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/forward-targets"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1766,7 +1737,7 @@ func (c *Client) sendCreateForwardTarget(ctx context.Context, request *CreateFor
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -1857,7 +1828,7 @@ func (c *Client) sendCreateForwardTarget(ctx context.Context, request *CreateFor
 //
 // Create or update an image proxy rule.
 //
-// POST /v1/image-proxy-rules
+// POST /api/v1/image-proxy-rules
 func (c *Client) CreateImageProxyRule(ctx context.Context, request *CreateImageProxyRuleRequestBody) (*ImageProxyRuleResource, error) {
 	res, err := c.sendCreateImageProxyRule(ctx, request)
 	return res, err
@@ -1876,7 +1847,7 @@ func (c *Client) sendCreateImageProxyRule(ctx context.Context, request *CreateIm
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-image-proxy-rule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/image-proxy-rules"),
+		semconv.URLTemplateKey.String("/api/v1/image-proxy-rules"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1910,7 +1881,7 @@ func (c *Client) sendCreateImageProxyRule(ctx context.Context, request *CreateIm
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/image-proxy-rules"
+	pathParts[0] = "/api/v1/image-proxy-rules"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1982,7 +1953,7 @@ func (c *Client) sendCreateImageProxyRule(ctx context.Context, request *CreateIm
 //
 // Creates a custom folder on a hosted mailbox or mirrors a new folder on an external IMAP mailbox.
 //
-// POST /v1/mailboxes/{mailboxId}/folders
+// POST /api/v1/mailboxes/{mailboxId}/folders
 func (c *Client) CreateMailboxFolder(ctx context.Context, request *CreateFolderRequestBody, params CreateMailboxFolderParams) (*FolderResource, error) {
 	res, err := c.sendCreateMailboxFolder(ctx, request, params)
 	return res, err
@@ -2001,7 +1972,7 @@ func (c *Client) sendCreateMailboxFolder(ctx context.Context, request *CreateFol
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-mailbox-folder"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/folders"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2035,7 +2006,7 @@ func (c *Client) sendCreateMailboxFolder(ctx context.Context, request *CreateFol
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2122,11 +2093,161 @@ func (c *Client) sendCreateMailboxFolder(ctx context.Context, request *CreateFol
 	return result, nil
 }
 
+// DeleteAttachment invokes delete-attachment operation.
+//
+// Delete an unreferenced or draft attachment to reclaim storage.
+//
+// DELETE /api/v1/mailboxes/{mailboxId}/attachments/{attachmentId}
+func (c *Client) DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) error {
+	_, err := c.sendDeleteAttachment(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteAttachment(ctx context.Context, params DeleteAttachmentParams) (res *DeleteAttachmentNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-attachment"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/attachments/{attachmentId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteAttachmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/mailboxes/"
+	{
+		// Encode "mailboxId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "mailboxId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/attachments/"
+	{
+		// Encode "attachmentId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "attachmentId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.AttachmentId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, DeleteAttachmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteAttachmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // DeleteAvatar invokes delete-avatar operation.
 //
 // Remove the user's custom avatar.
 //
-// DELETE /v1/avatar
+// DELETE /api/v1/avatar
 func (c *Client) DeleteAvatar(ctx context.Context) error {
 	_, err := c.sendDeleteAvatar(ctx)
 	return err
@@ -2136,7 +2257,7 @@ func (c *Client) sendDeleteAvatar(ctx context.Context) (res *DeleteAvatarNoConte
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-avatar"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/avatar"),
+		semconv.URLTemplateKey.String("/api/v1/avatar"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2170,7 +2291,7 @@ func (c *Client) sendDeleteAvatar(ctx context.Context) (res *DeleteAvatarNoConte
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/avatar"
+	pathParts[0] = "/api/v1/avatar"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -2239,7 +2360,7 @@ func (c *Client) sendDeleteAvatar(ctx context.Context) (res *DeleteAvatarNoConte
 //
 // Discard a draft message and its attachments.
 //
-// DELETE /v1/drafts/{draftId}
+// DELETE /api/v1/drafts/{draftId}
 func (c *Client) DeleteDraft(ctx context.Context, params DeleteDraftParams) error {
 	_, err := c.sendDeleteDraft(ctx, params)
 	return err
@@ -2249,7 +2370,7 @@ func (c *Client) sendDeleteDraft(ctx context.Context, params DeleteDraftParams) 
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-draft"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/drafts/{draftId}"),
+		semconv.URLTemplateKey.String("/api/v1/drafts/{draftId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2283,7 +2404,7 @@ func (c *Client) sendDeleteDraft(ctx context.Context, params DeleteDraftParams) 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/drafts/"
+	pathParts[0] = "/api/v1/drafts/"
 	{
 		// Encode "draftId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2366,143 +2487,12 @@ func (c *Client) sendDeleteDraft(ctx context.Context, params DeleteDraftParams) 
 	return result, nil
 }
 
-// DeleteDraftAttachment invokes delete-draft-attachment operation.
-//
-// Delete an unreferenced or draft attachment to reclaim storage.
-//
-// DELETE /v1/draft-attachments/{attachmentId}
-func (c *Client) DeleteDraftAttachment(ctx context.Context, params DeleteDraftAttachmentParams) error {
-	_, err := c.sendDeleteDraftAttachment(ctx, params)
-	return err
-}
-
-func (c *Client) sendDeleteDraftAttachment(ctx context.Context, params DeleteDraftAttachmentParams) (res *DeleteDraftAttachmentNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-draft-attachment"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/draft-attachments/{attachmentId}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeleteDraftAttachmentOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/v1/draft-attachments/"
-	{
-		// Encode "attachmentId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "attachmentId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.AttachmentId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, DeleteDraftAttachmentOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeDeleteDraftAttachmentResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // DeleteExternalAccount invokes delete-external-account operation.
 //
 // Removes the external account configuration and local synchronized cache without deleting mail on the
 // upstream server.
 //
-// DELETE /v1/external-accounts/{mailboxId}
+// DELETE /api/v1/external-accounts/{accountId}
 func (c *Client) DeleteExternalAccount(ctx context.Context, params DeleteExternalAccountParams) error {
 	_, err := c.sendDeleteExternalAccount(ctx, params)
 	return err
@@ -2512,7 +2502,7 @@ func (c *Client) sendDeleteExternalAccount(ctx context.Context, params DeleteExt
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-external-account"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/external-accounts/{mailboxId}"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts/{accountId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2546,16 +2536,16 @@ func (c *Client) sendDeleteExternalAccount(ctx context.Context, params DeleteExt
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/external-accounts/"
+	pathParts[0] = "/api/v1/external-accounts/"
 	{
-		// Encode "mailboxId" parameter.
+		// Encode "accountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
+			Param:   "accountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+			return e.EncodeValue(conv.UUIDToString(params.AccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2631,9 +2621,9 @@ func (c *Client) sendDeleteExternalAccount(ctx context.Context, params DeleteExt
 
 // DeleteFavorite invokes delete-favorite operation.
 //
-// Remove a folder from sidebar favorites.
+// Remove a favorite from the sidebar.
 //
-// DELETE /v1/favorites/{folderId}
+// DELETE /api/v1/favorites/{favoriteId}
 func (c *Client) DeleteFavorite(ctx context.Context, params DeleteFavoriteParams) error {
 	_, err := c.sendDeleteFavorite(ctx, params)
 	return err
@@ -2643,7 +2633,7 @@ func (c *Client) sendDeleteFavorite(ctx context.Context, params DeleteFavoritePa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-favorite"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/favorites/{folderId}"),
+		semconv.URLTemplateKey.String("/api/v1/favorites/{favoriteId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2677,16 +2667,16 @@ func (c *Client) sendDeleteFavorite(ctx context.Context, params DeleteFavoritePa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/favorites/"
+	pathParts[0] = "/api/v1/favorites/"
 	{
-		// Encode "folderId" parameter.
+		// Encode "favoriteId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "folderId",
+			Param:   "favoriteId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.FolderId))
+			return e.EncodeValue(conv.UUIDToString(params.FavoriteId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2764,7 +2754,7 @@ func (c *Client) sendDeleteFavorite(ctx context.Context, params DeleteFavoritePa
 //
 // Remove a forwarding target.
 //
-// DELETE /v1/mailboxes/{mailboxId}/forward-targets/{targetId}
+// DELETE /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}
 func (c *Client) DeleteForwardTarget(ctx context.Context, params DeleteForwardTargetParams) error {
 	_, err := c.sendDeleteForwardTarget(ctx, params)
 	return err
@@ -2774,7 +2764,7 @@ func (c *Client) sendDeleteForwardTarget(ctx context.Context, params DeleteForwa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-forward-target"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/forward-targets/{targetId}"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2808,7 +2798,7 @@ func (c *Client) sendDeleteForwardTarget(ctx context.Context, params DeleteForwa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [4]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2914,7 +2904,7 @@ func (c *Client) sendDeleteForwardTarget(ctx context.Context, params DeleteForwa
 //
 // Delete an image proxy rule.
 //
-// DELETE /v1/image-proxy-rules/{ruleId}
+// DELETE /api/v1/image-proxy-rules/{ruleId}
 func (c *Client) DeleteImageProxyRule(ctx context.Context, params DeleteImageProxyRuleParams) error {
 	_, err := c.sendDeleteImageProxyRule(ctx, params)
 	return err
@@ -2924,7 +2914,7 @@ func (c *Client) sendDeleteImageProxyRule(ctx context.Context, params DeleteImag
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-image-proxy-rule"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/image-proxy-rules/{ruleId}"),
+		semconv.URLTemplateKey.String("/api/v1/image-proxy-rules/{ruleId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2958,7 +2948,7 @@ func (c *Client) sendDeleteImageProxyRule(ctx context.Context, params DeleteImag
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/image-proxy-rules/"
+	pathParts[0] = "/api/v1/image-proxy-rules/"
 	{
 		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3045,7 +3035,7 @@ func (c *Client) sendDeleteImageProxyRule(ctx context.Context, params DeleteImag
 //
 // Deletes a user-created folder. System folders with a non-null `role` cannot be deleted.
 //
-// DELETE /v1/mailboxes/{mailboxId}/folders/{folderId}
+// DELETE /api/v1/mailboxes/{mailboxId}/folders/{folderId}
 func (c *Client) DeleteMailboxFolder(ctx context.Context, params DeleteMailboxFolderParams) error {
 	_, err := c.sendDeleteMailboxFolder(ctx, params)
 	return err
@@ -3055,7 +3045,7 @@ func (c *Client) sendDeleteMailboxFolder(ctx context.Context, params DeleteMailb
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-mailbox-folder"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/folders/{folderId}"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders/{folderId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3089,7 +3079,7 @@ func (c *Client) sendDeleteMailboxFolder(ctx context.Context, params DeleteMailb
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [4]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3195,7 +3185,7 @@ func (c *Client) sendDeleteMailboxFolder(ctx context.Context, params DeleteMailb
 //
 // Move a message to Trash or permanently delete it.
 //
-// DELETE /v1/messages/{messageId}
+// DELETE /api/v1/messages/{messageId}
 func (c *Client) DeleteMessage(ctx context.Context, params DeleteMessageParams) (*DeleteMessageResponseBody, error) {
 	res, err := c.sendDeleteMessage(ctx, params)
 	return res, err
@@ -3205,7 +3195,7 @@ func (c *Client) sendDeleteMessage(ctx context.Context, params DeleteMessagePara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-message"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3239,7 +3229,7 @@ func (c *Client) sendDeleteMessage(ctx context.Context, params DeleteMessagePara
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3347,7 +3337,7 @@ func (c *Client) sendDeleteMessage(ctx context.Context, params DeleteMessagePara
 //
 // Dismiss an extracted calendar event.
 //
-// DELETE /v1/messages/{messageId}/events/{eventId}
+// DELETE /api/v1/messages/{messageId}/events/{eventId}
 func (c *Client) DeleteMessageEvent(ctx context.Context, params DeleteMessageEventParams) error {
 	_, err := c.sendDeleteMessageEvent(ctx, params)
 	return err
@@ -3357,7 +3347,7 @@ func (c *Client) sendDeleteMessageEvent(ctx context.Context, params DeleteMessag
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-message-event"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/events/{eventId}"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/events/{eventId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3391,7 +3381,7 @@ func (c *Client) sendDeleteMessageEvent(ctx context.Context, params DeleteMessag
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [4]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3493,136 +3483,11 @@ func (c *Client) sendDeleteMessageEvent(ctx context.Context, params DeleteMessag
 	return result, nil
 }
 
-// DeletePushSubscription invokes delete-push-subscription operation.
-//
-// Unsubscribe a Web Push endpoint.
-//
-// DELETE /v1/push/subscriptions
-func (c *Client) DeletePushSubscription(ctx context.Context, request *DeletePushSubscriptionRequestBody) error {
-	_, err := c.sendDeletePushSubscription(ctx, request)
-	return err
-}
-
-func (c *Client) sendDeletePushSubscription(ctx context.Context, request *DeletePushSubscriptionRequestBody) (res *DeletePushSubscriptionNoContent, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-push-subscription"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/push/subscriptions"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeletePushSubscriptionOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/push/subscriptions"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeDeletePushSubscriptionRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, DeletePushSubscriptionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeDeletePushSubscriptionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // DeleteSenderCategoryRule invokes delete-sender-category-rule operation.
 //
 // Delete a sender/domain categorization rule.
 //
-// DELETE /v1/sender-category-rules/{ruleId}
+// DELETE /api/v1/sender-category-rules/{ruleId}
 func (c *Client) DeleteSenderCategoryRule(ctx context.Context, params DeleteSenderCategoryRuleParams) error {
 	_, err := c.sendDeleteSenderCategoryRule(ctx, params)
 	return err
@@ -3632,7 +3497,7 @@ func (c *Client) sendDeleteSenderCategoryRule(ctx context.Context, params Delete
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-sender-category-rule"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/v1/sender-category-rules/{ruleId}"),
+		semconv.URLTemplateKey.String("/api/v1/sender-category-rules/{ruleId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3666,7 +3531,7 @@ func (c *Client) sendDeleteSenderCategoryRule(ctx context.Context, params Delete
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/sender-category-rules/"
+	pathParts[0] = "/api/v1/sender-category-rules/"
 	{
 		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3753,7 +3618,7 @@ func (c *Client) sendDeleteSenderCategoryRule(ctx context.Context, params Delete
 //
 // Detect and persist the primary language of a message.
 //
-// POST /v1/messages/{messageId}:detectLanguage
+// POST /api/v1/messages/{messageId}:detectLanguage
 func (c *Client) DetectMessageLanguage(ctx context.Context, params DetectMessageLanguageParams) (*DetectLanguageResponseBody, error) {
 	res, err := c.sendDetectMessageLanguage(ctx, params)
 	return res, err
@@ -3763,7 +3628,7 @@ func (c *Client) sendDetectMessageLanguage(ctx context.Context, params DetectMes
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("detect-message-language"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:detectLanguage"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:detectLanguage"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3797,7 +3662,7 @@ func (c *Client) sendDetectMessageLanguage(ctx context.Context, params DetectMes
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3885,7 +3750,7 @@ func (c *Client) sendDetectMessageLanguage(ctx context.Context, params DetectMes
 //
 // Download or display an email attachment.
 //
-// GET /v1/messages/{messageId}/attachments/{attachmentId}/content
+// GET /api/v1/messages/{messageId}/attachments/{attachmentId}/content
 func (c *Client) DownloadAttachment(ctx context.Context, params DownloadAttachmentParams) (*DownloadAttachmentOKHeaders, error) {
 	res, err := c.sendDownloadAttachment(ctx, params)
 	return res, err
@@ -3895,7 +3760,7 @@ func (c *Client) sendDownloadAttachment(ctx context.Context, params DownloadAtta
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("download-attachment"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/attachments/{attachmentId}/content"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/attachments/{attachmentId}/content"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3929,7 +3794,7 @@ func (c *Client) sendDownloadAttachment(ctx context.Context, params DownloadAtta
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [5]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -4057,7 +3922,7 @@ func (c *Client) sendDownloadAttachment(ctx context.Context, params DownloadAtta
 //
 // Download an extracted event as an iCalendar (.ics) file.
 //
-// GET /v1/messages/{messageId}/events/{eventId}/calendar.ics
+// GET /api/v1/messages/{messageId}/events/{eventId}/ics
 func (c *Client) DownloadEventIcs(ctx context.Context, params DownloadEventIcsParams) (DownloadEventIcsOK, error) {
 	res, err := c.sendDownloadEventIcs(ctx, params)
 	return res, err
@@ -4067,7 +3932,7 @@ func (c *Client) sendDownloadEventIcs(ctx context.Context, params DownloadEventI
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("download-event-ics"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/events/{eventId}/calendar.ics"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/events/{eventId}/ics"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4101,7 +3966,7 @@ func (c *Client) sendDownloadEventIcs(ctx context.Context, params DownloadEventI
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [5]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -4139,7 +4004,7 @@ func (c *Client) sendDownloadEventIcs(ctx context.Context, params DownloadEventI
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/calendar.ics"
+	pathParts[4] = "/ics"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4208,7 +4073,7 @@ func (c *Client) sendDownloadEventIcs(ctx context.Context, params DownloadEventI
 //
 // Download raw RFC 5322 .eml message source.
 //
-// GET /v1/messages/{messageId}/raw
+// GET /api/v1/messages/{messageId}/raw
 func (c *Client) DownloadMessageRaw(ctx context.Context, params DownloadMessageRawParams) (DownloadMessageRawOK, error) {
 	res, err := c.sendDownloadMessageRaw(ctx, params)
 	return res, err
@@ -4218,7 +4083,7 @@ func (c *Client) sendDownloadMessageRaw(ctx context.Context, params DownloadMess
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("download-message-raw"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/raw"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/raw"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4252,7 +4117,7 @@ func (c *Client) sendDownloadMessageRaw(ctx context.Context, params DownloadMess
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -4340,7 +4205,7 @@ func (c *Client) sendDownloadMessageRaw(ctx context.Context, params DownloadMess
 //
 // Trigger calendar event extraction on a message.
 //
-// POST /v1/messages/{messageId}:extractEvents
+// POST /api/v1/messages/{messageId}:extractEvents
 func (c *Client) ExtractMessageEvents(ctx context.Context, params ExtractMessageEventsParams) (*MessageEventsStatusResource, error) {
 	res, err := c.sendExtractMessageEvents(ctx, params)
 	return res, err
@@ -4350,7 +4215,7 @@ func (c *Client) sendExtractMessageEvents(ctx context.Context, params ExtractMes
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("extract-message-events"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:extractEvents"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:extractEvents"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4384,7 +4249,7 @@ func (c *Client) sendExtractMessageEvents(ctx context.Context, params ExtractMes
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -4468,145 +4333,13 @@ func (c *Client) sendExtractMessageEvents(ctx context.Context, params ExtractMes
 	return result, nil
 }
 
-// ForceSyncExternalAccount invokes force-sync-external-account operation.
-//
-// Trigger an immediate sync on an external mailbox.
-//
-// POST /v1/external-accounts/{mailboxId}:forceSync
-func (c *Client) ForceSyncExternalAccount(ctx context.Context, params ForceSyncExternalAccountParams) (*BoostResponseBody, error) {
-	res, err := c.sendForceSyncExternalAccount(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendForceSyncExternalAccount(ctx context.Context, params ForceSyncExternalAccountParams) (res *BoostResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("force-sync-external-account"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/external-accounts/{mailboxId}:forceSync"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ForceSyncExternalAccountOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/external-accounts/"
-	{
-		// Encode "mailboxId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":forceSync"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ForceSyncExternalAccountOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeForceSyncExternalAccountResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // GetBootstrap invokes get-bootstrap operation.
 //
 // Returns the authenticated user's profile, preferences, active entitlements, storage summary,
 // connected external accounts, authorized hosted mailboxes grouped by project, folders, favorites, and
 // no-reply address patterns in a single call.
 //
-// GET /v1/bootstrap
+// GET /api/v1/bootstrap
 func (c *Client) GetBootstrap(ctx context.Context) (*BootstrapResponseBody, error) {
 	res, err := c.sendGetBootstrap(ctx)
 	return res, err
@@ -4616,7 +4349,7 @@ func (c *Client) sendGetBootstrap(ctx context.Context) (res *BootstrapResponseBo
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-bootstrap"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/bootstrap"),
+		semconv.URLTemplateKey.String("/api/v1/bootstrap"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4650,7 +4383,7 @@ func (c *Client) sendGetBootstrap(ctx context.Context) (res *BootstrapResponseBo
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/bootstrap"
+	pathParts[0] = "/api/v1/bootstrap"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4719,7 +4452,7 @@ func (c *Client) sendGetBootstrap(ctx context.Context) (res *BootstrapResponseBo
 //
 // Public bearer-token iCalendar feed containing extracted message events.
 //
-// GET /v1/calendar/{token}.ics
+// GET /api/v1/calendar-feeds/{token}/calendar.ics
 func (c *Client) GetCalendarFeed(ctx context.Context, params GetCalendarFeedParams) (GetCalendarFeedOK, error) {
 	res, err := c.sendGetCalendarFeed(ctx, params)
 	return res, err
@@ -4729,7 +4462,7 @@ func (c *Client) sendGetCalendarFeed(ctx context.Context, params GetCalendarFeed
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-calendar-feed"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/calendar/{token}.ics"),
+		semconv.URLTemplateKey.String("/api/v1/calendar-feeds/{token}/calendar.ics"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4763,7 +4496,7 @@ func (c *Client) sendGetCalendarFeed(ctx context.Context, params GetCalendarFeed
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/calendar/"
+	pathParts[0] = "/api/v1/calendar-feeds/"
 	{
 		// Encode "token" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -4782,7 +4515,7 @@ func (c *Client) sendGetCalendarFeed(ctx context.Context, params GetCalendarFeed
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = ".ics"
+	pathParts[2] = "/calendar.ics"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4818,7 +4551,7 @@ func (c *Client) sendGetCalendarFeed(ctx context.Context, params GetCalendarFeed
 //
 // Get or initialize the private iCalendar feed token.
 //
-// GET /v1/calendar/token
+// GET /api/v1/calendar/token
 func (c *Client) GetCalendarToken(ctx context.Context) (*CalendarTokenResource, error) {
 	res, err := c.sendGetCalendarToken(ctx)
 	return res, err
@@ -4828,7 +4561,7 @@ func (c *Client) sendGetCalendarToken(ctx context.Context) (res *CalendarTokenRe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-calendar-token"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/calendar/token"),
+		semconv.URLTemplateKey.String("/api/v1/calendar/token"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4862,7 +4595,7 @@ func (c *Client) sendGetCalendarToken(ctx context.Context) (res *CalendarTokenRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/calendar/token"
+	pathParts[0] = "/api/v1/calendar/token"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4931,7 +4664,7 @@ func (c *Client) sendGetCalendarToken(ctx context.Context) (res *CalendarTokenRe
 //
 // Get highlight extraction status for a message.
 //
-// GET /v1/messages/{messageId}/classification
+// GET /api/v1/messages/{messageId}/classification
 func (c *Client) GetClassificationStatus(ctx context.Context, params GetClassificationStatusParams) (*ClassificationStatusResource, error) {
 	res, err := c.sendGetClassificationStatus(ctx, params)
 	return res, err
@@ -4941,7 +4674,7 @@ func (c *Client) sendGetClassificationStatus(ctx context.Context, params GetClas
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-classification-status"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/classification"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/classification"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4975,7 +4708,7 @@ func (c *Client) sendGetClassificationStatus(ctx context.Context, params GetClas
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5059,12 +4792,143 @@ func (c *Client) sendGetClassificationStatus(ctx context.Context, params GetClas
 	return result, nil
 }
 
+// GetDraft invokes get-draft operation.
+//
+// Get a draft message.
+//
+// GET /api/v1/drafts/{draftId}
+func (c *Client) GetDraft(ctx context.Context, params GetDraftParams) (*MessageDetailResource, error) {
+	res, err := c.sendGetDraft(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetDraft(ctx context.Context, params GetDraftParams) (res *MessageDetailResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-draft"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/drafts/{draftId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetDraftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/drafts/"
+	{
+		// Encode "draftId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "draftId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DraftId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, GetDraftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetEntitlements invokes get-entitlements operation.
 //
 // Returns the caller's current feature entitlements, external account limit, storage quota, and daily
 // AI usage allowance.
 //
-// GET /v1/entitlements
+// GET /api/v1/entitlements
 func (c *Client) GetEntitlements(ctx context.Context) (*EntitlementsResource, error) {
 	res, err := c.sendGetEntitlements(ctx)
 	return res, err
@@ -5074,7 +4938,7 @@ func (c *Client) sendGetEntitlements(ctx context.Context) (res *EntitlementsReso
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-entitlements"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/entitlements"),
+		semconv.URLTemplateKey.String("/api/v1/entitlements"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5108,7 +4972,7 @@ func (c *Client) sendGetEntitlements(ctx context.Context) (res *EntitlementsReso
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/entitlements"
+	pathParts[0] = "/api/v1/entitlements"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -5178,7 +5042,7 @@ func (c *Client) sendGetEntitlements(ctx context.Context) (res *EntitlementsReso
 // Read-only lookup used to display confirmation details without consuming the token on link prefetch
 // or security scanning.
 //
-// GET /v1/forward-verify/{token}
+// GET /api/v1/forward-verifications/{token}
 func (c *Client) GetForwardVerification(ctx context.Context, params GetForwardVerificationParams) (*ForwardVerificationResource, error) {
 	res, err := c.sendGetForwardVerification(ctx, params)
 	return res, err
@@ -5188,7 +5052,7 @@ func (c *Client) sendGetForwardVerification(ctx context.Context, params GetForwa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-forward-verification"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/forward-verify/{token}"),
+		semconv.URLTemplateKey.String("/api/v1/forward-verifications/{token}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5222,7 +5086,7 @@ func (c *Client) sendGetForwardVerification(ctx context.Context, params GetForwa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/forward-verify/"
+	pathParts[0] = "/api/v1/forward-verifications/"
 	{
 		// Encode "token" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5276,7 +5140,7 @@ func (c *Client) sendGetForwardVerification(ctx context.Context, params GetForwa
 //
 // Get message detail and thread context.
 //
-// GET /v1/messages/{messageId}
+// GET /api/v1/messages/{messageId}
 func (c *Client) GetMessage(ctx context.Context, params GetMessageParams) (*MessageDetailResponseBody, error) {
 	res, err := c.sendGetMessage(ctx, params)
 	return res, err
@@ -5286,7 +5150,7 @@ func (c *Client) sendGetMessage(ctx context.Context, params GetMessageParams) (r
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-message"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5320,7 +5184,7 @@ func (c *Client) sendGetMessage(ctx context.Context, params GetMessageParams) (r
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5428,7 +5292,7 @@ func (c *Client) sendGetMessage(ctx context.Context, params GetMessageParams) (r
 //
 // Get extracted calendar events for a message.
 //
-// GET /v1/messages/{messageId}/events
+// GET /api/v1/messages/{messageId}/events
 func (c *Client) GetMessageEventsStatus(ctx context.Context, params GetMessageEventsStatusParams) (*MessageEventsStatusResource, error) {
 	res, err := c.sendGetMessageEventsStatus(ctx, params)
 	return res, err
@@ -5438,7 +5302,7 @@ func (c *Client) sendGetMessageEventsStatus(ctx context.Context, params GetMessa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-message-events-status"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/events"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/events"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5472,7 +5336,7 @@ func (c *Client) sendGetMessageEventsStatus(ctx context.Context, params GetMessa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5560,7 +5424,7 @@ func (c *Client) sendGetMessageEventsStatus(ctx context.Context, params GetMessa
 //
 // Get raw RFC 5322 headers for a message.
 //
-// GET /v1/messages/{messageId}/headers
+// GET /api/v1/messages/{messageId}/headers
 func (c *Client) GetMessageHeaders(ctx context.Context, params GetMessageHeadersParams) (*MessageHeadersResource, error) {
 	res, err := c.sendGetMessageHeaders(ctx, params)
 	return res, err
@@ -5570,7 +5434,7 @@ func (c *Client) sendGetMessageHeaders(ctx context.Context, params GetMessageHea
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-message-headers"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/headers"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/headers"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5604,7 +5468,7 @@ func (c *Client) sendGetMessageHeaders(ctx context.Context, params GetMessageHea
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5692,7 +5556,7 @@ func (c *Client) sendGetMessageHeaders(ctx context.Context, params GetMessageHea
 //
 // Get user mail preferences.
 //
-// GET /v1/preferences
+// GET /api/v1/preferences
 func (c *Client) GetPreferences(ctx context.Context) (*UserPreferencesResource, error) {
 	res, err := c.sendGetPreferences(ctx)
 	return res, err
@@ -5702,7 +5566,7 @@ func (c *Client) sendGetPreferences(ctx context.Context) (res *UserPreferencesRe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-preferences"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/preferences"),
+		semconv.URLTemplateKey.String("/api/v1/preferences"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5736,7 +5600,7 @@ func (c *Client) sendGetPreferences(ctx context.Context) (res *UserPreferencesRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/preferences"
+	pathParts[0] = "/api/v1/preferences"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -5805,7 +5669,7 @@ func (c *Client) sendGetPreferences(ctx context.Context) (res *UserPreferencesRe
 //
 // Streams a cached or lazily fetched external image referenced by one of the caller's messages.
 //
-// GET /v1/proxied-images/{hash}
+// GET /api/v1/proxied-images/{hash}
 func (c *Client) GetProxiedImage(ctx context.Context, params GetProxiedImageParams) (*GetProxiedImageOKHeaders, error) {
 	res, err := c.sendGetProxiedImage(ctx, params)
 	return res, err
@@ -5815,7 +5679,7 @@ func (c *Client) sendGetProxiedImage(ctx context.Context, params GetProxiedImage
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-proxied-image"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/proxied-images/{hash}"),
+		semconv.URLTemplateKey.String("/api/v1/proxied-images/{hash}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5849,7 +5713,7 @@ func (c *Client) sendGetProxiedImage(ctx context.Context, params GetProxiedImage
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/proxied-images/"
+	pathParts[0] = "/api/v1/proxied-images/"
 	{
 		// Encode "hash" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5936,7 +5800,7 @@ func (c *Client) sendGetProxiedImage(ctx context.Context, params GetProxiedImage
 //
 // Fetch a public content-addressed avatar image.
 //
-// GET /v1/avatars/{hash}
+// GET /api/v1/avatars/{hash}
 func (c *Client) GetPublicAvatar(ctx context.Context, params GetPublicAvatarParams) (*GetPublicAvatarOKHeaders, error) {
 	res, err := c.sendGetPublicAvatar(ctx, params)
 	return res, err
@@ -5946,7 +5810,7 @@ func (c *Client) sendGetPublicAvatar(ctx context.Context, params GetPublicAvatar
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-public-avatar"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/avatars/{hash}"),
+		semconv.URLTemplateKey.String("/api/v1/avatars/{hash}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5980,7 +5844,7 @@ func (c *Client) sendGetPublicAvatar(ctx context.Context, params GetPublicAvatar
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/avatars/"
+	pathParts[0] = "/api/v1/avatars/"
 	{
 		// Encode "hash" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6030,142 +5894,11 @@ func (c *Client) sendGetPublicAvatar(ctx context.Context, params GetPublicAvatar
 	return result, nil
 }
 
-// GetSenderAvatar invokes get-sender-avatar operation.
-//
-// Fetch a cached sender avatar image.
-//
-// GET /v1/sender-avatars/{hash}
-func (c *Client) GetSenderAvatar(ctx context.Context, params GetSenderAvatarParams) (*GetSenderAvatarOKHeaders, error) {
-	res, err := c.sendGetSenderAvatar(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendGetSenderAvatar(ctx context.Context, params GetSenderAvatarParams) (res *GetSenderAvatarOKHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-sender-avatar"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/sender-avatars/{hash}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetSenderAvatarOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/v1/sender-avatars/"
-	{
-		// Encode "hash" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "hash",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Hash))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, GetSenderAvatarOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeGetSenderAvatarResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // GetStorageUsage invokes get-storage-usage operation.
 //
 // Get personal storage usage and quota breakdown.
 //
-// GET /v1/storage
+// GET /api/v1/usage
 func (c *Client) GetStorageUsage(ctx context.Context) (*StorageUsageResponseBody, error) {
 	res, err := c.sendGetStorageUsage(ctx)
 	return res, err
@@ -6175,7 +5908,7 @@ func (c *Client) sendGetStorageUsage(ctx context.Context) (res *StorageUsageResp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-storage-usage"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/storage"),
+		semconv.URLTemplateKey.String("/api/v1/usage"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6209,7 +5942,7 @@ func (c *Client) sendGetStorageUsage(ctx context.Context) (res *StorageUsageResp
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/storage"
+	pathParts[0] = "/api/v1/usage"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -6278,7 +6011,7 @@ func (c *Client) sendGetStorageUsage(ctx context.Context) (res *StorageUsageResp
 //
 // Get translation progress for a message.
 //
-// GET /v1/messages/{messageId}/translation
+// GET /api/v1/messages/{messageId}/translation
 func (c *Client) GetTranslationStatus(ctx context.Context, params GetTranslationStatusParams) (*TranslationStatusResource, error) {
 	res, err := c.sendGetTranslationStatus(ctx, params)
 	return res, err
@@ -6288,7 +6021,7 @@ func (c *Client) sendGetTranslationStatus(ctx context.Context, params GetTransla
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-translation-status"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/translation"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}/translation"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6322,7 +6055,7 @@ func (c *Client) sendGetTranslationStatus(ctx context.Context, params GetTransla
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6428,7 +6161,7 @@ func (c *Client) sendGetTranslationStatus(ctx context.Context, params GetTransla
 //
 // Fetch a user's public uploaded avatar image.
 //
-// GET /v1/user-avatars/{userId}
+// GET /api/v1/users/{userId}/avatar
 func (c *Client) GetUserAvatar(ctx context.Context, params GetUserAvatarParams) (*GetUserAvatarOKHeaders, error) {
 	res, err := c.sendGetUserAvatar(ctx, params)
 	return res, err
@@ -6438,7 +6171,7 @@ func (c *Client) sendGetUserAvatar(ctx context.Context, params GetUserAvatarPara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-user-avatar"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/user-avatars/{userId}"),
+		semconv.URLTemplateKey.String("/api/v1/users/{userId}/avatar"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6471,8 +6204,8 @@ func (c *Client) sendGetUserAvatar(ctx context.Context, params GetUserAvatarPara
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/v1/user-avatars/"
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/users/"
 	{
 		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6491,6 +6224,7 @@ func (c *Client) sendGetUserAvatar(ctx context.Context, params GetUserAvatarPara
 		}
 		pathParts[1] = encoded
 	}
+	pathParts[2] = "/avatar"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -6526,7 +6260,7 @@ func (c *Client) sendGetUserAvatar(ctx context.Context, params GetUserAvatarPara
 //
 // Get the VAPID public key for Web Push subscriptions.
 //
-// GET /v1/push/vapid-public-key
+// GET /api/v1/push/vapid-public-key
 func (c *Client) GetVapidPublicKey(ctx context.Context) (*VapidPublicKeyResource, error) {
 	res, err := c.sendGetVapidPublicKey(ctx)
 	return res, err
@@ -6536,7 +6270,7 @@ func (c *Client) sendGetVapidPublicKey(ctx context.Context) (res *VapidPublicKey
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-vapid-public-key"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/push/vapid-public-key"),
+		semconv.URLTemplateKey.String("/api/v1/push/vapid-public-key"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6570,7 +6304,7 @@ func (c *Client) sendGetVapidPublicKey(ctx context.Context) (res *VapidPublicKey
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/push/vapid-public-key"
+	pathParts[0] = "/api/v1/push/vapid-public-key"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -6639,7 +6373,7 @@ func (c *Client) sendGetVapidPublicKey(ctx context.Context) (res *VapidPublicKey
 //
 // List forwarding targets for a mailbox.
 //
-// GET /v1/mailboxes/{mailboxId}/forward-targets
+// GET /api/v1/mailboxes/{mailboxId}/forward-targets
 func (c *Client) ListForwardTargets(ctx context.Context, params ListForwardTargetsParams) (*ForwardTargetListResponseBody, error) {
 	res, err := c.sendListForwardTargets(ctx, params)
 	return res, err
@@ -6649,7 +6383,7 @@ func (c *Client) sendListForwardTargets(ctx context.Context, params ListForwardT
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-forward-targets"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/forward-targets"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/forward-targets"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6683,7 +6417,7 @@ func (c *Client) sendListForwardTargets(ctx context.Context, params ListForwardT
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -6767,197 +6501,11 @@ func (c *Client) sendListForwardTargets(ctx context.Context, params ListForwardT
 	return result, nil
 }
 
-// ListHighlights invokes list-highlights operation.
-//
-// Returns verification codes, billing/order alerts, important links, and security notices extracted
-// from messages.
-//
-// GET /v1/highlights
-func (c *Client) ListHighlights(ctx context.Context, params ListHighlightsParams) (*HighlightListResponseBody, error) {
-	res, err := c.sendListHighlights(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListHighlights(ctx context.Context, params ListHighlightsParams) (res *HighlightListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-highlights"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/highlights"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListHighlightsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/highlights"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "type" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "type",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Type.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "recent_only" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "recent_only",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.RecentOnly.Get(); ok {
-				return e.EncodeValue(conv.BoolToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "cursor" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "limit" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ListHighlightsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListHighlightsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListImageProxyRules invokes list-image-proxy-rules operation.
 //
 // List image proxy allow/block rules.
 //
-// GET /v1/image-proxy-rules
+// GET /api/v1/image-proxy-rules
 func (c *Client) ListImageProxyRules(ctx context.Context) (*ImageProxyRuleListResponseBody, error) {
 	res, err := c.sendListImageProxyRules(ctx)
 	return res, err
@@ -6967,7 +6515,7 @@ func (c *Client) sendListImageProxyRules(ctx context.Context) (res *ImageProxyRu
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-image-proxy-rules"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/image-proxy-rules"),
+		semconv.URLTemplateKey.String("/api/v1/image-proxy-rules"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7001,7 +6549,7 @@ func (c *Client) sendListImageProxyRules(ctx context.Context) (res *ImageProxyRu
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/image-proxy-rules"
+	pathParts[0] = "/api/v1/image-proxy-rules"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -7070,7 +6618,7 @@ func (c *Client) sendListImageProxyRules(ctx context.Context) (res *ImageProxyRu
 //
 // List folders in a mailbox.
 //
-// GET /v1/mailboxes/{mailboxId}/folders
+// GET /api/v1/mailboxes/{mailboxId}/folders
 func (c *Client) ListMailboxFolders(ctx context.Context, params ListMailboxFoldersParams) (*FolderListResponseBody, error) {
 	res, err := c.sendListMailboxFolders(ctx, params)
 	return res, err
@@ -7080,7 +6628,7 @@ func (c *Client) sendListMailboxFolders(ctx context.Context, params ListMailboxF
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-mailbox-folders"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/folders"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7114,7 +6662,7 @@ func (c *Client) sendListMailboxFolders(ctx context.Context, params ListMailboxF
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -7203,7 +6751,7 @@ func (c *Client) sendListMailboxFolders(ctx context.Context, params ListMailboxF
 // Lists all external mailboxes owned by the caller together with all hosted mailboxes the caller is
 // authorized to read, send from, or manage across active projects.
 //
-// GET /v1/mailboxes
+// GET /api/v1/mailboxes
 func (c *Client) ListMailboxes(ctx context.Context) (*MailboxListResponseBody, error) {
 	res, err := c.sendListMailboxes(ctx)
 	return res, err
@@ -7213,7 +6761,7 @@ func (c *Client) sendListMailboxes(ctx context.Context) (res *MailboxListRespons
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-mailboxes"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/mailboxes"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7247,7 +6795,7 @@ func (c *Client) sendListMailboxes(ctx context.Context) (res *MailboxListRespons
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/mailboxes"
+	pathParts[0] = "/api/v1/mailboxes"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -7316,7 +6864,7 @@ func (c *Client) sendListMailboxes(ctx context.Context) (res *MailboxListRespons
 //
 // List sender/domain inbox categorization rules.
 //
-// GET /v1/sender-category-rules
+// GET /api/v1/sender-category-rules
 func (c *Client) ListSenderCategoryRules(ctx context.Context) (*SenderCategoryRuleListResponseBody, error) {
 	res, err := c.sendListSenderCategoryRules(ctx)
 	return res, err
@@ -7326,7 +6874,7 @@ func (c *Client) sendListSenderCategoryRules(ctx context.Context) (res *SenderCa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-sender-category-rules"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/sender-category-rules"),
+		semconv.URLTemplateKey.String("/api/v1/sender-category-rules"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7360,7 +6908,7 @@ func (c *Client) sendListSenderCategoryRules(ctx context.Context) (res *SenderCa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/sender-category-rules"
+	pathParts[0] = "/api/v1/sender-category-rules"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -7425,475 +6973,21 @@ func (c *Client) sendListSenderCategoryRules(ctx context.Context) (res *SenderCa
 	return result, nil
 }
 
-// ListUpcomingEvents invokes list-upcoming-events operation.
-//
-// List upcoming calendar events extracted from messages.
-//
-// GET /v1/events/upcoming
-func (c *Client) ListUpcomingEvents(ctx context.Context, params ListUpcomingEventsParams) (*MessageEventListResponseBody, error) {
-	res, err := c.sendListUpcomingEvents(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListUpcomingEvents(ctx context.Context, params ListUpcomingEventsParams) (res *MessageEventListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-upcoming-events"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/events/upcoming"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListUpcomingEventsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/events/upcoming"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "limit" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ListUpcomingEventsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListUpcomingEventsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ListViewMessages invokes list-view-messages operation.
-//
-// Returns lightweight message summaries for unified, single-mailbox, single-folder, starred, or
-// contact-correspondence views. Supports keyset pagination in both directions and anchored deep-link
-// windows.
-//
-// GET /v1/views/messages
-func (c *Client) ListViewMessages(ctx context.Context, params ListViewMessagesParams) (*MessageListResponseBody, error) {
-	res, err := c.sendListViewMessages(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListViewMessages(ctx context.Context, params ListViewMessagesParams) (res *MessageListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-view-messages"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/views/messages"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListViewMessagesOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/views/messages"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "scope" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "scope",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(string(params.Scope)))
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "role" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "role",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Role.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "mailbox_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "mailbox_id",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.MailboxID.Get(); ok {
-				return e.EncodeValue(conv.UUIDToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "folder_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "folder_id",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.FolderID.Get(); ok {
-				return e.EncodeValue(conv.UUIDToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "contact_email" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "contact_email",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ContactEmail.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "category" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "category",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Category.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "sort" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "sort",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Sort.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "anchor_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "anchor_id",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.AnchorID.Get(); ok {
-				return e.EncodeValue(conv.UUIDToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "direction" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "direction",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Direction.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "include_category_counts" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "include_category_counts",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IncludeCategoryCounts.Get(); ok {
-				return e.EncodeValue(conv.BoolToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "cursor" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "limit" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ListViewMessagesOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListViewMessagesResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// MarkFolderAllRead invokes mark-folder-all-read operation.
+// MarkMailboxFolderAllRead invokes mark-mailbox-folder-all-read operation.
 //
 // Mark all messages in a folder as read.
 //
-// POST /v1/folders/{folderId}:markAllRead
-func (c *Client) MarkFolderAllRead(ctx context.Context, params MarkFolderAllReadParams) (*BatchAffectedResponseBody, error) {
-	res, err := c.sendMarkFolderAllRead(ctx, params)
+// POST /api/v1/mailboxes/{mailboxId}/folders/{folderId}:markAllRead
+func (c *Client) MarkMailboxFolderAllRead(ctx context.Context, params MarkMailboxFolderAllReadParams) (*BatchAffectedResponseBody, error) {
+	res, err := c.sendMarkMailboxFolderAllRead(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAllReadParams) (res *BatchAffectedResponseBody, err error) {
+func (c *Client) sendMarkMailboxFolderAllRead(ctx context.Context, params MarkMailboxFolderAllReadParams) (res *BatchAffectedResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("mark-folder-all-read"),
+		otelogen.OperationID("mark-mailbox-folder-all-read"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/folders/{folderId}:markAllRead"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders/{folderId}:markAllRead"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7909,7 +7003,7 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, MarkFolderAllReadOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, MarkMailboxFolderAllReadOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7926,8 +7020,27 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/folders/"
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/mailboxes/"
+	{
+		// Encode "mailboxId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "mailboxId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/folders/"
 	{
 		// Encode "folderId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -7944,9 +7057,9 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 		if err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
-		pathParts[1] = encoded
+		pathParts[3] = encoded
 	}
-	pathParts[2] = ":markAllRead"
+	pathParts[4] = ":markAllRead"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -7960,7 +7073,7 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, MarkFolderAllReadOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, MarkMailboxFolderAllReadOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -8003,7 +7116,7 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeMarkFolderAllReadResponse(resp)
+	result, err := decodeMarkMailboxFolderAllReadResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8011,21 +7124,31 @@ func (c *Client) sendMarkFolderAllRead(ctx context.Context, params MarkFolderAll
 	return result, nil
 }
 
-// MarkMessageRead invokes mark-message-read operation.
+// QueryEvents invokes query-events operation.
 //
-// Mark a message as read.
+// Returns extracted calendar events matching all supplied conditions, combined with AND. Pass
+// `starts_at: {gte: <now>}` to query upcoming events.
 //
-// POST /v1/messages/{messageId}:read
-func (c *Client) MarkMessageRead(ctx context.Context, params MarkMessageReadParams) error {
-	_, err := c.sendMarkMessageRead(ctx, params)
-	return err
+// QUERY /api/v1/events
+func (c *Client) QueryEvents(ctx context.Context, request *EventQueryRequestBody) (*MessageEventListResponseBody, error) {
+	res, err := c.sendQueryEvents(ctx, request)
+	return res, err
 }
 
-func (c *Client) sendMarkMessageRead(ctx context.Context, params MarkMessageReadParams) (res *MarkMessageReadNoContent, err error) {
+func (c *Client) sendQueryEvents(ctx context.Context, request *EventQueryRequestBody) (res *MessageEventListResponseBody, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("mark-message-read"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:read"),
+		otelogen.OperationID("query-events"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/events"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8041,7 +7164,7 @@ func (c *Client) sendMarkMessageRead(ctx context.Context, params MarkMessageRead
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, MarkMessageReadOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryEventsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -8058,299 +7181,16 @@ func (c *Client) sendMarkMessageRead(ctx context.Context, params MarkMessageRead
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
-	{
-		// Encode "messageId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "messageId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MessageId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":read"
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/events"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, MarkMessageReadOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeMarkMessageReadResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// MarkMessageUnread invokes mark-message-unread operation.
-//
-// Mark a message as unread.
-//
-// POST /v1/messages/{messageId}:unread
-func (c *Client) MarkMessageUnread(ctx context.Context, params MarkMessageUnreadParams) error {
-	_, err := c.sendMarkMessageUnread(ctx, params)
-	return err
-}
-
-func (c *Client) sendMarkMessageUnread(ctx context.Context, params MarkMessageUnreadParams) (res *MarkMessageUnreadNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("mark-message-unread"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:unread"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, MarkMessageUnreadOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
-	{
-		// Encode "messageId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "messageId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MessageId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":unread"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, MarkMessageUnreadOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeMarkMessageUnreadResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// MoveMessage invokes move-message operation.
-//
-// Move a message to another folder.
-//
-// POST /v1/messages/{messageId}:move
-func (c *Client) MoveMessage(ctx context.Context, request *MoveMessageRequestBody, params MoveMessageParams) error {
-	_, err := c.sendMoveMessage(ctx, request, params)
-	return err
-}
-
-func (c *Client) sendMoveMessage(ctx context.Context, request *MoveMessageRequestBody, params MoveMessageParams) (res *MoveMessageNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("move-message"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:move"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, MoveMessageOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
-	{
-		// Encode "messageId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "messageId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MessageId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":move"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeMoveMessageRequest(request, r); err != nil {
+	if err := encodeQueryEventsRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -8359,7 +7199,7 @@ func (c *Client) sendMoveMessage(ctx context.Context, request *MoveMessageReques
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, MoveMessageOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, QueryEventsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -8402,7 +7242,261 @@ func (c *Client) sendMoveMessage(ctx context.Context, request *MoveMessageReques
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeMoveMessageResponse(resp)
+	result, err := decodeQueryEventsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// QueryHighlights invokes query-highlights operation.
+//
+// Returns verification codes, billing/order alerts, important links, and security notices extracted
+// from messages matching all supplied conditions, combined with AND.
+//
+// QUERY /api/v1/highlights
+func (c *Client) QueryHighlights(ctx context.Context, request *HighlightQueryRequestBody) (*HighlightListResponseBody, error) {
+	res, err := c.sendQueryHighlights(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendQueryHighlights(ctx context.Context, request *HighlightQueryRequestBody) (res *HighlightListResponseBody, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-highlights"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/highlights"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryHighlightsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/highlights"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeQueryHighlightsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, QueryHighlightsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeQueryHighlightsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// QueryMessages invokes query-messages operation.
+//
+// Unified structured query and full-text search across unified, mailbox, folder, flagged, category,
+// and contact-correspondence views. All supplied filter conditions combine with AND. Supports
+// Gmail-style search operators in `q` (`from:`, `to:`, `subject:`, `has:attachment`, `is:unread`,
+// `is:read`, `is:flagged`) and validated multi-field sorting.
+//
+// QUERY /api/v1/messages
+func (c *Client) QueryMessages(ctx context.Context, request *MessageQueryRequestBody) (*MessageListResponseBody, error) {
+	res, err := c.sendQueryMessages(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendQueryMessages(ctx context.Context, request *MessageQueryRequestBody) (res *MessageListResponseBody, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-messages"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/messages"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryMessagesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/messages"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeQueryMessagesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, QueryMessagesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeQueryMessagesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8414,7 +7508,7 @@ func (c *Client) sendMoveMessage(ctx context.Context, request *MoveMessageReques
 //
 // Recategorize a message and optionally save a sender or domain rule.
 //
-// POST /v1/messages/{messageId}:recategorize
+// POST /api/v1/messages/{messageId}:recategorize
 func (c *Client) RecategorizeMessage(ctx context.Context, request *RecategorizeMessageRequestBody, params RecategorizeMessageParams) (*RecategorizeMessageResponseBody, error) {
 	res, err := c.sendRecategorizeMessage(ctx, request, params)
 	return res, err
@@ -8433,7 +7527,7 @@ func (c *Client) sendRecategorizeMessage(ctx context.Context, request *Recategor
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("recategorize-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:recategorize"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:recategorize"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8467,7 +7561,7 @@ func (c *Client) sendRecategorizeMessage(ctx context.Context, request *Recategor
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -8554,174 +7648,12 @@ func (c *Client) sendRecategorizeMessage(ctx context.Context, request *Recategor
 	return result, nil
 }
 
-// RenameMailboxFolder invokes rename-mailbox-folder operation.
-//
-// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
-//
-// PATCH /v1/mailboxes/{mailboxId}/folders/{folderId}
-func (c *Client) RenameMailboxFolder(ctx context.Context, request *RenameFolderRequestBody, params RenameMailboxFolderParams) (*FolderResource, error) {
-	res, err := c.sendRenameMailboxFolder(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendRenameMailboxFolder(ctx context.Context, request *RenameFolderRequestBody, params RenameMailboxFolderParams) (res *FolderResource, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("rename-mailbox-folder"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/folders/{folderId}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, RenameMailboxFolderOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [4]string
-	pathParts[0] = "/v1/mailboxes/"
-	{
-		// Encode "mailboxId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/folders/"
-	{
-		// Encode "folderId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "folderId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.FolderId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PATCH", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeRenameMailboxFolderRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, RenameMailboxFolderOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeRenameMailboxFolderResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // RenderMessage invokes render-message operation.
 //
 // Returns sanitized HTML with image-proxy policies applied, suitable for rendering inside a
 // cross-origin sandbox frame. Optionally returns the cached bilingual translation for `lang`.
 //
-// GET /v1/messages/{messageId}/render
+// GET /api/v1/messages/{messageId}:render
 func (c *Client) RenderMessage(ctx context.Context, params RenderMessageParams) (*RenderMessageResponseBody, error) {
 	res, err := c.sendRenderMessage(ctx, params)
 	return res, err
@@ -8731,7 +7663,7 @@ func (c *Client) sendRenderMessage(ctx context.Context, params RenderMessagePara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("render-message"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/render"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:render"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8765,7 +7697,7 @@ func (c *Client) sendRenderMessage(ctx context.Context, params RenderMessagePara
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -8784,7 +7716,7 @@ func (c *Client) sendRenderMessage(ctx context.Context, params RenderMessagePara
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/render"
+	pathParts[2] = ":render"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -8891,7 +7823,7 @@ func (c *Client) sendRenderMessage(ctx context.Context, params RenderMessagePara
 //
 // Reorder sidebar favorites.
 //
-// POST /v1/favorites:reorder
+// POST /api/v1/favorites:reorder
 func (c *Client) ReorderFavorites(ctx context.Context, request *ReorderFavoritesRequestBody) error {
 	_, err := c.sendReorderFavorites(ctx, request)
 	return err
@@ -8910,7 +7842,7 @@ func (c *Client) sendReorderFavorites(ctx context.Context, request *ReorderFavor
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reorder-favorites"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/favorites:reorder"),
+		semconv.URLTemplateKey.String("/api/v1/favorites:reorder"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8944,7 +7876,7 @@ func (c *Client) sendReorderFavorites(ctx context.Context, request *ReorderFavor
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/favorites:reorder"
+	pathParts[0] = "/api/v1/favorites:reorder"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -9016,7 +7948,7 @@ func (c *Client) sendReorderFavorites(ctx context.Context, request *ReorderFavor
 //
 // Reorder folders inside a mailbox.
 //
-// POST /v1/mailboxes/{mailboxId}/folders:reorder
+// POST /api/v1/mailboxes/{mailboxId}/folders:reorder
 func (c *Client) ReorderMailboxFolders(ctx context.Context, request *ReorderFoldersRequestBody, params ReorderMailboxFoldersParams) error {
 	_, err := c.sendReorderMailboxFolders(ctx, request, params)
 	return err
@@ -9035,7 +7967,7 @@ func (c *Client) sendReorderMailboxFolders(ctx context.Context, request *Reorder
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reorder-mailbox-folders"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/folders:reorder"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders:reorder"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9069,7 +8001,7 @@ func (c *Client) sendReorderMailboxFolders(ctx context.Context, request *Reorder
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -9160,7 +8092,7 @@ func (c *Client) sendReorderMailboxFolders(ctx context.Context, request *Reorder
 //
 // Persists the caller's personal sidebar display order across accessible mailboxes.
 //
-// POST /v1/mailboxes:reorder
+// POST /api/v1/mailboxes:reorder
 func (c *Client) ReorderMailboxes(ctx context.Context, request *ReorderMailboxesRequestBody) error {
 	_, err := c.sendReorderMailboxes(ctx, request)
 	return err
@@ -9179,7 +8111,7 @@ func (c *Client) sendReorderMailboxes(ctx context.Context, request *ReorderMailb
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reorder-mailboxes"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes:reorder"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes:reorder"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9213,7 +8145,7 @@ func (c *Client) sendReorderMailboxes(ctx context.Context, request *ReorderMailb
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/mailboxes:reorder"
+	pathParts[0] = "/api/v1/mailboxes:reorder"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -9285,7 +8217,7 @@ func (c *Client) sendReorderMailboxes(ctx context.Context, request *ReorderMailb
 //
 // Resend forwarding target verification email.
 //
-// POST /v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
+// POST /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
 func (c *Client) ResendForwardTarget(ctx context.Context, params ResendForwardTargetParams) error {
 	_, err := c.sendResendForwardTarget(ctx, params)
 	return err
@@ -9295,7 +8227,7 @@ func (c *Client) sendResendForwardTarget(ctx context.Context, params ResendForwa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("resend-forward-target"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9329,7 +8261,7 @@ func (c *Client) sendResendForwardTarget(ctx context.Context, params ResendForwa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [5]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -9432,124 +8364,11 @@ func (c *Client) sendResendForwardTarget(ctx context.Context, params ResendForwa
 	return result, nil
 }
 
-// ResetCalendarToken invokes reset-calendar-token operation.
-//
-// Revokes the previous subscription URL immediately and returns a new token.
-//
-// POST /v1/calendar/token:reset
-func (c *Client) ResetCalendarToken(ctx context.Context) (*CalendarTokenResource, error) {
-	res, err := c.sendResetCalendarToken(ctx)
-	return res, err
-}
-
-func (c *Client) sendResetCalendarToken(ctx context.Context) (res *CalendarTokenResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("reset-calendar-token"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/calendar/token:reset"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ResetCalendarTokenOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/calendar/token:reset"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ResetCalendarTokenOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeResetCalendarTokenResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // RespondMessageMdn invokes respond-message-mdn operation.
 //
 // Send or ignore a read receipt (MDN) request.
 //
-// POST /v1/messages/{messageId}:mdn
+// POST /api/v1/messages/{messageId}:respondMdn
 func (c *Client) RespondMessageMdn(ctx context.Context, request *RespondMdnRequestBody, params RespondMessageMdnParams) error {
 	_, err := c.sendRespondMessageMdn(ctx, request, params)
 	return err
@@ -9568,7 +8387,7 @@ func (c *Client) sendRespondMessageMdn(ctx context.Context, request *RespondMdnR
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("respond-message-mdn"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:mdn"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:respondMdn"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9602,7 +8421,7 @@ func (c *Client) sendRespondMessageMdn(ctx context.Context, request *RespondMdnR
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -9621,7 +8440,7 @@ func (c *Client) sendRespondMessageMdn(ctx context.Context, request *RespondMdnR
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = ":mdn"
+	pathParts[2] = ":respondMdn"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -9693,7 +8512,7 @@ func (c *Client) sendRespondMessageMdn(ctx context.Context, request *RespondMdnR
 //
 // Restore a message from Trash to its previous folder.
 //
-// POST /v1/messages/{messageId}:restore
+// POST /api/v1/messages/{messageId}:restore
 func (c *Client) RestoreMessage(ctx context.Context, params RestoreMessageParams) error {
 	_, err := c.sendRestoreMessage(ctx, params)
 	return err
@@ -9703,7 +8522,7 @@ func (c *Client) sendRestoreMessage(ctx context.Context, params RestoreMessagePa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("restore-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:restore"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:restore"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9737,7 +8556,7 @@ func (c *Client) sendRestoreMessage(ctx context.Context, params RestoreMessagePa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -9825,7 +8644,7 @@ func (c *Client) sendRestoreMessage(ctx context.Context, params RestoreMessagePa
 //
 // Retry sending a failed outbound message.
 //
-// POST /v1/messages/{messageId}:retry
+// POST /api/v1/messages/{messageId}:retry
 func (c *Client) RetryFailedMessage(ctx context.Context, params RetryFailedMessageParams) (*MessageDetailResource, error) {
 	res, err := c.sendRetryFailedMessage(ctx, params)
 	return res, err
@@ -9835,7 +8654,7 @@ func (c *Client) sendRetryFailedMessage(ctx context.Context, params RetryFailedM
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("retry-failed-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:retry"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:retry"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9869,7 +8688,7 @@ func (c *Client) sendRetryFailedMessage(ctx context.Context, params RetryFailedM
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -9953,30 +8772,21 @@ func (c *Client) sendRetryFailedMessage(ctx context.Context, params RetryFailedM
 	return result, nil
 }
 
-// SaveDraft invokes save-draft operation.
+// RotateCalendarToken invokes rotate-calendar-token operation.
 //
-// Save or update a draft message.
+// Revokes the previous subscription URL immediately and returns a new token.
 //
-// POST /v1/drafts
-func (c *Client) SaveDraft(ctx context.Context, request *SaveDraftRequestBody) (*MessageDetailResource, error) {
-	res, err := c.sendSaveDraft(ctx, request)
+// POST /api/v1/calendar/token:rotate
+func (c *Client) RotateCalendarToken(ctx context.Context) (*CalendarTokenResource, error) {
+	res, err := c.sendRotateCalendarToken(ctx)
 	return res, err
 }
 
-func (c *Client) sendSaveDraft(ctx context.Context, request *SaveDraftRequestBody) (res *MessageDetailResource, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
+func (c *Client) sendRotateCalendarToken(ctx context.Context) (res *CalendarTokenResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("save-draft"),
+		otelogen.OperationID("rotate-calendar-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/drafts"),
+		semconv.URLTemplateKey.String("/api/v1/calendar/token:rotate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9992,7 +8802,7 @@ func (c *Client) sendSaveDraft(ctx context.Context, request *SaveDraftRequestBod
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SaveDraftOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, RotateCalendarTokenOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -10010,7 +8820,7 @@ func (c *Client) sendSaveDraft(ctx context.Context, request *SaveDraftRequestBod
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/drafts"
+	pathParts[0] = "/api/v1/calendar/token:rotate"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10018,16 +8828,13 @@ func (c *Client) sendSaveDraft(ctx context.Context, request *SaveDraftRequestBod
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSaveDraftRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
 
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, SaveDraftOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, RotateCalendarTokenOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -10070,225 +8877,7 @@ func (c *Client) sendSaveDraft(ctx context.Context, request *SaveDraftRequestBod
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSaveDraftResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SearchMessages invokes search-messages operation.
-//
-// Full-text and structured search supporting Gmail-style operators (`from:`, `to:`, `subject:`,
-// `has:attachment`, `is:unread`, `is:read`, `is:flagged`). Results are always restricted to mailboxes
-// the caller is authorized to read.
-//
-// GET /v1/messages/search
-func (c *Client) SearchMessages(ctx context.Context, params SearchMessagesParams) (*MessageListResponseBody, error) {
-	res, err := c.sendSearchMessages(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSearchMessages(ctx context.Context, params SearchMessagesParams) (res *MessageListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("search-messages"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/messages/search"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SearchMessagesOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/messages/search"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "q" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "q",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(params.Q))
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "mailbox_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "mailbox_id",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.MailboxID.Get(); ok {
-				return e.EncodeValue(conv.UUIDToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "starred_only" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "starred_only",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.StarredOnly.Get(); ok {
-				return e.EncodeValue(conv.BoolToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "sort" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "sort",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Sort.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "cursor" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "limit" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, SearchMessagesOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSearchMessagesResponse(resp)
+	result, err := decodeRotateCalendarTokenResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10302,7 +8891,7 @@ func (c *Client) sendSearchMessages(ctx context.Context, params SearchMessagesPa
 // Outbound delivery from a hosted mailbox applies project billing and sending limits. Attachments must
 // be uploaded first via `upload-attachment`.
 //
-// POST /v1/messages:send
+// POST /api/v1/messages:send
 func (c *Client) SendMessage(ctx context.Context, request *SendMessageRequestBody, params SendMessageParams) (*MessageDetailResource, error) {
 	res, err := c.sendSendMessage(ctx, request, params)
 	return res, err
@@ -10321,7 +8910,7 @@ func (c *Client) sendSendMessage(ctx context.Context, request *SendMessageReques
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("send-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages:send"),
+		semconv.URLTemplateKey.String("/api/v1/messages:send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10355,7 +8944,7 @@ func (c *Client) sendSendMessage(ctx context.Context, request *SendMessageReques
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/messages:send"
+	pathParts[0] = "/api/v1/messages:send"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10444,7 +9033,7 @@ func (c *Client) sendSendMessage(ctx context.Context, request *SendMessageReques
 //
 // Send a test Web Push notification to registered devices.
 //
-// POST /v1/push:test
+// POST /api/v1/push:test
 func (c *Client) SendTestPush(ctx context.Context) error {
 	_, err := c.sendSendTestPush(ctx)
 	return err
@@ -10454,7 +9043,7 @@ func (c *Client) sendSendTestPush(ctx context.Context) (res *SendTestPushNoConte
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("send-test-push"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/push:test"),
+		semconv.URLTemplateKey.String("/api/v1/push:test"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10488,7 +9077,7 @@ func (c *Client) sendSendTestPush(ctx context.Context) (res *SendTestPushNoConte
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/push:test"
+	pathParts[0] = "/api/v1/push:test"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10553,11 +9142,259 @@ func (c *Client) sendSendTestPush(ctx context.Context) (res *SendTestPushNoConte
 	return result, nil
 }
 
+// SetAvatar invokes set-avatar operation.
+//
+// Upload or replace the user's custom avatar image.
+//
+// PUT /api/v1/avatar
+func (c *Client) SetAvatar(ctx context.Context, request SetAvatarReq) (*AvatarResource, error) {
+	res, err := c.sendSetAvatar(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendSetAvatar(ctx context.Context, request SetAvatarReq) (res *AvatarResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-avatar"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/avatar"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetAvatarOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/avatar"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetAvatarRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, SetAvatarOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetAvatarResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SyncExternalAccount invokes sync-external-account operation.
+//
+// Trigger an immediate sync on an external mailbox.
+//
+// POST /api/v1/external-accounts/{accountId}:sync
+func (c *Client) SyncExternalAccount(ctx context.Context, params SyncExternalAccountParams) (*SyncExternalAccountResponseBody, error) {
+	res, err := c.sendSyncExternalAccount(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSyncExternalAccount(ctx context.Context, params SyncExternalAccountParams) (res *SyncExternalAccountResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("sync-external-account"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts/{accountId}:sync"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SyncExternalAccountOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/external-accounts/"
+	{
+		// Encode "accountId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "accountId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.AccountId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":sync"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, SyncExternalAccountOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSyncExternalAccountResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SyncGravatarAvatar invokes sync-gravatar-avatar operation.
 //
 // Import the user's avatar from Gravatar.
 //
-// POST /v1/avatar:gravatar
+// POST /api/v1/avatar:syncGravatar
 func (c *Client) SyncGravatarAvatar(ctx context.Context) (*AvatarResource, error) {
 	res, err := c.sendSyncGravatarAvatar(ctx)
 	return res, err
@@ -10567,7 +9404,7 @@ func (c *Client) sendSyncGravatarAvatar(ctx context.Context) (res *AvatarResourc
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("sync-gravatar-avatar"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/avatar:gravatar"),
+		semconv.URLTemplateKey.String("/api/v1/avatar:syncGravatar"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10601,7 +9438,7 @@ func (c *Client) sendSyncGravatarAvatar(ctx context.Context) (res *AvatarResourc
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/avatar:gravatar"
+	pathParts[0] = "/api/v1/avatar:syncGravatar"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10670,7 +9507,7 @@ func (c *Client) sendSyncGravatarAvatar(ctx context.Context) (res *AvatarResourc
 //
 // Test external IMAP/SMTP connection without saving.
 //
-// POST /v1/external-accounts:testConnection
+// POST /api/v1/external-accounts:testConnection
 func (c *Client) TestExternalConnection(ctx context.Context, request *TestExternalConnectionRequestBody) (*TestExternalConnectionResponseBody, error) {
 	res, err := c.sendTestExternalConnection(ctx, request)
 	return res, err
@@ -10689,7 +9526,7 @@ func (c *Client) sendTestExternalConnection(ctx context.Context, request *TestEx
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("test-external-connection"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/external-accounts:testConnection"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts:testConnection"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10723,7 +9560,7 @@ func (c *Client) sendTestExternalConnection(ctx context.Context, request *TestEx
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/external-accounts:testConnection"
+	pathParts[0] = "/api/v1/external-accounts:testConnection"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10795,7 +9632,7 @@ func (c *Client) sendTestExternalConnection(ctx context.Context, request *TestEx
 //
 // Request asynchronous bilingual translation for a message.
 //
-// POST /v1/messages/{messageId}:translate
+// POST /api/v1/messages/{messageId}:translate
 func (c *Client) TranslateMessage(ctx context.Context, request *TranslateMessageRequestBody, params TranslateMessageParams) (*TranslationStatusResource, error) {
 	res, err := c.sendTranslateMessage(ctx, request, params)
 	return res, err
@@ -10814,7 +9651,7 @@ func (c *Client) sendTranslateMessage(ctx context.Context, request *TranslateMes
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("translate-message"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:translate"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}:translate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10848,7 +9685,7 @@ func (c *Client) sendTranslateMessage(ctx context.Context, request *TranslateMes
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -10935,11 +9772,279 @@ func (c *Client) sendTranslateMessage(ctx context.Context, request *TranslateMes
 	return result, nil
 }
 
+// UnsubscribePushSubscription invokes unsubscribe-push-subscription operation.
+//
+// Unsubscribe a Web Push endpoint.
+//
+// POST /api/v1/push/subscriptions:unsubscribe
+func (c *Client) UnsubscribePushSubscription(ctx context.Context, request *UnsubscribePushSubscriptionRequestBody) error {
+	_, err := c.sendUnsubscribePushSubscription(ctx, request)
+	return err
+}
+
+func (c *Client) sendUnsubscribePushSubscription(ctx context.Context, request *UnsubscribePushSubscriptionRequestBody) (res *UnsubscribePushSubscriptionNoContent, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("unsubscribe-push-subscription"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/push/subscriptions:unsubscribe"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribePushSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/push/subscriptions:unsubscribe"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUnsubscribePushSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, UnsubscribePushSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnsubscribePushSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateDraft invokes update-draft operation.
+//
+// Update a draft message.
+//
+// PATCH /api/v1/drafts/{draftId}
+func (c *Client) UpdateDraft(ctx context.Context, request *UpdateDraftRequestBody, params UpdateDraftParams) (*MessageDetailResource, error) {
+	res, err := c.sendUpdateDraft(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateDraft(ctx context.Context, request *UpdateDraftRequestBody, params UpdateDraftParams) (res *MessageDetailResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-draft"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/drafts/{draftId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateDraftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/drafts/"
+	{
+		// Encode "draftId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "draftId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DraftId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateDraftRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, UpdateDraftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateDraftResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UpdateExternalAccount invokes update-external-account operation.
 //
-// Re-validates connectivity and recovers accounts previously marked `needs_attention`.
+// Re-validates connectivity and recovers accounts previously marked `error`.
 //
-// PATCH /v1/external-accounts/{mailboxId}
+// PATCH /api/v1/external-accounts/{accountId}
 func (c *Client) UpdateExternalAccount(ctx context.Context, request *UpdateExternalAccountRequestBody, params UpdateExternalAccountParams) (*MailboxResource, error) {
 	res, err := c.sendUpdateExternalAccount(ctx, request, params)
 	return res, err
@@ -10958,7 +10063,7 @@ func (c *Client) sendUpdateExternalAccount(ctx context.Context, request *UpdateE
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("update-external-account"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/external-accounts/{mailboxId}"),
+		semconv.URLTemplateKey.String("/api/v1/external-accounts/{accountId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10992,16 +10097,16 @@ func (c *Client) sendUpdateExternalAccount(ctx context.Context, request *UpdateE
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/v1/external-accounts/"
+	pathParts[0] = "/api/v1/external-accounts/"
 	{
-		// Encode "mailboxId" parameter.
+		// Encode "accountId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
+			Param:   "accountId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+			return e.EncodeValue(conv.UUIDToString(params.AccountId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -11078,19 +10183,325 @@ func (c *Client) sendUpdateExternalAccount(ctx context.Context, request *UpdateE
 	return result, nil
 }
 
-// UpdateMailboxPrefs invokes update-mailbox-prefs operation.
+// UpdateMailbox invokes update-mailbox operation.
+//
+// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
+// toggle, and hosted inbound controls when permitted.
+//
+// PATCH /api/v1/mailboxes/{mailboxId}
+func (c *Client) UpdateMailbox(ctx context.Context, request *UpdateMailboxRequestBody, params UpdateMailboxParams) (*MailboxResource, error) {
+	res, err := c.sendUpdateMailbox(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateMailbox(ctx context.Context, request *UpdateMailboxRequestBody, params UpdateMailboxParams) (res *MailboxResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-mailbox"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMailboxOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/mailboxes/"
+	{
+		// Encode "mailboxId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "mailboxId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateMailboxRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, UpdateMailboxOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateMailboxResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateMailboxFolder invokes update-mailbox-folder operation.
+//
+// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
+//
+// PATCH /api/v1/mailboxes/{mailboxId}/folders/{folderId}
+func (c *Client) UpdateMailboxFolder(ctx context.Context, request *UpdateFolderRequestBody, params UpdateMailboxFolderParams) (*FolderResource, error) {
+	res, err := c.sendUpdateMailboxFolder(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateMailboxFolder(ctx context.Context, request *UpdateFolderRequestBody, params UpdateMailboxFolderParams) (res *FolderResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-mailbox-folder"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/folders/{folderId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMailboxFolderOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/mailboxes/"
+	{
+		// Encode "mailboxId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "mailboxId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/folders/"
+	{
+		// Encode "folderId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "folderId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.FolderId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateMailboxFolderRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, UpdateMailboxFolderOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateMailboxFolderResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateMailboxPreferences invokes update-mailbox-preferences operation.
 //
 // Updates caller-specific presentation preferences for a mailbox, including sidebar order, unified
 // inbox inclusion, mute state, and pin state. Does not affect other viewers of a shared hosted
 // mailbox.
 //
-// PATCH /v1/mailboxes/{mailboxId}/prefs
-func (c *Client) UpdateMailboxPrefs(ctx context.Context, request *UpdateMailboxPrefsRequestBody, params UpdateMailboxPrefsParams) (*MailboxPrefsResource, error) {
-	res, err := c.sendUpdateMailboxPrefs(ctx, request, params)
+// PATCH /api/v1/mailboxes/{mailboxId}/preferences
+func (c *Client) UpdateMailboxPreferences(ctx context.Context, request *UpdateMailboxPreferencesRequestBody, params UpdateMailboxPreferencesParams) (*MailboxPreferencesResource, error) {
+	res, err := c.sendUpdateMailboxPreferences(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMailboxPrefsRequestBody, params UpdateMailboxPrefsParams) (res *MailboxPrefsResource, err error) {
+func (c *Client) sendUpdateMailboxPreferences(ctx context.Context, request *UpdateMailboxPreferencesRequestBody, params UpdateMailboxPreferencesParams) (res *MailboxPreferencesResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -11101,9 +10512,9 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-mailbox-prefs"),
+		otelogen.OperationID("update-mailbox-preferences"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/prefs"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/preferences"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11119,7 +10530,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMailboxPrefsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMailboxPreferencesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -11137,7 +10548,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -11156,7 +10567,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/prefs"
+	pathParts[2] = "/preferences"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -11164,7 +10575,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeUpdateMailboxPrefsRequest(request, r); err != nil {
+	if err := encodeUpdateMailboxPreferencesRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -11173,7 +10584,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, UpdateMailboxPrefsOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, UpdateMailboxPreferencesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -11216,7 +10627,7 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeUpdateMailboxPrefsResponse(resp)
+	result, err := decodeUpdateMailboxPreferencesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -11224,166 +10635,21 @@ func (c *Client) sendUpdateMailboxPrefs(ctx context.Context, request *UpdateMail
 	return result, nil
 }
 
-// UpdateMailboxSettings invokes update-mailbox-settings operation.
+// UpdateMessage invokes update-message operation.
 //
-// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
-// toggles, and hosted inbound/spam filter controls when permitted.
+// Update message flags, folder, or image loading overrides.
 //
-// PATCH /v1/mailboxes/{mailboxId}/settings
-func (c *Client) UpdateMailboxSettings(ctx context.Context, request *UpdateMailboxSettingsRequestBody, params UpdateMailboxSettingsParams) (*MailboxResource, error) {
-	res, err := c.sendUpdateMailboxSettings(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendUpdateMailboxSettings(ctx context.Context, request *UpdateMailboxSettingsRequestBody, params UpdateMailboxSettingsParams) (res *MailboxResource, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-mailbox-settings"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/settings"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMailboxSettingsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
-	{
-		// Encode "mailboxId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "mailboxId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MailboxId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/settings"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PATCH", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeUpdateMailboxSettingsRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, UpdateMailboxSettingsOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeUpdateMailboxSettingsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// UpdateMessageFlag invokes update-message-flag operation.
-//
-// Toggle flagged/starred state on a message.
-//
-// POST /v1/messages/{messageId}:flag
-func (c *Client) UpdateMessageFlag(ctx context.Context, request *UpdateFlagRequestBody, params UpdateMessageFlagParams) error {
-	_, err := c.sendUpdateMessageFlag(ctx, request, params)
+// PATCH /api/v1/messages/{messageId}
+func (c *Client) UpdateMessage(ctx context.Context, request *UpdateMessageRequestBody, params UpdateMessageParams) error {
+	_, err := c.sendUpdateMessage(ctx, request, params)
 	return err
 }
 
-func (c *Client) sendUpdateMessageFlag(ctx context.Context, request *UpdateFlagRequestBody, params UpdateMessageFlagParams) (res *UpdateMessageFlagNoContent, err error) {
+func (c *Client) sendUpdateMessage(ctx context.Context, request *UpdateMessageRequestBody, params UpdateMessageParams) (res *UpdateMessageNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-message-flag"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}:flag"),
+		otelogen.OperationID("update-message"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/messages/{messageId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11399,7 +10665,7 @@ func (c *Client) sendUpdateMessageFlag(ctx context.Context, request *UpdateFlagR
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMessageFlagOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMessageOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -11416,8 +10682,8 @@ func (c *Client) sendUpdateMessageFlag(ctx context.Context, request *UpdateFlagR
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/messages/"
 	{
 		// Encode "messageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -11436,142 +10702,6 @@ func (c *Client) sendUpdateMessageFlag(ctx context.Context, request *UpdateFlagR
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = ":flag"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeUpdateMessageFlagRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, UpdateMessageFlagOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeUpdateMessageFlagResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// UpdateMessageImagePolicy invokes update-message-image-policy operation.
-//
-// Update per-message image loading overrides.
-//
-// PATCH /v1/messages/{messageId}/image-policy
-func (c *Client) UpdateMessageImagePolicy(ctx context.Context, request *UpdateMessageImagePolicyRequestBody, params UpdateMessageImagePolicyParams) error {
-	_, err := c.sendUpdateMessageImagePolicy(ctx, request, params)
-	return err
-}
-
-func (c *Client) sendUpdateMessageImagePolicy(ctx context.Context, request *UpdateMessageImagePolicyRequestBody, params UpdateMessageImagePolicyParams) (res *UpdateMessageImagePolicyNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("update-message-image-policy"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/messages/{messageId}/image-policy"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UpdateMessageImagePolicyOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/v1/messages/"
-	{
-		// Encode "messageId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "messageId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MessageId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/image-policy"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -11579,7 +10709,7 @@ func (c *Client) sendUpdateMessageImagePolicy(ctx context.Context, request *Upda
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeUpdateMessageImagePolicyRequest(request, r); err != nil {
+	if err := encodeUpdateMessageRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -11588,7 +10718,7 @@ func (c *Client) sendUpdateMessageImagePolicy(ctx context.Context, request *Upda
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, UpdateMessageImagePolicyOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, UpdateMessageOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -11631,7 +10761,7 @@ func (c *Client) sendUpdateMessageImagePolicy(ctx context.Context, request *Upda
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeUpdateMessageImagePolicyResponse(resp)
+	result, err := decodeUpdateMessageResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -11643,7 +10773,7 @@ func (c *Client) sendUpdateMessageImagePolicy(ctx context.Context, request *Upda
 //
 // Update user mail preferences.
 //
-// PATCH /v1/preferences
+// PATCH /api/v1/preferences
 func (c *Client) UpdatePreferences(ctx context.Context, request *UpdatePreferencesRequestBody) (*UserPreferencesResource, error) {
 	res, err := c.sendUpdatePreferences(ctx, request)
 	return res, err
@@ -11662,7 +10792,7 @@ func (c *Client) sendUpdatePreferences(ctx context.Context, request *UpdatePrefe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("update-preferences"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/v1/preferences"),
+		semconv.URLTemplateKey.String("/api/v1/preferences"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11696,7 +10826,7 @@ func (c *Client) sendUpdatePreferences(ctx context.Context, request *UpdatePrefe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/preferences"
+	pathParts[0] = "/api/v1/preferences"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -11768,7 +10898,7 @@ func (c *Client) sendUpdatePreferences(ctx context.Context, request *UpdatePrefe
 //
 // Upload an email attachment for drafts or outbound sends.
 //
-// POST /v1/mailboxes/{mailboxId}/attachments
+// POST /api/v1/mailboxes/{mailboxId}/attachments
 func (c *Client) UploadAttachment(ctx context.Context, request UploadAttachmentReq, params UploadAttachmentParams) (*AttachmentResource, error) {
 	res, err := c.sendUploadAttachment(ctx, request, params)
 	return res, err
@@ -11778,7 +10908,7 @@ func (c *Client) sendUploadAttachment(ctx context.Context, request UploadAttachm
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("upload-attachment"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/mailboxes/{mailboxId}/attachments"),
+		semconv.URLTemplateKey.String("/api/v1/mailboxes/{mailboxId}/attachments"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11812,7 +10942,7 @@ func (c *Client) sendUploadAttachment(ctx context.Context, request UploadAttachm
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/v1/mailboxes/"
+	pathParts[0] = "/api/v1/mailboxes/"
 	{
 		// Encode "mailboxId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -11917,127 +11047,11 @@ func (c *Client) sendUploadAttachment(ctx context.Context, request UploadAttachm
 	return result, nil
 }
 
-// UploadAvatar invokes upload-avatar operation.
-//
-// Upload a cropped user avatar image.
-//
-// POST /v1/avatar
-func (c *Client) UploadAvatar(ctx context.Context, request UploadAvatarReq) (*AvatarResource, error) {
-	res, err := c.sendUploadAvatar(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendUploadAvatar(ctx context.Context, request UploadAvatarReq) (res *AvatarResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("upload-avatar"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/avatar"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UploadAvatarOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/avatar"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeUploadAvatarRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, UploadAvatarOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeUploadAvatarResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // UpsertPushSubscription invokes upsert-push-subscription operation.
 //
 // Register or update a Web Push subscription.
 //
-// POST /v1/push/subscriptions
+// POST /api/v1/push/subscriptions
 func (c *Client) UpsertPushSubscription(ctx context.Context, request *UpsertPushSubscriptionRequestBody) error {
 	_, err := c.sendUpsertPushSubscription(ctx, request)
 	return err
@@ -12056,7 +11070,7 @@ func (c *Client) sendUpsertPushSubscription(ctx context.Context, request *Upsert
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("upsert-push-subscription"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/v1/push/subscriptions"),
+		semconv.URLTemplateKey.String("/api/v1/push/subscriptions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12090,7 +11104,7 @@ func (c *Client) sendUpsertPushSubscription(ctx context.Context, request *Upsert
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/v1/push/subscriptions"
+	pathParts[0] = "/api/v1/push/subscriptions"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"

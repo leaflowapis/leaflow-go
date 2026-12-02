@@ -13,39 +13,30 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// BatchBoostExternalAccounts implements batch-boost-external-accounts operation.
+//
+// Activate short-term fast polling across all external accounts.
+//
+// POST /api/v1/external-accounts:batchBoost
+func (UnimplementedHandler) BatchBoostExternalAccounts(ctx context.Context) (r *BoostResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // BatchDeleteMessages implements batch-delete-messages operation.
 //
 // Batch move messages to Trash or permanently delete.
 //
-// POST /v1/messages:batchDelete
+// POST /api/v1/messages:batchDelete
 func (UnimplementedHandler) BatchDeleteMessages(ctx context.Context, req *BatchDeleteRequestBody) (r *BatchAffectedResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// BatchMoveMessages implements batch-move-messages operation.
+// BatchUpdateMessages implements batch-update-messages operation.
 //
-// Batch move messages to a target folder.
+// Batch update read, flagged, or folder state on messages.
 //
-// POST /v1/messages:batchMove
-func (UnimplementedHandler) BatchMoveMessages(ctx context.Context, req *BatchMoveRequestBody) (r *BatchAffectedResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BatchReadMessages implements batch-read-messages operation.
-//
-// Batch mark messages read or unread.
-//
-// POST /v1/messages:batchRead
-func (UnimplementedHandler) BatchReadMessages(ctx context.Context, req *BatchReadRequestBody) (r *BatchAffectedResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BoostAllExternalAccounts implements boost-all-external-accounts operation.
-//
-// Activate short-term fast polling on all external accounts.
-//
-// POST /v1/external-accounts:boostAll
-func (UnimplementedHandler) BoostAllExternalAccounts(ctx context.Context) (r *BoostResponseBody, _ error) {
+// POST /api/v1/messages:batchUpdate
+func (UnimplementedHandler) BatchUpdateMessages(ctx context.Context, req *BatchUpdateMessagesRequestBody) (r *BatchAffectedResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -53,7 +44,7 @@ func (UnimplementedHandler) BoostAllExternalAccounts(ctx context.Context) (r *Bo
 //
 // Activate short-term fast polling on an external mailbox.
 //
-// POST /v1/external-accounts/{mailboxId}:boost
+// POST /api/v1/external-accounts/{accountId}:boost
 func (UnimplementedHandler) BoostExternalAccount(ctx context.Context, params BoostExternalAccountParams) (r *BoostResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -62,7 +53,7 @@ func (UnimplementedHandler) BoostExternalAccount(ctx context.Context, params Boo
 //
 // Trigger highlight extraction on a message.
 //
-// POST /v1/messages/{messageId}:classify
+// POST /api/v1/messages/{messageId}:classify
 func (UnimplementedHandler) ClassifyMessage(ctx context.Context, params ClassifyMessageParams) (r *ClassificationStatusResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -71,8 +62,17 @@ func (UnimplementedHandler) ClassifyMessage(ctx context.Context, params Classify
 //
 // Confirm a forwarding target verification token.
 //
-// POST /v1/forward-verify/{token}
+// POST /api/v1/forward-verifications/{token}:confirm
 func (UnimplementedHandler) ConfirmForwardVerification(ctx context.Context, params ConfirmForwardVerificationParams) (r *ForwardVerificationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateDraft implements create-draft operation.
+//
+// Create a draft message.
+//
+// POST /api/v1/drafts
+func (UnimplementedHandler) CreateDraft(ctx context.Context, req *CreateDraftRequestBody) (r *MessageDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -81,7 +81,7 @@ func (UnimplementedHandler) ConfirmForwardVerification(ctx context.Context, para
 // Validates the remote IMAP connection before saving the external mailbox and scheduling an initial
 // sync. Rejects private or non-routable hosts.
 //
-// POST /v1/external-accounts
+// POST /api/v1/external-accounts
 func (UnimplementedHandler) CreateExternalAccount(ctx context.Context, req *CreateExternalAccountRequestBody) (r *MailboxResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -90,7 +90,7 @@ func (UnimplementedHandler) CreateExternalAccount(ctx context.Context, req *Crea
 //
 // Pin a folder to sidebar favorites.
 //
-// POST /v1/favorites
+// POST /api/v1/favorites
 func (UnimplementedHandler) CreateFavorite(ctx context.Context, req *CreateFavoriteRequestBody) (r *FavoriteResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -100,7 +100,7 @@ func (UnimplementedHandler) CreateFavorite(ctx context.Context, req *CreateFavor
 // Registers a recipient address for automatic inbound forwarding and sends a confirmation link to the
 // recipient. Forwarding begins only after the recipient confirms ownership.
 //
-// POST /v1/mailboxes/{mailboxId}/forward-targets
+// POST /api/v1/mailboxes/{mailboxId}/forward-targets
 func (UnimplementedHandler) CreateForwardTarget(ctx context.Context, req *CreateForwardTargetRequestBody, params CreateForwardTargetParams) (r *ForwardTargetResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -109,7 +109,7 @@ func (UnimplementedHandler) CreateForwardTarget(ctx context.Context, req *Create
 //
 // Create or update an image proxy rule.
 //
-// POST /v1/image-proxy-rules
+// POST /api/v1/image-proxy-rules
 func (UnimplementedHandler) CreateImageProxyRule(ctx context.Context, req *CreateImageProxyRuleRequestBody) (r *ImageProxyRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -118,16 +118,25 @@ func (UnimplementedHandler) CreateImageProxyRule(ctx context.Context, req *Creat
 //
 // Creates a custom folder on a hosted mailbox or mirrors a new folder on an external IMAP mailbox.
 //
-// POST /v1/mailboxes/{mailboxId}/folders
+// POST /api/v1/mailboxes/{mailboxId}/folders
 func (UnimplementedHandler) CreateMailboxFolder(ctx context.Context, req *CreateFolderRequestBody, params CreateMailboxFolderParams) (r *FolderResource, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// DeleteAttachment implements delete-attachment operation.
+//
+// Delete an unreferenced or draft attachment to reclaim storage.
+//
+// DELETE /api/v1/mailboxes/{mailboxId}/attachments/{attachmentId}
+func (UnimplementedHandler) DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) error {
+	return ht.ErrNotImplemented
 }
 
 // DeleteAvatar implements delete-avatar operation.
 //
 // Remove the user's custom avatar.
 //
-// DELETE /v1/avatar
+// DELETE /api/v1/avatar
 func (UnimplementedHandler) DeleteAvatar(ctx context.Context) error {
 	return ht.ErrNotImplemented
 }
@@ -136,17 +145,8 @@ func (UnimplementedHandler) DeleteAvatar(ctx context.Context) error {
 //
 // Discard a draft message and its attachments.
 //
-// DELETE /v1/drafts/{draftId}
+// DELETE /api/v1/drafts/{draftId}
 func (UnimplementedHandler) DeleteDraft(ctx context.Context, params DeleteDraftParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeleteDraftAttachment implements delete-draft-attachment operation.
-//
-// Delete an unreferenced or draft attachment to reclaim storage.
-//
-// DELETE /v1/draft-attachments/{attachmentId}
-func (UnimplementedHandler) DeleteDraftAttachment(ctx context.Context, params DeleteDraftAttachmentParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -155,16 +155,16 @@ func (UnimplementedHandler) DeleteDraftAttachment(ctx context.Context, params De
 // Removes the external account configuration and local synchronized cache without deleting mail on the
 // upstream server.
 //
-// DELETE /v1/external-accounts/{mailboxId}
+// DELETE /api/v1/external-accounts/{accountId}
 func (UnimplementedHandler) DeleteExternalAccount(ctx context.Context, params DeleteExternalAccountParams) error {
 	return ht.ErrNotImplemented
 }
 
 // DeleteFavorite implements delete-favorite operation.
 //
-// Remove a folder from sidebar favorites.
+// Remove a favorite from the sidebar.
 //
-// DELETE /v1/favorites/{folderId}
+// DELETE /api/v1/favorites/{favoriteId}
 func (UnimplementedHandler) DeleteFavorite(ctx context.Context, params DeleteFavoriteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -173,7 +173,7 @@ func (UnimplementedHandler) DeleteFavorite(ctx context.Context, params DeleteFav
 //
 // Remove a forwarding target.
 //
-// DELETE /v1/mailboxes/{mailboxId}/forward-targets/{targetId}
+// DELETE /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}
 func (UnimplementedHandler) DeleteForwardTarget(ctx context.Context, params DeleteForwardTargetParams) error {
 	return ht.ErrNotImplemented
 }
@@ -182,7 +182,7 @@ func (UnimplementedHandler) DeleteForwardTarget(ctx context.Context, params Dele
 //
 // Delete an image proxy rule.
 //
-// DELETE /v1/image-proxy-rules/{ruleId}
+// DELETE /api/v1/image-proxy-rules/{ruleId}
 func (UnimplementedHandler) DeleteImageProxyRule(ctx context.Context, params DeleteImageProxyRuleParams) error {
 	return ht.ErrNotImplemented
 }
@@ -191,7 +191,7 @@ func (UnimplementedHandler) DeleteImageProxyRule(ctx context.Context, params Del
 //
 // Deletes a user-created folder. System folders with a non-null `role` cannot be deleted.
 //
-// DELETE /v1/mailboxes/{mailboxId}/folders/{folderId}
+// DELETE /api/v1/mailboxes/{mailboxId}/folders/{folderId}
 func (UnimplementedHandler) DeleteMailboxFolder(ctx context.Context, params DeleteMailboxFolderParams) error {
 	return ht.ErrNotImplemented
 }
@@ -200,7 +200,7 @@ func (UnimplementedHandler) DeleteMailboxFolder(ctx context.Context, params Dele
 //
 // Move a message to Trash or permanently delete it.
 //
-// DELETE /v1/messages/{messageId}
+// DELETE /api/v1/messages/{messageId}
 func (UnimplementedHandler) DeleteMessage(ctx context.Context, params DeleteMessageParams) (r *DeleteMessageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -209,17 +209,8 @@ func (UnimplementedHandler) DeleteMessage(ctx context.Context, params DeleteMess
 //
 // Dismiss an extracted calendar event.
 //
-// DELETE /v1/messages/{messageId}/events/{eventId}
+// DELETE /api/v1/messages/{messageId}/events/{eventId}
 func (UnimplementedHandler) DeleteMessageEvent(ctx context.Context, params DeleteMessageEventParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeletePushSubscription implements delete-push-subscription operation.
-//
-// Unsubscribe a Web Push endpoint.
-//
-// DELETE /v1/push/subscriptions
-func (UnimplementedHandler) DeletePushSubscription(ctx context.Context, req *DeletePushSubscriptionRequestBody) error {
 	return ht.ErrNotImplemented
 }
 
@@ -227,7 +218,7 @@ func (UnimplementedHandler) DeletePushSubscription(ctx context.Context, req *Del
 //
 // Delete a sender/domain categorization rule.
 //
-// DELETE /v1/sender-category-rules/{ruleId}
+// DELETE /api/v1/sender-category-rules/{ruleId}
 func (UnimplementedHandler) DeleteSenderCategoryRule(ctx context.Context, params DeleteSenderCategoryRuleParams) error {
 	return ht.ErrNotImplemented
 }
@@ -236,7 +227,7 @@ func (UnimplementedHandler) DeleteSenderCategoryRule(ctx context.Context, params
 //
 // Detect and persist the primary language of a message.
 //
-// POST /v1/messages/{messageId}:detectLanguage
+// POST /api/v1/messages/{messageId}:detectLanguage
 func (UnimplementedHandler) DetectMessageLanguage(ctx context.Context, params DetectMessageLanguageParams) (r *DetectLanguageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -245,7 +236,7 @@ func (UnimplementedHandler) DetectMessageLanguage(ctx context.Context, params De
 //
 // Download or display an email attachment.
 //
-// GET /v1/messages/{messageId}/attachments/{attachmentId}/content
+// GET /api/v1/messages/{messageId}/attachments/{attachmentId}/content
 func (UnimplementedHandler) DownloadAttachment(ctx context.Context, params DownloadAttachmentParams) (r *DownloadAttachmentOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -254,7 +245,7 @@ func (UnimplementedHandler) DownloadAttachment(ctx context.Context, params Downl
 //
 // Download an extracted event as an iCalendar (.ics) file.
 //
-// GET /v1/messages/{messageId}/events/{eventId}/calendar.ics
+// GET /api/v1/messages/{messageId}/events/{eventId}/ics
 func (UnimplementedHandler) DownloadEventIcs(ctx context.Context, params DownloadEventIcsParams) (r DownloadEventIcsOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -263,7 +254,7 @@ func (UnimplementedHandler) DownloadEventIcs(ctx context.Context, params Downloa
 //
 // Download raw RFC 5322 .eml message source.
 //
-// GET /v1/messages/{messageId}/raw
+// GET /api/v1/messages/{messageId}/raw
 func (UnimplementedHandler) DownloadMessageRaw(ctx context.Context, params DownloadMessageRawParams) (r DownloadMessageRawOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -272,17 +263,8 @@ func (UnimplementedHandler) DownloadMessageRaw(ctx context.Context, params Downl
 //
 // Trigger calendar event extraction on a message.
 //
-// POST /v1/messages/{messageId}:extractEvents
+// POST /api/v1/messages/{messageId}:extractEvents
 func (UnimplementedHandler) ExtractMessageEvents(ctx context.Context, params ExtractMessageEventsParams) (r *MessageEventsStatusResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ForceSyncExternalAccount implements force-sync-external-account operation.
-//
-// Trigger an immediate sync on an external mailbox.
-//
-// POST /v1/external-accounts/{mailboxId}:forceSync
-func (UnimplementedHandler) ForceSyncExternalAccount(ctx context.Context, params ForceSyncExternalAccountParams) (r *BoostResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -292,7 +274,7 @@ func (UnimplementedHandler) ForceSyncExternalAccount(ctx context.Context, params
 // connected external accounts, authorized hosted mailboxes grouped by project, folders, favorites, and
 // no-reply address patterns in a single call.
 //
-// GET /v1/bootstrap
+// GET /api/v1/bootstrap
 func (UnimplementedHandler) GetBootstrap(ctx context.Context) (r *BootstrapResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -301,7 +283,7 @@ func (UnimplementedHandler) GetBootstrap(ctx context.Context) (r *BootstrapRespo
 //
 // Public bearer-token iCalendar feed containing extracted message events.
 //
-// GET /v1/calendar/{token}.ics
+// GET /api/v1/calendar-feeds/{token}/calendar.ics
 func (UnimplementedHandler) GetCalendarFeed(ctx context.Context, params GetCalendarFeedParams) (r GetCalendarFeedOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -310,7 +292,7 @@ func (UnimplementedHandler) GetCalendarFeed(ctx context.Context, params GetCalen
 //
 // Get or initialize the private iCalendar feed token.
 //
-// GET /v1/calendar/token
+// GET /api/v1/calendar/token
 func (UnimplementedHandler) GetCalendarToken(ctx context.Context) (r *CalendarTokenResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -319,8 +301,17 @@ func (UnimplementedHandler) GetCalendarToken(ctx context.Context) (r *CalendarTo
 //
 // Get highlight extraction status for a message.
 //
-// GET /v1/messages/{messageId}/classification
+// GET /api/v1/messages/{messageId}/classification
 func (UnimplementedHandler) GetClassificationStatus(ctx context.Context, params GetClassificationStatusParams) (r *ClassificationStatusResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDraft implements get-draft operation.
+//
+// Get a draft message.
+//
+// GET /api/v1/drafts/{draftId}
+func (UnimplementedHandler) GetDraft(ctx context.Context, params GetDraftParams) (r *MessageDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -329,7 +320,7 @@ func (UnimplementedHandler) GetClassificationStatus(ctx context.Context, params 
 // Returns the caller's current feature entitlements, external account limit, storage quota, and daily
 // AI usage allowance.
 //
-// GET /v1/entitlements
+// GET /api/v1/entitlements
 func (UnimplementedHandler) GetEntitlements(ctx context.Context) (r *EntitlementsResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -339,7 +330,7 @@ func (UnimplementedHandler) GetEntitlements(ctx context.Context) (r *Entitlement
 // Read-only lookup used to display confirmation details without consuming the token on link prefetch
 // or security scanning.
 //
-// GET /v1/forward-verify/{token}
+// GET /api/v1/forward-verifications/{token}
 func (UnimplementedHandler) GetForwardVerification(ctx context.Context, params GetForwardVerificationParams) (r *ForwardVerificationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -348,7 +339,7 @@ func (UnimplementedHandler) GetForwardVerification(ctx context.Context, params G
 //
 // Get message detail and thread context.
 //
-// GET /v1/messages/{messageId}
+// GET /api/v1/messages/{messageId}
 func (UnimplementedHandler) GetMessage(ctx context.Context, params GetMessageParams) (r *MessageDetailResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -357,7 +348,7 @@ func (UnimplementedHandler) GetMessage(ctx context.Context, params GetMessagePar
 //
 // Get extracted calendar events for a message.
 //
-// GET /v1/messages/{messageId}/events
+// GET /api/v1/messages/{messageId}/events
 func (UnimplementedHandler) GetMessageEventsStatus(ctx context.Context, params GetMessageEventsStatusParams) (r *MessageEventsStatusResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -366,7 +357,7 @@ func (UnimplementedHandler) GetMessageEventsStatus(ctx context.Context, params G
 //
 // Get raw RFC 5322 headers for a message.
 //
-// GET /v1/messages/{messageId}/headers
+// GET /api/v1/messages/{messageId}/headers
 func (UnimplementedHandler) GetMessageHeaders(ctx context.Context, params GetMessageHeadersParams) (r *MessageHeadersResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -375,7 +366,7 @@ func (UnimplementedHandler) GetMessageHeaders(ctx context.Context, params GetMes
 //
 // Get user mail preferences.
 //
-// GET /v1/preferences
+// GET /api/v1/preferences
 func (UnimplementedHandler) GetPreferences(ctx context.Context) (r *UserPreferencesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -384,7 +375,7 @@ func (UnimplementedHandler) GetPreferences(ctx context.Context) (r *UserPreferen
 //
 // Streams a cached or lazily fetched external image referenced by one of the caller's messages.
 //
-// GET /v1/proxied-images/{hash}
+// GET /api/v1/proxied-images/{hash}
 func (UnimplementedHandler) GetProxiedImage(ctx context.Context, params GetProxiedImageParams) (r *GetProxiedImageOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -393,17 +384,8 @@ func (UnimplementedHandler) GetProxiedImage(ctx context.Context, params GetProxi
 //
 // Fetch a public content-addressed avatar image.
 //
-// GET /v1/avatars/{hash}
+// GET /api/v1/avatars/{hash}
 func (UnimplementedHandler) GetPublicAvatar(ctx context.Context, params GetPublicAvatarParams) (r *GetPublicAvatarOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetSenderAvatar implements get-sender-avatar operation.
-//
-// Fetch a cached sender avatar image.
-//
-// GET /v1/sender-avatars/{hash}
-func (UnimplementedHandler) GetSenderAvatar(ctx context.Context, params GetSenderAvatarParams) (r *GetSenderAvatarOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -411,7 +393,7 @@ func (UnimplementedHandler) GetSenderAvatar(ctx context.Context, params GetSende
 //
 // Get personal storage usage and quota breakdown.
 //
-// GET /v1/storage
+// GET /api/v1/usage
 func (UnimplementedHandler) GetStorageUsage(ctx context.Context) (r *StorageUsageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -420,7 +402,7 @@ func (UnimplementedHandler) GetStorageUsage(ctx context.Context) (r *StorageUsag
 //
 // Get translation progress for a message.
 //
-// GET /v1/messages/{messageId}/translation
+// GET /api/v1/messages/{messageId}/translation
 func (UnimplementedHandler) GetTranslationStatus(ctx context.Context, params GetTranslationStatusParams) (r *TranslationStatusResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -429,7 +411,7 @@ func (UnimplementedHandler) GetTranslationStatus(ctx context.Context, params Get
 //
 // Fetch a user's public uploaded avatar image.
 //
-// GET /v1/user-avatars/{userId}
+// GET /api/v1/users/{userId}/avatar
 func (UnimplementedHandler) GetUserAvatar(ctx context.Context, params GetUserAvatarParams) (r *GetUserAvatarOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -438,7 +420,7 @@ func (UnimplementedHandler) GetUserAvatar(ctx context.Context, params GetUserAva
 //
 // Get the VAPID public key for Web Push subscriptions.
 //
-// GET /v1/push/vapid-public-key
+// GET /api/v1/push/vapid-public-key
 func (UnimplementedHandler) GetVapidPublicKey(ctx context.Context) (r *VapidPublicKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -447,18 +429,8 @@ func (UnimplementedHandler) GetVapidPublicKey(ctx context.Context) (r *VapidPubl
 //
 // List forwarding targets for a mailbox.
 //
-// GET /v1/mailboxes/{mailboxId}/forward-targets
+// GET /api/v1/mailboxes/{mailboxId}/forward-targets
 func (UnimplementedHandler) ListForwardTargets(ctx context.Context, params ListForwardTargetsParams) (r *ForwardTargetListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListHighlights implements list-highlights operation.
-//
-// Returns verification codes, billing/order alerts, important links, and security notices extracted
-// from messages.
-//
-// GET /v1/highlights
-func (UnimplementedHandler) ListHighlights(ctx context.Context, params ListHighlightsParams) (r *HighlightListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -466,7 +438,7 @@ func (UnimplementedHandler) ListHighlights(ctx context.Context, params ListHighl
 //
 // List image proxy allow/block rules.
 //
-// GET /v1/image-proxy-rules
+// GET /api/v1/image-proxy-rules
 func (UnimplementedHandler) ListImageProxyRules(ctx context.Context) (r *ImageProxyRuleListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -475,7 +447,7 @@ func (UnimplementedHandler) ListImageProxyRules(ctx context.Context) (r *ImagePr
 //
 // List folders in a mailbox.
 //
-// GET /v1/mailboxes/{mailboxId}/folders
+// GET /api/v1/mailboxes/{mailboxId}/folders
 func (UnimplementedHandler) ListMailboxFolders(ctx context.Context, params ListMailboxFoldersParams) (r *FolderListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -485,7 +457,7 @@ func (UnimplementedHandler) ListMailboxFolders(ctx context.Context, params ListM
 // Lists all external mailboxes owned by the caller together with all hosted mailboxes the caller is
 // authorized to read, send from, or manage across active projects.
 //
-// GET /v1/mailboxes
+// GET /api/v1/mailboxes
 func (UnimplementedHandler) ListMailboxes(ctx context.Context) (r *MailboxListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -494,82 +466,58 @@ func (UnimplementedHandler) ListMailboxes(ctx context.Context) (r *MailboxListRe
 //
 // List sender/domain inbox categorization rules.
 //
-// GET /v1/sender-category-rules
+// GET /api/v1/sender-category-rules
 func (UnimplementedHandler) ListSenderCategoryRules(ctx context.Context) (r *SenderCategoryRuleListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// ListUpcomingEvents implements list-upcoming-events operation.
-//
-// List upcoming calendar events extracted from messages.
-//
-// GET /v1/events/upcoming
-func (UnimplementedHandler) ListUpcomingEvents(ctx context.Context, params ListUpcomingEventsParams) (r *MessageEventListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListViewMessages implements list-view-messages operation.
-//
-// Returns lightweight message summaries for unified, single-mailbox, single-folder, starred, or
-// contact-correspondence views. Supports keyset pagination in both directions and anchored deep-link
-// windows.
-//
-// GET /v1/views/messages
-func (UnimplementedHandler) ListViewMessages(ctx context.Context, params ListViewMessagesParams) (r *MessageListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// MarkFolderAllRead implements mark-folder-all-read operation.
+// MarkMailboxFolderAllRead implements mark-mailbox-folder-all-read operation.
 //
 // Mark all messages in a folder as read.
 //
-// POST /v1/folders/{folderId}:markAllRead
-func (UnimplementedHandler) MarkFolderAllRead(ctx context.Context, params MarkFolderAllReadParams) (r *BatchAffectedResponseBody, _ error) {
+// POST /api/v1/mailboxes/{mailboxId}/folders/{folderId}:markAllRead
+func (UnimplementedHandler) MarkMailboxFolderAllRead(ctx context.Context, params MarkMailboxFolderAllReadParams) (r *BatchAffectedResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// MarkMessageRead implements mark-message-read operation.
+// QueryEvents implements query-events operation.
 //
-// Mark a message as read.
+// Returns extracted calendar events matching all supplied conditions, combined with AND. Pass
+// `starts_at: {gte: <now>}` to query upcoming events.
 //
-// POST /v1/messages/{messageId}:read
-func (UnimplementedHandler) MarkMessageRead(ctx context.Context, params MarkMessageReadParams) error {
-	return ht.ErrNotImplemented
+// QUERY /api/v1/events
+func (UnimplementedHandler) QueryEvents(ctx context.Context, req *EventQueryRequestBody) (r *MessageEventListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
-// MarkMessageUnread implements mark-message-unread operation.
+// QueryHighlights implements query-highlights operation.
 //
-// Mark a message as unread.
+// Returns verification codes, billing/order alerts, important links, and security notices extracted
+// from messages matching all supplied conditions, combined with AND.
 //
-// POST /v1/messages/{messageId}:unread
-func (UnimplementedHandler) MarkMessageUnread(ctx context.Context, params MarkMessageUnreadParams) error {
-	return ht.ErrNotImplemented
+// QUERY /api/v1/highlights
+func (UnimplementedHandler) QueryHighlights(ctx context.Context, req *HighlightQueryRequestBody) (r *HighlightListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
-// MoveMessage implements move-message operation.
+// QueryMessages implements query-messages operation.
 //
-// Move a message to another folder.
+// Unified structured query and full-text search across unified, mailbox, folder, flagged, category,
+// and contact-correspondence views. All supplied filter conditions combine with AND. Supports
+// Gmail-style search operators in `q` (`from:`, `to:`, `subject:`, `has:attachment`, `is:unread`,
+// `is:read`, `is:flagged`) and validated multi-field sorting.
 //
-// POST /v1/messages/{messageId}:move
-func (UnimplementedHandler) MoveMessage(ctx context.Context, req *MoveMessageRequestBody, params MoveMessageParams) error {
-	return ht.ErrNotImplemented
+// QUERY /api/v1/messages
+func (UnimplementedHandler) QueryMessages(ctx context.Context, req *MessageQueryRequestBody) (r *MessageListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // RecategorizeMessage implements recategorize-message operation.
 //
 // Recategorize a message and optionally save a sender or domain rule.
 //
-// POST /v1/messages/{messageId}:recategorize
+// POST /api/v1/messages/{messageId}:recategorize
 func (UnimplementedHandler) RecategorizeMessage(ctx context.Context, req *RecategorizeMessageRequestBody, params RecategorizeMessageParams) (r *RecategorizeMessageResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// RenameMailboxFolder implements rename-mailbox-folder operation.
-//
-// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
-//
-// PATCH /v1/mailboxes/{mailboxId}/folders/{folderId}
-func (UnimplementedHandler) RenameMailboxFolder(ctx context.Context, req *RenameFolderRequestBody, params RenameMailboxFolderParams) (r *FolderResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -578,7 +526,7 @@ func (UnimplementedHandler) RenameMailboxFolder(ctx context.Context, req *Rename
 // Returns sanitized HTML with image-proxy policies applied, suitable for rendering inside a
 // cross-origin sandbox frame. Optionally returns the cached bilingual translation for `lang`.
 //
-// GET /v1/messages/{messageId}/render
+// GET /api/v1/messages/{messageId}:render
 func (UnimplementedHandler) RenderMessage(ctx context.Context, params RenderMessageParams) (r *RenderMessageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -587,7 +535,7 @@ func (UnimplementedHandler) RenderMessage(ctx context.Context, params RenderMess
 //
 // Reorder sidebar favorites.
 //
-// POST /v1/favorites:reorder
+// POST /api/v1/favorites:reorder
 func (UnimplementedHandler) ReorderFavorites(ctx context.Context, req *ReorderFavoritesRequestBody) error {
 	return ht.ErrNotImplemented
 }
@@ -596,7 +544,7 @@ func (UnimplementedHandler) ReorderFavorites(ctx context.Context, req *ReorderFa
 //
 // Reorder folders inside a mailbox.
 //
-// POST /v1/mailboxes/{mailboxId}/folders:reorder
+// POST /api/v1/mailboxes/{mailboxId}/folders:reorder
 func (UnimplementedHandler) ReorderMailboxFolders(ctx context.Context, req *ReorderFoldersRequestBody, params ReorderMailboxFoldersParams) error {
 	return ht.ErrNotImplemented
 }
@@ -605,7 +553,7 @@ func (UnimplementedHandler) ReorderMailboxFolders(ctx context.Context, req *Reor
 //
 // Persists the caller's personal sidebar display order across accessible mailboxes.
 //
-// POST /v1/mailboxes:reorder
+// POST /api/v1/mailboxes:reorder
 func (UnimplementedHandler) ReorderMailboxes(ctx context.Context, req *ReorderMailboxesRequestBody) error {
 	return ht.ErrNotImplemented
 }
@@ -614,25 +562,16 @@ func (UnimplementedHandler) ReorderMailboxes(ctx context.Context, req *ReorderMa
 //
 // Resend forwarding target verification email.
 //
-// POST /v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
+// POST /api/v1/mailboxes/{mailboxId}/forward-targets/{targetId}:resend
 func (UnimplementedHandler) ResendForwardTarget(ctx context.Context, params ResendForwardTargetParams) error {
 	return ht.ErrNotImplemented
-}
-
-// ResetCalendarToken implements reset-calendar-token operation.
-//
-// Revokes the previous subscription URL immediately and returns a new token.
-//
-// POST /v1/calendar/token:reset
-func (UnimplementedHandler) ResetCalendarToken(ctx context.Context) (r *CalendarTokenResource, _ error) {
-	return r, ht.ErrNotImplemented
 }
 
 // RespondMessageMdn implements respond-message-mdn operation.
 //
 // Send or ignore a read receipt (MDN) request.
 //
-// POST /v1/messages/{messageId}:mdn
+// POST /api/v1/messages/{messageId}:respondMdn
 func (UnimplementedHandler) RespondMessageMdn(ctx context.Context, req *RespondMdnRequestBody, params RespondMessageMdnParams) error {
 	return ht.ErrNotImplemented
 }
@@ -641,7 +580,7 @@ func (UnimplementedHandler) RespondMessageMdn(ctx context.Context, req *RespondM
 //
 // Restore a message from Trash to its previous folder.
 //
-// POST /v1/messages/{messageId}:restore
+// POST /api/v1/messages/{messageId}:restore
 func (UnimplementedHandler) RestoreMessage(ctx context.Context, params RestoreMessageParams) error {
 	return ht.ErrNotImplemented
 }
@@ -650,28 +589,17 @@ func (UnimplementedHandler) RestoreMessage(ctx context.Context, params RestoreMe
 //
 // Retry sending a failed outbound message.
 //
-// POST /v1/messages/{messageId}:retry
+// POST /api/v1/messages/{messageId}:retry
 func (UnimplementedHandler) RetryFailedMessage(ctx context.Context, params RetryFailedMessageParams) (r *MessageDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SaveDraft implements save-draft operation.
+// RotateCalendarToken implements rotate-calendar-token operation.
 //
-// Save or update a draft message.
+// Revokes the previous subscription URL immediately and returns a new token.
 //
-// POST /v1/drafts
-func (UnimplementedHandler) SaveDraft(ctx context.Context, req *SaveDraftRequestBody) (r *MessageDetailResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SearchMessages implements search-messages operation.
-//
-// Full-text and structured search supporting Gmail-style operators (`from:`, `to:`, `subject:`,
-// `has:attachment`, `is:unread`, `is:read`, `is:flagged`). Results are always restricted to mailboxes
-// the caller is authorized to read.
-//
-// GET /v1/messages/search
-func (UnimplementedHandler) SearchMessages(ctx context.Context, params SearchMessagesParams) (r *MessageListResponseBody, _ error) {
+// POST /api/v1/calendar/token:rotate
+func (UnimplementedHandler) RotateCalendarToken(ctx context.Context) (r *CalendarTokenResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -681,7 +609,7 @@ func (UnimplementedHandler) SearchMessages(ctx context.Context, params SearchMes
 // Outbound delivery from a hosted mailbox applies project billing and sending limits. Attachments must
 // be uploaded first via `upload-attachment`.
 //
-// POST /v1/messages:send
+// POST /api/v1/messages:send
 func (UnimplementedHandler) SendMessage(ctx context.Context, req *SendMessageRequestBody, params SendMessageParams) (r *MessageDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -690,16 +618,34 @@ func (UnimplementedHandler) SendMessage(ctx context.Context, req *SendMessageReq
 //
 // Send a test Web Push notification to registered devices.
 //
-// POST /v1/push:test
+// POST /api/v1/push:test
 func (UnimplementedHandler) SendTestPush(ctx context.Context) error {
 	return ht.ErrNotImplemented
+}
+
+// SetAvatar implements set-avatar operation.
+//
+// Upload or replace the user's custom avatar image.
+//
+// PUT /api/v1/avatar
+func (UnimplementedHandler) SetAvatar(ctx context.Context, req SetAvatarReq) (r *AvatarResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SyncExternalAccount implements sync-external-account operation.
+//
+// Trigger an immediate sync on an external mailbox.
+//
+// POST /api/v1/external-accounts/{accountId}:sync
+func (UnimplementedHandler) SyncExternalAccount(ctx context.Context, params SyncExternalAccountParams) (r *SyncExternalAccountResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SyncGravatarAvatar implements sync-gravatar-avatar operation.
 //
 // Import the user's avatar from Gravatar.
 //
-// POST /v1/avatar:gravatar
+// POST /api/v1/avatar:syncGravatar
 func (UnimplementedHandler) SyncGravatarAvatar(ctx context.Context) (r *AvatarResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -708,7 +654,7 @@ func (UnimplementedHandler) SyncGravatarAvatar(ctx context.Context) (r *AvatarRe
 //
 // Test external IMAP/SMTP connection without saving.
 //
-// POST /v1/external-accounts:testConnection
+// POST /api/v1/external-accounts:testConnection
 func (UnimplementedHandler) TestExternalConnection(ctx context.Context, req *TestExternalConnectionRequestBody) (r *TestExternalConnectionResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -717,56 +663,74 @@ func (UnimplementedHandler) TestExternalConnection(ctx context.Context, req *Tes
 //
 // Request asynchronous bilingual translation for a message.
 //
-// POST /v1/messages/{messageId}:translate
+// POST /api/v1/messages/{messageId}:translate
 func (UnimplementedHandler) TranslateMessage(ctx context.Context, req *TranslateMessageRequestBody, params TranslateMessageParams) (r *TranslationStatusResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UnsubscribePushSubscription implements unsubscribe-push-subscription operation.
+//
+// Unsubscribe a Web Push endpoint.
+//
+// POST /api/v1/push/subscriptions:unsubscribe
+func (UnimplementedHandler) UnsubscribePushSubscription(ctx context.Context, req *UnsubscribePushSubscriptionRequestBody) error {
+	return ht.ErrNotImplemented
+}
+
+// UpdateDraft implements update-draft operation.
+//
+// Update a draft message.
+//
+// PATCH /api/v1/drafts/{draftId}
+func (UnimplementedHandler) UpdateDraft(ctx context.Context, req *UpdateDraftRequestBody, params UpdateDraftParams) (r *MessageDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // UpdateExternalAccount implements update-external-account operation.
 //
-// Re-validates connectivity and recovers accounts previously marked `needs_attention`.
+// Re-validates connectivity and recovers accounts previously marked `error`.
 //
-// PATCH /v1/external-accounts/{mailboxId}
+// PATCH /api/v1/external-accounts/{accountId}
 func (UnimplementedHandler) UpdateExternalAccount(ctx context.Context, req *UpdateExternalAccountRequestBody, params UpdateExternalAccountParams) (r *MailboxResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateMailboxPrefs implements update-mailbox-prefs operation.
+// UpdateMailbox implements update-mailbox operation.
+//
+// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
+// toggle, and hosted inbound controls when permitted.
+//
+// PATCH /api/v1/mailboxes/{mailboxId}
+func (UnimplementedHandler) UpdateMailbox(ctx context.Context, req *UpdateMailboxRequestBody, params UpdateMailboxParams) (r *MailboxResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateMailboxFolder implements update-mailbox-folder operation.
+//
+// Renames a user-created folder. System folders with a non-null `role` cannot be renamed.
+//
+// PATCH /api/v1/mailboxes/{mailboxId}/folders/{folderId}
+func (UnimplementedHandler) UpdateMailboxFolder(ctx context.Context, req *UpdateFolderRequestBody, params UpdateMailboxFolderParams) (r *FolderResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateMailboxPreferences implements update-mailbox-preferences operation.
 //
 // Updates caller-specific presentation preferences for a mailbox, including sidebar order, unified
 // inbox inclusion, mute state, and pin state. Does not affect other viewers of a shared hosted
 // mailbox.
 //
-// PATCH /v1/mailboxes/{mailboxId}/prefs
-func (UnimplementedHandler) UpdateMailboxPrefs(ctx context.Context, req *UpdateMailboxPrefsRequestBody, params UpdateMailboxPrefsParams) (r *MailboxPrefsResource, _ error) {
+// PATCH /api/v1/mailboxes/{mailboxId}/preferences
+func (UnimplementedHandler) UpdateMailboxPreferences(ctx context.Context, req *UpdateMailboxPreferencesRequestBody, params UpdateMailboxPreferencesParams) (r *MailboxPreferencesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateMailboxSettings implements update-mailbox-settings operation.
+// UpdateMessage implements update-message operation.
 //
-// Updates mailbox-level settings such as display name, signature HTML, auto-reply window, forwarding
-// toggles, and hosted inbound/spam filter controls when permitted.
+// Update message flags, folder, or image loading overrides.
 //
-// PATCH /v1/mailboxes/{mailboxId}/settings
-func (UnimplementedHandler) UpdateMailboxSettings(ctx context.Context, req *UpdateMailboxSettingsRequestBody, params UpdateMailboxSettingsParams) (r *MailboxResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateMessageFlag implements update-message-flag operation.
-//
-// Toggle flagged/starred state on a message.
-//
-// POST /v1/messages/{messageId}:flag
-func (UnimplementedHandler) UpdateMessageFlag(ctx context.Context, req *UpdateFlagRequestBody, params UpdateMessageFlagParams) error {
-	return ht.ErrNotImplemented
-}
-
-// UpdateMessageImagePolicy implements update-message-image-policy operation.
-//
-// Update per-message image loading overrides.
-//
-// PATCH /v1/messages/{messageId}/image-policy
-func (UnimplementedHandler) UpdateMessageImagePolicy(ctx context.Context, req *UpdateMessageImagePolicyRequestBody, params UpdateMessageImagePolicyParams) error {
+// PATCH /api/v1/messages/{messageId}
+func (UnimplementedHandler) UpdateMessage(ctx context.Context, req *UpdateMessageRequestBody, params UpdateMessageParams) error {
 	return ht.ErrNotImplemented
 }
 
@@ -774,7 +738,7 @@ func (UnimplementedHandler) UpdateMessageImagePolicy(ctx context.Context, req *U
 //
 // Update user mail preferences.
 //
-// PATCH /v1/preferences
+// PATCH /api/v1/preferences
 func (UnimplementedHandler) UpdatePreferences(ctx context.Context, req *UpdatePreferencesRequestBody) (r *UserPreferencesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -783,17 +747,8 @@ func (UnimplementedHandler) UpdatePreferences(ctx context.Context, req *UpdatePr
 //
 // Upload an email attachment for drafts or outbound sends.
 //
-// POST /v1/mailboxes/{mailboxId}/attachments
+// POST /api/v1/mailboxes/{mailboxId}/attachments
 func (UnimplementedHandler) UploadAttachment(ctx context.Context, req UploadAttachmentReq, params UploadAttachmentParams) (r *AttachmentResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UploadAvatar implements upload-avatar operation.
-//
-// Upload a cropped user avatar image.
-//
-// POST /v1/avatar
-func (UnimplementedHandler) UploadAvatar(ctx context.Context, req UploadAvatarReq) (r *AvatarResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -801,7 +756,7 @@ func (UnimplementedHandler) UploadAvatar(ctx context.Context, req UploadAvatarRe
 //
 // Register or update a Web Push subscription.
 //
-// POST /v1/push/subscriptions
+// POST /api/v1/push/subscriptions
 func (UnimplementedHandler) UpsertPushSubscription(ctx context.Context, req *UpsertPushSubscriptionRequestBody) error {
 	return ht.ErrNotImplemented
 }
