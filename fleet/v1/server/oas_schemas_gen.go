@@ -4,6 +4,7 @@ package fleetv1server
 
 import (
 	"fmt"
+	"net/url"
 	"time"
 
 	"github.com/go-faster/errors"
@@ -307,6 +308,200 @@ func (s *CallToolResponseStructuredContent) init() CallToolResponseStructuredCon
 	return m
 }
 
+// Ref: #/components/schemas/ChangeSubscriptionRequest
+type ChangeSubscriptionRequest struct {
+	// Target Fleet plan ID from `list-plans`.
+	PlanID uuid.UUID `json:"plan_id"`
+	// Optional Billing Price ID for the target plan.
+	PriceID       OptUUID                        `json:"price_id"`
+	Interval      OptSubscriptionBillingInterval `json:"interval"`
+	IntervalCount OptInt32                       `json:"interval_count"`
+	Effective     OptPlanChangeEffective         `json:"effective"`
+	Checkout      OptCheckoutOptions             `json:"checkout"`
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *ChangeSubscriptionRequest) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetPriceID returns the value of PriceID.
+func (s *ChangeSubscriptionRequest) GetPriceID() OptUUID {
+	return s.PriceID
+}
+
+// GetInterval returns the value of Interval.
+func (s *ChangeSubscriptionRequest) GetInterval() OptSubscriptionBillingInterval {
+	return s.Interval
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *ChangeSubscriptionRequest) GetIntervalCount() OptInt32 {
+	return s.IntervalCount
+}
+
+// GetEffective returns the value of Effective.
+func (s *ChangeSubscriptionRequest) GetEffective() OptPlanChangeEffective {
+	return s.Effective
+}
+
+// GetCheckout returns the value of Checkout.
+func (s *ChangeSubscriptionRequest) GetCheckout() OptCheckoutOptions {
+	return s.Checkout
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *ChangeSubscriptionRequest) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetPriceID sets the value of PriceID.
+func (s *ChangeSubscriptionRequest) SetPriceID(val OptUUID) {
+	s.PriceID = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *ChangeSubscriptionRequest) SetInterval(val OptSubscriptionBillingInterval) {
+	s.Interval = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *ChangeSubscriptionRequest) SetIntervalCount(val OptInt32) {
+	s.IntervalCount = val
+}
+
+// SetEffective sets the value of Effective.
+func (s *ChangeSubscriptionRequest) SetEffective(val OptPlanChangeEffective) {
+	s.Effective = val
+}
+
+// SetCheckout sets the value of Checkout.
+func (s *ChangeSubscriptionRequest) SetCheckout(val OptCheckoutOptions) {
+	s.Checkout = val
+}
+
+// Shared checkout choices for a product purchase. The service may set them or forward its client's
+// choices unchanged; it does not need to read them, and Billing validates them. Omitting this object
+// or mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes
+// are supplied only to Billing. A service may retain a failed creation record when Billing refuses a
+// purchase; no infrastructure is created for that refusal.
+// Ref: #/components/schemas/CheckoutOptions
+type CheckoutOptions struct {
+	Mode OptCheckoutOptionsMode `json:"mode"`
+	// Expected invoice total after discounts and tax, before applying credit grants or balance. A
+	// different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount. Accepted
+	// only in automatic mode; with deferred it is refused with HTTP 400. For deferred checkout, give the
+	// expected amount when completing it through Billing.
+	ExpectedAmount OptString `json:"expected_amount"`
+	// Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
+	// scheme, including mobile and desktop application schemes. Billing stores it without checking the
+	// target; each client validates its own.
+	ReturnURL OptURI `json:"return_url"`
+	// Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
+	// when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
+	// when the trial ends.
+	AutoRenew OptBool `json:"auto_renew"`
+	// A free trial grant of the paying billing account that the customer chose to use. The first new
+	// subscription of the purchase whose lines are all of plans the grant's offer lists, within each
+	// plan's max_quantity, and that has a licensed line and no trial of its own, opens with the offer's
+	// free trial. Accepted only in automatic mode; with deferred it is refused with HTTP 400, and the
+	// grant is chosen when completing the checkout through Billing. Refused with
+	// BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.
+	TrialGrantID OptUUID `json:"trial_grant_id"`
+}
+
+// GetMode returns the value of Mode.
+func (s *CheckoutOptions) GetMode() OptCheckoutOptionsMode {
+	return s.Mode
+}
+
+// GetExpectedAmount returns the value of ExpectedAmount.
+func (s *CheckoutOptions) GetExpectedAmount() OptString {
+	return s.ExpectedAmount
+}
+
+// GetReturnURL returns the value of ReturnURL.
+func (s *CheckoutOptions) GetReturnURL() OptURI {
+	return s.ReturnURL
+}
+
+// GetAutoRenew returns the value of AutoRenew.
+func (s *CheckoutOptions) GetAutoRenew() OptBool {
+	return s.AutoRenew
+}
+
+// GetTrialGrantID returns the value of TrialGrantID.
+func (s *CheckoutOptions) GetTrialGrantID() OptUUID {
+	return s.TrialGrantID
+}
+
+// SetMode sets the value of Mode.
+func (s *CheckoutOptions) SetMode(val OptCheckoutOptionsMode) {
+	s.Mode = val
+}
+
+// SetExpectedAmount sets the value of ExpectedAmount.
+func (s *CheckoutOptions) SetExpectedAmount(val OptString) {
+	s.ExpectedAmount = val
+}
+
+// SetReturnURL sets the value of ReturnURL.
+func (s *CheckoutOptions) SetReturnURL(val OptURI) {
+	s.ReturnURL = val
+}
+
+// SetAutoRenew sets the value of AutoRenew.
+func (s *CheckoutOptions) SetAutoRenew(val OptBool) {
+	s.AutoRenew = val
+}
+
+// SetTrialGrantID sets the value of TrialGrantID.
+func (s *CheckoutOptions) SetTrialGrantID(val OptUUID) {
+	s.TrialGrantID = val
+}
+
+// Merged schema.
+type CheckoutOptionsMode string
+
+const (
+	CheckoutOptionsModeAutomatic CheckoutOptionsMode = "automatic"
+	CheckoutOptionsModeDeferred  CheckoutOptionsMode = "deferred"
+)
+
+// AllValues returns all CheckoutOptionsMode values.
+func (CheckoutOptionsMode) AllValues() []CheckoutOptionsMode {
+	return []CheckoutOptionsMode{
+		CheckoutOptionsModeAutomatic,
+		CheckoutOptionsModeDeferred,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CheckoutOptionsMode) MarshalText() ([]byte, error) {
+	switch s {
+	case CheckoutOptionsModeAutomatic:
+		return []byte(s), nil
+	case CheckoutOptionsModeDeferred:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CheckoutOptionsMode) UnmarshalText(data []byte) error {
+	switch CheckoutOptionsMode(data) {
+	case CheckoutOptionsModeAutomatic:
+		*s = CheckoutOptionsModeAutomatic
+		return nil
+	case CheckoutOptionsModeDeferred:
+		*s = CheckoutOptionsModeDeferred
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/CommandOutputStream
 type CommandOutputStream string
 
@@ -547,6 +742,9 @@ type CreateParticipantRequest struct {
 	// The SDP offer (RFC 8866) of the first PeerConnection, with the ICE candidates gathered so far; it
 	// holds ICE credentials, so never log it.
 	Offer string `json:"offer"`
+	// When false (default), uses direct STUN-only connectivity and rejects relay ICE candidates. When
+	// true, uses a TURN relay and consumes the project's relay allowance.
+	Relay OptBool `json:"relay"`
 }
 
 // GetPublicKey returns the value of PublicKey.
@@ -574,6 +772,11 @@ func (s *CreateParticipantRequest) GetOffer() string {
 	return s.Offer
 }
 
+// GetRelay returns the value of Relay.
+func (s *CreateParticipantRequest) GetRelay() OptBool {
+	return s.Relay
+}
+
 // SetPublicKey sets the value of PublicKey.
 func (s *CreateParticipantRequest) SetPublicKey(val PublicKey) {
 	s.PublicKey = val
@@ -597,6 +800,11 @@ func (s *CreateParticipantRequest) SetPermissions(val []CreateParticipantRequest
 // SetOffer sets the value of Offer.
 func (s *CreateParticipantRequest) SetOffer(val string) {
 	s.Offer = val
+}
+
+// SetRelay sets the value of Relay.
+func (s *CreateParticipantRequest) SetRelay(val OptBool) {
+	s.Relay = val
 }
 
 type CreateParticipantRequestPermissionsItem string
@@ -798,6 +1006,9 @@ type CreatePeerConnectionRequest struct {
 	// The SDP offer (RFC 8866) of the PeerConnection, with the ICE candidates gathered so far; it holds
 	// ICE credentials, so never log it.
 	Offer string `json:"offer"`
+	// When false (default), uses direct STUN-only connectivity and rejects relay ICE candidates. When
+	// true, uses a TURN relay and consumes the project's relay allowance.
+	Relay OptBool `json:"relay"`
 }
 
 // GetOffer returns the value of Offer.
@@ -805,9 +1016,19 @@ func (s *CreatePeerConnectionRequest) GetOffer() string {
 	return s.Offer
 }
 
+// GetRelay returns the value of Relay.
+func (s *CreatePeerConnectionRequest) GetRelay() OptBool {
+	return s.Relay
+}
+
 // SetOffer sets the value of Offer.
 func (s *CreatePeerConnectionRequest) SetOffer(val string) {
 	s.Offer = val
+}
+
+// SetRelay sets the value of Relay.
+func (s *CreatePeerConnectionRequest) SetRelay(val OptBool) {
+	s.Relay = val
 }
 
 // Ref: #/components/schemas/CreateSessionRequest
@@ -834,6 +1055,68 @@ func (s *CreateSessionRequest) SetMachineID(val uuid.UUID) {
 // SetDesktop sets the value of Desktop.
 func (s *CreateSessionRequest) SetDesktop(val OptDesktopOptions) {
 	s.Desktop = val
+}
+
+// Ref: #/components/schemas/CreateSubscriptionRequest
+type CreateSubscriptionRequest struct {
+	// Fleet plan ID from `list-plans`.
+	PlanID uuid.UUID `json:"plan_id"`
+	// Optional Billing Price ID chosen for the plan; when omitted, `interval` and `interval_count` select
+	// the active recurring price in the billing account currency.
+	PriceID       OptUUID                        `json:"price_id"`
+	Interval      OptSubscriptionBillingInterval `json:"interval"`
+	IntervalCount OptInt32                       `json:"interval_count"`
+	Checkout      OptCheckoutOptions             `json:"checkout"`
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *CreateSubscriptionRequest) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetPriceID returns the value of PriceID.
+func (s *CreateSubscriptionRequest) GetPriceID() OptUUID {
+	return s.PriceID
+}
+
+// GetInterval returns the value of Interval.
+func (s *CreateSubscriptionRequest) GetInterval() OptSubscriptionBillingInterval {
+	return s.Interval
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *CreateSubscriptionRequest) GetIntervalCount() OptInt32 {
+	return s.IntervalCount
+}
+
+// GetCheckout returns the value of Checkout.
+func (s *CreateSubscriptionRequest) GetCheckout() OptCheckoutOptions {
+	return s.Checkout
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *CreateSubscriptionRequest) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetPriceID sets the value of PriceID.
+func (s *CreateSubscriptionRequest) SetPriceID(val OptUUID) {
+	s.PriceID = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *CreateSubscriptionRequest) SetInterval(val OptSubscriptionBillingInterval) {
+	s.Interval = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *CreateSubscriptionRequest) SetIntervalCount(val OptInt32) {
+	s.IntervalCount = val
+}
+
+// SetCheckout sets the value of Checkout.
+func (s *CreateSubscriptionRequest) SetCheckout(val OptCheckoutOptions) {
+	s.Checkout = val
 }
 
 // DeleteDirectoryGroupMemberNoContent is response for DeleteDirectoryGroupMember operation.
@@ -4560,6 +4843,96 @@ func (o NilString) Or(d string) string {
 	return d
 }
 
+// NewNilSubscriptionFailureReason returns new NilSubscriptionFailureReason with value set to v.
+func NewNilSubscriptionFailureReason(v SubscriptionFailureReason) NilSubscriptionFailureReason {
+	return NilSubscriptionFailureReason{
+		Value: v,
+	}
+}
+
+// NilSubscriptionFailureReason is nullable SubscriptionFailureReason.
+type NilSubscriptionFailureReason struct {
+	Value SubscriptionFailureReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSubscriptionFailureReason) SetTo(v SubscriptionFailureReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSubscriptionFailureReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSubscriptionFailureReason) SetToNull() {
+	o.Null = true
+	var v SubscriptionFailureReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSubscriptionFailureReason) Get() (v SubscriptionFailureReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSubscriptionFailureReason) Or(d SubscriptionFailureReason) SubscriptionFailureReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilUUID returns new NilUUID with value set to v.
+func NewNilUUID(v uuid.UUID) NilUUID {
+	return NilUUID{
+		Value: v,
+	}
+}
+
+// NilUUID is nullable uuid.UUID.
+type NilUUID struct {
+	Value uuid.UUID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilUUID) SetTo(v uuid.UUID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilUUID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilUUID) SetToNull() {
+	o.Null = true
+	var v uuid.UUID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilUUID) Get() (v uuid.UUID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // The operating system, from the machine's /etc/os-release.
 // Ref: #/components/schemas/OperatingSystem
 type OperatingSystem struct {
@@ -4779,6 +5152,98 @@ func (o OptCallToolResponseStructuredContent) Get() (v CallToolResponseStructure
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCallToolResponseStructuredContent) Or(d CallToolResponseStructuredContent) CallToolResponseStructuredContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCheckoutOptions returns new OptCheckoutOptions with value set to v.
+func NewOptCheckoutOptions(v CheckoutOptions) OptCheckoutOptions {
+	return OptCheckoutOptions{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCheckoutOptions is optional CheckoutOptions.
+type OptCheckoutOptions struct {
+	Value CheckoutOptions
+	Set   bool
+}
+
+// IsSet returns true if OptCheckoutOptions was set.
+func (o OptCheckoutOptions) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCheckoutOptions) Reset() {
+	var v CheckoutOptions
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCheckoutOptions) SetTo(v CheckoutOptions) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCheckoutOptions) Get() (v CheckoutOptions, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCheckoutOptions) Or(d CheckoutOptions) CheckoutOptions {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCheckoutOptionsMode returns new OptCheckoutOptionsMode with value set to v.
+func NewOptCheckoutOptionsMode(v CheckoutOptionsMode) OptCheckoutOptionsMode {
+	return OptCheckoutOptionsMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCheckoutOptionsMode is optional CheckoutOptionsMode.
+type OptCheckoutOptionsMode struct {
+	Value CheckoutOptionsMode
+	Set   bool
+}
+
+// IsSet returns true if OptCheckoutOptionsMode was set.
+func (o OptCheckoutOptionsMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCheckoutOptionsMode) Reset() {
+	var v CheckoutOptionsMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCheckoutOptionsMode) SetTo(v CheckoutOptionsMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCheckoutOptionsMode) Get() (v CheckoutOptionsMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCheckoutOptionsMode) Or(d CheckoutOptionsMode) CheckoutOptionsMode {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5633,6 +6098,98 @@ func (o OptNilUUID) Or(d uuid.UUID) uuid.UUID {
 	return d
 }
 
+// NewOptPendingSubscriptionChange returns new OptPendingSubscriptionChange with value set to v.
+func NewOptPendingSubscriptionChange(v PendingSubscriptionChange) OptPendingSubscriptionChange {
+	return OptPendingSubscriptionChange{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPendingSubscriptionChange is optional PendingSubscriptionChange.
+type OptPendingSubscriptionChange struct {
+	Value PendingSubscriptionChange
+	Set   bool
+}
+
+// IsSet returns true if OptPendingSubscriptionChange was set.
+func (o OptPendingSubscriptionChange) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPendingSubscriptionChange) Reset() {
+	var v PendingSubscriptionChange
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPendingSubscriptionChange) SetTo(v PendingSubscriptionChange) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPendingSubscriptionChange) Get() (v PendingSubscriptionChange, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPendingSubscriptionChange) Or(d PendingSubscriptionChange) PendingSubscriptionChange {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPlanChangeEffective returns new OptPlanChangeEffective with value set to v.
+func NewOptPlanChangeEffective(v PlanChangeEffective) OptPlanChangeEffective {
+	return OptPlanChangeEffective{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPlanChangeEffective is optional PlanChangeEffective.
+type OptPlanChangeEffective struct {
+	Value PlanChangeEffective
+	Set   bool
+}
+
+// IsSet returns true if OptPlanChangeEffective was set.
+func (o OptPlanChangeEffective) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPlanChangeEffective) Reset() {
+	var v PlanChangeEffective
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPlanChangeEffective) SetTo(v PlanChangeEffective) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPlanChangeEffective) Get() (v PlanChangeEffective, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPlanChangeEffective) Or(d PlanChangeEffective) PlanChangeEffective {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPrivilegeRequestState returns new OptPrivilegeRequestState with value set to v.
 func NewOptPrivilegeRequestState(v PrivilegeRequestState) OptPrivilegeRequestState {
 	return OptPrivilegeRequestState{
@@ -5765,6 +6322,52 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSubscriptionBillingInterval returns new OptSubscriptionBillingInterval with value set to v.
+func NewOptSubscriptionBillingInterval(v SubscriptionBillingInterval) OptSubscriptionBillingInterval {
+	return OptSubscriptionBillingInterval{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSubscriptionBillingInterval is optional SubscriptionBillingInterval.
+type OptSubscriptionBillingInterval struct {
+	Value SubscriptionBillingInterval
+	Set   bool
+}
+
+// IsSet returns true if OptSubscriptionBillingInterval was set.
+func (o OptSubscriptionBillingInterval) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSubscriptionBillingInterval) Reset() {
+	var v SubscriptionBillingInterval
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSubscriptionBillingInterval) SetTo(v SubscriptionBillingInterval) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSubscriptionBillingInterval) Get() (v SubscriptionBillingInterval, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSubscriptionBillingInterval) Or(d SubscriptionBillingInterval) SubscriptionBillingInterval {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6087,6 +6690,52 @@ func (o OptToolImageScreenshot) Get() (v ToolImageScreenshot, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptToolImageScreenshot) Or(d ToolImageScreenshot) ToolImageScreenshot {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptURI returns new OptURI with value set to v.
+func NewOptURI(v url.URL) OptURI {
+	return OptURI{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptURI is optional url.URL.
+type OptURI struct {
+	Value url.URL
+	Set   bool
+}
+
+// IsSet returns true if OptURI was set.
+func (o OptURI) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptURI) Reset() {
+	var v url.URL
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptURI) SetTo(v url.URL) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptURI) Get() (v url.URL, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptURI) Or(d url.URL) url.URL {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6446,6 +7095,454 @@ func (s *PeerConnection) SetCandidatesComplete(val bool) {
 // SetAuthorization sets the value of Authorization.
 func (s *PeerConnection) SetAuthorization(val SignedMessage) {
 	s.Authorization = val
+}
+
+// Ref: #/components/schemas/PendingSubscriptionChange
+type PendingSubscriptionChange struct {
+	PlanID            uuid.UUID           `json:"plan_id"`
+	CheckoutSessionID uuid.UUID           `json:"checkout_session_id"`
+	OrderID           NilUUID             `json:"order_id"`
+	Effective         PlanChangeEffective `json:"effective"`
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *PendingSubscriptionChange) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *PendingSubscriptionChange) GetCheckoutSessionID() uuid.UUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *PendingSubscriptionChange) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// GetEffective returns the value of Effective.
+func (s *PendingSubscriptionChange) GetEffective() PlanChangeEffective {
+	return s.Effective
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *PendingSubscriptionChange) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *PendingSubscriptionChange) SetCheckoutSessionID(val uuid.UUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *PendingSubscriptionChange) SetOrderID(val NilUUID) {
+	s.OrderID = val
+}
+
+// SetEffective sets the value of Effective.
+func (s *PendingSubscriptionChange) SetEffective(val PlanChangeEffective) {
+	s.Effective = val
+}
+
+// Ref: #/components/schemas/PlanChangeEffective
+type PlanChangeEffective string
+
+const (
+	PlanChangeEffectiveImmediate PlanChangeEffective = "immediate"
+	PlanChangeEffectivePeriodEnd PlanChangeEffective = "period_end"
+)
+
+// AllValues returns all PlanChangeEffective values.
+func (PlanChangeEffective) AllValues() []PlanChangeEffective {
+	return []PlanChangeEffective{
+		PlanChangeEffectiveImmediate,
+		PlanChangeEffectivePeriodEnd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PlanChangeEffective) MarshalText() ([]byte, error) {
+	switch s {
+	case PlanChangeEffectiveImmediate:
+		return []byte(s), nil
+	case PlanChangeEffectivePeriodEnd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PlanChangeEffective) UnmarshalText(data []byte) error {
+	switch PlanChangeEffective(data) {
+	case PlanChangeEffectiveImmediate:
+		*s = PlanChangeEffectiveImmediate
+		return nil
+	case PlanChangeEffectivePeriodEnd:
+		*s = PlanChangeEffectivePeriodEnd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PlanList
+type PlanList struct {
+	Items []PlanResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *PlanList) GetItems() []PlanResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *PlanList) SetItems(val []PlanResource) {
+	s.Items = val
+}
+
+// Capability switches and quota limits enforced for a Fleet plan. Null limits mean unlimited.
+// Ref: #/components/schemas/PlanQuotas
+type PlanQuotas struct {
+	// Maximum machines in a project; null means unlimited.
+	MaxMachines NilInt32 `json:"max_machines"`
+	// Maximum machine groups in a project; null means unlimited.
+	MaxMachineGroups NilInt32 `json:"max_machine_groups"`
+	// Maximum concurrent participants in a single session.
+	MaxParticipantsPerSession int32 `json:"max_participants_per_session"`
+	// Maximum concurrent open sessions per user on one machine.
+	MaxSessionsPerAccount int32 `json:"max_sessions_per_account"`
+	// Maximum directory groups in a project; null means unlimited.
+	MaxDirectoryGroups NilInt32 `json:"max_directory_groups"`
+	// Whether loopback port forwarding and Unix socket direct dial (used by web IDE and port preview) are
+	// allowed.
+	PortForwardAllowed bool `json:"port_forward_allowed"`
+	// Whether creating unattended machine registration tokens through the tenant API is allowed.
+	UnattendedRegistrationAllowed bool `json:"unattended_registration_allowed"`
+	// Whether AI automatic privilege review mode is allowed on project machines.
+	AutomaticPrivilegeReviewAllowed bool `json:"automatic_privilege_review_allowed"`
+	// Monthly TURN relay allowance in minutes; 0 disables relay, null means unlimited.
+	RelayMinutesPerMonth NilInt32 `json:"relay_minutes_per_month"`
+	// Maximum duration in minutes of a single relayed connection; null means unlimited per connection.
+	RelayMaxSessionMinutes NilInt32 `json:"relay_max_session_minutes"`
+	// Maximum concurrent relayed connections in a project; 0 means unlimited.
+	MaxConcurrentRelaySessions int32 `json:"max_concurrent_relay_sessions"`
+	// Whether file transfer and browsing are allowed over relayed connections.
+	RelayFilesAllowed bool `json:"relay_files_allowed"`
+	// Maximum size in bytes of a single regular file transferred over a relayed connection; null means
+	// unlimited.
+	RelayMaxFileSizeBytes NilInt64 `json:"relay_max_file_size_bytes"`
+	// Whether graphical desktop or seamless sessions are allowed over relayed connections.
+	RelayDesktopAllowed bool `json:"relay_desktop_allowed"`
+	// Whether port forwarding is allowed over relayed connections (also requires `port_forward_allowed`).
+	RelayPortsAllowed bool `json:"relay_ports_allowed"`
+	// Sustained graphical bitrate cap in kbps over relayed connections; null means uncapped.
+	RelayDesktopMaxBitrateKbps NilInt32 `json:"relay_desktop_max_bitrate_kbps"`
+	// Maximum graphical frame rate over relayed connections; null means uncapped.
+	RelayDesktopMaxFps NilInt32 `json:"relay_desktop_max_fps"`
+	// Number of days machine events, privilege requests, and registrations are retained.
+	RetentionDays int32 `json:"retention_days"`
+}
+
+// GetMaxMachines returns the value of MaxMachines.
+func (s *PlanQuotas) GetMaxMachines() NilInt32 {
+	return s.MaxMachines
+}
+
+// GetMaxMachineGroups returns the value of MaxMachineGroups.
+func (s *PlanQuotas) GetMaxMachineGroups() NilInt32 {
+	return s.MaxMachineGroups
+}
+
+// GetMaxParticipantsPerSession returns the value of MaxParticipantsPerSession.
+func (s *PlanQuotas) GetMaxParticipantsPerSession() int32 {
+	return s.MaxParticipantsPerSession
+}
+
+// GetMaxSessionsPerAccount returns the value of MaxSessionsPerAccount.
+func (s *PlanQuotas) GetMaxSessionsPerAccount() int32 {
+	return s.MaxSessionsPerAccount
+}
+
+// GetMaxDirectoryGroups returns the value of MaxDirectoryGroups.
+func (s *PlanQuotas) GetMaxDirectoryGroups() NilInt32 {
+	return s.MaxDirectoryGroups
+}
+
+// GetPortForwardAllowed returns the value of PortForwardAllowed.
+func (s *PlanQuotas) GetPortForwardAllowed() bool {
+	return s.PortForwardAllowed
+}
+
+// GetUnattendedRegistrationAllowed returns the value of UnattendedRegistrationAllowed.
+func (s *PlanQuotas) GetUnattendedRegistrationAllowed() bool {
+	return s.UnattendedRegistrationAllowed
+}
+
+// GetAutomaticPrivilegeReviewAllowed returns the value of AutomaticPrivilegeReviewAllowed.
+func (s *PlanQuotas) GetAutomaticPrivilegeReviewAllowed() bool {
+	return s.AutomaticPrivilegeReviewAllowed
+}
+
+// GetRelayMinutesPerMonth returns the value of RelayMinutesPerMonth.
+func (s *PlanQuotas) GetRelayMinutesPerMonth() NilInt32 {
+	return s.RelayMinutesPerMonth
+}
+
+// GetRelayMaxSessionMinutes returns the value of RelayMaxSessionMinutes.
+func (s *PlanQuotas) GetRelayMaxSessionMinutes() NilInt32 {
+	return s.RelayMaxSessionMinutes
+}
+
+// GetMaxConcurrentRelaySessions returns the value of MaxConcurrentRelaySessions.
+func (s *PlanQuotas) GetMaxConcurrentRelaySessions() int32 {
+	return s.MaxConcurrentRelaySessions
+}
+
+// GetRelayFilesAllowed returns the value of RelayFilesAllowed.
+func (s *PlanQuotas) GetRelayFilesAllowed() bool {
+	return s.RelayFilesAllowed
+}
+
+// GetRelayMaxFileSizeBytes returns the value of RelayMaxFileSizeBytes.
+func (s *PlanQuotas) GetRelayMaxFileSizeBytes() NilInt64 {
+	return s.RelayMaxFileSizeBytes
+}
+
+// GetRelayDesktopAllowed returns the value of RelayDesktopAllowed.
+func (s *PlanQuotas) GetRelayDesktopAllowed() bool {
+	return s.RelayDesktopAllowed
+}
+
+// GetRelayPortsAllowed returns the value of RelayPortsAllowed.
+func (s *PlanQuotas) GetRelayPortsAllowed() bool {
+	return s.RelayPortsAllowed
+}
+
+// GetRelayDesktopMaxBitrateKbps returns the value of RelayDesktopMaxBitrateKbps.
+func (s *PlanQuotas) GetRelayDesktopMaxBitrateKbps() NilInt32 {
+	return s.RelayDesktopMaxBitrateKbps
+}
+
+// GetRelayDesktopMaxFps returns the value of RelayDesktopMaxFps.
+func (s *PlanQuotas) GetRelayDesktopMaxFps() NilInt32 {
+	return s.RelayDesktopMaxFps
+}
+
+// GetRetentionDays returns the value of RetentionDays.
+func (s *PlanQuotas) GetRetentionDays() int32 {
+	return s.RetentionDays
+}
+
+// SetMaxMachines sets the value of MaxMachines.
+func (s *PlanQuotas) SetMaxMachines(val NilInt32) {
+	s.MaxMachines = val
+}
+
+// SetMaxMachineGroups sets the value of MaxMachineGroups.
+func (s *PlanQuotas) SetMaxMachineGroups(val NilInt32) {
+	s.MaxMachineGroups = val
+}
+
+// SetMaxParticipantsPerSession sets the value of MaxParticipantsPerSession.
+func (s *PlanQuotas) SetMaxParticipantsPerSession(val int32) {
+	s.MaxParticipantsPerSession = val
+}
+
+// SetMaxSessionsPerAccount sets the value of MaxSessionsPerAccount.
+func (s *PlanQuotas) SetMaxSessionsPerAccount(val int32) {
+	s.MaxSessionsPerAccount = val
+}
+
+// SetMaxDirectoryGroups sets the value of MaxDirectoryGroups.
+func (s *PlanQuotas) SetMaxDirectoryGroups(val NilInt32) {
+	s.MaxDirectoryGroups = val
+}
+
+// SetPortForwardAllowed sets the value of PortForwardAllowed.
+func (s *PlanQuotas) SetPortForwardAllowed(val bool) {
+	s.PortForwardAllowed = val
+}
+
+// SetUnattendedRegistrationAllowed sets the value of UnattendedRegistrationAllowed.
+func (s *PlanQuotas) SetUnattendedRegistrationAllowed(val bool) {
+	s.UnattendedRegistrationAllowed = val
+}
+
+// SetAutomaticPrivilegeReviewAllowed sets the value of AutomaticPrivilegeReviewAllowed.
+func (s *PlanQuotas) SetAutomaticPrivilegeReviewAllowed(val bool) {
+	s.AutomaticPrivilegeReviewAllowed = val
+}
+
+// SetRelayMinutesPerMonth sets the value of RelayMinutesPerMonth.
+func (s *PlanQuotas) SetRelayMinutesPerMonth(val NilInt32) {
+	s.RelayMinutesPerMonth = val
+}
+
+// SetRelayMaxSessionMinutes sets the value of RelayMaxSessionMinutes.
+func (s *PlanQuotas) SetRelayMaxSessionMinutes(val NilInt32) {
+	s.RelayMaxSessionMinutes = val
+}
+
+// SetMaxConcurrentRelaySessions sets the value of MaxConcurrentRelaySessions.
+func (s *PlanQuotas) SetMaxConcurrentRelaySessions(val int32) {
+	s.MaxConcurrentRelaySessions = val
+}
+
+// SetRelayFilesAllowed sets the value of RelayFilesAllowed.
+func (s *PlanQuotas) SetRelayFilesAllowed(val bool) {
+	s.RelayFilesAllowed = val
+}
+
+// SetRelayMaxFileSizeBytes sets the value of RelayMaxFileSizeBytes.
+func (s *PlanQuotas) SetRelayMaxFileSizeBytes(val NilInt64) {
+	s.RelayMaxFileSizeBytes = val
+}
+
+// SetRelayDesktopAllowed sets the value of RelayDesktopAllowed.
+func (s *PlanQuotas) SetRelayDesktopAllowed(val bool) {
+	s.RelayDesktopAllowed = val
+}
+
+// SetRelayPortsAllowed sets the value of RelayPortsAllowed.
+func (s *PlanQuotas) SetRelayPortsAllowed(val bool) {
+	s.RelayPortsAllowed = val
+}
+
+// SetRelayDesktopMaxBitrateKbps sets the value of RelayDesktopMaxBitrateKbps.
+func (s *PlanQuotas) SetRelayDesktopMaxBitrateKbps(val NilInt32) {
+	s.RelayDesktopMaxBitrateKbps = val
+}
+
+// SetRelayDesktopMaxFps sets the value of RelayDesktopMaxFps.
+func (s *PlanQuotas) SetRelayDesktopMaxFps(val NilInt32) {
+	s.RelayDesktopMaxFps = val
+}
+
+// SetRetentionDays sets the value of RetentionDays.
+func (s *PlanQuotas) SetRetentionDays(val int32) {
+	s.RetentionDays = val
+}
+
+// A Fleet plan tier. Prices and currencies are managed exclusively in Billing; query Billing using
+// `billing_plan_id` (and optional `billing_price_ids`).
+// Ref: #/components/schemas/PlanResource
+type PlanResource struct {
+	ID          uuid.UUID `json:"id"`
+	LookupKey   string    `json:"lookup_key"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	Rank        int32     `json:"rank"`
+	IsDefault   bool      `json:"is_default"`
+	// Billing Plan ID for paid plans; null for the default free plan.
+	BillingPlanID NilUUID `json:"billing_plan_id"`
+	// Optional curated Billing Price IDs associated with this plan; when empty, query Billing for all
+	// active prices of `billing_plan_id`.
+	BillingPriceIds []uuid.UUID `json:"billing_price_ids"`
+	// Optional Billing Feature lookup key mapped to this plan; null when unmapped.
+	BillingFeatureKey NilString  `json:"billing_feature_key"`
+	Quotas            PlanQuotas `json:"quotas"`
+}
+
+// GetID returns the value of ID.
+func (s *PlanResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetLookupKey returns the value of LookupKey.
+func (s *PlanResource) GetLookupKey() string {
+	return s.LookupKey
+}
+
+// GetName returns the value of Name.
+func (s *PlanResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *PlanResource) GetDescription() string {
+	return s.Description
+}
+
+// GetRank returns the value of Rank.
+func (s *PlanResource) GetRank() int32 {
+	return s.Rank
+}
+
+// GetIsDefault returns the value of IsDefault.
+func (s *PlanResource) GetIsDefault() bool {
+	return s.IsDefault
+}
+
+// GetBillingPlanID returns the value of BillingPlanID.
+func (s *PlanResource) GetBillingPlanID() NilUUID {
+	return s.BillingPlanID
+}
+
+// GetBillingPriceIds returns the value of BillingPriceIds.
+func (s *PlanResource) GetBillingPriceIds() []uuid.UUID {
+	return s.BillingPriceIds
+}
+
+// GetBillingFeatureKey returns the value of BillingFeatureKey.
+func (s *PlanResource) GetBillingFeatureKey() NilString {
+	return s.BillingFeatureKey
+}
+
+// GetQuotas returns the value of Quotas.
+func (s *PlanResource) GetQuotas() PlanQuotas {
+	return s.Quotas
+}
+
+// SetID sets the value of ID.
+func (s *PlanResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetLookupKey sets the value of LookupKey.
+func (s *PlanResource) SetLookupKey(val string) {
+	s.LookupKey = val
+}
+
+// SetName sets the value of Name.
+func (s *PlanResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PlanResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetRank sets the value of Rank.
+func (s *PlanResource) SetRank(val int32) {
+	s.Rank = val
+}
+
+// SetIsDefault sets the value of IsDefault.
+func (s *PlanResource) SetIsDefault(val bool) {
+	s.IsDefault = val
+}
+
+// SetBillingPlanID sets the value of BillingPlanID.
+func (s *PlanResource) SetBillingPlanID(val NilUUID) {
+	s.BillingPlanID = val
+}
+
+// SetBillingPriceIds sets the value of BillingPriceIds.
+func (s *PlanResource) SetBillingPriceIds(val []uuid.UUID) {
+	s.BillingPriceIds = val
+}
+
+// SetBillingFeatureKey sets the value of BillingFeatureKey.
+func (s *PlanResource) SetBillingFeatureKey(val NilString) {
+	s.BillingFeatureKey = val
+}
+
+// SetQuotas sets the value of Quotas.
+func (s *PlanResource) SetQuotas(val PlanQuotas) {
+	s.Quotas = val
 }
 
 // Ref: #/components/schemas/PrivilegeAutoApprovalList
@@ -6952,6 +8049,271 @@ func (s *PrivilegeRequestState) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/ProjectSubscriptionResource
+type ProjectSubscriptionResource struct {
+	Status            SubscriptionStatus            `json:"status"`
+	EntitlementSource SubscriptionEntitlementSource `json:"entitlement_source"`
+	Plan              PlanResource                  `json:"plan"`
+	SubscribedPlanID  NilUUID                       `json:"subscribed_plan_id"`
+	BillingPlanID     NilUUID                       `json:"billing_plan_id"`
+	SubscriptionID    NilUUID                       `json:"subscription_id"`
+	CheckoutSessionID NilUUID                       `json:"checkout_session_id"`
+	OrderID           NilUUID                       `json:"order_id"`
+	FailureReason     NilSubscriptionFailureReason  `json:"failure_reason"`
+	ActivatedAt       NilDateTime                   `json:"activated_at"`
+	EndedAt           NilDateTime                   `json:"ended_at"`
+	CurrentPeriodEnd  NilDateTime                   `json:"current_period_end"`
+	EffectiveUntil    NilDateTime                   `json:"effective_until"`
+	PendingChange     OptPendingSubscriptionChange  `json:"pending_change"`
+	Usage             ProjectUsage                  `json:"usage"`
+}
+
+// GetStatus returns the value of Status.
+func (s *ProjectSubscriptionResource) GetStatus() SubscriptionStatus {
+	return s.Status
+}
+
+// GetEntitlementSource returns the value of EntitlementSource.
+func (s *ProjectSubscriptionResource) GetEntitlementSource() SubscriptionEntitlementSource {
+	return s.EntitlementSource
+}
+
+// GetPlan returns the value of Plan.
+func (s *ProjectSubscriptionResource) GetPlan() PlanResource {
+	return s.Plan
+}
+
+// GetSubscribedPlanID returns the value of SubscribedPlanID.
+func (s *ProjectSubscriptionResource) GetSubscribedPlanID() NilUUID {
+	return s.SubscribedPlanID
+}
+
+// GetBillingPlanID returns the value of BillingPlanID.
+func (s *ProjectSubscriptionResource) GetBillingPlanID() NilUUID {
+	return s.BillingPlanID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *ProjectSubscriptionResource) GetSubscriptionID() NilUUID {
+	return s.SubscriptionID
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *ProjectSubscriptionResource) GetCheckoutSessionID() NilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *ProjectSubscriptionResource) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// GetFailureReason returns the value of FailureReason.
+func (s *ProjectSubscriptionResource) GetFailureReason() NilSubscriptionFailureReason {
+	return s.FailureReason
+}
+
+// GetActivatedAt returns the value of ActivatedAt.
+func (s *ProjectSubscriptionResource) GetActivatedAt() NilDateTime {
+	return s.ActivatedAt
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *ProjectSubscriptionResource) GetEndedAt() NilDateTime {
+	return s.EndedAt
+}
+
+// GetCurrentPeriodEnd returns the value of CurrentPeriodEnd.
+func (s *ProjectSubscriptionResource) GetCurrentPeriodEnd() NilDateTime {
+	return s.CurrentPeriodEnd
+}
+
+// GetEffectiveUntil returns the value of EffectiveUntil.
+func (s *ProjectSubscriptionResource) GetEffectiveUntil() NilDateTime {
+	return s.EffectiveUntil
+}
+
+// GetPendingChange returns the value of PendingChange.
+func (s *ProjectSubscriptionResource) GetPendingChange() OptPendingSubscriptionChange {
+	return s.PendingChange
+}
+
+// GetUsage returns the value of Usage.
+func (s *ProjectSubscriptionResource) GetUsage() ProjectUsage {
+	return s.Usage
+}
+
+// SetStatus sets the value of Status.
+func (s *ProjectSubscriptionResource) SetStatus(val SubscriptionStatus) {
+	s.Status = val
+}
+
+// SetEntitlementSource sets the value of EntitlementSource.
+func (s *ProjectSubscriptionResource) SetEntitlementSource(val SubscriptionEntitlementSource) {
+	s.EntitlementSource = val
+}
+
+// SetPlan sets the value of Plan.
+func (s *ProjectSubscriptionResource) SetPlan(val PlanResource) {
+	s.Plan = val
+}
+
+// SetSubscribedPlanID sets the value of SubscribedPlanID.
+func (s *ProjectSubscriptionResource) SetSubscribedPlanID(val NilUUID) {
+	s.SubscribedPlanID = val
+}
+
+// SetBillingPlanID sets the value of BillingPlanID.
+func (s *ProjectSubscriptionResource) SetBillingPlanID(val NilUUID) {
+	s.BillingPlanID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *ProjectSubscriptionResource) SetSubscriptionID(val NilUUID) {
+	s.SubscriptionID = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *ProjectSubscriptionResource) SetCheckoutSessionID(val NilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *ProjectSubscriptionResource) SetOrderID(val NilUUID) {
+	s.OrderID = val
+}
+
+// SetFailureReason sets the value of FailureReason.
+func (s *ProjectSubscriptionResource) SetFailureReason(val NilSubscriptionFailureReason) {
+	s.FailureReason = val
+}
+
+// SetActivatedAt sets the value of ActivatedAt.
+func (s *ProjectSubscriptionResource) SetActivatedAt(val NilDateTime) {
+	s.ActivatedAt = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *ProjectSubscriptionResource) SetEndedAt(val NilDateTime) {
+	s.EndedAt = val
+}
+
+// SetCurrentPeriodEnd sets the value of CurrentPeriodEnd.
+func (s *ProjectSubscriptionResource) SetCurrentPeriodEnd(val NilDateTime) {
+	s.CurrentPeriodEnd = val
+}
+
+// SetEffectiveUntil sets the value of EffectiveUntil.
+func (s *ProjectSubscriptionResource) SetEffectiveUntil(val NilDateTime) {
+	s.EffectiveUntil = val
+}
+
+// SetPendingChange sets the value of PendingChange.
+func (s *ProjectSubscriptionResource) SetPendingChange(val OptPendingSubscriptionChange) {
+	s.PendingChange = val
+}
+
+// SetUsage sets the value of Usage.
+func (s *ProjectSubscriptionResource) SetUsage(val ProjectUsage) {
+	s.Usage = val
+}
+
+// Ref: #/components/schemas/ProjectUsage
+type ProjectUsage struct {
+	MachinesUsed        int32 `json:"machines_used"`
+	MachineGroupsUsed   int32 `json:"machine_groups_used"`
+	DirectoryGroupsUsed int32 `json:"directory_groups_used"`
+	RelayUsedSeconds    int64 `json:"relay_used_seconds"`
+	// Monthly relay limit in seconds for the effective plan; null means unlimited.
+	RelayLimitSeconds NilInt64 `json:"relay_limit_seconds"`
+	// Start of the next UTC month when monthly relay usage resets.
+	RelayResetAt        time.Time `json:"relay_reset_at"`
+	ActiveRelaySessions int32     `json:"active_relay_sessions"`
+	// Calling user's monthly free-tier relay usage across all free projects in seconds; null when the
+	// project is on a paid plan.
+	UserFreeRelayUsedSeconds NilInt64 `json:"user_free_relay_used_seconds"`
+}
+
+// GetMachinesUsed returns the value of MachinesUsed.
+func (s *ProjectUsage) GetMachinesUsed() int32 {
+	return s.MachinesUsed
+}
+
+// GetMachineGroupsUsed returns the value of MachineGroupsUsed.
+func (s *ProjectUsage) GetMachineGroupsUsed() int32 {
+	return s.MachineGroupsUsed
+}
+
+// GetDirectoryGroupsUsed returns the value of DirectoryGroupsUsed.
+func (s *ProjectUsage) GetDirectoryGroupsUsed() int32 {
+	return s.DirectoryGroupsUsed
+}
+
+// GetRelayUsedSeconds returns the value of RelayUsedSeconds.
+func (s *ProjectUsage) GetRelayUsedSeconds() int64 {
+	return s.RelayUsedSeconds
+}
+
+// GetRelayLimitSeconds returns the value of RelayLimitSeconds.
+func (s *ProjectUsage) GetRelayLimitSeconds() NilInt64 {
+	return s.RelayLimitSeconds
+}
+
+// GetRelayResetAt returns the value of RelayResetAt.
+func (s *ProjectUsage) GetRelayResetAt() time.Time {
+	return s.RelayResetAt
+}
+
+// GetActiveRelaySessions returns the value of ActiveRelaySessions.
+func (s *ProjectUsage) GetActiveRelaySessions() int32 {
+	return s.ActiveRelaySessions
+}
+
+// GetUserFreeRelayUsedSeconds returns the value of UserFreeRelayUsedSeconds.
+func (s *ProjectUsage) GetUserFreeRelayUsedSeconds() NilInt64 {
+	return s.UserFreeRelayUsedSeconds
+}
+
+// SetMachinesUsed sets the value of MachinesUsed.
+func (s *ProjectUsage) SetMachinesUsed(val int32) {
+	s.MachinesUsed = val
+}
+
+// SetMachineGroupsUsed sets the value of MachineGroupsUsed.
+func (s *ProjectUsage) SetMachineGroupsUsed(val int32) {
+	s.MachineGroupsUsed = val
+}
+
+// SetDirectoryGroupsUsed sets the value of DirectoryGroupsUsed.
+func (s *ProjectUsage) SetDirectoryGroupsUsed(val int32) {
+	s.DirectoryGroupsUsed = val
+}
+
+// SetRelayUsedSeconds sets the value of RelayUsedSeconds.
+func (s *ProjectUsage) SetRelayUsedSeconds(val int64) {
+	s.RelayUsedSeconds = val
+}
+
+// SetRelayLimitSeconds sets the value of RelayLimitSeconds.
+func (s *ProjectUsage) SetRelayLimitSeconds(val NilInt64) {
+	s.RelayLimitSeconds = val
+}
+
+// SetRelayResetAt sets the value of RelayResetAt.
+func (s *ProjectUsage) SetRelayResetAt(val time.Time) {
+	s.RelayResetAt = val
+}
+
+// SetActiveRelaySessions sets the value of ActiveRelaySessions.
+func (s *ProjectUsage) SetActiveRelaySessions(val int32) {
+	s.ActiveRelaySessions = val
+}
+
+// SetUserFreeRelayUsedSeconds sets the value of UserFreeRelayUsedSeconds.
+func (s *ProjectUsage) SetUserFreeRelayUsedSeconds(val NilInt64) {
+	s.UserFreeRelayUsedSeconds = val
 }
 
 type PublicKey string
@@ -7878,6 +9240,260 @@ func (s *SigningKey) SetKeyID(val string) {
 // SetPublicKey sets the value of PublicKey.
 func (s *SigningKey) SetPublicKey(val PublicKey) {
 	s.PublicKey = val
+}
+
+// Ref: #/components/schemas/SubscriptionBillingInterval
+type SubscriptionBillingInterval string
+
+const (
+	SubscriptionBillingIntervalMonth SubscriptionBillingInterval = "month"
+	SubscriptionBillingIntervalYear  SubscriptionBillingInterval = "year"
+)
+
+// AllValues returns all SubscriptionBillingInterval values.
+func (SubscriptionBillingInterval) AllValues() []SubscriptionBillingInterval {
+	return []SubscriptionBillingInterval{
+		SubscriptionBillingIntervalMonth,
+		SubscriptionBillingIntervalYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SubscriptionBillingInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case SubscriptionBillingIntervalMonth:
+		return []byte(s), nil
+	case SubscriptionBillingIntervalYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SubscriptionBillingInterval) UnmarshalText(data []byte) error {
+	switch SubscriptionBillingInterval(data) {
+	case SubscriptionBillingIntervalMonth:
+		*s = SubscriptionBillingIntervalMonth
+		return nil
+	case SubscriptionBillingIntervalYear:
+		*s = SubscriptionBillingIntervalYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SubscriptionCheckoutResponse
+type SubscriptionCheckoutResponse struct {
+	Subscription      ProjectSubscriptionResource `json:"subscription"`
+	CheckoutSessionID uuid.UUID                   `json:"checkout_session_id"`
+	OrderID           NilUUID                     `json:"order_id"`
+}
+
+// GetSubscription returns the value of Subscription.
+func (s *SubscriptionCheckoutResponse) GetSubscription() ProjectSubscriptionResource {
+	return s.Subscription
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *SubscriptionCheckoutResponse) GetCheckoutSessionID() uuid.UUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *SubscriptionCheckoutResponse) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// SetSubscription sets the value of Subscription.
+func (s *SubscriptionCheckoutResponse) SetSubscription(val ProjectSubscriptionResource) {
+	s.Subscription = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *SubscriptionCheckoutResponse) SetCheckoutSessionID(val uuid.UUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *SubscriptionCheckoutResponse) SetOrderID(val NilUUID) {
+	s.OrderID = val
+}
+
+// Ref: #/components/schemas/SubscriptionEntitlementSource
+type SubscriptionEntitlementSource string
+
+const (
+	SubscriptionEntitlementSourceDefault      SubscriptionEntitlementSource = "default"
+	SubscriptionEntitlementSourceSubscription SubscriptionEntitlementSource = "subscription"
+	SubscriptionEntitlementSourceGrant        SubscriptionEntitlementSource = "grant"
+)
+
+// AllValues returns all SubscriptionEntitlementSource values.
+func (SubscriptionEntitlementSource) AllValues() []SubscriptionEntitlementSource {
+	return []SubscriptionEntitlementSource{
+		SubscriptionEntitlementSourceDefault,
+		SubscriptionEntitlementSourceSubscription,
+		SubscriptionEntitlementSourceGrant,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SubscriptionEntitlementSource) MarshalText() ([]byte, error) {
+	switch s {
+	case SubscriptionEntitlementSourceDefault:
+		return []byte(s), nil
+	case SubscriptionEntitlementSourceSubscription:
+		return []byte(s), nil
+	case SubscriptionEntitlementSourceGrant:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SubscriptionEntitlementSource) UnmarshalText(data []byte) error {
+	switch SubscriptionEntitlementSource(data) {
+	case SubscriptionEntitlementSourceDefault:
+		*s = SubscriptionEntitlementSourceDefault
+		return nil
+	case SubscriptionEntitlementSourceSubscription:
+		*s = SubscriptionEntitlementSourceSubscription
+		return nil
+	case SubscriptionEntitlementSourceGrant:
+		*s = SubscriptionEntitlementSourceGrant
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SubscriptionFailureReason
+type SubscriptionFailureReason string
+
+const (
+	SubscriptionFailureReasonCheckoutExpired SubscriptionFailureReason = "checkout_expired"
+	SubscriptionFailureReasonOrderDeclined   SubscriptionFailureReason = "order_declined"
+	SubscriptionFailureReasonOrderCanceled   SubscriptionFailureReason = "order_canceled"
+	SubscriptionFailureReasonOrderExpired    SubscriptionFailureReason = "order_expired"
+)
+
+// AllValues returns all SubscriptionFailureReason values.
+func (SubscriptionFailureReason) AllValues() []SubscriptionFailureReason {
+	return []SubscriptionFailureReason{
+		SubscriptionFailureReasonCheckoutExpired,
+		SubscriptionFailureReasonOrderDeclined,
+		SubscriptionFailureReasonOrderCanceled,
+		SubscriptionFailureReasonOrderExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SubscriptionFailureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SubscriptionFailureReasonCheckoutExpired:
+		return []byte(s), nil
+	case SubscriptionFailureReasonOrderDeclined:
+		return []byte(s), nil
+	case SubscriptionFailureReasonOrderCanceled:
+		return []byte(s), nil
+	case SubscriptionFailureReasonOrderExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SubscriptionFailureReason) UnmarshalText(data []byte) error {
+	switch SubscriptionFailureReason(data) {
+	case SubscriptionFailureReasonCheckoutExpired:
+		*s = SubscriptionFailureReasonCheckoutExpired
+		return nil
+	case SubscriptionFailureReasonOrderDeclined:
+		*s = SubscriptionFailureReasonOrderDeclined
+		return nil
+	case SubscriptionFailureReasonOrderCanceled:
+		*s = SubscriptionFailureReasonOrderCanceled
+		return nil
+	case SubscriptionFailureReasonOrderExpired:
+		*s = SubscriptionFailureReasonOrderExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SubscriptionStatus
+type SubscriptionStatus string
+
+const (
+	SubscriptionStatusFree      SubscriptionStatus = "free"
+	SubscriptionStatusPending   SubscriptionStatus = "pending"
+	SubscriptionStatusActive    SubscriptionStatus = "active"
+	SubscriptionStatusSuspended SubscriptionStatus = "suspended"
+	SubscriptionStatusFailed    SubscriptionStatus = "failed"
+	SubscriptionStatusEnded     SubscriptionStatus = "ended"
+)
+
+// AllValues returns all SubscriptionStatus values.
+func (SubscriptionStatus) AllValues() []SubscriptionStatus {
+	return []SubscriptionStatus{
+		SubscriptionStatusFree,
+		SubscriptionStatusPending,
+		SubscriptionStatusActive,
+		SubscriptionStatusSuspended,
+		SubscriptionStatusFailed,
+		SubscriptionStatusEnded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SubscriptionStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case SubscriptionStatusFree:
+		return []byte(s), nil
+	case SubscriptionStatusPending:
+		return []byte(s), nil
+	case SubscriptionStatusActive:
+		return []byte(s), nil
+	case SubscriptionStatusSuspended:
+		return []byte(s), nil
+	case SubscriptionStatusFailed:
+		return []byte(s), nil
+	case SubscriptionStatusEnded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SubscriptionStatus) UnmarshalText(data []byte) error {
+	switch SubscriptionStatus(data) {
+	case SubscriptionStatusFree:
+		*s = SubscriptionStatusFree
+		return nil
+	case SubscriptionStatusPending:
+		*s = SubscriptionStatusPending
+		return nil
+	case SubscriptionStatusActive:
+		*s = SubscriptionStatusActive
+		return nil
+	case SubscriptionStatusSuspended:
+		*s = SubscriptionStatusSuspended
+		return nil
+	case SubscriptionStatusFailed:
+		*s = SubscriptionStatusFailed
+		return nil
+	case SubscriptionStatusEnded:
+		*s = SubscriptionStatusEnded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Metric detail level requested for watched telemetry samples.

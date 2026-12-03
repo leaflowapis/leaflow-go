@@ -1948,8 +1948,12 @@ type PeerAuthorization struct {
 	// Each end stops sending application data when the lease runs out, and goes
 	// on once it holds a later one.
 	LeaseExpiresAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=lease_expires_at,json=leaseExpiresAt,proto3" json:"lease_expires_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// True when this PeerConnection uses a TURN relay rather than direct
+	// connectivity. Signed by the service so lease renewals account for relay
+	// usage without trusting the client.
+	Relay         bool `protobuf:"varint,12,opt,name=relay,proto3" json:"relay,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PeerAuthorization) Reset() {
@@ -2057,6 +2061,13 @@ func (x *PeerAuthorization) GetLeaseExpiresAt() *timestamppb.Timestamp {
 		return x.LeaseExpiresAt
 	}
 	return nil
+}
+
+func (x *PeerAuthorization) GetRelay() bool {
+	if x != nil {
+		return x.Relay
+	}
+	return false
 }
 
 var File_leaflow_fleet_dataplane_transport_v1_transport_proto protoreflect.FileDescriptor
@@ -2169,7 +2180,7 @@ const file_leaflow_fleet_dataplane_transport_v1_transport_proto_rawDesc = "" +
 	"\x17SignedPeerAuthorization\x12\x15\n" +
 	"\x06key_id\x18\x01 \x01(\tR\x05keyId\x12$\n" +
 	"\rauthorization\x18\x02 \x01(\fR\rauthorization\x12\x1c\n" +
-	"\tsignature\x18\x03 \x01(\fR\tsignature\"\xc2\x04\n" +
+	"\tsignature\x18\x03 \x01(\fR\tsignature\"\xd8\x04\n" +
 	"\x11PeerAuthorization\x12\x16\n" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x1d\n" +
 	"\n" +
@@ -2185,7 +2196,8 @@ const file_leaflow_fleet_dataplane_transport_v1_transport_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12D\n" +
-	"\x10lease_expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\x0eleaseExpiresAt*\x9d\x02\n" +
+	"\x10lease_expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\x0eleaseExpiresAt\x12\x14\n" +
+	"\x05relay\x18\f \x01(\bR\x05relay*\x9d\x02\n" +
 	"\x18ChannelOpenFailureReason\x12+\n" +
 	"'CHANNEL_OPEN_FAILURE_REASON_UNSPECIFIED\x10\x00\x12;\n" +
 	"7CHANNEL_OPEN_FAILURE_REASON_ADMINISTRATIVELY_PROHIBITED\x10\x01\x12.\n" +

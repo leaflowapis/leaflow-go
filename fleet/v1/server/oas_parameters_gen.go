@@ -4148,6 +4148,10 @@ func decodeGetSessionParams(args [1]string, argsEscaped bool, r *http.Request) (
 // GetSessionRtcConfigurationParams is parameters of get-session-rtc-configuration operation.
 type GetSessionRtcConfigurationParams struct {
 	SessionId string
+	// When false (default), returns STUN-only servers for direct peer-to-peer connectivity. When true,
+	// validates the project's relay allowance and returns TURN relay servers with
+	// `ice_transport_policy=relay`.
+	Relay OptBool `json:",omitempty,omitzero"`
 }
 
 func unpackGetSessionRtcConfigurationParams(packed middleware.Parameters) (params GetSessionRtcConfigurationParams) {
@@ -4158,10 +4162,20 @@ func unpackGetSessionRtcConfigurationParams(packed middleware.Parameters) (param
 		}
 		params.SessionId = packed[key].(string)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "relay",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Relay = v.(OptBool)
+		}
+	}
 	return params
 }
 
 func decodeGetSessionRtcConfigurationParams(args [1]string, argsEscaped bool, r *http.Request) (params GetSessionRtcConfigurationParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: sessionId.
 	if err := func() error {
 		param := args[0]
@@ -4224,6 +4238,52 @@ func decodeGetSessionRtcConfigurationParams(args [1]string, argsEscaped bool, r 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "sessionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Set default value for query: relay.
+	{
+		val := bool(false)
+		params.Relay.SetTo(val)
+	}
+	// Decode query: relay.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "relay",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotRelayVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRelayVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Relay.SetTo(paramsDotRelayVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "relay",
+			In:   "query",
 			Err:  err,
 		}
 	}

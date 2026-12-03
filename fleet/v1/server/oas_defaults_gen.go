@@ -23,10 +23,58 @@ func (s *CallToolRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *ChangeSubscriptionRequest) setDefaults() {
+	{
+		val := SubscriptionBillingInterval("month")
+		s.Interval.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CheckoutOptions) setDefaults() {
+	{
+		val := CheckoutOptionsMode("automatic")
+		s.Mode.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.AutoRenew.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CreateMachineRegistrationRequest) setDefaults() {
 	{
 		val := int64(3600)
 		s.ExpiresInSeconds.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateParticipantRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.Relay.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreatePeerConnectionRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.Relay.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateSubscriptionRequest) setDefaults() {
+	{
+		val := SubscriptionBillingInterval("month")
+		s.Interval.SetTo(val)
+	}
+	{
+		val := int32(1)
+		s.IntervalCount.SetTo(val)
 	}
 }
 

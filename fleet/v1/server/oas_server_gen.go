@@ -73,6 +73,21 @@ type Handler interface {
 	//
 	// POST /api/v1/machines/{machineId}/tools:call
 	CallTool(ctx context.Context, req *CallToolRequest, params CallToolParams) (*CallToolResponse, error)
+	// CancelSubscriptionChange implements cancel-subscription-change operation.
+	//
+	// Cancels an open or scheduled plan change on the project's active subscription. Requires
+	// `fleet:subscription.manage`.
+	//
+	// POST /api/v1/subscription:cancel-change
+	CancelSubscriptionChange(ctx context.Context) (*ProjectSubscriptionResource, error)
+	// ChangeSubscription implements change-subscription operation.
+	//
+	// Starts a Billing modification checkout to switch an active subscription to another active paid plan.
+	// Requires `fleet:subscription.manage`. Upgrades (higher rank) default to `immediate`; downgrades
+	// (lower rank) default to `period_end`.
+	//
+	// POST /api/v1/subscription:change
+	ChangeSubscription(ctx context.Context, req *ChangeSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
 	// CloseSession implements close-session operation.
 	//
 	// Ends the session in order: its applications are asked to exit and get a grace period before the
@@ -264,6 +279,21 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, req *CreateSessionRequest) (*SessionResource, error)
+	// CreateSubscription implements create-subscription operation.
+	//
+	// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
+	// `fleet:subscription.manage`. Returns 202 with the Checkout Session ID; complete deferred checkout
+	// through Billing (where promotion codes and payment methods are applied).
+	//
+	// Fails with:
+	//
+	//  - `PLAN_NOT_FOUND` when `plan_id` does not exist;
+	//  - `PLAN_NOT_PURCHASABLE` when the plan is the default free plan or inactive;
+	//  - `SUBSCRIPTION_ALREADY_ACTIVE` (409) when the project already has a pending, active, or suspended
+	//    subscription.
+	//
+	// POST /api/v1/subscription
+	CreateSubscription(ctx context.Context, req *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
 	// DeleteDirectoryGroup implements delete-directory-group operation.
 	//
 	// Removes the group from the directory. Machines stop resolving it once cached entries are
@@ -516,10 +546,24 @@ type Handler interface {
 	// Fails with:
 	//
 	//  - `SESSION_CLOSED` when the session has ended;
-	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session.
+	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session;
+	//  - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
+	//    relayed graphical sessions;
+	//  - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
+	//    allowance;
+	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
+	//    connection limit.
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
+	// GetSubscription implements get-subscription operation.
+	//
+	// Returns the current project's effective plan, underlying subscription state, and live quota and
+	// relay usage. When a project's subscription is suspended due to billing arrears, the effective `plan`
+	// falls back to the default plan without deleting existing machines or data.
+	//
+	// GET /api/v1/subscription
+	GetSubscription(ctx context.Context) (*ProjectSubscriptionResource, error)
 	// ListDirectoryAccounts implements list-directory-accounts operation.
 	//
 	// Returns the directory accounts of the project's members, ordered by username. A member who has never
@@ -582,6 +626,14 @@ type Handler interface {
 	//
 	// GET /api/v1/machines
 	ListMachines(ctx context.Context, params ListMachinesParams) (*MachineList, error)
+	// ListPlans implements list-plans operation.
+	//
+	// Lists active Fleet plans ordered by rank, including the default free plan and paid plans. Fleet does
+	// not store or return prices or currencies; use `billing_plan_id` (and optional `billing_price_ids`)
+	// with the Billing API to query live prices, currencies, and checkout previews.
+	//
+	// GET /api/v1/plans
+	ListPlans(ctx context.Context) (*PlanList, error)
 	// ListPrivilegeAutoApprovals implements list-privilege-auto-approvals operation.
 	//
 	// Returns the caller's automatic approvals on the machines of the current project that are in effect,

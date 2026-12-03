@@ -1155,6 +1155,65 @@ func (x *SuppressOutput) GetAllowDisplayUpdates() bool {
 	return false
 }
 
+// Bandwidth and frame rate limits for graphical updates over relayed
+// connections. Carried in the participant's signed authorization; omitted when
+// unlimited.
+type DrawPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Maximum sustained drawing bitrate in kilobits per second when the active
+	// PeerConnection uses a TURN relay. 0 means unlimited.
+	RelayMaxBitrateKbps uint32 `protobuf:"varint,1,opt,name=relay_max_bitrate_kbps,json=relayMaxBitrateKbps,proto3" json:"relay_max_bitrate_kbps,omitempty"`
+	// Maximum drawing frame rate when the active PeerConnection uses a TURN
+	// relay. 0 means unlimited.
+	RelayMaxFps   uint32 `protobuf:"varint,2,opt,name=relay_max_fps,json=relayMaxFps,proto3" json:"relay_max_fps,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DrawPolicy) Reset() {
+	*x = DrawPolicy{}
+	mi := &file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DrawPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DrawPolicy) ProtoMessage() {}
+
+func (x *DrawPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DrawPolicy.ProtoReflect.Descriptor instead.
+func (*DrawPolicy) Descriptor() ([]byte, []int) {
+	return file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *DrawPolicy) GetRelayMaxBitrateKbps() uint32 {
+	if x != nil {
+		return x.RelayMaxBitrateKbps
+	}
+	return 0
+}
+
+func (x *DrawPolicy) GetRelayMaxFps() uint32 {
+	if x != nil {
+		return x.RelayMaxFps
+	}
+	return 0
+}
+
 var File_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto protoreflect.FileDescriptor
 
 const file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDesc = "" +
@@ -1234,7 +1293,11 @@ const file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDesc = "
 	"\rWindowRefresh\x12\x1b\n" +
 	"\twindow_id\x18\x01 \x01(\x04R\bwindowId\"D\n" +
 	"\x0eSuppressOutput\x122\n" +
-	"\x15allow_display_updates\x18\x01 \x01(\bR\x13allowDisplayUpdates*\xb2\x01\n" +
+	"\x15allow_display_updates\x18\x01 \x01(\bR\x13allowDisplayUpdates\"e\n" +
+	"\n" +
+	"DrawPolicy\x123\n" +
+	"\x16relay_max_bitrate_kbps\x18\x01 \x01(\rR\x13relayMaxBitrateKbps\x12\"\n" +
+	"\rrelay_max_fps\x18\x02 \x01(\rR\vrelayMaxFps*\xb2\x01\n" +
 	"\bEncoding\x12\x18\n" +
 	"\x14ENCODING_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fENCODING_RAW\x10\x01\x12\x16\n" +
@@ -1258,7 +1321,7 @@ func file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDescGZIP(
 }
 
 var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_goTypes = []any{
 	(Encoding)(0),            // 0: leaflow.fleet.dataplane.virtualdesktop.draw.v1.Encoding
 	(*ClientMessage)(nil),    // 1: leaflow.fleet.dataplane.virtualdesktop.draw.v1.ClientMessage
@@ -1274,7 +1337,8 @@ var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_goTypes = []a
 	(*FrameAcknowledge)(nil), // 11: leaflow.fleet.dataplane.virtualdesktop.draw.v1.FrameAcknowledge
 	(*WindowRefresh)(nil),    // 12: leaflow.fleet.dataplane.virtualdesktop.draw.v1.WindowRefresh
 	(*SuppressOutput)(nil),   // 13: leaflow.fleet.dataplane.virtualdesktop.draw.v1.SuppressOutput
-	(*v1.Size)(nil),          // 14: leaflow.fleet.dataplane.virtualdesktop.display.v1.Size
+	(*DrawPolicy)(nil),       // 14: leaflow.fleet.dataplane.virtualdesktop.draw.v1.DrawPolicy
+	(*v1.Size)(nil),          // 15: leaflow.fleet.dataplane.virtualdesktop.display.v1.Size
 }
 var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_depIdxs = []int32{
 	4,  // 0: leaflow.fleet.dataplane.virtualdesktop.draw.v1.ClientMessage.client_hello:type_name -> leaflow.fleet.dataplane.virtualdesktop.draw.v1.ClientHello
@@ -1290,7 +1354,7 @@ var file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_depIdxs = []i
 	0,  // 10: leaflow.fleet.dataplane.virtualdesktop.draw.v1.ServerHello.encodings:type_name -> leaflow.fleet.dataplane.virtualdesktop.draw.v1.Encoding
 	7,  // 11: leaflow.fleet.dataplane.virtualdesktop.draw.v1.FrameStart.references:type_name -> leaflow.fleet.dataplane.virtualdesktop.draw.v1.FrameReference
 	0,  // 12: leaflow.fleet.dataplane.virtualdesktop.draw.v1.WindowDraw.encoding:type_name -> leaflow.fleet.dataplane.virtualdesktop.draw.v1.Encoding
-	14, // 13: leaflow.fleet.dataplane.virtualdesktop.draw.v1.WindowDraw.scaled_size:type_name -> leaflow.fleet.dataplane.virtualdesktop.display.v1.Size
+	15, // 13: leaflow.fleet.dataplane.virtualdesktop.draw.v1.WindowDraw.scaled_size:type_name -> leaflow.fleet.dataplane.virtualdesktop.display.v1.Size
 	14, // [14:14] is the sub-list for method output_type
 	14, // [14:14] is the sub-list for method input_type
 	14, // [14:14] is the sub-list for extension type_name
@@ -1324,7 +1388,7 @@ func file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDesc), len(file_leaflow_fleet_dataplane_virtualdesktop_draw_v1_draw_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

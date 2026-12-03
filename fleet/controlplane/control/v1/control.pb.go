@@ -182,6 +182,8 @@ const (
 	ParticipantEndReason_PARTICIPANT_END_REASON_USER_INACTIVE ParticipantEndReason = 11
 	// Deletion of the machine's project was requested.
 	ParticipantEndReason_PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED ParticipantEndReason = 12
+	// The project or account exhausted its relay allowance.
+	ParticipantEndReason_PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED ParticipantEndReason = 13
 )
 
 // Enum value maps for ParticipantEndReason.
@@ -200,6 +202,7 @@ var (
 		10: "PARTICIPANT_END_REASON_MEMBERSHIP_ENDED",
 		11: "PARTICIPANT_END_REASON_USER_INACTIVE",
 		12: "PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED",
+		13: "PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED",
 	}
 	ParticipantEndReason_value = map[string]int32{
 		"PARTICIPANT_END_REASON_UNSPECIFIED":                0,
@@ -215,6 +218,7 @@ var (
 		"PARTICIPANT_END_REASON_MEMBERSHIP_ENDED":           10,
 		"PARTICIPANT_END_REASON_USER_INACTIVE":              11,
 		"PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED": 12,
+		"PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED":       13,
 	}
 )
 
@@ -2463,7 +2467,7 @@ const file_leaflow_fleet_controlplane_control_v1_control_proto_rawDesc = "" +
 	"\x1dCLOSE_REASON_POLICY_VIOLATION\x10\x10\x12\x1f\n" +
 	"\x1bCLOSE_REASON_INTERNAL_ERROR\x10\x11\x12\x1b\n" +
 	"\x17CLOSE_REASON_OVERLOADED\x10\x12\x12\"\n" +
-	"\x1eCLOSE_REASON_ENDPOINT_TOO_SLOW\x10\x13*\xc2\x04\n" +
+	"\x1eCLOSE_REASON_ENDPOINT_TOO_SLOW\x10\x13*\xf3\x04\n" +
 	"\x14ParticipantEndReason\x12&\n" +
 	"\"PARTICIPANT_END_REASON_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPARTICIPANT_END_REASON_LEFT\x10\x01\x12\"\n" +
@@ -2478,7 +2482,8 @@ const file_leaflow_fleet_controlplane_control_v1_control_proto_rawDesc = "" +
 	"'PARTICIPANT_END_REASON_MEMBERSHIP_ENDED\x10\n" +
 	"\x12(\n" +
 	"$PARTICIPANT_END_REASON_USER_INACTIVE\x10\v\x125\n" +
-	"1PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED\x10\f2\x95\x04\n" +
+	"1PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED\x10\f\x12/\n" +
+	"+PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED\x10\r2\x95\x04\n" +
 	"\x12ParticipantService\x12\x9b\x01\n" +
 	"\x11AttachParticipant\x12?.leaflow.fleet.controlplane.control.v1.AttachParticipantRequest\x1a@.leaflow.fleet.controlplane.control.v1.AttachParticipantResponse\"\x03\x90\x02\x02\x12\xc2\x01\n" +
 	"\x1eUpdateParticipantAuthorization\x12L.leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationRequest\x1aM.leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationResponse\"\x03\x90\x02\x02\x12\x9b\x01\n" +

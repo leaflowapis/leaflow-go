@@ -1730,9 +1730,11 @@ type FileTransferPolicy struct {
 	// Maximum entries allowed in one offer, including directories. 0 means
 	// unlimited; no narrower entry cap may be imposed from control-message size
 	// limits, as manifests stream over flow-controlled `content` channels.
-	MaxEntries    uint32 `protobuf:"varint,4,opt,name=max_entries,json=maxEntries,proto3" json:"max_entries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MaxEntries uint32 `protobuf:"varint,4,opt,name=max_entries,json=maxEntries,proto3" json:"max_entries,omitempty"`
+	// Maximum size of a single regular file in bytes. 0 means unlimited.
+	MaxFileSizeBytes uint64 `protobuf:"varint,5,opt,name=max_file_size_bytes,json=maxFileSizeBytes,proto3" json:"max_file_size_bytes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *FileTransferPolicy) Reset() {
@@ -1789,6 +1791,13 @@ func (x *FileTransferPolicy) GetFileSystemAllowed() bool {
 func (x *FileTransferPolicy) GetMaxEntries() uint32 {
 	if x != nil {
 		return x.MaxEntries
+	}
+	return 0
+}
+
+func (x *FileTransferPolicy) GetMaxFileSizeBytes() uint64 {
+	if x != nil {
+		return x.MaxFileSizeBytes
 	}
 	return 0
 }
@@ -1905,13 +1914,14 @@ const file_leaflow_fleet_dataplane_filetransfer_v1_filetransfer_proto_rawDesc = 
 	"\x16CreateFileOfferRequest\x12\x14\n" +
 	"\x05paths\x18\x01 \x03(\tR\x05paths\"k\n" +
 	"\x17CreateFileOfferResponse\x12P\n" +
-	"\x05offer\x18\x01 \x01(\v2:.leaflow.fleet.dataplane.filetransfer.v1.FileTransferOfferR\x05offer\"\xb7\x01\n" +
+	"\x05offer\x18\x01 \x01(\v2:.leaflow.fleet.dataplane.filetransfer.v1.FileTransferOfferR\x05offer\"\xe6\x01\n" +
 	"\x12FileTransferPolicy\x12%\n" +
 	"\x0eupload_allowed\x18\x01 \x01(\bR\ruploadAllowed\x12)\n" +
 	"\x10download_allowed\x18\x02 \x01(\bR\x0fdownloadAllowed\x12.\n" +
 	"\x13file_system_allowed\x18\x03 \x01(\bR\x11fileSystemAllowed\x12\x1f\n" +
 	"\vmax_entries\x18\x04 \x01(\rR\n" +
-	"maxEntries*r\n" +
+	"maxEntries\x12-\n" +
+	"\x13max_file_size_bytes\x18\x05 \x01(\x04R\x10maxFileSizeBytes*r\n" +
 	"\bFileType\x12\x19\n" +
 	"\x15FILE_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11FILE_TYPE_REGULAR\x10\x01\x12\x17\n" +

@@ -93,6 +93,27 @@ func (UnimplementedHandler) CallTool(ctx context.Context, req *CallToolRequest, 
 	return r, ht.ErrNotImplemented
 }
 
+// CancelSubscriptionChange implements cancel-subscription-change operation.
+//
+// Cancels an open or scheduled plan change on the project's active subscription. Requires
+// `fleet:subscription.manage`.
+//
+// POST /api/v1/subscription:cancel-change
+func (UnimplementedHandler) CancelSubscriptionChange(ctx context.Context) (r *ProjectSubscriptionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ChangeSubscription implements change-subscription operation.
+//
+// Starts a Billing modification checkout to switch an active subscription to another active paid plan.
+// Requires `fleet:subscription.manage`. Upgrades (higher rank) default to `immediate`; downgrades
+// (lower rank) default to `period_end`.
+//
+// POST /api/v1/subscription:change
+func (UnimplementedHandler) ChangeSubscription(ctx context.Context, req *ChangeSubscriptionRequest) (r *SubscriptionCheckoutResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CloseSession implements close-session operation.
 //
 // Ends the session in order: its applications are asked to exit and get a grace period before the
@@ -311,6 +332,24 @@ func (UnimplementedHandler) CreatePeerConnectionCandidates(ctx context.Context, 
 //
 // POST /api/v1/sessions
 func (UnimplementedHandler) CreateSession(ctx context.Context, req *CreateSessionRequest) (r *SessionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateSubscription implements create-subscription operation.
+//
+// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
+// `fleet:subscription.manage`. Returns 202 with the Checkout Session ID; complete deferred checkout
+// through Billing (where promotion codes and payment methods are applied).
+//
+// Fails with:
+//
+//   - `PLAN_NOT_FOUND` when `plan_id` does not exist;
+//   - `PLAN_NOT_PURCHASABLE` when the plan is the default free plan or inactive;
+//   - `SUBSCRIPTION_ALREADY_ACTIVE` (409) when the project already has a pending, active, or suspended
+//     subscription.
+//
+// POST /api/v1/subscription
+func (UnimplementedHandler) CreateSubscription(ctx context.Context, req *CreateSubscriptionRequest) (r *SubscriptionCheckoutResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -647,10 +686,27 @@ func (UnimplementedHandler) GetSession(ctx context.Context, params GetSessionPar
 // Fails with:
 //
 //   - `SESSION_CLOSED` when the session has ended;
-//   - `SESSION_ACCESS_DENIED` when the caller may not join the session.
+//   - `SESSION_ACCESS_DENIED` when the caller may not join the session;
+//   - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
+//     relayed graphical sessions;
+//   - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
+//     allowance;
+//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
+//     connection limit.
 //
 // GET /api/v1/sessions/{sessionId}/rtc-configuration
 func (UnimplementedHandler) GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (r *RtcConfiguration, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSubscription implements get-subscription operation.
+//
+// Returns the current project's effective plan, underlying subscription state, and live quota and
+// relay usage. When a project's subscription is suspended due to billing arrears, the effective `plan`
+// falls back to the default plan without deleting existing machines or data.
+//
+// GET /api/v1/subscription
+func (UnimplementedHandler) GetSubscription(ctx context.Context) (r *ProjectSubscriptionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -740,6 +796,17 @@ func (UnimplementedHandler) ListMachineRegistrations(ctx context.Context, params
 //
 // GET /api/v1/machines
 func (UnimplementedHandler) ListMachines(ctx context.Context, params ListMachinesParams) (r *MachineList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListPlans implements list-plans operation.
+//
+// Lists active Fleet plans ordered by rank, including the default free plan and paid plans. Fleet does
+// not store or return prices or currencies; use `billing_plan_id` (and optional `billing_price_ids`)
+// with the Billing API to query live prices, currencies, and checkout previews.
+//
+// GET /api/v1/plans
+func (UnimplementedHandler) ListPlans(ctx context.Context) (r *PlanList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

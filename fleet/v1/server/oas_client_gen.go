@@ -94,6 +94,21 @@ type Invoker interface {
 	//
 	// POST /api/v1/machines/{machineId}/tools:call
 	CallTool(ctx context.Context, request *CallToolRequest, params CallToolParams) (*CallToolResponse, error)
+	// CancelSubscriptionChange invokes cancel-subscription-change operation.
+	//
+	// Cancels an open or scheduled plan change on the project's active subscription. Requires
+	// `fleet:subscription.manage`.
+	//
+	// POST /api/v1/subscription:cancel-change
+	CancelSubscriptionChange(ctx context.Context) (*ProjectSubscriptionResource, error)
+	// ChangeSubscription invokes change-subscription operation.
+	//
+	// Starts a Billing modification checkout to switch an active subscription to another active paid plan.
+	// Requires `fleet:subscription.manage`. Upgrades (higher rank) default to `immediate`; downgrades
+	// (lower rank) default to `period_end`.
+	//
+	// POST /api/v1/subscription:change
+	ChangeSubscription(ctx context.Context, request *ChangeSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
 	// CloseSession invokes close-session operation.
 	//
 	// Ends the session in order: its applications are asked to exit and get a grace period before the
@@ -285,6 +300,21 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, request *CreateSessionRequest) (*SessionResource, error)
+	// CreateSubscription invokes create-subscription operation.
+	//
+	// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
+	// `fleet:subscription.manage`. Returns 202 with the Checkout Session ID; complete deferred checkout
+	// through Billing (where promotion codes and payment methods are applied).
+	//
+	// Fails with:
+	//
+	//  - `PLAN_NOT_FOUND` when `plan_id` does not exist;
+	//  - `PLAN_NOT_PURCHASABLE` when the plan is the default free plan or inactive;
+	//  - `SUBSCRIPTION_ALREADY_ACTIVE` (409) when the project already has a pending, active, or suspended
+	//    subscription.
+	//
+	// POST /api/v1/subscription
+	CreateSubscription(ctx context.Context, request *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
 	// DeleteDirectoryGroup invokes delete-directory-group operation.
 	//
 	// Removes the group from the directory. Machines stop resolving it once cached entries are
@@ -537,10 +567,24 @@ type Invoker interface {
 	// Fails with:
 	//
 	//  - `SESSION_CLOSED` when the session has ended;
-	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session.
+	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session;
+	//  - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
+	//    relayed graphical sessions;
+	//  - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
+	//    allowance;
+	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
+	//    connection limit.
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
+	// GetSubscription invokes get-subscription operation.
+	//
+	// Returns the current project's effective plan, underlying subscription state, and live quota and
+	// relay usage. When a project's subscription is suspended due to billing arrears, the effective `plan`
+	// falls back to the default plan without deleting existing machines or data.
+	//
+	// GET /api/v1/subscription
+	GetSubscription(ctx context.Context) (*ProjectSubscriptionResource, error)
 	// ListDirectoryAccounts invokes list-directory-accounts operation.
 	//
 	// Returns the directory accounts of the project's members, ordered by username. A member who has never
@@ -603,6 +647,14 @@ type Invoker interface {
 	//
 	// GET /api/v1/machines
 	ListMachines(ctx context.Context, params ListMachinesParams) (*MachineList, error)
+	// ListPlans invokes list-plans operation.
+	//
+	// Lists active Fleet plans ordered by rank, including the default free plan and paid plans. Fleet does
+	// not store or return prices or currencies; use `billing_plan_id` (and optional `billing_price_ids`)
+	// with the Billing API to query live prices, currencies, and checkout previews.
+	//
+	// GET /api/v1/plans
+	ListPlans(ctx context.Context) (*PlanList, error)
 	// ListPrivilegeAutoApprovals invokes list-privilege-auto-approvals operation.
 	//
 	// Returns the caller's automatic approvals on the machines of the current project that are in effect,
@@ -1771,6 +1823,247 @@ func (c *Client) sendCallTool(ctx context.Context, request *CallToolRequest, par
 
 	stage = "DecodeResponse"
 	result, err := decodeCallToolResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CancelSubscriptionChange invokes cancel-subscription-change operation.
+//
+// Cancels an open or scheduled plan change on the project's active subscription. Requires
+// `fleet:subscription.manage`.
+//
+// POST /api/v1/subscription:cancel-change
+func (c *Client) CancelSubscriptionChange(ctx context.Context) (*ProjectSubscriptionResource, error) {
+	res, err := c.sendCancelSubscriptionChange(ctx)
+	return res, err
+}
+
+func (c *Client) sendCancelSubscriptionChange(ctx context.Context) (res *ProjectSubscriptionResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("cancel-subscription-change"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/subscription:cancel-change"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CancelSubscriptionChangeOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/subscription:cancel-change"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CancelSubscriptionChangeOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCancelSubscriptionChangeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ChangeSubscription invokes change-subscription operation.
+//
+// Starts a Billing modification checkout to switch an active subscription to another active paid plan.
+// Requires `fleet:subscription.manage`. Upgrades (higher rank) default to `immediate`; downgrades
+// (lower rank) default to `period_end`.
+//
+// POST /api/v1/subscription:change
+func (c *Client) ChangeSubscription(ctx context.Context, request *ChangeSubscriptionRequest) (*SubscriptionCheckoutResponse, error) {
+	res, err := c.sendChangeSubscription(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendChangeSubscription(ctx context.Context, request *ChangeSubscriptionRequest) (res *SubscriptionCheckoutResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("change-subscription"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/subscription:change"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ChangeSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/subscription:change"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeChangeSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ChangeSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeChangeSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3321,6 +3614,140 @@ func (c *Client) sendCreateSession(ctx context.Context, request *CreateSessionRe
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateSessionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateSubscription invokes create-subscription operation.
+//
+// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
+// `fleet:subscription.manage`. Returns 202 with the Checkout Session ID; complete deferred checkout
+// through Billing (where promotion codes and payment methods are applied).
+//
+// Fails with:
+//
+//   - `PLAN_NOT_FOUND` when `plan_id` does not exist;
+//   - `PLAN_NOT_PURCHASABLE` when the plan is the default free plan or inactive;
+//   - `SUBSCRIPTION_ALREADY_ACTIVE` (409) when the project already has a pending, active, or suspended
+//     subscription.
+//
+// POST /api/v1/subscription
+func (c *Client) CreateSubscription(ctx context.Context, request *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error) {
+	res, err := c.sendCreateSubscription(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateSubscription(ctx context.Context, request *CreateSubscriptionRequest) (res *SubscriptionCheckoutResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-subscription"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/subscription"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/subscription"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7267,7 +7694,13 @@ func (c *Client) sendGetSession(ctx context.Context, params GetSessionParams) (r
 // Fails with:
 //
 //   - `SESSION_CLOSED` when the session has ended;
-//   - `SESSION_ACCESS_DENIED` when the caller may not join the session.
+//   - `SESSION_ACCESS_DENIED` when the caller may not join the session;
+//   - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
+//     relayed graphical sessions;
+//   - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
+//     allowance;
+//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
+//     connection limit.
 //
 // GET /api/v1/sessions/{sessionId}/rtc-configuration
 func (c *Client) GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error) {
@@ -7335,6 +7768,27 @@ func (c *Client) sendGetSessionRtcConfiguration(ctx context.Context, params GetS
 	pathParts[2] = "/rtc-configuration"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "relay" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "relay",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Relay.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
@@ -7390,6 +7844,121 @@ func (c *Client) sendGetSessionRtcConfiguration(ctx context.Context, params GetS
 
 	stage = "DecodeResponse"
 	result, err := decodeGetSessionRtcConfigurationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetSubscription invokes get-subscription operation.
+//
+// Returns the current project's effective plan, underlying subscription state, and live quota and
+// relay usage. When a project's subscription is suspended due to billing arrears, the effective `plan`
+// falls back to the default plan without deleting existing machines or data.
+//
+// GET /api/v1/subscription
+func (c *Client) GetSubscription(ctx context.Context) (*ProjectSubscriptionResource, error) {
+	res, err := c.sendGetSubscription(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetSubscription(ctx context.Context) (res *ProjectSubscriptionResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-subscription"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/subscription"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/subscription"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -9012,6 +9581,88 @@ func (c *Client) sendListMachines(ctx context.Context, params ListMachinesParams
 
 	stage = "DecodeResponse"
 	result, err := decodeListMachinesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListPlans invokes list-plans operation.
+//
+// Lists active Fleet plans ordered by rank, including the default free plan and paid plans. Fleet does
+// not store or return prices or currencies; use `billing_plan_id` (and optional `billing_price_ids`)
+// with the Billing API to query live prices, currencies, and checkout previews.
+//
+// GET /api/v1/plans
+func (c *Client) ListPlans(ctx context.Context) (*PlanList, error) {
+	res, err := c.sendListPlans(ctx)
+	return res, err
+}
+
+func (c *Client) sendListPlans(ctx context.Context) (res *PlanList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-plans"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/plans"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListPlansOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/plans"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListPlansResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
