@@ -79,6 +79,7 @@ var operationRolesBearerAuth = map[string][]string{
 	GetMachineGroupOperation:                []string{},
 	GetMachineLocalAccountOperation:         []string{},
 	GetMachineRegistrationOperation:         []string{},
+	GetMachineSummaryOperation:              []string{},
 	GetMcpConfigurationOperation:            []string{},
 	GetParticipantOperation:                 []string{},
 	GetPeerConnectionOperation:              []string{},
@@ -119,6 +120,7 @@ var operationRolesBearerAuth = map[string][]string{
 	UpdateMachineLocalAccountOperation:      []string{},
 	UpdateMcpServerOperation:                []string{},
 	UpdatePrivilegeAutoApprovalOperation:    []string{},
+	WatchTelemetryOperation:                 []string{},
 }
 
 // GetRolesForBearerAuth returns the required roles for the given operation.

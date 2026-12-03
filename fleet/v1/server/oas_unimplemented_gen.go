@@ -542,6 +542,16 @@ func (UnimplementedHandler) GetMachineRegistration(ctx context.Context, params G
 	return r, ht.ErrNotImplemented
 }
 
+// GetMachineSummary implements get-machine-summary operation.
+//
+// Returns aggregate machine counts and reported static hardware capacity for the current project or a
+// filtered subset.
+//
+// GET /api/v1/machines:summary
+func (UnimplementedHandler) GetMachineSummary(ctx context.Context, params GetMachineSummaryParams) (r *MachineSummary, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetMcpConfiguration implements get-mcp-configuration operation.
 //
 // Returns the caller's MCP configuration file on the machine and every server in it, with what each is
@@ -1150,6 +1160,21 @@ func (UnimplementedHandler) UpdateMcpServer(ctx context.Context, req *UpdateMcpS
 //
 // PUT /api/v1/machines/{machineId}/privilege-auto-approval
 func (UnimplementedHandler) UpdatePrivilegeAutoApproval(ctx context.Context, req *UpdatePrivilegeAutoApprovalRequest, params UpdatePrivilegeAutoApprovalParams) (r *PrivilegeAutoApprovalResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WatchTelemetry implements watch-telemetry operation.
+//
+// Starts or renews a short demand-driven telemetry lease for online machines in the current project
+// that advertise `leaflow.fleet.controlplane.telemetry.v1`. Live samples are delivered over the
+// project-scoped EventBus event `leaflow.fleet.machine.telemetry`.
+//
+// When `machine_ids` is omitted or empty, all online telemetry-capable machines in the current project
+// are watched; otherwise only the named machines belonging to the current project are watched. Callers
+// should renew periodically while the monitoring view is visible and pause when hidden.
+//
+// POST /api/v1/telemetry:watch
+func (UnimplementedHandler) WatchTelemetry(ctx context.Context, req OptWatchTelemetryRequest) (r *WatchTelemetryResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

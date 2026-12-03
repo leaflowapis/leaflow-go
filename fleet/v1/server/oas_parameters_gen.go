@@ -3223,6 +3223,203 @@ func decodeGetMachineRegistrationParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
+// GetMachineSummaryParams is parameters of get-machine-summary operation.
+type GetMachineSummaryParams struct {
+	// Match the machine name or host name, case-insensitively.
+	Keyword OptString `json:",omitempty,omitzero"`
+	// Include only machines belonging to this machine group; cannot be combined with `ungrouped=true`.
+	MachineGroupID OptUUID `json:",omitempty,omitzero"`
+	// When true, include only machines that do not belong to any machine group; cannot be combined with
+	// `machine_group_id`.
+	Ungrouped OptBool `json:",omitempty,omitzero"`
+}
+
+func unpackGetMachineSummaryParams(packed middleware.Parameters) (params GetMachineSummaryParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "keyword",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Keyword = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "machine_group_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.MachineGroupID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "ungrouped",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Ungrouped = v.(OptBool)
+		}
+	}
+	return params
+}
+
+func decodeGetMachineSummaryParams(args [0]string, argsEscaped bool, r *http.Request) (params GetMachineSummaryParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: keyword.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotKeywordVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKeywordVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Keyword.SetTo(paramsDotKeywordVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Keyword.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     128,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyword",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: machine_group_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "machine_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMachineGroupIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMachineGroupIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.MachineGroupID.SetTo(paramsDotMachineGroupIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machine_group_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: ungrouped.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "ungrouped",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUngroupedVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUngroupedVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Ungrouped.SetTo(paramsDotUngroupedVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ungrouped",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetMcpConfigurationParams is parameters of get-mcp-configuration operation.
 type GetMcpConfigurationParams struct {
 	MachineId uuid.UUID
@@ -5985,6 +6182,10 @@ type ListMachinesParams struct {
 	// When true, return only machines that do not belong to any machine group; cannot be combined with
 	// `machine_group_id`.
 	Ungrouped OptBool `json:",omitempty,omitzero"`
+	// Return only currently online (`true`) or offline (`false`) machines.
+	Online OptBool `json:",omitempty,omitzero"`
+	// Return only machines matching these IDs.
+	Ids []uuid.UUID `json:",omitempty"`
 }
 
 func unpackListMachinesParams(packed middleware.Parameters) (params ListMachinesParams) {
@@ -6031,6 +6232,24 @@ func unpackListMachinesParams(packed middleware.Parameters) (params ListMachines
 		}
 		if v, ok := packed[key]; ok {
 			params.Ungrouped = v.(OptBool)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "online",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Online = v.(OptBool)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Ids = v.([]uuid.UUID)
 		}
 	}
 	return params
@@ -6326,6 +6545,110 @@ func decodeListMachinesParams(args [0]string, argsEscaped bool, r *http.Request)
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "ungrouped",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: online.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "online",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotOnlineVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOnlineVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Online.SetTo(paramsDotOnlineVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "online",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Ids = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Ids = append(params.Ids, paramsDotIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.Ids == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.Ids)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.Ids); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "ids",
 			In:   "query",
 			Err:  err,
 		}

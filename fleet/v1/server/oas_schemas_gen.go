@@ -2413,6 +2413,32 @@ func (s *MachineFeature) SetDetails(val []string) {
 	s.Details = val
 }
 
+// Ref: #/components/schemas/MachineGpu
+type MachineGpu struct {
+	Name             string `json:"name"`
+	MemoryTotalBytes int64  `json:"memory_total_bytes"`
+}
+
+// GetName returns the value of Name.
+func (s *MachineGpu) GetName() string {
+	return s.Name
+}
+
+// GetMemoryTotalBytes returns the value of MemoryTotalBytes.
+func (s *MachineGpu) GetMemoryTotalBytes() int64 {
+	return s.MemoryTotalBytes
+}
+
+// SetName sets the value of Name.
+func (s *MachineGpu) SetName(val string) {
+	s.Name = val
+}
+
+// SetMemoryTotalBytes sets the value of MemoryTotalBytes.
+func (s *MachineGpu) SetMemoryTotalBytes(val int64) {
+	s.MemoryTotalBytes = val
+}
+
 // Optional color token for displaying a machine group in the console.
 // Ref: #/components/schemas/MachineGroupColor
 type MachineGroupColor string
@@ -2646,6 +2672,109 @@ func (s *MachineGroupResource) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *MachineGroupResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/MachineHardware
+type MachineHardware struct {
+	CPUModel         string       `json:"cpu_model"`
+	CPUCores         int32        `json:"cpu_cores"`
+	CPUPhysicalCores OptInt32     `json:"cpu_physical_cores"`
+	MemoryTotalBytes int64        `json:"memory_total_bytes"`
+	SwapTotalBytes   int64        `json:"swap_total_bytes"`
+	DiskTotalBytes   int64        `json:"disk_total_bytes"`
+	Virtualization   string       `json:"virtualization"`
+	Gpus             []MachineGpu `json:"gpus"`
+	BootedAt         OptDateTime  `json:"booted_at"`
+}
+
+// GetCPUModel returns the value of CPUModel.
+func (s *MachineHardware) GetCPUModel() string {
+	return s.CPUModel
+}
+
+// GetCPUCores returns the value of CPUCores.
+func (s *MachineHardware) GetCPUCores() int32 {
+	return s.CPUCores
+}
+
+// GetCPUPhysicalCores returns the value of CPUPhysicalCores.
+func (s *MachineHardware) GetCPUPhysicalCores() OptInt32 {
+	return s.CPUPhysicalCores
+}
+
+// GetMemoryTotalBytes returns the value of MemoryTotalBytes.
+func (s *MachineHardware) GetMemoryTotalBytes() int64 {
+	return s.MemoryTotalBytes
+}
+
+// GetSwapTotalBytes returns the value of SwapTotalBytes.
+func (s *MachineHardware) GetSwapTotalBytes() int64 {
+	return s.SwapTotalBytes
+}
+
+// GetDiskTotalBytes returns the value of DiskTotalBytes.
+func (s *MachineHardware) GetDiskTotalBytes() int64 {
+	return s.DiskTotalBytes
+}
+
+// GetVirtualization returns the value of Virtualization.
+func (s *MachineHardware) GetVirtualization() string {
+	return s.Virtualization
+}
+
+// GetGpus returns the value of Gpus.
+func (s *MachineHardware) GetGpus() []MachineGpu {
+	return s.Gpus
+}
+
+// GetBootedAt returns the value of BootedAt.
+func (s *MachineHardware) GetBootedAt() OptDateTime {
+	return s.BootedAt
+}
+
+// SetCPUModel sets the value of CPUModel.
+func (s *MachineHardware) SetCPUModel(val string) {
+	s.CPUModel = val
+}
+
+// SetCPUCores sets the value of CPUCores.
+func (s *MachineHardware) SetCPUCores(val int32) {
+	s.CPUCores = val
+}
+
+// SetCPUPhysicalCores sets the value of CPUPhysicalCores.
+func (s *MachineHardware) SetCPUPhysicalCores(val OptInt32) {
+	s.CPUPhysicalCores = val
+}
+
+// SetMemoryTotalBytes sets the value of MemoryTotalBytes.
+func (s *MachineHardware) SetMemoryTotalBytes(val int64) {
+	s.MemoryTotalBytes = val
+}
+
+// SetSwapTotalBytes sets the value of SwapTotalBytes.
+func (s *MachineHardware) SetSwapTotalBytes(val int64) {
+	s.SwapTotalBytes = val
+}
+
+// SetDiskTotalBytes sets the value of DiskTotalBytes.
+func (s *MachineHardware) SetDiskTotalBytes(val int64) {
+	s.DiskTotalBytes = val
+}
+
+// SetVirtualization sets the value of Virtualization.
+func (s *MachineHardware) SetVirtualization(val string) {
+	s.Virtualization = val
+}
+
+// SetGpus sets the value of Gpus.
+func (s *MachineHardware) SetGpus(val []MachineGpu) {
+	s.Gpus = val
+}
+
+// SetBootedAt sets the value of BootedAt.
+func (s *MachineHardware) SetBootedAt(val OptDateTime) {
+	s.BootedAt = val
 }
 
 // Ref: #/components/schemas/MachineList
@@ -3066,6 +3195,10 @@ type MachineResource struct {
 	DirectorySynced bool `json:"directory_synced"`
 	// The machine groups this machine belongs to; empty when ungrouped.
 	MachineGroupIds []uuid.UUID `json:"machine_group_ids"`
+	// Inferred ISO 3166-1 alpha-2 country code of the machine's connection address; omitted when unknown.
+	CountryCode OptString `json:"country_code"`
+	// Static hardware inventory last reported by the machine; omitted when unreported.
+	Hardware OptMachineHardware `json:"hardware"`
 	// When the machine was added to the project.
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -3129,6 +3262,16 @@ func (s *MachineResource) GetDirectorySynced() bool {
 // GetMachineGroupIds returns the value of MachineGroupIds.
 func (s *MachineResource) GetMachineGroupIds() []uuid.UUID {
 	return s.MachineGroupIds
+}
+
+// GetCountryCode returns the value of CountryCode.
+func (s *MachineResource) GetCountryCode() OptString {
+	return s.CountryCode
+}
+
+// GetHardware returns the value of Hardware.
+func (s *MachineResource) GetHardware() OptMachineHardware {
+	return s.Hardware
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -3201,6 +3344,16 @@ func (s *MachineResource) SetMachineGroupIds(val []uuid.UUID) {
 	s.MachineGroupIds = val
 }
 
+// SetCountryCode sets the value of CountryCode.
+func (s *MachineResource) SetCountryCode(val OptString) {
+	s.CountryCode = val
+}
+
+// SetHardware sets the value of Hardware.
+func (s *MachineResource) SetHardware(val OptMachineHardware) {
+	s.Hardware = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *MachineResource) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
@@ -3209,6 +3362,82 @@ func (s *MachineResource) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *MachineResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/MachineSummary
+type MachineSummary struct {
+	// Total number of matching machines.
+	TotalCount int64 `json:"total_count"`
+	// Number of matching machines currently online.
+	OnlineCount int64 `json:"online_count"`
+	// Number of matching machines currently offline.
+	OfflineCount int64 `json:"offline_count"`
+	// Number of matching machines not assigned to any machine group.
+	UngroupedCount int64 `json:"ungrouped_count"`
+	// Sum of reported logical CPU cores across matching machines.
+	TotalCPUCores int64 `json:"total_cpu_cores"`
+	// Sum of reported total physical memory in bytes across matching machines.
+	TotalMemoryBytes int64 `json:"total_memory_bytes"`
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *MachineSummary) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetOnlineCount returns the value of OnlineCount.
+func (s *MachineSummary) GetOnlineCount() int64 {
+	return s.OnlineCount
+}
+
+// GetOfflineCount returns the value of OfflineCount.
+func (s *MachineSummary) GetOfflineCount() int64 {
+	return s.OfflineCount
+}
+
+// GetUngroupedCount returns the value of UngroupedCount.
+func (s *MachineSummary) GetUngroupedCount() int64 {
+	return s.UngroupedCount
+}
+
+// GetTotalCPUCores returns the value of TotalCPUCores.
+func (s *MachineSummary) GetTotalCPUCores() int64 {
+	return s.TotalCPUCores
+}
+
+// GetTotalMemoryBytes returns the value of TotalMemoryBytes.
+func (s *MachineSummary) GetTotalMemoryBytes() int64 {
+	return s.TotalMemoryBytes
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *MachineSummary) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetOnlineCount sets the value of OnlineCount.
+func (s *MachineSummary) SetOnlineCount(val int64) {
+	s.OnlineCount = val
+}
+
+// SetOfflineCount sets the value of OfflineCount.
+func (s *MachineSummary) SetOfflineCount(val int64) {
+	s.OfflineCount = val
+}
+
+// SetUngroupedCount sets the value of UngroupedCount.
+func (s *MachineSummary) SetUngroupedCount(val int64) {
+	s.UngroupedCount = val
+}
+
+// SetTotalCPUCores sets the value of TotalCPUCores.
+func (s *MachineSummary) SetTotalCPUCores(val int64) {
+	s.TotalCPUCores = val
+}
+
+// SetTotalMemoryBytes sets the value of TotalMemoryBytes.
+func (s *MachineSummary) SetTotalMemoryBytes(val int64) {
+	s.TotalMemoryBytes = val
 }
 
 // Ref: #/components/schemas/McpConfigurationFile
@@ -4648,6 +4877,52 @@ func (o OptCommandState) Or(d CommandState) CommandState {
 	return d
 }
 
+// NewOptDateTime returns new OptDateTime with value set to v.
+func NewOptDateTime(v time.Time) OptDateTime {
+	return OptDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDateTime is optional time.Time.
+type OptDateTime struct {
+	Value time.Time
+	Set   bool
+}
+
+// IsSet returns true if OptDateTime was set.
+func (o OptDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDateTime) Get() (v time.Time, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptDenyPrivilegeRequestRequest returns new OptDenyPrivilegeRequestRequest with value set to v.
 func NewOptDenyPrivilegeRequestRequest(v DenyPrivilegeRequestRequest) OptDenyPrivilegeRequestRequest {
 	return OptDenyPrivilegeRequestRequest{
@@ -5062,6 +5337,52 @@ func (o OptMachineEventType) Or(d MachineEventType) MachineEventType {
 	return d
 }
 
+// NewOptMachineHardware returns new OptMachineHardware with value set to v.
+func NewOptMachineHardware(v MachineHardware) OptMachineHardware {
+	return OptMachineHardware{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMachineHardware is optional MachineHardware.
+type OptMachineHardware struct {
+	Value MachineHardware
+	Set   bool
+}
+
+// IsSet returns true if OptMachineHardware was set.
+func (o OptMachineHardware) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMachineHardware) Reset() {
+	var v MachineHardware
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMachineHardware) SetTo(v MachineHardware) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMachineHardware) Get() (v MachineHardware, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMachineHardware) Or(d MachineHardware) MachineHardware {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptMcpTransport returns new OptMcpTransport with value set to v.
 func NewOptMcpTransport(v McpTransport) OptMcpTransport {
 	return OptMcpTransport{
@@ -5444,6 +5765,52 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTelemetryDetailLevel returns new OptTelemetryDetailLevel with value set to v.
+func NewOptTelemetryDetailLevel(v TelemetryDetailLevel) OptTelemetryDetailLevel {
+	return OptTelemetryDetailLevel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTelemetryDetailLevel is optional TelemetryDetailLevel.
+type OptTelemetryDetailLevel struct {
+	Value TelemetryDetailLevel
+	Set   bool
+}
+
+// IsSet returns true if OptTelemetryDetailLevel was set.
+func (o OptTelemetryDetailLevel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTelemetryDetailLevel) Reset() {
+	var v TelemetryDetailLevel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTelemetryDetailLevel) SetTo(v TelemetryDetailLevel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTelemetryDetailLevel) Get() (v TelemetryDetailLevel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTelemetryDetailLevel) Or(d TelemetryDetailLevel) TelemetryDetailLevel {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5858,6 +6225,52 @@ func (o OptUpdateMcpServerRequestHeaders) Get() (v UpdateMcpServerRequestHeaders
 
 // Or returns value if set, or given parameter if does not.
 func (o OptUpdateMcpServerRequestHeaders) Or(d UpdateMcpServerRequestHeaders) UpdateMcpServerRequestHeaders {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWatchTelemetryRequest returns new OptWatchTelemetryRequest with value set to v.
+func NewOptWatchTelemetryRequest(v WatchTelemetryRequest) OptWatchTelemetryRequest {
+	return OptWatchTelemetryRequest{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWatchTelemetryRequest is optional WatchTelemetryRequest.
+type OptWatchTelemetryRequest struct {
+	Value WatchTelemetryRequest
+	Set   bool
+}
+
+// IsSet returns true if OptWatchTelemetryRequest was set.
+func (o OptWatchTelemetryRequest) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWatchTelemetryRequest) Reset() {
+	var v WatchTelemetryRequest
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWatchTelemetryRequest) SetTo(v WatchTelemetryRequest) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWatchTelemetryRequest) Get() (v WatchTelemetryRequest, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWatchTelemetryRequest) Or(d WatchTelemetryRequest) WatchTelemetryRequest {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7467,6 +7880,49 @@ func (s *SigningKey) SetPublicKey(val PublicKey) {
 	s.PublicKey = val
 }
 
+// Metric detail level requested for watched telemetry samples.
+// Ref: #/components/schemas/TelemetryDetailLevel
+type TelemetryDetailLevel string
+
+const (
+	TelemetryDetailLevelSummary TelemetryDetailLevel = "summary"
+	TelemetryDetailLevelFull    TelemetryDetailLevel = "full"
+)
+
+// AllValues returns all TelemetryDetailLevel values.
+func (TelemetryDetailLevel) AllValues() []TelemetryDetailLevel {
+	return []TelemetryDetailLevel{
+		TelemetryDetailLevelSummary,
+		TelemetryDetailLevelFull,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelemetryDetailLevel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelemetryDetailLevelSummary:
+		return []byte(s), nil
+	case TelemetryDetailLevelFull:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelemetryDetailLevel) UnmarshalText(data []byte) error {
+	switch TelemetryDetailLevel(data) {
+	case TelemetryDetailLevelSummary:
+		*s = TelemetryDetailLevelSummary
+		return nil
+	case TelemetryDetailLevelFull:
+		*s = TelemetryDetailLevelFull
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ToolActivityList
 type ToolActivityList struct {
 	Items []ToolActivityListItemsItem `json:"items"`
@@ -8316,4 +8772,74 @@ func (s *UpdatePrivilegeAutoApprovalRequest) SetMode(val PrivilegeAutoApprovalMo
 // SetExpiresAt sets the value of ExpiresAt.
 func (s *UpdatePrivilegeAutoApprovalRequest) SetExpiresAt(val NilDateTime) {
 	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/WatchTelemetryRequest
+type WatchTelemetryRequest struct {
+	// Optional subset of machine IDs in the current project to watch; omitted or empty watches all
+	// machines in the project.
+	MachineIds []uuid.UUID `json:"machine_ids"`
+	// Desired sampling interval in milliseconds; defaults to 2000.
+	IntervalMs OptInt32 `json:"interval_ms"`
+	// Desired metric detail level; "summary" omits hardware temperature sensors and GPU telemetry for
+	// lower overhead, "full" includes them. Defaults to "full".
+	DetailLevel OptTelemetryDetailLevel `json:"detail_level"`
+}
+
+// GetMachineIds returns the value of MachineIds.
+func (s *WatchTelemetryRequest) GetMachineIds() []uuid.UUID {
+	return s.MachineIds
+}
+
+// GetIntervalMs returns the value of IntervalMs.
+func (s *WatchTelemetryRequest) GetIntervalMs() OptInt32 {
+	return s.IntervalMs
+}
+
+// GetDetailLevel returns the value of DetailLevel.
+func (s *WatchTelemetryRequest) GetDetailLevel() OptTelemetryDetailLevel {
+	return s.DetailLevel
+}
+
+// SetMachineIds sets the value of MachineIds.
+func (s *WatchTelemetryRequest) SetMachineIds(val []uuid.UUID) {
+	s.MachineIds = val
+}
+
+// SetIntervalMs sets the value of IntervalMs.
+func (s *WatchTelemetryRequest) SetIntervalMs(val OptInt32) {
+	s.IntervalMs = val
+}
+
+// SetDetailLevel sets the value of DetailLevel.
+func (s *WatchTelemetryRequest) SetDetailLevel(val OptTelemetryDetailLevel) {
+	s.DetailLevel = val
+}
+
+// Ref: #/components/schemas/WatchTelemetryResponse
+type WatchTelemetryResponse struct {
+	// Effective sampling interval in milliseconds.
+	IntervalMs int32 `json:"interval_ms"`
+	// When the watch lease expires unless renewed (RFC3339 UTC).
+	LeaseExpiresAt time.Time `json:"lease_expires_at"`
+}
+
+// GetIntervalMs returns the value of IntervalMs.
+func (s *WatchTelemetryResponse) GetIntervalMs() int32 {
+	return s.IntervalMs
+}
+
+// GetLeaseExpiresAt returns the value of LeaseExpiresAt.
+func (s *WatchTelemetryResponse) GetLeaseExpiresAt() time.Time {
+	return s.LeaseExpiresAt
+}
+
+// SetIntervalMs sets the value of IntervalMs.
+func (s *WatchTelemetryResponse) SetIntervalMs(val int32) {
+	s.IntervalMs = val
+}
+
+// SetLeaseExpiresAt sets the value of LeaseExpiresAt.
+func (s *WatchTelemetryResponse) SetLeaseExpiresAt(val time.Time) {
+	s.LeaseExpiresAt = val
 }

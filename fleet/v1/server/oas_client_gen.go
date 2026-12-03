@@ -453,6 +453,13 @@ type Invoker interface {
 	//
 	// GET /api/v1/machine-registrations/{registrationId}
 	GetMachineRegistration(ctx context.Context, params GetMachineRegistrationParams) (*MachineRegistrationResource, error)
+	// GetMachineSummary invokes get-machine-summary operation.
+	//
+	// Returns aggregate machine counts and reported static hardware capacity for the current project or a
+	// filtered subset.
+	//
+	// GET /api/v1/machines:summary
+	GetMachineSummary(ctx context.Context, params GetMachineSummaryParams) (*MachineSummary, error)
 	// GetMcpConfiguration invokes get-mcp-configuration operation.
 	//
 	// Returns the caller's MCP configuration file on the machine and every server in it, with what each is
@@ -944,6 +951,18 @@ type Invoker interface {
 	//
 	// PUT /api/v1/machines/{machineId}/privilege-auto-approval
 	UpdatePrivilegeAutoApproval(ctx context.Context, request *UpdatePrivilegeAutoApprovalRequest, params UpdatePrivilegeAutoApprovalParams) (*PrivilegeAutoApprovalResource, error)
+	// WatchTelemetry invokes watch-telemetry operation.
+	//
+	// Starts or renews a short demand-driven telemetry lease for online machines in the current project
+	// that advertise `leaflow.fleet.controlplane.telemetry.v1`. Live samples are delivered over the
+	// project-scoped EventBus event `leaflow.fleet.machine.telemetry`.
+	//
+	// When `machine_ids` is omitted or empty, all online telemetry-capable machines in the current project
+	// are watched; otherwise only the named machines belonging to the current project are watched. Callers
+	// should renew periodically while the monitoring view is visible and pause when hidden.
+	//
+	// POST /api/v1/telemetry:watch
+	WatchTelemetry(ctx context.Context, request OptWatchTelemetryRequest) (*WatchTelemetryResponse, error)
 }
 
 // Client implements OAS client.
@@ -6172,6 +6191,175 @@ func (c *Client) sendGetMachineRegistration(ctx context.Context, params GetMachi
 	return result, nil
 }
 
+// GetMachineSummary invokes get-machine-summary operation.
+//
+// Returns aggregate machine counts and reported static hardware capacity for the current project or a
+// filtered subset.
+//
+// GET /api/v1/machines:summary
+func (c *Client) GetMachineSummary(ctx context.Context, params GetMachineSummaryParams) (*MachineSummary, error) {
+	res, err := c.sendGetMachineSummary(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetMachineSummary(ctx context.Context, params GetMachineSummaryParams) (res *MachineSummary, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-machine-summary"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/machines:summary"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetMachineSummaryOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/machines:summary"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "keyword" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Keyword.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "machine_group_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "machine_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.MachineGroupID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "ungrouped" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "ungrouped",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Ungrouped.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetMachineSummaryOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetMachineSummaryResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetMcpConfiguration invokes get-mcp-configuration operation.
 //
 // Returns the caller's MCP configuration file on the machine and every server in it, with what each is
@@ -8718,6 +8906,49 @@ func (c *Client) sendListMachines(ctx context.Context, params ListMachinesParams
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Ungrouped.Get(); ok {
 				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "online" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "online",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Online.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.Ids != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Ids {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -12825,6 +13056,144 @@ func (c *Client) sendUpdatePrivilegeAutoApproval(ctx context.Context, request *U
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdatePrivilegeAutoApprovalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// WatchTelemetry invokes watch-telemetry operation.
+//
+// Starts or renews a short demand-driven telemetry lease for online machines in the current project
+// that advertise `leaflow.fleet.controlplane.telemetry.v1`. Live samples are delivered over the
+// project-scoped EventBus event `leaflow.fleet.machine.telemetry`.
+//
+// When `machine_ids` is omitted or empty, all online telemetry-capable machines in the current project
+// are watched; otherwise only the named machines belonging to the current project are watched. Callers
+// should renew periodically while the monitoring view is visible and pause when hidden.
+//
+// POST /api/v1/telemetry:watch
+func (c *Client) WatchTelemetry(ctx context.Context, request OptWatchTelemetryRequest) (*WatchTelemetryResponse, error) {
+	res, err := c.sendWatchTelemetry(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendWatchTelemetry(ctx context.Context, request OptWatchTelemetryRequest) (res *WatchTelemetryResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if value, ok := request.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("watch-telemetry"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/telemetry:watch"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, WatchTelemetryOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/telemetry:watch"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeWatchTelemetryRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, WatchTelemetryOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeWatchTelemetryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

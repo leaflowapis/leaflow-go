@@ -41,6 +41,7 @@ const (
 	GetMachineGroupOperation                OperationName = "GetMachineGroup"
 	GetMachineLocalAccountOperation         OperationName = "GetMachineLocalAccount"
 	GetMachineRegistrationOperation         OperationName = "GetMachineRegistration"
+	GetMachineSummaryOperation              OperationName = "GetMachineSummary"
 	GetMcpConfigurationOperation            OperationName = "GetMcpConfiguration"
 	GetParticipantOperation                 OperationName = "GetParticipant"
 	GetPeerConnectionOperation              OperationName = "GetPeerConnection"
@@ -81,4 +82,5 @@ const (
 	UpdateMachineLocalAccountOperation      OperationName = "UpdateMachineLocalAccount"
 	UpdateMcpServerOperation                OperationName = "UpdateMcpServer"
 	UpdatePrivilegeAutoApprovalOperation    OperationName = "UpdatePrivilegeAutoApproval"
+	WatchTelemetryOperation                 OperationName = "WatchTelemetry"
 )

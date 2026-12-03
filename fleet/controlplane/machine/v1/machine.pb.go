@@ -474,6 +474,180 @@ func (x *Feature) GetDetails() []string {
 	return nil
 }
 
+// Static hardware inventory reported by a machine.
+type HardwareInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CPU model name, such as "AMD EPYC 7763 64-Core Processor"; at most 255 bytes.
+	CpuModel string `protobuf:"bytes,1,opt,name=cpu_model,json=cpuModel,proto3" json:"cpu_model,omitempty"`
+	// Logical CPU thread count.
+	CpuCores uint32 `protobuf:"varint,2,opt,name=cpu_cores,json=cpuCores,proto3" json:"cpu_cores,omitempty"`
+	// Physical CPU core count, or 0 when unavailable.
+	CpuPhysicalCores uint32 `protobuf:"varint,3,opt,name=cpu_physical_cores,json=cpuPhysicalCores,proto3" json:"cpu_physical_cores,omitempty"`
+	// Total physical memory, in bytes.
+	MemoryTotalBytes uint64 `protobuf:"varint,4,opt,name=memory_total_bytes,json=memoryTotalBytes,proto3" json:"memory_total_bytes,omitempty"`
+	// Total swap space, in bytes.
+	SwapTotalBytes uint64 `protobuf:"varint,5,opt,name=swap_total_bytes,json=swapTotalBytes,proto3" json:"swap_total_bytes,omitempty"`
+	// Total disk capacity across deduplicated real filesystems, in bytes.
+	DiskTotalBytes uint64 `protobuf:"varint,6,opt,name=disk_total_bytes,json=diskTotalBytes,proto3" json:"disk_total_bytes,omitempty"`
+	// Virtualization environment, such as "kvm", "vmware", "xen", "hyperv",
+	// "lxc", "docker", or "baremetal"; empty when unknown; at most 64 bytes.
+	Virtualization string `protobuf:"bytes,7,opt,name=virtualization,proto3" json:"virtualization,omitempty"`
+	// Detected GPU devices, at most 16.
+	Gpus []*GpuInfo `protobuf:"bytes,8,rep,name=gpus,proto3" json:"gpus,omitempty"`
+	// When the machine last booted, when known.
+	BootedAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=booted_at,json=bootedAt,proto3" json:"booted_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HardwareInfo) Reset() {
+	*x = HardwareInfo{}
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HardwareInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HardwareInfo) ProtoMessage() {}
+
+func (x *HardwareInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HardwareInfo.ProtoReflect.Descriptor instead.
+func (*HardwareInfo) Descriptor() ([]byte, []int) {
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *HardwareInfo) GetCpuModel() string {
+	if x != nil {
+		return x.CpuModel
+	}
+	return ""
+}
+
+func (x *HardwareInfo) GetCpuCores() uint32 {
+	if x != nil {
+		return x.CpuCores
+	}
+	return 0
+}
+
+func (x *HardwareInfo) GetCpuPhysicalCores() uint32 {
+	if x != nil {
+		return x.CpuPhysicalCores
+	}
+	return 0
+}
+
+func (x *HardwareInfo) GetMemoryTotalBytes() uint64 {
+	if x != nil {
+		return x.MemoryTotalBytes
+	}
+	return 0
+}
+
+func (x *HardwareInfo) GetSwapTotalBytes() uint64 {
+	if x != nil {
+		return x.SwapTotalBytes
+	}
+	return 0
+}
+
+func (x *HardwareInfo) GetDiskTotalBytes() uint64 {
+	if x != nil {
+		return x.DiskTotalBytes
+	}
+	return 0
+}
+
+func (x *HardwareInfo) GetVirtualization() string {
+	if x != nil {
+		return x.Virtualization
+	}
+	return ""
+}
+
+func (x *HardwareInfo) GetGpus() []*GpuInfo {
+	if x != nil {
+		return x.Gpus
+	}
+	return nil
+}
+
+func (x *HardwareInfo) GetBootedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BootedAt
+	}
+	return nil
+}
+
+// Static hardware information for one detected GPU device.
+type GpuInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Device model name, at most 128 bytes.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Total video memory, in bytes; 0 when unavailable.
+	MemoryTotalBytes uint64 `protobuf:"varint,2,opt,name=memory_total_bytes,json=memoryTotalBytes,proto3" json:"memory_total_bytes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GpuInfo) Reset() {
+	*x = GpuInfo{}
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GpuInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GpuInfo) ProtoMessage() {}
+
+func (x *GpuInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GpuInfo.ProtoReflect.Descriptor instead.
+func (*GpuInfo) Descriptor() ([]byte, []int) {
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GpuInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GpuInfo) GetMemoryTotalBytes() uint64 {
+	if x != nil {
+		return x.MemoryTotalBytes
+	}
+	return 0
+}
+
 // The request of ReportMachineStatus.
 type ReportMachineStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -496,14 +670,16 @@ type ReportMachineStatusRequest struct {
 	// observed what they report (leaflow.fleet.controlplane.control.v1 Reports): it
 	// increases with every report, 1 for the first, and a report sent again
 	// keeps its sequence.
-	Sequence      uint64 `protobuf:"varint,8,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	Sequence uint64 `protobuf:"varint,8,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	// Static hardware inventory of the machine, when collected by the Agent.
+	Hardware      *HardwareInfo `protobuf:"bytes,9,opt,name=hardware,proto3" json:"hardware,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ReportMachineStatusRequest) Reset() {
 	*x = ReportMachineStatusRequest{}
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[4]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -515,7 +691,7 @@ func (x *ReportMachineStatusRequest) String() string {
 func (*ReportMachineStatusRequest) ProtoMessage() {}
 
 func (x *ReportMachineStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[4]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -528,7 +704,7 @@ func (x *ReportMachineStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportMachineStatusRequest.ProtoReflect.Descriptor instead.
 func (*ReportMachineStatusRequest) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{4}
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ReportMachineStatusRequest) GetBootId() string {
@@ -587,6 +763,13 @@ func (x *ReportMachineStatusRequest) GetSequence() uint64 {
 	return 0
 }
 
+func (x *ReportMachineStatusRequest) GetHardware() *HardwareInfo {
+	if x != nil {
+		return x.Hardware
+	}
+	return nil
+}
+
 // The response of ReportMachineStatus.
 type ReportMachineStatusResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -596,7 +779,7 @@ type ReportMachineStatusResponse struct {
 
 func (x *ReportMachineStatusResponse) Reset() {
 	*x = ReportMachineStatusResponse{}
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[5]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -608,7 +791,7 @@ func (x *ReportMachineStatusResponse) String() string {
 func (*ReportMachineStatusResponse) ProtoMessage() {}
 
 func (x *ReportMachineStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[5]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -621,7 +804,7 @@ func (x *ReportMachineStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportMachineStatusResponse.ProtoReflect.Descriptor instead.
 func (*ReportMachineStatusResponse) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{5}
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{7}
 }
 
 // The request of ReportMachineEvents.
@@ -635,7 +818,7 @@ type ReportMachineEventsRequest struct {
 
 func (x *ReportMachineEventsRequest) Reset() {
 	*x = ReportMachineEventsRequest{}
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[6]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -647,7 +830,7 @@ func (x *ReportMachineEventsRequest) String() string {
 func (*ReportMachineEventsRequest) ProtoMessage() {}
 
 func (x *ReportMachineEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[6]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -660,7 +843,7 @@ func (x *ReportMachineEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportMachineEventsRequest.ProtoReflect.Descriptor instead.
 func (*ReportMachineEventsRequest) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{6}
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ReportMachineEventsRequest) GetEvents() []*MachineEvent {
@@ -679,7 +862,7 @@ type ReportMachineEventsResponse struct {
 
 func (x *ReportMachineEventsResponse) Reset() {
 	*x = ReportMachineEventsResponse{}
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[7]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -691,7 +874,7 @@ func (x *ReportMachineEventsResponse) String() string {
 func (*ReportMachineEventsResponse) ProtoMessage() {}
 
 func (x *ReportMachineEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[7]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -704,7 +887,7 @@ func (x *ReportMachineEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportMachineEventsResponse.ProtoReflect.Descriptor instead.
 func (*ReportMachineEventsResponse) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{7}
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{9}
 }
 
 // Something that happened on the machine.
@@ -726,7 +909,7 @@ type MachineEvent struct {
 
 func (x *MachineEvent) Reset() {
 	*x = MachineEvent{}
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[8]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +921,7 @@ func (x *MachineEvent) String() string {
 func (*MachineEvent) ProtoMessage() {}
 
 func (x *MachineEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[8]
+	mi := &file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +934,7 @@ func (x *MachineEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MachineEvent.ProtoReflect.Descriptor instead.
 func (*MachineEvent) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{8}
+	return file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *MachineEvent) GetEventId() string {
@@ -807,7 +990,20 @@ const file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12I\n" +
 	"\x05state\x18\x02 \x01(\x0e23.leaflow.fleet.controlplane.machine.v1.FeatureStateR\x05state\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x18\n" +
-	"\adetails\x18\x04 \x03(\tR\adetails\"\xfa\x02\n" +
+	"\adetails\x18\x04 \x03(\tR\adetails\"\x9d\x03\n" +
+	"\fHardwareInfo\x12\x1b\n" +
+	"\tcpu_model\x18\x01 \x01(\tR\bcpuModel\x12\x1b\n" +
+	"\tcpu_cores\x18\x02 \x01(\rR\bcpuCores\x12,\n" +
+	"\x12cpu_physical_cores\x18\x03 \x01(\rR\x10cpuPhysicalCores\x12,\n" +
+	"\x12memory_total_bytes\x18\x04 \x01(\x04R\x10memoryTotalBytes\x12(\n" +
+	"\x10swap_total_bytes\x18\x05 \x01(\x04R\x0eswapTotalBytes\x12(\n" +
+	"\x10disk_total_bytes\x18\x06 \x01(\x04R\x0ediskTotalBytes\x12&\n" +
+	"\x0evirtualization\x18\a \x01(\tR\x0evirtualization\x12B\n" +
+	"\x04gpus\x18\b \x03(\v2..leaflow.fleet.controlplane.machine.v1.GpuInfoR\x04gpus\x127\n" +
+	"\tbooted_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\bbootedAt\"K\n" +
+	"\aGpuInfo\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
+	"\x12memory_total_bytes\x18\x02 \x01(\x04R\x10memoryTotalBytes\"\xcb\x03\n" +
 	"\x1aReportMachineStatusRequest\x12\x17\n" +
 	"\aboot_id\x18\x01 \x01(\tR\x06bootId\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12O\n" +
@@ -817,7 +1013,8 @@ const file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDesc = "" +
 	"\farchitecture\x18\x05 \x01(\tR\farchitecture\x12#\n" +
 	"\ragent_version\x18\x06 \x01(\tR\fagentVersion\x12J\n" +
 	"\bfeatures\x18\a \x03(\v2..leaflow.fleet.controlplane.machine.v1.FeatureR\bfeatures\x12\x1a\n" +
-	"\bsequence\x18\b \x01(\x04R\bsequence\"\x1d\n" +
+	"\bsequence\x18\b \x01(\x04R\bsequence\x12O\n" +
+	"\bhardware\x18\t \x01(\v23.leaflow.fleet.controlplane.machine.v1.HardwareInfoR\bhardware\"\x1d\n" +
 	"\x1bReportMachineStatusResponse\"i\n" +
 	"\x1aReportMachineEventsRequest\x12K\n" +
 	"\x06events\x18\x01 \x03(\v23.leaflow.fleet.controlplane.machine.v1.MachineEventR\x06events\"\x1d\n" +
@@ -863,7 +1060,7 @@ func file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDescGZIP() []by
 }
 
 var file_leaflow_fleet_controlplane_machine_v1_machine_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_leaflow_fleet_controlplane_machine_v1_machine_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_leaflow_fleet_controlplane_machine_v1_machine_proto_goTypes = []any{
 	(EnrollmentState)(0),                // 0: leaflow.fleet.controlplane.machine.v1.EnrollmentState
 	(FeatureState)(0),                   // 1: leaflow.fleet.controlplane.machine.v1.FeatureState
@@ -872,36 +1069,41 @@ var file_leaflow_fleet_controlplane_machine_v1_machine_proto_goTypes = []any{
 	(*EnrollMachineResponse)(nil),       // 4: leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse
 	(*OsRelease)(nil),                   // 5: leaflow.fleet.controlplane.machine.v1.OsRelease
 	(*Feature)(nil),                     // 6: leaflow.fleet.controlplane.machine.v1.Feature
-	(*ReportMachineStatusRequest)(nil),  // 7: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest
-	(*ReportMachineStatusResponse)(nil), // 8: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusResponse
-	(*ReportMachineEventsRequest)(nil),  // 9: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest
-	(*ReportMachineEventsResponse)(nil), // 10: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsResponse
-	(*MachineEvent)(nil),                // 11: leaflow.fleet.controlplane.machine.v1.MachineEvent
-	nil,                                 // 12: leaflow.fleet.controlplane.machine.v1.MachineEvent.MetadataEntry
-	(*durationpb.Duration)(nil),         // 13: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),       // 14: google.protobuf.Timestamp
+	(*HardwareInfo)(nil),                // 7: leaflow.fleet.controlplane.machine.v1.HardwareInfo
+	(*GpuInfo)(nil),                     // 8: leaflow.fleet.controlplane.machine.v1.GpuInfo
+	(*ReportMachineStatusRequest)(nil),  // 9: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest
+	(*ReportMachineStatusResponse)(nil), // 10: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusResponse
+	(*ReportMachineEventsRequest)(nil),  // 11: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest
+	(*ReportMachineEventsResponse)(nil), // 12: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsResponse
+	(*MachineEvent)(nil),                // 13: leaflow.fleet.controlplane.machine.v1.MachineEvent
+	nil,                                 // 14: leaflow.fleet.controlplane.machine.v1.MachineEvent.MetadataEntry
+	(*durationpb.Duration)(nil),         // 15: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),       // 16: google.protobuf.Timestamp
 }
 var file_leaflow_fleet_controlplane_machine_v1_machine_proto_depIdxs = []int32{
 	0,  // 0: leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse.state:type_name -> leaflow.fleet.controlplane.machine.v1.EnrollmentState
-	13, // 1: leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse.retry_after:type_name -> google.protobuf.Duration
+	15, // 1: leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse.retry_after:type_name -> google.protobuf.Duration
 	1,  // 2: leaflow.fleet.controlplane.machine.v1.Feature.state:type_name -> leaflow.fleet.controlplane.machine.v1.FeatureState
-	5,  // 3: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest.os_release:type_name -> leaflow.fleet.controlplane.machine.v1.OsRelease
-	6,  // 4: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest.features:type_name -> leaflow.fleet.controlplane.machine.v1.Feature
-	11, // 5: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest.events:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEvent
-	2,  // 6: leaflow.fleet.controlplane.machine.v1.MachineEvent.type:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEventType
-	14, // 7: leaflow.fleet.controlplane.machine.v1.MachineEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	12, // 8: leaflow.fleet.controlplane.machine.v1.MachineEvent.metadata:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEvent.MetadataEntry
-	3,  // 9: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.EnrollMachine:input_type -> leaflow.fleet.controlplane.machine.v1.EnrollMachineRequest
-	7,  // 10: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineStatus:input_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest
-	9,  // 11: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineEvents:input_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest
-	4,  // 12: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.EnrollMachine:output_type -> leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse
-	8,  // 13: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineStatus:output_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineStatusResponse
-	10, // 14: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineEvents:output_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineEventsResponse
-	12, // [12:15] is the sub-list for method output_type
-	9,  // [9:12] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	8,  // 3: leaflow.fleet.controlplane.machine.v1.HardwareInfo.gpus:type_name -> leaflow.fleet.controlplane.machine.v1.GpuInfo
+	16, // 4: leaflow.fleet.controlplane.machine.v1.HardwareInfo.booted_at:type_name -> google.protobuf.Timestamp
+	5,  // 5: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest.os_release:type_name -> leaflow.fleet.controlplane.machine.v1.OsRelease
+	6,  // 6: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest.features:type_name -> leaflow.fleet.controlplane.machine.v1.Feature
+	7,  // 7: leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest.hardware:type_name -> leaflow.fleet.controlplane.machine.v1.HardwareInfo
+	13, // 8: leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest.events:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEvent
+	2,  // 9: leaflow.fleet.controlplane.machine.v1.MachineEvent.type:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEventType
+	16, // 10: leaflow.fleet.controlplane.machine.v1.MachineEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	14, // 11: leaflow.fleet.controlplane.machine.v1.MachineEvent.metadata:type_name -> leaflow.fleet.controlplane.machine.v1.MachineEvent.MetadataEntry
+	3,  // 12: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.EnrollMachine:input_type -> leaflow.fleet.controlplane.machine.v1.EnrollMachineRequest
+	9,  // 13: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineStatus:input_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineStatusRequest
+	11, // 14: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineEvents:input_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineEventsRequest
+	4,  // 15: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.EnrollMachine:output_type -> leaflow.fleet.controlplane.machine.v1.EnrollMachineResponse
+	10, // 16: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineStatus:output_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineStatusResponse
+	12, // 17: leaflow.fleet.controlplane.machine.v1.MachineRegistryService.ReportMachineEvents:output_type -> leaflow.fleet.controlplane.machine.v1.ReportMachineEventsResponse
+	15, // [15:18] is the sub-list for method output_type
+	12, // [12:15] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_leaflow_fleet_controlplane_machine_v1_machine_proto_init() }
@@ -915,7 +1117,7 @@ func file_leaflow_fleet_controlplane_machine_v1_machine_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDesc), len(file_leaflow_fleet_controlplane_machine_v1_machine_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

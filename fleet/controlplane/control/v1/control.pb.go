@@ -8,6 +8,7 @@ package controlv1
 
 import (
 	v1 "github.com/leaflowapis/leaflow-go/fleet/controlplane/rpc/v1"
+	v12 "github.com/leaflowapis/leaflow-go/fleet/controlplane/telemetry/v1"
 	v11 "github.com/leaflowapis/leaflow-go/fleet/dataplane/transport/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -261,6 +262,7 @@ type ClientMessage struct {
 	//	*ClientMessage_Migration
 	//	*ClientMessage_Close
 	//	*ClientMessage_Fragment
+	//	*ClientMessage_MachineTelemetry
 	Message       isClientMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -393,6 +395,15 @@ func (x *ClientMessage) GetFragment() *Fragment {
 	return nil
 }
 
+func (x *ClientMessage) GetMachineTelemetry() *v12.MachineTelemetry {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_MachineTelemetry); ok {
+			return x.MachineTelemetry
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Message interface {
 	isClientMessage_Message()
 }
@@ -447,6 +458,11 @@ type ClientMessage_Fragment struct {
 	Fragment *Fragment `protobuf:"bytes,10,opt,name=fragment,proto3,oneof"`
 }
 
+type ClientMessage_MachineTelemetry struct {
+	// Live resource telemetry sample. Daemons only.
+	MachineTelemetry *v12.MachineTelemetry `protobuf:"bytes,11,opt,name=machine_telemetry,json=machineTelemetry,proto3,oneof"`
+}
+
 func (*ClientMessage_ClientHello) isClientMessage_Message() {}
 
 func (*ClientMessage_Ping) isClientMessage_Message() {}
@@ -467,6 +483,8 @@ func (*ClientMessage_Close) isClientMessage_Message() {}
 
 func (*ClientMessage_Fragment) isClientMessage_Message() {}
 
+func (*ClientMessage_MachineTelemetry) isClientMessage_Message() {}
+
 // A message from the service.
 type ServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -486,6 +504,7 @@ type ServerMessage struct {
 	//	*ServerMessage_SigningKeys
 	//	*ServerMessage_Close
 	//	*ServerMessage_Fragment
+	//	*ServerMessage_TelemetryWatch
 	Message       isServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -636,6 +655,15 @@ func (x *ServerMessage) GetFragment() *Fragment {
 	return nil
 }
 
+func (x *ServerMessage) GetTelemetryWatch() *v12.TelemetryWatch {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_TelemetryWatch); ok {
+			return x.TelemetryWatch
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Message interface {
 	isServerMessage_Message()
 }
@@ -702,6 +730,11 @@ type ServerMessage_Fragment struct {
 	Fragment *Fragment `protobuf:"bytes,12,opt,name=fragment,proto3,oneof"`
 }
 
+type ServerMessage_TelemetryWatch struct {
+	// Starts or renews demand-driven telemetry sampling. To daemons only.
+	TelemetryWatch *v12.TelemetryWatch `protobuf:"bytes,13,opt,name=telemetry_watch,json=telemetryWatch,proto3,oneof"`
+}
+
 func (*ServerMessage_ServerHello) isServerMessage_Message() {}
 
 func (*ServerMessage_Welcome) isServerMessage_Message() {}
@@ -725,6 +758,8 @@ func (*ServerMessage_SigningKeys) isServerMessage_Message() {}
 func (*ServerMessage_Close) isServerMessage_Message() {}
 
 func (*ServerMessage_Fragment) isServerMessage_Message() {}
+
+func (*ServerMessage_TelemetryWatch) isServerMessage_Message() {}
 
 // The service's side of the handshake. Every field is set; an endpoint closes
 // with PROTOCOL_ERROR a ServerHello that lacks one.
@@ -2262,7 +2297,7 @@ var File_leaflow_fleet_controlplane_control_v1_control_proto protoreflect.FileDe
 
 const file_leaflow_fleet_controlplane_control_v1_control_proto_rawDesc = "" +
 	"\n" +
-	"3leaflow/fleet/controlplane/control/v1/control.proto\x12%leaflow.fleet.controlplane.control.v1\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+leaflow/fleet/controlplane/rpc/v1/rpc.proto\x1a4leaflow/fleet/dataplane/transport/v1/transport.proto\"\x8a\x06\n" +
+	"3leaflow/fleet/controlplane/control/v1/control.proto\x12%leaflow.fleet.controlplane.control.v1\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+leaflow/fleet/controlplane/rpc/v1/rpc.proto\x1a7leaflow/fleet/controlplane/telemetry/v1/telemetry.proto\x1a4leaflow/fleet/dataplane/transport/v1/transport.proto\"\xf4\x06\n" +
 	"\rClientMessage\x12W\n" +
 	"\fclient_hello\x18\x01 \x01(\v22.leaflow.fleet.controlplane.control.v1.ClientHelloH\x00R\vclientHello\x12A\n" +
 	"\x04ping\x18\x02 \x01(\v2+.leaflow.fleet.controlplane.control.v1.PingH\x00R\x04ping\x12A\n" +
@@ -2276,8 +2311,9 @@ const file_leaflow_fleet_controlplane_control_v1_control_proto_rawDesc = "" +
 	"\tmigration\x18\b \x01(\v2/.leaflow.fleet.dataplane.transport.v1.MigrationH\x00R\tmigration\x12D\n" +
 	"\x05close\x18\t \x01(\v2,.leaflow.fleet.controlplane.control.v1.CloseH\x00R\x05close\x12M\n" +
 	"\bfragment\x18\n" +
-	" \x01(\v2/.leaflow.fleet.controlplane.control.v1.FragmentH\x00R\bfragmentB\t\n" +
-	"\amessage\"\xaf\a\n" +
+	" \x01(\v2/.leaflow.fleet.controlplane.control.v1.FragmentH\x00R\bfragment\x12h\n" +
+	"\x11machine_telemetry\x18\v \x01(\v29.leaflow.fleet.controlplane.telemetry.v1.MachineTelemetryH\x00R\x10machineTelemetryB\t\n" +
+	"\amessage\"\x93\b\n" +
 	"\rServerMessage\x12W\n" +
 	"\fserver_hello\x18\x01 \x01(\v22.leaflow.fleet.controlplane.control.v1.ServerHelloH\x00R\vserverHello\x12J\n" +
 	"\awelcome\x18\x02 \x01(\v2..leaflow.fleet.controlplane.control.v1.WelcomeH\x00R\awelcome\x12A\n" +
@@ -2293,7 +2329,8 @@ const file_leaflow_fleet_controlplane_control_v1_control_proto_rawDesc = "" +
 	"\fsigning_keys\x18\n" +
 	" \x01(\v22.leaflow.fleet.controlplane.control.v1.SigningKeysH\x00R\vsigningKeys\x12D\n" +
 	"\x05close\x18\v \x01(\v2,.leaflow.fleet.controlplane.control.v1.CloseH\x00R\x05close\x12M\n" +
-	"\bfragment\x18\f \x01(\v2/.leaflow.fleet.controlplane.control.v1.FragmentH\x00R\bfragmentB\t\n" +
+	"\bfragment\x18\f \x01(\v2/.leaflow.fleet.controlplane.control.v1.FragmentH\x00R\bfragment\x12b\n" +
+	"\x0ftelemetry_watch\x18\r \x01(\v27.leaflow.fleet.controlplane.telemetry.v1.TelemetryWatchH\x00R\x0etelemetryWatchB\t\n" +
 	"\amessage\"\xbb\x03\n" +
 	"\vServerHello\x12\x16\n" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x1c\n" +
@@ -2492,9 +2529,11 @@ var file_leaflow_fleet_controlplane_control_v1_control_proto_goTypes = []any{
 	(*v1.CallCancel)(nil),                          // 27: leaflow.fleet.controlplane.rpc.v1.CallCancel
 	(*v11.Signal)(nil),                             // 28: leaflow.fleet.dataplane.transport.v1.Signal
 	(*v11.Migration)(nil),                          // 29: leaflow.fleet.dataplane.transport.v1.Migration
-	(*durationpb.Duration)(nil),                    // 30: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),                  // 31: google.protobuf.Timestamp
-	(*anypb.Any)(nil),                              // 32: google.protobuf.Any
+	(*v12.MachineTelemetry)(nil),                   // 30: leaflow.fleet.controlplane.telemetry.v1.MachineTelemetry
+	(*v12.TelemetryWatch)(nil),                     // 31: leaflow.fleet.controlplane.telemetry.v1.TelemetryWatch
+	(*durationpb.Duration)(nil),                    // 32: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),                  // 33: google.protobuf.Timestamp
+	(*anypb.Any)(nil),                              // 34: google.protobuf.Any
 }
 var file_leaflow_fleet_controlplane_control_v1_control_proto_depIdxs = []int32{
 	5,  // 0: leaflow.fleet.controlplane.control.v1.ClientMessage.client_hello:type_name -> leaflow.fleet.controlplane.control.v1.ClientHello
@@ -2507,47 +2546,49 @@ var file_leaflow_fleet_controlplane_control_v1_control_proto_depIdxs = []int32{
 	29, // 7: leaflow.fleet.controlplane.control.v1.ClientMessage.migration:type_name -> leaflow.fleet.dataplane.transport.v1.Migration
 	18, // 8: leaflow.fleet.controlplane.control.v1.ClientMessage.close:type_name -> leaflow.fleet.controlplane.control.v1.Close
 	17, // 9: leaflow.fleet.controlplane.control.v1.ClientMessage.fragment:type_name -> leaflow.fleet.controlplane.control.v1.Fragment
-	4,  // 10: leaflow.fleet.controlplane.control.v1.ServerMessage.server_hello:type_name -> leaflow.fleet.controlplane.control.v1.ServerHello
-	10, // 11: leaflow.fleet.controlplane.control.v1.ServerMessage.welcome:type_name -> leaflow.fleet.controlplane.control.v1.Welcome
-	15, // 12: leaflow.fleet.controlplane.control.v1.ServerMessage.ping:type_name -> leaflow.fleet.controlplane.control.v1.Ping
-	16, // 13: leaflow.fleet.controlplane.control.v1.ServerMessage.pong:type_name -> leaflow.fleet.controlplane.control.v1.Pong
-	25, // 14: leaflow.fleet.controlplane.control.v1.ServerMessage.call:type_name -> leaflow.fleet.controlplane.rpc.v1.Call
-	26, // 15: leaflow.fleet.controlplane.control.v1.ServerMessage.call_result:type_name -> leaflow.fleet.controlplane.rpc.v1.CallResult
-	27, // 16: leaflow.fleet.controlplane.control.v1.ServerMessage.call_cancel:type_name -> leaflow.fleet.controlplane.rpc.v1.CallCancel
-	28, // 17: leaflow.fleet.controlplane.control.v1.ServerMessage.signal:type_name -> leaflow.fleet.dataplane.transport.v1.Signal
-	29, // 18: leaflow.fleet.controlplane.control.v1.ServerMessage.migration:type_name -> leaflow.fleet.dataplane.transport.v1.Migration
-	11, // 19: leaflow.fleet.controlplane.control.v1.ServerMessage.signing_keys:type_name -> leaflow.fleet.controlplane.control.v1.SigningKeys
-	18, // 20: leaflow.fleet.controlplane.control.v1.ServerMessage.close:type_name -> leaflow.fleet.controlplane.control.v1.Close
-	17, // 21: leaflow.fleet.controlplane.control.v1.ServerMessage.fragment:type_name -> leaflow.fleet.controlplane.control.v1.Fragment
-	30, // 22: leaflow.fleet.controlplane.control.v1.ServerHello.ping_interval:type_name -> google.protobuf.Duration
-	30, // 23: leaflow.fleet.controlplane.control.v1.ServerHello.idle_timeout:type_name -> google.protobuf.Duration
-	6,  // 24: leaflow.fleet.controlplane.control.v1.ClientHello.machine:type_name -> leaflow.fleet.controlplane.control.v1.MachineCredential
-	7,  // 25: leaflow.fleet.controlplane.control.v1.ClientHello.enrollment:type_name -> leaflow.fleet.controlplane.control.v1.EnrollmentCredential
-	8,  // 26: leaflow.fleet.controlplane.control.v1.ClientHello.session:type_name -> leaflow.fleet.controlplane.control.v1.SessionCredential
-	31, // 27: leaflow.fleet.controlplane.control.v1.SessionDelegation.issued_at:type_name -> google.protobuf.Timestamp
-	31, // 28: leaflow.fleet.controlplane.control.v1.SessionDelegation.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 29: leaflow.fleet.controlplane.control.v1.Welcome.signing_keys:type_name -> leaflow.fleet.controlplane.control.v1.SigningKeys
-	30, // 30: leaflow.fleet.controlplane.control.v1.Welcome.resume_grace:type_name -> google.protobuf.Duration
-	12, // 31: leaflow.fleet.controlplane.control.v1.SigningKeys.keys:type_name -> leaflow.fleet.controlplane.control.v1.PublicKey
-	32, // 32: leaflow.fleet.controlplane.control.v1.Authorization.policies:type_name -> google.protobuf.Any
-	31, // 33: leaflow.fleet.controlplane.control.v1.Authorization.issued_at:type_name -> google.protobuf.Timestamp
-	31, // 34: leaflow.fleet.controlplane.control.v1.Authorization.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 35: leaflow.fleet.controlplane.control.v1.Close.reason:type_name -> leaflow.fleet.controlplane.control.v1.CloseReason
-	30, // 36: leaflow.fleet.controlplane.control.v1.Close.retry_delay:type_name -> google.protobuf.Duration
-	14, // 37: leaflow.fleet.controlplane.control.v1.AttachParticipantRequest.authorization:type_name -> leaflow.fleet.controlplane.control.v1.SignedAuthorization
-	14, // 38: leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationRequest.authorization:type_name -> leaflow.fleet.controlplane.control.v1.SignedAuthorization
-	1,  // 39: leaflow.fleet.controlplane.control.v1.DetachParticipantRequest.reason:type_name -> leaflow.fleet.controlplane.control.v1.ParticipantEndReason
-	19, // 40: leaflow.fleet.controlplane.control.v1.ParticipantService.AttachParticipant:input_type -> leaflow.fleet.controlplane.control.v1.AttachParticipantRequest
-	21, // 41: leaflow.fleet.controlplane.control.v1.ParticipantService.UpdateParticipantAuthorization:input_type -> leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationRequest
-	23, // 42: leaflow.fleet.controlplane.control.v1.ParticipantService.DetachParticipant:input_type -> leaflow.fleet.controlplane.control.v1.DetachParticipantRequest
-	20, // 43: leaflow.fleet.controlplane.control.v1.ParticipantService.AttachParticipant:output_type -> leaflow.fleet.controlplane.control.v1.AttachParticipantResponse
-	22, // 44: leaflow.fleet.controlplane.control.v1.ParticipantService.UpdateParticipantAuthorization:output_type -> leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationResponse
-	24, // 45: leaflow.fleet.controlplane.control.v1.ParticipantService.DetachParticipant:output_type -> leaflow.fleet.controlplane.control.v1.DetachParticipantResponse
-	43, // [43:46] is the sub-list for method output_type
-	40, // [40:43] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	30, // 10: leaflow.fleet.controlplane.control.v1.ClientMessage.machine_telemetry:type_name -> leaflow.fleet.controlplane.telemetry.v1.MachineTelemetry
+	4,  // 11: leaflow.fleet.controlplane.control.v1.ServerMessage.server_hello:type_name -> leaflow.fleet.controlplane.control.v1.ServerHello
+	10, // 12: leaflow.fleet.controlplane.control.v1.ServerMessage.welcome:type_name -> leaflow.fleet.controlplane.control.v1.Welcome
+	15, // 13: leaflow.fleet.controlplane.control.v1.ServerMessage.ping:type_name -> leaflow.fleet.controlplane.control.v1.Ping
+	16, // 14: leaflow.fleet.controlplane.control.v1.ServerMessage.pong:type_name -> leaflow.fleet.controlplane.control.v1.Pong
+	25, // 15: leaflow.fleet.controlplane.control.v1.ServerMessage.call:type_name -> leaflow.fleet.controlplane.rpc.v1.Call
+	26, // 16: leaflow.fleet.controlplane.control.v1.ServerMessage.call_result:type_name -> leaflow.fleet.controlplane.rpc.v1.CallResult
+	27, // 17: leaflow.fleet.controlplane.control.v1.ServerMessage.call_cancel:type_name -> leaflow.fleet.controlplane.rpc.v1.CallCancel
+	28, // 18: leaflow.fleet.controlplane.control.v1.ServerMessage.signal:type_name -> leaflow.fleet.dataplane.transport.v1.Signal
+	29, // 19: leaflow.fleet.controlplane.control.v1.ServerMessage.migration:type_name -> leaflow.fleet.dataplane.transport.v1.Migration
+	11, // 20: leaflow.fleet.controlplane.control.v1.ServerMessage.signing_keys:type_name -> leaflow.fleet.controlplane.control.v1.SigningKeys
+	18, // 21: leaflow.fleet.controlplane.control.v1.ServerMessage.close:type_name -> leaflow.fleet.controlplane.control.v1.Close
+	17, // 22: leaflow.fleet.controlplane.control.v1.ServerMessage.fragment:type_name -> leaflow.fleet.controlplane.control.v1.Fragment
+	31, // 23: leaflow.fleet.controlplane.control.v1.ServerMessage.telemetry_watch:type_name -> leaflow.fleet.controlplane.telemetry.v1.TelemetryWatch
+	32, // 24: leaflow.fleet.controlplane.control.v1.ServerHello.ping_interval:type_name -> google.protobuf.Duration
+	32, // 25: leaflow.fleet.controlplane.control.v1.ServerHello.idle_timeout:type_name -> google.protobuf.Duration
+	6,  // 26: leaflow.fleet.controlplane.control.v1.ClientHello.machine:type_name -> leaflow.fleet.controlplane.control.v1.MachineCredential
+	7,  // 27: leaflow.fleet.controlplane.control.v1.ClientHello.enrollment:type_name -> leaflow.fleet.controlplane.control.v1.EnrollmentCredential
+	8,  // 28: leaflow.fleet.controlplane.control.v1.ClientHello.session:type_name -> leaflow.fleet.controlplane.control.v1.SessionCredential
+	33, // 29: leaflow.fleet.controlplane.control.v1.SessionDelegation.issued_at:type_name -> google.protobuf.Timestamp
+	33, // 30: leaflow.fleet.controlplane.control.v1.SessionDelegation.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 31: leaflow.fleet.controlplane.control.v1.Welcome.signing_keys:type_name -> leaflow.fleet.controlplane.control.v1.SigningKeys
+	32, // 32: leaflow.fleet.controlplane.control.v1.Welcome.resume_grace:type_name -> google.protobuf.Duration
+	12, // 33: leaflow.fleet.controlplane.control.v1.SigningKeys.keys:type_name -> leaflow.fleet.controlplane.control.v1.PublicKey
+	34, // 34: leaflow.fleet.controlplane.control.v1.Authorization.policies:type_name -> google.protobuf.Any
+	33, // 35: leaflow.fleet.controlplane.control.v1.Authorization.issued_at:type_name -> google.protobuf.Timestamp
+	33, // 36: leaflow.fleet.controlplane.control.v1.Authorization.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 37: leaflow.fleet.controlplane.control.v1.Close.reason:type_name -> leaflow.fleet.controlplane.control.v1.CloseReason
+	32, // 38: leaflow.fleet.controlplane.control.v1.Close.retry_delay:type_name -> google.protobuf.Duration
+	14, // 39: leaflow.fleet.controlplane.control.v1.AttachParticipantRequest.authorization:type_name -> leaflow.fleet.controlplane.control.v1.SignedAuthorization
+	14, // 40: leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationRequest.authorization:type_name -> leaflow.fleet.controlplane.control.v1.SignedAuthorization
+	1,  // 41: leaflow.fleet.controlplane.control.v1.DetachParticipantRequest.reason:type_name -> leaflow.fleet.controlplane.control.v1.ParticipantEndReason
+	19, // 42: leaflow.fleet.controlplane.control.v1.ParticipantService.AttachParticipant:input_type -> leaflow.fleet.controlplane.control.v1.AttachParticipantRequest
+	21, // 43: leaflow.fleet.controlplane.control.v1.ParticipantService.UpdateParticipantAuthorization:input_type -> leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationRequest
+	23, // 44: leaflow.fleet.controlplane.control.v1.ParticipantService.DetachParticipant:input_type -> leaflow.fleet.controlplane.control.v1.DetachParticipantRequest
+	20, // 45: leaflow.fleet.controlplane.control.v1.ParticipantService.AttachParticipant:output_type -> leaflow.fleet.controlplane.control.v1.AttachParticipantResponse
+	22, // 46: leaflow.fleet.controlplane.control.v1.ParticipantService.UpdateParticipantAuthorization:output_type -> leaflow.fleet.controlplane.control.v1.UpdateParticipantAuthorizationResponse
+	24, // 47: leaflow.fleet.controlplane.control.v1.ParticipantService.DetachParticipant:output_type -> leaflow.fleet.controlplane.control.v1.DetachParticipantResponse
+	45, // [45:48] is the sub-list for method output_type
+	42, // [42:45] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_leaflow_fleet_controlplane_control_v1_control_proto_init() }
@@ -2566,6 +2607,7 @@ func file_leaflow_fleet_controlplane_control_v1_control_proto_init() {
 		(*ClientMessage_Migration)(nil),
 		(*ClientMessage_Close)(nil),
 		(*ClientMessage_Fragment)(nil),
+		(*ClientMessage_MachineTelemetry)(nil),
 	}
 	file_leaflow_fleet_controlplane_control_v1_control_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_ServerHello)(nil),
@@ -2580,6 +2622,7 @@ func file_leaflow_fleet_controlplane_control_v1_control_proto_init() {
 		(*ServerMessage_SigningKeys)(nil),
 		(*ServerMessage_Close)(nil),
 		(*ServerMessage_Fragment)(nil),
+		(*ServerMessage_TelemetryWatch)(nil),
 	}
 	file_leaflow_fleet_controlplane_control_v1_control_proto_msgTypes[3].OneofWrappers = []any{
 		(*ClientHello_Machine)(nil),
