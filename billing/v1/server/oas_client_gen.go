@@ -63,12 +63,12 @@ type Invoker interface {
 	CancelTopUp(ctx context.Context, params CancelTopUpParams) (CancelTopUpRes, error)
 	// ConfirmCancellationSession invokes confirm-cancellation-session operation.
 	//
-	// Confirms an `open` Cancellation Session with the chosen cancellation mode, `proration_date` (for
-	// `immediate`), and `expected_refundable_amount` from the preview, transitioning it to `requested`
-	// (for `immediate`) or `scheduled` (for `period_end`). Confirming an already-confirmed session again
-	// with the same parameters returns it unchanged; different parameters are refused with 409
-	// `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with 409
-	// `BILLING_CANCELLATION_SESSION_EXPIRED`.
+	// Confirms an `open` Cancellation Session with the chosen cancellation mode, and optionally
+	// `proration_date` (for `immediate`) and `expected_refundable_amount` from the preview, transitioning
+	// it to `requested` (for `immediate`) or `scheduled` (for `period_end`). Confirming an
+	// already-confirmed session again with the same parameters returns it unchanged; different parameters
+	// are refused with 409 `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with
+	// 409 `BILLING_CANCELLATION_SESSION_EXPIRED`.
 	//
 	// Open to the user who requested the session, the owner of its current billing account, and members of
 	// its project with the project permission `billing:finance.manage`.
@@ -149,8 +149,8 @@ type Invoker interface {
 	//    `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
 	//  - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 	//    subscriptions is in progress;
-	//  - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when the refund no longer equals
-	//    `expected_refundable_amount`;
+	//  - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when `expected_refundable_amount` is supplied and the
+	//    computed refund differs;
 	//  - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
 	//    refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
 	//    `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
@@ -160,9 +160,10 @@ type Invoker interface {
 	//    `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
 	//    `cooling_off_quota`; `period_end` stays available where the items allow it.
 	//
-	// Repeating the request for the same items, mode and amount while the session is active returns it
-	// with 200. When it covers every continuing item of a subscription, unpaid renewal orders of that
-	// subscription are canceled with it and its automatic renewal is turned off.
+	// Repeating the request for the same items, mode and `expected_refundable_amount` (including omitting
+	// it in both calls) while the session is active returns it with 200. When it covers every continuing
+	// item of a subscription, unpaid renewal orders of that subscription are canceled with it and its
+	// automatic renewal is turned off.
 	//
 	// POST /api/v1/cancellation-sessions
 	CreateCancellationSession(ctx context.Context, request *CancellationSessionCreate) (CreateCancellationSessionRes, error)
@@ -346,10 +347,10 @@ type Invoker interface {
 	// GetCancellationSession invokes get-cancellation-session operation.
 	//
 	// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
-	// preview for the session's items. Once confirmed, schedule, expected refundable amount and per-item
-	// progress and refund splits are populated directly on the session. Open to the user who requested the
-	// session, the owner of its current billing account, and members of its project with the project
-	// permission `billing:finance.manage`.
+	// preview for the session's items. Once confirmed, schedule, expected refundable amount (when
+	// supplied), and per-item progress and refund splits are populated directly on the session. Open to
+	// the user who requested the session, the owner of its current billing account, and members of its
+	// project with the project permission `billing:finance.manage`.
 	//
 	// GET /api/v1/cancellation-sessions/{cancellationSessionId}
 	GetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (*CancellationSession, error)
@@ -1357,12 +1358,12 @@ func (c *Client) sendCancelTopUp(ctx context.Context, params CancelTopUpParams) 
 
 // ConfirmCancellationSession invokes confirm-cancellation-session operation.
 //
-// Confirms an `open` Cancellation Session with the chosen cancellation mode, `proration_date` (for
-// `immediate`), and `expected_refundable_amount` from the preview, transitioning it to `requested`
-// (for `immediate`) or `scheduled` (for `period_end`). Confirming an already-confirmed session again
-// with the same parameters returns it unchanged; different parameters are refused with 409
-// `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with 409
-// `BILLING_CANCELLATION_SESSION_EXPIRED`.
+// Confirms an `open` Cancellation Session with the chosen cancellation mode, and optionally
+// `proration_date` (for `immediate`) and `expected_refundable_amount` from the preview, transitioning
+// it to `requested` (for `immediate`) or `scheduled` (for `period_end`). Confirming an
+// already-confirmed session again with the same parameters returns it unchanged; different parameters
+// are refused with 409 `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with
+// 409 `BILLING_CANCELLATION_SESSION_EXPIRED`.
 //
 // Open to the user who requested the session, the owner of its current billing account, and members of
 // its project with the project permission `billing:finance.manage`.
@@ -1838,8 +1839,8 @@ func (c *Client) sendCreateBillingAccount(ctx context.Context, request *BillingA
 //     `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
 //   - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 //     subscriptions is in progress;
-//   - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when the refund no longer equals
-//     `expected_refundable_amount`;
+//   - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when `expected_refundable_amount` is supplied and the
+//     computed refund differs;
 //   - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
 //     refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
 //     `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
@@ -1849,9 +1850,10 @@ func (c *Client) sendCreateBillingAccount(ctx context.Context, request *BillingA
 //     `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
 //     `cooling_off_quota`; `period_end` stays available where the items allow it.
 //
-// Repeating the request for the same items, mode and amount while the session is active returns it
-// with 200. When it covers every continuing item of a subscription, unpaid renewal orders of that
-// subscription are canceled with it and its automatic renewal is turned off.
+// Repeating the request for the same items, mode and `expected_refundable_amount` (including omitting
+// it in both calls) while the session is active returns it with 200. When it covers every continuing
+// item of a subscription, unpaid renewal orders of that subscription are canceled with it and its
+// automatic renewal is turned off.
 //
 // POST /api/v1/cancellation-sessions
 func (c *Client) CreateCancellationSession(ctx context.Context, request *CancellationSessionCreate) (CreateCancellationSessionRes, error) {
@@ -4729,10 +4731,10 @@ func (c *Client) sendGetBillingAccount(ctx context.Context, params GetBillingAcc
 // GetCancellationSession invokes get-cancellation-session operation.
 //
 // Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
-// preview for the session's items. Once confirmed, schedule, expected refundable amount and per-item
-// progress and refund splits are populated directly on the session. Open to the user who requested the
-// session, the owner of its current billing account, and members of its project with the project
-// permission `billing:finance.manage`.
+// preview for the session's items. Once confirmed, schedule, expected refundable amount (when
+// supplied), and per-item progress and refund splits are populated directly on the session. Open to
+// the user who requested the session, the owner of its current billing account, and members of its
+// project with the project permission `billing:finance.manage`.
 //
 // GET /api/v1/cancellation-sessions/{cancellationSessionId}
 func (c *Client) GetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (*CancellationSession, error) {

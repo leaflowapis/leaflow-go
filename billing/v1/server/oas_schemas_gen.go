@@ -1921,8 +1921,8 @@ type CancellationSession struct {
 	ScheduledAt NilDateTime `json:"scheduled_at"`
 	// For confirmed `immediate` sessions, the second the refund is computed as of; null otherwise.
 	ProrationDate NilDateTime `json:"proration_date"`
-	// The refund confirmed when the session was confirmed; null while `open`, `expired`, or when created
-	// by the platform.
+	// The expected refundable amount supplied when the session was confirmed; null while `open`,
+	// `expired`, or when omitted on creation or confirmation.
 	ExpectedRefundableAmount NilMoney `json:"expected_refundable_amount"`
 	// Override refund policy applied to this session in place of each item's own, or null when each item
 	// uses its own policy.
@@ -2258,9 +2258,12 @@ type CancellationSessionConfirm struct {
 	// For `immediate`, the `immediate` option's `proration_date` from the session's preview; a whole
 	// second, not in the future and at most ten minutes old.
 	ProrationDate OptDateTime `json:"proration_date"`
-	// The selected option's `refund.refundable_amount` from the session's preview; confirmation is refused
-	// when the refund differs.
-	ExpectedRefundableAmount string `json:"expected_refundable_amount"`
+	// Optional expected refund total (`refund.refundable_amount` from the session's preview). When
+	// supplied, confirmation is refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed
+	// refund differs; when omitted, the session is confirmed with the refund computed as of
+	// `proration_date` (or now). `currency` and the full refund breakdown remain returned by `:preview`
+	// and the session.
+	ExpectedRefundableAmount OptString `json:"expected_refundable_amount"`
 	// A note from the caller, kept with the session.
 	Reason OptString `json:"reason"`
 }
@@ -2276,7 +2279,7 @@ func (s *CancellationSessionConfirm) GetProrationDate() OptDateTime {
 }
 
 // GetExpectedRefundableAmount returns the value of ExpectedRefundableAmount.
-func (s *CancellationSessionConfirm) GetExpectedRefundableAmount() string {
+func (s *CancellationSessionConfirm) GetExpectedRefundableAmount() OptString {
 	return s.ExpectedRefundableAmount
 }
 
@@ -2296,7 +2299,7 @@ func (s *CancellationSessionConfirm) SetProrationDate(val OptDateTime) {
 }
 
 // SetExpectedRefundableAmount sets the value of ExpectedRefundableAmount.
-func (s *CancellationSessionConfirm) SetExpectedRefundableAmount(val string) {
+func (s *CancellationSessionConfirm) SetExpectedRefundableAmount(val OptString) {
 	s.ExpectedRefundableAmount = val
 }
 
@@ -2313,8 +2316,11 @@ type CancellationSessionCreate struct {
 	// For `immediate`, the `immediate` option's `proration_date`: a whole second, not in the future and at
 	// most ten minutes old; the refund is computed as of it. Now when omitted.
 	ProrationDate OptDateTime `json:"proration_date"`
-	// The selected option's `refund.refundable_amount`; the session is refused when the refund differs.
-	ExpectedRefundableAmount string `json:"expected_refundable_amount"`
+	// Optional expected refund total (`refund.refundable_amount` from the preview). When supplied, the
+	// session is refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed refund differs;
+	// when omitted, the session is confirmed with the refund computed as of `proration_date` (or now).
+	// `currency` and the full refund breakdown remain returned by `:preview` and the session.
+	ExpectedRefundableAmount OptString `json:"expected_refundable_amount"`
 	// A note from the caller, kept with the session.
 	Reason OptString `json:"reason"`
 }
@@ -2335,7 +2341,7 @@ func (s *CancellationSessionCreate) GetProrationDate() OptDateTime {
 }
 
 // GetExpectedRefundableAmount returns the value of ExpectedRefundableAmount.
-func (s *CancellationSessionCreate) GetExpectedRefundableAmount() string {
+func (s *CancellationSessionCreate) GetExpectedRefundableAmount() OptString {
 	return s.ExpectedRefundableAmount
 }
 
@@ -2360,7 +2366,7 @@ func (s *CancellationSessionCreate) SetProrationDate(val OptDateTime) {
 }
 
 // SetExpectedRefundableAmount sets the value of ExpectedRefundableAmount.
-func (s *CancellationSessionCreate) SetExpectedRefundableAmount(val string) {
+func (s *CancellationSessionCreate) SetExpectedRefundableAmount(val OptString) {
 	s.ExpectedRefundableAmount = val
 }
 
@@ -2686,9 +2692,9 @@ func (s *CancellationSessionMode) UnmarshalText(data []byte) error {
 }
 
 // Both `immediate` and `period_end` cancellation previews for the requested items as of one moment.
-// When creating or confirming a Cancellation Session with an available option, pass its `mode`, its
-// `refund.refundable_amount` as `expected_refundable_amount`, and for `immediate` its
-// `proration_date`.
+// When creating or confirming a Cancellation Session with an available option, pass its `mode`,
+// optionally its `refund.refundable_amount` as `expected_refundable_amount` to reject refund drift,
+// and for `immediate` optionally its `proration_date`.
 // Ref: #/components/schemas/CancellationSessionPreview
 type CancellationSessionPreview struct {
 	// The billing account that currently pays for these items and whose monthly refund quota applies.
