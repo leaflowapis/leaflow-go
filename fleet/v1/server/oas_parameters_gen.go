@@ -4276,6 +4276,92 @@ func decodeGetPublicDashboardParams(args [1]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
+// GetPublicDashboardComparisonParams is parameters of get-public-dashboard-comparison operation.
+type GetPublicDashboardComparisonParams struct {
+	// High-entropy share token for a publicly shared dashboard.
+	ShareToken string
+}
+
+func unpackGetPublicDashboardComparisonParams(packed middleware.Parameters) (params GetPublicDashboardComparisonParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "shareToken",
+			In:   "path",
+		}
+		params.ShareToken = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetPublicDashboardComparisonParams(args [1]string, argsEscaped bool, r *http.Request) (params GetPublicDashboardComparisonParams, _ error) {
+	// Decode path: shareToken.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "shareToken",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ShareToken = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     16,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[A-Za-z0-9_-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.ShareToken)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "shareToken",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetSessionParams is parameters of get-session operation.
 type GetSessionParams struct {
 	SessionId string

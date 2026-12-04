@@ -715,6 +715,24 @@ func (UnimplementedHandler) GetPublicDashboard(ctx context.Context, params GetPu
 	return r, ht.ErrNotImplemented
 }
 
+// GetPublicDashboardComparison implements get-public-dashboard-comparison operation.
+//
+// Compares the total reported hardware capacity of the caller's current project (identified strictly
+// by the `bearerAuth` scoped token) against the owning project of the publicly shared dashboard using
+// coarsened, anonymized platform-wide percentiles (`0`–`99`).
+//
+// Never exposes the target project's `project_id`, cohort size, machine counts, or raw CPU/memory/disk
+// totals. Responses carry `Cache-Control: private, no-store`. Returns `404 DASHBOARD_NOT_FOUND`
+// whenever the token is unknown, sharing is disabled, or the target project fails `trait.Read`.
+// Returns `200` with `available: false` and a typed `unavailable_reason` when comparison is disallowed
+// by visibility policy, the caller is viewing their own project, the platform cohort is below the
+// anonymity floor, or either project has no reported hardware yet.
+//
+// GET /api/v1/public/dashboards/{shareToken}/comparison
+func (UnimplementedHandler) GetPublicDashboardComparison(ctx context.Context, params GetPublicDashboardComparisonParams) (r *PublicDashboardComparisonResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetSession implements get-session operation.
 //
 // Get a session.

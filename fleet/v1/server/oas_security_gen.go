@@ -91,6 +91,7 @@ var operationRolesBearerAuth = map[string][]string{
 	GetPeerConnectionOperation:              []string{},
 	GetPrivilegeAutoApprovalOperation:       []string{},
 	GetPrivilegeRequestOperation:            []string{},
+	GetPublicDashboardComparisonOperation:   []string{},
 	GetSessionOperation:                     []string{},
 	GetSessionRtcConfigurationOperation:     []string{},
 	GetSubscriptionOperation:                []string{},

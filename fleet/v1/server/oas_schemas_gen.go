@@ -308,6 +308,304 @@ func (s *CallToolResponseStructuredContent) init() CallToolResponseStructuredCon
 	return m
 }
 
+// Scope of hardware capacity aggregated for comparison.
+// Ref: #/components/schemas/CapacityComparisonBasis
+type CapacityComparisonBasis string
+
+const (
+	CapacityComparisonBasisProjectTotal CapacityComparisonBasis = "project_total"
+)
+
+// AllValues returns all CapacityComparisonBasis values.
+func (CapacityComparisonBasis) AllValues() []CapacityComparisonBasis {
+	return []CapacityComparisonBasis{
+		CapacityComparisonBasisProjectTotal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CapacityComparisonBasis) MarshalText() ([]byte, error) {
+	switch s {
+	case CapacityComparisonBasisProjectTotal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CapacityComparisonBasis) UnmarshalText(data []byte) error {
+	switch CapacityComparisonBasis(data) {
+	case CapacityComparisonBasisProjectTotal:
+		*s = CapacityComparisonBasisProjectTotal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Per-dimension anonymized percentile standings (CPU cores, RAM, disk).
+// Ref: #/components/schemas/CapacityComparisonDimensions
+type CapacityComparisonDimensions struct {
+	CPU    CapacityDimensionComparison `json:"cpu"`
+	Memory CapacityDimensionComparison `json:"memory"`
+	Disk   CapacityDimensionComparison `json:"disk"`
+}
+
+// GetCPU returns the value of CPU.
+func (s *CapacityComparisonDimensions) GetCPU() CapacityDimensionComparison {
+	return s.CPU
+}
+
+// GetMemory returns the value of Memory.
+func (s *CapacityComparisonDimensions) GetMemory() CapacityDimensionComparison {
+	return s.Memory
+}
+
+// GetDisk returns the value of Disk.
+func (s *CapacityComparisonDimensions) GetDisk() CapacityDimensionComparison {
+	return s.Disk
+}
+
+// SetCPU sets the value of CPU.
+func (s *CapacityComparisonDimensions) SetCPU(val CapacityDimensionComparison) {
+	s.CPU = val
+}
+
+// SetMemory sets the value of Memory.
+func (s *CapacityComparisonDimensions) SetMemory(val CapacityDimensionComparison) {
+	s.Memory = val
+}
+
+// SetDisk sets the value of Disk.
+func (s *CapacityComparisonDimensions) SetDisk(val CapacityDimensionComparison) {
+	s.Disk = val
+}
+
+// Directional composite capacity relationship from the viewer project's perspective.
+// Ref: #/components/schemas/CapacityComparisonRelation
+type CapacityComparisonRelation string
+
+const (
+	CapacityComparisonRelationAhead       CapacityComparisonRelation = "ahead"
+	CapacityComparisonRelationBehind      CapacityComparisonRelation = "behind"
+	CapacityComparisonRelationTied        CapacityComparisonRelation = "tied"
+	CapacityComparisonRelationSameProject CapacityComparisonRelation = "same_project"
+)
+
+// AllValues returns all CapacityComparisonRelation values.
+func (CapacityComparisonRelation) AllValues() []CapacityComparisonRelation {
+	return []CapacityComparisonRelation{
+		CapacityComparisonRelationAhead,
+		CapacityComparisonRelationBehind,
+		CapacityComparisonRelationTied,
+		CapacityComparisonRelationSameProject,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CapacityComparisonRelation) MarshalText() ([]byte, error) {
+	switch s {
+	case CapacityComparisonRelationAhead:
+		return []byte(s), nil
+	case CapacityComparisonRelationBehind:
+		return []byte(s), nil
+	case CapacityComparisonRelationTied:
+		return []byte(s), nil
+	case CapacityComparisonRelationSameProject:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CapacityComparisonRelation) UnmarshalText(data []byte) error {
+	switch CapacityComparisonRelation(data) {
+	case CapacityComparisonRelationAhead:
+		*s = CapacityComparisonRelationAhead
+		return nil
+	case CapacityComparisonRelationBehind:
+		*s = CapacityComparisonRelationBehind
+		return nil
+	case CapacityComparisonRelationTied:
+		*s = CapacityComparisonRelationTied
+		return nil
+	case CapacityComparisonRelationSameProject:
+		*s = CapacityComparisonRelationSameProject
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Typed reason why percentile comparison values are omitted when `available` is false.
+// Ref: #/components/schemas/CapacityComparisonUnavailableReason
+type CapacityComparisonUnavailableReason string
+
+const (
+	CapacityComparisonUnavailableReasonSameProject        CapacityComparisonUnavailableReason = "same_project"
+	CapacityComparisonUnavailableReasonHardwareHidden     CapacityComparisonUnavailableReason = "hardware_hidden"
+	CapacityComparisonUnavailableReasonInsufficientCohort CapacityComparisonUnavailableReason = "insufficient_cohort"
+	CapacityComparisonUnavailableReasonViewerEmpty        CapacityComparisonUnavailableReason = "viewer_empty"
+	CapacityComparisonUnavailableReasonTargetEmpty        CapacityComparisonUnavailableReason = "target_empty"
+)
+
+// AllValues returns all CapacityComparisonUnavailableReason values.
+func (CapacityComparisonUnavailableReason) AllValues() []CapacityComparisonUnavailableReason {
+	return []CapacityComparisonUnavailableReason{
+		CapacityComparisonUnavailableReasonSameProject,
+		CapacityComparisonUnavailableReasonHardwareHidden,
+		CapacityComparisonUnavailableReasonInsufficientCohort,
+		CapacityComparisonUnavailableReasonViewerEmpty,
+		CapacityComparisonUnavailableReasonTargetEmpty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CapacityComparisonUnavailableReason) MarshalText() ([]byte, error) {
+	switch s {
+	case CapacityComparisonUnavailableReasonSameProject:
+		return []byte(s), nil
+	case CapacityComparisonUnavailableReasonHardwareHidden:
+		return []byte(s), nil
+	case CapacityComparisonUnavailableReasonInsufficientCohort:
+		return []byte(s), nil
+	case CapacityComparisonUnavailableReasonViewerEmpty:
+		return []byte(s), nil
+	case CapacityComparisonUnavailableReasonTargetEmpty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CapacityComparisonUnavailableReason) UnmarshalText(data []byte) error {
+	switch CapacityComparisonUnavailableReason(data) {
+	case CapacityComparisonUnavailableReasonSameProject:
+		*s = CapacityComparisonUnavailableReasonSameProject
+		return nil
+	case CapacityComparisonUnavailableReasonHardwareHidden:
+		*s = CapacityComparisonUnavailableReasonHardwareHidden
+		return nil
+	case CapacityComparisonUnavailableReasonInsufficientCohort:
+		*s = CapacityComparisonUnavailableReasonInsufficientCohort
+		return nil
+	case CapacityComparisonUnavailableReasonViewerEmpty:
+		*s = CapacityComparisonUnavailableReasonViewerEmpty
+		return nil
+	case CapacityComparisonUnavailableReasonTargetEmpty:
+		*s = CapacityComparisonUnavailableReasonTargetEmpty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Anonymized percentile standing on a single hardware dimension.
+// Ref: #/components/schemas/CapacityDimensionComparison
+type CapacityDimensionComparison struct {
+	Relation CapacityDimensionRelation `json:"relation"`
+	// Percentage of eligible projects (`0`–`99`) strictly below the viewer's project on this dimension.
+	ViewerPercentile int32 `json:"viewer_percentile"`
+	// Percentage of eligible projects (`0`–`99`) strictly below the target dashboard's project on this
+	// dimension.
+	TargetPercentile int32 `json:"target_percentile"`
+	// Signed percentile-point gap (`viewer_percentile - target_percentile`).
+	DeltaPercentile int32 `json:"delta_percentile"`
+}
+
+// GetRelation returns the value of Relation.
+func (s *CapacityDimensionComparison) GetRelation() CapacityDimensionRelation {
+	return s.Relation
+}
+
+// GetViewerPercentile returns the value of ViewerPercentile.
+func (s *CapacityDimensionComparison) GetViewerPercentile() int32 {
+	return s.ViewerPercentile
+}
+
+// GetTargetPercentile returns the value of TargetPercentile.
+func (s *CapacityDimensionComparison) GetTargetPercentile() int32 {
+	return s.TargetPercentile
+}
+
+// GetDeltaPercentile returns the value of DeltaPercentile.
+func (s *CapacityDimensionComparison) GetDeltaPercentile() int32 {
+	return s.DeltaPercentile
+}
+
+// SetRelation sets the value of Relation.
+func (s *CapacityDimensionComparison) SetRelation(val CapacityDimensionRelation) {
+	s.Relation = val
+}
+
+// SetViewerPercentile sets the value of ViewerPercentile.
+func (s *CapacityDimensionComparison) SetViewerPercentile(val int32) {
+	s.ViewerPercentile = val
+}
+
+// SetTargetPercentile sets the value of TargetPercentile.
+func (s *CapacityDimensionComparison) SetTargetPercentile(val int32) {
+	s.TargetPercentile = val
+}
+
+// SetDeltaPercentile sets the value of DeltaPercentile.
+func (s *CapacityDimensionComparison) SetDeltaPercentile(val int32) {
+	s.DeltaPercentile = val
+}
+
+// Directional single-dimension capacity relationship from the viewer project's perspective.
+// Ref: #/components/schemas/CapacityDimensionRelation
+type CapacityDimensionRelation string
+
+const (
+	CapacityDimensionRelationAhead  CapacityDimensionRelation = "ahead"
+	CapacityDimensionRelationBehind CapacityDimensionRelation = "behind"
+	CapacityDimensionRelationTied   CapacityDimensionRelation = "tied"
+)
+
+// AllValues returns all CapacityDimensionRelation values.
+func (CapacityDimensionRelation) AllValues() []CapacityDimensionRelation {
+	return []CapacityDimensionRelation{
+		CapacityDimensionRelationAhead,
+		CapacityDimensionRelationBehind,
+		CapacityDimensionRelationTied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CapacityDimensionRelation) MarshalText() ([]byte, error) {
+	switch s {
+	case CapacityDimensionRelationAhead:
+		return []byte(s), nil
+	case CapacityDimensionRelationBehind:
+		return []byte(s), nil
+	case CapacityDimensionRelationTied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CapacityDimensionRelation) UnmarshalText(data []byte) error {
+	switch CapacityDimensionRelation(data) {
+	case CapacityDimensionRelationAhead:
+		*s = CapacityDimensionRelationAhead
+		return nil
+	case CapacityDimensionRelationBehind:
+		*s = CapacityDimensionRelationBehind
+		return nil
+	case CapacityDimensionRelationTied:
+		*s = CapacityDimensionRelationTied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ChangeSubscriptionRequest
 type ChangeSubscriptionRequest struct {
 	// Target Fleet plan ID from `list-plans`.
@@ -5185,6 +5483,141 @@ func (s *NamedIdentity) SetName(val string) {
 	s.Name = val
 }
 
+// NewNilCapacityComparisonDimensions returns new NilCapacityComparisonDimensions with value set to v.
+func NewNilCapacityComparisonDimensions(v CapacityComparisonDimensions) NilCapacityComparisonDimensions {
+	return NilCapacityComparisonDimensions{
+		Value: v,
+	}
+}
+
+// NilCapacityComparisonDimensions is nullable CapacityComparisonDimensions.
+type NilCapacityComparisonDimensions struct {
+	Value CapacityComparisonDimensions
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCapacityComparisonDimensions) SetTo(v CapacityComparisonDimensions) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCapacityComparisonDimensions) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCapacityComparisonDimensions) SetToNull() {
+	o.Null = true
+	var v CapacityComparisonDimensions
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCapacityComparisonDimensions) Get() (v CapacityComparisonDimensions, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCapacityComparisonDimensions) Or(d CapacityComparisonDimensions) CapacityComparisonDimensions {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCapacityComparisonRelation returns new NilCapacityComparisonRelation with value set to v.
+func NewNilCapacityComparisonRelation(v CapacityComparisonRelation) NilCapacityComparisonRelation {
+	return NilCapacityComparisonRelation{
+		Value: v,
+	}
+}
+
+// NilCapacityComparisonRelation is nullable CapacityComparisonRelation.
+type NilCapacityComparisonRelation struct {
+	Value CapacityComparisonRelation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCapacityComparisonRelation) SetTo(v CapacityComparisonRelation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCapacityComparisonRelation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCapacityComparisonRelation) SetToNull() {
+	o.Null = true
+	var v CapacityComparisonRelation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCapacityComparisonRelation) Get() (v CapacityComparisonRelation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCapacityComparisonRelation) Or(d CapacityComparisonRelation) CapacityComparisonRelation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCapacityComparisonUnavailableReason returns new NilCapacityComparisonUnavailableReason with value set to v.
+func NewNilCapacityComparisonUnavailableReason(v CapacityComparisonUnavailableReason) NilCapacityComparisonUnavailableReason {
+	return NilCapacityComparisonUnavailableReason{
+		Value: v,
+	}
+}
+
+// NilCapacityComparisonUnavailableReason is nullable CapacityComparisonUnavailableReason.
+type NilCapacityComparisonUnavailableReason struct {
+	Value CapacityComparisonUnavailableReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCapacityComparisonUnavailableReason) SetTo(v CapacityComparisonUnavailableReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCapacityComparisonUnavailableReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCapacityComparisonUnavailableReason) SetToNull() {
+	o.Null = true
+	var v CapacityComparisonUnavailableReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCapacityComparisonUnavailableReason) Get() (v CapacityComparisonUnavailableReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCapacityComparisonUnavailableReason) Or(d CapacityComparisonUnavailableReason) CapacityComparisonUnavailableReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilDateTime returns new NilDateTime with value set to v.
 func NewNilDateTime(v time.Time) NilDateTime {
 	return NilDateTime{
@@ -9191,6 +9624,118 @@ func (s *ProjectUsage) SetRelayConcurrencyLimit(val NilInt32) {
 // SetOwnerFreeRelaySessions sets the value of OwnerFreeRelaySessions.
 func (s *ProjectUsage) SetOwnerFreeRelaySessions(val NilInt32) {
 	s.OwnerFreeRelaySessions = val
+}
+
+// Anonymized platform-wide percentile comparison between the caller's project total capacity and a
+// public dashboard's owning project total capacity. Never exposes target project IDs, cohort size,
+// machine counts, or raw hardware totals.
+// Ref: #/components/schemas/PublicDashboardComparisonResource
+type PublicDashboardComparisonResource struct {
+	// True when percentile fields are populated and safe to display.
+	Available         bool                                   `json:"available"`
+	UnavailableReason NilCapacityComparisonUnavailableReason `json:"unavailable_reason"`
+	Relation          NilCapacityComparisonRelation          `json:"relation"`
+	Basis             CapacityComparisonBasis                `json:"basis"`
+	// Percentage of eligible projects (`0`–`99`) strictly below the viewer's project by composite score.
+	ViewerPercentile NilInt32 `json:"viewer_percentile"`
+	// Percentage of eligible projects (`0`–`99`) strictly below the target project by composite score.
+	TargetPercentile NilInt32 `json:"target_percentile"`
+	// Signed difference (`viewer_percentile - target_percentile`); negative means the viewer is behind.
+	DeltaPercentile NilInt32 `json:"delta_percentile"`
+	// Per-dimension percentile standings (CPU cores, RAM, disk); null when `available` is false.
+	Dimensions NilCapacityComparisonDimensions `json:"dimensions"`
+	// Timestamp of the cached platform capacity snapshot used for this comparison.
+	ComputedAt time.Time `json:"computed_at"`
+}
+
+// GetAvailable returns the value of Available.
+func (s *PublicDashboardComparisonResource) GetAvailable() bool {
+	return s.Available
+}
+
+// GetUnavailableReason returns the value of UnavailableReason.
+func (s *PublicDashboardComparisonResource) GetUnavailableReason() NilCapacityComparisonUnavailableReason {
+	return s.UnavailableReason
+}
+
+// GetRelation returns the value of Relation.
+func (s *PublicDashboardComparisonResource) GetRelation() NilCapacityComparisonRelation {
+	return s.Relation
+}
+
+// GetBasis returns the value of Basis.
+func (s *PublicDashboardComparisonResource) GetBasis() CapacityComparisonBasis {
+	return s.Basis
+}
+
+// GetViewerPercentile returns the value of ViewerPercentile.
+func (s *PublicDashboardComparisonResource) GetViewerPercentile() NilInt32 {
+	return s.ViewerPercentile
+}
+
+// GetTargetPercentile returns the value of TargetPercentile.
+func (s *PublicDashboardComparisonResource) GetTargetPercentile() NilInt32 {
+	return s.TargetPercentile
+}
+
+// GetDeltaPercentile returns the value of DeltaPercentile.
+func (s *PublicDashboardComparisonResource) GetDeltaPercentile() NilInt32 {
+	return s.DeltaPercentile
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *PublicDashboardComparisonResource) GetDimensions() NilCapacityComparisonDimensions {
+	return s.Dimensions
+}
+
+// GetComputedAt returns the value of ComputedAt.
+func (s *PublicDashboardComparisonResource) GetComputedAt() time.Time {
+	return s.ComputedAt
+}
+
+// SetAvailable sets the value of Available.
+func (s *PublicDashboardComparisonResource) SetAvailable(val bool) {
+	s.Available = val
+}
+
+// SetUnavailableReason sets the value of UnavailableReason.
+func (s *PublicDashboardComparisonResource) SetUnavailableReason(val NilCapacityComparisonUnavailableReason) {
+	s.UnavailableReason = val
+}
+
+// SetRelation sets the value of Relation.
+func (s *PublicDashboardComparisonResource) SetRelation(val NilCapacityComparisonRelation) {
+	s.Relation = val
+}
+
+// SetBasis sets the value of Basis.
+func (s *PublicDashboardComparisonResource) SetBasis(val CapacityComparisonBasis) {
+	s.Basis = val
+}
+
+// SetViewerPercentile sets the value of ViewerPercentile.
+func (s *PublicDashboardComparisonResource) SetViewerPercentile(val NilInt32) {
+	s.ViewerPercentile = val
+}
+
+// SetTargetPercentile sets the value of TargetPercentile.
+func (s *PublicDashboardComparisonResource) SetTargetPercentile(val NilInt32) {
+	s.TargetPercentile = val
+}
+
+// SetDeltaPercentile sets the value of DeltaPercentile.
+func (s *PublicDashboardComparisonResource) SetDeltaPercentile(val NilInt32) {
+	s.DeltaPercentile = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *PublicDashboardComparisonResource) SetDimensions(val NilCapacityComparisonDimensions) {
+	s.Dimensions = val
+}
+
+// SetComputedAt sets the value of ComputedAt.
+func (s *PublicDashboardComparisonResource) SetComputedAt(val time.Time) {
+	s.ComputedAt = val
 }
 
 // Sanitized static hardware subset allowed by the dashboard's visibility policy.

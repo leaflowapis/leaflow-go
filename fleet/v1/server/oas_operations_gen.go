@@ -54,6 +54,7 @@ const (
 	GetPrivilegeAutoApprovalOperation       OperationName = "GetPrivilegeAutoApproval"
 	GetPrivilegeRequestOperation            OperationName = "GetPrivilegeRequest"
 	GetPublicDashboardOperation             OperationName = "GetPublicDashboard"
+	GetPublicDashboardComparisonOperation   OperationName = "GetPublicDashboardComparison"
 	GetSessionOperation                     OperationName = "GetSession"
 	GetSessionRtcConfigurationOperation     OperationName = "GetSessionRtcConfiguration"
 	GetSubscriptionOperation                OperationName = "GetSubscription"
