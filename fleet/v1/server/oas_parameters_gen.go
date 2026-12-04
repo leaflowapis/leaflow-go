@@ -1244,6 +1244,71 @@ func decodeCreatePeerConnectionCandidatesParams(args [3]string, argsEscaped bool
 	return params, nil
 }
 
+// DeleteDashboardParams is parameters of delete-dashboard operation.
+type DeleteDashboardParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackDeleteDashboardParams(packed middleware.Parameters) (params DeleteDashboardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteDashboardParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteDashboardParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteDirectoryGroupParams is parameters of delete-directory-group operation.
 type DeleteDirectoryGroupParams struct {
 	DirectoryGroupId uuid.UUID
@@ -2614,6 +2679,71 @@ func decodeFindEnrollmentByPairingCodeParams(args [0]string, argsEscaped bool, r
 		return params, &ogenerrors.DecodeParamError{
 			Name: "pairing_code",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetDashboardParams is parameters of get-dashboard operation.
+type GetDashboardParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackGetDashboardParams(packed middleware.Parameters) (params GetDashboardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeGetDashboardParams(args [1]string, argsEscaped bool, r *http.Request) (params GetDashboardParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -4060,6 +4190,92 @@ func decodeGetPrivilegeRequestParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
+// GetPublicDashboardParams is parameters of get-public-dashboard operation.
+type GetPublicDashboardParams struct {
+	// High-entropy share token for a publicly shared dashboard.
+	ShareToken string
+}
+
+func unpackGetPublicDashboardParams(packed middleware.Parameters) (params GetPublicDashboardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "shareToken",
+			In:   "path",
+		}
+		params.ShareToken = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetPublicDashboardParams(args [1]string, argsEscaped bool, r *http.Request) (params GetPublicDashboardParams, _ error) {
+	// Decode path: shareToken.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "shareToken",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ShareToken = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     16,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[A-Za-z0-9_-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.ShareToken)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "shareToken",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetSessionParams is parameters of get-session operation.
 type GetSessionParams struct {
 	SessionId string
@@ -4283,6 +4499,413 @@ func decodeGetSessionRtcConfigurationParams(args [1]string, argsEscaped bool, r 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "relay",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ImportDashboardGroupParams is parameters of import-dashboard-group operation.
+type ImportDashboardGroupParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackImportDashboardGroupParams(packed middleware.Parameters) (params ImportDashboardGroupParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeImportDashboardGroupParams(args [1]string, argsEscaped bool, r *http.Request) (params ImportDashboardGroupParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// IssuePublicDashboardTicketParams is parameters of issue-public-dashboard-ticket operation.
+type IssuePublicDashboardTicketParams struct {
+	// High-entropy share token for a publicly shared dashboard.
+	ShareToken string
+}
+
+func unpackIssuePublicDashboardTicketParams(packed middleware.Parameters) (params IssuePublicDashboardTicketParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "shareToken",
+			In:   "path",
+		}
+		params.ShareToken = packed[key].(string)
+	}
+	return params
+}
+
+func decodeIssuePublicDashboardTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params IssuePublicDashboardTicketParams, _ error) {
+	// Decode path: shareToken.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "shareToken",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ShareToken = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     16,
+					MinLengthSet:  true,
+					MaxLength:     64,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[A-Za-z0-9_-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.ShareToken)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "shareToken",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListDashboardsParams is parameters of list-dashboards operation.
+type ListDashboardsParams struct {
+	// 1-based page number. Defaults to 1.
+	Page OptInt64 `json:",omitempty,omitzero"`
+	// Items per page. Defaults to 50; at most 200.
+	PageSize OptInt64 `json:",omitempty,omitzero"`
+	// Match the dashboard name or description, case-insensitively.
+	Keyword OptString `json:",omitempty,omitzero"`
+}
+
+func unpackListDashboardsParams(packed middleware.Parameters) (params ListDashboardsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "page",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Page = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_size",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PageSize = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "keyword",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Keyword = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeListDashboardsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListDashboardsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Set default value for query: page.
+	{
+		val := int64(1)
+		params.Page.SetTo(val)
+	}
+	// Decode query: page.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Page.SetTo(paramsDotPageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           2147483647,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: page_size.
+	{
+		val := int64(50)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: page_size.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_size",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: keyword.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotKeywordVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKeywordVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Keyword.SetTo(paramsDotKeywordVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Keyword.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     128,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyword",
 			In:   "query",
 			Err:  err,
 		}
@@ -9341,6 +9964,71 @@ func decodeReplaceMcpConfigurationParams(args [1]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
+// ResetDashboardShareTokenParams is parameters of reset-dashboard-share-token operation.
+type ResetDashboardShareTokenParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackResetDashboardShareTokenParams(packed middleware.Parameters) (params ResetDashboardShareTokenParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeResetDashboardShareTokenParams(args [1]string, argsEscaped bool, r *http.Request) (params ResetDashboardShareTokenParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RunMachineCommandParams is parameters of run-machine-command operation.
 type RunMachineCommandParams struct {
 	MachineId uuid.UUID
@@ -9539,6 +10227,71 @@ func decodeSendMcpRequestParams(args [2]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "serverName",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SetDashboardMachinesParams is parameters of set-dashboard-machines operation.
+type SetDashboardMachinesParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackSetDashboardMachinesParams(packed middleware.Parameters) (params SetDashboardMachinesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeSetDashboardMachinesParams(args [1]string, argsEscaped bool, r *http.Request) (params SetDashboardMachinesParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
 			In:   "path",
 			Err:  err,
 		}
@@ -9892,6 +10645,71 @@ func decodeTerminateSessionParams(args [1]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "sessionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateDashboardParams is parameters of update-dashboard operation.
+type UpdateDashboardParams struct {
+	DashboardId uuid.UUID
+}
+
+func unpackUpdateDashboardParams(packed middleware.Parameters) (params UpdateDashboardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "dashboardId",
+			In:   "path",
+		}
+		params.DashboardId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateDashboardParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateDashboardParams, _ error) {
+	// Decode path: dashboardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "dashboardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DashboardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "dashboardId",
 			In:   "path",
 			Err:  err,
 		}

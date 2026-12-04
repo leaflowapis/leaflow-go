@@ -136,6 +136,21 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, request *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
+	// CreateDashboard invokes create-dashboard operation.
+	//
+	// Creates a custom monitoring dashboard in the current project. A project may have at most 50
+	// dashboards, and each dashboard may reference at most 200 machines.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// Fails with:
+	//
+	//  - `DASHBOARD_NAME_TAKEN` when another dashboard in the project uses the name;
+	//  - `DASHBOARD_LIMIT_REACHED` when the project already has 50 dashboards;
+	//  - `MACHINE_NOT_FOUND` when any requested machine does not belong to the project.
+	//
+	// POST /api/v1/dashboards
+	CreateDashboard(ctx context.Context, request *CreateDashboardRequest) (*DashboardDetailResource, error)
 	// CreateDirectoryGroup invokes create-directory-group operation.
 	//
 	// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
@@ -315,6 +330,14 @@ type Invoker interface {
 	//
 	// POST /api/v1/subscription
 	CreateSubscription(ctx context.Context, request *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
+	// DeleteDashboard invokes delete-dashboard operation.
+	//
+	// Permanently deletes a custom dashboard and revokes any active public sharing stream.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// DELETE /api/v1/dashboards/{dashboardId}
+	DeleteDashboard(ctx context.Context, params DeleteDashboardParams) error
 	// DeleteDirectoryGroup invokes delete-directory-group operation.
 	//
 	// Removes the group from the directory. Machines stop resolving it once cached entries are
@@ -439,6 +462,12 @@ type Invoker interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
+	// GetDashboard invokes get-dashboard operation.
+	//
+	// Returns the dashboard metadata, visibility policy, and ordered active machines.
+	//
+	// GET /api/v1/dashboards/{dashboardId}
+	GetDashboard(ctx context.Context, params GetDashboardParams) (*DashboardDetailResource, error)
 	// GetDirectoryAccount invokes get-directory-account operation.
 	//
 	// Returns the directory account of a member of the project.
@@ -550,6 +579,14 @@ type Invoker interface {
 	//
 	// GET /api/v1/privilege-requests/{requestId}
 	GetPrivilegeRequest(ctx context.Context, params GetPrivilegeRequestParams) (*PrivilegeRequestResource, error)
+	// GetPublicDashboard invokes get-public-dashboard operation.
+	//
+	// Returns a strictly sanitized, read-only snapshot of a publicly shared dashboard together with an
+	// optional short-lived, single-topic EventBus read ticket. Does not require authentication. Returns
+	// `404 DASHBOARD_NOT_FOUND` whenever the token is unknown or public sharing is disabled.
+	//
+	// GET /api/v1/public/dashboards/{shareToken}
+	GetPublicDashboard(ctx context.Context, params GetPublicDashboardParams) (*PublicDashboardResource, error)
 	// GetSession invokes get-session operation.
 	//
 	// Get a session.
@@ -568,12 +605,9 @@ type Invoker interface {
 	//
 	//  - `SESSION_CLOSED` when the session has ended;
 	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session;
-	//  - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
-	//    relayed graphical sessions;
-	//  - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
-	//    allowance;
-	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
-	//    connection limit.
+	//  - `RELAY_NOT_ALLOWED` when `relay=true` and the effective plan disables relayed connections;
+	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project or free-tier owner reached
+	//    its active relayed connection limit.
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
@@ -585,6 +619,30 @@ type Invoker interface {
 	//
 	// GET /api/v1/subscription
 	GetSubscription(ctx context.Context) (*ProjectSubscriptionResource, error)
+	// ImportDashboardGroup invokes import-dashboard-group operation.
+	//
+	// Appends active machines from the given machine group that are not already on the dashboard,
+	// preserving existing items and respecting the 200-machine dashboard cap.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// POST /api/v1/dashboards/{dashboardId}/import-group
+	ImportDashboardGroup(ctx context.Context, request *ImportDashboardGroupRequest, params ImportDashboardGroupParams) (*DashboardDetailResource, error)
+	// IssuePublicDashboardTicket invokes issue-public-dashboard-ticket operation.
+	//
+	// Issues a fresh read-only EventBus ticket scoped strictly to this public dashboard's opaque broadcast
+	// stream key and renews its debounced telemetry watch lease. Does not require authentication. Returns
+	// `404 DASHBOARD_NOT_FOUND` when unknown or disabled.
+	//
+	// POST /api/v1/public/dashboards/{shareToken}/ticket
+	IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (*PublicDashboardTicket, error)
+	// ListDashboards invokes list-dashboards operation.
+	//
+	// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
+	// and then `name` ascending.
+	//
+	// GET /api/v1/dashboards
+	ListDashboards(ctx context.Context, params ListDashboardsParams) (*DashboardList, error)
 	// ListDirectoryAccounts invokes list-directory-accounts operation.
 	//
 	// Returns the directory accounts of the project's members, ordered by username. A member who has never
@@ -788,6 +846,15 @@ type Invoker interface {
 	//
 	// PUT /api/v1/machines/{machineId}/mcp-configuration
 	ReplaceMcpConfiguration(ctx context.Context, request *ReplaceMcpConfigurationRequest, params ReplaceMcpConfigurationParams) (*McpConfigurationFile, error)
+	// ResetDashboardShareToken invokes reset-dashboard-share-token operation.
+	//
+	// Rotates both the public `share_token` and the underlying EventBus stream key so previous links and
+	// real-time subscriptions are immediately revoked.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// POST /api/v1/dashboards/{dashboardId}:resetShareToken
+	ResetDashboardShareToken(ctx context.Context, params ResetDashboardShareTokenParams) (*DashboardDetailResource, error)
 	// RunMachineCommand invokes run-machine-command operation.
 	//
 	// Runs one command line on the machine as the caller's account, with its login shell, and returns once
@@ -860,6 +927,15 @@ type Invoker interface {
 	//
 	// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}:send
 	SendMcpRequest(ctx context.Context, request *SendMcpRequestRequest, params SendMcpRequestParams) (*SendMcpRequestResponse, error)
+	// SetDashboardMachines invokes set-dashboard-machines operation.
+	//
+	// Atomically replaces the ordered machine list (with optional per-dashboard alias and public note) on
+	// the specified dashboard. Supports up to 200 machines.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// PUT /api/v1/dashboards/{dashboardId}/machines
+	SetDashboardMachines(ctx context.Context, request *SetDashboardMachinesRequest, params SetDashboardMachinesParams) (*DashboardDetailResource, error)
 	// SetMachineGroupMembers invokes set-machine-group-members operation.
 	//
 	// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
@@ -905,6 +981,15 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
+	// UpdateDashboard invokes update-dashboard operation.
+	//
+	// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
+	// sharing immediately revokes real-time broadcast across all replicas.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// PATCH /api/v1/dashboards/{dashboardId}
+	UpdateDashboard(ctx context.Context, request *UpdateDashboardRequest, params UpdateDashboardParams) (*DashboardDetailResource, error)
 	// UpdateDirectoryAccount invokes update-directory-account operation.
 	//
 	// Changes the caller's own directory account, only the fields present in the request. The directory
@@ -2381,6 +2466,140 @@ func (c *Client) sendCommitParticipantMigration(ctx context.Context, request *Mi
 	return result, nil
 }
 
+// CreateDashboard invokes create-dashboard operation.
+//
+// Creates a custom monitoring dashboard in the current project. A project may have at most 50
+// dashboards, and each dashboard may reference at most 200 machines.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// Fails with:
+//
+//   - `DASHBOARD_NAME_TAKEN` when another dashboard in the project uses the name;
+//   - `DASHBOARD_LIMIT_REACHED` when the project already has 50 dashboards;
+//   - `MACHINE_NOT_FOUND` when any requested machine does not belong to the project.
+//
+// POST /api/v1/dashboards
+func (c *Client) CreateDashboard(ctx context.Context, request *CreateDashboardRequest) (*DashboardDetailResource, error) {
+	res, err := c.sendCreateDashboard(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateDashboard(ctx context.Context, request *CreateDashboardRequest) (res *DashboardDetailResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-dashboard"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateDashboardOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/dashboards"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateDashboardRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateDashboardOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateDashboardResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateDirectoryGroup invokes create-directory-group operation.
 //
 // Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
@@ -3748,6 +3967,139 @@ func (c *Client) sendCreateSubscription(ctx context.Context, request *CreateSubs
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteDashboard invokes delete-dashboard operation.
+//
+// Permanently deletes a custom dashboard and revokes any active public sharing stream.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// DELETE /api/v1/dashboards/{dashboardId}
+func (c *Client) DeleteDashboard(ctx context.Context, params DeleteDashboardParams) error {
+	_, err := c.sendDeleteDashboard(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteDashboard(ctx context.Context, params DeleteDashboardParams) (res *DeleteDashboardNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-dashboard"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteDashboardOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteDashboardOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteDashboardResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -5661,6 +6013,137 @@ func (c *Client) sendFindEnrollmentByPairingCode(ctx context.Context, params Fin
 	return result, nil
 }
 
+// GetDashboard invokes get-dashboard operation.
+//
+// Returns the dashboard metadata, visibility policy, and ordered active machines.
+//
+// GET /api/v1/dashboards/{dashboardId}
+func (c *Client) GetDashboard(ctx context.Context, params GetDashboardParams) (*DashboardDetailResource, error) {
+	res, err := c.sendGetDashboard(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetDashboard(ctx context.Context, params GetDashboardParams) (res *DashboardDetailResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-dashboard"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetDashboardOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetDashboardOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetDashboardResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetDirectoryAccount invokes get-directory-account operation.
 //
 // Returns the directory account of a member of the project.
@@ -7552,6 +8035,106 @@ func (c *Client) sendGetPrivilegeRequest(ctx context.Context, params GetPrivileg
 	return result, nil
 }
 
+// GetPublicDashboard invokes get-public-dashboard operation.
+//
+// Returns a strictly sanitized, read-only snapshot of a publicly shared dashboard together with an
+// optional short-lived, single-topic EventBus read ticket. Does not require authentication. Returns
+// `404 DASHBOARD_NOT_FOUND` whenever the token is unknown or public sharing is disabled.
+//
+// GET /api/v1/public/dashboards/{shareToken}
+func (c *Client) GetPublicDashboard(ctx context.Context, params GetPublicDashboardParams) (*PublicDashboardResource, error) {
+	res, err := c.sendGetPublicDashboard(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetPublicDashboard(ctx context.Context, params GetPublicDashboardParams) (res *PublicDashboardResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-public-dashboard"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/public/dashboards/{shareToken}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetPublicDashboardOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/public/dashboards/"
+	{
+		// Encode "shareToken" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "shareToken",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ShareToken))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetPublicDashboardResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetSession invokes get-session operation.
 //
 // Get a session.
@@ -7695,12 +8278,9 @@ func (c *Client) sendGetSession(ctx context.Context, params GetSessionParams) (r
 //
 //   - `SESSION_CLOSED` when the session has ended;
 //   - `SESSION_ACCESS_DENIED` when the caller may not join the session;
-//   - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
-//     relayed graphical sessions;
-//   - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
-//     allowance;
-//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
-//     connection limit.
+//   - `RELAY_NOT_ALLOWED` when `relay=true` and the effective plan disables relayed connections;
+//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project or free-tier owner reached
+//     its active relayed connection limit.
 //
 // GET /api/v1/sessions/{sessionId}/rtc-configuration
 func (c *Client) GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error) {
@@ -7959,6 +8539,414 @@ func (c *Client) sendGetSubscription(ctx context.Context) (res *ProjectSubscript
 
 	stage = "DecodeResponse"
 	result, err := decodeGetSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ImportDashboardGroup invokes import-dashboard-group operation.
+//
+// Appends active machines from the given machine group that are not already on the dashboard,
+// preserving existing items and respecting the 200-machine dashboard cap.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// POST /api/v1/dashboards/{dashboardId}/import-group
+func (c *Client) ImportDashboardGroup(ctx context.Context, request *ImportDashboardGroupRequest, params ImportDashboardGroupParams) (*DashboardDetailResource, error) {
+	res, err := c.sendImportDashboardGroup(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendImportDashboardGroup(ctx context.Context, request *ImportDashboardGroupRequest, params ImportDashboardGroupParams) (res *DashboardDetailResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("import-dashboard-group"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}/import-group"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ImportDashboardGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/import-group"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeImportDashboardGroupRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ImportDashboardGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeImportDashboardGroupResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// IssuePublicDashboardTicket invokes issue-public-dashboard-ticket operation.
+//
+// Issues a fresh read-only EventBus ticket scoped strictly to this public dashboard's opaque broadcast
+// stream key and renews its debounced telemetry watch lease. Does not require authentication. Returns
+// `404 DASHBOARD_NOT_FOUND` when unknown or disabled.
+//
+// POST /api/v1/public/dashboards/{shareToken}/ticket
+func (c *Client) IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (*PublicDashboardTicket, error) {
+	res, err := c.sendIssuePublicDashboardTicket(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendIssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (res *PublicDashboardTicket, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("issue-public-dashboard-ticket"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/public/dashboards/{shareToken}/ticket"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, IssuePublicDashboardTicketOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/public/dashboards/"
+	{
+		// Encode "shareToken" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "shareToken",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ShareToken))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ticket"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeIssuePublicDashboardTicketResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListDashboards invokes list-dashboards operation.
+//
+// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
+// and then `name` ascending.
+//
+// GET /api/v1/dashboards
+func (c *Client) ListDashboards(ctx context.Context, params ListDashboardsParams) (*DashboardList, error) {
+	res, err := c.sendListDashboards(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListDashboards(ctx context.Context, params ListDashboardsParams) (res *DashboardList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-dashboards"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListDashboardsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/dashboards"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "keyword" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "keyword",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Keyword.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListDashboardsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListDashboardsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -11668,6 +12656,141 @@ func (c *Client) sendReplaceMcpConfiguration(ctx context.Context, request *Repla
 	return result, nil
 }
 
+// ResetDashboardShareToken invokes reset-dashboard-share-token operation.
+//
+// Rotates both the public `share_token` and the underlying EventBus stream key so previous links and
+// real-time subscriptions are immediately revoked.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// POST /api/v1/dashboards/{dashboardId}:resetShareToken
+func (c *Client) ResetDashboardShareToken(ctx context.Context, params ResetDashboardShareTokenParams) (*DashboardDetailResource, error) {
+	res, err := c.sendResetDashboardShareToken(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendResetDashboardShareToken(ctx context.Context, params ResetDashboardShareTokenParams) (res *DashboardDetailResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("reset-dashboard-share-token"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}:resetShareToken"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ResetDashboardShareTokenOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":resetShareToken"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ResetDashboardShareTokenOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeResetDashboardShareTokenResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // RunMachineCommand invokes run-machine-command operation.
 //
 // Runs one command line on the machine as the caller's account, with its login shell, and returns once
@@ -12028,6 +13151,153 @@ func (c *Client) sendSendMcpRequest(ctx context.Context, request *SendMcpRequest
 
 	stage = "DecodeResponse"
 	result, err := decodeSendMcpRequestResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SetDashboardMachines invokes set-dashboard-machines operation.
+//
+// Atomically replaces the ordered machine list (with optional per-dashboard alias and public note) on
+// the specified dashboard. Supports up to 200 machines.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// PUT /api/v1/dashboards/{dashboardId}/machines
+func (c *Client) SetDashboardMachines(ctx context.Context, request *SetDashboardMachinesRequest, params SetDashboardMachinesParams) (*DashboardDetailResource, error) {
+	res, err := c.sendSetDashboardMachines(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetDashboardMachines(ctx context.Context, request *SetDashboardMachinesRequest, params SetDashboardMachinesParams) (res *DashboardDetailResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-dashboard-machines"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}/machines"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetDashboardMachinesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/machines"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetDashboardMachinesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetDashboardMachinesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetDashboardMachinesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -12620,6 +13890,152 @@ func (c *Client) sendTerminateSession(ctx context.Context, params TerminateSessi
 
 	stage = "DecodeResponse"
 	result, err := decodeTerminateSessionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateDashboard invokes update-dashboard operation.
+//
+// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
+// sharing immediately revokes real-time broadcast across all replicas.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// PATCH /api/v1/dashboards/{dashboardId}
+func (c *Client) UpdateDashboard(ctx context.Context, request *UpdateDashboardRequest, params UpdateDashboardParams) (*DashboardDetailResource, error) {
+	res, err := c.sendUpdateDashboard(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateDashboard(ctx context.Context, request *UpdateDashboardRequest, params UpdateDashboardParams) (res *DashboardDetailResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-dashboard"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/dashboards/{dashboardId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateDashboardOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/dashboards/"
+	{
+		// Encode "dashboardId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "dashboardId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DashboardId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateDashboardRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateDashboardOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateDashboardResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

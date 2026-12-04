@@ -94,6 +94,20 @@ func encodeCommitParticipantMigrationRequest(
 	return nil
 }
 
+func encodeCreateDashboardRequest(
+	req *CreateDashboardRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateDirectoryGroupRequest(
 	req *CreateDirectoryGroupRequest,
 	r *http.Request,
@@ -240,6 +254,20 @@ func encodeDenyPrivilegeRequestRequest(
 	return nil
 }
 
+func encodeImportDashboardGroupRequest(
+	req *ImportDashboardGroupRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePrepareParticipantMigrationRequest(
 	req *MigrationStep,
 	r *http.Request,
@@ -310,6 +338,20 @@ func encodeSendMcpRequestRequest(
 	return nil
 }
 
+func encodeSetDashboardMachinesRequest(
+	req *SetDashboardMachinesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSetMachineGroupMembersRequest(
 	req *SetMachineGroupMembersRequest,
 	r *http.Request,
@@ -326,6 +368,20 @@ func encodeSetMachineGroupMembersRequest(
 
 func encodeSetMachineGroupsRequest(
 	req *SetMachineGroupsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateDashboardRequest(
+	req *UpdateDashboardRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

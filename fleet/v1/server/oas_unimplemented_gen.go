@@ -147,6 +147,24 @@ func (UnimplementedHandler) CommitParticipantMigration(ctx context.Context, req 
 	return r, ht.ErrNotImplemented
 }
 
+// CreateDashboard implements create-dashboard operation.
+//
+// Creates a custom monitoring dashboard in the current project. A project may have at most 50
+// dashboards, and each dashboard may reference at most 200 machines.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// Fails with:
+//
+//   - `DASHBOARD_NAME_TAKEN` when another dashboard in the project uses the name;
+//   - `DASHBOARD_LIMIT_REACHED` when the project already has 50 dashboards;
+//   - `MACHINE_NOT_FOUND` when any requested machine does not belong to the project.
+//
+// POST /api/v1/dashboards
+func (UnimplementedHandler) CreateDashboard(ctx context.Context, req *CreateDashboardRequest) (r *DashboardDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateDirectoryGroup implements create-directory-group operation.
 //
 // Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
@@ -353,6 +371,17 @@ func (UnimplementedHandler) CreateSubscription(ctx context.Context, req *CreateS
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteDashboard implements delete-dashboard operation.
+//
+// Permanently deletes a custom dashboard and revokes any active public sharing stream.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// DELETE /api/v1/dashboards/{dashboardId}
+func (UnimplementedHandler) DeleteDashboard(ctx context.Context, params DeleteDashboardParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteDirectoryGroup implements delete-directory-group operation.
 //
 // Removes the group from the directory. Machines stop resolving it once cached entries are
@@ -516,6 +545,15 @@ func (UnimplementedHandler) FindEnrollmentByPairingCode(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
+// GetDashboard implements get-dashboard operation.
+//
+// Returns the dashboard metadata, visibility policy, and ordered active machines.
+//
+// GET /api/v1/dashboards/{dashboardId}
+func (UnimplementedHandler) GetDashboard(ctx context.Context, params GetDashboardParams) (r *DashboardDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetDirectoryAccount implements get-directory-account operation.
 //
 // Returns the directory account of a member of the project.
@@ -666,6 +704,17 @@ func (UnimplementedHandler) GetPrivilegeRequest(ctx context.Context, params GetP
 	return r, ht.ErrNotImplemented
 }
 
+// GetPublicDashboard implements get-public-dashboard operation.
+//
+// Returns a strictly sanitized, read-only snapshot of a publicly shared dashboard together with an
+// optional short-lived, single-topic EventBus read ticket. Does not require authentication. Returns
+// `404 DASHBOARD_NOT_FOUND` whenever the token is unknown or public sharing is disabled.
+//
+// GET /api/v1/public/dashboards/{shareToken}
+func (UnimplementedHandler) GetPublicDashboard(ctx context.Context, params GetPublicDashboardParams) (r *PublicDashboardResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetSession implements get-session operation.
 //
 // Get a session.
@@ -687,12 +736,9 @@ func (UnimplementedHandler) GetSession(ctx context.Context, params GetSessionPar
 //
 //   - `SESSION_CLOSED` when the session has ended;
 //   - `SESSION_ACCESS_DENIED` when the caller may not join the session;
-//   - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
-//     relayed graphical sessions;
-//   - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
-//     allowance;
-//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
-//     connection limit.
+//   - `RELAY_NOT_ALLOWED` when `relay=true` and the effective plan disables relayed connections;
+//   - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project or free-tier owner reached
+//     its active relayed connection limit.
 //
 // GET /api/v1/sessions/{sessionId}/rtc-configuration
 func (UnimplementedHandler) GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (r *RtcConfiguration, _ error) {
@@ -707,6 +753,39 @@ func (UnimplementedHandler) GetSessionRtcConfiguration(ctx context.Context, para
 //
 // GET /api/v1/subscription
 func (UnimplementedHandler) GetSubscription(ctx context.Context) (r *ProjectSubscriptionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ImportDashboardGroup implements import-dashboard-group operation.
+//
+// Appends active machines from the given machine group that are not already on the dashboard,
+// preserving existing items and respecting the 200-machine dashboard cap.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// POST /api/v1/dashboards/{dashboardId}/import-group
+func (UnimplementedHandler) ImportDashboardGroup(ctx context.Context, req *ImportDashboardGroupRequest, params ImportDashboardGroupParams) (r *DashboardDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// IssuePublicDashboardTicket implements issue-public-dashboard-ticket operation.
+//
+// Issues a fresh read-only EventBus ticket scoped strictly to this public dashboard's opaque broadcast
+// stream key and renews its debounced telemetry watch lease. Does not require authentication. Returns
+// `404 DASHBOARD_NOT_FOUND` when unknown or disabled.
+//
+// POST /api/v1/public/dashboards/{shareToken}/ticket
+func (UnimplementedHandler) IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (r *PublicDashboardTicket, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListDashboards implements list-dashboards operation.
+//
+// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
+// and then `name` ascending.
+//
+// GET /api/v1/dashboards
+func (UnimplementedHandler) ListDashboards(ctx context.Context, params ListDashboardsParams) (r *DashboardList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -976,6 +1055,18 @@ func (UnimplementedHandler) ReplaceMcpConfiguration(ctx context.Context, req *Re
 	return r, ht.ErrNotImplemented
 }
 
+// ResetDashboardShareToken implements reset-dashboard-share-token operation.
+//
+// Rotates both the public `share_token` and the underlying EventBus stream key so previous links and
+// real-time subscriptions are immediately revoked.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// POST /api/v1/dashboards/{dashboardId}:resetShareToken
+func (UnimplementedHandler) ResetDashboardShareToken(ctx context.Context, params ResetDashboardShareTokenParams) (r *DashboardDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RunMachineCommand implements run-machine-command operation.
 //
 // Runs one command line on the machine as the caller's account, with its login shell, and returns once
@@ -1054,6 +1145,18 @@ func (UnimplementedHandler) SendMcpRequest(ctx context.Context, req *SendMcpRequ
 	return r, ht.ErrNotImplemented
 }
 
+// SetDashboardMachines implements set-dashboard-machines operation.
+//
+// Atomically replaces the ordered machine list (with optional per-dashboard alias and public note) on
+// the specified dashboard. Supports up to 200 machines.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// PUT /api/v1/dashboards/{dashboardId}/machines
+func (UnimplementedHandler) SetDashboardMachines(ctx context.Context, req *SetDashboardMachinesRequest, params SetDashboardMachinesParams) (r *DashboardDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SetMachineGroupMembers implements set-machine-group-members operation.
 //
 // Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
@@ -1108,6 +1211,18 @@ func (UnimplementedHandler) StopMachineCommand(ctx context.Context, params StopM
 //
 // POST /api/v1/sessions/{sessionId}:terminate
 func (UnimplementedHandler) TerminateSession(ctx context.Context, params TerminateSessionParams) (r *SessionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateDashboard implements update-dashboard operation.
+//
+// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
+// sharing immediately revokes real-time broadcast across all replicas.
+//
+// Requires `fleet:dashboards.manage`.
+//
+// PATCH /api/v1/dashboards/{dashboardId}
+func (UnimplementedHandler) UpdateDashboard(ctx context.Context, req *UpdateDashboardRequest, params UpdateDashboardParams) (r *DashboardDetailResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -115,6 +115,21 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, req *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
+	// CreateDashboard implements create-dashboard operation.
+	//
+	// Creates a custom monitoring dashboard in the current project. A project may have at most 50
+	// dashboards, and each dashboard may reference at most 200 machines.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// Fails with:
+	//
+	//  - `DASHBOARD_NAME_TAKEN` when another dashboard in the project uses the name;
+	//  - `DASHBOARD_LIMIT_REACHED` when the project already has 50 dashboards;
+	//  - `MACHINE_NOT_FOUND` when any requested machine does not belong to the project.
+	//
+	// POST /api/v1/dashboards
+	CreateDashboard(ctx context.Context, req *CreateDashboardRequest) (*DashboardDetailResource, error)
 	// CreateDirectoryGroup implements create-directory-group operation.
 	//
 	// Creates a group in the project's directory. Machines resolve it on demand as soon as it is created.
@@ -294,6 +309,14 @@ type Handler interface {
 	//
 	// POST /api/v1/subscription
 	CreateSubscription(ctx context.Context, req *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
+	// DeleteDashboard implements delete-dashboard operation.
+	//
+	// Permanently deletes a custom dashboard and revokes any active public sharing stream.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// DELETE /api/v1/dashboards/{dashboardId}
+	DeleteDashboard(ctx context.Context, params DeleteDashboardParams) error
 	// DeleteDirectoryGroup implements delete-directory-group operation.
 	//
 	// Removes the group from the directory. Machines stop resolving it once cached entries are
@@ -418,6 +441,12 @@ type Handler interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
+	// GetDashboard implements get-dashboard operation.
+	//
+	// Returns the dashboard metadata, visibility policy, and ordered active machines.
+	//
+	// GET /api/v1/dashboards/{dashboardId}
+	GetDashboard(ctx context.Context, params GetDashboardParams) (*DashboardDetailResource, error)
 	// GetDirectoryAccount implements get-directory-account operation.
 	//
 	// Returns the directory account of a member of the project.
@@ -529,6 +558,14 @@ type Handler interface {
 	//
 	// GET /api/v1/privilege-requests/{requestId}
 	GetPrivilegeRequest(ctx context.Context, params GetPrivilegeRequestParams) (*PrivilegeRequestResource, error)
+	// GetPublicDashboard implements get-public-dashboard operation.
+	//
+	// Returns a strictly sanitized, read-only snapshot of a publicly shared dashboard together with an
+	// optional short-lived, single-topic EventBus read ticket. Does not require authentication. Returns
+	// `404 DASHBOARD_NOT_FOUND` whenever the token is unknown or public sharing is disabled.
+	//
+	// GET /api/v1/public/dashboards/{shareToken}
+	GetPublicDashboard(ctx context.Context, params GetPublicDashboardParams) (*PublicDashboardResource, error)
 	// GetSession implements get-session operation.
 	//
 	// Get a session.
@@ -547,12 +584,9 @@ type Handler interface {
 	//
 	//  - `SESSION_CLOSED` when the session has ended;
 	//  - `SESSION_ACCESS_DENIED` when the caller may not join the session;
-	//  - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not permit
-	//    relayed graphical sessions;
-	//  - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
-	//    allowance;
-	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active relayed
-	//    connection limit.
+	//  - `RELAY_NOT_ALLOWED` when `relay=true` and the effective plan disables relayed connections;
+	//  - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project or free-tier owner reached
+	//    its active relayed connection limit.
 	//
 	// GET /api/v1/sessions/{sessionId}/rtc-configuration
 	GetSessionRtcConfiguration(ctx context.Context, params GetSessionRtcConfigurationParams) (*RtcConfiguration, error)
@@ -564,6 +598,30 @@ type Handler interface {
 	//
 	// GET /api/v1/subscription
 	GetSubscription(ctx context.Context) (*ProjectSubscriptionResource, error)
+	// ImportDashboardGroup implements import-dashboard-group operation.
+	//
+	// Appends active machines from the given machine group that are not already on the dashboard,
+	// preserving existing items and respecting the 200-machine dashboard cap.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// POST /api/v1/dashboards/{dashboardId}/import-group
+	ImportDashboardGroup(ctx context.Context, req *ImportDashboardGroupRequest, params ImportDashboardGroupParams) (*DashboardDetailResource, error)
+	// IssuePublicDashboardTicket implements issue-public-dashboard-ticket operation.
+	//
+	// Issues a fresh read-only EventBus ticket scoped strictly to this public dashboard's opaque broadcast
+	// stream key and renews its debounced telemetry watch lease. Does not require authentication. Returns
+	// `404 DASHBOARD_NOT_FOUND` when unknown or disabled.
+	//
+	// POST /api/v1/public/dashboards/{shareToken}/ticket
+	IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (*PublicDashboardTicket, error)
+	// ListDashboards implements list-dashboards operation.
+	//
+	// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
+	// and then `name` ascending.
+	//
+	// GET /api/v1/dashboards
+	ListDashboards(ctx context.Context, params ListDashboardsParams) (*DashboardList, error)
 	// ListDirectoryAccounts implements list-directory-accounts operation.
 	//
 	// Returns the directory accounts of the project's members, ordered by username. A member who has never
@@ -767,6 +825,15 @@ type Handler interface {
 	//
 	// PUT /api/v1/machines/{machineId}/mcp-configuration
 	ReplaceMcpConfiguration(ctx context.Context, req *ReplaceMcpConfigurationRequest, params ReplaceMcpConfigurationParams) (*McpConfigurationFile, error)
+	// ResetDashboardShareToken implements reset-dashboard-share-token operation.
+	//
+	// Rotates both the public `share_token` and the underlying EventBus stream key so previous links and
+	// real-time subscriptions are immediately revoked.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// POST /api/v1/dashboards/{dashboardId}:resetShareToken
+	ResetDashboardShareToken(ctx context.Context, params ResetDashboardShareTokenParams) (*DashboardDetailResource, error)
 	// RunMachineCommand implements run-machine-command operation.
 	//
 	// Runs one command line on the machine as the caller's account, with its login shell, and returns once
@@ -839,6 +906,15 @@ type Handler interface {
 	//
 	// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}:send
 	SendMcpRequest(ctx context.Context, req *SendMcpRequestRequest, params SendMcpRequestParams) (*SendMcpRequestResponse, error)
+	// SetDashboardMachines implements set-dashboard-machines operation.
+	//
+	// Atomically replaces the ordered machine list (with optional per-dashboard alias and public note) on
+	// the specified dashboard. Supports up to 200 machines.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// PUT /api/v1/dashboards/{dashboardId}/machines
+	SetDashboardMachines(ctx context.Context, req *SetDashboardMachinesRequest, params SetDashboardMachinesParams) (*DashboardDetailResource, error)
 	// SetMachineGroupMembers implements set-machine-group-members operation.
 	//
 	// Replaces the set of machines in the group atomically. Pass an empty list to clear the group.
@@ -884,6 +960,15 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
+	// UpdateDashboard implements update-dashboard operation.
+	//
+	// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
+	// sharing immediately revokes real-time broadcast across all replicas.
+	//
+	// Requires `fleet:dashboards.manage`.
+	//
+	// PATCH /api/v1/dashboards/{dashboardId}
+	UpdateDashboard(ctx context.Context, req *UpdateDashboardRequest, params UpdateDashboardParams) (*DashboardDetailResource, error)
 	// UpdateDirectoryAccount implements update-directory-account operation.
 	//
 	// Changes the caller's own directory account, only the fields present in the request. The directory

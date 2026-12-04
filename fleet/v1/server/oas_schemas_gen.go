@@ -593,6 +593,76 @@ func (s *CommandState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CreateDashboardRequest
+type CreateDashboardRequest struct {
+	Name        string                      `json:"name"`
+	Description OptString                   `json:"description"`
+	SortOrder   OptInt32                    `json:"sort_order"`
+	IsPublic    OptBool                     `json:"is_public"`
+	Visibility  OptDashboardVisibilityPatch `json:"visibility"`
+	MachineIds  []uuid.UUID                 `json:"machine_ids"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateDashboardRequest) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateDashboardRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *CreateDashboardRequest) GetSortOrder() OptInt32 {
+	return s.SortOrder
+}
+
+// GetIsPublic returns the value of IsPublic.
+func (s *CreateDashboardRequest) GetIsPublic() OptBool {
+	return s.IsPublic
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *CreateDashboardRequest) GetVisibility() OptDashboardVisibilityPatch {
+	return s.Visibility
+}
+
+// GetMachineIds returns the value of MachineIds.
+func (s *CreateDashboardRequest) GetMachineIds() []uuid.UUID {
+	return s.MachineIds
+}
+
+// SetName sets the value of Name.
+func (s *CreateDashboardRequest) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateDashboardRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *CreateDashboardRequest) SetSortOrder(val OptInt32) {
+	s.SortOrder = val
+}
+
+// SetIsPublic sets the value of IsPublic.
+func (s *CreateDashboardRequest) SetIsPublic(val OptBool) {
+	s.IsPublic = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *CreateDashboardRequest) SetVisibility(val OptDashboardVisibilityPatch) {
+	s.Visibility = val
+}
+
+// SetMachineIds sets the value of MachineIds.
+func (s *CreateDashboardRequest) SetMachineIds(val []uuid.UUID) {
+	s.MachineIds = val
+}
+
 // Ref: #/components/schemas/CreateDirectoryGroupMemberRequest
 type CreateDirectoryGroupMemberRequest struct {
 	DirectoryAccountID uuid.UUID `json:"directory_account_id"`
@@ -1118,6 +1188,803 @@ func (s *CreateSubscriptionRequest) SetIntervalCount(val OptInt32) {
 func (s *CreateSubscriptionRequest) SetCheckout(val OptCheckoutOptions) {
 	s.Checkout = val
 }
+
+// Ref: #/components/schemas/DashboardDetailResource
+type DashboardDetailResource struct {
+	ID          uuid.UUID                  `json:"id"`
+	Name        string                     `json:"name"`
+	Description string                     `json:"description"`
+	SortOrder   int32                      `json:"sort_order"`
+	IsPublic    bool                       `json:"is_public"`
+	ShareToken  NilString                  `json:"share_token"`
+	Visibility  DashboardVisibility        `json:"visibility"`
+	Items       []DashboardMachineResource `json:"items"`
+	CreatedAt   time.Time                  `json:"created_at"`
+	UpdatedAt   time.Time                  `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *DashboardDetailResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DashboardDetailResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *DashboardDetailResource) GetDescription() string {
+	return s.Description
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *DashboardDetailResource) GetSortOrder() int32 {
+	return s.SortOrder
+}
+
+// GetIsPublic returns the value of IsPublic.
+func (s *DashboardDetailResource) GetIsPublic() bool {
+	return s.IsPublic
+}
+
+// GetShareToken returns the value of ShareToken.
+func (s *DashboardDetailResource) GetShareToken() NilString {
+	return s.ShareToken
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *DashboardDetailResource) GetVisibility() DashboardVisibility {
+	return s.Visibility
+}
+
+// GetItems returns the value of Items.
+func (s *DashboardDetailResource) GetItems() []DashboardMachineResource {
+	return s.Items
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *DashboardDetailResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *DashboardDetailResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *DashboardDetailResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DashboardDetailResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *DashboardDetailResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *DashboardDetailResource) SetSortOrder(val int32) {
+	s.SortOrder = val
+}
+
+// SetIsPublic sets the value of IsPublic.
+func (s *DashboardDetailResource) SetIsPublic(val bool) {
+	s.IsPublic = val
+}
+
+// SetShareToken sets the value of ShareToken.
+func (s *DashboardDetailResource) SetShareToken(val NilString) {
+	s.ShareToken = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *DashboardDetailResource) SetVisibility(val DashboardVisibility) {
+	s.Visibility = val
+}
+
+// SetItems sets the value of Items.
+func (s *DashboardDetailResource) SetItems(val []DashboardMachineResource) {
+	s.Items = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *DashboardDetailResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *DashboardDetailResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/DashboardList
+type DashboardList struct {
+	Items      []DashboardResource `json:"items"`
+	TotalCount int64               `json:"total_count"`
+	Page       int32               `json:"page"`
+	PageSize   int32               `json:"page_size"`
+}
+
+// GetItems returns the value of Items.
+func (s *DashboardList) GetItems() []DashboardResource {
+	return s.Items
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *DashboardList) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetPage returns the value of Page.
+func (s *DashboardList) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *DashboardList) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// SetItems sets the value of Items.
+func (s *DashboardList) SetItems(val []DashboardResource) {
+	s.Items = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *DashboardList) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetPage sets the value of Page.
+func (s *DashboardList) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *DashboardList) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// Ref: #/components/schemas/DashboardMachineInput
+type DashboardMachineInput struct {
+	MachineID   uuid.UUID `json:"machine_id"`
+	DisplayName OptString `json:"display_name"`
+	PublicNote  OptString `json:"public_note"`
+	SortOrder   OptInt32  `json:"sort_order"`
+}
+
+// GetMachineID returns the value of MachineID.
+func (s *DashboardMachineInput) GetMachineID() uuid.UUID {
+	return s.MachineID
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *DashboardMachineInput) GetDisplayName() OptString {
+	return s.DisplayName
+}
+
+// GetPublicNote returns the value of PublicNote.
+func (s *DashboardMachineInput) GetPublicNote() OptString {
+	return s.PublicNote
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *DashboardMachineInput) GetSortOrder() OptInt32 {
+	return s.SortOrder
+}
+
+// SetMachineID sets the value of MachineID.
+func (s *DashboardMachineInput) SetMachineID(val uuid.UUID) {
+	s.MachineID = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *DashboardMachineInput) SetDisplayName(val OptString) {
+	s.DisplayName = val
+}
+
+// SetPublicNote sets the value of PublicNote.
+func (s *DashboardMachineInput) SetPublicNote(val OptString) {
+	s.PublicNote = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *DashboardMachineInput) SetSortOrder(val OptInt32) {
+	s.SortOrder = val
+}
+
+// Ref: #/components/schemas/DashboardMachineResource
+type DashboardMachineResource struct {
+	// Opaque item identifier used as the card key on public shared views.
+	ItemID      uuid.UUID `json:"item_id"`
+	MachineID   uuid.UUID `json:"machine_id"`
+	MachineName string    `json:"machine_name"`
+	// Optional per-dashboard alias; empty means fall back to machine_name.
+	DisplayName string `json:"display_name"`
+	// Optional short label shown on the public dashboard card.
+	PublicNote         string             `json:"public_note"`
+	SortOrder          int32              `json:"sort_order"`
+	Online             bool               `json:"online"`
+	TelemetrySupported bool               `json:"telemetry_supported"`
+	CountryCode        NilString          `json:"country_code"`
+	Architecture       string             `json:"architecture"`
+	OperatingSystem    NilOperatingSystem `json:"operating_system"`
+	Hardware           OptMachineHardware `json:"hardware"`
+	MachineGroupIds    []uuid.UUID        `json:"machine_group_ids"`
+}
+
+// GetItemID returns the value of ItemID.
+func (s *DashboardMachineResource) GetItemID() uuid.UUID {
+	return s.ItemID
+}
+
+// GetMachineID returns the value of MachineID.
+func (s *DashboardMachineResource) GetMachineID() uuid.UUID {
+	return s.MachineID
+}
+
+// GetMachineName returns the value of MachineName.
+func (s *DashboardMachineResource) GetMachineName() string {
+	return s.MachineName
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *DashboardMachineResource) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetPublicNote returns the value of PublicNote.
+func (s *DashboardMachineResource) GetPublicNote() string {
+	return s.PublicNote
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *DashboardMachineResource) GetSortOrder() int32 {
+	return s.SortOrder
+}
+
+// GetOnline returns the value of Online.
+func (s *DashboardMachineResource) GetOnline() bool {
+	return s.Online
+}
+
+// GetTelemetrySupported returns the value of TelemetrySupported.
+func (s *DashboardMachineResource) GetTelemetrySupported() bool {
+	return s.TelemetrySupported
+}
+
+// GetCountryCode returns the value of CountryCode.
+func (s *DashboardMachineResource) GetCountryCode() NilString {
+	return s.CountryCode
+}
+
+// GetArchitecture returns the value of Architecture.
+func (s *DashboardMachineResource) GetArchitecture() string {
+	return s.Architecture
+}
+
+// GetOperatingSystem returns the value of OperatingSystem.
+func (s *DashboardMachineResource) GetOperatingSystem() NilOperatingSystem {
+	return s.OperatingSystem
+}
+
+// GetHardware returns the value of Hardware.
+func (s *DashboardMachineResource) GetHardware() OptMachineHardware {
+	return s.Hardware
+}
+
+// GetMachineGroupIds returns the value of MachineGroupIds.
+func (s *DashboardMachineResource) GetMachineGroupIds() []uuid.UUID {
+	return s.MachineGroupIds
+}
+
+// SetItemID sets the value of ItemID.
+func (s *DashboardMachineResource) SetItemID(val uuid.UUID) {
+	s.ItemID = val
+}
+
+// SetMachineID sets the value of MachineID.
+func (s *DashboardMachineResource) SetMachineID(val uuid.UUID) {
+	s.MachineID = val
+}
+
+// SetMachineName sets the value of MachineName.
+func (s *DashboardMachineResource) SetMachineName(val string) {
+	s.MachineName = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *DashboardMachineResource) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetPublicNote sets the value of PublicNote.
+func (s *DashboardMachineResource) SetPublicNote(val string) {
+	s.PublicNote = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *DashboardMachineResource) SetSortOrder(val int32) {
+	s.SortOrder = val
+}
+
+// SetOnline sets the value of Online.
+func (s *DashboardMachineResource) SetOnline(val bool) {
+	s.Online = val
+}
+
+// SetTelemetrySupported sets the value of TelemetrySupported.
+func (s *DashboardMachineResource) SetTelemetrySupported(val bool) {
+	s.TelemetrySupported = val
+}
+
+// SetCountryCode sets the value of CountryCode.
+func (s *DashboardMachineResource) SetCountryCode(val NilString) {
+	s.CountryCode = val
+}
+
+// SetArchitecture sets the value of Architecture.
+func (s *DashboardMachineResource) SetArchitecture(val string) {
+	s.Architecture = val
+}
+
+// SetOperatingSystem sets the value of OperatingSystem.
+func (s *DashboardMachineResource) SetOperatingSystem(val NilOperatingSystem) {
+	s.OperatingSystem = val
+}
+
+// SetHardware sets the value of Hardware.
+func (s *DashboardMachineResource) SetHardware(val OptMachineHardware) {
+	s.Hardware = val
+}
+
+// SetMachineGroupIds sets the value of MachineGroupIds.
+func (s *DashboardMachineResource) SetMachineGroupIds(val []uuid.UUID) {
+	s.MachineGroupIds = val
+}
+
+// Ref: #/components/schemas/DashboardResource
+type DashboardResource struct {
+	ID          uuid.UUID `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	SortOrder   int32     `json:"sort_order"`
+	IsPublic    bool      `json:"is_public"`
+	// Public share token when generated, or null when the dashboard has never been shared.
+	ShareToken   NilString           `json:"share_token"`
+	Visibility   DashboardVisibility `json:"visibility"`
+	MachineCount int64               `json:"machine_count"`
+	CreatedAt    time.Time           `json:"created_at"`
+	UpdatedAt    time.Time           `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *DashboardResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DashboardResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *DashboardResource) GetDescription() string {
+	return s.Description
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *DashboardResource) GetSortOrder() int32 {
+	return s.SortOrder
+}
+
+// GetIsPublic returns the value of IsPublic.
+func (s *DashboardResource) GetIsPublic() bool {
+	return s.IsPublic
+}
+
+// GetShareToken returns the value of ShareToken.
+func (s *DashboardResource) GetShareToken() NilString {
+	return s.ShareToken
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *DashboardResource) GetVisibility() DashboardVisibility {
+	return s.Visibility
+}
+
+// GetMachineCount returns the value of MachineCount.
+func (s *DashboardResource) GetMachineCount() int64 {
+	return s.MachineCount
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *DashboardResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *DashboardResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *DashboardResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DashboardResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *DashboardResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *DashboardResource) SetSortOrder(val int32) {
+	s.SortOrder = val
+}
+
+// SetIsPublic sets the value of IsPublic.
+func (s *DashboardResource) SetIsPublic(val bool) {
+	s.IsPublic = val
+}
+
+// SetShareToken sets the value of ShareToken.
+func (s *DashboardResource) SetShareToken(val NilString) {
+	s.ShareToken = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *DashboardResource) SetVisibility(val DashboardVisibility) {
+	s.Visibility = val
+}
+
+// SetMachineCount sets the value of MachineCount.
+func (s *DashboardResource) SetMachineCount(val int64) {
+	s.MachineCount = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *DashboardResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *DashboardResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Field whitelist applied when serving a dashboard publicly and pushing public telemetry.
+// Ref: #/components/schemas/DashboardVisibility
+type DashboardVisibility struct {
+	ShowCPU          bool `json:"show_cpu"`
+	ShowMemory       bool `json:"show_memory"`
+	ShowDisk         bool `json:"show_disk"`
+	ShowNetwork      bool `json:"show_network"`
+	ShowLoad         bool `json:"show_load"`
+	ShowUptime       bool `json:"show_uptime"`
+	ShowCountry      bool `json:"show_country"`
+	ShowOs           bool `json:"show_os"`
+	ShowHardware     bool `json:"show_hardware"`
+	ShowCPUModel     bool `json:"show_cpu_model"`
+	ShowGpu          bool `json:"show_gpu"`
+	ShowTemperatures bool `json:"show_temperatures"`
+	ShowProcesses    bool `json:"show_processes"`
+	ShowRtt          bool `json:"show_rtt"`
+}
+
+// GetShowCPU returns the value of ShowCPU.
+func (s *DashboardVisibility) GetShowCPU() bool {
+	return s.ShowCPU
+}
+
+// GetShowMemory returns the value of ShowMemory.
+func (s *DashboardVisibility) GetShowMemory() bool {
+	return s.ShowMemory
+}
+
+// GetShowDisk returns the value of ShowDisk.
+func (s *DashboardVisibility) GetShowDisk() bool {
+	return s.ShowDisk
+}
+
+// GetShowNetwork returns the value of ShowNetwork.
+func (s *DashboardVisibility) GetShowNetwork() bool {
+	return s.ShowNetwork
+}
+
+// GetShowLoad returns the value of ShowLoad.
+func (s *DashboardVisibility) GetShowLoad() bool {
+	return s.ShowLoad
+}
+
+// GetShowUptime returns the value of ShowUptime.
+func (s *DashboardVisibility) GetShowUptime() bool {
+	return s.ShowUptime
+}
+
+// GetShowCountry returns the value of ShowCountry.
+func (s *DashboardVisibility) GetShowCountry() bool {
+	return s.ShowCountry
+}
+
+// GetShowOs returns the value of ShowOs.
+func (s *DashboardVisibility) GetShowOs() bool {
+	return s.ShowOs
+}
+
+// GetShowHardware returns the value of ShowHardware.
+func (s *DashboardVisibility) GetShowHardware() bool {
+	return s.ShowHardware
+}
+
+// GetShowCPUModel returns the value of ShowCPUModel.
+func (s *DashboardVisibility) GetShowCPUModel() bool {
+	return s.ShowCPUModel
+}
+
+// GetShowGpu returns the value of ShowGpu.
+func (s *DashboardVisibility) GetShowGpu() bool {
+	return s.ShowGpu
+}
+
+// GetShowTemperatures returns the value of ShowTemperatures.
+func (s *DashboardVisibility) GetShowTemperatures() bool {
+	return s.ShowTemperatures
+}
+
+// GetShowProcesses returns the value of ShowProcesses.
+func (s *DashboardVisibility) GetShowProcesses() bool {
+	return s.ShowProcesses
+}
+
+// GetShowRtt returns the value of ShowRtt.
+func (s *DashboardVisibility) GetShowRtt() bool {
+	return s.ShowRtt
+}
+
+// SetShowCPU sets the value of ShowCPU.
+func (s *DashboardVisibility) SetShowCPU(val bool) {
+	s.ShowCPU = val
+}
+
+// SetShowMemory sets the value of ShowMemory.
+func (s *DashboardVisibility) SetShowMemory(val bool) {
+	s.ShowMemory = val
+}
+
+// SetShowDisk sets the value of ShowDisk.
+func (s *DashboardVisibility) SetShowDisk(val bool) {
+	s.ShowDisk = val
+}
+
+// SetShowNetwork sets the value of ShowNetwork.
+func (s *DashboardVisibility) SetShowNetwork(val bool) {
+	s.ShowNetwork = val
+}
+
+// SetShowLoad sets the value of ShowLoad.
+func (s *DashboardVisibility) SetShowLoad(val bool) {
+	s.ShowLoad = val
+}
+
+// SetShowUptime sets the value of ShowUptime.
+func (s *DashboardVisibility) SetShowUptime(val bool) {
+	s.ShowUptime = val
+}
+
+// SetShowCountry sets the value of ShowCountry.
+func (s *DashboardVisibility) SetShowCountry(val bool) {
+	s.ShowCountry = val
+}
+
+// SetShowOs sets the value of ShowOs.
+func (s *DashboardVisibility) SetShowOs(val bool) {
+	s.ShowOs = val
+}
+
+// SetShowHardware sets the value of ShowHardware.
+func (s *DashboardVisibility) SetShowHardware(val bool) {
+	s.ShowHardware = val
+}
+
+// SetShowCPUModel sets the value of ShowCPUModel.
+func (s *DashboardVisibility) SetShowCPUModel(val bool) {
+	s.ShowCPUModel = val
+}
+
+// SetShowGpu sets the value of ShowGpu.
+func (s *DashboardVisibility) SetShowGpu(val bool) {
+	s.ShowGpu = val
+}
+
+// SetShowTemperatures sets the value of ShowTemperatures.
+func (s *DashboardVisibility) SetShowTemperatures(val bool) {
+	s.ShowTemperatures = val
+}
+
+// SetShowProcesses sets the value of ShowProcesses.
+func (s *DashboardVisibility) SetShowProcesses(val bool) {
+	s.ShowProcesses = val
+}
+
+// SetShowRtt sets the value of ShowRtt.
+func (s *DashboardVisibility) SetShowRtt(val bool) {
+	s.ShowRtt = val
+}
+
+// Partial update to a dashboard's public field whitelist; omitted fields retain their default or
+// current value.
+// Ref: #/components/schemas/DashboardVisibilityPatch
+type DashboardVisibilityPatch struct {
+	ShowCPU          OptBool `json:"show_cpu"`
+	ShowMemory       OptBool `json:"show_memory"`
+	ShowDisk         OptBool `json:"show_disk"`
+	ShowNetwork      OptBool `json:"show_network"`
+	ShowLoad         OptBool `json:"show_load"`
+	ShowUptime       OptBool `json:"show_uptime"`
+	ShowCountry      OptBool `json:"show_country"`
+	ShowOs           OptBool `json:"show_os"`
+	ShowHardware     OptBool `json:"show_hardware"`
+	ShowCPUModel     OptBool `json:"show_cpu_model"`
+	ShowGpu          OptBool `json:"show_gpu"`
+	ShowTemperatures OptBool `json:"show_temperatures"`
+	ShowProcesses    OptBool `json:"show_processes"`
+	ShowRtt          OptBool `json:"show_rtt"`
+}
+
+// GetShowCPU returns the value of ShowCPU.
+func (s *DashboardVisibilityPatch) GetShowCPU() OptBool {
+	return s.ShowCPU
+}
+
+// GetShowMemory returns the value of ShowMemory.
+func (s *DashboardVisibilityPatch) GetShowMemory() OptBool {
+	return s.ShowMemory
+}
+
+// GetShowDisk returns the value of ShowDisk.
+func (s *DashboardVisibilityPatch) GetShowDisk() OptBool {
+	return s.ShowDisk
+}
+
+// GetShowNetwork returns the value of ShowNetwork.
+func (s *DashboardVisibilityPatch) GetShowNetwork() OptBool {
+	return s.ShowNetwork
+}
+
+// GetShowLoad returns the value of ShowLoad.
+func (s *DashboardVisibilityPatch) GetShowLoad() OptBool {
+	return s.ShowLoad
+}
+
+// GetShowUptime returns the value of ShowUptime.
+func (s *DashboardVisibilityPatch) GetShowUptime() OptBool {
+	return s.ShowUptime
+}
+
+// GetShowCountry returns the value of ShowCountry.
+func (s *DashboardVisibilityPatch) GetShowCountry() OptBool {
+	return s.ShowCountry
+}
+
+// GetShowOs returns the value of ShowOs.
+func (s *DashboardVisibilityPatch) GetShowOs() OptBool {
+	return s.ShowOs
+}
+
+// GetShowHardware returns the value of ShowHardware.
+func (s *DashboardVisibilityPatch) GetShowHardware() OptBool {
+	return s.ShowHardware
+}
+
+// GetShowCPUModel returns the value of ShowCPUModel.
+func (s *DashboardVisibilityPatch) GetShowCPUModel() OptBool {
+	return s.ShowCPUModel
+}
+
+// GetShowGpu returns the value of ShowGpu.
+func (s *DashboardVisibilityPatch) GetShowGpu() OptBool {
+	return s.ShowGpu
+}
+
+// GetShowTemperatures returns the value of ShowTemperatures.
+func (s *DashboardVisibilityPatch) GetShowTemperatures() OptBool {
+	return s.ShowTemperatures
+}
+
+// GetShowProcesses returns the value of ShowProcesses.
+func (s *DashboardVisibilityPatch) GetShowProcesses() OptBool {
+	return s.ShowProcesses
+}
+
+// GetShowRtt returns the value of ShowRtt.
+func (s *DashboardVisibilityPatch) GetShowRtt() OptBool {
+	return s.ShowRtt
+}
+
+// SetShowCPU sets the value of ShowCPU.
+func (s *DashboardVisibilityPatch) SetShowCPU(val OptBool) {
+	s.ShowCPU = val
+}
+
+// SetShowMemory sets the value of ShowMemory.
+func (s *DashboardVisibilityPatch) SetShowMemory(val OptBool) {
+	s.ShowMemory = val
+}
+
+// SetShowDisk sets the value of ShowDisk.
+func (s *DashboardVisibilityPatch) SetShowDisk(val OptBool) {
+	s.ShowDisk = val
+}
+
+// SetShowNetwork sets the value of ShowNetwork.
+func (s *DashboardVisibilityPatch) SetShowNetwork(val OptBool) {
+	s.ShowNetwork = val
+}
+
+// SetShowLoad sets the value of ShowLoad.
+func (s *DashboardVisibilityPatch) SetShowLoad(val OptBool) {
+	s.ShowLoad = val
+}
+
+// SetShowUptime sets the value of ShowUptime.
+func (s *DashboardVisibilityPatch) SetShowUptime(val OptBool) {
+	s.ShowUptime = val
+}
+
+// SetShowCountry sets the value of ShowCountry.
+func (s *DashboardVisibilityPatch) SetShowCountry(val OptBool) {
+	s.ShowCountry = val
+}
+
+// SetShowOs sets the value of ShowOs.
+func (s *DashboardVisibilityPatch) SetShowOs(val OptBool) {
+	s.ShowOs = val
+}
+
+// SetShowHardware sets the value of ShowHardware.
+func (s *DashboardVisibilityPatch) SetShowHardware(val OptBool) {
+	s.ShowHardware = val
+}
+
+// SetShowCPUModel sets the value of ShowCPUModel.
+func (s *DashboardVisibilityPatch) SetShowCPUModel(val OptBool) {
+	s.ShowCPUModel = val
+}
+
+// SetShowGpu sets the value of ShowGpu.
+func (s *DashboardVisibilityPatch) SetShowGpu(val OptBool) {
+	s.ShowGpu = val
+}
+
+// SetShowTemperatures sets the value of ShowTemperatures.
+func (s *DashboardVisibilityPatch) SetShowTemperatures(val OptBool) {
+	s.ShowTemperatures = val
+}
+
+// SetShowProcesses sets the value of ShowProcesses.
+func (s *DashboardVisibilityPatch) SetShowProcesses(val OptBool) {
+	s.ShowProcesses = val
+}
+
+// SetShowRtt sets the value of ShowRtt.
+func (s *DashboardVisibilityPatch) SetShowRtt(val OptBool) {
+	s.ShowRtt = val
+}
+
+// DeleteDashboardNoContent is response for DeleteDashboard operation.
+type DeleteDashboardNoContent struct{}
 
 // DeleteDirectoryGroupMemberNoContent is response for DeleteDirectoryGroupMember operation.
 type DeleteDirectoryGroupMemberNoContent struct{}
@@ -2020,6 +2887,21 @@ func (s *IceServer) SetUsername(val OptString) {
 // SetCredential sets the value of Credential.
 func (s *IceServer) SetCredential(val OptString) {
 	s.Credential = val
+}
+
+// Ref: #/components/schemas/ImportDashboardGroupRequest
+type ImportDashboardGroupRequest struct {
+	MachineGroupID uuid.UUID `json:"machine_group_id"`
+}
+
+// GetMachineGroupID returns the value of MachineGroupID.
+func (s *ImportDashboardGroupRequest) GetMachineGroupID() uuid.UUID {
+	return s.MachineGroupID
+}
+
+// SetMachineGroupID sets the value of MachineGroupID.
+func (s *ImportDashboardGroupRequest) SetMachineGroupID(val uuid.UUID) {
+	s.MachineGroupID = val
 }
 
 type ListToolsSource string
@@ -4708,6 +5590,96 @@ func (o NilPrivilegeDecider) Or(d PrivilegeDecider) PrivilegeDecider {
 	return d
 }
 
+// NewNilPublicDashboardHardware returns new NilPublicDashboardHardware with value set to v.
+func NewNilPublicDashboardHardware(v PublicDashboardHardware) NilPublicDashboardHardware {
+	return NilPublicDashboardHardware{
+		Value: v,
+	}
+}
+
+// NilPublicDashboardHardware is nullable PublicDashboardHardware.
+type NilPublicDashboardHardware struct {
+	Value PublicDashboardHardware
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPublicDashboardHardware) SetTo(v PublicDashboardHardware) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPublicDashboardHardware) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPublicDashboardHardware) SetToNull() {
+	o.Null = true
+	var v PublicDashboardHardware
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPublicDashboardHardware) Get() (v PublicDashboardHardware, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPublicDashboardHardware) Or(d PublicDashboardHardware) PublicDashboardHardware {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilPublicDashboardTicket returns new NilPublicDashboardTicket with value set to v.
+func NewNilPublicDashboardTicket(v PublicDashboardTicket) NilPublicDashboardTicket {
+	return NilPublicDashboardTicket{
+		Value: v,
+	}
+}
+
+// NilPublicDashboardTicket is nullable PublicDashboardTicket.
+type NilPublicDashboardTicket struct {
+	Value PublicDashboardTicket
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPublicDashboardTicket) SetTo(v PublicDashboardTicket) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPublicDashboardTicket) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPublicDashboardTicket) SetToNull() {
+	o.Null = true
+	var v PublicDashboardTicket
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPublicDashboardTicket) Get() (v PublicDashboardTicket, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPublicDashboardTicket) Or(d PublicDashboardTicket) PublicDashboardTicket {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilPublicKey returns new NilPublicKey with value set to v.
 func NewNilPublicKey(v PublicKey) NilPublicKey {
 	return NilPublicKey{
@@ -5336,6 +6308,52 @@ func (o OptCommandState) Get() (v CommandState, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCommandState) Or(d CommandState) CommandState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDashboardVisibilityPatch returns new OptDashboardVisibilityPatch with value set to v.
+func NewOptDashboardVisibilityPatch(v DashboardVisibilityPatch) OptDashboardVisibilityPatch {
+	return OptDashboardVisibilityPatch{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDashboardVisibilityPatch is optional DashboardVisibilityPatch.
+type OptDashboardVisibilityPatch struct {
+	Value DashboardVisibilityPatch
+	Set   bool
+}
+
+// IsSet returns true if OptDashboardVisibilityPatch was set.
+func (o OptDashboardVisibilityPatch) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDashboardVisibilityPatch) Reset() {
+	var v DashboardVisibilityPatch
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDashboardVisibilityPatch) SetTo(v DashboardVisibilityPatch) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDashboardVisibilityPatch) Get() (v DashboardVisibilityPatch, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDashboardVisibilityPatch) Or(d DashboardVisibilityPatch) DashboardVisibilityPatch {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7209,40 +8227,21 @@ type PlanQuotas struct {
 	MaxMachines NilInt32 `json:"max_machines"`
 	// Maximum machine groups in a project; null means unlimited.
 	MaxMachineGroups NilInt32 `json:"max_machine_groups"`
-	// Maximum concurrent participants in a single session.
+	// Maximum distinct collaborating users in a single session (the session owner may still connect from
+	// multiple tabs or devices).
 	MaxParticipantsPerSession int32 `json:"max_participants_per_session"`
 	// Maximum concurrent open sessions per user on one machine.
 	MaxSessionsPerAccount int32 `json:"max_sessions_per_account"`
 	// Maximum directory groups in a project; null means unlimited.
 	MaxDirectoryGroups NilInt32 `json:"max_directory_groups"`
-	// Whether loopback port forwarding and Unix socket direct dial (used by web IDE and port preview) are
-	// allowed.
-	PortForwardAllowed bool `json:"port_forward_allowed"`
-	// Whether creating unattended machine registration tokens through the tenant API is allowed.
-	UnattendedRegistrationAllowed bool `json:"unattended_registration_allowed"`
 	// Whether AI automatic privilege review mode is allowed on project machines.
 	AutomaticPrivilegeReviewAllowed bool `json:"automatic_privilege_review_allowed"`
-	// Monthly TURN relay allowance in minutes; 0 disables relay, null means unlimited.
-	RelayMinutesPerMonth NilInt32 `json:"relay_minutes_per_month"`
-	// Maximum duration in minutes of a single relayed connection; null means unlimited per connection.
-	RelayMaxSessionMinutes NilInt32 `json:"relay_max_session_minutes"`
-	// Maximum concurrent relayed connections in a project; 0 means unlimited.
-	MaxConcurrentRelaySessions int32 `json:"max_concurrent_relay_sessions"`
-	// Whether file transfer and browsing are allowed over relayed connections.
-	RelayFilesAllowed bool `json:"relay_files_allowed"`
-	// Maximum size in bytes of a single regular file transferred over a relayed connection; null means
-	// unlimited.
-	RelayMaxFileSizeBytes NilInt64 `json:"relay_max_file_size_bytes"`
-	// Whether graphical desktop or seamless sessions are allowed over relayed connections.
-	RelayDesktopAllowed bool `json:"relay_desktop_allowed"`
-	// Whether port forwarding is allowed over relayed connections (also requires `port_forward_allowed`).
-	RelayPortsAllowed bool `json:"relay_ports_allowed"`
-	// Sustained graphical bitrate cap in kbps over relayed connections; null means uncapped.
-	RelayDesktopMaxBitrateKbps NilInt32 `json:"relay_desktop_max_bitrate_kbps"`
-	// Maximum graphical frame rate over relayed connections; null means uncapped.
-	RelayDesktopMaxFps NilInt32 `json:"relay_desktop_max_fps"`
-	// Number of days machine events, privilege requests, and registrations are retained.
-	RetentionDays int32 `json:"retention_days"`
+	// Maximum simultaneous active relayed connections in a project (also caps total free-tier relayed
+	// connections per owner); 0 disables relay, null means unlimited.
+	MaxConcurrentRelaySessions NilInt32 `json:"max_concurrent_relay_sessions"`
+	// Minutes of input inactivity after which relayed client connections automatically release their relay
+	// slot while keeping the remote session alive; null disables idle sleep.
+	RelayIdleTimeoutMinutes NilInt32 `json:"relay_idle_timeout_minutes"`
 }
 
 // GetMaxMachines returns the value of MaxMachines.
@@ -7270,69 +8269,19 @@ func (s *PlanQuotas) GetMaxDirectoryGroups() NilInt32 {
 	return s.MaxDirectoryGroups
 }
 
-// GetPortForwardAllowed returns the value of PortForwardAllowed.
-func (s *PlanQuotas) GetPortForwardAllowed() bool {
-	return s.PortForwardAllowed
-}
-
-// GetUnattendedRegistrationAllowed returns the value of UnattendedRegistrationAllowed.
-func (s *PlanQuotas) GetUnattendedRegistrationAllowed() bool {
-	return s.UnattendedRegistrationAllowed
-}
-
 // GetAutomaticPrivilegeReviewAllowed returns the value of AutomaticPrivilegeReviewAllowed.
 func (s *PlanQuotas) GetAutomaticPrivilegeReviewAllowed() bool {
 	return s.AutomaticPrivilegeReviewAllowed
 }
 
-// GetRelayMinutesPerMonth returns the value of RelayMinutesPerMonth.
-func (s *PlanQuotas) GetRelayMinutesPerMonth() NilInt32 {
-	return s.RelayMinutesPerMonth
-}
-
-// GetRelayMaxSessionMinutes returns the value of RelayMaxSessionMinutes.
-func (s *PlanQuotas) GetRelayMaxSessionMinutes() NilInt32 {
-	return s.RelayMaxSessionMinutes
-}
-
 // GetMaxConcurrentRelaySessions returns the value of MaxConcurrentRelaySessions.
-func (s *PlanQuotas) GetMaxConcurrentRelaySessions() int32 {
+func (s *PlanQuotas) GetMaxConcurrentRelaySessions() NilInt32 {
 	return s.MaxConcurrentRelaySessions
 }
 
-// GetRelayFilesAllowed returns the value of RelayFilesAllowed.
-func (s *PlanQuotas) GetRelayFilesAllowed() bool {
-	return s.RelayFilesAllowed
-}
-
-// GetRelayMaxFileSizeBytes returns the value of RelayMaxFileSizeBytes.
-func (s *PlanQuotas) GetRelayMaxFileSizeBytes() NilInt64 {
-	return s.RelayMaxFileSizeBytes
-}
-
-// GetRelayDesktopAllowed returns the value of RelayDesktopAllowed.
-func (s *PlanQuotas) GetRelayDesktopAllowed() bool {
-	return s.RelayDesktopAllowed
-}
-
-// GetRelayPortsAllowed returns the value of RelayPortsAllowed.
-func (s *PlanQuotas) GetRelayPortsAllowed() bool {
-	return s.RelayPortsAllowed
-}
-
-// GetRelayDesktopMaxBitrateKbps returns the value of RelayDesktopMaxBitrateKbps.
-func (s *PlanQuotas) GetRelayDesktopMaxBitrateKbps() NilInt32 {
-	return s.RelayDesktopMaxBitrateKbps
-}
-
-// GetRelayDesktopMaxFps returns the value of RelayDesktopMaxFps.
-func (s *PlanQuotas) GetRelayDesktopMaxFps() NilInt32 {
-	return s.RelayDesktopMaxFps
-}
-
-// GetRetentionDays returns the value of RetentionDays.
-func (s *PlanQuotas) GetRetentionDays() int32 {
-	return s.RetentionDays
+// GetRelayIdleTimeoutMinutes returns the value of RelayIdleTimeoutMinutes.
+func (s *PlanQuotas) GetRelayIdleTimeoutMinutes() NilInt32 {
+	return s.RelayIdleTimeoutMinutes
 }
 
 // SetMaxMachines sets the value of MaxMachines.
@@ -7360,69 +8309,19 @@ func (s *PlanQuotas) SetMaxDirectoryGroups(val NilInt32) {
 	s.MaxDirectoryGroups = val
 }
 
-// SetPortForwardAllowed sets the value of PortForwardAllowed.
-func (s *PlanQuotas) SetPortForwardAllowed(val bool) {
-	s.PortForwardAllowed = val
-}
-
-// SetUnattendedRegistrationAllowed sets the value of UnattendedRegistrationAllowed.
-func (s *PlanQuotas) SetUnattendedRegistrationAllowed(val bool) {
-	s.UnattendedRegistrationAllowed = val
-}
-
 // SetAutomaticPrivilegeReviewAllowed sets the value of AutomaticPrivilegeReviewAllowed.
 func (s *PlanQuotas) SetAutomaticPrivilegeReviewAllowed(val bool) {
 	s.AutomaticPrivilegeReviewAllowed = val
 }
 
-// SetRelayMinutesPerMonth sets the value of RelayMinutesPerMonth.
-func (s *PlanQuotas) SetRelayMinutesPerMonth(val NilInt32) {
-	s.RelayMinutesPerMonth = val
-}
-
-// SetRelayMaxSessionMinutes sets the value of RelayMaxSessionMinutes.
-func (s *PlanQuotas) SetRelayMaxSessionMinutes(val NilInt32) {
-	s.RelayMaxSessionMinutes = val
-}
-
 // SetMaxConcurrentRelaySessions sets the value of MaxConcurrentRelaySessions.
-func (s *PlanQuotas) SetMaxConcurrentRelaySessions(val int32) {
+func (s *PlanQuotas) SetMaxConcurrentRelaySessions(val NilInt32) {
 	s.MaxConcurrentRelaySessions = val
 }
 
-// SetRelayFilesAllowed sets the value of RelayFilesAllowed.
-func (s *PlanQuotas) SetRelayFilesAllowed(val bool) {
-	s.RelayFilesAllowed = val
-}
-
-// SetRelayMaxFileSizeBytes sets the value of RelayMaxFileSizeBytes.
-func (s *PlanQuotas) SetRelayMaxFileSizeBytes(val NilInt64) {
-	s.RelayMaxFileSizeBytes = val
-}
-
-// SetRelayDesktopAllowed sets the value of RelayDesktopAllowed.
-func (s *PlanQuotas) SetRelayDesktopAllowed(val bool) {
-	s.RelayDesktopAllowed = val
-}
-
-// SetRelayPortsAllowed sets the value of RelayPortsAllowed.
-func (s *PlanQuotas) SetRelayPortsAllowed(val bool) {
-	s.RelayPortsAllowed = val
-}
-
-// SetRelayDesktopMaxBitrateKbps sets the value of RelayDesktopMaxBitrateKbps.
-func (s *PlanQuotas) SetRelayDesktopMaxBitrateKbps(val NilInt32) {
-	s.RelayDesktopMaxBitrateKbps = val
-}
-
-// SetRelayDesktopMaxFps sets the value of RelayDesktopMaxFps.
-func (s *PlanQuotas) SetRelayDesktopMaxFps(val NilInt32) {
-	s.RelayDesktopMaxFps = val
-}
-
-// SetRetentionDays sets the value of RetentionDays.
-func (s *PlanQuotas) SetRetentionDays(val int32) {
-	s.RetentionDays = val
+// SetRelayIdleTimeoutMinutes sets the value of RelayIdleTimeoutMinutes.
+func (s *PlanQuotas) SetRelayIdleTimeoutMinutes(val NilInt32) {
+	s.RelayIdleTimeoutMinutes = val
 }
 
 // A Fleet plan tier. Prices and currencies are managed exclusively in Billing; query Billing using
@@ -8225,15 +9124,13 @@ type ProjectUsage struct {
 	MachinesUsed        int32 `json:"machines_used"`
 	MachineGroupsUsed   int32 `json:"machine_groups_used"`
 	DirectoryGroupsUsed int32 `json:"directory_groups_used"`
-	RelayUsedSeconds    int64 `json:"relay_used_seconds"`
-	// Monthly relay limit in seconds for the effective plan; null means unlimited.
-	RelayLimitSeconds NilInt64 `json:"relay_limit_seconds"`
-	// Start of the next UTC month when monthly relay usage resets.
-	RelayResetAt        time.Time `json:"relay_reset_at"`
-	ActiveRelaySessions int32     `json:"active_relay_sessions"`
-	// Calling user's monthly free-tier relay usage across all free projects in seconds; null when the
-	// project is on a paid plan.
-	UserFreeRelayUsedSeconds NilInt64 `json:"user_free_relay_used_seconds"`
+	ActiveRelaySessions int32 `json:"active_relay_sessions"`
+	// Maximum simultaneous active relayed connections for the effective plan; 0 disables relay, null means
+	// unlimited.
+	RelayConcurrencyLimit NilInt32 `json:"relay_concurrency_limit"`
+	// Active free-tier relayed connections across all free projects owned by this project's owner; null
+	// when the project is on a paid plan.
+	OwnerFreeRelaySessions NilInt32 `json:"owner_free_relay_sessions"`
 }
 
 // GetMachinesUsed returns the value of MachinesUsed.
@@ -8251,29 +9148,19 @@ func (s *ProjectUsage) GetDirectoryGroupsUsed() int32 {
 	return s.DirectoryGroupsUsed
 }
 
-// GetRelayUsedSeconds returns the value of RelayUsedSeconds.
-func (s *ProjectUsage) GetRelayUsedSeconds() int64 {
-	return s.RelayUsedSeconds
-}
-
-// GetRelayLimitSeconds returns the value of RelayLimitSeconds.
-func (s *ProjectUsage) GetRelayLimitSeconds() NilInt64 {
-	return s.RelayLimitSeconds
-}
-
-// GetRelayResetAt returns the value of RelayResetAt.
-func (s *ProjectUsage) GetRelayResetAt() time.Time {
-	return s.RelayResetAt
-}
-
 // GetActiveRelaySessions returns the value of ActiveRelaySessions.
 func (s *ProjectUsage) GetActiveRelaySessions() int32 {
 	return s.ActiveRelaySessions
 }
 
-// GetUserFreeRelayUsedSeconds returns the value of UserFreeRelayUsedSeconds.
-func (s *ProjectUsage) GetUserFreeRelayUsedSeconds() NilInt64 {
-	return s.UserFreeRelayUsedSeconds
+// GetRelayConcurrencyLimit returns the value of RelayConcurrencyLimit.
+func (s *ProjectUsage) GetRelayConcurrencyLimit() NilInt32 {
+	return s.RelayConcurrencyLimit
+}
+
+// GetOwnerFreeRelaySessions returns the value of OwnerFreeRelaySessions.
+func (s *ProjectUsage) GetOwnerFreeRelaySessions() NilInt32 {
+	return s.OwnerFreeRelaySessions
 }
 
 // SetMachinesUsed sets the value of MachinesUsed.
@@ -8291,29 +9178,347 @@ func (s *ProjectUsage) SetDirectoryGroupsUsed(val int32) {
 	s.DirectoryGroupsUsed = val
 }
 
-// SetRelayUsedSeconds sets the value of RelayUsedSeconds.
-func (s *ProjectUsage) SetRelayUsedSeconds(val int64) {
-	s.RelayUsedSeconds = val
-}
-
-// SetRelayLimitSeconds sets the value of RelayLimitSeconds.
-func (s *ProjectUsage) SetRelayLimitSeconds(val NilInt64) {
-	s.RelayLimitSeconds = val
-}
-
-// SetRelayResetAt sets the value of RelayResetAt.
-func (s *ProjectUsage) SetRelayResetAt(val time.Time) {
-	s.RelayResetAt = val
-}
-
 // SetActiveRelaySessions sets the value of ActiveRelaySessions.
 func (s *ProjectUsage) SetActiveRelaySessions(val int32) {
 	s.ActiveRelaySessions = val
 }
 
-// SetUserFreeRelayUsedSeconds sets the value of UserFreeRelayUsedSeconds.
-func (s *ProjectUsage) SetUserFreeRelayUsedSeconds(val NilInt64) {
-	s.UserFreeRelayUsedSeconds = val
+// SetRelayConcurrencyLimit sets the value of RelayConcurrencyLimit.
+func (s *ProjectUsage) SetRelayConcurrencyLimit(val NilInt32) {
+	s.RelayConcurrencyLimit = val
+}
+
+// SetOwnerFreeRelaySessions sets the value of OwnerFreeRelaySessions.
+func (s *ProjectUsage) SetOwnerFreeRelaySessions(val NilInt32) {
+	s.OwnerFreeRelaySessions = val
+}
+
+// Sanitized static hardware subset allowed by the dashboard's visibility policy.
+// Ref: #/components/schemas/PublicDashboardHardware
+type PublicDashboardHardware struct {
+	CPUCores         int32        `json:"cpu_cores"`
+	CPUModel         NilString    `json:"cpu_model"`
+	MemoryTotalBytes int64        `json:"memory_total_bytes"`
+	SwapTotalBytes   int64        `json:"swap_total_bytes"`
+	DiskTotalBytes   int64        `json:"disk_total_bytes"`
+	Virtualization   string       `json:"virtualization"`
+	Gpus             []MachineGpu `json:"gpus"`
+}
+
+// GetCPUCores returns the value of CPUCores.
+func (s *PublicDashboardHardware) GetCPUCores() int32 {
+	return s.CPUCores
+}
+
+// GetCPUModel returns the value of CPUModel.
+func (s *PublicDashboardHardware) GetCPUModel() NilString {
+	return s.CPUModel
+}
+
+// GetMemoryTotalBytes returns the value of MemoryTotalBytes.
+func (s *PublicDashboardHardware) GetMemoryTotalBytes() int64 {
+	return s.MemoryTotalBytes
+}
+
+// GetSwapTotalBytes returns the value of SwapTotalBytes.
+func (s *PublicDashboardHardware) GetSwapTotalBytes() int64 {
+	return s.SwapTotalBytes
+}
+
+// GetDiskTotalBytes returns the value of DiskTotalBytes.
+func (s *PublicDashboardHardware) GetDiskTotalBytes() int64 {
+	return s.DiskTotalBytes
+}
+
+// GetVirtualization returns the value of Virtualization.
+func (s *PublicDashboardHardware) GetVirtualization() string {
+	return s.Virtualization
+}
+
+// GetGpus returns the value of Gpus.
+func (s *PublicDashboardHardware) GetGpus() []MachineGpu {
+	return s.Gpus
+}
+
+// SetCPUCores sets the value of CPUCores.
+func (s *PublicDashboardHardware) SetCPUCores(val int32) {
+	s.CPUCores = val
+}
+
+// SetCPUModel sets the value of CPUModel.
+func (s *PublicDashboardHardware) SetCPUModel(val NilString) {
+	s.CPUModel = val
+}
+
+// SetMemoryTotalBytes sets the value of MemoryTotalBytes.
+func (s *PublicDashboardHardware) SetMemoryTotalBytes(val int64) {
+	s.MemoryTotalBytes = val
+}
+
+// SetSwapTotalBytes sets the value of SwapTotalBytes.
+func (s *PublicDashboardHardware) SetSwapTotalBytes(val int64) {
+	s.SwapTotalBytes = val
+}
+
+// SetDiskTotalBytes sets the value of DiskTotalBytes.
+func (s *PublicDashboardHardware) SetDiskTotalBytes(val int64) {
+	s.DiskTotalBytes = val
+}
+
+// SetVirtualization sets the value of Virtualization.
+func (s *PublicDashboardHardware) SetVirtualization(val string) {
+	s.Virtualization = val
+}
+
+// SetGpus sets the value of Gpus.
+func (s *PublicDashboardHardware) SetGpus(val []MachineGpu) {
+	s.Gpus = val
+}
+
+// Strictly sanitized public machine card. Never exposes project_id, machine_id, hostname, public_key,
+// kernel_release, agent_version, features, or IP addresses.
+// Ref: #/components/schemas/PublicDashboardMachineResource
+type PublicDashboardMachineResource struct {
+	ItemID             uuid.UUID                  `json:"item_id"`
+	DisplayName        string                     `json:"display_name"`
+	PublicNote         string                     `json:"public_note"`
+	SortOrder          int32                      `json:"sort_order"`
+	Online             bool                       `json:"online"`
+	TelemetrySupported bool                       `json:"telemetry_supported"`
+	CountryCode        NilString                  `json:"country_code"`
+	OsID               NilString                  `json:"os_id"`
+	OsName             NilString                  `json:"os_name"`
+	Architecture       NilString                  `json:"architecture"`
+	Hardware           NilPublicDashboardHardware `json:"hardware"`
+}
+
+// GetItemID returns the value of ItemID.
+func (s *PublicDashboardMachineResource) GetItemID() uuid.UUID {
+	return s.ItemID
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *PublicDashboardMachineResource) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetPublicNote returns the value of PublicNote.
+func (s *PublicDashboardMachineResource) GetPublicNote() string {
+	return s.PublicNote
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *PublicDashboardMachineResource) GetSortOrder() int32 {
+	return s.SortOrder
+}
+
+// GetOnline returns the value of Online.
+func (s *PublicDashboardMachineResource) GetOnline() bool {
+	return s.Online
+}
+
+// GetTelemetrySupported returns the value of TelemetrySupported.
+func (s *PublicDashboardMachineResource) GetTelemetrySupported() bool {
+	return s.TelemetrySupported
+}
+
+// GetCountryCode returns the value of CountryCode.
+func (s *PublicDashboardMachineResource) GetCountryCode() NilString {
+	return s.CountryCode
+}
+
+// GetOsID returns the value of OsID.
+func (s *PublicDashboardMachineResource) GetOsID() NilString {
+	return s.OsID
+}
+
+// GetOsName returns the value of OsName.
+func (s *PublicDashboardMachineResource) GetOsName() NilString {
+	return s.OsName
+}
+
+// GetArchitecture returns the value of Architecture.
+func (s *PublicDashboardMachineResource) GetArchitecture() NilString {
+	return s.Architecture
+}
+
+// GetHardware returns the value of Hardware.
+func (s *PublicDashboardMachineResource) GetHardware() NilPublicDashboardHardware {
+	return s.Hardware
+}
+
+// SetItemID sets the value of ItemID.
+func (s *PublicDashboardMachineResource) SetItemID(val uuid.UUID) {
+	s.ItemID = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *PublicDashboardMachineResource) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetPublicNote sets the value of PublicNote.
+func (s *PublicDashboardMachineResource) SetPublicNote(val string) {
+	s.PublicNote = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *PublicDashboardMachineResource) SetSortOrder(val int32) {
+	s.SortOrder = val
+}
+
+// SetOnline sets the value of Online.
+func (s *PublicDashboardMachineResource) SetOnline(val bool) {
+	s.Online = val
+}
+
+// SetTelemetrySupported sets the value of TelemetrySupported.
+func (s *PublicDashboardMachineResource) SetTelemetrySupported(val bool) {
+	s.TelemetrySupported = val
+}
+
+// SetCountryCode sets the value of CountryCode.
+func (s *PublicDashboardMachineResource) SetCountryCode(val NilString) {
+	s.CountryCode = val
+}
+
+// SetOsID sets the value of OsID.
+func (s *PublicDashboardMachineResource) SetOsID(val NilString) {
+	s.OsID = val
+}
+
+// SetOsName sets the value of OsName.
+func (s *PublicDashboardMachineResource) SetOsName(val NilString) {
+	s.OsName = val
+}
+
+// SetArchitecture sets the value of Architecture.
+func (s *PublicDashboardMachineResource) SetArchitecture(val NilString) {
+	s.Architecture = val
+}
+
+// SetHardware sets the value of Hardware.
+func (s *PublicDashboardMachineResource) SetHardware(val NilPublicDashboardHardware) {
+	s.Hardware = val
+}
+
+// Ref: #/components/schemas/PublicDashboardResource
+type PublicDashboardResource struct {
+	Name        string                           `json:"name"`
+	Description string                           `json:"description"`
+	Visibility  DashboardVisibility              `json:"visibility"`
+	Items       []PublicDashboardMachineResource `json:"items"`
+	Realtime    NilPublicDashboardTicket         `json:"realtime"`
+	UpdatedAt   time.Time                        `json:"updated_at"`
+}
+
+// GetName returns the value of Name.
+func (s *PublicDashboardResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *PublicDashboardResource) GetDescription() string {
+	return s.Description
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *PublicDashboardResource) GetVisibility() DashboardVisibility {
+	return s.Visibility
+}
+
+// GetItems returns the value of Items.
+func (s *PublicDashboardResource) GetItems() []PublicDashboardMachineResource {
+	return s.Items
+}
+
+// GetRealtime returns the value of Realtime.
+func (s *PublicDashboardResource) GetRealtime() NilPublicDashboardTicket {
+	return s.Realtime
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PublicDashboardResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetName sets the value of Name.
+func (s *PublicDashboardResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PublicDashboardResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *PublicDashboardResource) SetVisibility(val DashboardVisibility) {
+	s.Visibility = val
+}
+
+// SetItems sets the value of Items.
+func (s *PublicDashboardResource) SetItems(val []PublicDashboardMachineResource) {
+	s.Items = val
+}
+
+// SetRealtime sets the value of Realtime.
+func (s *PublicDashboardResource) SetRealtime(val NilPublicDashboardTicket) {
+	s.Realtime = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PublicDashboardResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Short-lived read-only EventBus ticket restricted to a single opaque public dashboard topic.
+// Ref: #/components/schemas/PublicDashboardTicket
+type PublicDashboardTicket struct {
+	Ticket              string    `json:"ticket"`
+	Topic               string    `json:"topic"`
+	ExpiresAt           time.Time `json:"expires_at"`
+	WatchLeaseExpiresAt time.Time `json:"watch_lease_expires_at"`
+}
+
+// GetTicket returns the value of Ticket.
+func (s *PublicDashboardTicket) GetTicket() string {
+	return s.Ticket
+}
+
+// GetTopic returns the value of Topic.
+func (s *PublicDashboardTicket) GetTopic() string {
+	return s.Topic
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *PublicDashboardTicket) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// GetWatchLeaseExpiresAt returns the value of WatchLeaseExpiresAt.
+func (s *PublicDashboardTicket) GetWatchLeaseExpiresAt() time.Time {
+	return s.WatchLeaseExpiresAt
+}
+
+// SetTicket sets the value of Ticket.
+func (s *PublicDashboardTicket) SetTicket(val string) {
+	s.Ticket = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *PublicDashboardTicket) SetTopic(val string) {
+	s.Topic = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *PublicDashboardTicket) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+// SetWatchLeaseExpiresAt sets the value of WatchLeaseExpiresAt.
+func (s *PublicDashboardTicket) SetWatchLeaseExpiresAt(val time.Time) {
+	s.WatchLeaseExpiresAt = val
 }
 
 type PublicKey string
@@ -9140,6 +10345,21 @@ func (s *SessionState) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SetDashboardMachinesRequest
+type SetDashboardMachinesRequest struct {
+	Items []DashboardMachineInput `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *SetDashboardMachinesRequest) GetItems() []DashboardMachineInput {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *SetDashboardMachinesRequest) SetItems(val []DashboardMachineInput) {
+	s.Items = val
 }
 
 // Ref: #/components/schemas/SetMachineGroupMembersRequest
@@ -10066,6 +11286,65 @@ func (s *ToolListUnavailableSourcesItemSource) UnmarshalText(data []byte) error 
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/UpdateDashboardRequest
+type UpdateDashboardRequest struct {
+	Name        OptString                   `json:"name"`
+	Description OptString                   `json:"description"`
+	SortOrder   OptInt32                    `json:"sort_order"`
+	IsPublic    OptBool                     `json:"is_public"`
+	Visibility  OptDashboardVisibilityPatch `json:"visibility"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateDashboardRequest) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateDashboardRequest) GetDescription() OptString {
+	return s.Description
+}
+
+// GetSortOrder returns the value of SortOrder.
+func (s *UpdateDashboardRequest) GetSortOrder() OptInt32 {
+	return s.SortOrder
+}
+
+// GetIsPublic returns the value of IsPublic.
+func (s *UpdateDashboardRequest) GetIsPublic() OptBool {
+	return s.IsPublic
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *UpdateDashboardRequest) GetVisibility() OptDashboardVisibilityPatch {
+	return s.Visibility
+}
+
+// SetName sets the value of Name.
+func (s *UpdateDashboardRequest) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateDashboardRequest) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetSortOrder sets the value of SortOrder.
+func (s *UpdateDashboardRequest) SetSortOrder(val OptInt32) {
+	s.SortOrder = val
+}
+
+// SetIsPublic sets the value of IsPublic.
+func (s *UpdateDashboardRequest) SetIsPublic(val OptBool) {
+	s.IsPublic = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *UpdateDashboardRequest) SetVisibility(val OptDashboardVisibilityPatch) {
+	s.Visibility = val
 }
 
 // Ref: #/components/schemas/UpdateDirectoryAccountRequest
