@@ -505,6 +505,27 @@ func (UnimplementedHandler) DeletePrivilegeAutoApproval(ctx context.Context, par
 	return ht.ErrNotImplemented
 }
 
+// DeleteSubscription implements delete-subscription operation.
+//
+// Immediately cancels the current project's active or suspended paid plan subscription in Billing and
+// falls back to the default free plan without deleting existing machines or data. Requires
+// `fleet:subscription.manage`. Returns 200 with the updated subscription state and `cancellation_id`.
+// To preview refundable amounts first, call Billing's `preview-cancellation`.
+//
+// Fails with:
+//
+//   - 409 when no paid subscription can be canceled (for a pending purchase awaiting checkout or
+//     payment, expire its Checkout Session or cancel its order in Billing instead);
+//   - 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+//     `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+//     refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+//     renewals without canceling early).
+//
+// DELETE /api/v1/subscription
+func (UnimplementedHandler) DeleteSubscription(ctx context.Context) (r *DeleteSubscriptionResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // DenyEnrollment implements deny-enrollment operation.
 //
 // Refuses the request. The decision is final for the machine's key: the Agent stops polling and

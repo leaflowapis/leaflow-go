@@ -215,8 +215,9 @@ var (
 		"POST": "Authorization",
 	}
 	rn46AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"POST":   "Authorization,Content-Type",
 	}
 	rn21AllowedHeaders = map[string]string{
 		"POST": "Authorization",
@@ -2511,13 +2512,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					if len(elem) == 0 {
 						switch r.Method {
+						case "DELETE":
+							s.handleDeleteSubscriptionRequest([0]string{}, elemIsEscaped, w, r)
 						case "GET":
 							s.handleGetSubscriptionRequest([0]string{}, elemIsEscaped, w, r)
 						case "POST":
 							s.handleCreateSubscriptionRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET,POST",
+								allowedMethods: "DELETE,GET,POST",
 								allowedHeaders: rn46AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
@@ -4966,6 +4969,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					if len(elem) == 0 {
 						switch method {
+						case "DELETE":
+							r.name = DeleteSubscriptionOperation
+							r.summary = "Cancel the project's paid plan subscription"
+							r.operationID = "delete-subscription"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/subscription"
+							r.args = args
+							r.count = 0
+							return r, true
 						case "GET":
 							r.name = GetSubscriptionOperation
 							r.summary = "Get project plan subscription and usage"

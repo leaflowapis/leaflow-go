@@ -80,6 +80,71 @@ func decodeCancelMembershipDowngradeParams(args [1]string, argsEscaped bool, r *
 	return params, nil
 }
 
+// DeleteMembershipParams is parameters of delete-membership operation.
+type DeleteMembershipParams struct {
+	MembershipId uuid.UUID
+}
+
+func unpackDeleteMembershipParams(packed middleware.Parameters) (params DeleteMembershipParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "membershipId",
+			In:   "path",
+		}
+		params.MembershipId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteMembershipParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteMembershipParams, _ error) {
+	// Decode path: membershipId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "membershipId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.MembershipId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "membershipId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetMembershipParams is parameters of get-membership operation.
 type GetMembershipParams struct {
 	MembershipId uuid.UUID

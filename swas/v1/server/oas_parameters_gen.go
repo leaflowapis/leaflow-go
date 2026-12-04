@@ -90,13 +90,13 @@ func decodeCreatePurchaseParams(args [0]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
-// GetCancellationSessionRefundProgressParams is parameters of get-cancellation-session-refund-progress operation.
-type GetCancellationSessionRefundProgressParams struct {
-	InstanceId            uuid.UUID
-	CancellationSessionId uuid.UUID
+// GetCancellationRefundProgressParams is parameters of get-cancellation-refund-progress operation.
+type GetCancellationRefundProgressParams struct {
+	InstanceId     uuid.UUID
+	CancellationId uuid.UUID
 }
 
-func unpackGetCancellationSessionRefundProgressParams(packed middleware.Parameters) (params GetCancellationSessionRefundProgressParams) {
+func unpackGetCancellationRefundProgressParams(packed middleware.Parameters) (params GetCancellationRefundProgressParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "instanceId",
@@ -106,15 +106,15 @@ func unpackGetCancellationSessionRefundProgressParams(packed middleware.Paramete
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellationSessionId",
+			Name: "cancellationId",
 			In:   "path",
 		}
-		params.CancellationSessionId = packed[key].(uuid.UUID)
+		params.CancellationId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeGetCancellationSessionRefundProgressParams(args [2]string, argsEscaped bool, r *http.Request) (params GetCancellationSessionRefundProgressParams, _ error) {
+func decodeGetCancellationRefundProgressParams(args [2]string, argsEscaped bool, r *http.Request) (params GetCancellationRefundProgressParams, _ error) {
 	// Decode path: instanceId.
 	if err := func() error {
 		param := args[0]
@@ -160,7 +160,7 @@ func decodeGetCancellationSessionRefundProgressParams(args [2]string, argsEscape
 			Err:  err,
 		}
 	}
-	// Decode path: cancellationSessionId.
+	// Decode path: cancellationId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -172,7 +172,7 @@ func decodeGetCancellationSessionRefundProgressParams(args [2]string, argsEscape
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "cancellationSessionId",
+				Param:   "cancellationId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -189,7 +189,7 @@ func decodeGetCancellationSessionRefundProgressParams(args [2]string, argsEscape
 					return err
 				}
 
-				params.CancellationSessionId = c
+				params.CancellationId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -200,7 +200,7 @@ func decodeGetCancellationSessionRefundProgressParams(args [2]string, argsEscape
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellationSessionId",
+			Name: "cancellationId",
 			In:   "path",
 			Err:  err,
 		}

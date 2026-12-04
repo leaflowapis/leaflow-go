@@ -49,6 +49,7 @@ var operationRolesBearerAuth = map[string][]string{
 	BatchGetXUsersOperation:                           []string{},
 	CreateEnablementOperation:                         []string{},
 	CreateWechatChannelsVideoShareLinkOperation:       []string{},
+	DeleteEnablementOperation:                         []string{},
 	GetAlibaba1688ProductOperation:                    []string{},
 	GetAliexpressProductOperation:                     []string{},
 	GetAmazonProductOperation:                         []string{},

@@ -2692,6 +2692,29 @@ func (s *DataCursorPagination) Validate() error {
 	return nil
 }
 
+func (s *DeleteEnablementResponseBody) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Enablement.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enablement",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *EnablementResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

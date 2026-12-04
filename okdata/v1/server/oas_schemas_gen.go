@@ -4457,6 +4457,37 @@ func (s *DataSource) SetUpstreamRequestID(val OptString) {
 	s.UpstreamRequestID = val
 }
 
+// The disabled enablement and its Billing cancellation ID.
+// Ref: #/components/schemas/DeleteEnablementResponseBody
+type DeleteEnablementResponseBody struct {
+	Enablement EnablementResource `json:"enablement"`
+	// The Billing cancellation ID started for the enablement's subscription; null when no subscription
+	// item was canceled.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *DeleteEnablementResponseBody) GetEnablement() EnablementResource {
+	return s.Enablement
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteEnablementResponseBody) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *DeleteEnablementResponseBody) SetEnablement(val EnablementResource) {
+	s.Enablement = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteEnablementResponseBody) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
+func (*DeleteEnablementResponseBody) deleteEnablementRes() {}
+
 // OKData activation status for a project.
 // Ref: #/components/schemas/EnablementResource
 type EnablementResource struct {
@@ -4691,6 +4722,7 @@ func (s *Error) SetError(val ErrorStatus) {
 }
 
 func (*Error) createEnablementRes() {}
+func (*Error) deleteEnablementRes() {}
 
 // Ref: #/components/schemas/ErrorStatus
 type ErrorStatus struct {

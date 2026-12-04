@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
+	"github.com/google/uuid"
 	"github.com/ogen-go/ogen/conv"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -1058,19 +1059,6 @@ func decodeCreateVirtualPrivateCloudSubnetParams(args [1]string, argsEscaped boo
 // DeleteElasticIPParams is parameters of delete-elastic-ip operation.
 type DeleteElasticIPParams struct {
 	ElasticIpId ElasticIpId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteElasticIPParams(packed middleware.Parameters) (params DeleteElasticIPParams) {
@@ -1081,29 +1069,10 @@ func unpackDeleteElasticIPParams(packed middleware.Parameters) (params DeleteEla
 		}
 		params.ElasticIpId = packed[key].(ElasticIpId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteElasticIPParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: elasticIpId.
 	if err := func() error {
 		param := args[0]
@@ -1164,127 +1133,12 @@ func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Reque
 			Err:  err,
 		}
 	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
-			Err:  err,
-		}
-	}
 	return params, nil
 }
 
 // DeleteInstanceParams is parameters of delete-instance operation.
 type DeleteInstanceParams struct {
 	InstanceId InstanceId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteInstanceParams(packed middleware.Parameters) (params DeleteInstanceParams) {
@@ -1295,29 +1149,10 @@ func unpackDeleteInstanceParams(packed middleware.Parameters) (params DeleteInst
 		}
 		params.InstanceId = packed[key].(InstanceId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeleteInstanceParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteInstanceParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: instanceId.
 	if err := func() error {
 		param := args[0]
@@ -1375,108 +1210,6 @@ func decodeDeleteInstanceParams(args [1]string, argsEscaped bool, r *http.Reques
 		return params, &ogenerrors.DecodeParamError{
 			Name: "instanceId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -1945,19 +1678,6 @@ func decodeDeleteNetworkInterfaceAddressParams(args [2]string, argsEscaped bool,
 // DeletePrivateImageParams is parameters of delete-private-image operation.
 type DeletePrivateImageParams struct {
 	PrivateImageId ImageId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeletePrivateImageParams(packed middleware.Parameters) (params DeletePrivateImageParams) {
@@ -1968,29 +1688,10 @@ func unpackDeletePrivateImageParams(packed middleware.Parameters) (params Delete
 		}
 		params.PrivateImageId = packed[key].(ImageId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeletePrivateImageParams(args [1]string, argsEscaped bool, r *http.Request) (params DeletePrivateImageParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: privateImageId.
 	if err := func() error {
 		param := args[0]
@@ -2048,108 +1749,6 @@ func decodeDeletePrivateImageParams(args [1]string, argsEscaped bool, r *http.Re
 		return params, &ogenerrors.DecodeParamError{
 			Name: "privateImageId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -2843,19 +2442,6 @@ func decodeDeleteVirtualPrivateCloudSubnetParams(args [2]string, argsEscaped boo
 // DeleteVolumeParams is parameters of delete-volume operation.
 type DeleteVolumeParams struct {
 	VolumeId VolumeId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeParams(packed middleware.Parameters) (params DeleteVolumeParams) {
@@ -2866,29 +2452,10 @@ func unpackDeleteVolumeParams(packed middleware.Parameters) (params DeleteVolume
 		}
 		params.VolumeId = packed[key].(VolumeId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteVolumeParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: volumeId.
 	if err := func() error {
 		param := args[0]
@@ -2949,127 +2516,12 @@ func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request)
 			Err:  err,
 		}
 	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
-			Err:  err,
-		}
-	}
 	return params, nil
 }
 
 // DeleteVolumeBackupParams is parameters of delete-volume-backup operation.
 type DeleteVolumeBackupParams struct {
 	VolumeBackupId VolumeBackupId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeBackupParams(packed middleware.Parameters) (params DeleteVolumeBackupParams) {
@@ -3080,29 +2532,10 @@ func unpackDeleteVolumeBackupParams(packed middleware.Parameters) (params Delete
 		}
 		params.VolumeBackupId = packed[key].(VolumeBackupId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteVolumeBackupParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: volumeBackupId.
 	if err := func() error {
 		param := args[0]
@@ -3163,127 +2596,12 @@ func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
-			Err:  err,
-		}
-	}
 	return params, nil
 }
 
 // DeleteVolumeSnapshotParams is parameters of delete-volume-snapshot operation.
 type DeleteVolumeSnapshotParams struct {
 	VolumeSnapshotId VolumeSnapshotId
-	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
-	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
-	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
-	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
-	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
-	// so the customer can preview both modes and confirm in Billing, and returns it in
-	// `cancellation_session`. Ignored when no subscription item pays for the resource.
-	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
-	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
-	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
-	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
-	// `deferred`.
-	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeSnapshotParams(packed middleware.Parameters) (params DeleteVolumeSnapshotParams) {
@@ -3294,29 +2612,10 @@ func unpackDeleteVolumeSnapshotParams(packed middleware.Parameters) (params Dele
 		}
 		params.VolumeSnapshotId = packed[key].(VolumeSnapshotId)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellation_execution",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CancellationExecution = v.(OptCancellationExecution)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "return_url",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.ReturnURL = v.(OptURI)
-		}
-	}
 	return params
 }
 
 func decodeDeleteVolumeSnapshotParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteVolumeSnapshotParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: volumeSnapshotId.
 	if err := func() error {
 		param := args[0]
@@ -3374,108 +2673,6 @@ func decodeDeleteVolumeSnapshotParams(args [1]string, argsEscaped bool, r *http.
 		return params, &ogenerrors.DecodeParamError{
 			Name: "volumeSnapshotId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Set default value for query: cancellation_execution.
-	{
-		val := CancellationExecution("automatic")
-		params.CancellationExecution.SetTo(val)
-	}
-	// Decode query: cancellation_execution.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationExecutionVal CancellationExecution
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCancellationExecutionVal = CancellationExecution(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CancellationExecution.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_execution",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: return_url.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReturnURLVal url.URL
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToURL(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReturnURLVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ReturnURL.SetTo(paramsDotReturnURLVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "return_url",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -8208,6 +7405,8 @@ func decodeListElasticIPTrafficUsageParams(args [1]string, argsEscaped bool, r *
 
 // ListElasticIpsParams is parameters of list-elastic-ips operation.
 type ListElasticIpsParams struct {
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -8215,6 +7414,15 @@ type ListElasticIpsParams struct {
 }
 
 func unpackListElasticIpsParams(packed middleware.Parameters) (params ListElasticIpsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
+		}
+	}
 	{
 		key := middleware.ParameterKey{
 			Name: "page",
@@ -8238,6 +7446,69 @@ func unpackListElasticIpsParams(packed middleware.Parameters) (params ListElasti
 
 func decodeListElasticIpsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListElasticIpsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	// Set default value for query: page.
 	{
 		val := int64(1)
@@ -9526,6 +8797,8 @@ type ListInstancesParams struct {
 	// Only instances carrying this label, written as `key:value` — for example `env:prod`. Both halves
 	// are matched exactly.
 	Label OptString `json:",omitempty,omitzero"`
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -9540,6 +8813,15 @@ func unpackListInstancesParams(packed middleware.Parameters) (params ListInstanc
 		}
 		if v, ok := packed[key]; ok {
 			params.Label = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
 		}
 	}
 	{
@@ -9629,6 +8911,69 @@ func decodeListInstancesParams(args [0]string, argsEscaped bool, r *http.Request
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "label",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
 			In:   "query",
 			Err:  err,
 		}
@@ -10784,6 +10129,8 @@ func decodeListNetworkInterfacesParams(args [0]string, argsEscaped bool, r *http
 type ListPrivateImagesParams struct {
 	// Return only the images of this region.
 	RegionID OptRegionId `json:",omitempty,omitzero"`
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -10798,6 +10145,15 @@ func unpackListPrivateImagesParams(packed middleware.Parameters) (params ListPri
 		}
 		if v, ok := packed[key]; ok {
 			params.RegionID = v.(OptRegionId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
 		}
 	}
 	{
@@ -10882,6 +10238,69 @@ func decodeListPrivateImagesParams(args [0]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "region_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
 			In:   "query",
 			Err:  err,
 		}
@@ -13600,6 +13019,8 @@ func decodeListVirtualPrivateCloudsParams(args [0]string, argsEscaped bool, r *h
 type ListVolumeBackupsParams struct {
 	// Return only the backups of this volume.
 	VolumeID OptVolumeId `json:",omitempty,omitzero"`
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -13614,6 +13035,15 @@ func unpackListVolumeBackupsParams(packed middleware.Parameters) (params ListVol
 		}
 		if v, ok := packed[key]; ok {
 			params.VolumeID = v.(OptVolumeId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
 		}
 	}
 	{
@@ -13698,6 +13128,69 @@ func decodeListVolumeBackupsParams(args [0]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "volume_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
 			In:   "query",
 			Err:  err,
 		}
@@ -13851,6 +13344,8 @@ func decodeListVolumeBackupsParams(args [0]string, argsEscaped bool, r *http.Req
 type ListVolumeSnapshotsParams struct {
 	// Return only the snapshots of this volume.
 	VolumeID OptVolumeId `json:",omitempty,omitzero"`
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -13865,6 +13360,15 @@ func unpackListVolumeSnapshotsParams(packed middleware.Parameters) (params ListV
 		}
 		if v, ok := packed[key]; ok {
 			params.VolumeID = v.(OptVolumeId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
 		}
 	}
 	{
@@ -13949,6 +13453,69 @@ func decodeListVolumeSnapshotsParams(args [0]string, argsEscaped bool, r *http.R
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "volume_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
 			In:   "query",
 			Err:  err,
 		}
@@ -14427,6 +13994,8 @@ type ListVolumesParams struct {
 	RegionID OptRegionId `json:",omitempty,omitzero"`
 	// Supplied together with `region_id` to filter attachable volumes.
 	AvailabilityZoneID OptAvailabilityZoneId `json:",omitempty,omitzero"`
+	// Only resources belonging to these Billing subscriptions. Comma-separated.
+	SubscriptionIds []uuid.UUID `json:",omitempty"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -14450,6 +14019,15 @@ func unpackListVolumesParams(packed middleware.Parameters) (params ListVolumesPa
 		}
 		if v, ok := packed[key]; ok {
 			params.AvailabilityZoneID = v.(OptAvailabilityZoneId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subscription_ids",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubscriptionIds = v.([]uuid.UUID)
 		}
 	}
 	{
@@ -14597,6 +14175,69 @@ func decodeListVolumesParams(args [0]string, argsEscaped bool, r *http.Request) 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "availability_zone_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subscription_ids.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.SubscriptionIds = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotSubscriptionIdsVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubscriptionIdsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.SubscriptionIds = append(params.SubscriptionIds, paramsDotSubscriptionIdsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.SubscriptionIds == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    200,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.SubscriptionIds)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				if err := validate.UniqueItems(params.SubscriptionIds); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subscription_ids",
 			In:   "query",
 			Err:  err,
 		}

@@ -9,64 +9,38 @@ import (
 	"github.com/google/uuid"
 )
 
-// Lifecycle state of a Cancellation Session (and each of its items):
+// Lifecycle state of a cancellation (and each of its items):
 //
-//   - `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
-//   - `expired`: ended without confirmation.
-//   - `requested`: confirmed `immediate` cancellation; release has not begun.
-//   - `scheduled`: confirmed `period_end` cancellation; release has not begun.
-//   - `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
-//   - `completed`: all items have ended and any refunds or credit notes have been issued.
-//   - `canceled`: withdrawn before release began; the items continue.
-//   - `failed`: refused by the owning service before release; the items continue and can be canceled
-//     again.
+//   - `releasing`: Cancellation is confirmed and locked; the owning service is releasing the resources.
+//   - `completed`: All items have ended and any applicable credit notes and refunds have been issued.
+//   - `canceled`: Aborted by the owning service before any destructive release began; items continue.
 //
-// Ref: #/components/schemas/CancellationSessionStatus
-type CancellationSessionStatus string
+// Ref: #/components/schemas/CancellationStatus
+type CancellationStatus string
 
 const (
-	CancellationSessionStatusOpen      CancellationSessionStatus = "open"
-	CancellationSessionStatusExpired   CancellationSessionStatus = "expired"
-	CancellationSessionStatusRequested CancellationSessionStatus = "requested"
-	CancellationSessionStatusScheduled CancellationSessionStatus = "scheduled"
-	CancellationSessionStatusReleasing CancellationSessionStatus = "releasing"
-	CancellationSessionStatusCompleted CancellationSessionStatus = "completed"
-	CancellationSessionStatusCanceled  CancellationSessionStatus = "canceled"
-	CancellationSessionStatusFailed    CancellationSessionStatus = "failed"
+	CancellationStatusReleasing CancellationStatus = "releasing"
+	CancellationStatusCompleted CancellationStatus = "completed"
+	CancellationStatusCanceled  CancellationStatus = "canceled"
 )
 
-// AllValues returns all CancellationSessionStatus values.
-func (CancellationSessionStatus) AllValues() []CancellationSessionStatus {
-	return []CancellationSessionStatus{
-		CancellationSessionStatusOpen,
-		CancellationSessionStatusExpired,
-		CancellationSessionStatusRequested,
-		CancellationSessionStatusScheduled,
-		CancellationSessionStatusReleasing,
-		CancellationSessionStatusCompleted,
-		CancellationSessionStatusCanceled,
-		CancellationSessionStatusFailed,
+// AllValues returns all CancellationStatus values.
+func (CancellationStatus) AllValues() []CancellationStatus {
+	return []CancellationStatus{
+		CancellationStatusReleasing,
+		CancellationStatusCompleted,
+		CancellationStatusCanceled,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
+func (s CancellationStatus) MarshalText() ([]byte, error) {
 	switch s {
-	case CancellationSessionStatusOpen:
+	case CancellationStatusReleasing:
 		return []byte(s), nil
-	case CancellationSessionStatusExpired:
+	case CancellationStatusCompleted:
 		return []byte(s), nil
-	case CancellationSessionStatusRequested:
-		return []byte(s), nil
-	case CancellationSessionStatusScheduled:
-		return []byte(s), nil
-	case CancellationSessionStatusReleasing:
-		return []byte(s), nil
-	case CancellationSessionStatusCompleted:
-		return []byte(s), nil
-	case CancellationSessionStatusCanceled:
-		return []byte(s), nil
-	case CancellationSessionStatusFailed:
+	case CancellationStatusCanceled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -74,31 +48,16 @@ func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationSessionStatus) UnmarshalText(data []byte) error {
-	switch CancellationSessionStatus(data) {
-	case CancellationSessionStatusOpen:
-		*s = CancellationSessionStatusOpen
+func (s *CancellationStatus) UnmarshalText(data []byte) error {
+	switch CancellationStatus(data) {
+	case CancellationStatusReleasing:
+		*s = CancellationStatusReleasing
 		return nil
-	case CancellationSessionStatusExpired:
-		*s = CancellationSessionStatusExpired
+	case CancellationStatusCompleted:
+		*s = CancellationStatusCompleted
 		return nil
-	case CancellationSessionStatusRequested:
-		*s = CancellationSessionStatusRequested
-		return nil
-	case CancellationSessionStatusScheduled:
-		*s = CancellationSessionStatusScheduled
-		return nil
-	case CancellationSessionStatusReleasing:
-		*s = CancellationSessionStatusReleasing
-		return nil
-	case CancellationSessionStatusCompleted:
-		*s = CancellationSessionStatusCompleted
-		return nil
-	case CancellationSessionStatusCanceled:
-		*s = CancellationSessionStatusCanceled
-		return nil
-	case CancellationSessionStatusFailed:
-		*s = CancellationSessionStatusFailed
+	case CancellationStatusCanceled:
+		*s = CancellationStatusCanceled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -387,30 +346,29 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
-type GetCancellationSessionRefundProgressBadRequest Error
+type GetCancellationRefundProgressBadRequest Error
 
-func (*GetCancellationSessionRefundProgressBadRequest) getCancellationSessionRefundProgressRes() {}
+func (*GetCancellationRefundProgressBadRequest) getCancellationRefundProgressRes() {}
 
-type GetCancellationSessionRefundProgressConflict Error
+type GetCancellationRefundProgressConflict Error
 
-func (*GetCancellationSessionRefundProgressConflict) getCancellationSessionRefundProgressRes() {}
+func (*GetCancellationRefundProgressConflict) getCancellationRefundProgressRes() {}
 
-type GetCancellationSessionRefundProgressForbidden Error
+type GetCancellationRefundProgressForbidden Error
 
-func (*GetCancellationSessionRefundProgressForbidden) getCancellationSessionRefundProgressRes() {}
+func (*GetCancellationRefundProgressForbidden) getCancellationRefundProgressRes() {}
 
-type GetCancellationSessionRefundProgressNotFound Error
+type GetCancellationRefundProgressNotFound Error
 
-func (*GetCancellationSessionRefundProgressNotFound) getCancellationSessionRefundProgressRes() {}
+func (*GetCancellationRefundProgressNotFound) getCancellationRefundProgressRes() {}
 
-type GetCancellationSessionRefundProgressServiceUnavailable Error
+type GetCancellationRefundProgressServiceUnavailable Error
 
-func (*GetCancellationSessionRefundProgressServiceUnavailable) getCancellationSessionRefundProgressRes() {
-}
+func (*GetCancellationRefundProgressServiceUnavailable) getCancellationRefundProgressRes() {}
 
-type GetCancellationSessionRefundProgressUnauthorized Error
+type GetCancellationRefundProgressUnauthorized Error
 
-func (*GetCancellationSessionRefundProgressUnauthorized) getCancellationSessionRefundProgressRes() {}
+func (*GetCancellationRefundProgressUnauthorized) getCancellationRefundProgressRes() {}
 
 type GetInstanceBadRequest Error
 
@@ -1920,11 +1878,11 @@ func (s *Price) SetPeriodMonths(val NilPricePeriodMonths) {
 	s.PeriodMonths = val
 }
 
-// A verified price option for one billing period. Its Billing price must currently be available, use
-// period-end cancellation without an automatic refund, and match this provider plan and region.
-// Archived snapshots, unknown periods and unverified prices are excluded. Selection does not bypass
-// current permissions, Price validation or disabled purchase controls. Billing owns prices and
-// checkout amounts.
+// A verified price option for one billing period. Its Billing price must currently be available, have
+// `early_cancellation_policy: disallowed` without an automatic refund, and match this provider plan
+// and region. Archived snapshots, unknown periods and unverified prices are excluded. Selection does
+// not bypass current permissions, Price validation or disabled purchase controls. Billing owns prices
+// and checkout amounts.
 // Ref: #/components/schemas/PriceOption
 type PriceOption struct {
 	BillingPlanID  uuid.UUID `json:"billing_plan_id"`
@@ -2355,11 +2313,11 @@ func (*RebootInstanceUnauthorized) rebootInstanceRes() {}
 // cancellation completion does not confirm cash settlement.
 // Ref: #/components/schemas/RefundProgress
 type RefundProgress struct {
-	PurchaseID                uuid.UUID                 `json:"purchase_id"`
-	CancellationSessionID     uuid.UUID                 `json:"cancellation_session_id"`
-	CancellationSessionStatus CancellationSessionStatus `json:"cancellation_session_status"`
-	CustomerRefund            CustomerRefundProgress    `json:"customer_refund"`
-	SupplierRefund            SupplierRefundProgress    `json:"supplier_refund"`
+	PurchaseID         uuid.UUID              `json:"purchase_id"`
+	CancellationID     uuid.UUID              `json:"cancellation_id"`
+	CancellationStatus CancellationStatus     `json:"cancellation_status"`
+	CustomerRefund     CustomerRefundProgress `json:"customer_refund"`
+	SupplierRefund     SupplierRefundProgress `json:"supplier_refund"`
 	// UTC RFC 3339 timestamp.
 	ObservedAt time.Time `json:"observed_at"`
 }
@@ -2369,14 +2327,14 @@ func (s *RefundProgress) GetPurchaseID() uuid.UUID {
 	return s.PurchaseID
 }
 
-// GetCancellationSessionID returns the value of CancellationSessionID.
-func (s *RefundProgress) GetCancellationSessionID() uuid.UUID {
-	return s.CancellationSessionID
+// GetCancellationID returns the value of CancellationID.
+func (s *RefundProgress) GetCancellationID() uuid.UUID {
+	return s.CancellationID
 }
 
-// GetCancellationSessionStatus returns the value of CancellationSessionStatus.
-func (s *RefundProgress) GetCancellationSessionStatus() CancellationSessionStatus {
-	return s.CancellationSessionStatus
+// GetCancellationStatus returns the value of CancellationStatus.
+func (s *RefundProgress) GetCancellationStatus() CancellationStatus {
+	return s.CancellationStatus
 }
 
 // GetCustomerRefund returns the value of CustomerRefund.
@@ -2399,14 +2357,14 @@ func (s *RefundProgress) SetPurchaseID(val uuid.UUID) {
 	s.PurchaseID = val
 }
 
-// SetCancellationSessionID sets the value of CancellationSessionID.
-func (s *RefundProgress) SetCancellationSessionID(val uuid.UUID) {
-	s.CancellationSessionID = val
+// SetCancellationID sets the value of CancellationID.
+func (s *RefundProgress) SetCancellationID(val uuid.UUID) {
+	s.CancellationID = val
 }
 
-// SetCancellationSessionStatus sets the value of CancellationSessionStatus.
-func (s *RefundProgress) SetCancellationSessionStatus(val CancellationSessionStatus) {
-	s.CancellationSessionStatus = val
+// SetCancellationStatus sets the value of CancellationStatus.
+func (s *RefundProgress) SetCancellationStatus(val CancellationStatus) {
+	s.CancellationStatus = val
 }
 
 // SetCustomerRefund sets the value of CustomerRefund.
@@ -2424,7 +2382,7 @@ func (s *RefundProgress) SetObservedAt(val time.Time) {
 	s.ObservedAt = val
 }
 
-func (*RefundProgress) getCancellationSessionRefundProgressRes() {}
+func (*RefundProgress) getCancellationRefundProgressRes() {}
 
 type ScopedToken struct {
 	Token string

@@ -2311,6 +2311,35 @@ type DeletePeerConnectionNoContent struct{}
 // DeletePrivilegeAutoApprovalNoContent is response for DeletePrivilegeAutoApproval operation.
 type DeletePrivilegeAutoApprovalNoContent struct{}
 
+// The updated project subscription state and the Billing cancellation ID.
+// Ref: #/components/schemas/DeleteSubscriptionResponse
+type DeleteSubscriptionResponse struct {
+	Subscription ProjectSubscriptionResource `json:"subscription"`
+	// The Billing cancellation ID started for the project's paid subscription; null when no subscription
+	// item was canceled.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetSubscription returns the value of Subscription.
+func (s *DeleteSubscriptionResponse) GetSubscription() ProjectSubscriptionResource {
+	return s.Subscription
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteSubscriptionResponse) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetSubscription sets the value of Subscription.
+func (s *DeleteSubscriptionResponse) SetSubscription(val ProjectSubscriptionResource) {
+	s.Subscription = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteSubscriptionResponse) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
 // Ref: #/components/schemas/DenyPrivilegeRequestRequest
 type DenyPrivilegeRequestRequest struct {
 	// Why, shown to whoever ran sudo: plain text without control characters.

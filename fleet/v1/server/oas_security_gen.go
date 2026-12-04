@@ -74,6 +74,7 @@ var operationRolesBearerAuth = map[string][]string{
 	DeleteParticipantOperation:              []string{},
 	DeletePeerConnectionOperation:           []string{},
 	DeletePrivilegeAutoApprovalOperation:    []string{},
+	DeleteSubscriptionOperation:             []string{},
 	DenyEnrollmentOperation:                 []string{},
 	DenyPrivilegeRequestOperation:           []string{},
 	FindEnrollmentByPairingCodeOperation:    []string{},

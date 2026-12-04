@@ -46,9 +46,10 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 // with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Repeating the cancellation does not refund
 // twice.
 //
-// An accepted order is canceled by its owning service, and delivered items through cancellation of
-// their subscription items. Refunds are previewed with `preview-order-refund`. Open to the owner of
-// the order's billing account and to members of its project.
+// An accepted order is canceled by its owning service, and delivered items are ended by deleting or
+// disabling the resource through its owning service. Refunds are previewed with
+// `preview-order-refund`. Open to the owner of the order's billing account and to members of its
+// project.
 //
 // POST /api/v1/orders/{orderId}:cancel
 func (s *Server) handleCancelOrderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -460,229 +461,6 @@ func (s *Server) handleCancelTopUpRequest(args [1]string, argsEscaped bool, w ht
 	}
 
 	if err := encodeCancelTopUpResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleConfirmCancellationSessionRequest handles confirm-cancellation-session operation.
-//
-// Confirms an `open` Cancellation Session with the chosen cancellation mode, and optionally
-// `proration_date` (for `immediate`) and `expected_refundable_amount` from the preview, transitioning
-// it to `requested` (for `immediate`) or `scheduled` (for `period_end`). Confirming an
-// already-confirmed session again with the same parameters returns it unchanged; different parameters
-// are refused with 409 `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with
-// 409 `BILLING_CANCELLATION_SESSION_EXPIRED`.
-//
-// Open to the user who requested the session, the owner of its current billing account, and members of
-// its project with the project permission `billing:finance.manage`.
-//
-// POST /api/v1/cancellation-sessions/{cancellationSessionId}:confirm
-func (s *Server) handleConfirmCancellationSessionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("confirm-cancellation-session"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}:confirm"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ConfirmCancellationSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: ConfirmCancellationSessionOperation,
-			ID:   "confirm-cancellation-session",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, ConfirmCancellationSessionOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeConfirmCancellationSessionParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeConfirmCancellationSessionRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response ConfirmCancellationSessionRes
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    ConfirmCancellationSessionOperation,
-			OperationSummary: "Confirm a Cancellation Session",
-			OperationID:      "confirm-cancellation-session",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "cancellationSessionId",
-					In:   "path",
-				}: params.CancellationSessionId,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = *CancellationSessionConfirm
-			Params   = ConfirmCancellationSessionParams
-			Response = ConfirmCancellationSessionRes
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackConfirmCancellationSessionParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ConfirmCancellationSession(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.ConfirmCancellationSession(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeConfirmCancellationSessionResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -1114,264 +892,6 @@ func (s *Server) handleCreateBillingAccountRequest(args [0]string, argsEscaped b
 	}
 
 	if err := encodeCreateBillingAccountResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleCreateCancellationSessionRequest handles create-cancellation-session operation.
-//
-// Creates and immediately confirms an `automatic` Cancellation Session ending subscription items of
-// one service together, from one subscription or several. Deleting a resource is an `immediate`
-// cancellation of every item released with it, such as a server with its disks or an address with its
-// bandwidth. Open to the owner of the items' current billing account and to members of their project
-// with the project permission `billing:finance.manage`.
-//
-// The owning service releases the resources at once for `immediate`, or at `scheduled_at`, the end of
-// the subscription's current term, for `period_end`; until then the items are left out of renewals.
-// When release is confirmed, the unused value is returned to the original payment sources under each
-// item's refund terms. For `immediate` the refund is computed as of `proration_date` and is not
-// reduced by service used during release. Metered usage is charged until release. A subscription whose
-// continuing items all end is canceled.
-//
-// `mode` must be allowed for every item. A licensed item ends `period_end` while its subscription's
-// paid term lasts, and `immediate` unless its terms allow only the end of the paid term and that term
-// has not ended. During a free trial a licensed item ends either way whatever its terms, `period_end`
-// meaning the end of the trial, and nothing is refunded. For `period_end` the paid terms of all
-// licensed items must end at the same time. Confirming the session fixes that time in `scheduled_at`;
-// later changes to subscription terms do not move it. Metered and one-time items have no paid term:
-// with `period_end` they end together with the licensed items of the same session, and a session
-// without a licensed item ends only `immediate`.
-//
-// A billing account has a monthly refund quota: how many subscriptions it may end early with a refund
-// in a UTC calendar month. An `immediate` cancellation costs one for every subscription with a refund
-// above zero, unless it is withdrawn or fails. `period_end` cancellations, metered and one-time items,
-// free trials and purchases that cost nothing cost none. The preview shows the quota in
-// `refund_quota`. Items inside an active cooling-off window use the separate annual cooling-off quota
-// (`cooling_off_quota` in the preview) rather than the monthly refund quota.
-//
-// Refused with:
-//
-//   - 400 `BILLING_CANCELLATION_INVALID` when `items` or `proration_date` is invalid (`meta.field`), or
-//     the items do not share one service, project, account and currency;
-//   - 409 `BILLING_CANCELLATION_CONFLICT` when an item has not started or has ended;
-//   - 422 `BILLING_CANCELLATION_MODE_FIXED` when `mode` is not allowed, and
-//     `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no cancellation terms, both with
-//     `meta.subscription_item_id`;
-//   - 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when, for `period_end`, the paid terms end at
-//     different times;
-//   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an active cancellation
-//     session (`meta.cancellation_session_id`), its subscription is being reclaimed (`meta.reason`
-//     `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
-//   - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
-//     subscriptions is in progress;
-//   - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when `expected_refundable_amount` is supplied and the
-//     computed refund differs;
-//   - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
-//     refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
-//     `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
-//     allow it;
-//   - 422 `BILLING_CANCELLATION_COOLING_OFF_QUOTA_EXCEEDED` when the session costs more of the annual
-//     cooling-off quota than remains for items whose agreed terms allow only `period_end`, with
-//     `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
-//     `cooling_off_quota`; `period_end` stays available where the items allow it.
-//
-// Repeating the request for the same items, mode and `expected_refundable_amount` (including omitting
-// it in both calls) while the session is active returns it with 200. When it covers every continuing
-// item of a subscription, unpaid renewal orders of that subscription are canceled with it and its
-// automatic renewal is turned off.
-//
-// POST /api/v1/cancellation-sessions
-func (s *Server) handleCreateCancellationSessionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-cancellation-session"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateCancellationSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: CreateCancellationSessionOperation,
-			ID:   "create-cancellation-session",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, CreateCancellationSessionOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeCreateCancellationSessionRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response CreateCancellationSessionRes
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    CreateCancellationSessionOperation,
-			OperationSummary: "Create a Cancellation Session",
-			OperationID:      "create-cancellation-session",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *CancellationSessionCreate
-			Params   = struct{}
-			Response = CreateCancellationSessionRes
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CreateCancellationSession(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.CreateCancellationSession(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeCreateCancellationSessionResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -2606,213 +2126,6 @@ func (s *Server) handleCreateWithdrawalRequest(args [0]string, argsEscaped bool,
 	}
 
 	if err := encodeCreateWithdrawalResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleDeleteCancellationSessionRequest handles delete-cancellation-session operation.
-//
-// Withdraws a confirmed Cancellation Session (`requested` or `scheduled`), transitioning it to
-// `canceled`, while no resource has begun to be released. Afterwards, or for `open` / `expired` /
-// `failed` sessions, refused with 409 `BILLING_CANCELLATION_CONFLICT` (use
-// `expire-cancellation-session` for an `open` session). The items continue and renew with their
-// subscriptions again; a subscription's automatic renewal, turned off when the session covered all of
-// its continuing items, stays off until it is turned on again. Withdrawing a `canceled` session
-// returns it unchanged. Open to the owner of the items' current billing account and to members of
-// their project with the project permission `billing:finance.manage`.
-//
-// DELETE /api/v1/cancellation-sessions/{cancellationSessionId}
-func (s *Server) handleDeleteCancellationSessionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-cancellation-session"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteCancellationSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: DeleteCancellationSessionOperation,
-			ID:   "delete-cancellation-session",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, DeleteCancellationSessionOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeDeleteCancellationSessionParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response *CancellationSession
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    DeleteCancellationSessionOperation,
-			OperationSummary: "Withdraw a Cancellation Session",
-			OperationID:      "delete-cancellation-session",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "cancellationSessionId",
-					In:   "path",
-				}: params.CancellationSessionId,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = DeleteCancellationSessionParams
-			Response = *CancellationSession
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackDeleteCancellationSessionParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.DeleteCancellationSession(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.DeleteCancellationSession(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeDeleteCancellationSessionResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -4423,210 +3736,6 @@ func (s *Server) handleEstimateUsageRequest(args [0]string, argsEscaped bool, w 
 	}
 }
 
-// handleExpireCancellationSessionRequest handles expire-cancellation-session operation.
-//
-// Ends an `open` Cancellation Session without canceling any subscription. An `expired` session is
-// returned unchanged. An already-confirmed session is refused with 409
-// `BILLING_CANCELLATION_SESSION_CONFIRMED`; withdraw it with `delete-cancellation-session` instead.
-// Open to the user who requested the session, the owner of its current billing account, and members of
-// its project with the project permission `billing:finance.manage`.
-//
-// POST /api/v1/cancellation-sessions/{cancellationSessionId}:expire
-func (s *Server) handleExpireCancellationSessionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("expire-cancellation-session"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}:expire"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ExpireCancellationSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: ExpireCancellationSessionOperation,
-			ID:   "expire-cancellation-session",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, ExpireCancellationSessionOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeExpireCancellationSessionParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response ExpireCancellationSessionRes
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    ExpireCancellationSessionOperation,
-			OperationSummary: "Expire a Cancellation Session",
-			OperationID:      "expire-cancellation-session",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "cancellationSessionId",
-					In:   "path",
-				}: params.CancellationSessionId,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = ExpireCancellationSessionParams
-			Response = ExpireCancellationSessionRes
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackExpireCancellationSessionParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ExpireCancellationSession(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.ExpireCancellationSession(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeExpireCancellationSessionResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleExpireCheckoutSessionRequest handles expire-checkout-session operation.
 //
 // Ends an open session without an order; the service that created it releases what it was holding for
@@ -5423,28 +4532,26 @@ func (s *Server) handleGetBillingAccountRequest(args [1]string, argsEscaped bool
 	}
 }
 
-// handleGetCancellationSessionRequest handles get-cancellation-session operation.
+// handleGetCancellationRequest handles get-cancellation operation.
 //
-// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
-// preview for the session's items. Once confirmed, schedule, expected refundable amount (when
-// supplied), and per-item progress and refund splits are populated directly on the session. Open to
-// the user who requested the session, the owner of its current billing account, and members of its
-// project with the project permission `billing:finance.manage`.
+// Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund
+// splits. Open to the user who requested the cancellation, the owner of its current billing account,
+// and members of its project with the project permission `billing:finance.manage`.
 //
-// GET /api/v1/cancellation-sessions/{cancellationSessionId}
-func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/cancellations/{cancellationId}
+func (s *Server) handleGetCancellationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-cancellation-session"),
+		otelogen.OperationID("get-cancellation"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}"),
+		semconv.HTTPRouteKey.String("/api/v1/cancellations/{cancellationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetCancellationSessionOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetCancellationOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -5499,15 +4606,15 @@ func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetCancellationSessionOperation,
-			ID:   "get-cancellation-session",
+			Name: GetCancellationOperation,
+			ID:   "get-cancellation",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, GetCancellationSessionOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, GetCancellationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -5549,7 +4656,7 @@ func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped
 			return
 		}
 	}
-	params, err := decodeGetCancellationSessionParams(args, argsEscaped, r)
+	params, err := decodeGetCancellationParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -5562,28 +4669,28 @@ func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *CancellationSession
+	var response *Cancellation
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetCancellationSessionOperation,
-			OperationSummary: "Get a Cancellation Session",
-			OperationID:      "get-cancellation-session",
+			OperationName:    GetCancellationOperation,
+			OperationSummary: "Get a cancellation",
+			OperationID:      "get-cancellation",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cancellationSessionId",
+					Name: "cancellationId",
 					In:   "path",
-				}: params.CancellationSessionId,
+				}: params.CancellationId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = GetCancellationSessionParams
-			Response = *CancellationSession
+			Params   = GetCancellationParams
+			Response = *Cancellation
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5592,14 +4699,14 @@ func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped
 		](
 			m,
 			mreq,
-			unpackGetCancellationSessionParams,
+			unpackGetCancellationParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetCancellationSession(ctx, params)
+				response, err = s.h.GetCancellation(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetCancellationSession(ctx, params)
+		response, err = s.h.GetCancellation(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -5618,7 +4725,7 @@ func (s *Server) handleGetCancellationSessionRequest(args [1]string, argsEscaped
 		return
 	}
 
-	if err := encodeGetCancellationSessionResponse(response, w, span); err != nil {
+	if err := encodeGetCancellationResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9829,27 +8936,26 @@ func (s *Server) handleListBillingAccountsRequest(args [0]string, argsEscaped bo
 	}
 }
 
-// handleListCancellationSessionsRequest handles list-cancellation-sessions operation.
+// handleListCancellationsRequest handles list-cancellations operation.
 //
-// Cancellation Sessions of your billing accounts, newest first; members of a project list its sessions
-// with `project_ids`. Filter by `subscription_item_id` and `status=active` to find an item's active
-// cancellation session (`requested`, `scheduled`, or `releasing`), or by `subscription_id` for every
-// item of a subscription. `status=open` matches only deferred sessions still waiting for confirmation.
+// Cancellations of your billing accounts, newest first; members of a project list its cancellations
+// with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's
+// in-progress cancellation, or by `subscription_id` for every item of a subscription.
 //
-// GET /api/v1/cancellation-sessions
-func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/cancellations
+func (s *Server) handleListCancellationsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-cancellation-sessions"),
+		otelogen.OperationID("list-cancellations"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions"),
+		semconv.HTTPRouteKey.String("/api/v1/cancellations"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListCancellationSessionsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListCancellationsOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9904,15 +9010,15 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListCancellationSessionsOperation,
-			ID:   "list-cancellation-sessions",
+			Name: ListCancellationsOperation,
+			ID:   "list-cancellations",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, ListCancellationSessionsOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, ListCancellationsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9954,7 +9060,7 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 			return
 		}
 	}
-	params, err := decodeListCancellationSessionsParams(args, argsEscaped, r)
+	params, err := decodeListCancellationsParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -9967,13 +9073,13 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 
 	var rawBody []byte
 
-	var response *CancellationSessionList
+	var response *CancellationList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListCancellationSessionsOperation,
-			OperationSummary: "List Cancellation Sessions",
-			OperationID:      "list-cancellation-sessions",
+			OperationName:    ListCancellationsOperation,
+			OperationSummary: "List cancellations",
+			OperationID:      "list-cancellations",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -10015,8 +9121,8 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 
 		type (
 			Request  = struct{}
-			Params   = ListCancellationSessionsParams
-			Response = *CancellationSessionList
+			Params   = ListCancellationsParams
+			Response = *CancellationList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -10025,14 +9131,14 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 		](
 			m,
 			mreq,
-			unpackListCancellationSessionsParams,
+			unpackListCancellationsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListCancellationSessions(ctx, params)
+				response, err = s.h.ListCancellations(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListCancellationSessions(ctx, params)
+		response, err = s.h.ListCancellations(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -10051,7 +9157,7 @@ func (s *Server) handleListCancellationSessionsRequest(args [0]string, argsEscap
 		return
 	}
 
-	if err := encodeListCancellationSessionsResponse(response, w, span); err != nil {
+	if err := encodeListCancellationsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -14570,9 +13676,9 @@ func (s *Server) handleListRefundsRequest(args [0]string, argsEscaped bool, w ht
 //
 // The current agreement first, then each other term every continuing licensed item sells in the
 // subscription's currency. The current option keeps each item's recurring_amount; other options use
-// current prices, each item taking the price of that term with its own cancellation policy, or the
-// only price of that term. Amounts exclude tax and discounts. Open to the owner of the subscription's
-// current billing account and to members of its project.
+// current prices, each item taking the price of that term with its own early cancellation policy, or
+// the only price of that term. Amounts exclude tax and discounts. Open to the owner of the
+// subscription's current billing account and to members of its project.
 //
 // GET /api/v1/subscriptions/{subscriptionId}/renewal-options
 func (s *Server) handleListRenewalOptionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -17226,35 +16332,46 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 	}
 }
 
-// handlePreviewCancellationSessionRequest handles preview-cancellation-session operation.
+// handlePreviewCancellationRequest handles preview-cancellation operation.
 //
-// Evaluates both `immediate` and `period_end` cancellation modes for these items in one snapshot, per
-// item and in total. Nothing is canceled, ended or refunded. Open to the owner of the items' current
-// billing account and to members of their project.
+// Stateless preview of an immediate cancellation for these subscription items, per item and in total.
+// Nothing is canceled, ended, locked, or refunded. To cancel, delete or disable the resource through
+// the service that owns it; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription. Open to the owner of the items' current billing account and to members of their
+// project.
 //
-// Mode-independent failures refuse the request as creating a Cancellation Session does, including 400
-// `BILLING_CANCELLATION_INVALID`, 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or
-// has ended, 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING`, 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT`, and
-// 422 `BILLING_CANCELLATION_TERMS_UNSET`. Mode-specific restrictions are reported on each entry of
-// `options` with `available: false` and `unavailable_reason` instead of failing the request; when
-// `immediate` hits the monthly refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
-// (`cooling_off_quota_exceeded`), its `proration_date`, quota cost and `refund` amounts are still
-// returned.
+// Refused with:
 //
-// QUERY /api/v1/cancellation-sessions:preview
-func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+//   - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`meta.field`), or the items do not
+//     share one service, project, account, and currency;
+//   - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
+//   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
+//     (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
+//     `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
+//   - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
+//     subscriptions is in progress;
+//   - 422 `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no early cancellation terms
+//     (`meta.subscription_item_id`).
+//
+// Policy and quota restrictions are reported with HTTP 200, `cancelable: false`, and
+// `unavailable_reason` instead of failing the request. When immediate cancellation hits the monthly
+// refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
+// (`cooling_off_quota_exceeded`), quota cost and `refund` amounts are still returned.
+//
+// QUERY /api/v1/cancellations:preview
+func (s *Server) handlePreviewCancellationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("preview-cancellation-session"),
+		otelogen.OperationID("preview-cancellation"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/cancellation-sessions:preview"),
+		semconv.HTTPRouteKey.String("/api/v1/cancellations:preview"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), PreviewCancellationSessionOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), PreviewCancellationOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -17309,15 +16426,15 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: PreviewCancellationSessionOperation,
-			ID:   "preview-cancellation-session",
+			Name: PreviewCancellationOperation,
+			ID:   "preview-cancellation",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, PreviewCancellationSessionOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, PreviewCancellationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -17361,7 +16478,7 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodePreviewCancellationSessionRequest(r)
+	request, rawBody, close, err := s.decodePreviewCancellationRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -17377,13 +16494,13 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *CancellationSessionPreview
+	var response *CancellationPreview
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    PreviewCancellationSessionOperation,
-			OperationSummary: "Preview a Cancellation Session",
-			OperationID:      "preview-cancellation-session",
+			OperationName:    PreviewCancellationOperation,
+			OperationSummary: "Preview a cancellation",
+			OperationID:      "preview-cancellation",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -17391,9 +16508,9 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 		}
 
 		type (
-			Request  = *CancellationSessionPreviewRequest
+			Request  = *CancellationPreviewRequest
 			Params   = struct{}
-			Response = *CancellationSessionPreview
+			Response = *CancellationPreview
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17404,12 +16521,12 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PreviewCancellationSession(ctx, request)
+				response, err = s.h.PreviewCancellation(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.PreviewCancellationSession(ctx, request)
+		response, err = s.h.PreviewCancellation(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -17428,7 +16545,7 @@ func (s *Server) handlePreviewCancellationSessionRequest(args [0]string, argsEsc
 		return
 	}
 
-	if err := encodePreviewCancellationSessionResponse(response, w, span); err != nil {
+	if err := encodePreviewCancellationResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -18484,9 +17601,9 @@ func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool
 // Buys further periods for the whole subscription from current_term_end and pays for them at once:
 // every continuing licensed item renews, at its agreed recurring amount or, with a different interval,
 // at the price each item currently sells that term for, and the new terms are fixed on the order.
-// Items with an open cancellation end with the current term and are left out. Paid periods keep their
-// value. A trialing subscription converts to paid this way; renewed after its trial expired, its first
-// paid period starts at payment.
+// Items with an in-progress cancellation are left out. Paid periods keep their value. A trialing
+// subscription converts to paid this way; renewed after its trial expired, its first paid period
+// starts at payment.
 //
 // Without `payment_method_id`, the renewal is paid from credit grants and balance as `use_credits` and
 // `use_balance` allow; when they cannot cover it, the request fails with `BILLING_INSUFFICIENT_FUNDS`
@@ -20794,9 +19911,9 @@ func (s *Server) handleUpdateContactRequest(args [2]string, argsEscaped bool, w 
 // `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 // provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 // metered items, which continues until it is canceled, and 409
-// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_session_id` while an active
-// cancellation session of the whole subscription exists: confirming it turned renewal off, and
-// withdrawing it does not turn renewal back on. Open to the owner of the subscription's current
+// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while an in-progress
+// cancellation of the whole subscription exists: starting it turned renewal off, and aborting it does
+// not turn renewal back on for licensed subscriptions. Open to the owner of the subscription's current
 // billing account and to members of its project with the project permission `billing:finance.manage`.
 //
 // PATCH /api/v1/subscriptions/{subscriptionId}

@@ -506,27 +506,35 @@ type Invoker interface {
 	CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (CreateVolumeSnapshotRes, error)
 	// DeleteElasticIP invokes delete-elastic-ip operation.
 	//
-	// Releases the elastic IP after dissociating it. The elastic IP is `deleting` until the release is
-	// complete. Deleting the association or replacing it alone does not release the address.
+	// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
+	// release is complete. Deleting the association or replacing it alone does not release the address.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
-	// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the elastic IP (those in its `release_set`), deleting it
+	// immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
+	// and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first,
+	// call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+	// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Repeating the request while release is in progress returns the same
+	// `cancellation_id`.
 	//
 	// DELETE /api/v2/elastic-ips/{elasticIpId}
 	DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error)
 	// DeleteInstance invokes delete-instance operation.
 	//
-	// The boot volume is deleted with the instance, and snapshots created from the boot volume are deleted
-	// with it. Data volumes are detached and kept, and their snapshots and backups are unaffected. The
-	// primary network interface is released with the instance.
+	// Immediately releases the instance. The boot volume is deleted with the instance when its
+	// `on_instance_release` is `delete` (the default for new boot volumes), and snapshots created from a
+	// deleted boot volume are deleted with it; an existing boot volume supplied at launch is always
+	// detached and kept. Attached data volumes with `on_instance_release` set to `delete` are deleted with
+	// the instance (together with their snapshots); attached data volumes with `on_instance_release` set
+	// to `detach` (the default) are detached and kept, and their snapshots and backups are unaffected. The
+	// primary network interface is released with the instance when created with it, or detached and kept
+	// when an existing interface was supplied.
 	//
 	// An instance being captured as a private image cannot be released. Wait for the capture to finish, or
 	// delete that image first.
@@ -535,13 +543,16 @@ type Invoker interface {
 	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
-	// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
-	// continues with them. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the instance and attached volumes deleted with it (those in its
+	// `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
+	// the instance to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview
+	// refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`.
+	// Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Volumes and elastic IPs kept after the release keep their items, and
+	// the subscription continues with them. Repeating the request while deletion is in progress returns
+	// the same `cancellation_id`.
 	//
 	// DELETE /api/v2/instances/{instanceId}
 	DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error)
@@ -580,8 +591,8 @@ type Invoker interface {
 	DeleteNetworkInterfaceAddress(ctx context.Context, params DeleteNetworkInterfaceAddressParams) (*NetworkInterface, error)
 	// DeletePrivateImage invokes delete-private-image operation.
 	//
-	// Deletes a private image of this project; any other image, public images included, is reported as not
-	// found.
+	// Immediately deletes a private image of this project; any other image, public images included, is
+	// reported as not found.
 	//
 	// Deletion is rejected while instances created from the image still exist, as they need it in order to
 	// be rebuilt.
@@ -594,14 +605,17 @@ type Invoker interface {
 	// A resource whose purchase still awaits checkout or payment is refused with
 	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-	// Billing instead. A subscribed resource is released through its subscription cancellation.
+	// Billing instead.
 	//
-	// While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the private image (those in its `release_set`), deleting it
+	// immediately starts a Billing cancellation for those items, transitions the image to `deleting`, and
+	// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+	// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+	// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+	// `cancellation_id`.
 	//
 	// DELETE /api/v2/private-images/{privateImageId}
 	DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error)
@@ -648,58 +662,68 @@ type Invoker interface {
 	DeleteVirtualPrivateCloudSubnet(ctx context.Context, params DeleteVirtualPrivateCloudSubnetParams) error
 	// DeleteVolume invokes delete-volume operation.
 	//
-	// Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
+	// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
+	// snapshots created from it still exist.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
-	// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the volume (those in its `release_set`), deleting it immediately
+	// starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
+	// Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's
+	// `preview-cancellation` with the items in `release_set`. Refused with 422
+	// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volumes/{volumeId}
 	DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error)
 	// DeleteVolumeBackup invokes delete-volume-backup operation.
 	//
-	// Independent of the source volume: deletion succeeds whether or not that volume still exists.
-	// Metering of the backup ends once it is deleted.
+	// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether
+	// or not that volume still exists. Metering of the backup ends once it is deleted.
 	//
 	// Quota capacity and storage metering are released only after cleanup is confirmed.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
 	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-	// Billing instead. A subscribed resource is released through its subscription cancellation.
+	// Billing instead.
 	//
-	// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the volume backup (those in its `release_set`), deleting it
+	// immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and
+	// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+	// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+	// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volume-backups/{volumeBackupId}
 	DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error)
 	// DeleteVolumeSnapshot invokes delete-volume-snapshot operation.
 	//
-	// Deletes this resource. Quota capacity and storage metering are released only after cleanup is
-	// confirmed.
+	// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
+	// cleanup is confirmed.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
 	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-	// Billing instead. A subscribed resource is released through its subscription cancellation.
+	// Billing instead.
 	//
-	// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-	// session. Asking again while a cancellation session is active answers with it again.
+	// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
+	// starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns
+	// the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+	// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+	// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 	DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error)
@@ -5116,19 +5140,22 @@ func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVo
 
 // DeleteElasticIP invokes delete-elastic-ip operation.
 //
-// Releases the elastic IP after dissociating it. The elastic IP is `deleting` until the release is
-// complete. Deleting the association or replacing it alone does not release the address.
+// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
+// release is complete. Deleting the association or replacing it alone does not release the address.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the elastic IP (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
+// and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first,
+// call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while release is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
 func (c *Client) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error) {
@@ -5198,44 +5225,6 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 	}
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
@@ -5300,9 +5289,14 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 
 // DeleteInstance invokes delete-instance operation.
 //
-// The boot volume is deleted with the instance, and snapshots created from the boot volume are deleted
-// with it. Data volumes are detached and kept, and their snapshots and backups are unaffected. The
-// primary network interface is released with the instance.
+// Immediately releases the instance. The boot volume is deleted with the instance when its
+// `on_instance_release` is `delete` (the default for new boot volumes), and snapshots created from a
+// deleted boot volume are deleted with it; an existing boot volume supplied at launch is always
+// detached and kept. Attached data volumes with `on_instance_release` set to `delete` are deleted with
+// the instance (together with their snapshots); attached data volumes with `on_instance_release` set
+// to `detach` (the default) are detached and kept, and their snapshots and backups are unaffected. The
+// primary network interface is released with the instance when created with it, or detached and kept
+// when an existing interface was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
 // delete that image first.
@@ -5311,13 +5305,16 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
-// continues with them. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the instance and attached volumes deleted with it (those in its
+// `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
+// the instance to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview
+// refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`.
+// Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Volumes and elastic IPs kept after the release keep their items, and
+// the subscription continues with them. Repeating the request while deletion is in progress returns
+// the same `cancellation_id`.
 //
 // DELETE /api/v2/instances/{instanceId}
 func (c *Client) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error) {
@@ -5386,44 +5383,6 @@ func (c *Client) sendDeleteInstance(ctx context.Context, params DeleteInstancePa
 		pathParts[1] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
@@ -6075,8 +6034,8 @@ func (c *Client) sendDeleteNetworkInterfaceAddress(ctx context.Context, params D
 
 // DeletePrivateImage invokes delete-private-image operation.
 //
-// Deletes a private image of this project; any other image, public images included, is reported as not
-// found.
+// Immediately deletes a private image of this project; any other image, public images included, is
+// reported as not found.
 //
 // Deletion is rejected while instances created from the image still exist, as they need it in order to
 // be rebuilt.
@@ -6089,14 +6048,17 @@ func (c *Client) sendDeleteNetworkInterfaceAddress(ctx context.Context, params D
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the private image (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the image to `deleting`, and
+// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/private-images/{privateImageId}
 func (c *Client) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error) {
@@ -6165,44 +6127,6 @@ func (c *Client) sendDeletePrivateImage(ctx context.Context, params DeletePrivat
 		pathParts[1] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
@@ -7143,18 +7067,22 @@ func (c *Client) sendDeleteVirtualPrivateCloudSubnet(ctx context.Context, params
 
 // DeleteVolume invokes delete-volume operation.
 //
-// Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
+// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
+// snapshots created from it still exist.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the volume (those in its `release_set`), deleting it immediately
+// starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
+// Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's
+// `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volumes/{volumeId}
 func (c *Client) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error) {
@@ -7224,44 +7152,6 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 	}
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
@@ -7326,22 +7216,25 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 
 // DeleteVolumeBackup invokes delete-volume-backup operation.
 //
-// Independent of the source volume: deletion succeeds whether or not that volume still exists.
-// Metering of the backup ends once it is deleted.
+// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether
+// or not that volume still exists. Metering of the backup ends once it is deleted.
 //
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the volume backup (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and
+// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
 func (c *Client) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error) {
@@ -7411,44 +7304,6 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 	}
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
@@ -7513,20 +7368,23 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 
 // DeleteVolumeSnapshot invokes delete-volume-snapshot operation.
 //
-// Deletes this resource. Quota capacity and storage metering are released only after cleanup is
-// confirmed.
+// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
+// cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
+// starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns
+// the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 func (c *Client) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error) {
@@ -7595,44 +7453,6 @@ func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolu
 		pathParts[1] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "cancellation_execution" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_execution",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationExecution.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "return_url" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "return_url",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ReturnURL.Get(); ok {
-				return e.EncodeValue(conv.URLToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
@@ -12922,6 +12742,32 @@ func (c *Client) sendListElasticIps(ctx context.Context, params ListElasticIpsPa
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "page",
@@ -13824,6 +13670,32 @@ func (c *Client) sendListInstances(ctx context.Context, params ListInstancesPara
 		}
 	}
 	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "page",
@@ -14684,6 +14556,32 @@ func (c *Client) sendListPrivateImages(ctx context.Context, params ListPrivateIm
 					return e.EncodeValue(conv.StringToString(unwrapped))
 				}
 				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -16629,6 +16527,32 @@ func (c *Client) sendListVolumeBackups(ctx context.Context, params ListVolumeBac
 		}
 	}
 	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "page",
@@ -16793,6 +16717,32 @@ func (c *Client) sendListVolumeSnapshots(ctx context.Context, params ListVolumeS
 					return e.EncodeValue(conv.StringToString(unwrapped))
 				}
 				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -17179,6 +17129,32 @@ func (c *Client) sendListVolumes(ctx context.Context, params ListVolumesParams) 
 					return e.EncodeValue(conv.StringToString(unwrapped))
 				}
 				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "subscription_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subscription_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SubscriptionIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SubscriptionIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {

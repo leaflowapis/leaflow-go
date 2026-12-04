@@ -44,16 +44,16 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesScopedToken is a private map storing roles per operation.
 var operationRolesScopedToken = map[string][]string{
-	CreatePurchaseOperation:                       []string{},
-	GetCancellationSessionRefundProgressOperation: []string{},
-	GetInstanceOperation:                          []string{},
-	GetInstanceOperationOperation:                 []string{},
-	GetPurchaseOperation:                          []string{},
-	ListInstancesOperation:                        []string{},
-	ListPlansOperation:                            []string{},
-	RebootInstanceOperation:                       []string{},
-	StartInstanceOperation:                        []string{},
-	StopInstanceOperation:                         []string{},
+	CreatePurchaseOperation:                []string{},
+	GetCancellationRefundProgressOperation: []string{},
+	GetInstanceOperation:                   []string{},
+	GetInstanceOperationOperation:          []string{},
+	GetPurchaseOperation:                   []string{},
+	ListInstancesOperation:                 []string{},
+	ListPlansOperation:                     []string{},
+	RebootInstanceOperation:                []string{},
+	StartInstanceOperation:                 []string{},
+	StopInstanceOperation:                  []string{},
 }
 
 // GetRolesForScopedToken returns the required roles for the given operation.

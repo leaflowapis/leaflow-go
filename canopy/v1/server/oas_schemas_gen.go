@@ -2171,6 +2171,37 @@ func (s *DecisionUsageAdditional) init() DecisionUsageAdditional {
 	return m
 }
 
+// The disabled enablement and its Billing cancellation ID.
+// Ref: #/components/schemas/DeleteEnablementResponseBody
+type DeleteEnablementResponseBody struct {
+	Enablement EnablementResource `json:"enablement"`
+	// The Billing cancellation ID started for the enablement's subscription; null when no subscription
+	// item was canceled.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *DeleteEnablementResponseBody) GetEnablement() EnablementResource {
+	return s.Enablement
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteEnablementResponseBody) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *DeleteEnablementResponseBody) SetEnablement(val EnablementResource) {
+	s.Enablement = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteEnablementResponseBody) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
+func (*DeleteEnablementResponseBody) deleteEnablementRes() {}
+
 // Ref: #/components/schemas/EmbeddingRequest
 type EmbeddingRequest struct {
 	Model string `json:"model"`
@@ -2625,6 +2656,7 @@ func (s *Error) SetError(val ErrorStatus) {
 }
 
 func (*Error) createEnablementRes() {}
+func (*Error) deleteEnablementRes() {}
 
 // Ref: #/components/schemas/ErrorStatus
 type ErrorStatus struct {
@@ -2760,6 +2792,7 @@ func (s *ErrorStatusCode) SetResponse(val Error) {
 
 func (*ErrorStatusCode) createAPIKeyRes()              {}
 func (*ErrorStatusCode) createEnablementRes()          {}
+func (*ErrorStatusCode) deleteEnablementRes()          {}
 func (*ErrorStatusCode) disableAPIKeyRes()             {}
 func (*ErrorStatusCode) enableAPIKeyRes()              {}
 func (*ErrorStatusCode) getAPIKeyRes()                 {}

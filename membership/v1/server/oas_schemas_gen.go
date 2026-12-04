@@ -1150,6 +1150,35 @@ func (s *Membership) SetEndedAt(val NilDateTime) {
 	s.EndedAt = val
 }
 
+// The canceled membership and its Billing cancellation ID.
+// Ref: #/components/schemas/MembershipCancellation
+type MembershipCancellation struct {
+	Membership Membership `json:"membership"`
+	// The Billing cancellation ID started for the membership's subscription; null when no subscription
+	// item was canceled.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetMembership returns the value of Membership.
+func (s *MembershipCancellation) GetMembership() Membership {
+	return s.Membership
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *MembershipCancellation) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetMembership sets the value of Membership.
+func (s *MembershipCancellation) SetMembership(val Membership) {
+	s.Membership = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *MembershipCancellation) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
 // Ref: #/components/schemas/MembershipCreate
 type MembershipCreate struct {
 	BillingAccountID int64     `json:"billing_account_id"`

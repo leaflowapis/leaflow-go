@@ -30,20 +30,6 @@ func encodeCancelOrderRequest(
 	return nil
 }
 
-func encodeConfirmCancellationSessionRequest(
-	req *CancellationSessionConfirm,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeConfirmCheckoutSessionRequest(
 	req *CheckoutSessionConfirm,
 	r *http.Request,
@@ -60,20 +46,6 @@ func encodeConfirmCheckoutSessionRequest(
 
 func encodeCreateBillingAccountRequest(
 	req *BillingAccountCreate,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateCancellationSessionRequest(
-	req *CancellationSessionCreate,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -218,8 +190,8 @@ func encodePayTogetherRequest(
 	return nil
 }
 
-func encodePreviewCancellationSessionRequest(
-	req *CancellationSessionPreviewRequest,
+func encodePreviewCancellationRequest(
+	req *CancellationPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

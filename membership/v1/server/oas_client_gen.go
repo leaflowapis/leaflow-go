@@ -46,6 +46,24 @@ type Invoker interface {
 	//
 	// POST /api/v1/memberships
 	CreateMembership(ctx context.Context, request *MembershipCreate) (*MembershipPurchase, error)
+	// DeleteMembership invokes delete-membership operation.
+	//
+	// Immediately cancels an active membership, revokes unused benefits, and ends its Billing
+	// subscription. Returns 200 with the updated membership and `cancellation_id`. To preview refundable
+	// amounts first, call Billing's `preview-cancellation`. Repeating this request on a membership that is
+	// already ended by cancellation returns it with the same `cancellation_id`.
+	//
+	// Refused with 409 `MEMBERSHIP_NOT_ACTIVE` when the membership is not active (for a pending purchase
+	// awaiting checkout or payment, expire its Checkout Session or cancel its order in Billing instead),
+	// or 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	// refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+	// renewals without canceling early). Returns 403 `MEMBERSHIP_ACCOUNT_DELETING` while the caller's
+	// account deletion is pending, or 403 `MEMBERSHIP_ACCOUNT_UNUSABLE` when the account is deleted,
+	// suspended or banned.
+	//
+	// DELETE /api/v1/memberships/{membershipId}
+	DeleteMembership(ctx context.Context, params DeleteMembershipParams) (*MembershipCancellation, error)
 	// GetMembership invokes get-membership operation.
 	//
 	// Get a membership.
@@ -403,6 +421,149 @@ func (c *Client) sendCreateMembership(ctx context.Context, request *MembershipCr
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateMembershipResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteMembership invokes delete-membership operation.
+//
+// Immediately cancels an active membership, revokes unused benefits, and ends its Billing
+// subscription. Returns 200 with the updated membership and `cancellation_id`. To preview refundable
+// amounts first, call Billing's `preview-cancellation`. Repeating this request on a membership that is
+// already ended by cancellation returns it with the same `cancellation_id`.
+//
+// Refused with 409 `MEMBERSHIP_NOT_ACTIVE` when the membership is not active (for a pending purchase
+// awaiting checkout or payment, expire its Checkout Session or cancel its order in Billing instead),
+// or 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+// renewals without canceling early). Returns 403 `MEMBERSHIP_ACCOUNT_DELETING` while the caller's
+// account deletion is pending, or 403 `MEMBERSHIP_ACCOUNT_UNUSABLE` when the account is deleted,
+// suspended or banned.
+//
+// DELETE /api/v1/memberships/{membershipId}
+func (c *Client) DeleteMembership(ctx context.Context, params DeleteMembershipParams) (*MembershipCancellation, error) {
+	res, err := c.sendDeleteMembership(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteMembership(ctx context.Context, params DeleteMembershipParams) (res *MembershipCancellation, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-membership"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/memberships/{membershipId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteMembershipOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/memberships/"
+	{
+		// Encode "membershipId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "membershipId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.MembershipId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, DeleteMembershipOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteMembershipResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

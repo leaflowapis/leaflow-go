@@ -1215,8 +1215,8 @@ func (s *AppliedCredit) SetAmount(val Money) {
 	s.Amount = val
 }
 
-// The refund policy that actually applied to a cancellation session item (`none`, `prorated`,
-// `short_rate`, or `full`).
+// The refund policy that actually applied to a cancellation item (`none`, `prorated`, `short_rate`, or
+// `full`).
 // Ref: #/components/schemas/AppliedRefundPolicy
 type AppliedRefundPolicy string
 
@@ -1619,140 +1619,527 @@ func (s *BillingScheme) UnmarshalText(data []byte) error {
 	}
 }
 
-// When subscriptions end. `immediate` ends them now and refunds the unused value under their refund
-// terms; `period_end` ends them at the end of their paid period. The cancellation terms fixed when a
-// subscription was bought decide which modes it allows: a prepaid one whose terms allow only the end
-// of its paid period ends only then. Pay-as-you-go items have no paid period: they end only
-// immediately on their own, and at the end of the paid period when canceled together with prepaid
-// items. Billing refuses a mode that is not allowed with HTTP 422 `BILLING_CANCELLATION_MODE_FIXED`.
-// Ref: #/components/schemas/CancellationMode
-type CancellationMode string
-
-const (
-	CancellationModeImmediate CancellationMode = "immediate"
-	CancellationModePeriodEnd CancellationMode = "period_end"
-)
-
-// AllValues returns all CancellationMode values.
-func (CancellationMode) AllValues() []CancellationMode {
-	return []CancellationMode{
-		CancellationModeImmediate,
-		CancellationModePeriodEnd,
-	}
+// Immediate cancellation record for a set of subscription items of one service, started and driven by
+// the owning service (or an operator or project deletion). Starts in `releasing` and transitions to
+// `completed` once release finishes or `canceled` if aborted before any destructive release began.
+// Ref: #/components/schemas/Cancellation
+type Cancellation struct {
+	ID        uuid.UUID `json:"id"`
+	ProductID ProductId `json:"product_id"`
+	// The billing account paying for these items: the purchasing account of an account-level purchase, or
+	// the project's linked account.
+	BillingAccountID int64           `json:"billing_account_id"`
+	Account          AccountIdentity `json:"account"`
+	// The project the items belong to, or null for an account-level subscription.
+	ProjectID NilUUID `json:"project_id"`
+	// The project and its current name. Null when `project_id` is, or when the project cannot be read.
+	Project     NilNamedIdentity   `json:"project"`
+	Currency    string             `json:"currency"`
+	Origin      CancellationOrigin `json:"origin"`
+	RequestedBy string             `json:"requested_by"`
+	Reason      NilString          `json:"reason"`
+	Status      CancellationStatus `json:"status"`
+	// The second the refund is computed as of.
+	ProrationDate time.Time `json:"proration_date"`
+	// Read-only operator override refund policy applied to this cancellation in place of each item's own,
+	// or null when each item uses its own policy.
+	RefundPolicy NilCancellationRefundPolicy `json:"refund_policy"`
+	// Monthly refund quota units charged for this cancellation; 0 when `canceled` or not applicable.
+	RefundQuotaCost int `json:"refund_quota_cost"`
+	// Annual cooling-off quota units charged for this cancellation; 0 when `canceled` or not applicable.
+	CoolingOffQuotaCost int `json:"cooling_off_quota_cost"`
+	// Diagnostic code if release failed or stalled while `releasing`, or abort code if `canceled`. Null
+	// otherwise.
+	FailureCode NilString `json:"failure_code"`
+	// When service ended, as confirmed by the owning service; null until completed.
+	EffectiveAt NilDateTime `json:"effective_at"`
+	// When the cancellation was requested and confirmed.
+	RequestedAt time.Time          `json:"requested_at"`
+	CreatedAt   time.Time          `json:"created_at"`
+	CompletedAt NilDateTime        `json:"completed_at"`
+	CanceledAt  NilDateTime        `json:"canceled_at"`
+	Items       []CancellationItem `json:"items"`
 }
 
-// MarshalText implements encoding.TextMarshaler.
-func (s CancellationMode) MarshalText() ([]byte, error) {
-	switch s {
-	case CancellationModeImmediate:
-		return []byte(s), nil
-	case CancellationModePeriodEnd:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
+// GetID returns the value of ID.
+func (s *Cancellation) GetID() uuid.UUID {
+	return s.ID
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationMode) UnmarshalText(data []byte) error {
-	switch CancellationMode(data) {
-	case CancellationModeImmediate:
-		*s = CancellationModeImmediate
-		return nil
-	case CancellationModePeriodEnd:
-		*s = CancellationModePeriodEnd
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// GetProductID returns the value of ProductID.
+func (s *Cancellation) GetProductID() ProductId {
+	return s.ProductID
 }
 
-// Why a cancellation mode cannot be confirmed for these items right now:
-//
-//   - `period_end_only`: (`immediate`) a licensed item's agreed cancellation terms allow only
-//     `period_end` while its paid period remains.
-//   - `refund_quota_exceeded`: (`immediate`) `refund_quota_cost` exceeds `refund_quota.remaining`;
-//     `proration_date`, `refund_quota_cost` and `refund` are still returned.
-//   - `cooling_off_quota_exceeded`: (`immediate`) `cooling_off_quota_cost` exceeds
-//     `cooling_off_quota.remaining` for an item whose agreed cancellation policy is `period_end`;
-//     `proration_date`, `cooling_off_quota_cost`, and `refund` are still returned.
-//   - `no_paid_term`: (`period_end`) none of the items is licensed, so there is no paid period to wait
-//     for.
-//   - `term_ended`: (`period_end`) a licensed item's current paid period has already ended.
-//   - `schedules_differ`: (`period_end`) the licensed items' current paid periods end at different
-//     times.
-//
-// Ref: #/components/schemas/CancellationModeUnavailableReason
-type CancellationModeUnavailableReason string
-
-const (
-	CancellationModeUnavailableReasonPeriodEndOnly           CancellationModeUnavailableReason = "period_end_only"
-	CancellationModeUnavailableReasonRefundQuotaExceeded     CancellationModeUnavailableReason = "refund_quota_exceeded"
-	CancellationModeUnavailableReasonCoolingOffQuotaExceeded CancellationModeUnavailableReason = "cooling_off_quota_exceeded"
-	CancellationModeUnavailableReasonNoPaidTerm              CancellationModeUnavailableReason = "no_paid_term"
-	CancellationModeUnavailableReasonTermEnded               CancellationModeUnavailableReason = "term_ended"
-	CancellationModeUnavailableReasonSchedulesDiffer         CancellationModeUnavailableReason = "schedules_differ"
-)
-
-// AllValues returns all CancellationModeUnavailableReason values.
-func (CancellationModeUnavailableReason) AllValues() []CancellationModeUnavailableReason {
-	return []CancellationModeUnavailableReason{
-		CancellationModeUnavailableReasonPeriodEndOnly,
-		CancellationModeUnavailableReasonRefundQuotaExceeded,
-		CancellationModeUnavailableReasonCoolingOffQuotaExceeded,
-		CancellationModeUnavailableReasonNoPaidTerm,
-		CancellationModeUnavailableReasonTermEnded,
-		CancellationModeUnavailableReasonSchedulesDiffer,
-	}
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *Cancellation) GetBillingAccountID() int64 {
+	return s.BillingAccountID
 }
 
-// MarshalText implements encoding.TextMarshaler.
-func (s CancellationModeUnavailableReason) MarshalText() ([]byte, error) {
-	switch s {
-	case CancellationModeUnavailableReasonPeriodEndOnly:
-		return []byte(s), nil
-	case CancellationModeUnavailableReasonRefundQuotaExceeded:
-		return []byte(s), nil
-	case CancellationModeUnavailableReasonCoolingOffQuotaExceeded:
-		return []byte(s), nil
-	case CancellationModeUnavailableReasonNoPaidTerm:
-		return []byte(s), nil
-	case CancellationModeUnavailableReasonTermEnded:
-		return []byte(s), nil
-	case CancellationModeUnavailableReasonSchedulesDiffer:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
+// GetAccount returns the value of Account.
+func (s *Cancellation) GetAccount() AccountIdentity {
+	return s.Account
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationModeUnavailableReason) UnmarshalText(data []byte) error {
-	switch CancellationModeUnavailableReason(data) {
-	case CancellationModeUnavailableReasonPeriodEndOnly:
-		*s = CancellationModeUnavailableReasonPeriodEndOnly
-		return nil
-	case CancellationModeUnavailableReasonRefundQuotaExceeded:
-		*s = CancellationModeUnavailableReasonRefundQuotaExceeded
-		return nil
-	case CancellationModeUnavailableReasonCoolingOffQuotaExceeded:
-		*s = CancellationModeUnavailableReasonCoolingOffQuotaExceeded
-		return nil
-	case CancellationModeUnavailableReasonNoPaidTerm:
-		*s = CancellationModeUnavailableReasonNoPaidTerm
-		return nil
-	case CancellationModeUnavailableReasonTermEnded:
-		*s = CancellationModeUnavailableReasonTermEnded
-		return nil
-	case CancellationModeUnavailableReasonSchedulesDiffer:
-		*s = CancellationModeUnavailableReasonSchedulesDiffer
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// GetProjectID returns the value of ProjectID.
+func (s *Cancellation) GetProjectID() NilUUID {
+	return s.ProjectID
 }
 
-// Who requested the Cancellation Session; `project_deletion` means the project was deleted.
+// GetProject returns the value of Project.
+func (s *Cancellation) GetProject() NilNamedIdentity {
+	return s.Project
+}
+
+// GetCurrency returns the value of Currency.
+func (s *Cancellation) GetCurrency() string {
+	return s.Currency
+}
+
+// GetOrigin returns the value of Origin.
+func (s *Cancellation) GetOrigin() CancellationOrigin {
+	return s.Origin
+}
+
+// GetRequestedBy returns the value of RequestedBy.
+func (s *Cancellation) GetRequestedBy() string {
+	return s.RequestedBy
+}
+
+// GetReason returns the value of Reason.
+func (s *Cancellation) GetReason() NilString {
+	return s.Reason
+}
+
+// GetStatus returns the value of Status.
+func (s *Cancellation) GetStatus() CancellationStatus {
+	return s.Status
+}
+
+// GetProrationDate returns the value of ProrationDate.
+func (s *Cancellation) GetProrationDate() time.Time {
+	return s.ProrationDate
+}
+
+// GetRefundPolicy returns the value of RefundPolicy.
+func (s *Cancellation) GetRefundPolicy() NilCancellationRefundPolicy {
+	return s.RefundPolicy
+}
+
+// GetRefundQuotaCost returns the value of RefundQuotaCost.
+func (s *Cancellation) GetRefundQuotaCost() int {
+	return s.RefundQuotaCost
+}
+
+// GetCoolingOffQuotaCost returns the value of CoolingOffQuotaCost.
+func (s *Cancellation) GetCoolingOffQuotaCost() int {
+	return s.CoolingOffQuotaCost
+}
+
+// GetFailureCode returns the value of FailureCode.
+func (s *Cancellation) GetFailureCode() NilString {
+	return s.FailureCode
+}
+
+// GetEffectiveAt returns the value of EffectiveAt.
+func (s *Cancellation) GetEffectiveAt() NilDateTime {
+	return s.EffectiveAt
+}
+
+// GetRequestedAt returns the value of RequestedAt.
+func (s *Cancellation) GetRequestedAt() time.Time {
+	return s.RequestedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *Cancellation) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetCompletedAt returns the value of CompletedAt.
+func (s *Cancellation) GetCompletedAt() NilDateTime {
+	return s.CompletedAt
+}
+
+// GetCanceledAt returns the value of CanceledAt.
+func (s *Cancellation) GetCanceledAt() NilDateTime {
+	return s.CanceledAt
+}
+
+// GetItems returns the value of Items.
+func (s *Cancellation) GetItems() []CancellationItem {
+	return s.Items
+}
+
+// SetID sets the value of ID.
+func (s *Cancellation) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *Cancellation) SetProductID(val ProductId) {
+	s.ProductID = val
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *Cancellation) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
+// SetAccount sets the value of Account.
+func (s *Cancellation) SetAccount(val AccountIdentity) {
+	s.Account = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *Cancellation) SetProjectID(val NilUUID) {
+	s.ProjectID = val
+}
+
+// SetProject sets the value of Project.
+func (s *Cancellation) SetProject(val NilNamedIdentity) {
+	s.Project = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *Cancellation) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *Cancellation) SetOrigin(val CancellationOrigin) {
+	s.Origin = val
+}
+
+// SetRequestedBy sets the value of RequestedBy.
+func (s *Cancellation) SetRequestedBy(val string) {
+	s.RequestedBy = val
+}
+
+// SetReason sets the value of Reason.
+func (s *Cancellation) SetReason(val NilString) {
+	s.Reason = val
+}
+
+// SetStatus sets the value of Status.
+func (s *Cancellation) SetStatus(val CancellationStatus) {
+	s.Status = val
+}
+
+// SetProrationDate sets the value of ProrationDate.
+func (s *Cancellation) SetProrationDate(val time.Time) {
+	s.ProrationDate = val
+}
+
+// SetRefundPolicy sets the value of RefundPolicy.
+func (s *Cancellation) SetRefundPolicy(val NilCancellationRefundPolicy) {
+	s.RefundPolicy = val
+}
+
+// SetRefundQuotaCost sets the value of RefundQuotaCost.
+func (s *Cancellation) SetRefundQuotaCost(val int) {
+	s.RefundQuotaCost = val
+}
+
+// SetCoolingOffQuotaCost sets the value of CoolingOffQuotaCost.
+func (s *Cancellation) SetCoolingOffQuotaCost(val int) {
+	s.CoolingOffQuotaCost = val
+}
+
+// SetFailureCode sets the value of FailureCode.
+func (s *Cancellation) SetFailureCode(val NilString) {
+	s.FailureCode = val
+}
+
+// SetEffectiveAt sets the value of EffectiveAt.
+func (s *Cancellation) SetEffectiveAt(val NilDateTime) {
+	s.EffectiveAt = val
+}
+
+// SetRequestedAt sets the value of RequestedAt.
+func (s *Cancellation) SetRequestedAt(val time.Time) {
+	s.RequestedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *Cancellation) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetCompletedAt sets the value of CompletedAt.
+func (s *Cancellation) SetCompletedAt(val NilDateTime) {
+	s.CompletedAt = val
+}
+
+// SetCanceledAt sets the value of CanceledAt.
+func (s *Cancellation) SetCanceledAt(val NilDateTime) {
+	s.CanceledAt = val
+}
+
+// SetItems sets the value of Items.
+func (s *Cancellation) SetItems(val []CancellationItem) {
+	s.Items = val
+}
+
+// One subscription item included in a cancellation.
+// Ref: #/components/schemas/CancellationItem
+type CancellationItem struct {
+	// The item's entry in the cancellation, matching `SubscriptionItem.cancellation.id`.
+	ID                 uuid.UUID `json:"id"`
+	Position           int       `json:"position"`
+	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
+	// The subscription the item belongs to.
+	SubscriptionID uuid.UUID `json:"subscription_id"`
+	PlanID         uuid.UUID `json:"plan_id"`
+	PlanName       string    `json:"plan_name"`
+	Type           PriceType `json:"type"`
+	// When the cancellation covers every continuing item of a subscription, starting it turned the
+	// subscription's automatic renewal off; aborting it (`canceled`) turns renewal back on for a
+	// subscription with only `metered` items and leaves it off for one with `licensed` items.
+	UsageType UsageType          `json:"usage_type"`
+	Status    CancellationStatus `json:"status"`
+	// Whether a cooling-off window applied to this item, granting an immediate full refund.
+	CoolingOffApplied bool `json:"cooling_off_applied"`
+	// The refund policy that actually applied to this item.
+	AppliedRefundPolicy AppliedRefundPolicy `json:"applied_refund_policy"`
+	// When the service ended, as confirmed by the service that provides it; null until completed.
+	EffectiveAt NilDateTime `json:"effective_at"`
+	CompletedAt NilDateTime `json:"completed_at"`
+	CanceledAt  NilDateTime `json:"canceled_at"`
+	// Diagnostic code if release failed or stalled while `releasing`, or abort code if `canceled`. Null
+	// otherwise.
+	FailureCode NilString `json:"failure_code"`
+	// Present with `completed`. The part of the refund returned to the account balance; null otherwise.
+	BalanceAmount NilMoney `json:"balance_amount"`
+	// Present with `completed`. The part restored to the credit grants that paid; null otherwise.
+	CreditAmount NilMoney `json:"credit_amount"`
+	// Present with `completed`. The part returned to the payment method it was paid with; null otherwise.
+	GatewayAmount NilMoney `json:"gateway_amount"`
+}
+
+// GetID returns the value of ID.
+func (s *CancellationItem) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetPosition returns the value of Position.
+func (s *CancellationItem) GetPosition() int {
+	return s.Position
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *CancellationItem) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *CancellationItem) GetSubscriptionID() uuid.UUID {
+	return s.SubscriptionID
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *CancellationItem) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetPlanName returns the value of PlanName.
+func (s *CancellationItem) GetPlanName() string {
+	return s.PlanName
+}
+
+// GetType returns the value of Type.
+func (s *CancellationItem) GetType() PriceType {
+	return s.Type
+}
+
+// GetUsageType returns the value of UsageType.
+func (s *CancellationItem) GetUsageType() UsageType {
+	return s.UsageType
+}
+
+// GetStatus returns the value of Status.
+func (s *CancellationItem) GetStatus() CancellationStatus {
+	return s.Status
+}
+
+// GetCoolingOffApplied returns the value of CoolingOffApplied.
+func (s *CancellationItem) GetCoolingOffApplied() bool {
+	return s.CoolingOffApplied
+}
+
+// GetAppliedRefundPolicy returns the value of AppliedRefundPolicy.
+func (s *CancellationItem) GetAppliedRefundPolicy() AppliedRefundPolicy {
+	return s.AppliedRefundPolicy
+}
+
+// GetEffectiveAt returns the value of EffectiveAt.
+func (s *CancellationItem) GetEffectiveAt() NilDateTime {
+	return s.EffectiveAt
+}
+
+// GetCompletedAt returns the value of CompletedAt.
+func (s *CancellationItem) GetCompletedAt() NilDateTime {
+	return s.CompletedAt
+}
+
+// GetCanceledAt returns the value of CanceledAt.
+func (s *CancellationItem) GetCanceledAt() NilDateTime {
+	return s.CanceledAt
+}
+
+// GetFailureCode returns the value of FailureCode.
+func (s *CancellationItem) GetFailureCode() NilString {
+	return s.FailureCode
+}
+
+// GetBalanceAmount returns the value of BalanceAmount.
+func (s *CancellationItem) GetBalanceAmount() NilMoney {
+	return s.BalanceAmount
+}
+
+// GetCreditAmount returns the value of CreditAmount.
+func (s *CancellationItem) GetCreditAmount() NilMoney {
+	return s.CreditAmount
+}
+
+// GetGatewayAmount returns the value of GatewayAmount.
+func (s *CancellationItem) GetGatewayAmount() NilMoney {
+	return s.GatewayAmount
+}
+
+// SetID sets the value of ID.
+func (s *CancellationItem) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetPosition sets the value of Position.
+func (s *CancellationItem) SetPosition(val int) {
+	s.Position = val
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *CancellationItem) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *CancellationItem) SetSubscriptionID(val uuid.UUID) {
+	s.SubscriptionID = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *CancellationItem) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetPlanName sets the value of PlanName.
+func (s *CancellationItem) SetPlanName(val string) {
+	s.PlanName = val
+}
+
+// SetType sets the value of Type.
+func (s *CancellationItem) SetType(val PriceType) {
+	s.Type = val
+}
+
+// SetUsageType sets the value of UsageType.
+func (s *CancellationItem) SetUsageType(val UsageType) {
+	s.UsageType = val
+}
+
+// SetStatus sets the value of Status.
+func (s *CancellationItem) SetStatus(val CancellationStatus) {
+	s.Status = val
+}
+
+// SetCoolingOffApplied sets the value of CoolingOffApplied.
+func (s *CancellationItem) SetCoolingOffApplied(val bool) {
+	s.CoolingOffApplied = val
+}
+
+// SetAppliedRefundPolicy sets the value of AppliedRefundPolicy.
+func (s *CancellationItem) SetAppliedRefundPolicy(val AppliedRefundPolicy) {
+	s.AppliedRefundPolicy = val
+}
+
+// SetEffectiveAt sets the value of EffectiveAt.
+func (s *CancellationItem) SetEffectiveAt(val NilDateTime) {
+	s.EffectiveAt = val
+}
+
+// SetCompletedAt sets the value of CompletedAt.
+func (s *CancellationItem) SetCompletedAt(val NilDateTime) {
+	s.CompletedAt = val
+}
+
+// SetCanceledAt sets the value of CanceledAt.
+func (s *CancellationItem) SetCanceledAt(val NilDateTime) {
+	s.CanceledAt = val
+}
+
+// SetFailureCode sets the value of FailureCode.
+func (s *CancellationItem) SetFailureCode(val NilString) {
+	s.FailureCode = val
+}
+
+// SetBalanceAmount sets the value of BalanceAmount.
+func (s *CancellationItem) SetBalanceAmount(val NilMoney) {
+	s.BalanceAmount = val
+}
+
+// SetCreditAmount sets the value of CreditAmount.
+func (s *CancellationItem) SetCreditAmount(val NilMoney) {
+	s.CreditAmount = val
+}
+
+// SetGatewayAmount sets the value of GatewayAmount.
+func (s *CancellationItem) SetGatewayAmount(val NilMoney) {
+	s.GatewayAmount = val
+}
+
+// One subscription item to preview canceling, each at most once.
+// Ref: #/components/schemas/CancellationItemInput
+type CancellationItemInput struct {
+	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *CancellationItemInput) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *CancellationItemInput) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// Ref: #/components/schemas/CancellationList
+type CancellationList struct {
+	Items      []Cancellation   `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *CancellationList) GetItems() []Cancellation {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *CancellationList) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *CancellationList) SetItems(val []Cancellation) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *CancellationList) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Who requested the cancellation; `project_deletion` means the project was deleted.
 // Ref: #/components/schemas/CancellationOrigin
 type CancellationOrigin string
 
@@ -1802,53 +2189,603 @@ func (s *CancellationOrigin) UnmarshalText(data []byte) error {
 	}
 }
 
-// Whether a cancellation of a delivered purchase may take effect immediately or only at the end of its
-// paid term; refunds follow the refund policy. When absent, no cancellation terms were agreed.
-// Ref: #/components/schemas/CancellationPolicy
-type CancellationPolicy string
-
-const (
-	CancellationPolicyImmediate CancellationPolicy = "immediate"
-	CancellationPolicyPeriodEnd CancellationPolicy = "period_end"
-)
-
-// AllValues returns all CancellationPolicy values.
-func (CancellationPolicy) AllValues() []CancellationPolicy {
-	return []CancellationPolicy{
-		CancellationPolicyImmediate,
-		CancellationPolicyPeriodEnd,
-	}
+// Stateless immediate-cancellation preview for the requested items as of `proration_date`. To cancel,
+// delete or disable the resource through the service that owns it; to stop future renewals without
+// canceling early, turn off `auto_renew` on the subscription.
+// Ref: #/components/schemas/CancellationPreview
+type CancellationPreview struct {
+	// The billing account that currently pays for these items and whose refund quotas apply.
+	BillingAccountID int64  `json:"billing_account_id"`
+	Currency         string `json:"currency"`
+	// Whether immediate cancellation is currently allowed for these items.
+	Cancelable bool `json:"cancelable"`
+	// Present when `cancelable` is false; explains why immediate cancellation is unavailable.
+	UnavailableReason OptCancellationUnavailableReason `json:"unavailable_reason"`
+	// The second the preview and refund breakdown are computed as of.
+	ProrationDate time.Time      `json:"proration_date"`
+	RefundQuota   OptRefundQuota `json:"refund_quota"`
+	// How much of the monthly refund quota canceling these items would use, one for every subscription
+	// with a refund above zero. Zero when nothing is refunded.
+	RefundQuotaCost OptInt `json:"refund_quota_cost"`
+	// How many subscriptions the billing account may cancel under cooling-off in the current UTC calendar
+	// year, before the previewed cancellation. Absent when cooling-off refunds are not limited.
+	CoolingOffQuota OptRefundQuota `json:"cooling_off_quota"`
+	// How much of the annual cooling-off quota canceling these items would use.
+	CoolingOffQuotaCost OptInt `json:"cooling_off_quota_cost"`
+	// Present when `cancelable` is true, or when `unavailable_reason` is `refund_quota_exceeded` or
+	// `cooling_off_quota_exceeded`.
+	Refund OptCancellationPreviewRefund `json:"refund"`
+	// Details of each subscription item in the previewed set, in request order.
+	Items []CancellationPreviewItem `json:"items"`
 }
 
-// MarshalText implements encoding.TextMarshaler.
-func (s CancellationPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case CancellationPolicyImmediate:
-		return []byte(s), nil
-	case CancellationPolicyPeriodEnd:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *CancellationPreview) GetBillingAccountID() int64 {
+	return s.BillingAccountID
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationPolicy) UnmarshalText(data []byte) error {
-	switch CancellationPolicy(data) {
-	case CancellationPolicyImmediate:
-		*s = CancellationPolicyImmediate
-		return nil
-	case CancellationPolicyPeriodEnd:
-		*s = CancellationPolicyPeriodEnd
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// GetCurrency returns the value of Currency.
+func (s *CancellationPreview) GetCurrency() string {
+	return s.Currency
 }
 
-// The refund policy applied to the cancellation session in place of each item's own. `full` returns
-// the full paid amount including tax and setup charges regardless of used time; `none` returns nothing
-// of the unused value. Null or absent when every item is refunded under its own refund policy.
+// GetCancelable returns the value of Cancelable.
+func (s *CancellationPreview) GetCancelable() bool {
+	return s.Cancelable
+}
+
+// GetUnavailableReason returns the value of UnavailableReason.
+func (s *CancellationPreview) GetUnavailableReason() OptCancellationUnavailableReason {
+	return s.UnavailableReason
+}
+
+// GetProrationDate returns the value of ProrationDate.
+func (s *CancellationPreview) GetProrationDate() time.Time {
+	return s.ProrationDate
+}
+
+// GetRefundQuota returns the value of RefundQuota.
+func (s *CancellationPreview) GetRefundQuota() OptRefundQuota {
+	return s.RefundQuota
+}
+
+// GetRefundQuotaCost returns the value of RefundQuotaCost.
+func (s *CancellationPreview) GetRefundQuotaCost() OptInt {
+	return s.RefundQuotaCost
+}
+
+// GetCoolingOffQuota returns the value of CoolingOffQuota.
+func (s *CancellationPreview) GetCoolingOffQuota() OptRefundQuota {
+	return s.CoolingOffQuota
+}
+
+// GetCoolingOffQuotaCost returns the value of CoolingOffQuotaCost.
+func (s *CancellationPreview) GetCoolingOffQuotaCost() OptInt {
+	return s.CoolingOffQuotaCost
+}
+
+// GetRefund returns the value of Refund.
+func (s *CancellationPreview) GetRefund() OptCancellationPreviewRefund {
+	return s.Refund
+}
+
+// GetItems returns the value of Items.
+func (s *CancellationPreview) GetItems() []CancellationPreviewItem {
+	return s.Items
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *CancellationPreview) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *CancellationPreview) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetCancelable sets the value of Cancelable.
+func (s *CancellationPreview) SetCancelable(val bool) {
+	s.Cancelable = val
+}
+
+// SetUnavailableReason sets the value of UnavailableReason.
+func (s *CancellationPreview) SetUnavailableReason(val OptCancellationUnavailableReason) {
+	s.UnavailableReason = val
+}
+
+// SetProrationDate sets the value of ProrationDate.
+func (s *CancellationPreview) SetProrationDate(val time.Time) {
+	s.ProrationDate = val
+}
+
+// SetRefundQuota sets the value of RefundQuota.
+func (s *CancellationPreview) SetRefundQuota(val OptRefundQuota) {
+	s.RefundQuota = val
+}
+
+// SetRefundQuotaCost sets the value of RefundQuotaCost.
+func (s *CancellationPreview) SetRefundQuotaCost(val OptInt) {
+	s.RefundQuotaCost = val
+}
+
+// SetCoolingOffQuota sets the value of CoolingOffQuota.
+func (s *CancellationPreview) SetCoolingOffQuota(val OptRefundQuota) {
+	s.CoolingOffQuota = val
+}
+
+// SetCoolingOffQuotaCost sets the value of CoolingOffQuotaCost.
+func (s *CancellationPreview) SetCoolingOffQuotaCost(val OptInt) {
+	s.CoolingOffQuotaCost = val
+}
+
+// SetRefund sets the value of Refund.
+func (s *CancellationPreview) SetRefund(val OptCancellationPreviewRefund) {
+	s.Refund = val
+}
+
+// SetItems sets the value of Items.
+func (s *CancellationPreview) SetItems(val []CancellationPreviewItem) {
+	s.Items = val
+}
+
+// Details of one subscription item in the previewed cancellation.
+// Ref: #/components/schemas/CancellationPreviewItem
+type CancellationPreviewItem struct {
+	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
+	// The subscription the item belongs to.
+	SubscriptionID uuid.UUID `json:"subscription_id"`
+	PlanID         uuid.UUID `json:"plan_id"`
+	PlanName       string    `json:"plan_name"`
+	// The project and its current name. Absent or null for an account-level purchase or when the project
+	// cannot be read.
+	Project   OptNilNamedIdentity `json:"project"`
+	Type      PriceType           `json:"type"`
+	UsageType UsageType           `json:"usage_type"`
+	// Whether the item's subscription renews automatically now. Starting a cancellation covering every
+	// continuing item of the subscription turns automatic renewal off; if the owning service aborts the
+	// cancellation (`canceled`), automatic renewal returns to true for a subscription with only metered
+	// items and stays off for one with licensed items.
+	AutoRenew               bool                       `json:"auto_renew"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	// End of the item's subscription's current paid or trial period. Absent for items without a paid term.
+	CurrentTermEnd OptDateTime `json:"current_term_end"`
+	// End of the active free trial while the item's subscription is trialing; absent otherwise.
+	TrialEnd OptDateTime `json:"trial_end"`
+	// End of the item's cooling-off window for the current service period; null or absent when none
+	// applies.
+	CoolingOffUntil  OptNilDateTime   `json:"cooling_off_until"`
+	CoolingOffStatus CoolingOffStatus `json:"cooling_off_status"`
+	// When the cooling-off window for the current service period was revoked; null or absent otherwise.
+	CoolingOffRevokedAt OptNilDateTime `json:"cooling_off_revoked_at"`
+	// Why the cooling-off window for the current service period was revoked; null or absent otherwise.
+	CoolingOffRevocationReason OptNilCoolingOffRevocationReason `json:"cooling_off_revocation_reason"`
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *CancellationPreviewItem) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *CancellationPreviewItem) GetSubscriptionID() uuid.UUID {
+	return s.SubscriptionID
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *CancellationPreviewItem) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetPlanName returns the value of PlanName.
+func (s *CancellationPreviewItem) GetPlanName() string {
+	return s.PlanName
+}
+
+// GetProject returns the value of Project.
+func (s *CancellationPreviewItem) GetProject() OptNilNamedIdentity {
+	return s.Project
+}
+
+// GetType returns the value of Type.
+func (s *CancellationPreviewItem) GetType() PriceType {
+	return s.Type
+}
+
+// GetUsageType returns the value of UsageType.
+func (s *CancellationPreviewItem) GetUsageType() UsageType {
+	return s.UsageType
+}
+
+// GetAutoRenew returns the value of AutoRenew.
+func (s *CancellationPreviewItem) GetAutoRenew() bool {
+	return s.AutoRenew
+}
+
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *CancellationPreviewItem) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
+}
+
+// GetCurrentTermEnd returns the value of CurrentTermEnd.
+func (s *CancellationPreviewItem) GetCurrentTermEnd() OptDateTime {
+	return s.CurrentTermEnd
+}
+
+// GetTrialEnd returns the value of TrialEnd.
+func (s *CancellationPreviewItem) GetTrialEnd() OptDateTime {
+	return s.TrialEnd
+}
+
+// GetCoolingOffUntil returns the value of CoolingOffUntil.
+func (s *CancellationPreviewItem) GetCoolingOffUntil() OptNilDateTime {
+	return s.CoolingOffUntil
+}
+
+// GetCoolingOffStatus returns the value of CoolingOffStatus.
+func (s *CancellationPreviewItem) GetCoolingOffStatus() CoolingOffStatus {
+	return s.CoolingOffStatus
+}
+
+// GetCoolingOffRevokedAt returns the value of CoolingOffRevokedAt.
+func (s *CancellationPreviewItem) GetCoolingOffRevokedAt() OptNilDateTime {
+	return s.CoolingOffRevokedAt
+}
+
+// GetCoolingOffRevocationReason returns the value of CoolingOffRevocationReason.
+func (s *CancellationPreviewItem) GetCoolingOffRevocationReason() OptNilCoolingOffRevocationReason {
+	return s.CoolingOffRevocationReason
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *CancellationPreviewItem) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *CancellationPreviewItem) SetSubscriptionID(val uuid.UUID) {
+	s.SubscriptionID = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *CancellationPreviewItem) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetPlanName sets the value of PlanName.
+func (s *CancellationPreviewItem) SetPlanName(val string) {
+	s.PlanName = val
+}
+
+// SetProject sets the value of Project.
+func (s *CancellationPreviewItem) SetProject(val OptNilNamedIdentity) {
+	s.Project = val
+}
+
+// SetType sets the value of Type.
+func (s *CancellationPreviewItem) SetType(val PriceType) {
+	s.Type = val
+}
+
+// SetUsageType sets the value of UsageType.
+func (s *CancellationPreviewItem) SetUsageType(val UsageType) {
+	s.UsageType = val
+}
+
+// SetAutoRenew sets the value of AutoRenew.
+func (s *CancellationPreviewItem) SetAutoRenew(val bool) {
+	s.AutoRenew = val
+}
+
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *CancellationPreviewItem) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
+}
+
+// SetCurrentTermEnd sets the value of CurrentTermEnd.
+func (s *CancellationPreviewItem) SetCurrentTermEnd(val OptDateTime) {
+	s.CurrentTermEnd = val
+}
+
+// SetTrialEnd sets the value of TrialEnd.
+func (s *CancellationPreviewItem) SetTrialEnd(val OptDateTime) {
+	s.TrialEnd = val
+}
+
+// SetCoolingOffUntil sets the value of CoolingOffUntil.
+func (s *CancellationPreviewItem) SetCoolingOffUntil(val OptNilDateTime) {
+	s.CoolingOffUntil = val
+}
+
+// SetCoolingOffStatus sets the value of CoolingOffStatus.
+func (s *CancellationPreviewItem) SetCoolingOffStatus(val CoolingOffStatus) {
+	s.CoolingOffStatus = val
+}
+
+// SetCoolingOffRevokedAt sets the value of CoolingOffRevokedAt.
+func (s *CancellationPreviewItem) SetCoolingOffRevokedAt(val OptNilDateTime) {
+	s.CoolingOffRevokedAt = val
+}
+
+// SetCoolingOffRevocationReason sets the value of CoolingOffRevocationReason.
+func (s *CancellationPreviewItem) SetCoolingOffRevocationReason(val OptNilCoolingOffRevocationReason) {
+	s.CoolingOffRevocationReason = val
+}
+
+// Total and per-item refund amounts for the previewed immediate cancellation.
+//
+//   - `unused_amount`: before tax, the amount paid for the current periods in proportion to the time
+//     remaining.
+//   - `short_rate_surcharge_amount`: before tax, the part of `forfeited_amount` due to the short rate
+//     of the refund policy.
+//   - `refundable_amount`: what is returned the way it was paid, tax included; `refund_amount` plus
+//     `credit_amount`.
+//   - `refund_amount`: the part returned to the balance or the payment method.
+//   - `credit_amount`: the part restored to the credit grants that paid.
+//   - `tax_amount`: the tax included in `refundable_amount`.
+//   - `forfeited_amount`: before tax, the part of `unused_amount` the refund terms do not return.
+//   - `setup_refund_amount`: before tax, the setup charge refunded under cooling-off or full refund
+//     terms.
+//
+// Metered and one-time items show zero; their usage until release is charged as usual.
+// Ref: #/components/schemas/CancellationPreviewRefund
+type CancellationPreviewRefund struct {
+	UnusedAmount             Money `json:"unused_amount"`
+	ShortRateSurchargeAmount Money `json:"short_rate_surcharge_amount"`
+	RefundableAmount         Money `json:"refundable_amount"`
+	RefundAmount             Money `json:"refund_amount"`
+	CreditAmount             Money `json:"credit_amount"`
+	TaxAmount                Money `json:"tax_amount"`
+	ForfeitedAmount          Money `json:"forfeited_amount"`
+	// Before tax, the setup charge refunded under cooling-off or full refund terms.
+	SetupRefundAmount Money `json:"setup_refund_amount"`
+	// Per-item refund amounts, in the same order as `CancellationPreview.items`.
+	Items []CancellationPreviewRefundItem `json:"items"`
+}
+
+// GetUnusedAmount returns the value of UnusedAmount.
+func (s *CancellationPreviewRefund) GetUnusedAmount() Money {
+	return s.UnusedAmount
+}
+
+// GetShortRateSurchargeAmount returns the value of ShortRateSurchargeAmount.
+func (s *CancellationPreviewRefund) GetShortRateSurchargeAmount() Money {
+	return s.ShortRateSurchargeAmount
+}
+
+// GetRefundableAmount returns the value of RefundableAmount.
+func (s *CancellationPreviewRefund) GetRefundableAmount() Money {
+	return s.RefundableAmount
+}
+
+// GetRefundAmount returns the value of RefundAmount.
+func (s *CancellationPreviewRefund) GetRefundAmount() Money {
+	return s.RefundAmount
+}
+
+// GetCreditAmount returns the value of CreditAmount.
+func (s *CancellationPreviewRefund) GetCreditAmount() Money {
+	return s.CreditAmount
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *CancellationPreviewRefund) GetTaxAmount() Money {
+	return s.TaxAmount
+}
+
+// GetForfeitedAmount returns the value of ForfeitedAmount.
+func (s *CancellationPreviewRefund) GetForfeitedAmount() Money {
+	return s.ForfeitedAmount
+}
+
+// GetSetupRefundAmount returns the value of SetupRefundAmount.
+func (s *CancellationPreviewRefund) GetSetupRefundAmount() Money {
+	return s.SetupRefundAmount
+}
+
+// GetItems returns the value of Items.
+func (s *CancellationPreviewRefund) GetItems() []CancellationPreviewRefundItem {
+	return s.Items
+}
+
+// SetUnusedAmount sets the value of UnusedAmount.
+func (s *CancellationPreviewRefund) SetUnusedAmount(val Money) {
+	s.UnusedAmount = val
+}
+
+// SetShortRateSurchargeAmount sets the value of ShortRateSurchargeAmount.
+func (s *CancellationPreviewRefund) SetShortRateSurchargeAmount(val Money) {
+	s.ShortRateSurchargeAmount = val
+}
+
+// SetRefundableAmount sets the value of RefundableAmount.
+func (s *CancellationPreviewRefund) SetRefundableAmount(val Money) {
+	s.RefundableAmount = val
+}
+
+// SetRefundAmount sets the value of RefundAmount.
+func (s *CancellationPreviewRefund) SetRefundAmount(val Money) {
+	s.RefundAmount = val
+}
+
+// SetCreditAmount sets the value of CreditAmount.
+func (s *CancellationPreviewRefund) SetCreditAmount(val Money) {
+	s.CreditAmount = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *CancellationPreviewRefund) SetTaxAmount(val Money) {
+	s.TaxAmount = val
+}
+
+// SetForfeitedAmount sets the value of ForfeitedAmount.
+func (s *CancellationPreviewRefund) SetForfeitedAmount(val Money) {
+	s.ForfeitedAmount = val
+}
+
+// SetSetupRefundAmount sets the value of SetupRefundAmount.
+func (s *CancellationPreviewRefund) SetSetupRefundAmount(val Money) {
+	s.SetupRefundAmount = val
+}
+
+// SetItems sets the value of Items.
+func (s *CancellationPreviewRefund) SetItems(val []CancellationPreviewRefundItem) {
+	s.Items = val
+}
+
+// Refund amounts for one subscription item under the previewed immediate cancellation.
+// Ref: #/components/schemas/CancellationPreviewRefundItem
+type CancellationPreviewRefundItem struct {
+	SubscriptionItemID       uuid.UUID `json:"subscription_item_id"`
+	UnusedAmount             Money     `json:"unused_amount"`
+	ShortRateSurchargeAmount Money     `json:"short_rate_surcharge_amount"`
+	RefundableAmount         Money     `json:"refundable_amount"`
+	RefundAmount             Money     `json:"refund_amount"`
+	CreditAmount             Money     `json:"credit_amount"`
+	TaxAmount                Money     `json:"tax_amount"`
+	ForfeitedAmount          Money     `json:"forfeited_amount"`
+	// Before tax, the setup charge refunded for this item under cooling-off or full refund terms.
+	SetupRefundAmount Money `json:"setup_refund_amount"`
+	// Whether a cooling-off window applies to this item.
+	CoolingOffApplied bool `json:"cooling_off_applied"`
+	// The refund policy that applies to this item.
+	AppliedRefundPolicy AppliedRefundPolicy `json:"applied_refund_policy"`
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *CancellationPreviewRefundItem) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetUnusedAmount returns the value of UnusedAmount.
+func (s *CancellationPreviewRefundItem) GetUnusedAmount() Money {
+	return s.UnusedAmount
+}
+
+// GetShortRateSurchargeAmount returns the value of ShortRateSurchargeAmount.
+func (s *CancellationPreviewRefundItem) GetShortRateSurchargeAmount() Money {
+	return s.ShortRateSurchargeAmount
+}
+
+// GetRefundableAmount returns the value of RefundableAmount.
+func (s *CancellationPreviewRefundItem) GetRefundableAmount() Money {
+	return s.RefundableAmount
+}
+
+// GetRefundAmount returns the value of RefundAmount.
+func (s *CancellationPreviewRefundItem) GetRefundAmount() Money {
+	return s.RefundAmount
+}
+
+// GetCreditAmount returns the value of CreditAmount.
+func (s *CancellationPreviewRefundItem) GetCreditAmount() Money {
+	return s.CreditAmount
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *CancellationPreviewRefundItem) GetTaxAmount() Money {
+	return s.TaxAmount
+}
+
+// GetForfeitedAmount returns the value of ForfeitedAmount.
+func (s *CancellationPreviewRefundItem) GetForfeitedAmount() Money {
+	return s.ForfeitedAmount
+}
+
+// GetSetupRefundAmount returns the value of SetupRefundAmount.
+func (s *CancellationPreviewRefundItem) GetSetupRefundAmount() Money {
+	return s.SetupRefundAmount
+}
+
+// GetCoolingOffApplied returns the value of CoolingOffApplied.
+func (s *CancellationPreviewRefundItem) GetCoolingOffApplied() bool {
+	return s.CoolingOffApplied
+}
+
+// GetAppliedRefundPolicy returns the value of AppliedRefundPolicy.
+func (s *CancellationPreviewRefundItem) GetAppliedRefundPolicy() AppliedRefundPolicy {
+	return s.AppliedRefundPolicy
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *CancellationPreviewRefundItem) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetUnusedAmount sets the value of UnusedAmount.
+func (s *CancellationPreviewRefundItem) SetUnusedAmount(val Money) {
+	s.UnusedAmount = val
+}
+
+// SetShortRateSurchargeAmount sets the value of ShortRateSurchargeAmount.
+func (s *CancellationPreviewRefundItem) SetShortRateSurchargeAmount(val Money) {
+	s.ShortRateSurchargeAmount = val
+}
+
+// SetRefundableAmount sets the value of RefundableAmount.
+func (s *CancellationPreviewRefundItem) SetRefundableAmount(val Money) {
+	s.RefundableAmount = val
+}
+
+// SetRefundAmount sets the value of RefundAmount.
+func (s *CancellationPreviewRefundItem) SetRefundAmount(val Money) {
+	s.RefundAmount = val
+}
+
+// SetCreditAmount sets the value of CreditAmount.
+func (s *CancellationPreviewRefundItem) SetCreditAmount(val Money) {
+	s.CreditAmount = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *CancellationPreviewRefundItem) SetTaxAmount(val Money) {
+	s.TaxAmount = val
+}
+
+// SetForfeitedAmount sets the value of ForfeitedAmount.
+func (s *CancellationPreviewRefundItem) SetForfeitedAmount(val Money) {
+	s.ForfeitedAmount = val
+}
+
+// SetSetupRefundAmount sets the value of SetupRefundAmount.
+func (s *CancellationPreviewRefundItem) SetSetupRefundAmount(val Money) {
+	s.SetupRefundAmount = val
+}
+
+// SetCoolingOffApplied sets the value of CoolingOffApplied.
+func (s *CancellationPreviewRefundItem) SetCoolingOffApplied(val bool) {
+	s.CoolingOffApplied = val
+}
+
+// SetAppliedRefundPolicy sets the value of AppliedRefundPolicy.
+func (s *CancellationPreviewRefundItem) SetAppliedRefundPolicy(val AppliedRefundPolicy) {
+	s.AppliedRefundPolicy = val
+}
+
+// Subscription items to preview canceling immediately together. Refused with 409
+// `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
+// (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`),
+// or the item has a paid change waiting to switch (`meta.order_id`).
+// Ref: #/components/schemas/CancellationPreviewRequest
+type CancellationPreviewRequest struct {
+	// The items to cancel together, all of one service, including every item released with a resource.
+	Items []CancellationItemInput `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *CancellationPreviewRequest) GetItems() []CancellationItemInput {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *CancellationPreviewRequest) SetItems(val []CancellationItemInput) {
+	s.Items = val
+}
+
+// Operator override refund policy applied to the cancellation in place of each item's own (read-only
+// on tenant cancellation responses). `full` returns the full paid amount including tax and setup
+// charges regardless of used time; `none` returns nothing of the unused value. Null or absent when
+// every item is refunded under its own refund policy.
 // Ref: #/components/schemas/CancellationRefundPolicy
 type CancellationRefundPolicy string
 
@@ -1891,786 +2828,38 @@ func (s *CancellationRefundPolicy) UnmarshalText(data []byte) error {
 	}
 }
 
-// Unified cancellation session for a set of subscription items of one service, released together at
-// one time. Deferred sessions start in `open` status with a live `preview` until confirmed or expired;
-// automatic sessions start confirmed (`requested` or `scheduled`).
-// Ref: #/components/schemas/CancellationSession
-type CancellationSession struct {
-	ID        uuid.UUID `json:"id"`
-	ProductID ProductId `json:"product_id"`
-	// The billing account paying for these items: the purchasing account of an account-level purchase, or
-	// the project's linked account.
-	BillingAccountID int64           `json:"billing_account_id"`
-	Account          AccountIdentity `json:"account"`
-	// The project the items belong to, or null for an account-level subscription.
-	ProjectID NilUUID `json:"project_id"`
-	// The project and its current name. Null when `project_id` is, or when the project cannot be read.
-	Project     NilNamedIdentity        `json:"project"`
-	Currency    string                  `json:"currency"`
-	SessionMode CancellationSessionMode `json:"session_mode"`
-	Origin      CancellationOrigin      `json:"origin"`
-	RequestedBy string                  `json:"requested_by"`
-	Reason      NilString               `json:"reason"`
-	// Client return URI after completing a deferred cancellation, or null when omitted.
-	ReturnURL NilURI                    `json:"return_url"`
-	Status    CancellationSessionStatus `json:"status"`
-	// Confirmed cancellation mode; null while `open` or when `expired` without confirmation.
-	Mode NilCancellationMode `json:"mode"`
-	// The release time fixed when this session was confirmed for `period_end`; later changes to
-	// subscription terms do not move it. Null otherwise.
-	ScheduledAt NilDateTime `json:"scheduled_at"`
-	// For confirmed `immediate` sessions, the second the refund is computed as of; null otherwise.
-	ProrationDate NilDateTime `json:"proration_date"`
-	// The expected refundable amount supplied when the session was confirmed; null while `open`,
-	// `expired`, or when omitted on creation or confirmation.
-	ExpectedRefundableAmount NilMoney `json:"expected_refundable_amount"`
-	// Override refund policy applied to this session in place of each item's own, or null when each item
-	// uses its own policy.
-	RefundPolicy NilCancellationRefundPolicy `json:"refund_policy"`
-	// Monthly refund quota units charged for this session; 0 while `open`, `expired`, `canceled`,
-	// `failed`, or when not applicable.
-	RefundQuotaCost int `json:"refund_quota_cost"`
-	// Annual cooling-off quota units charged for this session; 0 while `open`, `expired`, `canceled`,
-	// `failed`, or when not applicable.
-	CoolingOffQuotaCost int `json:"cooling_off_quota_cost"`
-	// Present with `failed`: the owning service's error code, such as for a disk that can only be released
-	// with its server. Null otherwise.
-	FailureCode NilString   `json:"failure_code"`
-	ExpiresAt   time.Time   `json:"expires_at"`
-	CreatedAt   time.Time   `json:"created_at"`
-	ExpiredAt   NilDateTime `json:"expired_at"`
-	// When the session was confirmed (`requested` or `scheduled`); null while `open` or `expired`.
-	ConfirmedAt NilDateTime `json:"confirmed_at"`
-	CompletedAt NilDateTime `json:"completed_at"`
-	CanceledAt  NilDateTime `json:"canceled_at"`
-	FailedAt    NilDateTime `json:"failed_at"`
-	// Live cancellation preview when `status` is `open`; null otherwise.
-	Preview NilCancellationSessionPreview `json:"preview"`
-	Items   []CancellationSessionItem     `json:"items"`
-}
-
-// GetID returns the value of ID.
-func (s *CancellationSession) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetProductID returns the value of ProductID.
-func (s *CancellationSession) GetProductID() ProductId {
-	return s.ProductID
-}
-
-// GetBillingAccountID returns the value of BillingAccountID.
-func (s *CancellationSession) GetBillingAccountID() int64 {
-	return s.BillingAccountID
-}
-
-// GetAccount returns the value of Account.
-func (s *CancellationSession) GetAccount() AccountIdentity {
-	return s.Account
-}
-
-// GetProjectID returns the value of ProjectID.
-func (s *CancellationSession) GetProjectID() NilUUID {
-	return s.ProjectID
-}
-
-// GetProject returns the value of Project.
-func (s *CancellationSession) GetProject() NilNamedIdentity {
-	return s.Project
-}
-
-// GetCurrency returns the value of Currency.
-func (s *CancellationSession) GetCurrency() string {
-	return s.Currency
-}
-
-// GetSessionMode returns the value of SessionMode.
-func (s *CancellationSession) GetSessionMode() CancellationSessionMode {
-	return s.SessionMode
-}
-
-// GetOrigin returns the value of Origin.
-func (s *CancellationSession) GetOrigin() CancellationOrigin {
-	return s.Origin
-}
-
-// GetRequestedBy returns the value of RequestedBy.
-func (s *CancellationSession) GetRequestedBy() string {
-	return s.RequestedBy
-}
-
-// GetReason returns the value of Reason.
-func (s *CancellationSession) GetReason() NilString {
-	return s.Reason
-}
-
-// GetReturnURL returns the value of ReturnURL.
-func (s *CancellationSession) GetReturnURL() NilURI {
-	return s.ReturnURL
-}
-
-// GetStatus returns the value of Status.
-func (s *CancellationSession) GetStatus() CancellationSessionStatus {
-	return s.Status
-}
-
-// GetMode returns the value of Mode.
-func (s *CancellationSession) GetMode() NilCancellationMode {
-	return s.Mode
-}
-
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *CancellationSession) GetScheduledAt() NilDateTime {
-	return s.ScheduledAt
-}
-
-// GetProrationDate returns the value of ProrationDate.
-func (s *CancellationSession) GetProrationDate() NilDateTime {
-	return s.ProrationDate
-}
-
-// GetExpectedRefundableAmount returns the value of ExpectedRefundableAmount.
-func (s *CancellationSession) GetExpectedRefundableAmount() NilMoney {
-	return s.ExpectedRefundableAmount
-}
-
-// GetRefundPolicy returns the value of RefundPolicy.
-func (s *CancellationSession) GetRefundPolicy() NilCancellationRefundPolicy {
-	return s.RefundPolicy
-}
-
-// GetRefundQuotaCost returns the value of RefundQuotaCost.
-func (s *CancellationSession) GetRefundQuotaCost() int {
-	return s.RefundQuotaCost
-}
-
-// GetCoolingOffQuotaCost returns the value of CoolingOffQuotaCost.
-func (s *CancellationSession) GetCoolingOffQuotaCost() int {
-	return s.CoolingOffQuotaCost
-}
-
-// GetFailureCode returns the value of FailureCode.
-func (s *CancellationSession) GetFailureCode() NilString {
-	return s.FailureCode
-}
-
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *CancellationSession) GetExpiresAt() time.Time {
-	return s.ExpiresAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *CancellationSession) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetExpiredAt returns the value of ExpiredAt.
-func (s *CancellationSession) GetExpiredAt() NilDateTime {
-	return s.ExpiredAt
-}
-
-// GetConfirmedAt returns the value of ConfirmedAt.
-func (s *CancellationSession) GetConfirmedAt() NilDateTime {
-	return s.ConfirmedAt
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *CancellationSession) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// GetCanceledAt returns the value of CanceledAt.
-func (s *CancellationSession) GetCanceledAt() NilDateTime {
-	return s.CanceledAt
-}
-
-// GetFailedAt returns the value of FailedAt.
-func (s *CancellationSession) GetFailedAt() NilDateTime {
-	return s.FailedAt
-}
-
-// GetPreview returns the value of Preview.
-func (s *CancellationSession) GetPreview() NilCancellationSessionPreview {
-	return s.Preview
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSession) GetItems() []CancellationSessionItem {
-	return s.Items
-}
-
-// SetID sets the value of ID.
-func (s *CancellationSession) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetProductID sets the value of ProductID.
-func (s *CancellationSession) SetProductID(val ProductId) {
-	s.ProductID = val
-}
-
-// SetBillingAccountID sets the value of BillingAccountID.
-func (s *CancellationSession) SetBillingAccountID(val int64) {
-	s.BillingAccountID = val
-}
-
-// SetAccount sets the value of Account.
-func (s *CancellationSession) SetAccount(val AccountIdentity) {
-	s.Account = val
-}
-
-// SetProjectID sets the value of ProjectID.
-func (s *CancellationSession) SetProjectID(val NilUUID) {
-	s.ProjectID = val
-}
-
-// SetProject sets the value of Project.
-func (s *CancellationSession) SetProject(val NilNamedIdentity) {
-	s.Project = val
-}
-
-// SetCurrency sets the value of Currency.
-func (s *CancellationSession) SetCurrency(val string) {
-	s.Currency = val
-}
-
-// SetSessionMode sets the value of SessionMode.
-func (s *CancellationSession) SetSessionMode(val CancellationSessionMode) {
-	s.SessionMode = val
-}
-
-// SetOrigin sets the value of Origin.
-func (s *CancellationSession) SetOrigin(val CancellationOrigin) {
-	s.Origin = val
-}
-
-// SetRequestedBy sets the value of RequestedBy.
-func (s *CancellationSession) SetRequestedBy(val string) {
-	s.RequestedBy = val
-}
-
-// SetReason sets the value of Reason.
-func (s *CancellationSession) SetReason(val NilString) {
-	s.Reason = val
-}
-
-// SetReturnURL sets the value of ReturnURL.
-func (s *CancellationSession) SetReturnURL(val NilURI) {
-	s.ReturnURL = val
-}
-
-// SetStatus sets the value of Status.
-func (s *CancellationSession) SetStatus(val CancellationSessionStatus) {
-	s.Status = val
-}
-
-// SetMode sets the value of Mode.
-func (s *CancellationSession) SetMode(val NilCancellationMode) {
-	s.Mode = val
-}
-
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *CancellationSession) SetScheduledAt(val NilDateTime) {
-	s.ScheduledAt = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *CancellationSession) SetProrationDate(val NilDateTime) {
-	s.ProrationDate = val
-}
-
-// SetExpectedRefundableAmount sets the value of ExpectedRefundableAmount.
-func (s *CancellationSession) SetExpectedRefundableAmount(val NilMoney) {
-	s.ExpectedRefundableAmount = val
-}
-
-// SetRefundPolicy sets the value of RefundPolicy.
-func (s *CancellationSession) SetRefundPolicy(val NilCancellationRefundPolicy) {
-	s.RefundPolicy = val
-}
-
-// SetRefundQuotaCost sets the value of RefundQuotaCost.
-func (s *CancellationSession) SetRefundQuotaCost(val int) {
-	s.RefundQuotaCost = val
-}
-
-// SetCoolingOffQuotaCost sets the value of CoolingOffQuotaCost.
-func (s *CancellationSession) SetCoolingOffQuotaCost(val int) {
-	s.CoolingOffQuotaCost = val
-}
-
-// SetFailureCode sets the value of FailureCode.
-func (s *CancellationSession) SetFailureCode(val NilString) {
-	s.FailureCode = val
-}
-
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *CancellationSession) SetExpiresAt(val time.Time) {
-	s.ExpiresAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *CancellationSession) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetExpiredAt sets the value of ExpiredAt.
-func (s *CancellationSession) SetExpiredAt(val NilDateTime) {
-	s.ExpiredAt = val
-}
-
-// SetConfirmedAt sets the value of ConfirmedAt.
-func (s *CancellationSession) SetConfirmedAt(val NilDateTime) {
-	s.ConfirmedAt = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *CancellationSession) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-// SetCanceledAt sets the value of CanceledAt.
-func (s *CancellationSession) SetCanceledAt(val NilDateTime) {
-	s.CanceledAt = val
-}
-
-// SetFailedAt sets the value of FailedAt.
-func (s *CancellationSession) SetFailedAt(val NilDateTime) {
-	s.FailedAt = val
-}
-
-// SetPreview sets the value of Preview.
-func (s *CancellationSession) SetPreview(val NilCancellationSessionPreview) {
-	s.Preview = val
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSession) SetItems(val []CancellationSessionItem) {
-	s.Items = val
-}
-
-func (*CancellationSession) confirmCancellationSessionRes() {}
-func (*CancellationSession) expireCancellationSessionRes()  {}
-
-// Ref: #/components/schemas/CancellationSessionConfirm
-type CancellationSessionConfirm struct {
-	Mode CancellationMode `json:"mode"`
-	// For `immediate`, the `immediate` option's `proration_date` from the session's preview; a whole
-	// second, not in the future and at most ten minutes old.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// Optional expected refund total (`refund.refundable_amount` from the session's preview). When
-	// supplied, confirmation is refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed
-	// refund differs; when omitted, the session is confirmed with the refund computed as of
-	// `proration_date` (or now). `currency` and the full refund breakdown remain returned by `:preview`
-	// and the session.
-	ExpectedRefundableAmount OptString `json:"expected_refundable_amount"`
-	// A note from the caller, kept with the session.
-	Reason OptString `json:"reason"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CancellationSessionConfirm) GetMode() CancellationMode {
-	return s.Mode
-}
-
-// GetProrationDate returns the value of ProrationDate.
-func (s *CancellationSessionConfirm) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetExpectedRefundableAmount returns the value of ExpectedRefundableAmount.
-func (s *CancellationSessionConfirm) GetExpectedRefundableAmount() OptString {
-	return s.ExpectedRefundableAmount
-}
-
-// GetReason returns the value of Reason.
-func (s *CancellationSessionConfirm) GetReason() OptString {
-	return s.Reason
-}
-
-// SetMode sets the value of Mode.
-func (s *CancellationSessionConfirm) SetMode(val CancellationMode) {
-	s.Mode = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *CancellationSessionConfirm) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetExpectedRefundableAmount sets the value of ExpectedRefundableAmount.
-func (s *CancellationSessionConfirm) SetExpectedRefundableAmount(val OptString) {
-	s.ExpectedRefundableAmount = val
-}
-
-// SetReason sets the value of Reason.
-func (s *CancellationSessionConfirm) SetReason(val OptString) {
-	s.Reason = val
-}
-
-// Ref: #/components/schemas/CancellationSessionCreate
-type CancellationSessionCreate struct {
-	// As in the preview.
-	Items []CancellationSessionItemInput `json:"items"`
-	Mode  CancellationMode               `json:"mode"`
-	// For `immediate`, the `immediate` option's `proration_date`: a whole second, not in the future and at
-	// most ten minutes old; the refund is computed as of it. Now when omitted.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// Optional expected refund total (`refund.refundable_amount` from the preview). When supplied, the
-	// session is refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed refund differs;
-	// when omitted, the session is confirmed with the refund computed as of `proration_date` (or now).
-	// `currency` and the full refund breakdown remain returned by `:preview` and the session.
-	ExpectedRefundableAmount OptString `json:"expected_refundable_amount"`
-	// A note from the caller, kept with the session.
-	Reason OptString `json:"reason"`
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSessionCreate) GetItems() []CancellationSessionItemInput {
-	return s.Items
-}
-
-// GetMode returns the value of Mode.
-func (s *CancellationSessionCreate) GetMode() CancellationMode {
-	return s.Mode
-}
-
-// GetProrationDate returns the value of ProrationDate.
-func (s *CancellationSessionCreate) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetExpectedRefundableAmount returns the value of ExpectedRefundableAmount.
-func (s *CancellationSessionCreate) GetExpectedRefundableAmount() OptString {
-	return s.ExpectedRefundableAmount
-}
-
-// GetReason returns the value of Reason.
-func (s *CancellationSessionCreate) GetReason() OptString {
-	return s.Reason
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSessionCreate) SetItems(val []CancellationSessionItemInput) {
-	s.Items = val
-}
-
-// SetMode sets the value of Mode.
-func (s *CancellationSessionCreate) SetMode(val CancellationMode) {
-	s.Mode = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *CancellationSessionCreate) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetExpectedRefundableAmount sets the value of ExpectedRefundableAmount.
-func (s *CancellationSessionCreate) SetExpectedRefundableAmount(val OptString) {
-	s.ExpectedRefundableAmount = val
-}
-
-// SetReason sets the value of Reason.
-func (s *CancellationSessionCreate) SetReason(val OptString) {
-	s.Reason = val
-}
-
-// One subscription item included in a Cancellation Session.
-// Ref: #/components/schemas/CancellationSessionItem
-type CancellationSessionItem struct {
-	// The item's entry in the Cancellation Session, matching `SubscriptionItem.cancellation_session.id`.
-	ID                 uuid.UUID `json:"id"`
-	Position           int       `json:"position"`
-	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
-	// The subscription the item belongs to.
-	SubscriptionID uuid.UUID `json:"subscription_id"`
-	PlanID         uuid.UUID `json:"plan_id"`
-	PlanName       string    `json:"plan_name"`
-	Type           PriceType `json:"type"`
-	// When the session covers every continuing item of a subscription, confirming it turned the
-	// subscription's automatic renewal off; withdrawing it turns renewal back on for a subscription with
-	// only `metered` items and leaves it off for one with `licensed` items.
-	UsageType UsageType                 `json:"usage_type"`
-	Status    CancellationSessionStatus `json:"status"`
-	// Whether a cooling-off window applied to this item, granting an immediate full refund.
-	CoolingOffApplied bool `json:"cooling_off_applied"`
-	// The refund policy that actually applied to this item, or null before confirmation.
-	AppliedRefundPolicy NilAppliedRefundPolicy `json:"applied_refund_policy"`
-	ReleaseStartedAt    NilDateTime            `json:"release_started_at"`
-	// When the service ended, as confirmed by the service that provides it; null until completed.
-	EffectiveAt NilDateTime `json:"effective_at"`
-	CompletedAt NilDateTime `json:"completed_at"`
-	CanceledAt  NilDateTime `json:"canceled_at"`
-	// The release stopped or its result is unknown; present while the release needs resolution or after
-	// failure. Null otherwise.
-	FailureCode NilString `json:"failure_code"`
-	// Present with `completed`. The part of the refund returned to the account balance; null otherwise.
-	BalanceAmount NilMoney `json:"balance_amount"`
-	// Present with `completed`. The part restored to the credit grants that paid; null otherwise.
-	CreditAmount NilMoney `json:"credit_amount"`
-	// Present with `completed`. The part returned to the payment method it was paid with; null otherwise.
-	GatewayAmount NilMoney `json:"gateway_amount"`
-}
-
-// GetID returns the value of ID.
-func (s *CancellationSessionItem) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetPosition returns the value of Position.
-func (s *CancellationSessionItem) GetPosition() int {
-	return s.Position
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *CancellationSessionItem) GetSubscriptionItemID() uuid.UUID {
-	return s.SubscriptionItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *CancellationSessionItem) GetSubscriptionID() uuid.UUID {
-	return s.SubscriptionID
-}
-
-// GetPlanID returns the value of PlanID.
-func (s *CancellationSessionItem) GetPlanID() uuid.UUID {
-	return s.PlanID
-}
-
-// GetPlanName returns the value of PlanName.
-func (s *CancellationSessionItem) GetPlanName() string {
-	return s.PlanName
-}
-
-// GetType returns the value of Type.
-func (s *CancellationSessionItem) GetType() PriceType {
-	return s.Type
-}
-
-// GetUsageType returns the value of UsageType.
-func (s *CancellationSessionItem) GetUsageType() UsageType {
-	return s.UsageType
-}
-
-// GetStatus returns the value of Status.
-func (s *CancellationSessionItem) GetStatus() CancellationSessionStatus {
-	return s.Status
-}
-
-// GetCoolingOffApplied returns the value of CoolingOffApplied.
-func (s *CancellationSessionItem) GetCoolingOffApplied() bool {
-	return s.CoolingOffApplied
-}
-
-// GetAppliedRefundPolicy returns the value of AppliedRefundPolicy.
-func (s *CancellationSessionItem) GetAppliedRefundPolicy() NilAppliedRefundPolicy {
-	return s.AppliedRefundPolicy
-}
-
-// GetReleaseStartedAt returns the value of ReleaseStartedAt.
-func (s *CancellationSessionItem) GetReleaseStartedAt() NilDateTime {
-	return s.ReleaseStartedAt
-}
-
-// GetEffectiveAt returns the value of EffectiveAt.
-func (s *CancellationSessionItem) GetEffectiveAt() NilDateTime {
-	return s.EffectiveAt
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *CancellationSessionItem) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// GetCanceledAt returns the value of CanceledAt.
-func (s *CancellationSessionItem) GetCanceledAt() NilDateTime {
-	return s.CanceledAt
-}
-
-// GetFailureCode returns the value of FailureCode.
-func (s *CancellationSessionItem) GetFailureCode() NilString {
-	return s.FailureCode
-}
-
-// GetBalanceAmount returns the value of BalanceAmount.
-func (s *CancellationSessionItem) GetBalanceAmount() NilMoney {
-	return s.BalanceAmount
-}
-
-// GetCreditAmount returns the value of CreditAmount.
-func (s *CancellationSessionItem) GetCreditAmount() NilMoney {
-	return s.CreditAmount
-}
-
-// GetGatewayAmount returns the value of GatewayAmount.
-func (s *CancellationSessionItem) GetGatewayAmount() NilMoney {
-	return s.GatewayAmount
-}
-
-// SetID sets the value of ID.
-func (s *CancellationSessionItem) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetPosition sets the value of Position.
-func (s *CancellationSessionItem) SetPosition(val int) {
-	s.Position = val
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *CancellationSessionItem) SetSubscriptionItemID(val uuid.UUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *CancellationSessionItem) SetSubscriptionID(val uuid.UUID) {
-	s.SubscriptionID = val
-}
-
-// SetPlanID sets the value of PlanID.
-func (s *CancellationSessionItem) SetPlanID(val uuid.UUID) {
-	s.PlanID = val
-}
-
-// SetPlanName sets the value of PlanName.
-func (s *CancellationSessionItem) SetPlanName(val string) {
-	s.PlanName = val
-}
-
-// SetType sets the value of Type.
-func (s *CancellationSessionItem) SetType(val PriceType) {
-	s.Type = val
-}
-
-// SetUsageType sets the value of UsageType.
-func (s *CancellationSessionItem) SetUsageType(val UsageType) {
-	s.UsageType = val
-}
-
-// SetStatus sets the value of Status.
-func (s *CancellationSessionItem) SetStatus(val CancellationSessionStatus) {
-	s.Status = val
-}
-
-// SetCoolingOffApplied sets the value of CoolingOffApplied.
-func (s *CancellationSessionItem) SetCoolingOffApplied(val bool) {
-	s.CoolingOffApplied = val
-}
-
-// SetAppliedRefundPolicy sets the value of AppliedRefundPolicy.
-func (s *CancellationSessionItem) SetAppliedRefundPolicy(val NilAppliedRefundPolicy) {
-	s.AppliedRefundPolicy = val
-}
-
-// SetReleaseStartedAt sets the value of ReleaseStartedAt.
-func (s *CancellationSessionItem) SetReleaseStartedAt(val NilDateTime) {
-	s.ReleaseStartedAt = val
-}
-
-// SetEffectiveAt sets the value of EffectiveAt.
-func (s *CancellationSessionItem) SetEffectiveAt(val NilDateTime) {
-	s.EffectiveAt = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *CancellationSessionItem) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-// SetCanceledAt sets the value of CanceledAt.
-func (s *CancellationSessionItem) SetCanceledAt(val NilDateTime) {
-	s.CanceledAt = val
-}
-
-// SetFailureCode sets the value of FailureCode.
-func (s *CancellationSessionItem) SetFailureCode(val NilString) {
-	s.FailureCode = val
-}
-
-// SetBalanceAmount sets the value of BalanceAmount.
-func (s *CancellationSessionItem) SetBalanceAmount(val NilMoney) {
-	s.BalanceAmount = val
-}
-
-// SetCreditAmount sets the value of CreditAmount.
-func (s *CancellationSessionItem) SetCreditAmount(val NilMoney) {
-	s.CreditAmount = val
-}
-
-// SetGatewayAmount sets the value of GatewayAmount.
-func (s *CancellationSessionItem) SetGatewayAmount(val NilMoney) {
-	s.GatewayAmount = val
-}
-
-// One subscription item to end, each at most once.
-// Ref: #/components/schemas/CancellationSessionItemInput
-type CancellationSessionItemInput struct {
-	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *CancellationSessionItemInput) GetSubscriptionItemID() uuid.UUID {
-	return s.SubscriptionItemID
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *CancellationSessionItemInput) SetSubscriptionItemID(val uuid.UUID) {
-	s.SubscriptionItemID = val
-}
-
-// Ref: #/components/schemas/CancellationSessionList
-type CancellationSessionList struct {
-	Items      []CancellationSession `json:"items"`
-	Pagination OffsetPagination      `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSessionList) GetItems() []CancellationSession {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *CancellationSessionList) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSessionList) SetItems(val []CancellationSession) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *CancellationSessionList) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// How a service executes a Billing Cancellation Session. `automatic` creates and confirms the session
-// immediately under Billing's rules (`immediate` when allowed, `period_end` when terms allow only the
-// end of the paid period, or refused when the cooling-off quota is exceeded). `deferred` opens a
-// Cancellation Session in `open` status without locking or refunding yet so the customer can preview
-// options and confirm in Billing; a session not confirmed by its deadline expires.
-// Ref: #/components/schemas/CancellationSessionMode
-type CancellationSessionMode string
+// Lifecycle state of a cancellation (and each of its items):
+//
+//   - `releasing`: Cancellation is confirmed and locked; the owning service is releasing the resources.
+//   - `completed`: All items have ended and any applicable credit notes and refunds have been issued.
+//   - `canceled`: Aborted by the owning service before any destructive release began; items continue.
+//
+// Ref: #/components/schemas/CancellationStatus
+type CancellationStatus string
 
 const (
-	CancellationSessionModeAutomatic CancellationSessionMode = "automatic"
-	CancellationSessionModeDeferred  CancellationSessionMode = "deferred"
+	CancellationStatusReleasing CancellationStatus = "releasing"
+	CancellationStatusCompleted CancellationStatus = "completed"
+	CancellationStatusCanceled  CancellationStatus = "canceled"
 )
 
-// AllValues returns all CancellationSessionMode values.
-func (CancellationSessionMode) AllValues() []CancellationSessionMode {
-	return []CancellationSessionMode{
-		CancellationSessionModeAutomatic,
-		CancellationSessionModeDeferred,
+// AllValues returns all CancellationStatus values.
+func (CancellationStatus) AllValues() []CancellationStatus {
+	return []CancellationStatus{
+		CancellationStatusReleasing,
+		CancellationStatusCompleted,
+		CancellationStatusCanceled,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s CancellationSessionMode) MarshalText() ([]byte, error) {
+func (s CancellationStatus) MarshalText() ([]byte, error) {
 	switch s {
-	case CancellationSessionModeAutomatic:
+	case CancellationStatusReleasing:
 		return []byte(s), nil
-	case CancellationSessionModeDeferred:
+	case CancellationStatusCompleted:
+		return []byte(s), nil
+	case CancellationStatusCanceled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2678,717 +2867,59 @@ func (s CancellationSessionMode) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationSessionMode) UnmarshalText(data []byte) error {
-	switch CancellationSessionMode(data) {
-	case CancellationSessionModeAutomatic:
-		*s = CancellationSessionModeAutomatic
+func (s *CancellationStatus) UnmarshalText(data []byte) error {
+	switch CancellationStatus(data) {
+	case CancellationStatusReleasing:
+		*s = CancellationStatusReleasing
 		return nil
-	case CancellationSessionModeDeferred:
-		*s = CancellationSessionModeDeferred
+	case CancellationStatusCompleted:
+		*s = CancellationStatusCompleted
+		return nil
+	case CancellationStatusCanceled:
+		*s = CancellationStatusCanceled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Both `immediate` and `period_end` cancellation previews for the requested items as of one moment.
-// When creating or confirming a Cancellation Session with an available option, pass its `mode`,
-// optionally its `refund.refundable_amount` as `expected_refundable_amount` to reject refund drift,
-// and for `immediate` optionally its `proration_date`.
-// Ref: #/components/schemas/CancellationSessionPreview
-type CancellationSessionPreview struct {
-	// The billing account that currently pays for these items and whose monthly refund quota applies.
-	BillingAccountID int64          `json:"billing_account_id"`
-	Currency         string         `json:"currency"`
-	RefundQuota      OptRefundQuota `json:"refund_quota"`
-	// How many subscriptions the billing account may cancel under cooling-off in the current UTC calendar
-	// year, before the previewed cancellation. Absent when cooling-off refunds are not limited.
-	CoolingOffQuota OptRefundQuota `json:"cooling_off_quota"`
-	// Shared details of each subscription item in the previewed set, in request order.
-	Items []CancellationSessionPreviewItem `json:"items"`
-	// Both cancellation modes evaluated against the same snapshot, always ordered `immediate` then
-	// `period_end`.
-	Options []CancellationSessionPreviewOption `json:"options"`
-}
-
-// GetBillingAccountID returns the value of BillingAccountID.
-func (s *CancellationSessionPreview) GetBillingAccountID() int64 {
-	return s.BillingAccountID
-}
-
-// GetCurrency returns the value of Currency.
-func (s *CancellationSessionPreview) GetCurrency() string {
-	return s.Currency
-}
-
-// GetRefundQuota returns the value of RefundQuota.
-func (s *CancellationSessionPreview) GetRefundQuota() OptRefundQuota {
-	return s.RefundQuota
-}
-
-// GetCoolingOffQuota returns the value of CoolingOffQuota.
-func (s *CancellationSessionPreview) GetCoolingOffQuota() OptRefundQuota {
-	return s.CoolingOffQuota
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSessionPreview) GetItems() []CancellationSessionPreviewItem {
-	return s.Items
-}
-
-// GetOptions returns the value of Options.
-func (s *CancellationSessionPreview) GetOptions() []CancellationSessionPreviewOption {
-	return s.Options
-}
-
-// SetBillingAccountID sets the value of BillingAccountID.
-func (s *CancellationSessionPreview) SetBillingAccountID(val int64) {
-	s.BillingAccountID = val
-}
-
-// SetCurrency sets the value of Currency.
-func (s *CancellationSessionPreview) SetCurrency(val string) {
-	s.Currency = val
-}
-
-// SetRefundQuota sets the value of RefundQuota.
-func (s *CancellationSessionPreview) SetRefundQuota(val OptRefundQuota) {
-	s.RefundQuota = val
-}
-
-// SetCoolingOffQuota sets the value of CoolingOffQuota.
-func (s *CancellationSessionPreview) SetCoolingOffQuota(val OptRefundQuota) {
-	s.CoolingOffQuota = val
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSessionPreview) SetItems(val []CancellationSessionPreviewItem) {
-	s.Items = val
-}
-
-// SetOptions sets the value of Options.
-func (s *CancellationSessionPreview) SetOptions(val []CancellationSessionPreviewOption) {
-	s.Options = val
-}
-
-// Shared details of one subscription item in the previewed Cancellation Session.
-// Ref: #/components/schemas/CancellationSessionPreviewItem
-type CancellationSessionPreviewItem struct {
-	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
-	// The subscription the item belongs to.
-	SubscriptionID uuid.UUID `json:"subscription_id"`
-	PlanID         uuid.UUID `json:"plan_id"`
-	PlanName       string    `json:"plan_name"`
-	// The project and its current name. Absent or null for an account-level purchase or when the project
-	// cannot be read.
-	Project   OptNilNamedIdentity `json:"project"`
-	Type      PriceType           `json:"type"`
-	UsageType UsageType           `json:"usage_type"`
-	// Whether the item's subscription renews automatically now. Confirming a session covering every
-	// continuing item of the subscription turns it off; withdrawing it turns it back on for a subscription
-	// with only metered items but not for one with licensed items.
-	AutoRenew          bool                  `json:"auto_renew"`
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
-	// End of the item's subscription's current paid or trial period. Absent for items without a paid term.
-	CurrentTermEnd OptDateTime `json:"current_term_end"`
-	// End of the active free trial while the item's subscription is trialing; absent otherwise.
-	TrialEnd OptDateTime `json:"trial_end"`
-	// End of the item's cooling-off window for the current service period; null or absent when none
-	// applies.
-	CoolingOffUntil  OptNilDateTime   `json:"cooling_off_until"`
-	CoolingOffStatus CoolingOffStatus `json:"cooling_off_status"`
-	// When the cooling-off window for the current service period was revoked; null or absent otherwise.
-	CoolingOffRevokedAt OptNilDateTime `json:"cooling_off_revoked_at"`
-	// Why the cooling-off window for the current service period was revoked; null or absent otherwise.
-	CoolingOffRevocationReason OptNilCoolingOffRevocationReason `json:"cooling_off_revocation_reason"`
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *CancellationSessionPreviewItem) GetSubscriptionItemID() uuid.UUID {
-	return s.SubscriptionItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *CancellationSessionPreviewItem) GetSubscriptionID() uuid.UUID {
-	return s.SubscriptionID
-}
-
-// GetPlanID returns the value of PlanID.
-func (s *CancellationSessionPreviewItem) GetPlanID() uuid.UUID {
-	return s.PlanID
-}
-
-// GetPlanName returns the value of PlanName.
-func (s *CancellationSessionPreviewItem) GetPlanName() string {
-	return s.PlanName
-}
-
-// GetProject returns the value of Project.
-func (s *CancellationSessionPreviewItem) GetProject() OptNilNamedIdentity {
-	return s.Project
-}
-
-// GetType returns the value of Type.
-func (s *CancellationSessionPreviewItem) GetType() PriceType {
-	return s.Type
-}
-
-// GetUsageType returns the value of UsageType.
-func (s *CancellationSessionPreviewItem) GetUsageType() UsageType {
-	return s.UsageType
-}
-
-// GetAutoRenew returns the value of AutoRenew.
-func (s *CancellationSessionPreviewItem) GetAutoRenew() bool {
-	return s.AutoRenew
-}
-
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *CancellationSessionPreviewItem) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
-}
-
-// GetCurrentTermEnd returns the value of CurrentTermEnd.
-func (s *CancellationSessionPreviewItem) GetCurrentTermEnd() OptDateTime {
-	return s.CurrentTermEnd
-}
-
-// GetTrialEnd returns the value of TrialEnd.
-func (s *CancellationSessionPreviewItem) GetTrialEnd() OptDateTime {
-	return s.TrialEnd
-}
-
-// GetCoolingOffUntil returns the value of CoolingOffUntil.
-func (s *CancellationSessionPreviewItem) GetCoolingOffUntil() OptNilDateTime {
-	return s.CoolingOffUntil
-}
-
-// GetCoolingOffStatus returns the value of CoolingOffStatus.
-func (s *CancellationSessionPreviewItem) GetCoolingOffStatus() CoolingOffStatus {
-	return s.CoolingOffStatus
-}
-
-// GetCoolingOffRevokedAt returns the value of CoolingOffRevokedAt.
-func (s *CancellationSessionPreviewItem) GetCoolingOffRevokedAt() OptNilDateTime {
-	return s.CoolingOffRevokedAt
-}
-
-// GetCoolingOffRevocationReason returns the value of CoolingOffRevocationReason.
-func (s *CancellationSessionPreviewItem) GetCoolingOffRevocationReason() OptNilCoolingOffRevocationReason {
-	return s.CoolingOffRevocationReason
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *CancellationSessionPreviewItem) SetSubscriptionItemID(val uuid.UUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *CancellationSessionPreviewItem) SetSubscriptionID(val uuid.UUID) {
-	s.SubscriptionID = val
-}
-
-// SetPlanID sets the value of PlanID.
-func (s *CancellationSessionPreviewItem) SetPlanID(val uuid.UUID) {
-	s.PlanID = val
-}
-
-// SetPlanName sets the value of PlanName.
-func (s *CancellationSessionPreviewItem) SetPlanName(val string) {
-	s.PlanName = val
-}
-
-// SetProject sets the value of Project.
-func (s *CancellationSessionPreviewItem) SetProject(val OptNilNamedIdentity) {
-	s.Project = val
-}
-
-// SetType sets the value of Type.
-func (s *CancellationSessionPreviewItem) SetType(val PriceType) {
-	s.Type = val
-}
-
-// SetUsageType sets the value of UsageType.
-func (s *CancellationSessionPreviewItem) SetUsageType(val UsageType) {
-	s.UsageType = val
-}
-
-// SetAutoRenew sets the value of AutoRenew.
-func (s *CancellationSessionPreviewItem) SetAutoRenew(val bool) {
-	s.AutoRenew = val
-}
-
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *CancellationSessionPreviewItem) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
-}
-
-// SetCurrentTermEnd sets the value of CurrentTermEnd.
-func (s *CancellationSessionPreviewItem) SetCurrentTermEnd(val OptDateTime) {
-	s.CurrentTermEnd = val
-}
-
-// SetTrialEnd sets the value of TrialEnd.
-func (s *CancellationSessionPreviewItem) SetTrialEnd(val OptDateTime) {
-	s.TrialEnd = val
-}
-
-// SetCoolingOffUntil sets the value of CoolingOffUntil.
-func (s *CancellationSessionPreviewItem) SetCoolingOffUntil(val OptNilDateTime) {
-	s.CoolingOffUntil = val
-}
-
-// SetCoolingOffStatus sets the value of CoolingOffStatus.
-func (s *CancellationSessionPreviewItem) SetCoolingOffStatus(val CoolingOffStatus) {
-	s.CoolingOffStatus = val
-}
-
-// SetCoolingOffRevokedAt sets the value of CoolingOffRevokedAt.
-func (s *CancellationSessionPreviewItem) SetCoolingOffRevokedAt(val OptNilDateTime) {
-	s.CoolingOffRevokedAt = val
-}
-
-// SetCoolingOffRevocationReason sets the value of CoolingOffRevocationReason.
-func (s *CancellationSessionPreviewItem) SetCoolingOffRevocationReason(val OptNilCoolingOffRevocationReason) {
-	s.CoolingOffRevocationReason = val
-}
-
-// Evaluation of one cancellation mode for the previewed items. When `available` is true,
-// `unavailable_reason` is absent and `refund` is present. When `available` is false,
-// `unavailable_reason` explains why; `refund` is present only when `unavailable_reason` is
-// `refund_quota_exceeded` or `cooling_off_quota_exceeded`.
-// Ref: #/components/schemas/CancellationSessionPreviewOption
-type CancellationSessionPreviewOption struct {
-	Mode CancellationMode `json:"mode"`
-	// Whether confirming a Cancellation Session with this mode is currently allowed.
-	Available         bool                                 `json:"available"`
-	UnavailableReason OptCancellationModeUnavailableReason `json:"unavailable_reason"`
-	// For `period_end`, the release time if confirmed now, resolved from the current terms. Present when
-	// `refund` is returned. Confirming the session fixes its release time; later term changes do not move
-	// it.
-	ScheduledAt OptDateTime `json:"scheduled_at"`
-	// For `immediate`, the second the refund is computed as of. Present when `refund` is returned; pass it
-	// when creating or confirming an available `immediate` session.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// How much of the monthly refund quota confirming this option would use, one for every subscription
-	// with a refund above zero. Zero for `period_end` and when nothing is refunded. Present when
-	// `refund_quota` is present and `refund` is returned.
-	RefundQuotaCost OptInt `json:"refund_quota_cost"`
-	// How much of the annual cooling-off quota confirming this option would use. Present when
-	// `cooling_off_quota` is present and `refund` is returned.
-	CoolingOffQuotaCost OptInt                              `json:"cooling_off_quota_cost"`
-	Refund              OptCancellationSessionPreviewRefund `json:"refund"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CancellationSessionPreviewOption) GetMode() CancellationMode {
-	return s.Mode
-}
-
-// GetAvailable returns the value of Available.
-func (s *CancellationSessionPreviewOption) GetAvailable() bool {
-	return s.Available
-}
-
-// GetUnavailableReason returns the value of UnavailableReason.
-func (s *CancellationSessionPreviewOption) GetUnavailableReason() OptCancellationModeUnavailableReason {
-	return s.UnavailableReason
-}
-
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *CancellationSessionPreviewOption) GetScheduledAt() OptDateTime {
-	return s.ScheduledAt
-}
-
-// GetProrationDate returns the value of ProrationDate.
-func (s *CancellationSessionPreviewOption) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetRefundQuotaCost returns the value of RefundQuotaCost.
-func (s *CancellationSessionPreviewOption) GetRefundQuotaCost() OptInt {
-	return s.RefundQuotaCost
-}
-
-// GetCoolingOffQuotaCost returns the value of CoolingOffQuotaCost.
-func (s *CancellationSessionPreviewOption) GetCoolingOffQuotaCost() OptInt {
-	return s.CoolingOffQuotaCost
-}
-
-// GetRefund returns the value of Refund.
-func (s *CancellationSessionPreviewOption) GetRefund() OptCancellationSessionPreviewRefund {
-	return s.Refund
-}
-
-// SetMode sets the value of Mode.
-func (s *CancellationSessionPreviewOption) SetMode(val CancellationMode) {
-	s.Mode = val
-}
-
-// SetAvailable sets the value of Available.
-func (s *CancellationSessionPreviewOption) SetAvailable(val bool) {
-	s.Available = val
-}
-
-// SetUnavailableReason sets the value of UnavailableReason.
-func (s *CancellationSessionPreviewOption) SetUnavailableReason(val OptCancellationModeUnavailableReason) {
-	s.UnavailableReason = val
-}
-
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *CancellationSessionPreviewOption) SetScheduledAt(val OptDateTime) {
-	s.ScheduledAt = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *CancellationSessionPreviewOption) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetRefundQuotaCost sets the value of RefundQuotaCost.
-func (s *CancellationSessionPreviewOption) SetRefundQuotaCost(val OptInt) {
-	s.RefundQuotaCost = val
-}
-
-// SetCoolingOffQuotaCost sets the value of CoolingOffQuotaCost.
-func (s *CancellationSessionPreviewOption) SetCoolingOffQuotaCost(val OptInt) {
-	s.CoolingOffQuotaCost = val
-}
-
-// SetRefund sets the value of Refund.
-func (s *CancellationSessionPreviewOption) SetRefund(val OptCancellationSessionPreviewRefund) {
-	s.Refund = val
-}
-
-// Total and per-item refund amounts for a cancellation option.
+// Why immediate cancellation cannot proceed for these items right now:
 //
-//   - `unused_amount`: before tax, the amount paid for the current periods in proportion to the time
-//     remaining.
-//   - `short_rate_surcharge_amount`: before tax, the part of `forfeited_amount` due to the short rate
-//     of the refund policy.
-//   - `refundable_amount`: what is returned the way it was paid, tax included; `refund_amount` plus
-//     `credit_amount`.
-//   - `refund_amount`: the part returned to the balance or the payment method.
-//   - `credit_amount`: the part restored to the credit grants that paid.
-//   - `tax_amount`: the tax included in `refundable_amount`.
-//   - `forfeited_amount`: before tax, the part of `unused_amount` the refund terms do not return.
-//   - `setup_refund_amount`: before tax, the setup charge refunded under cooling-off or full refund
-//     terms.
+//   - `early_cancellation_disallowed`: a licensed item's agreed `early_cancellation_policy` is
+//     `disallowed` while its paid period remains (and no active cooling-off window overrides it). Turn
+//     off `auto_renew` on the subscription to prevent renewal at term end.
+//   - `refund_quota_exceeded`: `refund_quota_cost` exceeds `refund_quota.remaining`; `proration_date`,
+//     `refund_quota_cost`, and `refund` are still returned.
+//   - `cooling_off_quota_exceeded`: `cooling_off_quota_cost` exceeds `cooling_off_quota.remaining` for
+//     an item whose agreed `early_cancellation_policy` is `disallowed`; `proration_date`,
+//     `cooling_off_quota_cost`, and `refund` are still returned.
 //
-// Metered and one-time items show zero; their usage until release is charged as usual.
-// Ref: #/components/schemas/CancellationSessionPreviewRefund
-type CancellationSessionPreviewRefund struct {
-	UnusedAmount             Money `json:"unused_amount"`
-	ShortRateSurchargeAmount Money `json:"short_rate_surcharge_amount"`
-	RefundableAmount         Money `json:"refundable_amount"`
-	RefundAmount             Money `json:"refund_amount"`
-	CreditAmount             Money `json:"credit_amount"`
-	TaxAmount                Money `json:"tax_amount"`
-	ForfeitedAmount          Money `json:"forfeited_amount"`
-	// Before tax, the setup charge refunded under cooling-off or full refund terms.
-	SetupRefundAmount Money `json:"setup_refund_amount"`
-	// Per-item refund amounts, in the same order as `CancellationSessionPreview.items`.
-	Items []CancellationSessionPreviewRefundItem `json:"items"`
-}
-
-// GetUnusedAmount returns the value of UnusedAmount.
-func (s *CancellationSessionPreviewRefund) GetUnusedAmount() Money {
-	return s.UnusedAmount
-}
-
-// GetShortRateSurchargeAmount returns the value of ShortRateSurchargeAmount.
-func (s *CancellationSessionPreviewRefund) GetShortRateSurchargeAmount() Money {
-	return s.ShortRateSurchargeAmount
-}
-
-// GetRefundableAmount returns the value of RefundableAmount.
-func (s *CancellationSessionPreviewRefund) GetRefundableAmount() Money {
-	return s.RefundableAmount
-}
-
-// GetRefundAmount returns the value of RefundAmount.
-func (s *CancellationSessionPreviewRefund) GetRefundAmount() Money {
-	return s.RefundAmount
-}
-
-// GetCreditAmount returns the value of CreditAmount.
-func (s *CancellationSessionPreviewRefund) GetCreditAmount() Money {
-	return s.CreditAmount
-}
-
-// GetTaxAmount returns the value of TaxAmount.
-func (s *CancellationSessionPreviewRefund) GetTaxAmount() Money {
-	return s.TaxAmount
-}
-
-// GetForfeitedAmount returns the value of ForfeitedAmount.
-func (s *CancellationSessionPreviewRefund) GetForfeitedAmount() Money {
-	return s.ForfeitedAmount
-}
-
-// GetSetupRefundAmount returns the value of SetupRefundAmount.
-func (s *CancellationSessionPreviewRefund) GetSetupRefundAmount() Money {
-	return s.SetupRefundAmount
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSessionPreviewRefund) GetItems() []CancellationSessionPreviewRefundItem {
-	return s.Items
-}
-
-// SetUnusedAmount sets the value of UnusedAmount.
-func (s *CancellationSessionPreviewRefund) SetUnusedAmount(val Money) {
-	s.UnusedAmount = val
-}
-
-// SetShortRateSurchargeAmount sets the value of ShortRateSurchargeAmount.
-func (s *CancellationSessionPreviewRefund) SetShortRateSurchargeAmount(val Money) {
-	s.ShortRateSurchargeAmount = val
-}
-
-// SetRefundableAmount sets the value of RefundableAmount.
-func (s *CancellationSessionPreviewRefund) SetRefundableAmount(val Money) {
-	s.RefundableAmount = val
-}
-
-// SetRefundAmount sets the value of RefundAmount.
-func (s *CancellationSessionPreviewRefund) SetRefundAmount(val Money) {
-	s.RefundAmount = val
-}
-
-// SetCreditAmount sets the value of CreditAmount.
-func (s *CancellationSessionPreviewRefund) SetCreditAmount(val Money) {
-	s.CreditAmount = val
-}
-
-// SetTaxAmount sets the value of TaxAmount.
-func (s *CancellationSessionPreviewRefund) SetTaxAmount(val Money) {
-	s.TaxAmount = val
-}
-
-// SetForfeitedAmount sets the value of ForfeitedAmount.
-func (s *CancellationSessionPreviewRefund) SetForfeitedAmount(val Money) {
-	s.ForfeitedAmount = val
-}
-
-// SetSetupRefundAmount sets the value of SetupRefundAmount.
-func (s *CancellationSessionPreviewRefund) SetSetupRefundAmount(val Money) {
-	s.SetupRefundAmount = val
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSessionPreviewRefund) SetItems(val []CancellationSessionPreviewRefundItem) {
-	s.Items = val
-}
-
-// Refund amounts for one subscription item under a cancellation option.
-// Ref: #/components/schemas/CancellationSessionPreviewRefundItem
-type CancellationSessionPreviewRefundItem struct {
-	SubscriptionItemID       uuid.UUID `json:"subscription_item_id"`
-	UnusedAmount             Money     `json:"unused_amount"`
-	ShortRateSurchargeAmount Money     `json:"short_rate_surcharge_amount"`
-	RefundableAmount         Money     `json:"refundable_amount"`
-	RefundAmount             Money     `json:"refund_amount"`
-	CreditAmount             Money     `json:"credit_amount"`
-	TaxAmount                Money     `json:"tax_amount"`
-	ForfeitedAmount          Money     `json:"forfeited_amount"`
-	// Before tax, the setup charge refunded for this item under cooling-off or full refund terms.
-	SetupRefundAmount Money `json:"setup_refund_amount"`
-	// Whether a cooling-off window applied to this item under this option.
-	CoolingOffApplied bool `json:"cooling_off_applied"`
-	// The refund policy that applies to this item under this option.
-	AppliedRefundPolicy AppliedRefundPolicy `json:"applied_refund_policy"`
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *CancellationSessionPreviewRefundItem) GetSubscriptionItemID() uuid.UUID {
-	return s.SubscriptionItemID
-}
-
-// GetUnusedAmount returns the value of UnusedAmount.
-func (s *CancellationSessionPreviewRefundItem) GetUnusedAmount() Money {
-	return s.UnusedAmount
-}
-
-// GetShortRateSurchargeAmount returns the value of ShortRateSurchargeAmount.
-func (s *CancellationSessionPreviewRefundItem) GetShortRateSurchargeAmount() Money {
-	return s.ShortRateSurchargeAmount
-}
-
-// GetRefundableAmount returns the value of RefundableAmount.
-func (s *CancellationSessionPreviewRefundItem) GetRefundableAmount() Money {
-	return s.RefundableAmount
-}
-
-// GetRefundAmount returns the value of RefundAmount.
-func (s *CancellationSessionPreviewRefundItem) GetRefundAmount() Money {
-	return s.RefundAmount
-}
-
-// GetCreditAmount returns the value of CreditAmount.
-func (s *CancellationSessionPreviewRefundItem) GetCreditAmount() Money {
-	return s.CreditAmount
-}
-
-// GetTaxAmount returns the value of TaxAmount.
-func (s *CancellationSessionPreviewRefundItem) GetTaxAmount() Money {
-	return s.TaxAmount
-}
-
-// GetForfeitedAmount returns the value of ForfeitedAmount.
-func (s *CancellationSessionPreviewRefundItem) GetForfeitedAmount() Money {
-	return s.ForfeitedAmount
-}
-
-// GetSetupRefundAmount returns the value of SetupRefundAmount.
-func (s *CancellationSessionPreviewRefundItem) GetSetupRefundAmount() Money {
-	return s.SetupRefundAmount
-}
-
-// GetCoolingOffApplied returns the value of CoolingOffApplied.
-func (s *CancellationSessionPreviewRefundItem) GetCoolingOffApplied() bool {
-	return s.CoolingOffApplied
-}
-
-// GetAppliedRefundPolicy returns the value of AppliedRefundPolicy.
-func (s *CancellationSessionPreviewRefundItem) GetAppliedRefundPolicy() AppliedRefundPolicy {
-	return s.AppliedRefundPolicy
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *CancellationSessionPreviewRefundItem) SetSubscriptionItemID(val uuid.UUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetUnusedAmount sets the value of UnusedAmount.
-func (s *CancellationSessionPreviewRefundItem) SetUnusedAmount(val Money) {
-	s.UnusedAmount = val
-}
-
-// SetShortRateSurchargeAmount sets the value of ShortRateSurchargeAmount.
-func (s *CancellationSessionPreviewRefundItem) SetShortRateSurchargeAmount(val Money) {
-	s.ShortRateSurchargeAmount = val
-}
-
-// SetRefundableAmount sets the value of RefundableAmount.
-func (s *CancellationSessionPreviewRefundItem) SetRefundableAmount(val Money) {
-	s.RefundableAmount = val
-}
-
-// SetRefundAmount sets the value of RefundAmount.
-func (s *CancellationSessionPreviewRefundItem) SetRefundAmount(val Money) {
-	s.RefundAmount = val
-}
-
-// SetCreditAmount sets the value of CreditAmount.
-func (s *CancellationSessionPreviewRefundItem) SetCreditAmount(val Money) {
-	s.CreditAmount = val
-}
-
-// SetTaxAmount sets the value of TaxAmount.
-func (s *CancellationSessionPreviewRefundItem) SetTaxAmount(val Money) {
-	s.TaxAmount = val
-}
-
-// SetForfeitedAmount sets the value of ForfeitedAmount.
-func (s *CancellationSessionPreviewRefundItem) SetForfeitedAmount(val Money) {
-	s.ForfeitedAmount = val
-}
-
-// SetSetupRefundAmount sets the value of SetupRefundAmount.
-func (s *CancellationSessionPreviewRefundItem) SetSetupRefundAmount(val Money) {
-	s.SetupRefundAmount = val
-}
-
-// SetCoolingOffApplied sets the value of CoolingOffApplied.
-func (s *CancellationSessionPreviewRefundItem) SetCoolingOffApplied(val bool) {
-	s.CoolingOffApplied = val
-}
-
-// SetAppliedRefundPolicy sets the value of AppliedRefundPolicy.
-func (s *CancellationSessionPreviewRefundItem) SetAppliedRefundPolicy(val AppliedRefundPolicy) {
-	s.AppliedRefundPolicy = val
-}
-
-// Subscription items to preview ending together across both `immediate` and `period_end` modes.
-// Refused with 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an active
-// cancellation session (`meta.cancellation_session_id`), its subscription is being reclaimed
-// (`meta.reason` `reclaim_requested`) or the item has a paid change waiting to switch
-// (`meta.order_id`).
-// Ref: #/components/schemas/CancellationSessionPreviewRequest
-type CancellationSessionPreviewRequest struct {
-	// The items to end together, all of one service, including every item released with a resource.
-	Items []CancellationSessionItemInput `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *CancellationSessionPreviewRequest) GetItems() []CancellationSessionItemInput {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *CancellationSessionPreviewRequest) SetItems(val []CancellationSessionItemInput) {
-	s.Items = val
-}
-
-// Lifecycle state of a Cancellation Session (and each of its items):
-//
-//   - `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
-//   - `expired`: ended without confirmation.
-//   - `requested`: confirmed `immediate` cancellation; release has not begun.
-//   - `scheduled`: confirmed `period_end` cancellation; release has not begun.
-//   - `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
-//   - `completed`: all items have ended and any refunds or credit notes have been issued.
-//   - `canceled`: withdrawn before release began; the items continue.
-//   - `failed`: refused by the owning service before release; the items continue and can be canceled
-//     again.
-//
-// Ref: #/components/schemas/CancellationSessionStatus
-type CancellationSessionStatus string
+// Ref: #/components/schemas/CancellationUnavailableReason
+type CancellationUnavailableReason string
 
 const (
-	CancellationSessionStatusOpen      CancellationSessionStatus = "open"
-	CancellationSessionStatusExpired   CancellationSessionStatus = "expired"
-	CancellationSessionStatusRequested CancellationSessionStatus = "requested"
-	CancellationSessionStatusScheduled CancellationSessionStatus = "scheduled"
-	CancellationSessionStatusReleasing CancellationSessionStatus = "releasing"
-	CancellationSessionStatusCompleted CancellationSessionStatus = "completed"
-	CancellationSessionStatusCanceled  CancellationSessionStatus = "canceled"
-	CancellationSessionStatusFailed    CancellationSessionStatus = "failed"
+	CancellationUnavailableReasonEarlyCancellationDisallowed CancellationUnavailableReason = "early_cancellation_disallowed"
+	CancellationUnavailableReasonRefundQuotaExceeded         CancellationUnavailableReason = "refund_quota_exceeded"
+	CancellationUnavailableReasonCoolingOffQuotaExceeded     CancellationUnavailableReason = "cooling_off_quota_exceeded"
 )
 
-// AllValues returns all CancellationSessionStatus values.
-func (CancellationSessionStatus) AllValues() []CancellationSessionStatus {
-	return []CancellationSessionStatus{
-		CancellationSessionStatusOpen,
-		CancellationSessionStatusExpired,
-		CancellationSessionStatusRequested,
-		CancellationSessionStatusScheduled,
-		CancellationSessionStatusReleasing,
-		CancellationSessionStatusCompleted,
-		CancellationSessionStatusCanceled,
-		CancellationSessionStatusFailed,
+// AllValues returns all CancellationUnavailableReason values.
+func (CancellationUnavailableReason) AllValues() []CancellationUnavailableReason {
+	return []CancellationUnavailableReason{
+		CancellationUnavailableReasonEarlyCancellationDisallowed,
+		CancellationUnavailableReasonRefundQuotaExceeded,
+		CancellationUnavailableReasonCoolingOffQuotaExceeded,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
+func (s CancellationUnavailableReason) MarshalText() ([]byte, error) {
 	switch s {
-	case CancellationSessionStatusOpen:
+	case CancellationUnavailableReasonEarlyCancellationDisallowed:
 		return []byte(s), nil
-	case CancellationSessionStatusExpired:
+	case CancellationUnavailableReasonRefundQuotaExceeded:
 		return []byte(s), nil
-	case CancellationSessionStatusRequested:
-		return []byte(s), nil
-	case CancellationSessionStatusScheduled:
-		return []byte(s), nil
-	case CancellationSessionStatusReleasing:
-		return []byte(s), nil
-	case CancellationSessionStatusCompleted:
-		return []byte(s), nil
-	case CancellationSessionStatusCanceled:
-		return []byte(s), nil
-	case CancellationSessionStatusFailed:
+	case CancellationUnavailableReasonCoolingOffQuotaExceeded:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3396,124 +2927,16 @@ func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationSessionStatus) UnmarshalText(data []byte) error {
-	switch CancellationSessionStatus(data) {
-	case CancellationSessionStatusOpen:
-		*s = CancellationSessionStatusOpen
+func (s *CancellationUnavailableReason) UnmarshalText(data []byte) error {
+	switch CancellationUnavailableReason(data) {
+	case CancellationUnavailableReasonEarlyCancellationDisallowed:
+		*s = CancellationUnavailableReasonEarlyCancellationDisallowed
 		return nil
-	case CancellationSessionStatusExpired:
-		*s = CancellationSessionStatusExpired
+	case CancellationUnavailableReasonRefundQuotaExceeded:
+		*s = CancellationUnavailableReasonRefundQuotaExceeded
 		return nil
-	case CancellationSessionStatusRequested:
-		*s = CancellationSessionStatusRequested
-		return nil
-	case CancellationSessionStatusScheduled:
-		*s = CancellationSessionStatusScheduled
-		return nil
-	case CancellationSessionStatusReleasing:
-		*s = CancellationSessionStatusReleasing
-		return nil
-	case CancellationSessionStatusCompleted:
-		*s = CancellationSessionStatusCompleted
-		return nil
-	case CancellationSessionStatusCanceled:
-		*s = CancellationSessionStatusCanceled
-		return nil
-	case CancellationSessionStatusFailed:
-		*s = CancellationSessionStatusFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Status filter value for listing Cancellation Sessions. Accepts any `CancellationSessionStatus` value
-// or `active`, which matches `requested`, `scheduled`, and `releasing`.
-// Ref: #/components/schemas/CancellationSessionStatusFilter
-type CancellationSessionStatusFilter string
-
-const (
-	CancellationSessionStatusFilterActive    CancellationSessionStatusFilter = "active"
-	CancellationSessionStatusFilterOpen      CancellationSessionStatusFilter = "open"
-	CancellationSessionStatusFilterExpired   CancellationSessionStatusFilter = "expired"
-	CancellationSessionStatusFilterRequested CancellationSessionStatusFilter = "requested"
-	CancellationSessionStatusFilterScheduled CancellationSessionStatusFilter = "scheduled"
-	CancellationSessionStatusFilterReleasing CancellationSessionStatusFilter = "releasing"
-	CancellationSessionStatusFilterCompleted CancellationSessionStatusFilter = "completed"
-	CancellationSessionStatusFilterCanceled  CancellationSessionStatusFilter = "canceled"
-	CancellationSessionStatusFilterFailed    CancellationSessionStatusFilter = "failed"
-)
-
-// AllValues returns all CancellationSessionStatusFilter values.
-func (CancellationSessionStatusFilter) AllValues() []CancellationSessionStatusFilter {
-	return []CancellationSessionStatusFilter{
-		CancellationSessionStatusFilterActive,
-		CancellationSessionStatusFilterOpen,
-		CancellationSessionStatusFilterExpired,
-		CancellationSessionStatusFilterRequested,
-		CancellationSessionStatusFilterScheduled,
-		CancellationSessionStatusFilterReleasing,
-		CancellationSessionStatusFilterCompleted,
-		CancellationSessionStatusFilterCanceled,
-		CancellationSessionStatusFilterFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CancellationSessionStatusFilter) MarshalText() ([]byte, error) {
-	switch s {
-	case CancellationSessionStatusFilterActive:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterOpen:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterExpired:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterRequested:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterScheduled:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterReleasing:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterCompleted:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterCanceled:
-		return []byte(s), nil
-	case CancellationSessionStatusFilterFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancellationSessionStatusFilter) UnmarshalText(data []byte) error {
-	switch CancellationSessionStatusFilter(data) {
-	case CancellationSessionStatusFilterActive:
-		*s = CancellationSessionStatusFilterActive
-		return nil
-	case CancellationSessionStatusFilterOpen:
-		*s = CancellationSessionStatusFilterOpen
-		return nil
-	case CancellationSessionStatusFilterExpired:
-		*s = CancellationSessionStatusFilterExpired
-		return nil
-	case CancellationSessionStatusFilterRequested:
-		*s = CancellationSessionStatusFilterRequested
-		return nil
-	case CancellationSessionStatusFilterScheduled:
-		*s = CancellationSessionStatusFilterScheduled
-		return nil
-	case CancellationSessionStatusFilterReleasing:
-		*s = CancellationSessionStatusFilterReleasing
-		return nil
-	case CancellationSessionStatusFilterCompleted:
-		*s = CancellationSessionStatusFilterCompleted
-		return nil
-	case CancellationSessionStatusFilterCanceled:
-		*s = CancellationSessionStatusFilterCanceled
-		return nil
-	case CancellationSessionStatusFilterFailed:
-		*s = CancellationSessionStatusFilterFailed
+	case CancellationUnavailableReasonCoolingOffQuotaExceeded:
+		*s = CancellationUnavailableReasonCoolingOffQuotaExceeded
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4107,7 +3530,7 @@ type CheckoutSessionCreate struct {
 	// As in renewing.
 	Interval OptCheckoutSessionCreateInterval `json:"interval"`
 	// As in renewing.
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
 }
 
 // GetCheckoutSessionID returns the value of CheckoutSessionID.
@@ -4135,9 +3558,9 @@ func (s *CheckoutSessionCreate) GetInterval() OptCheckoutSessionCreateInterval {
 	return s.Interval
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *CheckoutSessionCreate) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionCreate) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // SetCheckoutSessionID sets the value of CheckoutSessionID.
@@ -4165,9 +3588,9 @@ func (s *CheckoutSessionCreate) SetInterval(val OptCheckoutSessionCreateInterval
 	s.Interval = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *CheckoutSessionCreate) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionCreate) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // As in renewing.
@@ -4801,7 +4224,7 @@ func (s *CheckoutSessionItemDowngradeRefund) SetForfeitedAmount(val Money) {
 
 // Identify a price, or select one for a plan; give each resource's ID or lookup key, never both, and
 // product_id with lookup keys. A change names its `subscription_item_id`; without a price or billing
-// terms the plan's price with the item's price type, usage type, interval, interval count and
+// terms the plan's price with the item's price type, usage type, interval, interval count and early
 // cancellation policy is selected, and omitted dimensions keep the item's. A metered item includes
 // only any setup charge; its usage is estimated with `estimate-usage`.
 // Ref: #/components/schemas/CheckoutSessionItemInput
@@ -4821,7 +4244,7 @@ type CheckoutSessionItemInput struct {
 	IntervalCount OptInt                              `json:"interval_count"`
 	// Selects among licensed prices with otherwise identical billing terms. Ambiguous terms are refused
 	// instead of choosing a price arbitrarily.
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
 	// The quantity bought, or after a change.
 	Quantity string `json:"quantity"`
 	// The dimension values of what is bought, such as region and instance type, or after a change, given
@@ -4882,9 +4305,9 @@ func (s *CheckoutSessionItemInput) GetIntervalCount() OptInt {
 	return s.IntervalCount
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *CheckoutSessionItemInput) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionItemInput) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetQuantity returns the value of Quantity.
@@ -4947,9 +4370,9 @@ func (s *CheckoutSessionItemInput) SetIntervalCount(val OptInt) {
 	s.IntervalCount = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *CheckoutSessionItemInput) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionItemInput) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetQuantity sets the value of Quantity.
@@ -5145,7 +4568,7 @@ type CheckoutSessionPreviewRequest struct {
 	// For `renew` only, as in creating a renewal Checkout Session.
 	Interval OptCheckoutSessionPreviewRequestInterval `json:"interval"`
 	// For `renew` only, as in creating a renewal Checkout Session.
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
 	// For `new` and `modify`. Evaluated without being applied.
 	PromotionCode OptString `json:"promotion_code"`
 	// For `new` with `billing_account_id`. A free trial grant of the account to preview the purchase with.
@@ -5197,9 +4620,9 @@ func (s *CheckoutSessionPreviewRequest) GetInterval() OptCheckoutSessionPreviewR
 	return s.Interval
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *CheckoutSessionPreviewRequest) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionPreviewRequest) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetPromotionCode returns the value of PromotionCode.
@@ -5257,9 +4680,9 @@ func (s *CheckoutSessionPreviewRequest) SetInterval(val OptCheckoutSessionPrevie
 	s.Interval = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *CheckoutSessionPreviewRequest) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *CheckoutSessionPreviewRequest) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetPromotionCode sets the value of PromotionCode.
@@ -5976,9 +5399,8 @@ type Contact struct {
 	AddressState      OptString `json:"address_state"`
 	AddressPostalCode OptString `json:"address_postal_code"`
 	AddressCountry    OptString `json:"address_country"`
-	// How tax applies to the customer, as in Stripe: `none` taxes normally, `exempt` charges no tax,
-	// `reverse` charges no tax under the reverse-charge mechanism, stated on invoices. Only operators
-	// change it.
+	// How tax applies to the customer: `none` taxes normally, `exempt` charges no tax, `reverse` charges
+	// no tax under the reverse-charge mechanism, stated on invoices. Only operators change it.
 	TaxExempt ContactTaxExempt `json:"tax_exempt"`
 	Active    bool             `json:"active"`
 	CreatedAt time.Time        `json:"created_at"`
@@ -6274,9 +5696,8 @@ func (s *ContactList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
-// How tax applies to the customer, as in Stripe: `none` taxes normally, `exempt` charges no tax,
-// `reverse` charges no tax under the reverse-charge mechanism, stated on invoices. Only operators
-// change it.
+// How tax applies to the customer: `none` taxes normally, `exempt` charges no tax, `reverse` charges
+// no tax under the reverse-charge mechanism, stated on invoices. Only operators change it.
 type ContactTaxExempt string
 
 const (
@@ -6630,14 +6051,6 @@ func (s *CoolingOffStatus) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type CreateCancellationSessionCreated CancellationSession
-
-func (*CreateCancellationSessionCreated) createCancellationSessionRes() {}
-
-type CreateCancellationSessionOK CancellationSession
-
-func (*CreateCancellationSessionOK) createCancellationSessionRes() {}
 
 // Ref: #/components/schemas/CreditGrant
 type CreditGrant struct {
@@ -8037,6 +7450,53 @@ func (s *DownloadMonthlyStatementPdfOKHeaders) SetResponse(val DownloadMonthlySt
 	s.Response = val
 }
 
+// Whether early (immediate) cancellation of a delivered prepaid purchase is permitted while its paid
+// term remains: `allowed` permits immediate cancellation with refunds following the refund policy;
+// `disallowed` refuses early cancellation during the paid term (unless an active cooling-off window
+// applies) — turn off `auto_renew` on the subscription to prevent renewal at term end. When absent,
+// no early cancellation policy was agreed.
+// Ref: #/components/schemas/EarlyCancellationPolicy
+type EarlyCancellationPolicy string
+
+const (
+	EarlyCancellationPolicyAllowed    EarlyCancellationPolicy = "allowed"
+	EarlyCancellationPolicyDisallowed EarlyCancellationPolicy = "disallowed"
+)
+
+// AllValues returns all EarlyCancellationPolicy values.
+func (EarlyCancellationPolicy) AllValues() []EarlyCancellationPolicy {
+	return []EarlyCancellationPolicy{
+		EarlyCancellationPolicyAllowed,
+		EarlyCancellationPolicyDisallowed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EarlyCancellationPolicy) MarshalText() ([]byte, error) {
+	switch s {
+	case EarlyCancellationPolicyAllowed:
+		return []byte(s), nil
+	case EarlyCancellationPolicyDisallowed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EarlyCancellationPolicy) UnmarshalText(data []byte) error {
+	switch EarlyCancellationPolicy(data) {
+	case EarlyCancellationPolicyAllowed:
+		*s = EarlyCancellationPolicyAllowed
+		return nil
+	case EarlyCancellationPolicyDisallowed:
+		*s = EarlyCancellationPolicyDisallowed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/Entitlement
 type Entitlement struct {
 	Product Product        `json:"product"`
@@ -8141,14 +7601,12 @@ func (s *Error) SetError(val ErrorStatus) {
 	s.Error = val
 }
 
-func (*Error) cancelOrderRes()                {}
-func (*Error) cancelTopUpRes()                {}
-func (*Error) confirmCancellationSessionRes() {}
-func (*Error) confirmCheckoutSessionRes()     {}
-func (*Error) createCheckoutSessionRes()      {}
-func (*Error) expireCancellationSessionRes()  {}
-func (*Error) expireCheckoutSessionRes()      {}
-func (*Error) renewSubscriptionRes()          {}
+func (*Error) cancelOrderRes()            {}
+func (*Error) cancelTopUpRes()            {}
+func (*Error) confirmCheckoutSessionRes() {}
+func (*Error) createCheckoutSessionRes()  {}
+func (*Error) expireCheckoutSessionRes()  {}
+func (*Error) renewSubscriptionRes()      {}
 
 // Ref: #/components/schemas/ErrorStatus
 type ErrorStatus struct {
@@ -10790,96 +10248,6 @@ func (o NilAccountIdentity) Or(d AccountIdentity) AccountIdentity {
 	return d
 }
 
-// NewNilAppliedRefundPolicy returns new NilAppliedRefundPolicy with value set to v.
-func NewNilAppliedRefundPolicy(v AppliedRefundPolicy) NilAppliedRefundPolicy {
-	return NilAppliedRefundPolicy{
-		Value: v,
-	}
-}
-
-// NilAppliedRefundPolicy is nullable AppliedRefundPolicy.
-type NilAppliedRefundPolicy struct {
-	Value AppliedRefundPolicy
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilAppliedRefundPolicy) SetTo(v AppliedRefundPolicy) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilAppliedRefundPolicy) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilAppliedRefundPolicy) SetToNull() {
-	o.Null = true
-	var v AppliedRefundPolicy
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilAppliedRefundPolicy) Get() (v AppliedRefundPolicy, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilAppliedRefundPolicy) Or(d AppliedRefundPolicy) AppliedRefundPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilCancellationMode returns new NilCancellationMode with value set to v.
-func NewNilCancellationMode(v CancellationMode) NilCancellationMode {
-	return NilCancellationMode{
-		Value: v,
-	}
-}
-
-// NilCancellationMode is nullable CancellationMode.
-type NilCancellationMode struct {
-	Value CancellationMode
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilCancellationMode) SetTo(v CancellationMode) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilCancellationMode) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilCancellationMode) SetToNull() {
-	o.Null = true
-	var v CancellationMode
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilCancellationMode) Get() (v CancellationMode, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilCancellationMode) Or(d CancellationMode) CancellationMode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilCancellationRefundPolicy returns new NilCancellationRefundPolicy with value set to v.
 func NewNilCancellationRefundPolicy(v CancellationRefundPolicy) NilCancellationRefundPolicy {
 	return NilCancellationRefundPolicy{
@@ -10919,51 +10287,6 @@ func (o NilCancellationRefundPolicy) Get() (v CancellationRefundPolicy, ok bool)
 
 // Or returns value if set, or given parameter if does not.
 func (o NilCancellationRefundPolicy) Or(d CancellationRefundPolicy) CancellationRefundPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilCancellationSessionPreview returns new NilCancellationSessionPreview with value set to v.
-func NewNilCancellationSessionPreview(v CancellationSessionPreview) NilCancellationSessionPreview {
-	return NilCancellationSessionPreview{
-		Value: v,
-	}
-}
-
-// NilCancellationSessionPreview is nullable CancellationSessionPreview.
-type NilCancellationSessionPreview struct {
-	Value CancellationSessionPreview
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilCancellationSessionPreview) SetTo(v CancellationSessionPreview) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilCancellationSessionPreview) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilCancellationSessionPreview) SetToNull() {
-	o.Null = true
-	var v CancellationSessionPreview
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilCancellationSessionPreview) Get() (v CancellationSessionPreview, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilCancellationSessionPreview) Or(d CancellationSessionPreview) CancellationSessionPreview {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11600,51 +10923,6 @@ func (o NilTrialSettings) Or(d TrialSettings) TrialSettings {
 	return d
 }
 
-// NewNilURI returns new NilURI with value set to v.
-func NewNilURI(v url.URL) NilURI {
-	return NilURI{
-		Value: v,
-	}
-}
-
-// NilURI is nullable url.URL.
-type NilURI struct {
-	Value url.URL
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilURI) SetTo(v url.URL) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilURI) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilURI) SetToNull() {
-	o.Null = true
-	var v url.URL
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilURI) Get() (v url.URL, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilURI) Or(d url.URL) url.URL {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilUUID returns new NilUUID with value set to v.
 func NewNilUUID(v uuid.UUID) NilUUID {
 	return NilUUID{
@@ -12015,38 +11293,38 @@ func (o OptBool) Or(d bool) bool {
 	return d
 }
 
-// NewOptCancellationModeUnavailableReason returns new OptCancellationModeUnavailableReason with value set to v.
-func NewOptCancellationModeUnavailableReason(v CancellationModeUnavailableReason) OptCancellationModeUnavailableReason {
-	return OptCancellationModeUnavailableReason{
+// NewOptCancellationPreviewRefund returns new OptCancellationPreviewRefund with value set to v.
+func NewOptCancellationPreviewRefund(v CancellationPreviewRefund) OptCancellationPreviewRefund {
+	return OptCancellationPreviewRefund{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptCancellationModeUnavailableReason is optional CancellationModeUnavailableReason.
-type OptCancellationModeUnavailableReason struct {
-	Value CancellationModeUnavailableReason
+// OptCancellationPreviewRefund is optional CancellationPreviewRefund.
+type OptCancellationPreviewRefund struct {
+	Value CancellationPreviewRefund
 	Set   bool
 }
 
-// IsSet returns true if OptCancellationModeUnavailableReason was set.
-func (o OptCancellationModeUnavailableReason) IsSet() bool { return o.Set }
+// IsSet returns true if OptCancellationPreviewRefund was set.
+func (o OptCancellationPreviewRefund) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptCancellationModeUnavailableReason) Reset() {
-	var v CancellationModeUnavailableReason
+func (o *OptCancellationPreviewRefund) Reset() {
+	var v CancellationPreviewRefund
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptCancellationModeUnavailableReason) SetTo(v CancellationModeUnavailableReason) {
+func (o *OptCancellationPreviewRefund) SetTo(v CancellationPreviewRefund) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptCancellationModeUnavailableReason) Get() (v CancellationModeUnavailableReason, ok bool) {
+func (o OptCancellationPreviewRefund) Get() (v CancellationPreviewRefund, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -12054,45 +11332,45 @@ func (o OptCancellationModeUnavailableReason) Get() (v CancellationModeUnavailab
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptCancellationModeUnavailableReason) Or(d CancellationModeUnavailableReason) CancellationModeUnavailableReason {
+func (o OptCancellationPreviewRefund) Or(d CancellationPreviewRefund) CancellationPreviewRefund {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptCancellationPolicy returns new OptCancellationPolicy with value set to v.
-func NewOptCancellationPolicy(v CancellationPolicy) OptCancellationPolicy {
-	return OptCancellationPolicy{
+// NewOptCancellationUnavailableReason returns new OptCancellationUnavailableReason with value set to v.
+func NewOptCancellationUnavailableReason(v CancellationUnavailableReason) OptCancellationUnavailableReason {
+	return OptCancellationUnavailableReason{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptCancellationPolicy is optional CancellationPolicy.
-type OptCancellationPolicy struct {
-	Value CancellationPolicy
+// OptCancellationUnavailableReason is optional CancellationUnavailableReason.
+type OptCancellationUnavailableReason struct {
+	Value CancellationUnavailableReason
 	Set   bool
 }
 
-// IsSet returns true if OptCancellationPolicy was set.
-func (o OptCancellationPolicy) IsSet() bool { return o.Set }
+// IsSet returns true if OptCancellationUnavailableReason was set.
+func (o OptCancellationUnavailableReason) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptCancellationPolicy) Reset() {
-	var v CancellationPolicy
+func (o *OptCancellationUnavailableReason) Reset() {
+	var v CancellationUnavailableReason
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptCancellationPolicy) SetTo(v CancellationPolicy) {
+func (o *OptCancellationUnavailableReason) SetTo(v CancellationUnavailableReason) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptCancellationPolicy) Get() (v CancellationPolicy, ok bool) {
+func (o OptCancellationUnavailableReason) Get() (v CancellationUnavailableReason, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -12100,53 +11378,7 @@ func (o OptCancellationPolicy) Get() (v CancellationPolicy, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptCancellationPolicy) Or(d CancellationPolicy) CancellationPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCancellationSessionPreviewRefund returns new OptCancellationSessionPreviewRefund with value set to v.
-func NewOptCancellationSessionPreviewRefund(v CancellationSessionPreviewRefund) OptCancellationSessionPreviewRefund {
-	return OptCancellationSessionPreviewRefund{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCancellationSessionPreviewRefund is optional CancellationSessionPreviewRefund.
-type OptCancellationSessionPreviewRefund struct {
-	Value CancellationSessionPreviewRefund
-	Set   bool
-}
-
-// IsSet returns true if OptCancellationSessionPreviewRefund was set.
-func (o OptCancellationSessionPreviewRefund) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCancellationSessionPreviewRefund) Reset() {
-	var v CancellationSessionPreviewRefund
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCancellationSessionPreviewRefund) SetTo(v CancellationSessionPreviewRefund) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCancellationSessionPreviewRefund) Get() (v CancellationSessionPreviewRefund, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCancellationSessionPreviewRefund) Or(d CancellationSessionPreviewRefund) CancellationSessionPreviewRefund {
+func (o OptCancellationUnavailableReason) Or(d CancellationUnavailableReason) CancellationUnavailableReason {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12653,6 +11885,52 @@ func (o OptDocumentLocale) Get() (v DocumentLocale, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDocumentLocale) Or(d DocumentLocale) DocumentLocale {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEarlyCancellationPolicy returns new OptEarlyCancellationPolicy with value set to v.
+func NewOptEarlyCancellationPolicy(v EarlyCancellationPolicy) OptEarlyCancellationPolicy {
+	return OptEarlyCancellationPolicy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEarlyCancellationPolicy is optional EarlyCancellationPolicy.
+type OptEarlyCancellationPolicy struct {
+	Value EarlyCancellationPolicy
+	Set   bool
+}
+
+// IsSet returns true if OptEarlyCancellationPolicy was set.
+func (o OptEarlyCancellationPolicy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEarlyCancellationPolicy) Reset() {
+	var v EarlyCancellationPolicy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEarlyCancellationPolicy) SetTo(v EarlyCancellationPolicy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEarlyCancellationPolicy) Get() (v EarlyCancellationPolicy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEarlyCancellationPolicy) Or(d EarlyCancellationPolicy) EarlyCancellationPolicy {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13363,6 +12641,74 @@ func (o OptNilInt) Get() (v int, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilInt64 returns new OptNilInt64 with value set to v.
+func NewOptNilInt64(v int64) OptNilInt64 {
+	return OptNilInt64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilInt64 is optional nullable int64.
+type OptNilInt64 struct {
+	Value int64
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilInt64 was set.
+func (o OptNilInt64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilInt64) Reset() {
+	var v int64
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilInt64) SetTo(v int64) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilInt64) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilInt64) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v int64
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilInt64) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilInt64) Get() (v int64, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilInt64) Or(d int64) int64 {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14789,38 +14135,38 @@ func (o OptSubscriptionDataInput) Or(d SubscriptionDataInput) SubscriptionDataIn
 	return d
 }
 
-// NewOptSubscriptionItemCancellationSession returns new OptSubscriptionItemCancellationSession with value set to v.
-func NewOptSubscriptionItemCancellationSession(v SubscriptionItemCancellationSession) OptSubscriptionItemCancellationSession {
-	return OptSubscriptionItemCancellationSession{
+// NewOptSubscriptionItemCancellation returns new OptSubscriptionItemCancellation with value set to v.
+func NewOptSubscriptionItemCancellation(v SubscriptionItemCancellation) OptSubscriptionItemCancellation {
+	return OptSubscriptionItemCancellation{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptSubscriptionItemCancellationSession is optional SubscriptionItemCancellationSession.
-type OptSubscriptionItemCancellationSession struct {
-	Value SubscriptionItemCancellationSession
+// OptSubscriptionItemCancellation is optional SubscriptionItemCancellation.
+type OptSubscriptionItemCancellation struct {
+	Value SubscriptionItemCancellation
 	Set   bool
 }
 
-// IsSet returns true if OptSubscriptionItemCancellationSession was set.
-func (o OptSubscriptionItemCancellationSession) IsSet() bool { return o.Set }
+// IsSet returns true if OptSubscriptionItemCancellation was set.
+func (o OptSubscriptionItemCancellation) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptSubscriptionItemCancellationSession) Reset() {
-	var v SubscriptionItemCancellationSession
+func (o *OptSubscriptionItemCancellation) Reset() {
+	var v SubscriptionItemCancellation
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptSubscriptionItemCancellationSession) SetTo(v SubscriptionItemCancellationSession) {
+func (o *OptSubscriptionItemCancellation) SetTo(v SubscriptionItemCancellation) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptSubscriptionItemCancellationSession) Get() (v SubscriptionItemCancellationSession, ok bool) {
+func (o OptSubscriptionItemCancellation) Get() (v SubscriptionItemCancellation, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -14828,7 +14174,7 @@ func (o OptSubscriptionItemCancellationSession) Get() (v SubscriptionItemCancell
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptSubscriptionItemCancellationSession) Or(d SubscriptionItemCancellationSession) SubscriptionItemCancellationSession {
+func (o OptSubscriptionItemCancellation) Or(d SubscriptionItemCancellation) SubscriptionItemCancellation {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15597,11 +14943,11 @@ type OrderItem struct {
 	SubscriptionID OptUUID `json:"subscription_id"`
 	// The subscription item the line created, renewed or changed, which keeps its ID. Absent for a
 	// purchase without a subscription.
-	SubscriptionItemID OptUUID               `json:"subscription_item_id"`
-	Interval           OrderItemInterval     `json:"interval"`
-	IntervalCount      OptInt                `json:"interval_count"`
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
-	RefundPolicy       OptRefundPolicy       `json:"refund_policy"`
+	SubscriptionItemID      OptUUID                    `json:"subscription_item_id"`
+	Interval                OrderItemInterval          `json:"interval"`
+	IntervalCount           OptInt                     `json:"interval_count"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	RefundPolicy            OptRefundPolicy            `json:"refund_policy"`
 	// Recurring licensed items only: the reference list amount for one list_interval, for this item's
 	// quantity and dimensions, in the order currency before tax and discounts. For monthly or yearly
 	// purchases it is the monthly amount of the shortest eligible monthly or yearly price; for daily
@@ -15718,9 +15064,9 @@ func (s *OrderItem) GetIntervalCount() OptInt {
 	return s.IntervalCount
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *OrderItem) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *OrderItem) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetRefundPolicy returns the value of RefundPolicy.
@@ -15928,9 +15274,9 @@ func (s *OrderItem) SetIntervalCount(val OptInt) {
 	s.IntervalCount = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *OrderItem) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *OrderItem) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetRefundPolicy sets the value of RefundPolicy.
@@ -16723,7 +16069,7 @@ func (s *PayTogetherRequest) SetExpectedAmount(val OptString) {
 // Ref: #/components/schemas/PaymentAction
 type PaymentAction struct {
 	Type PaymentActionType `json:"type"`
-	// The browser adapter for the action, for example stripe.
+	// The browser payment gateway adapter identifier for the action.
 	Provider OptString `json:"provider"`
 	URL      OptURI    `json:"url"`
 	// QR content to render, not an image URL.
@@ -17443,9 +16789,8 @@ type PaymentResult struct {
 	InvoiceID OptNilUUID `json:"invoice_id"`
 	OrderID   OptNilUUID `json:"order_id"`
 	// Why the payment failed; present with `failed`. For a declined gateway payment, the gateway's code
-	// unchanged: the issuer's decline code when there is one (Stripe decline_code, such as
-	// insufficient_funds), otherwise the gateway's error code (Stripe code, such as card_declined). Treat
-	// an unknown value as a generic decline.
+	// unchanged: the issuer's decline code when there is one (such as `insufficient_funds`), otherwise the
+	// gateway's error code (such as `card_declined`). Treat an unknown value as a generic decline.
 	FailureReason OptString `json:"failure_reason"`
 }
 
@@ -17685,6 +17030,11 @@ type Plan struct {
 	// What a licensed quantity of the plan counts, as shown next to it, such as GiB or Mbps. Absent when
 	// the plan has none. Metered usage is measured in its meter's unit instead.
 	UnitLabel OptString `json:"unit_label"`
+	// How long a subscription stays retained after suspension or expiry before its resources are
+	// reclaimed. Null uses the platform default retention period; `0` triggers immediate reclaim on
+	// suspension or expiry; a positive value retains resources for that many seconds after suspension
+	// before reclaim.
+	RetentionSeconds OptNilInt64 `json:"retention_seconds"`
 }
 
 // GetActive returns the value of Active.
@@ -17732,6 +17082,11 @@ func (s *Plan) GetUnitLabel() OptString {
 	return s.UnitLabel
 }
 
+// GetRetentionSeconds returns the value of RetentionSeconds.
+func (s *Plan) GetRetentionSeconds() OptNilInt64 {
+	return s.RetentionSeconds
+}
+
 // SetActive sets the value of Active.
 func (s *Plan) SetActive(val bool) {
 	s.Active = val
@@ -17775,6 +17130,11 @@ func (s *Plan) SetDescription(val OptString) {
 // SetUnitLabel sets the value of UnitLabel.
 func (s *Plan) SetUnitLabel(val OptString) {
 	s.UnitLabel = val
+}
+
+// SetRetentionSeconds sets the value of RetentionSeconds.
+func (s *Plan) SetRetentionSeconds(val OptNilInt64) {
+	s.RetentionSeconds = val
 }
 
 // Ref: #/components/schemas/PlanFeature
@@ -17959,9 +17319,9 @@ type Price struct {
 	Meter        OptObjectIdentity `json:"meter"`
 	UnitQuantity string            `json:"unit_quantity"`
 	// False once archived. An archived price cannot be bought until it is active again.
-	Active             bool                  `json:"active"`
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
-	RefundPolicy       OptRefundPolicy       `json:"refund_policy"`
+	Active                  bool                       `json:"active"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	RefundPolicy            OptRefundPolicy            `json:"refund_policy"`
 	// Refund policy `short_rate` only, the factor applied to the value of the time used when a
 	// cancellation takes effect less than the threshold window (`short_rate_threshold_interval` and
 	// `short_rate_threshold_interval_count`) after the period start.
@@ -18054,9 +17414,9 @@ func (s *Price) GetActive() bool {
 	return s.Active
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *Price) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *Price) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetRefundPolicy returns the value of RefundPolicy.
@@ -18219,9 +17579,9 @@ func (s *Price) SetActive(val bool) {
 	s.Active = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *Price) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *Price) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetRefundPolicy sets the value of RefundPolicy.
@@ -19466,8 +18826,8 @@ func (s *RateTiersMode) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/Refund
 type Refund struct {
-	TransactionID             OptUUID `json:"transaction_id"`
-	CancellationSessionItemID OptUUID `json:"cancellation_session_item_id"`
+	TransactionID      OptUUID `json:"transaction_id"`
+	CancellationItemID OptUUID `json:"cancellation_item_id"`
 	// The refund split by original payment source, with each result. Unknown gateway results stay pending.
 	Transactions     []Transaction `json:"transactions"`
 	ID               uuid.UUID     `json:"id"`
@@ -19499,9 +18859,9 @@ func (s *Refund) GetTransactionID() OptUUID {
 	return s.TransactionID
 }
 
-// GetCancellationSessionItemID returns the value of CancellationSessionItemID.
-func (s *Refund) GetCancellationSessionItemID() OptUUID {
-	return s.CancellationSessionItemID
+// GetCancellationItemID returns the value of CancellationItemID.
+func (s *Refund) GetCancellationItemID() OptUUID {
+	return s.CancellationItemID
 }
 
 // GetTransactions returns the value of Transactions.
@@ -19584,9 +18944,9 @@ func (s *Refund) SetTransactionID(val OptUUID) {
 	s.TransactionID = val
 }
 
-// SetCancellationSessionItemID sets the value of CancellationSessionItemID.
-func (s *Refund) SetCancellationSessionItemID(val OptUUID) {
-	s.CancellationSessionItemID = val
+// SetCancellationItemID sets the value of CancellationItemID.
+func (s *Refund) SetCancellationItemID(val OptUUID) {
+	s.CancellationItemID = val
 }
 
 // SetTransactions sets the value of Transactions.
@@ -19755,8 +19115,7 @@ func (s *RefundPolicy) UnmarshalText(data []byte) error {
 }
 
 // How many subscriptions the billing account may end early with a refund in the current UTC calendar
-// period, before the previewed cancellation. Absent when refunds are not limited; each option carries
-// its own quota cost.
+// period, before the previewed cancellation. Absent when refunds are not limited.
 // Ref: #/components/schemas/RefundQuota
 type RefundQuota struct {
 	// The quota for the period.
@@ -20012,19 +19371,20 @@ type RenewRequest struct {
 	//
 	// Leaving both out renews every item at the price it already bills at, which a later price change does
 	// not affect. Naming a term that differs from the current one is a fresh choice, so every item is
-	// bought at today's price for that term, with its own cancellation policy or, without one, the only
-	// price of that term. Naming the current term changes nothing. A term an item does not sell is refused
-	// with 409 `BILLING_RENEWAL_PRICE_UNAVAILABLE` and `meta.subscription_item_id`; prices the rule cannot
-	// choose between, with 409 `BILLING_RENEWAL_OPTION_AMBIGUOUS` unless `cancellation_policy` is given.
+	// bought at today's price for that term, with its own early cancellation policy or, without one, the
+	// only price of that term. Naming the current term changes nothing. A term an item does not sell is
+	// refused with 409 `BILLING_RENEWAL_PRICE_UNAVAILABLE` and `meta.subscription_item_id`; prices the
+	// rule cannot choose between, with 409 `BILLING_RENEWAL_OPTION_AMBIGUOUS` unless
+	// `early_cancellation_policy` is given.
 	//
 	// List the terms on offer with the renewal options operation.
 	IntervalCount OptInt `json:"interval_count"`
 	// The unit interval_count counts in.
 	Interval OptRenewRequestInterval `json:"interval"`
-	// With `interval` and `interval_count`, renews every item at its price of that term with this
+	// With `interval` and `interval_count`, renews every item at its price of that term with this early
 	// cancellation policy.
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
-	PaymentMethodID    OptUUID               `json:"payment_method_id"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	PaymentMethodID         OptUUID                    `json:"payment_method_id"`
 	// Whether to pay from the balance, with or without `payment_method_id`.
 	UseBalance OptBool `json:"use_balance"`
 	// Whether to pay from eligible credit grants before the balance.
@@ -20052,9 +19412,9 @@ func (s *RenewRequest) GetInterval() OptRenewRequestInterval {
 	return s.Interval
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *RenewRequest) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *RenewRequest) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetPaymentMethodID returns the value of PaymentMethodID.
@@ -20097,9 +19457,9 @@ func (s *RenewRequest) SetInterval(val OptRenewRequestInterval) {
 	s.Interval = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *RenewRequest) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *RenewRequest) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetPaymentMethodID sets the value of PaymentMethodID.
@@ -20172,7 +19532,7 @@ func (s *RenewRequestInterval) UnmarshalText(data []byte) error {
 }
 
 // One term the whole subscription can renew for. Every continuing licensed item renews at it; items
-// with an open cancellation end with the current term and are left out.
+// with an in-progress cancellation are left out.
 // Ref: #/components/schemas/RenewalOption
 type RenewalOption struct {
 	Interval RenewalOptionInterval `json:"interval"`
@@ -20301,9 +19661,9 @@ type RenewalOptionItem struct {
 	// The price the item renews at; null on the current option, which keeps the agreed amount.
 	PriceID NilUUID `json:"price_id"`
 	// One period of this item, before tax and discounts.
-	Amount             Money                 `json:"amount"`
-	CancellationPolicy OptCancellationPolicy `json:"cancellation_policy"`
-	RefundPolicy       OptRefundPolicy       `json:"refund_policy"`
+	Amount                  Money                      `json:"amount"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	RefundPolicy            OptRefundPolicy            `json:"refund_policy"`
 	// Refund policy `short_rate` only.
 	ShortRateMultiplier OptString `json:"short_rate_multiplier"`
 	// Refund policy `short_rate` only.
@@ -20333,9 +19693,9 @@ func (s *RenewalOptionItem) GetAmount() Money {
 	return s.Amount
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *RenewalOptionItem) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *RenewalOptionItem) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetRefundPolicy returns the value of RefundPolicy.
@@ -20388,9 +19748,9 @@ func (s *RenewalOptionItem) SetAmount(val Money) {
 	s.Amount = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *RenewalOptionItem) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *RenewalOptionItem) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetRefundPolicy sets the value of RefundPolicy.
@@ -21441,12 +20801,11 @@ func (s *StatementType) UnmarshalText(data []byte) error {
 	}
 }
 
-// A billing relationship that renews as a whole, as a Stripe subscription: one term, one renewal date,
-// one automatic renewal setting and one service state for all of its items. The owning service decides
-// which order lines form one subscription, such as a machine and the volumes and elastic IP bought
-// with it; a resource bought on its own has its own. A purchase creates pending subscriptions and
-// items whose IDs are returned on the order items and stay the same through checkout, delivery,
-// renewals and changes.
+// A billing relationship that renews as a whole: one term, one renewal date, one automatic renewal
+// setting and one service state for all of its items. The owning service decides which order lines
+// form one subscription, such as a machine and the volumes and elastic IP bought with it; a resource
+// bought on its own has its own. A purchase creates pending subscriptions and items whose IDs are
+// returned on the order items and stay the same through checkout, delivery, renewals and changes.
 //
 // Pending and provisioning subscriptions grant no service. A subscription becomes provisioning when
 // the owning service accepts the order, and active, or trialing during a free trial, when the service
@@ -21760,7 +21119,7 @@ func (s *Subscription) SetEndedAt(val OptNilDateTime) {
 	s.EndedAt = val
 }
 
-// Settings of a subscription a purchase opens, as Stripe Checkout's subscription_data.
+// Settings of a subscription a purchase opens.
 // Ref: #/components/schemas/SubscriptionData
 type SubscriptionData struct {
 	// A free trial of this many days; null without one or when given as `trial_end`.
@@ -21897,9 +21256,8 @@ func (s *SubscriptionInterval) UnmarshalText(data []byte) error {
 	}
 }
 
-// One priced part of a subscription, as a Stripe subscription item, such as the instance, a volume or
-// the bandwidth of an elastic IP. It renews with its subscription and can be changed or canceled
-// alone.
+// One priced part of a subscription, such as the instance, a volume or the bandwidth of an elastic IP.
+// It renews with its subscription and can be changed or canceled alone through its owning service.
 // Ref: #/components/schemas/SubscriptionItem
 type SubscriptionItem struct {
 	ID             uuid.UUID `json:"id"`
@@ -21922,9 +21280,9 @@ type SubscriptionItem struct {
 	// Whether new account discounts may apply to this item in future renewals. A fixed operator renewal
 	// agreement disables automatic discounts; catalog repricing or a newly selected purchase agreement
 	// enables them.
-	RenewalDiscountsEnabled OptBool               `json:"renewal_discounts_enabled"`
-	CancellationPolicy      OptCancellationPolicy `json:"cancellation_policy"`
-	RefundPolicy            OptRefundPolicy       `json:"refund_policy"`
+	RenewalDiscountsEnabled OptBool                    `json:"renewal_discounts_enabled"`
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	RefundPolicy            OptRefundPolicy            `json:"refund_policy"`
 	// Refund policy `short_rate` only, as on the price bought.
 	ShortRateMultiplier OptString `json:"short_rate_multiplier"`
 	// Refund policy `short_rate` only, as on the price bought.
@@ -21947,8 +21305,8 @@ type SubscriptionItem struct {
 	Coupon                      OptObjectIdentity               `json:"coupon"`
 	DiscountedRenewalsRemaining OptInt                          `json:"discounted_renewals_remaining"`
 	// The order item that created it.
-	OrderItemID         OptUUID                                `json:"order_item_id"`
-	CancellationSession OptSubscriptionItemCancellationSession `json:"cancellation_session"`
+	OrderItemID  OptUUID                         `json:"order_item_id"`
+	Cancellation OptSubscriptionItemCancellation `json:"cancellation"`
 	// The accepted period-end change scheduled for this item; null when there is none.
 	ScheduledChange OptNilScheduledChange `json:"scheduled_change"`
 	CreatedAt       OptDateTime           `json:"created_at"`
@@ -22024,9 +21382,9 @@ func (s *SubscriptionItem) GetRenewalDiscountsEnabled() OptBool {
 	return s.RenewalDiscountsEnabled
 }
 
-// GetCancellationPolicy returns the value of CancellationPolicy.
-func (s *SubscriptionItem) GetCancellationPolicy() OptCancellationPolicy {
-	return s.CancellationPolicy
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *SubscriptionItem) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
 }
 
 // GetRefundPolicy returns the value of RefundPolicy.
@@ -22094,9 +21452,9 @@ func (s *SubscriptionItem) GetOrderItemID() OptUUID {
 	return s.OrderItemID
 }
 
-// GetCancellationSession returns the value of CancellationSession.
-func (s *SubscriptionItem) GetCancellationSession() OptSubscriptionItemCancellationSession {
-	return s.CancellationSession
+// GetCancellation returns the value of Cancellation.
+func (s *SubscriptionItem) GetCancellation() OptSubscriptionItemCancellation {
+	return s.Cancellation
 }
 
 // GetScheduledChange returns the value of ScheduledChange.
@@ -22194,9 +21552,9 @@ func (s *SubscriptionItem) SetRenewalDiscountsEnabled(val OptBool) {
 	s.RenewalDiscountsEnabled = val
 }
 
-// SetCancellationPolicy sets the value of CancellationPolicy.
-func (s *SubscriptionItem) SetCancellationPolicy(val OptCancellationPolicy) {
-	s.CancellationPolicy = val
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *SubscriptionItem) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
 }
 
 // SetRefundPolicy sets the value of RefundPolicy.
@@ -22264,9 +21622,9 @@ func (s *SubscriptionItem) SetOrderItemID(val OptUUID) {
 	s.OrderItemID = val
 }
 
-// SetCancellationSession sets the value of CancellationSession.
-func (s *SubscriptionItem) SetCancellationSession(val OptSubscriptionItemCancellationSession) {
-	s.CancellationSession = val
+// SetCancellation sets the value of Cancellation.
+func (s *SubscriptionItem) SetCancellation(val OptSubscriptionItemCancellation) {
+	s.Cancellation = val
 }
 
 // SetScheduledChange sets the value of ScheduledChange.
@@ -22304,203 +21662,170 @@ func (s *SubscriptionItem) SetCoolingOffRevocationReason(val OptNilCoolingOffRev
 	s.CoolingOffRevocationReason = val
 }
 
-// The latest Cancellation Session including the subscription item, with this item's entry: `id` is the
-// session item entry and `cancellation_session_id` is the session. `scheduled_at` is the intended
-// release time and `effective_at` is the confirmed end of service.
-// Ref: #/components/schemas/SubscriptionItemCancellationSession
-type SubscriptionItemCancellationSession struct {
-	// The session item entry ID (`CancellationSessionItem.id`).
+// The latest cancellation including the subscription item, with this item's entry: `id` is the
+// cancellation item entry (`CancellationItem.id`) and `cancellation_id` is the cancellation
+// (`Cancellation.id`). `effective_at` is the confirmed end of service.
+// Ref: #/components/schemas/SubscriptionItemCancellation
+type SubscriptionItemCancellation struct {
+	// The cancellation item entry ID (`CancellationItem.id`).
 	ID uuid.UUID `json:"id"`
-	// The Cancellation Session this entry belongs to, with the other items released together.
-	CancellationSessionID uuid.UUID                 `json:"cancellation_session_id"`
-	SubscriptionItemID    uuid.UUID                 `json:"subscription_item_id"`
-	Status                CancellationSessionStatus `json:"status"`
-	Mode                  NilCancellationMode       `json:"mode"`
-	Reason                NilString                 `json:"reason"`
-	ConfirmedAt           NilDateTime               `json:"confirmed_at"`
-	// The release time fixed when this session was confirmed. Later changes to subscription terms do not
-	// move it.
-	ScheduledAt      NilDateTime                 `json:"scheduled_at"`
-	ReleaseStartedAt NilDateTime                 `json:"release_started_at"`
-	EffectiveAt      NilDateTime                 `json:"effective_at"`
-	CompletedAt      NilDateTime                 `json:"completed_at"`
-	CanceledAt       NilDateTime                 `json:"canceled_at"`
-	FailedAt         NilDateTime                 `json:"failed_at"`
-	RefundPolicy     NilCancellationRefundPolicy `json:"refund_policy"`
+	// The cancellation this entry belongs to, with the other items released together.
+	CancellationID     uuid.UUID          `json:"cancellation_id"`
+	SubscriptionItemID uuid.UUID          `json:"subscription_item_id"`
+	Status             CancellationStatus `json:"status"`
+	Reason             NilString          `json:"reason"`
+	// When the cancellation was requested and confirmed.
+	RequestedAt time.Time `json:"requested_at"`
+	// The second the refund is computed as of.
+	ProrationDate time.Time                   `json:"proration_date"`
+	EffectiveAt   NilDateTime                 `json:"effective_at"`
+	CompletedAt   NilDateTime                 `json:"completed_at"`
+	CanceledAt    NilDateTime                 `json:"canceled_at"`
+	RefundPolicy  NilCancellationRefundPolicy `json:"refund_policy"`
 	// Whether a cooling-off window applied to this item.
 	CoolingOffApplied bool `json:"cooling_off_applied"`
-	// The refund policy that actually applied to this item, or null before confirmation.
-	AppliedRefundPolicy NilAppliedRefundPolicy `json:"applied_refund_policy"`
-	FailureCode         NilString              `json:"failure_code"`
+	// The refund policy that actually applied to this item.
+	AppliedRefundPolicy AppliedRefundPolicy `json:"applied_refund_policy"`
+	FailureCode         NilString           `json:"failure_code"`
 }
 
 // GetID returns the value of ID.
-func (s *SubscriptionItemCancellationSession) GetID() uuid.UUID {
+func (s *SubscriptionItemCancellation) GetID() uuid.UUID {
 	return s.ID
 }
 
-// GetCancellationSessionID returns the value of CancellationSessionID.
-func (s *SubscriptionItemCancellationSession) GetCancellationSessionID() uuid.UUID {
-	return s.CancellationSessionID
+// GetCancellationID returns the value of CancellationID.
+func (s *SubscriptionItemCancellation) GetCancellationID() uuid.UUID {
+	return s.CancellationID
 }
 
 // GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *SubscriptionItemCancellationSession) GetSubscriptionItemID() uuid.UUID {
+func (s *SubscriptionItemCancellation) GetSubscriptionItemID() uuid.UUID {
 	return s.SubscriptionItemID
 }
 
 // GetStatus returns the value of Status.
-func (s *SubscriptionItemCancellationSession) GetStatus() CancellationSessionStatus {
+func (s *SubscriptionItemCancellation) GetStatus() CancellationStatus {
 	return s.Status
 }
 
-// GetMode returns the value of Mode.
-func (s *SubscriptionItemCancellationSession) GetMode() NilCancellationMode {
-	return s.Mode
-}
-
 // GetReason returns the value of Reason.
-func (s *SubscriptionItemCancellationSession) GetReason() NilString {
+func (s *SubscriptionItemCancellation) GetReason() NilString {
 	return s.Reason
 }
 
-// GetConfirmedAt returns the value of ConfirmedAt.
-func (s *SubscriptionItemCancellationSession) GetConfirmedAt() NilDateTime {
-	return s.ConfirmedAt
+// GetRequestedAt returns the value of RequestedAt.
+func (s *SubscriptionItemCancellation) GetRequestedAt() time.Time {
+	return s.RequestedAt
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SubscriptionItemCancellationSession) GetScheduledAt() NilDateTime {
-	return s.ScheduledAt
-}
-
-// GetReleaseStartedAt returns the value of ReleaseStartedAt.
-func (s *SubscriptionItemCancellationSession) GetReleaseStartedAt() NilDateTime {
-	return s.ReleaseStartedAt
+// GetProrationDate returns the value of ProrationDate.
+func (s *SubscriptionItemCancellation) GetProrationDate() time.Time {
+	return s.ProrationDate
 }
 
 // GetEffectiveAt returns the value of EffectiveAt.
-func (s *SubscriptionItemCancellationSession) GetEffectiveAt() NilDateTime {
+func (s *SubscriptionItemCancellation) GetEffectiveAt() NilDateTime {
 	return s.EffectiveAt
 }
 
 // GetCompletedAt returns the value of CompletedAt.
-func (s *SubscriptionItemCancellationSession) GetCompletedAt() NilDateTime {
+func (s *SubscriptionItemCancellation) GetCompletedAt() NilDateTime {
 	return s.CompletedAt
 }
 
 // GetCanceledAt returns the value of CanceledAt.
-func (s *SubscriptionItemCancellationSession) GetCanceledAt() NilDateTime {
+func (s *SubscriptionItemCancellation) GetCanceledAt() NilDateTime {
 	return s.CanceledAt
 }
 
-// GetFailedAt returns the value of FailedAt.
-func (s *SubscriptionItemCancellationSession) GetFailedAt() NilDateTime {
-	return s.FailedAt
-}
-
 // GetRefundPolicy returns the value of RefundPolicy.
-func (s *SubscriptionItemCancellationSession) GetRefundPolicy() NilCancellationRefundPolicy {
+func (s *SubscriptionItemCancellation) GetRefundPolicy() NilCancellationRefundPolicy {
 	return s.RefundPolicy
 }
 
 // GetCoolingOffApplied returns the value of CoolingOffApplied.
-func (s *SubscriptionItemCancellationSession) GetCoolingOffApplied() bool {
+func (s *SubscriptionItemCancellation) GetCoolingOffApplied() bool {
 	return s.CoolingOffApplied
 }
 
 // GetAppliedRefundPolicy returns the value of AppliedRefundPolicy.
-func (s *SubscriptionItemCancellationSession) GetAppliedRefundPolicy() NilAppliedRefundPolicy {
+func (s *SubscriptionItemCancellation) GetAppliedRefundPolicy() AppliedRefundPolicy {
 	return s.AppliedRefundPolicy
 }
 
 // GetFailureCode returns the value of FailureCode.
-func (s *SubscriptionItemCancellationSession) GetFailureCode() NilString {
+func (s *SubscriptionItemCancellation) GetFailureCode() NilString {
 	return s.FailureCode
 }
 
 // SetID sets the value of ID.
-func (s *SubscriptionItemCancellationSession) SetID(val uuid.UUID) {
+func (s *SubscriptionItemCancellation) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
-// SetCancellationSessionID sets the value of CancellationSessionID.
-func (s *SubscriptionItemCancellationSession) SetCancellationSessionID(val uuid.UUID) {
-	s.CancellationSessionID = val
+// SetCancellationID sets the value of CancellationID.
+func (s *SubscriptionItemCancellation) SetCancellationID(val uuid.UUID) {
+	s.CancellationID = val
 }
 
 // SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *SubscriptionItemCancellationSession) SetSubscriptionItemID(val uuid.UUID) {
+func (s *SubscriptionItemCancellation) SetSubscriptionItemID(val uuid.UUID) {
 	s.SubscriptionItemID = val
 }
 
 // SetStatus sets the value of Status.
-func (s *SubscriptionItemCancellationSession) SetStatus(val CancellationSessionStatus) {
+func (s *SubscriptionItemCancellation) SetStatus(val CancellationStatus) {
 	s.Status = val
 }
 
-// SetMode sets the value of Mode.
-func (s *SubscriptionItemCancellationSession) SetMode(val NilCancellationMode) {
-	s.Mode = val
-}
-
 // SetReason sets the value of Reason.
-func (s *SubscriptionItemCancellationSession) SetReason(val NilString) {
+func (s *SubscriptionItemCancellation) SetReason(val NilString) {
 	s.Reason = val
 }
 
-// SetConfirmedAt sets the value of ConfirmedAt.
-func (s *SubscriptionItemCancellationSession) SetConfirmedAt(val NilDateTime) {
-	s.ConfirmedAt = val
+// SetRequestedAt sets the value of RequestedAt.
+func (s *SubscriptionItemCancellation) SetRequestedAt(val time.Time) {
+	s.RequestedAt = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SubscriptionItemCancellationSession) SetScheduledAt(val NilDateTime) {
-	s.ScheduledAt = val
-}
-
-// SetReleaseStartedAt sets the value of ReleaseStartedAt.
-func (s *SubscriptionItemCancellationSession) SetReleaseStartedAt(val NilDateTime) {
-	s.ReleaseStartedAt = val
+// SetProrationDate sets the value of ProrationDate.
+func (s *SubscriptionItemCancellation) SetProrationDate(val time.Time) {
+	s.ProrationDate = val
 }
 
 // SetEffectiveAt sets the value of EffectiveAt.
-func (s *SubscriptionItemCancellationSession) SetEffectiveAt(val NilDateTime) {
+func (s *SubscriptionItemCancellation) SetEffectiveAt(val NilDateTime) {
 	s.EffectiveAt = val
 }
 
 // SetCompletedAt sets the value of CompletedAt.
-func (s *SubscriptionItemCancellationSession) SetCompletedAt(val NilDateTime) {
+func (s *SubscriptionItemCancellation) SetCompletedAt(val NilDateTime) {
 	s.CompletedAt = val
 }
 
 // SetCanceledAt sets the value of CanceledAt.
-func (s *SubscriptionItemCancellationSession) SetCanceledAt(val NilDateTime) {
+func (s *SubscriptionItemCancellation) SetCanceledAt(val NilDateTime) {
 	s.CanceledAt = val
 }
 
-// SetFailedAt sets the value of FailedAt.
-func (s *SubscriptionItemCancellationSession) SetFailedAt(val NilDateTime) {
-	s.FailedAt = val
-}
-
 // SetRefundPolicy sets the value of RefundPolicy.
-func (s *SubscriptionItemCancellationSession) SetRefundPolicy(val NilCancellationRefundPolicy) {
+func (s *SubscriptionItemCancellation) SetRefundPolicy(val NilCancellationRefundPolicy) {
 	s.RefundPolicy = val
 }
 
 // SetCoolingOffApplied sets the value of CoolingOffApplied.
-func (s *SubscriptionItemCancellationSession) SetCoolingOffApplied(val bool) {
+func (s *SubscriptionItemCancellation) SetCoolingOffApplied(val bool) {
 	s.CoolingOffApplied = val
 }
 
 // SetAppliedRefundPolicy sets the value of AppliedRefundPolicy.
-func (s *SubscriptionItemCancellationSession) SetAppliedRefundPolicy(val NilAppliedRefundPolicy) {
+func (s *SubscriptionItemCancellation) SetAppliedRefundPolicy(val AppliedRefundPolicy) {
 	s.AppliedRefundPolicy = val
 }
 
 // SetFailureCode sets the value of FailureCode.
-func (s *SubscriptionItemCancellationSession) SetFailureCode(val NilString) {
+func (s *SubscriptionItemCancellation) SetFailureCode(val NilString) {
 	s.FailureCode = val
 }
 
@@ -22927,9 +22252,8 @@ type TopUp struct {
 	// The amount charged in `presentment_currency`, as shown on the customer's statement.
 	PresentmentAmount OptMoney `json:"presentment_amount"`
 	// Why the gateway declined it; present with `failed`. The gateway's code unchanged: the issuer's
-	// decline code when there is one (Stripe decline_code, such as insufficient_funds), otherwise the
-	// gateway's error code (Stripe code, such as card_declined). Treat an unknown value as a generic
-	// decline.
+	// decline code when there is one (such as `insufficient_funds`), otherwise the gateway's error code
+	// (such as `card_declined`). Treat an unknown value as a generic decline.
 	FailureReason OptString `json:"failure_reason"`
 	// The customer's next step while the top-up is `pending` and the gateway awaits them, as the gateway
 	// currently reports it. Returned by create-top-up and get-top-up, not by list-top-ups, and absent once
@@ -23298,9 +22622,8 @@ type Transaction struct {
 	PaymentGateway     OptString                    `json:"payment_gateway"`
 	MethodType         OptString                    `json:"method_type"`
 	// Why it failed; present with `failed`. For a declined gateway payment, the gateway's code unchanged:
-	// the issuer's decline code when there is one (Stripe decline_code, such as insufficient_funds),
-	// otherwise the gateway's error code (Stripe code, such as card_declined). Treat an unknown value as a
-	// generic decline.
+	// the issuer's decline code when there is one (such as `insufficient_funds`), otherwise the gateway's
+	// error code (such as `card_declined`). Treat an unknown value as a generic decline.
 	FailureReason    OptString       `json:"failure_reason"`
 	SettledAt        OptDateTime     `json:"settled_at"`
 	ID               uuid.UUID       `json:"id"`
@@ -23728,8 +23051,9 @@ type TrialEndBehavior struct {
 	// payment. `create_invoice`: as `pause`, and an invoice for the first paid period is issued to pay.
 	MissingPaymentMethod TrialEndBehaviorMissingPaymentMethod `json:"missing_payment_method"`
 	// How long a subscription stopped at the end of its trial keeps its resources before they are
-	// reclaimed; null for the platform's retention period. Must be null with `cancel`, which releases the
-	// resources when the trial ends.
+	// reclaimed; null falls back to the plan's retention period (`Plan.retention_seconds`), then the
+	// platform default retention period. Must be null with `cancel`, which releases the resources when the
+	// trial ends.
 	RetentionSeconds NilInt64 `json:"retention_seconds"`
 }
 
@@ -24136,7 +23460,7 @@ func (s *TrialOfferItem) SetUnitLabel(val OptString) {
 	s.UnitLabel = val
 }
 
-// How a free trial ends, as Stripe's trial_settings.
+// How a free trial ends.
 // Ref: #/components/schemas/TrialSettings
 type TrialSettings struct {
 	EndBehavior TrialEndBehavior `json:"end_behavior"`

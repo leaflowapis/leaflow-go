@@ -296,8 +296,9 @@ var (
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn6AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"POST":   "Authorization,Content-Type",
 	}
 	rn562AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
@@ -4474,13 +4475,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				if len(elem) == 0 {
 					// Leaf node.
 					switch r.Method {
+					case "DELETE":
+						s.handleDeleteEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					case "GET":
 						s.handleGetEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					case "POST":
 						s.handleCreateEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET,POST",
+							allowedMethods: "DELETE,GET,POST",
 							allowedHeaders: rn6AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
@@ -16426,6 +16429,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				if len(elem) == 0 {
 					// Leaf node.
 					switch method {
+					case "DELETE":
+						r.name = DeleteEnablementOperation
+						r.summary = "Disable OKData"
+						r.operationID = "delete-enablement"
+						r.operationGroup = ""
+						r.pathPattern = "/api/v1/enablement"
+						r.args = args
+						r.count = 0
+						return r, true
 					case "GET":
 						r.name = GetEnablementOperation
 						r.summary = "Get OKData enablement"

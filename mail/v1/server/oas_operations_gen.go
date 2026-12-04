@@ -9,6 +9,7 @@ const (
 	BatchUpdateMessagesOperation OperationName = "BatchUpdateMessages"
 	CreateEnablementOperation    OperationName = "CreateEnablement"
 	CreateInboxOperation         OperationName = "CreateInbox"
+	DeleteEnablementOperation    OperationName = "DeleteEnablement"
 	DeleteMessageOperation       OperationName = "DeleteMessage"
 	DownloadAttachmentOperation  OperationName = "DownloadAttachment"
 	DownloadMessageRawOperation  OperationName = "DownloadMessageRaw"

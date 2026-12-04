@@ -147,6 +147,17 @@ type Handler interface {
 	//
 	// POST /v1/videos
 	CreateVideo(ctx context.Context, req *VideoCreateRequest) (CreateVideoRes, error)
+	// DeleteEnablement implements delete-enablement operation.
+	//
+	// Immediately disables the model platform enablement for this project and cancels its metered Billing
+	// subscription. The forwarding endpoints stop accepting requests once disabled; usage accrued before
+	// cancellation is billed as usual. The service can be enabled again later with `create-enablement`.
+	//
+	// Refused with 409 when no active enablement can be disabled (for a `pending` enablement awaiting
+	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
+	//
+	// DELETE /api/v1/enablement
+	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
 	// DisableAPIKey implements disable-api-key operation.
 	//
 	// A temporary measure; the key may be enabled again at any time. Use revocation to invalidate it

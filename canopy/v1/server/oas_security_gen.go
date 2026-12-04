@@ -58,6 +58,7 @@ var operationRolesBearerAuth = map[string][]string{
 	CreateSystemOneOperation:           []string{},
 	CreateTranscriptionOperation:       []string{},
 	CreateVideoOperation:               []string{},
+	DeleteEnablementOperation:          []string{},
 	DisableAPIKeyOperation:             []string{},
 	EnableAPIKeyOperation:              []string{},
 	GenerateContentOperation:           []string{},

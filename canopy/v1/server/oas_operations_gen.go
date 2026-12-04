@@ -20,6 +20,7 @@ const (
 	CreateSystemOneOperation           OperationName = "CreateSystemOne"
 	CreateTranscriptionOperation       OperationName = "CreateTranscription"
 	CreateVideoOperation               OperationName = "CreateVideo"
+	DeleteEnablementOperation          OperationName = "DeleteEnablement"
 	DisableAPIKeyOperation             OperationName = "DisableAPIKey"
 	EnableAPIKeyOperation              OperationName = "EnableAPIKey"
 	GenerateContentOperation           OperationName = "GenerateContent"

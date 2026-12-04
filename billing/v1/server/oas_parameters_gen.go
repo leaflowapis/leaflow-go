@@ -147,71 +147,6 @@ func decodeCancelTopUpParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// ConfirmCancellationSessionParams is parameters of confirm-cancellation-session operation.
-type ConfirmCancellationSessionParams struct {
-	CancellationSessionId uuid.UUID
-}
-
-func unpackConfirmCancellationSessionParams(packed middleware.Parameters) (params ConfirmCancellationSessionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellationSessionId",
-			In:   "path",
-		}
-		params.CancellationSessionId = packed[key].(uuid.UUID)
-	}
-	return params
-}
-
-func decodeConfirmCancellationSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params ConfirmCancellationSessionParams, _ error) {
-	// Decode path: cancellationSessionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "cancellationSessionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToUUID(val)
-				if err != nil {
-					return err
-				}
-
-				params.CancellationSessionId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellationSessionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ConfirmCheckoutSessionParams is parameters of confirm-checkout-session operation.
 type ConfirmCheckoutSessionParams struct {
 	CheckoutSessionId uuid.UUID
@@ -335,71 +270,6 @@ func decodeCreateContactParams(args [1]string, argsEscaped bool, r *http.Request
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "accountId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// DeleteCancellationSessionParams is parameters of delete-cancellation-session operation.
-type DeleteCancellationSessionParams struct {
-	CancellationSessionId uuid.UUID
-}
-
-func unpackDeleteCancellationSessionParams(packed middleware.Parameters) (params DeleteCancellationSessionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellationSessionId",
-			In:   "path",
-		}
-		params.CancellationSessionId = packed[key].(uuid.UUID)
-	}
-	return params
-}
-
-func decodeDeleteCancellationSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteCancellationSessionParams, _ error) {
-	// Decode path: cancellationSessionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "cancellationSessionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToUUID(val)
-				if err != nil {
-					return err
-				}
-
-				params.CancellationSessionId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellationSessionId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1311,71 +1181,6 @@ func decodeDownloadMonthlyStatementPdfParams(args [0]string, argsEscaped bool, r
 	return params, nil
 }
 
-// ExpireCancellationSessionParams is parameters of expire-cancellation-session operation.
-type ExpireCancellationSessionParams struct {
-	CancellationSessionId uuid.UUID
-}
-
-func unpackExpireCancellationSessionParams(packed middleware.Parameters) (params ExpireCancellationSessionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "cancellationSessionId",
-			In:   "path",
-		}
-		params.CancellationSessionId = packed[key].(uuid.UUID)
-	}
-	return params
-}
-
-func decodeExpireCancellationSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params ExpireCancellationSessionParams, _ error) {
-	// Decode path: cancellationSessionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "cancellationSessionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToUUID(val)
-				if err != nil {
-					return err
-				}
-
-				params.CancellationSessionId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellationSessionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ExpireCheckoutSessionParams is parameters of expire-checkout-session operation.
 type ExpireCheckoutSessionParams struct {
 	CheckoutSessionId uuid.UUID
@@ -1571,24 +1376,24 @@ func decodeGetBillingAccountParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// GetCancellationSessionParams is parameters of get-cancellation-session operation.
-type GetCancellationSessionParams struct {
-	CancellationSessionId uuid.UUID
+// GetCancellationParams is parameters of get-cancellation operation.
+type GetCancellationParams struct {
+	CancellationId uuid.UUID
 }
 
-func unpackGetCancellationSessionParams(packed middleware.Parameters) (params GetCancellationSessionParams) {
+func unpackGetCancellationParams(packed middleware.Parameters) (params GetCancellationParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellationSessionId",
+			Name: "cancellationId",
 			In:   "path",
 		}
-		params.CancellationSessionId = packed[key].(uuid.UUID)
+		params.CancellationId = packed[key].(uuid.UUID)
 	}
 	return params
 }
 
-func decodeGetCancellationSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params GetCancellationSessionParams, _ error) {
-	// Decode path: cancellationSessionId.
+func decodeGetCancellationParams(args [1]string, argsEscaped bool, r *http.Request) (params GetCancellationParams, _ error) {
+	// Decode path: cancellationId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1600,7 +1405,7 @@ func decodeGetCancellationSessionParams(args [1]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "cancellationSessionId",
+				Param:   "cancellationId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1617,7 +1422,7 @@ func decodeGetCancellationSessionParams(args [1]string, argsEscaped bool, r *htt
 					return err
 				}
 
-				params.CancellationSessionId = c
+				params.CancellationId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1628,7 +1433,7 @@ func decodeGetCancellationSessionParams(args [1]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellationSessionId",
+			Name: "cancellationId",
 			In:   "path",
 			Err:  err,
 		}
@@ -5086,8 +4891,8 @@ func decodeListBillingAccountsParams(args [0]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// ListCancellationSessionsParams is parameters of list-cancellation-sessions operation.
-type ListCancellationSessionsParams struct {
+// ListCancellationsParams is parameters of list-cancellations operation.
+type ListCancellationsParams struct {
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -5099,18 +4904,18 @@ type ListCancellationSessionsParams struct {
 	// account you own or have you as a member, and a member sees the records of the project that the owner
 	// of its current billing account sees.
 	ProjectIds []uuid.UUID `json:",omitempty"`
-	// Only sessions belonging to this service.
+	// Only cancellations belonging to this service.
 	ProductID OptProductId `json:",omitempty,omitzero"`
-	// Only sessions that include an item of this subscription.
+	// Only cancellations that include an item of this subscription.
 	SubscriptionID OptUUID `json:",omitempty,omitzero"`
-	// Only sessions that include this subscription item.
+	// Only cancellations that include this subscription item.
 	SubscriptionItemID OptUUID `json:",omitempty,omitzero"`
-	// Only sessions in these statuses; omit for every status. `active` is an alias for `requested`,
-	// `scheduled`, or `releasing`. Comma-separated, for example `status=active,failed`.
-	Status []CancellationSessionStatusFilter `json:",omitempty"`
+	// Only cancellations in these statuses; omit for every status. Comma-separated, for example
+	// `status=releasing,completed`.
+	Status []CancellationStatus `json:",omitempty"`
 }
 
-func unpackListCancellationSessionsParams(packed middleware.Parameters) (params ListCancellationSessionsParams) {
+func unpackListCancellationsParams(packed middleware.Parameters) (params ListCancellationsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "page",
@@ -5180,13 +4985,13 @@ func unpackListCancellationSessionsParams(packed middleware.Parameters) (params 
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.([]CancellationSessionStatusFilter)
+			params.Status = v.([]CancellationStatus)
 		}
 	}
 	return params
 }
 
-func decodeListCancellationSessionsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListCancellationSessionsParams, _ error) {
+func decodeListCancellationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListCancellationsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Set default value for query: page.
 	{
@@ -5591,7 +5396,7 @@ func decodeListCancellationSessionsParams(args [0]string, argsEscaped bool, r *h
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				params.Status = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotStatusVal CancellationSessionStatusFilter
+					var paramsDotStatusVal CancellationStatus
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -5603,7 +5408,7 @@ func decodeListCancellationSessionsParams(args [0]string, argsEscaped bool, r *h
 							return err
 						}
 
-						paramsDotStatusVal = CancellationSessionStatusFilter(c)
+						paramsDotStatusVal = CancellationStatus(c)
 						return nil
 					}(); err != nil {
 						return err
@@ -5621,7 +5426,7 @@ func decodeListCancellationSessionsParams(args [0]string, argsEscaped bool, r *h
 				if err := (validate.Array{
 					MinLength:    1,
 					MinLengthSet: true,
-					MaxLength:    9,
+					MaxLength:    3,
 					MaxLengthSet: true,
 				}).ValidateLength(len(params.Status)); err != nil {
 					return errors.Wrap(err, "array")

@@ -39,6 +39,7 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 var operationRolesAccessTokenAuth = map[string][]string{
 	CancelMembershipDowngradeOperation:    []string{},
 	CreateMembershipOperation:             []string{},
+	DeleteMembershipOperation:             []string{},
 	GetMembershipOperation:                []string{},
 	ListMembershipPeriodsOperation:        []string{},
 	ListMembershipUpgradeOptionsOperation: []string{},

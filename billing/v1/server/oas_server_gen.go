@@ -21,9 +21,10 @@ type Handler interface {
 	// with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Repeating the cancellation does not refund
 	// twice.
 	//
-	// An accepted order is canceled by its owning service, and delivered items through cancellation of
-	// their subscription items. Refunds are previewed with `preview-order-refund`. Open to the owner of
-	// the order's billing account and to members of its project.
+	// An accepted order is canceled by its owning service, and delivered items are ended by deleting or
+	// disabling the resource through its owning service. Refunds are previewed with
+	// `preview-order-refund`. Open to the owner of the order's billing account and to members of its
+	// project.
 	//
 	// POST /api/v1/orders/{orderId}:cancel
 	CancelOrder(ctx context.Context, req OptOrderCancel, params CancelOrderParams) (CancelOrderRes, error)
@@ -40,20 +41,6 @@ type Handler interface {
 	//
 	// POST /api/v1/top-ups/{topUpId}:cancel
 	CancelTopUp(ctx context.Context, params CancelTopUpParams) (CancelTopUpRes, error)
-	// ConfirmCancellationSession implements confirm-cancellation-session operation.
-	//
-	// Confirms an `open` Cancellation Session with the chosen cancellation mode, and optionally
-	// `proration_date` (for `immediate`) and `expected_refundable_amount` from the preview, transitioning
-	// it to `requested` (for `immediate`) or `scheduled` (for `period_end`). Confirming an
-	// already-confirmed session again with the same parameters returns it unchanged; different parameters
-	// are refused with 409 `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with
-	// 409 `BILLING_CANCELLATION_SESSION_EXPIRED`.
-	//
-	// Open to the user who requested the session, the owner of its current billing account, and members of
-	// its project with the project permission `billing:finance.manage`.
-	//
-	// POST /api/v1/cancellation-sessions/{cancellationSessionId}:confirm
-	ConfirmCancellationSession(ctx context.Context, req *CancellationSessionConfirm, params ConfirmCancellationSessionParams) (ConfirmCancellationSessionRes, error)
 	// ConfirmCheckoutSession implements confirm-checkout-session operation.
 	//
 	// Completes an open session under the choices saved on it: its promotion code, or otherwise the best
@@ -82,70 +69,6 @@ type Handler interface {
 	//
 	// POST /api/v1/billing-accounts
 	CreateBillingAccount(ctx context.Context, req *BillingAccountCreate) (*BillingAccount, error)
-	// CreateCancellationSession implements create-cancellation-session operation.
-	//
-	// Creates and immediately confirms an `automatic` Cancellation Session ending subscription items of
-	// one service together, from one subscription or several. Deleting a resource is an `immediate`
-	// cancellation of every item released with it, such as a server with its disks or an address with its
-	// bandwidth. Open to the owner of the items' current billing account and to members of their project
-	// with the project permission `billing:finance.manage`.
-	//
-	// The owning service releases the resources at once for `immediate`, or at `scheduled_at`, the end of
-	// the subscription's current term, for `period_end`; until then the items are left out of renewals.
-	// When release is confirmed, the unused value is returned to the original payment sources under each
-	// item's refund terms. For `immediate` the refund is computed as of `proration_date` and is not
-	// reduced by service used during release. Metered usage is charged until release. A subscription whose
-	// continuing items all end is canceled.
-	//
-	// `mode` must be allowed for every item. A licensed item ends `period_end` while its subscription's
-	// paid term lasts, and `immediate` unless its terms allow only the end of the paid term and that term
-	// has not ended. During a free trial a licensed item ends either way whatever its terms, `period_end`
-	// meaning the end of the trial, and nothing is refunded. For `period_end` the paid terms of all
-	// licensed items must end at the same time. Confirming the session fixes that time in `scheduled_at`;
-	// later changes to subscription terms do not move it. Metered and one-time items have no paid term:
-	// with `period_end` they end together with the licensed items of the same session, and a session
-	// without a licensed item ends only `immediate`.
-	//
-	// A billing account has a monthly refund quota: how many subscriptions it may end early with a refund
-	// in a UTC calendar month. An `immediate` cancellation costs one for every subscription with a refund
-	// above zero, unless it is withdrawn or fails. `period_end` cancellations, metered and one-time items,
-	// free trials and purchases that cost nothing cost none. The preview shows the quota in
-	// `refund_quota`. Items inside an active cooling-off window use the separate annual cooling-off quota
-	// (`cooling_off_quota` in the preview) rather than the monthly refund quota.
-	//
-	// Refused with:
-	//
-	//  - 400 `BILLING_CANCELLATION_INVALID` when `items` or `proration_date` is invalid (`meta.field`), or
-	//    the items do not share one service, project, account and currency;
-	//  - 409 `BILLING_CANCELLATION_CONFLICT` when an item has not started or has ended;
-	//  - 422 `BILLING_CANCELLATION_MODE_FIXED` when `mode` is not allowed, and
-	//    `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no cancellation terms, both with
-	//    `meta.subscription_item_id`;
-	//  - 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when, for `period_end`, the paid terms end at
-	//    different times;
-	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an active cancellation
-	//    session (`meta.cancellation_session_id`), its subscription is being reclaimed (`meta.reason`
-	//    `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
-	//  - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
-	//    subscriptions is in progress;
-	//  - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when `expected_refundable_amount` is supplied and the
-	//    computed refund differs;
-	//  - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
-	//    refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
-	//    `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
-	//    allow it;
-	//  - 422 `BILLING_CANCELLATION_COOLING_OFF_QUOTA_EXCEEDED` when the session costs more of the annual
-	//    cooling-off quota than remains for items whose agreed terms allow only `period_end`, with
-	//    `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
-	//    `cooling_off_quota`; `period_end` stays available where the items allow it.
-	//
-	// Repeating the request for the same items, mode and `expected_refundable_amount` (including omitting
-	// it in both calls) while the session is active returns it with 200. When it covers every continuing
-	// item of a subscription, unpaid renewal orders of that subscription are canceled with it and its
-	// automatic renewal is turned off.
-	//
-	// POST /api/v1/cancellation-sessions
-	CreateCancellationSession(ctx context.Context, req *CancellationSessionCreate) (CreateCancellationSessionRes, error)
 	// CreateCheckoutSession implements create-checkout-session operation.
 	//
 	// Opens a Checkout Session renewing one or more subscriptions in one order, such as a machine and the
@@ -201,19 +124,6 @@ type Handler interface {
 	//
 	// POST /api/v1/withdrawals
 	CreateWithdrawal(ctx context.Context, req *WithdrawalCreate) (*Withdrawal, error)
-	// DeleteCancellationSession implements delete-cancellation-session operation.
-	//
-	// Withdraws a confirmed Cancellation Session (`requested` or `scheduled`), transitioning it to
-	// `canceled`, while no resource has begun to be released. Afterwards, or for `open` / `expired` /
-	// `failed` sessions, refused with 409 `BILLING_CANCELLATION_CONFLICT` (use
-	// `expire-cancellation-session` for an `open` session). The items continue and renew with their
-	// subscriptions again; a subscription's automatic renewal, turned off when the session covered all of
-	// its continuing items, stays off until it is turned on again. Withdrawing a `canceled` session
-	// returns it unchanged. Open to the owner of the items' current billing account and to members of
-	// their project with the project permission `billing:finance.manage`.
-	//
-	// DELETE /api/v1/cancellation-sessions/{cancellationSessionId}
-	DeleteCancellationSession(ctx context.Context, params DeleteCancellationSessionParams) (*CancellationSession, error)
 	// DeleteContact implements delete-contact operation.
 	//
 	// Deletes a contact of this billing account; 404 if it does not exist in the account. A contact
@@ -278,16 +188,6 @@ type Handler interface {
 	//
 	// QUERY /api/v1/usage-estimates
 	EstimateUsage(ctx context.Context, req *UsageEstimateRequest) (*UsageEstimate, error)
-	// ExpireCancellationSession implements expire-cancellation-session operation.
-	//
-	// Ends an `open` Cancellation Session without canceling any subscription. An `expired` session is
-	// returned unchanged. An already-confirmed session is refused with 409
-	// `BILLING_CANCELLATION_SESSION_CONFIRMED`; withdraw it with `delete-cancellation-session` instead.
-	// Open to the user who requested the session, the owner of its current billing account, and members of
-	// its project with the project permission `billing:finance.manage`.
-	//
-	// POST /api/v1/cancellation-sessions/{cancellationSessionId}:expire
-	ExpireCancellationSession(ctx context.Context, params ExpireCancellationSessionParams) (ExpireCancellationSessionRes, error)
 	// ExpireCheckoutSession implements expire-checkout-session operation.
 	//
 	// Ends an open session without an order; the service that created it releases what it was holding for
@@ -323,16 +223,14 @@ type Handler interface {
 	//
 	// GET /api/v1/billing-accounts/{accountId}
 	GetBillingAccount(ctx context.Context, params GetBillingAccountParams) (*BillingAccount, error)
-	// GetCancellationSession implements get-cancellation-session operation.
+	// GetCancellation implements get-cancellation operation.
 	//
-	// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
-	// preview for the session's items. Once confirmed, schedule, expected refundable amount (when
-	// supplied), and per-item progress and refund splits are populated directly on the session. Open to
-	// the user who requested the session, the owner of its current billing account, and members of its
-	// project with the project permission `billing:finance.manage`.
+	// Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund
+	// splits. Open to the user who requested the cancellation, the owner of its current billing account,
+	// and members of its project with the project permission `billing:finance.manage`.
 	//
-	// GET /api/v1/cancellation-sessions/{cancellationSessionId}
-	GetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (*CancellationSession, error)
+	// GET /api/v1/cancellations/{cancellationId}
+	GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error)
 	// GetCheckoutSession implements get-checkout-session operation.
 	//
 	// A Checkout Session of your billing account or of a project you are a member of, with what completing
@@ -487,15 +385,14 @@ type Handler interface {
 	//
 	// GET /api/v1/billing-accounts
 	ListBillingAccounts(ctx context.Context, params ListBillingAccountsParams) (*BillingAccountList, error)
-	// ListCancellationSessions implements list-cancellation-sessions operation.
+	// ListCancellations implements list-cancellations operation.
 	//
-	// Cancellation Sessions of your billing accounts, newest first; members of a project list its sessions
-	// with `project_ids`. Filter by `subscription_item_id` and `status=active` to find an item's active
-	// cancellation session (`requested`, `scheduled`, or `releasing`), or by `subscription_id` for every
-	// item of a subscription. `status=open` matches only deferred sessions still waiting for confirmation.
+	// Cancellations of your billing accounts, newest first; members of a project list its cancellations
+	// with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's
+	// in-progress cancellation, or by `subscription_id` for every item of a subscription.
 	//
-	// GET /api/v1/cancellation-sessions
-	ListCancellationSessions(ctx context.Context, params ListCancellationSessionsParams) (*CancellationSessionList, error)
+	// GET /api/v1/cancellations
+	ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error)
 	// ListCheckoutSessions implements list-checkout-sessions operation.
 	//
 	// Checkout Sessions of your billing accounts, newest first; members of a project list its sessions
@@ -652,9 +549,9 @@ type Handler interface {
 	//
 	// The current agreement first, then each other term every continuing licensed item sells in the
 	// subscription's currency. The current option keeps each item's recurring_amount; other options use
-	// current prices, each item taking the price of that term with its own cancellation policy, or the
-	// only price of that term. Amounts exclude tax and discounts. Open to the owner of the subscription's
-	// current billing account and to members of its project.
+	// current prices, each item taking the price of that term with its own early cancellation policy, or
+	// the only price of that term. Amounts exclude tax and discounts. Open to the owner of the
+	// subscription's current billing account and to members of its project.
 	//
 	// GET /api/v1/subscriptions/{subscriptionId}/renewal-options
 	ListRenewalOptions(ctx context.Context, params ListRenewalOptionsParams) (*RenewalOptionList, error)
@@ -773,23 +670,34 @@ type Handler interface {
 	//
 	// POST /api/v1/payments
 	PayTogether(ctx context.Context, req *PayTogetherRequest) (*PaymentResult, error)
-	// PreviewCancellationSession implements preview-cancellation-session operation.
+	// PreviewCancellation implements preview-cancellation operation.
 	//
-	// Evaluates both `immediate` and `period_end` cancellation modes for these items in one snapshot, per
-	// item and in total. Nothing is canceled, ended or refunded. Open to the owner of the items' current
-	// billing account and to members of their project.
+	// Stateless preview of an immediate cancellation for these subscription items, per item and in total.
+	// Nothing is canceled, ended, locked, or refunded. To cancel, delete or disable the resource through
+	// the service that owns it; to stop future renewals without canceling early, turn off `auto_renew` on
+	// the subscription. Open to the owner of the items' current billing account and to members of their
+	// project.
 	//
-	// Mode-independent failures refuse the request as creating a Cancellation Session does, including 400
-	// `BILLING_CANCELLATION_INVALID`, 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or
-	// has ended, 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING`, 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT`, and
-	// 422 `BILLING_CANCELLATION_TERMS_UNSET`. Mode-specific restrictions are reported on each entry of
-	// `options` with `available: false` and `unavailable_reason` instead of failing the request; when
-	// `immediate` hits the monthly refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
-	// (`cooling_off_quota_exceeded`), its `proration_date`, quota cost and `refund` amounts are still
-	// returned.
+	// Refused with:
 	//
-	// QUERY /api/v1/cancellation-sessions:preview
-	PreviewCancellationSession(ctx context.Context, req *CancellationSessionPreviewRequest) (*CancellationSessionPreview, error)
+	//  - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`meta.field`), or the items do not
+	//    share one service, project, account, and currency;
+	//  - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
+	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
+	//    (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
+	//    `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
+	//  - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
+	//    subscriptions is in progress;
+	//  - 422 `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no early cancellation terms
+	//    (`meta.subscription_item_id`).
+	//
+	// Policy and quota restrictions are reported with HTTP 200, `cancelable: false`, and
+	// `unavailable_reason` instead of failing the request. When immediate cancellation hits the monthly
+	// refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
+	// (`cooling_off_quota_exceeded`), quota cost and `refund` amounts are still returned.
+	//
+	// QUERY /api/v1/cancellations:preview
+	PreviewCancellation(ctx context.Context, req *CancellationPreviewRequest) (*CancellationPreview, error)
 	// PreviewCheckoutSession implements preview-checkout-session operation.
 	//
 	// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
@@ -854,9 +762,9 @@ type Handler interface {
 	// Buys further periods for the whole subscription from current_term_end and pays for them at once:
 	// every continuing licensed item renews, at its agreed recurring amount or, with a different interval,
 	// at the price each item currently sells that term for, and the new terms are fixed on the order.
-	// Items with an open cancellation end with the current term and are left out. Paid periods keep their
-	// value. A trialing subscription converts to paid this way; renewed after its trial expired, its first
-	// paid period starts at payment.
+	// Items with an in-progress cancellation are left out. Paid periods keep their value. A trialing
+	// subscription converts to paid this way; renewed after its trial expired, its first paid period
+	// starts at payment.
 	//
 	// Without `payment_method_id`, the renewal is paid from credit grants and balance as `use_credits` and
 	// `use_balance` allow; when they cannot cover it, the request fails with `BILLING_INSUFFICIENT_FUNDS`
@@ -982,9 +890,9 @@ type Handler interface {
 	// `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 	// provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 	// metered items, which continues until it is canceled, and 409
-	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_session_id` while an active
-	// cancellation session of the whole subscription exists: confirming it turned renewal off, and
-	// withdrawing it does not turn renewal back on. Open to the owner of the subscription's current
+	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while an in-progress
+	// cancellation of the whole subscription exists: starting it turned renewal off, and aborting it does
+	// not turn renewal back on for licensed subscriptions. Open to the owner of the subscription's current
 	// billing account and to members of its project with the project permission `billing:finance.manage`.
 	//
 	// PATCH /api/v1/subscriptions/{subscriptionId}

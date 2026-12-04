@@ -4,3 +4,7 @@ package mailv1server
 type CreateEnablementRes interface {
 	createEnablementRes()
 }
+
+type DeleteEnablementRes interface {
+	deleteEnablementRes()
+}

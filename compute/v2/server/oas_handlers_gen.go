@@ -5331,19 +5331,22 @@ func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped b
 
 // handleDeleteElasticIPRequest handles delete-elastic-ip operation.
 //
-// Releases the elastic IP after dissociating it. The elastic IP is `deleting` until the release is
-// complete. Deleting the association or replacing it alone does not release the address.
+// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
+// release is complete. Deleting the association or replacing it alone does not release the address.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the elastic IP (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
+// and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first,
+// call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while release is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
 func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5490,14 +5493,6 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 					Name: "elasticIpId",
 					In:   "path",
 				}: params.ElasticIpId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -5551,9 +5546,14 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 
 // handleDeleteInstanceRequest handles delete-instance operation.
 //
-// The boot volume is deleted with the instance, and snapshots created from the boot volume are deleted
-// with it. Data volumes are detached and kept, and their snapshots and backups are unaffected. The
-// primary network interface is released with the instance.
+// Immediately releases the instance. The boot volume is deleted with the instance when its
+// `on_instance_release` is `delete` (the default for new boot volumes), and snapshots created from a
+// deleted boot volume are deleted with it; an existing boot volume supplied at launch is always
+// detached and kept. Attached data volumes with `on_instance_release` set to `delete` are deleted with
+// the instance (together with their snapshots); attached data volumes with `on_instance_release` set
+// to `detach` (the default) are detached and kept, and their snapshots and backups are unaffected. The
+// primary network interface is released with the instance when created with it, or detached and kept
+// when an existing interface was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
 // delete that image first.
@@ -5562,13 +5562,16 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
-// continues with them. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the instance and attached volumes deleted with it (those in its
+// `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
+// the instance to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview
+// refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`.
+// Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Volumes and elastic IPs kept after the release keep their items, and
+// the subscription continues with them. Repeating the request while deletion is in progress returns
+// the same `cancellation_id`.
 //
 // DELETE /api/v2/instances/{instanceId}
 func (s *Server) handleDeleteInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5715,14 +5718,6 @@ func (s *Server) handleDeleteInstanceRequest(args [1]string, argsEscaped bool, w
 					Name: "instanceId",
 					In:   "path",
 				}: params.InstanceId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -6593,8 +6588,8 @@ func (s *Server) handleDeleteNetworkInterfaceAddressRequest(args [2]string, args
 
 // handleDeletePrivateImageRequest handles delete-private-image operation.
 //
-// Deletes a private image of this project; any other image, public images included, is reported as not
-// found.
+// Immediately deletes a private image of this project; any other image, public images included, is
+// reported as not found.
 //
 // Deletion is rejected while instances created from the image still exist, as they need it in order to
 // be rebuilt.
@@ -6607,14 +6602,17 @@ func (s *Server) handleDeleteNetworkInterfaceAddressRequest(args [2]string, args
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the private image (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the image to `deleting`, and
+// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/private-images/{privateImageId}
 func (s *Server) handleDeletePrivateImageRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -6761,14 +6759,6 @@ func (s *Server) handleDeletePrivateImageRequest(args [1]string, argsEscaped boo
 					Name: "privateImageId",
 					In:   "path",
 				}: params.PrivateImageId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -8039,18 +8029,22 @@ func (s *Server) handleDeleteVirtualPrivateCloudSubnetRequest(args [2]string, ar
 
 // handleDeleteVolumeRequest handles delete-volume operation.
 //
-// Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
+// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
+// snapshots created from it still exist.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
-// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the volume (those in its `release_set`), deleting it immediately
+// starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
+// Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's
+// `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volumes/{volumeId}
 func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8197,14 +8191,6 @@ func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w h
 					Name: "volumeId",
 					In:   "path",
 				}: params.VolumeId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -8258,22 +8244,25 @@ func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w h
 
 // handleDeleteVolumeBackupRequest handles delete-volume-backup operation.
 //
-// Independent of the source volume: deletion succeeds whether or not that volume still exists.
-// Metering of the backup ends once it is deleted.
+// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether
+// or not that volume still exists. Metering of the backup ends once it is deleted.
 //
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
-// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
-// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
-// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the volume backup (those in its `release_set`), deleting it
+// immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and
+// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
 func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8420,14 +8409,6 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 					Name: "volumeBackupId",
 					In:   "path",
 				}: params.VolumeBackupId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -8481,20 +8462,23 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 
 // handleDeleteVolumeSnapshotRequest handles delete-volume-snapshot operation.
 //
-// Deletes this resource. Quota capacity and storage metering are released only after cleanup is
-// confirmed.
+// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
+// cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
 // `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead. A subscribed resource is released through its subscription cancellation.
+// Billing instead.
 //
-// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
-// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
-// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
-// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
-// session. Asking again while a cancellation session is active answers with it again.
+// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
+// starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns
+// the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
+// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
+// the subscription in Billing. Repeating the request while deletion is in progress returns the same
+// `cancellation_id`.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 func (s *Server) handleDeleteVolumeSnapshotRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8641,14 +8625,6 @@ func (s *Server) handleDeleteVolumeSnapshotRequest(args [1]string, argsEscaped b
 					Name: "volumeSnapshotId",
 					In:   "path",
 				}: params.VolumeSnapshotId,
-				{
-					Name: "cancellation_execution",
-					In:   "query",
-				}: params.CancellationExecution,
-				{
-					Name: "return_url",
-					In:   "query",
-				}: params.ReturnURL,
 			},
 			Raw: r,
 		}
@@ -15838,6 +15814,10 @@ func (s *Server) handleListElasticIpsRequest(args [0]string, argsEscaped bool, w
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
+				{
 					Name: "page",
 					In:   "query",
 				}: params.Page,
@@ -16892,6 +16872,10 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 					In:   "query",
 				}: params.Label,
 				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
+				{
 					Name: "page",
 					In:   "query",
 				}: params.Page,
@@ -17944,6 +17928,10 @@ func (s *Server) handleListPrivateImagesRequest(args [0]string, argsEscaped bool
 					Name: "region_id",
 					In:   "query",
 				}: params.RegionID,
+				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
 				{
 					Name: "page",
 					In:   "query",
@@ -20263,6 +20251,10 @@ func (s *Server) handleListVolumeBackupsRequest(args [0]string, argsEscaped bool
 					In:   "query",
 				}: params.VolumeID,
 				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
+				{
 					Name: "page",
 					In:   "query",
 				}: params.Page,
@@ -20470,6 +20462,10 @@ func (s *Server) handleListVolumeSnapshotsRequest(args [0]string, argsEscaped bo
 					Name: "volume_id",
 					In:   "query",
 				}: params.VolumeID,
+				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
 				{
 					Name: "page",
 					In:   "query",
@@ -20898,6 +20894,10 @@ func (s *Server) handleListVolumesRequest(args [0]string, argsEscaped bool, w ht
 					Name: "availability_zone_id",
 					In:   "query",
 				}: params.AvailabilityZoneID,
+				{
+					Name: "subscription_ids",
+					In:   "query",
+				}: params.SubscriptionIds,
 				{
 					Name: "page",
 					In:   "query",

@@ -814,72 +814,7 @@ func (s BillingScheme) Validate() error {
 	}
 }
 
-func (s CancellationMode) Validate() error {
-	switch s {
-	case "immediate":
-		return nil
-	case "period_end":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s CancellationModeUnavailableReason) Validate() error {
-	switch s {
-	case "period_end_only":
-		return nil
-	case "refund_quota_exceeded":
-		return nil
-	case "cooling_off_quota_exceeded":
-		return nil
-	case "no_paid_term":
-		return nil
-	case "term_ended":
-		return nil
-	case "schedules_differ":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s CancellationOrigin) Validate() error {
-	switch s {
-	case "customer":
-		return nil
-	case "operator":
-		return nil
-	case "project_deletion":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s CancellationPolicy) Validate() error {
-	switch s {
-	case "immediate":
-		return nil
-	case "period_end":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s CancellationRefundPolicy) Validate() error {
-	switch s {
-	case "full":
-		return nil
-	case "none":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *CancellationSession) Validate() error {
+func (s *Cancellation) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -915,17 +850,6 @@ func (s *CancellationSession) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.SessionMode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "session_mode",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Origin.Validate(); err != nil {
 			return err
 		}
@@ -944,24 +868,6 @@ func (s *CancellationSession) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "status",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Mode.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
 			Error: err,
 		})
 	}
@@ -1026,24 +932,6 @@ func (s *CancellationSession) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Preview.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "preview",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if s.Items == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -1077,192 +965,7 @@ func (s *CancellationSession) Validate() error {
 	return nil
 }
 
-func (s *CancellationSessionConfirm) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ExpectedRefundableAmount.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     0,
-					MaxLengthSet:  false,
-					Email:         false,
-					Hostname:      false,
-					Regex:         regexMap["^[0-9]{1,15}([.][0-9]{1,10})?$"],
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "expected_refundable_amount",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Reason.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     1024,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "reason",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CancellationSessionCreate) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		if err := (validate.Array{
-			MinLength:    1,
-			MinLengthSet: true,
-			MaxLength:    50,
-			MaxLengthSet: true,
-		}).ValidateLength(len(s.Items)); err != nil {
-			return errors.Wrap(err, "array")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.ExpectedRefundableAmount.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     0,
-					MaxLengthSet:  false,
-					Email:         false,
-					Hostname:      false,
-					Regex:         regexMap["^[0-9]{1,15}([.][0-9]{1,10})?$"],
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "expected_refundable_amount",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Reason.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     1024,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "reason",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CancellationSessionItem) Validate() error {
+func (s *CancellationItem) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1323,15 +1026,8 @@ func (s *CancellationSessionItem) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.AppliedRefundPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.AppliedRefundPolicy.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -1346,7 +1042,7 @@ func (s *CancellationSessionItem) Validate() error {
 	return nil
 }
 
-func (s *CancellationSessionList) Validate() error {
+func (s *CancellationList) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1397,237 +1093,25 @@ func (s *CancellationSessionList) Validate() error {
 	return nil
 }
 
-func (s CancellationSessionMode) Validate() error {
+func (s CancellationOrigin) Validate() error {
 	switch s {
-	case "automatic":
+	case "customer":
 		return nil
-	case "deferred":
+	case "operator":
+		return nil
+	case "project_deletion":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
-func (s *CancellationSessionPreview) Validate() error {
+func (s *CancellationPreview) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.RefundQuota.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "refund_quota",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.CoolingOffQuota.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooling_off_quota",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Options == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Options {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "options",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CancellationSessionPreviewItem) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.Project.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "project",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Type.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.UsageType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "usage_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.CoolingOffStatus.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooling_off_status",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.CoolingOffRevocationReason.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooling_off_revocation_reason",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CancellationSessionPreviewOption) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
-			Error: err,
-		})
-	}
 	if err := func() error {
 		if value, ok := s.UnavailableReason.Get(); ok {
 			if err := func() error {
@@ -1643,6 +1127,24 @@ func (s *CancellationSessionPreviewOption) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "unavailable_reason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.RefundQuota.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "refund_quota",
 			Error: err,
 		})
 	}
@@ -1671,6 +1173,24 @@ func (s *CancellationSessionPreviewOption) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "refund_quota_cost",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.CoolingOffQuota.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "cooling_off_quota",
 			Error: err,
 		})
 	}
@@ -1720,13 +1240,140 @@ func (s *CancellationSessionPreviewOption) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
 }
 
-func (s *CancellationSessionPreviewRefund) Validate() error {
+func (s *CancellationPreviewItem) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Project.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "project",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.UsageType.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "usage_type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "early_cancellation_policy",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.CoolingOffStatus.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "cooling_off_status",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.CoolingOffRevocationReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "cooling_off_revocation_reason",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *CancellationPreviewRefund) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1766,7 +1413,7 @@ func (s *CancellationSessionPreviewRefund) Validate() error {
 	return nil
 }
 
-func (s *CancellationSessionPreviewRefundItem) Validate() error {
+func (s *CancellationPreviewRefundItem) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1789,7 +1436,7 @@ func (s *CancellationSessionPreviewRefundItem) Validate() error {
 	return nil
 }
 
-func (s *CancellationSessionPreviewRequest) Validate() error {
+func (s *CancellationPreviewRequest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1820,48 +1467,37 @@ func (s *CancellationSessionPreviewRequest) Validate() error {
 	return nil
 }
 
-func (s CancellationSessionStatus) Validate() error {
+func (s CancellationRefundPolicy) Validate() error {
 	switch s {
-	case "open":
+	case "full":
 		return nil
-	case "expired":
-		return nil
-	case "requested":
-		return nil
-	case "scheduled":
-		return nil
-	case "releasing":
-		return nil
-	case "completed":
-		return nil
-	case "canceled":
-		return nil
-	case "failed":
+	case "none":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
-func (s CancellationSessionStatusFilter) Validate() error {
+func (s CancellationStatus) Validate() error {
 	switch s {
-	case "active":
-		return nil
-	case "open":
-		return nil
-	case "expired":
-		return nil
-	case "requested":
-		return nil
-	case "scheduled":
-		return nil
 	case "releasing":
 		return nil
 	case "completed":
 		return nil
 	case "canceled":
 		return nil
-	case "failed":
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s CancellationUnavailableReason) Validate() error {
+	switch s {
+	case "early_cancellation_disallowed":
+		return nil
+	case "refund_quota_exceeded":
+		return nil
+	case "cooling_off_quota_exceeded":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -2306,7 +1942,7 @@ func (s *CheckoutSessionCreate) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2319,7 +1955,7 @@ func (s *CheckoutSessionCreate) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -2794,7 +2430,7 @@ func (s *CheckoutSessionItemInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2807,7 +2443,7 @@ func (s *CheckoutSessionItemInput) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -3143,7 +2779,7 @@ func (s *CheckoutSessionPreviewRequest) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -3156,7 +2792,7 @@ func (s *CheckoutSessionPreviewRequest) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -4663,22 +4299,6 @@ func (s CoolingOffStatus) Validate() error {
 	}
 }
 
-func (s *CreateCancellationSessionCreated) Validate() error {
-	alias := (*CancellationSession)(s)
-	if err := alias.Validate(); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (s *CreateCancellationSessionOK) Validate() error {
-	alias := (*CancellationSession)(s)
-	if err := alias.Validate(); err != nil {
-		return err
-	}
-	return nil
-}
-
 func (s *CreditGrant) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -5342,6 +4962,17 @@ func (s DocumentLocale) Validate() error {
 	case "zh-Hant-HK":
 		return nil
 	case "en":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EarlyCancellationPolicy) Validate() error {
+	switch s {
+	case "allowed":
+		return nil
+	case "disallowed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -6561,7 +6192,7 @@ func (s *OrderItem) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -6574,7 +6205,7 @@ func (s *OrderItem) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -7540,6 +7171,34 @@ func (s *Plan) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.RetentionSeconds.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           0,
+					MaxSet:        true,
+					Max:           31536000,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "retention_seconds",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -7711,7 +7370,7 @@ func (s *Price) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -7724,7 +7383,7 @@ func (s *Price) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -9077,7 +8736,7 @@ func (s *RenewRequest) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -9090,7 +8749,7 @@ func (s *RenewRequest) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -9184,7 +8843,7 @@ func (s *RenewalOptionItem) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -9197,7 +8856,7 @@ func (s *RenewalOptionItem) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -10035,7 +9694,7 @@ func (s *SubscriptionItem) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationPolicy.Get(); ok {
+		if value, ok := s.EarlyCancellationPolicy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -10048,7 +9707,7 @@ func (s *SubscriptionItem) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_policy",
+			Name:  "early_cancellation_policy",
 			Error: err,
 		})
 	}
@@ -10227,7 +9886,7 @@ func (s *SubscriptionItem) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.CancellationSession.Get(); ok {
+		if value, ok := s.Cancellation.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -10240,7 +9899,7 @@ func (s *SubscriptionItem) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_session",
+			Name:  "cancellation",
 			Error: err,
 		})
 	}
@@ -10286,7 +9945,7 @@ func (s *SubscriptionItem) Validate() error {
 	return nil
 }
 
-func (s *SubscriptionItemCancellationSession) Validate() error {
+func (s *SubscriptionItemCancellation) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -10300,24 +9959,6 @@ func (s *SubscriptionItemCancellationSession) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "status",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Mode.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
 			Error: err,
 		})
 	}
@@ -10340,15 +9981,8 @@ func (s *SubscriptionItemCancellationSession) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.AppliedRefundPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.AppliedRefundPolicy.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {

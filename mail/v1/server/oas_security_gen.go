@@ -47,6 +47,7 @@ var operationRolesBearerAuth = map[string][]string{
 	BatchUpdateMessagesOperation: []string{},
 	CreateEnablementOperation:    []string{},
 	CreateInboxOperation:         []string{},
+	DeleteEnablementOperation:    []string{},
 	DeleteMessageOperation:       []string{},
 	DownloadAttachmentOperation:  []string{},
 	DownloadMessageRawOperation:  []string{},

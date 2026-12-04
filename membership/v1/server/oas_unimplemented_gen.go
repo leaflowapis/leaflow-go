@@ -36,6 +36,27 @@ func (UnimplementedHandler) CreateMembership(ctx context.Context, req *Membershi
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteMembership implements delete-membership operation.
+//
+// Immediately cancels an active membership, revokes unused benefits, and ends its Billing
+// subscription. Returns 200 with the updated membership and `cancellation_id`. To preview refundable
+// amounts first, call Billing's `preview-cancellation`. Repeating this request on a membership that is
+// already ended by cancellation returns it with the same `cancellation_id`.
+//
+// Refused with 409 `MEMBERSHIP_NOT_ACTIVE` when the membership is not active (for a pending purchase
+// awaiting checkout or payment, expire its Checkout Session or cancel its order in Billing instead),
+// or 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+// refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+// renewals without canceling early). Returns 403 `MEMBERSHIP_ACCOUNT_DELETING` while the caller's
+// account deletion is pending, or 403 `MEMBERSHIP_ACCOUNT_UNUSABLE` when the account is deleted,
+// suspended or banned.
+//
+// DELETE /api/v1/memberships/{membershipId}
+func (UnimplementedHandler) DeleteMembership(ctx context.Context, params DeleteMembershipParams) (r *MembershipCancellation, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetMembership implements get-membership operation.
 //
 // Get a membership.

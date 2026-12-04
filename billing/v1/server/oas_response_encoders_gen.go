@@ -77,37 +77,6 @@ func encodeCancelTopUpResponse(response CancelTopUpRes, w http.ResponseWriter, s
 	}
 }
 
-func encodeConfirmCancellationSessionResponse(response ConfirmCancellationSessionRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *CancellationSession:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *Error:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(409)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
-	}
-}
-
 func encodeConfirmCheckoutSessionResponse(response ConfirmCheckoutSessionRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *CheckoutSessionResult:
@@ -150,37 +119,6 @@ func encodeCreateBillingAccountResponse(response *BillingAccount, w http.Respons
 	}
 
 	return nil
-}
-
-func encodeCreateCancellationSessionResponse(response CreateCancellationSessionRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *CreateCancellationSessionOK:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *CreateCancellationSessionCreated:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(201)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
-	}
 }
 
 func encodeCreateCheckoutSessionResponse(response CreateCheckoutSessionRes, w http.ResponseWriter, span trace.Span) error {
@@ -269,19 +207,6 @@ func encodeCreateTopUpResponse(response *TopUp, w http.ResponseWriter, span trac
 func encodeCreateWithdrawalResponse(response *Withdrawal, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeDeleteCancellationSessionResponse(response *CancellationSession, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -493,37 +418,6 @@ func encodeEstimateUsageResponse(response *UsageEstimate, w http.ResponseWriter,
 	return nil
 }
 
-func encodeExpireCancellationSessionResponse(response ExpireCancellationSessionRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *CancellationSession:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *Error:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(409)
-
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
-	}
-}
-
 func encodeExpireCheckoutSessionResponse(response ExpireCheckoutSessionRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *CheckoutSession:
@@ -594,7 +488,7 @@ func encodeGetBillingAccountResponse(response *BillingAccount, w http.ResponseWr
 	return nil
 }
 
-func encodeGetCancellationSessionResponse(response *CancellationSession, w http.ResponseWriter, span trace.Span) error {
+func encodeGetCancellationResponse(response *Cancellation, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -973,7 +867,7 @@ func encodeListBillingAccountsResponse(response *BillingAccountList, w http.Resp
 	return nil
 }
 
-func encodeListCancellationSessionsResponse(response *CancellationSessionList, w http.ResponseWriter, span trace.Span) error {
+func encodeListCancellationsResponse(response *CancellationList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1612,7 +1506,7 @@ func encodePayTogetherResponse(response *PaymentResult, w http.ResponseWriter, s
 	return nil
 }
 
-func encodePreviewCancellationSessionResponse(response *CancellationSessionPreview, w http.ResponseWriter, span trace.Span) error {
+func encodePreviewCancellationResponse(response *CancellationPreview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

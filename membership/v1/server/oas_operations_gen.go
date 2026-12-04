@@ -8,6 +8,7 @@ type OperationName = string
 const (
 	CancelMembershipDowngradeOperation    OperationName = "CancelMembershipDowngrade"
 	CreateMembershipOperation             OperationName = "CreateMembership"
+	DeleteMembershipOperation             OperationName = "DeleteMembership"
 	GetMembershipOperation                OperationName = "GetMembership"
 	GetPlanOperation                      OperationName = "GetPlan"
 	ListMembershipPeriodsOperation        OperationName = "ListMembershipPeriods"

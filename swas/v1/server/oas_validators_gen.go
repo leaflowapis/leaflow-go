@@ -9,23 +9,13 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func (s CancellationSessionStatus) Validate() error {
+func (s CancellationStatus) Validate() error {
 	switch s {
-	case "open":
-		return nil
-	case "expired":
-		return nil
-	case "requested":
-		return nil
-	case "scheduled":
-		return nil
 	case "releasing":
 		return nil
 	case "completed":
 		return nil
 	case "canceled":
-		return nil
-	case "failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1042,13 +1032,13 @@ func (s *RefundProgress) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.CancellationSessionStatus.Validate(); err != nil {
+		if err := s.CancellationStatus.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation_session_status",
+			Name:  "cancellation_status",
 			Error: err,
 		})
 	}

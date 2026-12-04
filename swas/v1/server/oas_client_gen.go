@@ -36,13 +36,13 @@ type Invoker interface {
 	//
 	// POST /api/v1/purchases
 	CreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (CreatePurchaseRes, error)
-	// GetCancellationSessionRefundProgress invokes get-cancellation-session-refund-progress operation.
+	// GetCancellationRefundProgress invokes get-cancellation-refund-progress operation.
 	//
 	// Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 	// currencies are null. A completed cancellation does not confirm that money has been returned.
 	//
-	// GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress
-	GetCancellationSessionRefundProgress(ctx context.Context, params GetCancellationSessionRefundProgressParams) (GetCancellationSessionRefundProgressRes, error)
+	// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
+	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error)
 	// GetInstance invokes get-instance operation.
 	//
 	// Returns an instance and its most recently observed status.
@@ -280,22 +280,22 @@ func (c *Client) sendCreatePurchase(ctx context.Context, request *PurchaseCreate
 	return result, nil
 }
 
-// GetCancellationSessionRefundProgress invokes get-cancellation-session-refund-progress operation.
+// GetCancellationRefundProgress invokes get-cancellation-refund-progress operation.
 //
 // Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 // currencies are null. A completed cancellation does not confirm that money has been returned.
 //
-// GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress
-func (c *Client) GetCancellationSessionRefundProgress(ctx context.Context, params GetCancellationSessionRefundProgressParams) (GetCancellationSessionRefundProgressRes, error) {
-	res, err := c.sendGetCancellationSessionRefundProgress(ctx, params)
+// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
+func (c *Client) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error) {
+	res, err := c.sendGetCancellationRefundProgress(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetCancellationSessionRefundProgress(ctx context.Context, params GetCancellationSessionRefundProgressParams) (res GetCancellationSessionRefundProgressRes, err error) {
+func (c *Client) sendGetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (res GetCancellationRefundProgressRes, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-cancellation-session-refund-progress"),
+		otelogen.OperationID("get-cancellation-refund-progress"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress"),
+		semconv.URLTemplateKey.String("/api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -311,7 +311,7 @@ func (c *Client) sendGetCancellationSessionRefundProgress(ctx context.Context, p
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetCancellationSessionRefundProgressOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetCancellationRefundProgressOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -348,16 +348,16 @@ func (c *Client) sendGetCancellationSessionRefundProgress(ctx context.Context, p
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/cancellation-sessions/"
+	pathParts[2] = "/cancellations/"
 	{
-		// Encode "cancellationSessionId" parameter.
+		// Encode "cancellationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "cancellationSessionId",
+			Param:   "cancellationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.CancellationSessionId))
+			return e.EncodeValue(conv.UUIDToString(params.CancellationId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -381,7 +381,7 @@ func (c *Client) sendGetCancellationSessionRefundProgress(ctx context.Context, p
 		var satisfied bitset
 		{
 			stage = "Security:ScopedToken"
-			switch err := c.securityScopedToken(ctx, GetCancellationSessionRefundProgressOperation, r); {
+			switch err := c.securityScopedToken(ctx, GetCancellationRefundProgressOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -424,7 +424,7 @@ func (c *Client) sendGetCancellationSessionRefundProgress(ctx context.Context, p
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetCancellationSessionRefundProgressResponse(resp)
+	result, err := decodeGetCancellationRefundProgressResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -11,6 +11,7 @@ const (
 	BatchGetXUsersOperation                           OperationName = "BatchGetXUsers"
 	CreateEnablementOperation                         OperationName = "CreateEnablement"
 	CreateWechatChannelsVideoShareLinkOperation       OperationName = "CreateWechatChannelsVideoShareLink"
+	DeleteEnablementOperation                         OperationName = "DeleteEnablement"
 	GetAlibaba1688ProductOperation                    OperationName = "GetAlibaba1688Product"
 	GetAliexpressProductOperation                     OperationName = "GetAliexpressProduct"
 	GetAmazonProductOperation                         OperationName = "GetAmazonProduct"

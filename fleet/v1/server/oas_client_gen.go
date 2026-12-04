@@ -431,6 +431,24 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/machines/{machineId}/privilege-auto-approval
 	DeletePrivilegeAutoApproval(ctx context.Context, params DeletePrivilegeAutoApprovalParams) error
+	// DeleteSubscription invokes delete-subscription operation.
+	//
+	// Immediately cancels the current project's active or suspended paid plan subscription in Billing and
+	// falls back to the default free plan without deleting existing machines or data. Requires
+	// `fleet:subscription.manage`. Returns 200 with the updated subscription state and `cancellation_id`.
+	// To preview refundable amounts first, call Billing's `preview-cancellation`.
+	//
+	// Fails with:
+	//
+	//  - 409 when no paid subscription can be canceled (for a pending purchase awaiting checkout or
+	//    payment, expire its Checkout Session or cancel its order in Billing instead);
+	//  - 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+	//    `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+	//    refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+	//    renewals without canceling early).
+	//
+	// DELETE /api/v1/subscription
+	DeleteSubscription(ctx context.Context) (*DeleteSubscriptionResponse, error)
 	// DenyEnrollment invokes deny-enrollment operation.
 	//
 	// Refuses the request. The decision is final for the machine's key: the Agent stops polling and
@@ -5594,6 +5612,131 @@ func (c *Client) sendDeletePrivilegeAutoApproval(ctx context.Context, params Del
 
 	stage = "DecodeResponse"
 	result, err := decodeDeletePrivilegeAutoApprovalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteSubscription invokes delete-subscription operation.
+//
+// Immediately cancels the current project's active or suspended paid plan subscription in Billing and
+// falls back to the default free plan without deleting existing machines or data. Requires
+// `fleet:subscription.manage`. Returns 200 with the updated subscription state and `cancellation_id`.
+// To preview refundable amounts first, call Billing's `preview-cancellation`.
+//
+// Fails with:
+//
+//   - 409 when no paid subscription can be canceled (for a pending purchase awaiting checkout or
+//     payment, expire its Checkout Session or cancel its order in Billing instead);
+//   - 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+//     `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+//     refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+//     renewals without canceling early).
+//
+// DELETE /api/v1/subscription
+func (c *Client) DeleteSubscription(ctx context.Context) (*DeleteSubscriptionResponse, error) {
+	res, err := c.sendDeleteSubscription(ctx)
+	return res, err
+}
+
+func (c *Client) sendDeleteSubscription(ctx context.Context) (res *DeleteSubscriptionResponse, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-subscription"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/subscription"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/subscription"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -36,6 +36,7 @@ const (
 	DeleteParticipantOperation              OperationName = "DeleteParticipant"
 	DeletePeerConnectionOperation           OperationName = "DeletePeerConnection"
 	DeletePrivilegeAutoApprovalOperation    OperationName = "DeletePrivilegeAutoApproval"
+	DeleteSubscriptionOperation             OperationName = "DeleteSubscription"
 	DenyEnrollmentOperation                 OperationName = "DenyEnrollment"
 	DenyPrivilegeRequestOperation           OperationName = "DenyPrivilegeRequest"
 	FindEnrollmentByPairingCodeOperation    OperationName = "FindEnrollmentByPairingCode"

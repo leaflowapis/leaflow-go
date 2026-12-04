@@ -57,6 +57,10 @@ type CreateVideoRes interface {
 	createVideoRes()
 }
 
+type DeleteEnablementRes interface {
+	deleteEnablementRes()
+}
+
 type DisableAPIKeyRes interface {
 	disableAPIKeyRes()
 }

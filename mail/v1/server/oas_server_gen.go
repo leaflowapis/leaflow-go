@@ -33,6 +33,17 @@ type Handler interface {
 	//
 	// POST /api/v1/inboxes
 	CreateInbox(ctx context.Context, req *CreateInboxRequestBody) (*InboxResource, error)
+	// DeleteEnablement implements delete-enablement operation.
+	//
+	// Immediately disables the mail service for the authenticated project and cancels its metered Billing
+	// subscription. Usage accrued before cancellation is billed as usual. The service can be enabled again
+	// later with `create-enablement`.
+	//
+	// Refused with 409 when no active enablement can be disabled (for a `pending` enablement awaiting
+	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
+	//
+	// DELETE /api/v1/enablement
+	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
 	// DeleteMessage implements delete-message operation.
 	//
 	// Removes the message body, raw archive, and attachments from the tenant inbox view. Outbound delivery

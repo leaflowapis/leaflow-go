@@ -91,6 +91,17 @@ type Invoker interface {
 	//
 	// POST /api/v1/wechat-channels/videos/{video_id}/share-links
 	CreateWechatChannelsVideoShareLink(ctx context.Context, request *CreateWechatChannelsVideoShareLinkRequest, params CreateWechatChannelsVideoShareLinkParams) (*ChannelsShareLinkResponse, error)
+	// DeleteEnablement invokes delete-enablement operation.
+	//
+	// Immediately disables OKData for the current project and cancels its metered Billing subscription.
+	// Metered queries are refused once disabled; usage accrued before cancellation is billed as usual. The
+	// service can be enabled again later with `create-enablement`.
+	//
+	// Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
+	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
+	//
+	// DELETE /api/v1/enablement
+	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
 	// GetAlibaba1688Product invokes get-alibaba-1688-product operation.
 	//
 	// One 1688 offer by ID: title, price range and tiered wholesale prices, minimum order, units sold this
@@ -4544,6 +4555,124 @@ func (c *Client) sendCreateWechatChannelsVideoShareLink(ctx context.Context, req
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateWechatChannelsVideoShareLinkResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteEnablement invokes delete-enablement operation.
+//
+// Immediately disables OKData for the current project and cancels its metered Billing subscription.
+// Metered queries are refused once disabled; usage accrued before cancellation is billed as usual. The
+// service can be enabled again later with `create-enablement`.
+//
+// Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
+// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
+//
+// DELETE /api/v1/enablement
+func (c *Client) DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error) {
+	res, err := c.sendDeleteEnablement(ctx)
+	return res, err
+}
+
+func (c *Client) sendDeleteEnablement(ctx context.Context) (res DeleteEnablementRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-enablement"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/enablement"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteEnablementOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/enablement"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteEnablementOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteEnablementResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

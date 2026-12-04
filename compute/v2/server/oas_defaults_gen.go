@@ -65,7 +65,7 @@ func (s *LaunchTemplateBootVolume) setDefaults() {
 // setDefaults set default value of fields.
 func (s *LaunchTemplateDataVolume) setDefaults() {
 	{
-		val := LaunchTemplateDataVolumeOnInstanceRelease("delete")
+		val := LaunchTemplateDataVolumeOnInstanceRelease("detach")
 		s.OnInstanceRelease.SetTo(val)
 	}
 }
@@ -89,7 +89,7 @@ func (s *NewBootVolume) setDefaults() {
 // setDefaults set default value of fields.
 func (s *NewDataVolume) setDefaults() {
 	{
-		val := NewDataVolumeOnInstanceRelease("delete")
+		val := NewDataVolumeOnInstanceRelease("detach")
 		s.OnInstanceRelease.SetTo(val)
 	}
 }

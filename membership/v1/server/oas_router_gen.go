@@ -16,7 +16,8 @@ var (
 		"POST": "Authorization,Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
-		"GET": "Authorization",
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
 	}
 	rn8AllowedHeaders = map[string]string{
 		"GET": "Authorization",
@@ -131,13 +132,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					if len(elem) == 0 {
 						switch r.Method {
+						case "DELETE":
+							s.handleDeleteMembershipRequest([1]string{
+								args[0],
+							}, elemIsEscaped, w, r)
 						case "GET":
 							s.handleGetMembershipRequest([1]string{
 								args[0],
 							}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
+								allowedMethods: "DELETE,GET",
 								allowedHeaders: rn2AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
@@ -528,6 +533,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					if len(elem) == 0 {
 						switch method {
+						case "DELETE":
+							r.name = DeleteMembershipOperation
+							r.summary = "Cancel a membership"
+							r.operationID = "delete-membership"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/memberships/{membershipId}"
+							r.args = args
+							r.count = 1
+							return r, true
 						case "GET":
 							r.name = GetMembershipOperation
 							r.summary = "Get a membership"
