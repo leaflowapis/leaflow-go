@@ -3569,7 +3569,7 @@ func (s *Server) handleListGeoNodesRequest(args [0]string, argsEscaped bool, w h
 // handleListNodesRequest handles list-nodes operation.
 //
 // Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-// geographic location, network carrier, and capability metadata.
+// geographic location, network carrier, and sponsor metadata.
 //
 // GET /v1/nodes
 func (s *Server) handleListNodesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

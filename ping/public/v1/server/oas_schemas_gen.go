@@ -6058,14 +6058,14 @@ type PublicGeoNodeResource struct {
 	IspName     NilString   `json:"isp_name"`
 	NetworkType NetworkType `json:"network_type"`
 	// Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-	PrimaryCarrierCode NilString   `json:"primary_carrier_code"`
-	CarrierCodes       []string    `json:"carrier_codes"`
-	SponsorName        NilString   `json:"sponsor_name"`
-	Capabilities       []ProbeType `json:"capabilities"`
-	SupportsIpv4       bool        `json:"supports_ipv4"`
-	SupportsIpv6       bool        `json:"supports_ipv6"`
-	Online             bool        `json:"online"`
-	Schedulable        bool        `json:"schedulable"`
+	PrimaryCarrierCode NilString `json:"primary_carrier_code"`
+	CarrierCodes       []string  `json:"carrier_codes"`
+	SponsorName        NilString `json:"sponsor_name"`
+	SponsorURL         NilString `json:"sponsor_url"`
+	SupportsIpv4       bool      `json:"supports_ipv4"`
+	SupportsIpv6       bool      `json:"supports_ipv6"`
+	Online             bool      `json:"online"`
+	Schedulable        bool      `json:"schedulable"`
 }
 
 // GetID returns the value of ID.
@@ -6148,9 +6148,9 @@ func (s *PublicGeoNodeResource) GetSponsorName() NilString {
 	return s.SponsorName
 }
 
-// GetCapabilities returns the value of Capabilities.
-func (s *PublicGeoNodeResource) GetCapabilities() []ProbeType {
-	return s.Capabilities
+// GetSponsorURL returns the value of SponsorURL.
+func (s *PublicGeoNodeResource) GetSponsorURL() NilString {
+	return s.SponsorURL
 }
 
 // GetSupportsIpv4 returns the value of SupportsIpv4.
@@ -6253,9 +6253,9 @@ func (s *PublicGeoNodeResource) SetSponsorName(val NilString) {
 	s.SponsorName = val
 }
 
-// SetCapabilities sets the value of Capabilities.
-func (s *PublicGeoNodeResource) SetCapabilities(val []ProbeType) {
-	s.Capabilities = val
+// SetSponsorURL sets the value of SponsorURL.
+func (s *PublicGeoNodeResource) SetSponsorURL(val NilString) {
+	s.SponsorURL = val
 }
 
 // SetSupportsIpv4 sets the value of SupportsIpv4.
@@ -6306,15 +6306,14 @@ func (s *PublicNodeListResponse) SetPagination(val CursorPagination) {
 
 // Ref: #/components/schemas/PublicNodeResource
 type PublicNodeResource struct {
-	ID           string             `json:"id"`
-	Scope        PublicNodeScope    `json:"scope"`
-	Name         string             `json:"name"`
-	Sponsor      NilNodeSponsor     `json:"sponsor"`
-	Location     NodeLocation       `json:"location"`
-	Network      NodeNetworkSummary `json:"network"`
-	Capabilities []ProbeType        `json:"capabilities"`
-	Online       bool               `json:"online"`
-	Schedulable  bool               `json:"schedulable"`
+	ID          string             `json:"id"`
+	Scope       PublicNodeScope    `json:"scope"`
+	Name        string             `json:"name"`
+	Sponsor     NilNodeSponsor     `json:"sponsor"`
+	Location    NodeLocation       `json:"location"`
+	Network     NodeNetworkSummary `json:"network"`
+	Online      bool               `json:"online"`
+	Schedulable bool               `json:"schedulable"`
 }
 
 // GetID returns the value of ID.
@@ -6345,11 +6344,6 @@ func (s *PublicNodeResource) GetLocation() NodeLocation {
 // GetNetwork returns the value of Network.
 func (s *PublicNodeResource) GetNetwork() NodeNetworkSummary {
 	return s.Network
-}
-
-// GetCapabilities returns the value of Capabilities.
-func (s *PublicNodeResource) GetCapabilities() []ProbeType {
-	return s.Capabilities
 }
 
 // GetOnline returns the value of Online.
@@ -6390,11 +6384,6 @@ func (s *PublicNodeResource) SetLocation(val NodeLocation) {
 // SetNetwork sets the value of Network.
 func (s *PublicNodeResource) SetNetwork(val NodeNetworkSummary) {
 	s.Network = val
-}
-
-// SetCapabilities sets the value of Capabilities.
-func (s *PublicNodeResource) SetCapabilities(val []ProbeType) {
-	s.Capabilities = val
 }
 
 // SetOnline sets the value of Online.

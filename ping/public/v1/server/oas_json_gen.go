@@ -11105,12 +11105,8 @@ func (s *PublicGeoNodeResource) encodeFields(e *jx.Encoder) {
 		s.SponsorName.Encode(e)
 	}
 	{
-		e.FieldStart("capabilities")
-		e.ArrStart()
-		for _, elem := range s.Capabilities {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
+		e.FieldStart("sponsor_url")
+		s.SponsorURL.Encode(e)
 	}
 	{
 		e.FieldStart("supports_ipv4")
@@ -11147,7 +11143,7 @@ var jsonFieldsNameOfPublicGeoNodeResource = [21]string{
 	13: "primary_carrier_code",
 	14: "carrier_codes",
 	15: "sponsor_name",
-	16: "capabilities",
+	16: "sponsor_url",
 	17: "supports_ipv4",
 	18: "supports_ipv6",
 	19: "online",
@@ -11337,23 +11333,15 @@ func (s *PublicGeoNodeResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sponsor_name\"")
 			}
-		case "capabilities":
+		case "sponsor_url":
 			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
-				s.Capabilities = make([]ProbeType, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ProbeType
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Capabilities = append(s.Capabilities, elem)
-					return nil
-				}); err != nil {
+				if err := s.SponsorURL.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"capabilities\"")
+				return errors.Wrap(err, "decode field \"sponsor_url\"")
 			}
 		case "supports_ipv4":
 			requiredBitSet[2] |= 1 << 1
@@ -11616,14 +11604,6 @@ func (s *PublicNodeResource) encodeFields(e *jx.Encoder) {
 		s.Network.Encode(e)
 	}
 	{
-		e.FieldStart("capabilities")
-		e.ArrStart()
-		for _, elem := range s.Capabilities {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
 		e.FieldStart("online")
 		e.Bool(s.Online)
 	}
@@ -11633,16 +11613,15 @@ func (s *PublicNodeResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPublicNodeResource = [9]string{
+var jsonFieldsNameOfPublicNodeResource = [8]string{
 	0: "id",
 	1: "scope",
 	2: "name",
 	3: "sponsor",
 	4: "location",
 	5: "network",
-	6: "capabilities",
-	7: "online",
-	8: "schedulable",
+	6: "online",
+	7: "schedulable",
 }
 
 // Decode decodes PublicNodeResource from json.
@@ -11650,7 +11629,7 @@ func (s *PublicNodeResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode PublicNodeResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -11718,26 +11697,8 @@ func (s *PublicNodeResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network\"")
 			}
-		case "capabilities":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				s.Capabilities = make([]ProbeType, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ProbeType
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Capabilities = append(s.Capabilities, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"capabilities\"")
-			}
 		case "online":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.Online = bool(v)
@@ -11749,7 +11710,7 @@ func (s *PublicNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"online\"")
 			}
 		case "schedulable":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.Schedulable = bool(v)
@@ -11769,9 +11730,8 @@ func (s *PublicNodeResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [1]uint8{
 		0b11111111,
-		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

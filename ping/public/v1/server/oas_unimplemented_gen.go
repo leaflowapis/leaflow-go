@@ -206,7 +206,7 @@ func (UnimplementedHandler) ListGeoNodes(ctx context.Context, params ListGeoNode
 // ListNodes implements list-nodes operation.
 //
 // Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-// geographic location, network carrier, and capability metadata.
+// geographic location, network carrier, and sponsor metadata.
 //
 // GET /v1/nodes
 func (UnimplementedHandler) ListNodes(ctx context.Context, params ListNodesParams) (r *PublicNodeListResponse, _ error) {

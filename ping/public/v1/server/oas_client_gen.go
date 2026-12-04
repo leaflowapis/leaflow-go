@@ -168,7 +168,7 @@ type Invoker interface {
 	// ListNodes invokes list-nodes operation.
 	//
 	// Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-	// geographic location, network carrier, and capability metadata.
+	// geographic location, network carrier, and sponsor metadata.
 	//
 	// GET /v1/nodes
 	ListNodes(ctx context.Context, params ListNodesParams) (*PublicNodeListResponse, error)
@@ -2585,7 +2585,7 @@ func (c *Client) sendListGeoNodes(ctx context.Context, params ListGeoNodesParams
 // ListNodes invokes list-nodes operation.
 //
 // Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-// geographic location, network carrier, and capability metadata.
+// geographic location, network carrier, and sponsor metadata.
 //
 // GET /v1/nodes
 func (c *Client) ListNodes(ctx context.Context, params ListNodesParams) (*PublicNodeListResponse, error) {
