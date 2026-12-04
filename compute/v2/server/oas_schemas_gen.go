@@ -841,46 +841,70 @@ func (s *AvailabilityZoneResource) SetRegionID(val RegionId) {
 	s.RegionID = val
 }
 
-// A Billing cancellation that Compute created to release a resource and the subscription items in its
-// release set. Billing owns it; read its progress and any refund there by `id`.
-// Ref: #/components/schemas/BillingCancellation
-type BillingCancellation struct {
-	ID uuid.UUID `json:"id"`
-	// `immediate` releases the resources once Billing has canceled the items, refunding a licensed one
-	// under its terms; `period_end` keeps them working until the paid period ends.
-	Mode CancellationMode `json:"mode"`
-	// When the items end and the resources are released; null while Billing has not fixed it.
-	ScheduledAt NilDateTime `json:"scheduled_at"`
+// A Billing Cancellation Session that Compute created or opened to release a resource and the
+// subscription items in its release set. Billing owns it; read its preview, confirm, expire, or track
+// its progress and any refund there by `id`.
+// Ref: #/components/schemas/BillingCancellationSession
+type BillingCancellationSession struct {
+	ID     uuid.UUID                 `json:"id"`
+	Status CancellationSessionStatus `json:"status"`
+	// Confirmed cancellation mode (`immediate` or `period_end`). Absent or null while `status` is `open`
+	// or `expired`.
+	Mode OptNilCancellationMode `json:"mode"`
+	// When the items end and the resources are released; absent or null while Billing has not fixed it.
+	ScheduledAt OptNilDateTime `json:"scheduled_at"`
+	// When an `open` session expires if not confirmed.
+	ExpiresAt OptDateTime `json:"expires_at"`
 }
 
 // GetID returns the value of ID.
-func (s *BillingCancellation) GetID() uuid.UUID {
+func (s *BillingCancellationSession) GetID() uuid.UUID {
 	return s.ID
 }
 
+// GetStatus returns the value of Status.
+func (s *BillingCancellationSession) GetStatus() CancellationSessionStatus {
+	return s.Status
+}
+
 // GetMode returns the value of Mode.
-func (s *BillingCancellation) GetMode() CancellationMode {
+func (s *BillingCancellationSession) GetMode() OptNilCancellationMode {
 	return s.Mode
 }
 
 // GetScheduledAt returns the value of ScheduledAt.
-func (s *BillingCancellation) GetScheduledAt() NilDateTime {
+func (s *BillingCancellationSession) GetScheduledAt() OptNilDateTime {
 	return s.ScheduledAt
 }
 
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *BillingCancellationSession) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
 // SetID sets the value of ID.
-func (s *BillingCancellation) SetID(val uuid.UUID) {
+func (s *BillingCancellationSession) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
+// SetStatus sets the value of Status.
+func (s *BillingCancellationSession) SetStatus(val CancellationSessionStatus) {
+	s.Status = val
+}
+
 // SetMode sets the value of Mode.
-func (s *BillingCancellation) SetMode(val CancellationMode) {
+func (s *BillingCancellationSession) SetMode(val OptNilCancellationMode) {
 	s.Mode = val
 }
 
 // SetScheduledAt sets the value of ScheduledAt.
-func (s *BillingCancellation) SetScheduledAt(val NilDateTime) {
+func (s *BillingCancellationSession) SetScheduledAt(val OptNilDateTime) {
 	s.ScheduledAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *BillingCancellationSession) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
 }
 
 // The Billing price selected for this component's plan. Billing validates the price, currency,
@@ -1234,12 +1258,54 @@ func NewExistingBootVolumeBootVolume(v ExistingBootVolume) BootVolume {
 	return s
 }
 
-// When subscriptions end. immediate ends them now and refunds the unused value under their refund
-// terms; period_end ends them at the end of their paid period. The cancellation terms fixed when a
+// Merged schema.
+type CancellationExecution string
+
+const (
+	CancellationExecutionAutomatic CancellationExecution = "automatic"
+	CancellationExecutionDeferred  CancellationExecution = "deferred"
+)
+
+// AllValues returns all CancellationExecution values.
+func (CancellationExecution) AllValues() []CancellationExecution {
+	return []CancellationExecution{
+		CancellationExecutionAutomatic,
+		CancellationExecutionDeferred,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CancellationExecution) MarshalText() ([]byte, error) {
+	switch s {
+	case CancellationExecutionAutomatic:
+		return []byte(s), nil
+	case CancellationExecutionDeferred:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CancellationExecution) UnmarshalText(data []byte) error {
+	switch CancellationExecution(data) {
+	case CancellationExecutionAutomatic:
+		*s = CancellationExecutionAutomatic
+		return nil
+	case CancellationExecutionDeferred:
+		*s = CancellationExecutionDeferred
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// When subscriptions end. `immediate` ends them now and refunds the unused value under their refund
+// terms; `period_end` ends them at the end of their paid period. The cancellation terms fixed when a
 // subscription was bought decide which modes it allows: a prepaid one whose terms allow only the end
 // of its paid period ends only then. Pay-as-you-go items have no paid period: they end only
 // immediately on their own, and at the end of the paid period when canceled together with prepaid
-// items. Billing refuses a mode that is not allowed with HTTP 422 BILLING_CANCELLATION_MODE_FIXED.
+// items. Billing refuses a mode that is not allowed with HTTP 422 `BILLING_CANCELLATION_MODE_FIXED`.
 // Ref: #/components/schemas/CancellationMode
 type CancellationMode string
 
@@ -1276,6 +1342,102 @@ func (s *CancellationMode) UnmarshalText(data []byte) error {
 		return nil
 	case CancellationModePeriodEnd:
 		*s = CancellationModePeriodEnd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Lifecycle state of a Cancellation Session (and each of its items):
+//
+//   - `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
+//   - `expired`: ended without confirmation.
+//   - `requested`: confirmed `immediate` cancellation; release has not begun.
+//   - `scheduled`: confirmed `period_end` cancellation; release has not begun.
+//   - `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
+//   - `completed`: all items have ended and any refunds or credit notes have been issued.
+//   - `canceled`: withdrawn before release began; the items continue.
+//   - `failed`: refused by the owning service before release; the items continue and can be canceled
+//     again.
+//
+// Ref: #/components/schemas/CancellationSessionStatus
+type CancellationSessionStatus string
+
+const (
+	CancellationSessionStatusOpen      CancellationSessionStatus = "open"
+	CancellationSessionStatusExpired   CancellationSessionStatus = "expired"
+	CancellationSessionStatusRequested CancellationSessionStatus = "requested"
+	CancellationSessionStatusScheduled CancellationSessionStatus = "scheduled"
+	CancellationSessionStatusReleasing CancellationSessionStatus = "releasing"
+	CancellationSessionStatusCompleted CancellationSessionStatus = "completed"
+	CancellationSessionStatusCanceled  CancellationSessionStatus = "canceled"
+	CancellationSessionStatusFailed    CancellationSessionStatus = "failed"
+)
+
+// AllValues returns all CancellationSessionStatus values.
+func (CancellationSessionStatus) AllValues() []CancellationSessionStatus {
+	return []CancellationSessionStatus{
+		CancellationSessionStatusOpen,
+		CancellationSessionStatusExpired,
+		CancellationSessionStatusRequested,
+		CancellationSessionStatusScheduled,
+		CancellationSessionStatusReleasing,
+		CancellationSessionStatusCompleted,
+		CancellationSessionStatusCanceled,
+		CancellationSessionStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case CancellationSessionStatusOpen:
+		return []byte(s), nil
+	case CancellationSessionStatusExpired:
+		return []byte(s), nil
+	case CancellationSessionStatusRequested:
+		return []byte(s), nil
+	case CancellationSessionStatusScheduled:
+		return []byte(s), nil
+	case CancellationSessionStatusReleasing:
+		return []byte(s), nil
+	case CancellationSessionStatusCompleted:
+		return []byte(s), nil
+	case CancellationSessionStatusCanceled:
+		return []byte(s), nil
+	case CancellationSessionStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CancellationSessionStatus) UnmarshalText(data []byte) error {
+	switch CancellationSessionStatus(data) {
+	case CancellationSessionStatusOpen:
+		*s = CancellationSessionStatusOpen
+		return nil
+	case CancellationSessionStatusExpired:
+		*s = CancellationSessionStatusExpired
+		return nil
+	case CancellationSessionStatusRequested:
+		*s = CancellationSessionStatusRequested
+		return nil
+	case CancellationSessionStatusScheduled:
+		*s = CancellationSessionStatusScheduled
+		return nil
+	case CancellationSessionStatusReleasing:
+		*s = CancellationSessionStatusReleasing
+		return nil
+	case CancellationSessionStatusCompleted:
+		*s = CancellationSessionStatusCompleted
+		return nil
+	case CancellationSessionStatusCanceled:
+		*s = CancellationSessionStatusCanceled
+		return nil
+	case CancellationSessionStatusFailed:
+		*s = CancellationSessionStatusFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2713,14 +2875,14 @@ func (s *CreateVolumeSnapshotResponseBody) SetOrderID(val NilUUID) {
 
 func (*CreateVolumeSnapshotResponseBody) createVolumeSnapshotRes() {}
 
-// The elastic IP as it is when the deletion is accepted, and the Billing cancellation that releases it
-// when subscription items pay for it.
+// The elastic IP as it is when the deletion is accepted, and the Billing Cancellation Session created
+// or opened when subscription items pay for it.
 // Ref: #/components/schemas/DeleteElasticIpResponseBody
 type DeleteElasticIpResponseBody struct {
 	ElasticIP ElasticIp `json:"elastic_ip"`
-	// The cancellation Compute created for the elastic IP's subscription items; null when none pays for
-	// it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the elastic IP's subscription items; null when no subscription
+	// item pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetElasticIP returns the value of ElasticIP.
@@ -2728,9 +2890,9 @@ func (s *DeleteElasticIpResponseBody) GetElasticIP() ElasticIp {
 	return s.ElasticIP
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeleteElasticIpResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeleteElasticIpResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetElasticIP sets the value of ElasticIP.
@@ -2738,20 +2900,21 @@ func (s *DeleteElasticIpResponseBody) SetElasticIP(val ElasticIp) {
 	s.ElasticIP = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeleteElasticIpResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeleteElasticIpResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeleteElasticIpResponseBody) deleteElasticIPRes() {}
 
-// The instance as it is when the deletion is accepted, and the Billing cancellation that releases it
-// when subscription items pay for it.
+// The instance as it is when the deletion is accepted, and the Billing Cancellation Session created or
+// opened when subscription items pay for it.
 // Ref: #/components/schemas/DeleteInstanceResponseBody
 type DeleteInstanceResponseBody struct {
 	Instance Instance `json:"instance"`
-	// The cancellation Compute created for the instance's subscription items; null when none pays for it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the instance's subscription items; null when no subscription
+	// item pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetInstance returns the value of Instance.
@@ -2759,9 +2922,9 @@ func (s *DeleteInstanceResponseBody) GetInstance() Instance {
 	return s.Instance
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeleteInstanceResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeleteInstanceResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetInstance sets the value of Instance.
@@ -2769,9 +2932,9 @@ func (s *DeleteInstanceResponseBody) SetInstance(val Instance) {
 	s.Instance = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeleteInstanceResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeleteInstanceResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeleteInstanceResponseBody) deleteInstanceRes() {}
@@ -2782,14 +2945,14 @@ type DeleteLaunchTemplateNoContent struct{}
 // DeleteLaunchTemplateVersionNoContent is response for DeleteLaunchTemplateVersion operation.
 type DeleteLaunchTemplateVersionNoContent struct{}
 
-// The private image as it is when the deletion is accepted, and the Billing cancellation that releases
-// it when subscription items pay for it.
+// The private image as it is when the deletion is accepted, and the Billing Cancellation Session
+// created or opened when subscription items pay for it.
 // Ref: #/components/schemas/DeletePrivateImageResponseBody
 type DeletePrivateImageResponseBody struct {
 	PrivateImage PrivateImageResource `json:"private_image"`
-	// The cancellation Compute created for the private image's subscription items; null when none pays for
-	// it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the private image's subscription items; null when no
+	// subscription item pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetPrivateImage returns the value of PrivateImage.
@@ -2797,9 +2960,9 @@ func (s *DeletePrivateImageResponseBody) GetPrivateImage() PrivateImageResource 
 	return s.PrivateImage
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeletePrivateImageResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeletePrivateImageResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetPrivateImage sets the value of PrivateImage.
@@ -2807,9 +2970,9 @@ func (s *DeletePrivateImageResponseBody) SetPrivateImage(val PrivateImageResourc
 	s.PrivateImage = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeletePrivateImageResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeletePrivateImageResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeletePrivateImageResponseBody) deletePrivateImageRes() {}
@@ -2826,14 +2989,14 @@ type DeleteVirtualPrivateCloudRouteNoContent struct{}
 // DeleteVirtualPrivateCloudSubnetNoContent is response for DeleteVirtualPrivateCloudSubnet operation.
 type DeleteVirtualPrivateCloudSubnetNoContent struct{}
 
-// The volume backup as it is when the deletion is accepted, and the Billing cancellation that releases
-// it when subscription items pay for it.
+// The volume backup as it is when the deletion is accepted, and the Billing Cancellation Session
+// created or opened when subscription items pay for it.
 // Ref: #/components/schemas/DeleteVolumeBackupResponseBody
 type DeleteVolumeBackupResponseBody struct {
 	VolumeBackup VolumeBackupResource `json:"volume_backup"`
-	// The cancellation Compute created for the volume backup's subscription items; null when none pays for
-	// it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the volume backup's subscription items; null when no
+	// subscription item pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetVolumeBackup returns the value of VolumeBackup.
@@ -2841,9 +3004,9 @@ func (s *DeleteVolumeBackupResponseBody) GetVolumeBackup() VolumeBackupResource 
 	return s.VolumeBackup
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeleteVolumeBackupResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeleteVolumeBackupResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetVolumeBackup sets the value of VolumeBackup.
@@ -2851,20 +3014,21 @@ func (s *DeleteVolumeBackupResponseBody) SetVolumeBackup(val VolumeBackupResourc
 	s.VolumeBackup = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeleteVolumeBackupResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeleteVolumeBackupResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeleteVolumeBackupResponseBody) deleteVolumeBackupRes() {}
 
-// The volume as it is when the deletion is accepted, and the Billing cancellation that releases it
-// when subscription items pay for it.
+// The volume as it is when the deletion is accepted, and the Billing Cancellation Session created or
+// opened when subscription items pay for it.
 // Ref: #/components/schemas/DeleteVolumeResponseBody
 type DeleteVolumeResponseBody struct {
 	Volume VolumeResource `json:"volume"`
-	// The cancellation Compute created for the volume's subscription items; null when none pays for it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the volume's subscription items; null when no subscription item
+	// pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetVolume returns the value of Volume.
@@ -2872,9 +3036,9 @@ func (s *DeleteVolumeResponseBody) GetVolume() VolumeResource {
 	return s.Volume
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeleteVolumeResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeleteVolumeResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetVolume sets the value of Volume.
@@ -2882,20 +3046,21 @@ func (s *DeleteVolumeResponseBody) SetVolume(val VolumeResource) {
 	s.Volume = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeleteVolumeResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeleteVolumeResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeleteVolumeResponseBody) deleteVolumeRes() {}
 
-// The snapshot as it is when the deletion is accepted, and the Billing cancellation that releases it
-// when subscription items pay for it.
+// The snapshot as it is when the deletion is accepted, and the Billing Cancellation Session created or
+// opened when subscription items pay for it.
 // Ref: #/components/schemas/DeleteVolumeSnapshotResponseBody
 type DeleteVolumeSnapshotResponseBody struct {
 	VolumeSnapshot VolumeSnapshotResource `json:"volume_snapshot"`
-	// The cancellation Compute created for the snapshot's subscription items; null when none pays for it.
-	Cancellation NilBillingCancellation `json:"cancellation"`
+	// The Billing Cancellation Session for the snapshot's subscription items; null when no subscription
+	// item pays for it.
+	CancellationSession NilBillingCancellationSession `json:"cancellation_session"`
 }
 
 // GetVolumeSnapshot returns the value of VolumeSnapshot.
@@ -2903,9 +3068,9 @@ func (s *DeleteVolumeSnapshotResponseBody) GetVolumeSnapshot() VolumeSnapshotRes
 	return s.VolumeSnapshot
 }
 
-// GetCancellation returns the value of Cancellation.
-func (s *DeleteVolumeSnapshotResponseBody) GetCancellation() NilBillingCancellation {
-	return s.Cancellation
+// GetCancellationSession returns the value of CancellationSession.
+func (s *DeleteVolumeSnapshotResponseBody) GetCancellationSession() NilBillingCancellationSession {
+	return s.CancellationSession
 }
 
 // SetVolumeSnapshot sets the value of VolumeSnapshot.
@@ -2913,9 +3078,9 @@ func (s *DeleteVolumeSnapshotResponseBody) SetVolumeSnapshot(val VolumeSnapshotR
 	s.VolumeSnapshot = val
 }
 
-// SetCancellation sets the value of Cancellation.
-func (s *DeleteVolumeSnapshotResponseBody) SetCancellation(val NilBillingCancellation) {
-	s.Cancellation = val
+// SetCancellationSession sets the value of CancellationSession.
+func (s *DeleteVolumeSnapshotResponseBody) SetCancellationSession(val NilBillingCancellationSession) {
+	s.CancellationSession = val
 }
 
 func (*DeleteVolumeSnapshotResponseBody) deleteVolumeSnapshotRes() {}
@@ -8445,37 +8610,37 @@ func (o NilAttackIncidentEndSource) Or(d AttackIncidentEndSource) AttackIncident
 	return d
 }
 
-// NewNilBillingCancellation returns new NilBillingCancellation with value set to v.
-func NewNilBillingCancellation(v BillingCancellation) NilBillingCancellation {
-	return NilBillingCancellation{
+// NewNilBillingCancellationSession returns new NilBillingCancellationSession with value set to v.
+func NewNilBillingCancellationSession(v BillingCancellationSession) NilBillingCancellationSession {
+	return NilBillingCancellationSession{
 		Value: v,
 	}
 }
 
-// NilBillingCancellation is nullable BillingCancellation.
-type NilBillingCancellation struct {
-	Value BillingCancellation
+// NilBillingCancellationSession is nullable BillingCancellationSession.
+type NilBillingCancellationSession struct {
+	Value BillingCancellationSession
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilBillingCancellation) SetTo(v BillingCancellation) {
+func (o *NilBillingCancellationSession) SetTo(v BillingCancellationSession) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilBillingCancellation) IsNull() bool { return o.Null }
+func (o NilBillingCancellationSession) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilBillingCancellation) SetToNull() {
+func (o *NilBillingCancellationSession) SetToNull() {
 	o.Null = true
-	var v BillingCancellation
+	var v BillingCancellationSession
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilBillingCancellation) Get() (v BillingCancellation, ok bool) {
+func (o NilBillingCancellationSession) Get() (v BillingCancellationSession, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -8483,7 +8648,7 @@ func (o NilBillingCancellation) Get() (v BillingCancellation, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilBillingCancellation) Or(d BillingCancellation) BillingCancellation {
+func (o NilBillingCancellationSession) Or(d BillingCancellationSession) BillingCancellationSession {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10425,38 +10590,38 @@ func (o OptBootVolume) Or(d BootVolume) BootVolume {
 	return d
 }
 
-// NewOptCancellationMode returns new OptCancellationMode with value set to v.
-func NewOptCancellationMode(v CancellationMode) OptCancellationMode {
-	return OptCancellationMode{
+// NewOptCancellationExecution returns new OptCancellationExecution with value set to v.
+func NewOptCancellationExecution(v CancellationExecution) OptCancellationExecution {
+	return OptCancellationExecution{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptCancellationMode is optional CancellationMode.
-type OptCancellationMode struct {
-	Value CancellationMode
+// OptCancellationExecution is optional CancellationExecution.
+type OptCancellationExecution struct {
+	Value CancellationExecution
 	Set   bool
 }
 
-// IsSet returns true if OptCancellationMode was set.
-func (o OptCancellationMode) IsSet() bool { return o.Set }
+// IsSet returns true if OptCancellationExecution was set.
+func (o OptCancellationExecution) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptCancellationMode) Reset() {
-	var v CancellationMode
+func (o *OptCancellationExecution) Reset() {
+	var v CancellationExecution
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptCancellationMode) SetTo(v CancellationMode) {
+func (o *OptCancellationExecution) SetTo(v CancellationExecution) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptCancellationMode) Get() (v CancellationMode, ok bool) {
+func (o OptCancellationExecution) Get() (v CancellationExecution, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -10464,7 +10629,7 @@ func (o OptCancellationMode) Get() (v CancellationMode, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptCancellationMode) Or(d CancellationMode) CancellationMode {
+func (o OptCancellationExecution) Or(d CancellationExecution) CancellationExecution {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11615,6 +11780,142 @@ func (o OptNewLaunchTemplateVersionLabels) Get() (v NewLaunchTemplateVersionLabe
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNewLaunchTemplateVersionLabels) Or(d NewLaunchTemplateVersionLabels) NewLaunchTemplateVersionLabels {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilCancellationMode returns new OptNilCancellationMode with value set to v.
+func NewOptNilCancellationMode(v CancellationMode) OptNilCancellationMode {
+	return OptNilCancellationMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilCancellationMode is optional nullable CancellationMode.
+type OptNilCancellationMode struct {
+	Value CancellationMode
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilCancellationMode was set.
+func (o OptNilCancellationMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilCancellationMode) Reset() {
+	var v CancellationMode
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilCancellationMode) SetTo(v CancellationMode) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilCancellationMode) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilCancellationMode) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v CancellationMode
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilCancellationMode) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilCancellationMode) Get() (v CancellationMode, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilCancellationMode) Or(d CancellationMode) CancellationMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilDateTime returns new OptNilDateTime with value set to v.
+func NewOptNilDateTime(v time.Time) OptNilDateTime {
+	return OptNilDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilDateTime is optional nullable time.Time.
+type OptNilDateTime struct {
+	Value time.Time
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilDateTime was set.
+func (o OptNilDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilDateTime) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilDateTime) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilDateTime) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilDateTime) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilDateTime) Or(d time.Time) time.Time {
 	if v, ok := o.Get(); ok {
 		return v
 	}

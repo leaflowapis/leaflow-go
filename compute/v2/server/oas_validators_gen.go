@@ -720,15 +720,33 @@ func (s *AvailabilityZoneResource) Validate() error {
 	return nil
 }
 
-func (s *BillingCancellation) Validate() error {
+func (s *BillingCancellationSession) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
+		if err := s.Status.Validate(); err != nil {
 			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Mode.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -923,11 +941,45 @@ func (s BootVolume) Validate() error {
 	}
 }
 
+func (s CancellationExecution) Validate() error {
+	switch s {
+	case "automatic":
+		return nil
+	case "deferred":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s CancellationMode) Validate() error {
 	switch s {
 	case "immediate":
 		return nil
 	case "period_end":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s CancellationSessionStatus) Validate() error {
+	switch s {
+	case "open":
+		return nil
+	case "expired":
+		return nil
+	case "requested":
+		return nil
+	case "scheduled":
+		return nil
+	case "releasing":
+		return nil
+	case "completed":
+		return nil
+	case "canceled":
+		return nil
+	case "failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -2808,7 +2860,7 @@ func (s *DeleteElasticIpResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2821,7 +2873,7 @@ func (s *DeleteElasticIpResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}
@@ -2849,7 +2901,7 @@ func (s *DeleteInstanceResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2862,7 +2914,7 @@ func (s *DeleteInstanceResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}
@@ -2890,7 +2942,7 @@ func (s *DeletePrivateImageResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2903,7 +2955,7 @@ func (s *DeletePrivateImageResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}
@@ -2931,7 +2983,7 @@ func (s *DeleteVolumeBackupResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2944,7 +2996,7 @@ func (s *DeleteVolumeBackupResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}
@@ -2972,7 +3024,7 @@ func (s *DeleteVolumeResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -2985,7 +3037,7 @@ func (s *DeleteVolumeResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}
@@ -3013,7 +3065,7 @@ func (s *DeleteVolumeSnapshotResponseBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Cancellation.Get(); ok {
+		if value, ok := s.CancellationSession.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -3026,7 +3078,7 @@ func (s *DeleteVolumeSnapshotResponseBody) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "cancellation",
+			Name:  "cancellation_session",
 			Error: err,
 		})
 	}

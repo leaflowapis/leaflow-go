@@ -570,11 +570,11 @@ func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *Creat
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the elastic IP working
-// until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers
-// with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
 func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (r DeleteElasticIPRes, _ error) {
@@ -595,12 +595,12 @@ func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteEl
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the instance working until
-// `scheduled_at` and releases it then. Volumes and elastic IPs kept after the release keep their
-// items, and the subscription continues with them. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
+// continues with them. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/instances/{instanceId}
 func (UnimplementedHandler) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (r DeleteInstanceRes, _ error) {
@@ -671,11 +671,11 @@ func (UnimplementedHandler) DeleteNetworkInterfaceAddress(ctx context.Context, p
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the private image
-// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/private-images/{privateImageId}
 func (UnimplementedHandler) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (r DeletePrivateImageRes, _ error) {
@@ -750,11 +750,11 @@ func (UnimplementedHandler) DeleteVirtualPrivateCloudSubnet(ctx context.Context,
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the volume working until
-// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-// again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volumes/{volumeId}
 func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (r DeleteVolumeRes, _ error) {
@@ -774,11 +774,11 @@ func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolum
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the volume backup
-// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
 func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (r DeleteVolumeBackupRes, _ error) {
@@ -796,11 +796,11 @@ func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params Delet
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the snapshot working until
-// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-// again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (r DeleteVolumeSnapshotRes, _ error) {

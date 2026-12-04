@@ -1834,38 +1834,54 @@ func (s *AvailabilityZoneResource) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *BillingCancellation) Encode(e *jx.Encoder) {
+func (s *BillingCancellationSession) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *BillingCancellation) encodeFields(e *jx.Encoder) {
+func (s *BillingCancellationSession) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("id")
 		json.EncodeUUID(e, s.ID)
 	}
 	{
-		e.FieldStart("mode")
-		s.Mode.Encode(e)
+		e.FieldStart("status")
+		s.Status.Encode(e)
 	}
 	{
-		e.FieldStart("scheduled_at")
-		s.ScheduledAt.Encode(e, json.EncodeDateTime)
+		if s.Mode.Set {
+			e.FieldStart("mode")
+			s.Mode.Encode(e)
+		}
+	}
+	{
+		if s.ScheduledAt.Set {
+			e.FieldStart("scheduled_at")
+			s.ScheduledAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 }
 
-var jsonFieldsNameOfBillingCancellation = [3]string{
+var jsonFieldsNameOfBillingCancellationSession = [5]string{
 	0: "id",
-	1: "mode",
-	2: "scheduled_at",
+	1: "status",
+	2: "mode",
+	3: "scheduled_at",
+	4: "expires_at",
 }
 
-// Decode decodes BillingCancellation from json.
-func (s *BillingCancellation) Decode(d *jx.Decoder) error {
+// Decode decodes BillingCancellationSession from json.
+func (s *BillingCancellationSession) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode BillingCancellation to nil")
+		return errors.New("invalid: unable to decode BillingCancellationSession to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -1883,9 +1899,19 @@ func (s *BillingCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
-		case "mode":
+		case "status":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "mode":
+			if err := func() error {
+				s.Mode.Reset()
 				if err := s.Mode.Decode(d); err != nil {
 					return err
 				}
@@ -1894,8 +1920,8 @@ func (s *BillingCancellation) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mode\"")
 			}
 		case "scheduled_at":
-			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
+				s.ScheduledAt.Reset()
 				if err := s.ScheduledAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
@@ -1903,17 +1929,27 @@ func (s *BillingCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"scheduled_at\"")
 			}
+		case "expires_at":
+			if err := func() error {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode BillingCancellation")
+		return errors.Wrap(err, "decode BillingCancellationSession")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1925,8 +1961,8 @@ func (s *BillingCancellation) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfBillingCancellation) {
-					name = jsonFieldsNameOfBillingCancellation[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfBillingCancellationSession) {
+					name = jsonFieldsNameOfBillingCancellationSession[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -1947,14 +1983,14 @@ func (s *BillingCancellation) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *BillingCancellation) MarshalJSON() ([]byte, error) {
+func (s *BillingCancellationSession) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *BillingCancellation) UnmarshalJSON(data []byte) error {
+func (s *BillingCancellationSession) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2732,6 +2768,58 @@ func (s CancellationMode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CancellationMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CancellationSessionStatus as json.
+func (s CancellationSessionStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CancellationSessionStatus from json.
+func (s *CancellationSessionStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CancellationSessionStatus(v) {
+	case CancellationSessionStatusOpen:
+		*s = CancellationSessionStatusOpen
+	case CancellationSessionStatusExpired:
+		*s = CancellationSessionStatusExpired
+	case CancellationSessionStatusRequested:
+		*s = CancellationSessionStatusRequested
+	case CancellationSessionStatusScheduled:
+		*s = CancellationSessionStatusScheduled
+	case CancellationSessionStatusReleasing:
+		*s = CancellationSessionStatusReleasing
+	case CancellationSessionStatusCompleted:
+		*s = CancellationSessionStatusCompleted
+	case CancellationSessionStatusCanceled:
+		*s = CancellationSessionStatusCanceled
+	case CancellationSessionStatusFailed:
+		*s = CancellationSessionStatusFailed
+	default:
+		*s = CancellationSessionStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CancellationSessionStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -6582,14 +6670,14 @@ func (s *DeleteElasticIpResponseBody) encodeFields(e *jx.Encoder) {
 		s.ElasticIP.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeleteElasticIpResponseBody = [2]string{
 	0: "elastic_ip",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeleteElasticIpResponseBody from json.
@@ -6611,15 +6699,15 @@ func (s *DeleteElasticIpResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"elastic_ip\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -6691,14 +6779,14 @@ func (s *DeleteInstanceResponseBody) encodeFields(e *jx.Encoder) {
 		s.Instance.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeleteInstanceResponseBody = [2]string{
 	0: "instance",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeleteInstanceResponseBody from json.
@@ -6720,15 +6808,15 @@ func (s *DeleteInstanceResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"instance\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -6800,14 +6888,14 @@ func (s *DeletePrivateImageResponseBody) encodeFields(e *jx.Encoder) {
 		s.PrivateImage.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeletePrivateImageResponseBody = [2]string{
 	0: "private_image",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeletePrivateImageResponseBody from json.
@@ -6829,15 +6917,15 @@ func (s *DeletePrivateImageResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"private_image\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -6909,14 +6997,14 @@ func (s *DeleteVolumeBackupResponseBody) encodeFields(e *jx.Encoder) {
 		s.VolumeBackup.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeleteVolumeBackupResponseBody = [2]string{
 	0: "volume_backup",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeleteVolumeBackupResponseBody from json.
@@ -6938,15 +7026,15 @@ func (s *DeleteVolumeBackupResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volume_backup\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -7018,14 +7106,14 @@ func (s *DeleteVolumeResponseBody) encodeFields(e *jx.Encoder) {
 		s.Volume.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeleteVolumeResponseBody = [2]string{
 	0: "volume",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeleteVolumeResponseBody from json.
@@ -7047,15 +7135,15 @@ func (s *DeleteVolumeResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volume\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -7127,14 +7215,14 @@ func (s *DeleteVolumeSnapshotResponseBody) encodeFields(e *jx.Encoder) {
 		s.VolumeSnapshot.Encode(e)
 	}
 	{
-		e.FieldStart("cancellation")
-		s.Cancellation.Encode(e)
+		e.FieldStart("cancellation_session")
+		s.CancellationSession.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfDeleteVolumeSnapshotResponseBody = [2]string{
 	0: "volume_snapshot",
-	1: "cancellation",
+	1: "cancellation_session",
 }
 
 // Decode decodes DeleteVolumeSnapshotResponseBody from json.
@@ -7156,15 +7244,15 @@ func (s *DeleteVolumeSnapshotResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volume_snapshot\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Cancellation.Decode(d); err != nil {
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -17612,8 +17700,8 @@ func (s *NilAttackIncidentEndSource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes BillingCancellation as json.
-func (o NilBillingCancellation) Encode(e *jx.Encoder) {
+// Encode encodes BillingCancellationSession as json.
+func (o NilBillingCancellationSession) Encode(e *jx.Encoder) {
 	if o.Null {
 		e.Null()
 		return
@@ -17621,17 +17709,17 @@ func (o NilBillingCancellation) Encode(e *jx.Encoder) {
 	o.Value.Encode(e)
 }
 
-// Decode decodes BillingCancellation from json.
-func (o *NilBillingCancellation) Decode(d *jx.Decoder) error {
+// Decode decodes BillingCancellationSession from json.
+func (o *NilBillingCancellationSession) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode NilBillingCancellation to nil")
+		return errors.New("invalid: unable to decode NilBillingCancellationSession to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v BillingCancellation
+		var v BillingCancellationSession
 		o.Value = v
 		o.Null = true
 		return nil
@@ -17644,14 +17732,14 @@ func (o *NilBillingCancellation) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s NilBillingCancellation) MarshalJSON() ([]byte, error) {
+func (s NilBillingCancellationSession) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilBillingCancellation) UnmarshalJSON(data []byte) error {
+func (s *NilBillingCancellationSession) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20312,6 +20400,106 @@ func (s OptNewLaunchTemplateVersionLabels) MarshalJSON() ([]byte, error) {
 func (s *OptNewLaunchTemplateVersionLabels) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
+}
+
+// Encode encodes CancellationMode as json.
+func (o OptNilCancellationMode) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CancellationMode from json.
+func (o *OptNilCancellationMode) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilCancellationMode to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v CancellationMode
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilCancellationMode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilCancellationMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes time.Time as json.
+func (o OptNilDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	format(e, o.Value)
+}
+
+// Decode decodes time.Time from json.
+func (o *OptNilDateTime) Decode(d *jx.Decoder, format func(*jx.Decoder) (time.Time, error)) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilDateTime to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v time.Time
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	v, err := format(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilDateTime) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e, json.EncodeDateTime)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilDateTime) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d, json.DecodeDateTime)
 }
 
 // Encode encodes PasswordChoice as json.

@@ -4,6 +4,7 @@ package billingv1server
 
 import (
 	"math/bits"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -2508,6 +2509,50 @@ func (s *AppliedCredit) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AppliedRefundPolicy as json.
+func (s AppliedRefundPolicy) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AppliedRefundPolicy from json.
+func (s *AppliedRefundPolicy) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AppliedRefundPolicy to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AppliedRefundPolicy(v) {
+	case AppliedRefundPolicyNone:
+		*s = AppliedRefundPolicyNone
+	case AppliedRefundPolicyProrated:
+		*s = AppliedRefundPolicyProrated
+	case AppliedRefundPolicyShortRate:
+		*s = AppliedRefundPolicyShortRate
+	case AppliedRefundPolicyFull:
+		*s = AppliedRefundPolicyFull
+	default:
+		*s = AppliedRefundPolicy(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AppliedRefundPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AppliedRefundPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *BillingAccount) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -3192,1239 +3237,6 @@ func (s *BillingScheme) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s *CancelSubscriptionRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CancelSubscriptionRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("mode")
-		s.Mode.Encode(e)
-	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		e.FieldStart("expected_refundable_amount")
-		e.Str(s.ExpectedRefundableAmount)
-	}
-	{
-		if s.Reason.Set {
-			e.FieldStart("reason")
-			s.Reason.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCancelSubscriptionRequest = [4]string{
-	0: "mode",
-	1: "proration_date",
-	2: "expected_refundable_amount",
-	3: "reason",
-}
-
-// Decode decodes CancelSubscriptionRequest from json.
-func (s *CancelSubscriptionRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancelSubscriptionRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "mode":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Mode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"mode\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "expected_refundable_amount":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ExpectedRefundableAmount = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
-			}
-		case "reason":
-			if err := func() error {
-				s.Reason.Reset()
-				if err := s.Reason.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reason\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CancelSubscriptionRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000101,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancelSubscriptionRequest) {
-					name = jsonFieldsNameOfCancelSubscriptionRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CancelSubscriptionRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancelSubscriptionRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *Cancellation) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *Cancellation) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
-	}
-	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
-		e.FieldStart("mode")
-		s.Mode.Encode(e)
-	}
-	{
-		if s.ScheduledAt.Set {
-			e.FieldStart("scheduled_at")
-			s.ScheduledAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		e.FieldStart("origin")
-		s.Origin.Encode(e)
-	}
-	{
-		e.FieldStart("billing_account_id")
-		e.Int64(s.BillingAccountID)
-	}
-	{
-		e.FieldStart("currency")
-		e.Str(s.Currency)
-	}
-	{
-		if s.ExpectedRefundableAmount.Set {
-			e.FieldStart("expected_refundable_amount")
-			s.ExpectedRefundableAmount.Encode(e)
-		}
-	}
-	{
-		if s.RefundPolicy.Set {
-			e.FieldStart("refund_policy")
-			s.RefundPolicy.Encode(e)
-		}
-	}
-	{
-		if s.FailureCode.Set {
-			e.FieldStart("failure_code")
-			s.FailureCode.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("requested_at")
-		json.EncodeDateTime(e, s.RequestedAt)
-	}
-	{
-		if s.CompletedAt.Set {
-			e.FieldStart("completed_at")
-			s.CompletedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.CanceledAt.Set {
-			e.FieldStart("canceled_at")
-			s.CanceledAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		e.FieldStart("items")
-		e.ArrStart()
-		for _, elem := range s.Items {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfCancellation = [15]string{
-	0:  "id",
-	1:  "status",
-	2:  "mode",
-	3:  "scheduled_at",
-	4:  "proration_date",
-	5:  "origin",
-	6:  "billing_account_id",
-	7:  "currency",
-	8:  "expected_refundable_amount",
-	9:  "refund_policy",
-	10: "failure_code",
-	11: "requested_at",
-	12: "completed_at",
-	13: "canceled_at",
-	14: "items",
-}
-
-// Decode decodes Cancellation from json.
-func (s *Cancellation) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode Cancellation to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "status":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "mode":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Mode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"mode\"")
-			}
-		case "scheduled_at":
-			if err := func() error {
-				s.ScheduledAt.Reset()
-				if err := s.ScheduledAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scheduled_at\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "origin":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				if err := s.Origin.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"origin\"")
-			}
-		case "billing_account_id":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Int64()
-				s.BillingAccountID = int64(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billing_account_id\"")
-			}
-		case "currency":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Str()
-				s.Currency = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"currency\"")
-			}
-		case "expected_refundable_amount":
-			if err := func() error {
-				s.ExpectedRefundableAmount.Reset()
-				if err := s.ExpectedRefundableAmount.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
-			}
-		case "refund_policy":
-			if err := func() error {
-				s.RefundPolicy.Reset()
-				if err := s.RefundPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"refund_policy\"")
-			}
-		case "failure_code":
-			if err := func() error {
-				s.FailureCode.Reset()
-				if err := s.FailureCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"failure_code\"")
-			}
-		case "requested_at":
-			requiredBitSet[1] |= 1 << 3
-			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.RequestedAt = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requested_at\"")
-			}
-		case "completed_at":
-			if err := func() error {
-				s.CompletedAt.Reset()
-				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"completed_at\"")
-			}
-		case "canceled_at":
-			if err := func() error {
-				s.CanceledAt.Reset()
-				if err := s.CanceledAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"canceled_at\"")
-			}
-		case "items":
-			requiredBitSet[1] |= 1 << 6
-			if err := func() error {
-				s.Items = make([]CancellationItem, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationItem
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Items = append(s.Items, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"items\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode Cancellation")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b11100111,
-		0b01001000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellation) {
-					name = jsonFieldsNameOfCancellation[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *Cancellation) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *Cancellation) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CancellationCreate) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CancellationCreate) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("items")
-		e.ArrStart()
-		for _, elem := range s.Items {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("mode")
-		s.Mode.Encode(e)
-	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		e.FieldStart("expected_refundable_amount")
-		e.Str(s.ExpectedRefundableAmount)
-	}
-	{
-		if s.Reason.Set {
-			e.FieldStart("reason")
-			s.Reason.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCancellationCreate = [5]string{
-	0: "items",
-	1: "mode",
-	2: "proration_date",
-	3: "expected_refundable_amount",
-	4: "reason",
-}
-
-// Decode decodes CancellationCreate from json.
-func (s *CancellationCreate) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationCreate to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "items":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Items = make([]CancellationItemInput, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationItemInput
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Items = append(s.Items, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"items\"")
-			}
-		case "mode":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Mode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"mode\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "expected_refundable_amount":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ExpectedRefundableAmount = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
-			}
-		case "reason":
-			if err := func() error {
-				s.Reason.Reset()
-				if err := s.Reason.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reason\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CancellationCreate")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationCreate) {
-					name = jsonFieldsNameOfCancellationCreate[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationCreate) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationCreate) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CancellationItem) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CancellationItem) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
-	}
-	{
-		e.FieldStart("subscription_item_id")
-		json.EncodeUUID(e, s.SubscriptionItemID)
-	}
-	{
-		e.FieldStart("subscription_id")
-		json.EncodeUUID(e, s.SubscriptionID)
-	}
-	{
-		e.FieldStart("plan_id")
-		json.EncodeUUID(e, s.PlanID)
-	}
-	{
-		e.FieldStart("plan_name")
-		e.Str(s.PlanName)
-	}
-	{
-		e.FieldStart("type")
-		s.Type.Encode(e)
-	}
-	{
-		e.FieldStart("usage_type")
-		s.UsageType.Encode(e)
-	}
-	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
-		if s.FailureCode.Set {
-			e.FieldStart("failure_code")
-			s.FailureCode.Encode(e)
-		}
-	}
-	{
-		if s.ReleaseStartedAt.Set {
-			e.FieldStart("release_started_at")
-			s.ReleaseStartedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.EffectiveAt.Set {
-			e.FieldStart("effective_at")
-			s.EffectiveAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.BalanceAmount.Set {
-			e.FieldStart("balance_amount")
-			s.BalanceAmount.Encode(e)
-		}
-	}
-	{
-		if s.CreditAmount.Set {
-			e.FieldStart("credit_amount")
-			s.CreditAmount.Encode(e)
-		}
-	}
-	{
-		if s.GatewayAmount.Set {
-			e.FieldStart("gateway_amount")
-			s.GatewayAmount.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCancellationItem = [14]string{
-	0:  "id",
-	1:  "subscription_item_id",
-	2:  "subscription_id",
-	3:  "plan_id",
-	4:  "plan_name",
-	5:  "type",
-	6:  "usage_type",
-	7:  "status",
-	8:  "failure_code",
-	9:  "release_started_at",
-	10: "effective_at",
-	11: "balance_amount",
-	12: "credit_amount",
-	13: "gateway_amount",
-}
-
-// Decode decodes CancellationItem from json.
-func (s *CancellationItem) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationItem to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "subscription_item_id":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.SubscriptionItemID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subscription_item_id\"")
-			}
-		case "subscription_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.SubscriptionID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subscription_id\"")
-			}
-		case "plan_id":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.PlanID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"plan_id\"")
-			}
-		case "plan_name":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.PlanName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"plan_name\"")
-			}
-		case "type":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				if err := s.Type.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"type\"")
-			}
-		case "usage_type":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.UsageType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"usage_type\"")
-			}
-		case "status":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "failure_code":
-			if err := func() error {
-				s.FailureCode.Reset()
-				if err := s.FailureCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"failure_code\"")
-			}
-		case "release_started_at":
-			if err := func() error {
-				s.ReleaseStartedAt.Reset()
-				if err := s.ReleaseStartedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"release_started_at\"")
-			}
-		case "effective_at":
-			if err := func() error {
-				s.EffectiveAt.Reset()
-				if err := s.EffectiveAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"effective_at\"")
-			}
-		case "balance_amount":
-			if err := func() error {
-				s.BalanceAmount.Reset()
-				if err := s.BalanceAmount.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"balance_amount\"")
-			}
-		case "credit_amount":
-			if err := func() error {
-				s.CreditAmount.Reset()
-				if err := s.CreditAmount.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"credit_amount\"")
-			}
-		case "gateway_amount":
-			if err := func() error {
-				s.GatewayAmount.Reset()
-				if err := s.GatewayAmount.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"gateway_amount\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CancellationItem")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationItem) {
-					name = jsonFieldsNameOfCancellationItem[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationItem) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationItem) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CancellationItemInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CancellationItemInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("subscription_item_id")
-		json.EncodeUUID(e, s.SubscriptionItemID)
-	}
-}
-
-var jsonFieldsNameOfCancellationItemInput = [1]string{
-	0: "subscription_item_id",
-}
-
-// Decode decodes CancellationItemInput from json.
-func (s *CancellationItemInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationItemInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "subscription_item_id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.SubscriptionItemID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subscription_item_id\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CancellationItemInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationItemInput) {
-					name = jsonFieldsNameOfCancellationItemInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationItemInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationItemInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CancellationItemStatus as json.
-func (s CancellationItemStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CancellationItemStatus from json.
-func (s *CancellationItemStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationItemStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CancellationItemStatus(v) {
-	case CancellationItemStatusRequested:
-		*s = CancellationItemStatusRequested
-	case CancellationItemStatusScheduled:
-		*s = CancellationItemStatusScheduled
-	case CancellationItemStatusReleasing:
-		*s = CancellationItemStatusReleasing
-	case CancellationItemStatusCompleted:
-		*s = CancellationItemStatusCompleted
-	case CancellationItemStatusCanceled:
-		*s = CancellationItemStatusCanceled
-	case CancellationItemStatusFailed:
-		*s = CancellationItemStatusFailed
-	default:
-		*s = CancellationItemStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CancellationItemStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationItemStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CancellationList) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CancellationList) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("items")
-		e.ArrStart()
-		for _, elem := range s.Items {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("pagination")
-		s.Pagination.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfCancellationList = [2]string{
-	0: "items",
-	1: "pagination",
-}
-
-// Decode decodes CancellationList from json.
-func (s *CancellationList) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationList to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "items":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Items = make([]Cancellation, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem Cancellation
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Items = append(s.Items, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"items\"")
-			}
-		case "pagination":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Pagination.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"pagination\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CancellationList")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationList) {
-					name = jsonFieldsNameOfCancellationList[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationList) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationList) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes CancellationMode as json.
 func (s CancellationMode) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -4485,6 +3297,8 @@ func (s *CancellationModeUnavailableReason) Decode(d *jx.Decoder) error {
 		*s = CancellationModeUnavailableReasonPeriodEndOnly
 	case CancellationModeUnavailableReasonRefundQuotaExceeded:
 		*s = CancellationModeUnavailableReasonRefundQuotaExceeded
+	case CancellationModeUnavailableReasonCoolingOffQuotaExceeded:
+		*s = CancellationModeUnavailableReasonCoolingOffQuotaExceeded
 	case CancellationModeUnavailableReasonNoPaidTerm:
 		*s = CancellationModeUnavailableReasonNoPaidTerm
 	case CancellationModeUnavailableReasonTermEnded:
@@ -4593,15 +3407,1569 @@ func (s *CancellationPolicy) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes CancellationRefundPolicy as json.
+func (s CancellationRefundPolicy) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CancellationRefundPolicy from json.
+func (s *CancellationRefundPolicy) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationRefundPolicy to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CancellationRefundPolicy(v) {
+	case CancellationRefundPolicyFull:
+		*s = CancellationRefundPolicyFull
+	case CancellationRefundPolicyNone:
+		*s = CancellationRefundPolicyNone
+	default:
+		*s = CancellationRefundPolicy(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CancellationRefundPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationRefundPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
-func (s *CancellationPreview) Encode(e *jx.Encoder) {
+func (s *CancellationSession) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreview) encodeFields(e *jx.Encoder) {
+func (s *CancellationSession) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("product_id")
+		s.ProductID.Encode(e)
+	}
+	{
+		e.FieldStart("billing_account_id")
+		e.Int64(s.BillingAccountID)
+	}
+	{
+		e.FieldStart("account")
+		s.Account.Encode(e)
+	}
+	{
+		e.FieldStart("project_id")
+		s.ProjectID.Encode(e)
+	}
+	{
+		e.FieldStart("project")
+		s.Project.Encode(e)
+	}
+	{
+		e.FieldStart("currency")
+		e.Str(s.Currency)
+	}
+	{
+		e.FieldStart("session_mode")
+		s.SessionMode.Encode(e)
+	}
+	{
+		e.FieldStart("origin")
+		s.Origin.Encode(e)
+	}
+	{
+		e.FieldStart("requested_by")
+		e.Str(s.RequestedBy)
+	}
+	{
+		e.FieldStart("reason")
+		s.Reason.Encode(e)
+	}
+	{
+		e.FieldStart("return_url")
+		s.ReturnURL.Encode(e)
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("mode")
+		s.Mode.Encode(e)
+	}
+	{
+		e.FieldStart("scheduled_at")
+		s.ScheduledAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("proration_date")
+		s.ProrationDate.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("expected_refundable_amount")
+		s.ExpectedRefundableAmount.Encode(e)
+	}
+	{
+		e.FieldStart("refund_policy")
+		s.RefundPolicy.Encode(e)
+	}
+	{
+		e.FieldStart("refund_quota_cost")
+		e.Int(s.RefundQuotaCost)
+	}
+	{
+		e.FieldStart("cooling_off_quota_cost")
+		e.Int(s.CoolingOffQuotaCost)
+	}
+	{
+		e.FieldStart("failure_code")
+		s.FailureCode.Encode(e)
+	}
+	{
+		e.FieldStart("expires_at")
+		json.EncodeDateTime(e, s.ExpiresAt)
+	}
+	{
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+	{
+		e.FieldStart("expired_at")
+		s.ExpiredAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("confirmed_at")
+		s.ConfirmedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("completed_at")
+		s.CompletedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("canceled_at")
+		s.CanceledAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("failed_at")
+		s.FailedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("preview")
+		s.Preview.Encode(e)
+	}
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfCancellationSession = [30]string{
+	0:  "id",
+	1:  "product_id",
+	2:  "billing_account_id",
+	3:  "account",
+	4:  "project_id",
+	5:  "project",
+	6:  "currency",
+	7:  "session_mode",
+	8:  "origin",
+	9:  "requested_by",
+	10: "reason",
+	11: "return_url",
+	12: "status",
+	13: "mode",
+	14: "scheduled_at",
+	15: "proration_date",
+	16: "expected_refundable_amount",
+	17: "refund_policy",
+	18: "refund_quota_cost",
+	19: "cooling_off_quota_cost",
+	20: "failure_code",
+	21: "expires_at",
+	22: "created_at",
+	23: "expired_at",
+	24: "confirmed_at",
+	25: "completed_at",
+	26: "canceled_at",
+	27: "failed_at",
+	28: "preview",
+	29: "items",
+}
+
+// Decode decodes CancellationSession from json.
+func (s *CancellationSession) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSession to nil")
+	}
+	var requiredBitSet [4]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "product_id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ProductID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"product_id\"")
+			}
+		case "billing_account_id":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int64()
+				s.BillingAccountID = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"billing_account_id\"")
+			}
+		case "account":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Account.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"account\"")
+			}
+		case "project_id":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.ProjectID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"project_id\"")
+			}
+		case "project":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Project.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"project\"")
+			}
+		case "currency":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.Currency = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"currency\"")
+			}
+		case "session_mode":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.SessionMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"session_mode\"")
+			}
+		case "origin":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.Origin.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"origin\"")
+			}
+		case "requested_by":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.RequestedBy = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"requested_by\"")
+			}
+		case "reason":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.Reason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		case "return_url":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.ReturnURL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"return_url\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "mode":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.Mode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mode\"")
+			}
+		case "scheduled_at":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.ScheduledAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scheduled_at\"")
+			}
+		case "proration_date":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"proration_date\"")
+			}
+		case "expected_refundable_amount":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.ExpectedRefundableAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
+			}
+		case "refund_policy":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				if err := s.RefundPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"refund_policy\"")
+			}
+		case "refund_quota_cost":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int()
+				s.RefundQuotaCost = int(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"refund_quota_cost\"")
+			}
+		case "cooling_off_quota_cost":
+			requiredBitSet[2] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int()
+				s.CoolingOffQuotaCost = int(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_quota_cost\"")
+			}
+		case "failure_code":
+			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				if err := s.FailureCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failure_code\"")
+			}
+		case "expires_at":
+			requiredBitSet[2] |= 1 << 5
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.ExpiresAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "created_at":
+			requiredBitSet[2] |= 1 << 6
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		case "expired_at":
+			requiredBitSet[2] |= 1 << 7
+			if err := func() error {
+				if err := s.ExpiredAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expired_at\"")
+			}
+		case "confirmed_at":
+			requiredBitSet[3] |= 1 << 0
+			if err := func() error {
+				if err := s.ConfirmedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"confirmed_at\"")
+			}
+		case "completed_at":
+			requiredBitSet[3] |= 1 << 1
+			if err := func() error {
+				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"completed_at\"")
+			}
+		case "canceled_at":
+			requiredBitSet[3] |= 1 << 2
+			if err := func() error {
+				if err := s.CanceledAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canceled_at\"")
+			}
+		case "failed_at":
+			requiredBitSet[3] |= 1 << 3
+			if err := func() error {
+				if err := s.FailedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failed_at\"")
+			}
+		case "preview":
+			requiredBitSet[3] |= 1 << 4
+			if err := func() error {
+				if err := s.Preview.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"preview\"")
+			}
+		case "items":
+			requiredBitSet[3] |= 1 << 5
+			if err := func() error {
+				s.Items = make([]CancellationSessionItem, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem CancellationSessionItem
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSession")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [4]uint8{
+		0b11111111,
+		0b11111111,
+		0b11111111,
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSession) {
+					name = jsonFieldsNameOfCancellationSession[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSession) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSession) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionConfirm) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionConfirm) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("mode")
+		s.Mode.Encode(e)
+	}
+	{
+		if s.ProrationDate.Set {
+			e.FieldStart("proration_date")
+			s.ProrationDate.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		e.FieldStart("expected_refundable_amount")
+		e.Str(s.ExpectedRefundableAmount)
+	}
+	{
+		if s.Reason.Set {
+			e.FieldStart("reason")
+			s.Reason.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionConfirm = [4]string{
+	0: "mode",
+	1: "proration_date",
+	2: "expected_refundable_amount",
+	3: "reason",
+}
+
+// Decode decodes CancellationSessionConfirm from json.
+func (s *CancellationSessionConfirm) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionConfirm to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "mode":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Mode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mode\"")
+			}
+		case "proration_date":
+			if err := func() error {
+				s.ProrationDate.Reset()
+				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"proration_date\"")
+			}
+		case "expected_refundable_amount":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.ExpectedRefundableAmount = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
+			}
+		case "reason":
+			if err := func() error {
+				s.Reason.Reset()
+				if err := s.Reason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSessionConfirm")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000101,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionConfirm) {
+					name = jsonFieldsNameOfCancellationSessionConfirm[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSessionConfirm) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionConfirm) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionCreate) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionCreate) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("mode")
+		s.Mode.Encode(e)
+	}
+	{
+		if s.ProrationDate.Set {
+			e.FieldStart("proration_date")
+			s.ProrationDate.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		e.FieldStart("expected_refundable_amount")
+		e.Str(s.ExpectedRefundableAmount)
+	}
+	{
+		if s.Reason.Set {
+			e.FieldStart("reason")
+			s.Reason.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionCreate = [5]string{
+	0: "items",
+	1: "mode",
+	2: "proration_date",
+	3: "expected_refundable_amount",
+	4: "reason",
+}
+
+// Decode decodes CancellationSessionCreate from json.
+func (s *CancellationSessionCreate) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionCreate to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]CancellationSessionItemInput, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem CancellationSessionItemInput
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		case "mode":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Mode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mode\"")
+			}
+		case "proration_date":
+			if err := func() error {
+				s.ProrationDate.Reset()
+				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"proration_date\"")
+			}
+		case "expected_refundable_amount":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.ExpectedRefundableAmount = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expected_refundable_amount\"")
+			}
+		case "reason":
+			if err := func() error {
+				s.Reason.Reset()
+				if err := s.Reason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSessionCreate")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionCreate) {
+					name = jsonFieldsNameOfCancellationSessionCreate[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSessionCreate) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionCreate) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionItem) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionItem) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("position")
+		e.Int(s.Position)
+	}
+	{
+		e.FieldStart("subscription_item_id")
+		json.EncodeUUID(e, s.SubscriptionItemID)
+	}
+	{
+		e.FieldStart("subscription_id")
+		json.EncodeUUID(e, s.SubscriptionID)
+	}
+	{
+		e.FieldStart("plan_id")
+		json.EncodeUUID(e, s.PlanID)
+	}
+	{
+		e.FieldStart("plan_name")
+		e.Str(s.PlanName)
+	}
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("usage_type")
+		s.UsageType.Encode(e)
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("cooling_off_applied")
+		e.Bool(s.CoolingOffApplied)
+	}
+	{
+		e.FieldStart("applied_refund_policy")
+		s.AppliedRefundPolicy.Encode(e)
+	}
+	{
+		e.FieldStart("release_started_at")
+		s.ReleaseStartedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("effective_at")
+		s.EffectiveAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("completed_at")
+		s.CompletedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("canceled_at")
+		s.CanceledAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("failure_code")
+		s.FailureCode.Encode(e)
+	}
+	{
+		e.FieldStart("balance_amount")
+		s.BalanceAmount.Encode(e)
+	}
+	{
+		e.FieldStart("credit_amount")
+		s.CreditAmount.Encode(e)
+	}
+	{
+		e.FieldStart("gateway_amount")
+		s.GatewayAmount.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionItem = [19]string{
+	0:  "id",
+	1:  "position",
+	2:  "subscription_item_id",
+	3:  "subscription_id",
+	4:  "plan_id",
+	5:  "plan_name",
+	6:  "type",
+	7:  "usage_type",
+	8:  "status",
+	9:  "cooling_off_applied",
+	10: "applied_refund_policy",
+	11: "release_started_at",
+	12: "effective_at",
+	13: "completed_at",
+	14: "canceled_at",
+	15: "failure_code",
+	16: "balance_amount",
+	17: "credit_amount",
+	18: "gateway_amount",
+}
+
+// Decode decodes CancellationSessionItem from json.
+func (s *CancellationSessionItem) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionItem to nil")
+	}
+	var requiredBitSet [3]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "position":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int()
+				s.Position = int(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"position\"")
+			}
+		case "subscription_item_id":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.SubscriptionItemID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscription_item_id\"")
+			}
+		case "subscription_id":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.SubscriptionID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscription_id\"")
+			}
+		case "plan_id":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.PlanID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"plan_id\"")
+			}
+		case "plan_name":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Str()
+				s.PlanName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"plan_name\"")
+			}
+		case "type":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "usage_type":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.UsageType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"usage_type\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "cooling_off_applied":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.CoolingOffApplied = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_applied\"")
+			}
+		case "applied_refund_policy":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.AppliedRefundPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"applied_refund_policy\"")
+			}
+		case "release_started_at":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.ReleaseStartedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"release_started_at\"")
+			}
+		case "effective_at":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.EffectiveAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"effective_at\"")
+			}
+		case "completed_at":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"completed_at\"")
+			}
+		case "canceled_at":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.CanceledAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canceled_at\"")
+			}
+		case "failure_code":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.FailureCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failure_code\"")
+			}
+		case "balance_amount":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.BalanceAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"balance_amount\"")
+			}
+		case "credit_amount":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				if err := s.CreditAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"credit_amount\"")
+			}
+		case "gateway_amount":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				if err := s.GatewayAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"gateway_amount\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSessionItem")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [3]uint8{
+		0b11111111,
+		0b11111111,
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionItem) {
+					name = jsonFieldsNameOfCancellationSessionItem[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSessionItem) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionItem) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionItemInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionItemInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("subscription_item_id")
+		json.EncodeUUID(e, s.SubscriptionItemID)
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionItemInput = [1]string{
+	0: "subscription_item_id",
+}
+
+// Decode decodes CancellationSessionItemInput from json.
+func (s *CancellationSessionItemInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionItemInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "subscription_item_id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.SubscriptionItemID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscription_item_id\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSessionItemInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionItemInput) {
+					name = jsonFieldsNameOfCancellationSessionItemInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSessionItemInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionItemInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionList) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionList) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("pagination")
+		s.Pagination.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionList = [2]string{
+	0: "items",
+	1: "pagination",
+}
+
+// Decode decodes CancellationSessionList from json.
+func (s *CancellationSessionList) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionList to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]CancellationSession, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem CancellationSession
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		case "pagination":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Pagination.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pagination\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CancellationSessionList")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionList) {
+					name = jsonFieldsNameOfCancellationSessionList[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CancellationSessionList) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CancellationSessionMode as json.
+func (s CancellationSessionMode) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CancellationSessionMode from json.
+func (s *CancellationSessionMode) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionMode to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CancellationSessionMode(v) {
+	case CancellationSessionModeAutomatic:
+		*s = CancellationSessionModeAutomatic
+	case CancellationSessionModeDeferred:
+		*s = CancellationSessionModeDeferred
+	default:
+		*s = CancellationSessionMode(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CancellationSessionMode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CancellationSessionPreview) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CancellationSessionPreview) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("billing_account_id")
 		e.Int64(s.BillingAccountID)
@@ -4614,6 +4982,12 @@ func (s *CancellationPreview) encodeFields(e *jx.Encoder) {
 		if s.RefundQuota.Set {
 			e.FieldStart("refund_quota")
 			s.RefundQuota.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffQuota.Set {
+			e.FieldStart("cooling_off_quota")
+			s.CoolingOffQuota.Encode(e)
 		}
 	}
 	{
@@ -4634,18 +5008,19 @@ func (s *CancellationPreview) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCancellationPreview = [5]string{
+var jsonFieldsNameOfCancellationSessionPreview = [6]string{
 	0: "billing_account_id",
 	1: "currency",
 	2: "refund_quota",
-	3: "items",
-	4: "options",
+	3: "cooling_off_quota",
+	4: "items",
+	5: "options",
 }
 
-// Decode decodes CancellationPreview from json.
-func (s *CancellationPreview) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreview from json.
+func (s *CancellationSessionPreview) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreview to nil")
+		return errors.New("invalid: unable to decode CancellationSessionPreview to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -4685,12 +5060,22 @@ func (s *CancellationPreview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refund_quota\"")
 			}
-		case "items":
-			requiredBitSet[0] |= 1 << 3
+		case "cooling_off_quota":
 			if err := func() error {
-				s.Items = make([]CancellationPreviewItem, 0)
+				s.CoolingOffQuota.Reset()
+				if err := s.CoolingOffQuota.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_quota\"")
+			}
+		case "items":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Items = make([]CancellationSessionPreviewItem, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationPreviewItem
+					var elem CancellationSessionPreviewItem
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -4704,11 +5089,11 @@ func (s *CancellationPreview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
 		case "options":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				s.Options = make([]CancellationPreviewOption, 0)
+				s.Options = make([]CancellationSessionPreviewOption, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationPreviewOption
+					var elem CancellationSessionPreviewOption
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -4726,12 +5111,12 @@ func (s *CancellationPreview) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreview")
+		return errors.Wrap(err, "decode CancellationSessionPreview")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011011,
+		0b00110011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -4743,8 +5128,8 @@ func (s *CancellationPreview) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreview) {
-					name = jsonFieldsNameOfCancellationPreview[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreview) {
+					name = jsonFieldsNameOfCancellationSessionPreview[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -4765,27 +5150,27 @@ func (s *CancellationPreview) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreview) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreview) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreview) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreview) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *CancellationPreviewItem) Encode(e *jx.Encoder) {
+func (s *CancellationSessionPreviewItem) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreviewItem) encodeFields(e *jx.Encoder) {
+func (s *CancellationSessionPreviewItem) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("subscription_item_id")
 		json.EncodeUUID(e, s.SubscriptionItemID)
@@ -4838,9 +5223,31 @@ func (s *CancellationPreviewItem) encodeFields(e *jx.Encoder) {
 			s.TrialEnd.Encode(e, json.EncodeDateTime)
 		}
 	}
+	{
+		if s.CoolingOffUntil.Set {
+			e.FieldStart("cooling_off_until")
+			s.CoolingOffUntil.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		e.FieldStart("cooling_off_status")
+		s.CoolingOffStatus.Encode(e)
+	}
+	{
+		if s.CoolingOffRevokedAt.Set {
+			e.FieldStart("cooling_off_revoked_at")
+			s.CoolingOffRevokedAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.CoolingOffRevocationReason.Set {
+			e.FieldStart("cooling_off_revocation_reason")
+			s.CoolingOffRevocationReason.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfCancellationPreviewItem = [11]string{
+var jsonFieldsNameOfCancellationSessionPreviewItem = [15]string{
 	0:  "subscription_item_id",
 	1:  "subscription_id",
 	2:  "plan_id",
@@ -4852,12 +5259,16 @@ var jsonFieldsNameOfCancellationPreviewItem = [11]string{
 	8:  "cancellation_policy",
 	9:  "current_term_end",
 	10: "trial_end",
+	11: "cooling_off_until",
+	12: "cooling_off_status",
+	13: "cooling_off_revoked_at",
+	14: "cooling_off_revocation_reason",
 }
 
-// Decode decodes CancellationPreviewItem from json.
-func (s *CancellationPreviewItem) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreviewItem from json.
+func (s *CancellationSessionPreviewItem) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreviewItem to nil")
+		return errors.New("invalid: unable to decode CancellationSessionPreviewItem to nil")
 	}
 	var requiredBitSet [2]uint8
 
@@ -4983,18 +5394,58 @@ func (s *CancellationPreviewItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"trial_end\"")
 			}
+		case "cooling_off_until":
+			if err := func() error {
+				s.CoolingOffUntil.Reset()
+				if err := s.CoolingOffUntil.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_until\"")
+			}
+		case "cooling_off_status":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.CoolingOffStatus.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_status\"")
+			}
+		case "cooling_off_revoked_at":
+			if err := func() error {
+				s.CoolingOffRevokedAt.Reset()
+				if err := s.CoolingOffRevokedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_revoked_at\"")
+			}
+		case "cooling_off_revocation_reason":
+			if err := func() error {
+				s.CoolingOffRevocationReason.Reset()
+				if err := s.CoolingOffRevocationReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_revocation_reason\"")
+			}
 		default:
 			return d.Skip()
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreviewItem")
+		return errors.Wrap(err, "decode CancellationSessionPreviewItem")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11101111,
-		0b00000000,
+		0b00010000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5006,8 +5457,8 @@ func (s *CancellationPreviewItem) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreviewItem) {
-					name = jsonFieldsNameOfCancellationPreviewItem[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreviewItem) {
+					name = jsonFieldsNameOfCancellationSessionPreviewItem[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5028,27 +5479,27 @@ func (s *CancellationPreviewItem) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreviewItem) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreviewItem) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreviewItem) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreviewItem) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *CancellationPreviewOption) Encode(e *jx.Encoder) {
+func (s *CancellationSessionPreviewOption) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreviewOption) encodeFields(e *jx.Encoder) {
+func (s *CancellationSessionPreviewOption) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("mode")
 		s.Mode.Encode(e)
@@ -5082,6 +5533,12 @@ func (s *CancellationPreviewOption) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.CoolingOffQuotaCost.Set {
+			e.FieldStart("cooling_off_quota_cost")
+			s.CoolingOffQuotaCost.Encode(e)
+		}
+	}
+	{
 		if s.Refund.Set {
 			e.FieldStart("refund")
 			s.Refund.Encode(e)
@@ -5089,20 +5546,21 @@ func (s *CancellationPreviewOption) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCancellationPreviewOption = [7]string{
+var jsonFieldsNameOfCancellationSessionPreviewOption = [8]string{
 	0: "mode",
 	1: "available",
 	2: "unavailable_reason",
 	3: "scheduled_at",
 	4: "proration_date",
 	5: "refund_quota_cost",
-	6: "refund",
+	6: "cooling_off_quota_cost",
+	7: "refund",
 }
 
-// Decode decodes CancellationPreviewOption from json.
-func (s *CancellationPreviewOption) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreviewOption from json.
+func (s *CancellationSessionPreviewOption) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreviewOption to nil")
+		return errors.New("invalid: unable to decode CancellationSessionPreviewOption to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -5170,6 +5628,16 @@ func (s *CancellationPreviewOption) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refund_quota_cost\"")
 			}
+		case "cooling_off_quota_cost":
+			if err := func() error {
+				s.CoolingOffQuotaCost.Reset()
+				if err := s.CoolingOffQuotaCost.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_quota_cost\"")
+			}
 		case "refund":
 			if err := func() error {
 				s.Refund.Reset()
@@ -5185,7 +5653,7 @@ func (s *CancellationPreviewOption) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreviewOption")
+		return errors.Wrap(err, "decode CancellationSessionPreviewOption")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -5202,8 +5670,8 @@ func (s *CancellationPreviewOption) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreviewOption) {
-					name = jsonFieldsNameOfCancellationPreviewOption[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreviewOption) {
+					name = jsonFieldsNameOfCancellationSessionPreviewOption[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5224,27 +5692,27 @@ func (s *CancellationPreviewOption) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreviewOption) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreviewOption) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreviewOption) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreviewOption) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *CancellationPreviewRefund) Encode(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRefund) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreviewRefund) encodeFields(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRefund) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("unused_amount")
 		s.UnusedAmount.Encode(e)
@@ -5274,6 +5742,10 @@ func (s *CancellationPreviewRefund) encodeFields(e *jx.Encoder) {
 		s.ForfeitedAmount.Encode(e)
 	}
 	{
+		e.FieldStart("setup_refund_amount")
+		s.SetupRefundAmount.Encode(e)
+	}
+	{
 		e.FieldStart("items")
 		e.ArrStart()
 		for _, elem := range s.Items {
@@ -5283,7 +5755,7 @@ func (s *CancellationPreviewRefund) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCancellationPreviewRefund = [8]string{
+var jsonFieldsNameOfCancellationSessionPreviewRefund = [9]string{
 	0: "unused_amount",
 	1: "short_rate_surcharge_amount",
 	2: "refundable_amount",
@@ -5291,15 +5763,16 @@ var jsonFieldsNameOfCancellationPreviewRefund = [8]string{
 	4: "credit_amount",
 	5: "tax_amount",
 	6: "forfeited_amount",
-	7: "items",
+	7: "setup_refund_amount",
+	8: "items",
 }
 
-// Decode decodes CancellationPreviewRefund from json.
-func (s *CancellationPreviewRefund) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreviewRefund from json.
+func (s *CancellationSessionPreviewRefund) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreviewRefund to nil")
+		return errors.New("invalid: unable to decode CancellationSessionPreviewRefund to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -5373,12 +5846,22 @@ func (s *CancellationPreviewRefund) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"forfeited_amount\"")
 			}
-		case "items":
+		case "setup_refund_amount":
 			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				s.Items = make([]CancellationPreviewRefundItem, 0)
+				if err := s.SetupRefundAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setup_refund_amount\"")
+			}
+		case "items":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]CancellationSessionPreviewRefundItem, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationPreviewRefundItem
+					var elem CancellationSessionPreviewRefundItem
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5396,12 +5879,13 @@ func (s *CancellationPreviewRefund) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreviewRefund")
+		return errors.Wrap(err, "decode CancellationSessionPreviewRefund")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5413,8 +5897,8 @@ func (s *CancellationPreviewRefund) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreviewRefund) {
-					name = jsonFieldsNameOfCancellationPreviewRefund[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreviewRefund) {
+					name = jsonFieldsNameOfCancellationSessionPreviewRefund[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5435,27 +5919,27 @@ func (s *CancellationPreviewRefund) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreviewRefund) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreviewRefund) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreviewRefund) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreviewRefund) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *CancellationPreviewRefundItem) Encode(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRefundItem) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreviewRefundItem) encodeFields(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRefundItem) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("subscription_item_id")
 		json.EncodeUUID(e, s.SubscriptionItemID)
@@ -5488,25 +5972,40 @@ func (s *CancellationPreviewRefundItem) encodeFields(e *jx.Encoder) {
 		e.FieldStart("forfeited_amount")
 		s.ForfeitedAmount.Encode(e)
 	}
-}
-
-var jsonFieldsNameOfCancellationPreviewRefundItem = [8]string{
-	0: "subscription_item_id",
-	1: "unused_amount",
-	2: "short_rate_surcharge_amount",
-	3: "refundable_amount",
-	4: "refund_amount",
-	5: "credit_amount",
-	6: "tax_amount",
-	7: "forfeited_amount",
-}
-
-// Decode decodes CancellationPreviewRefundItem from json.
-func (s *CancellationPreviewRefundItem) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreviewRefundItem to nil")
+	{
+		e.FieldStart("setup_refund_amount")
+		s.SetupRefundAmount.Encode(e)
 	}
-	var requiredBitSet [1]uint8
+	{
+		e.FieldStart("cooling_off_applied")
+		e.Bool(s.CoolingOffApplied)
+	}
+	{
+		e.FieldStart("applied_refund_policy")
+		s.AppliedRefundPolicy.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfCancellationSessionPreviewRefundItem = [11]string{
+	0:  "subscription_item_id",
+	1:  "unused_amount",
+	2:  "short_rate_surcharge_amount",
+	3:  "refundable_amount",
+	4:  "refund_amount",
+	5:  "credit_amount",
+	6:  "tax_amount",
+	7:  "forfeited_amount",
+	8:  "setup_refund_amount",
+	9:  "cooling_off_applied",
+	10: "applied_refund_policy",
+}
+
+// Decode decodes CancellationSessionPreviewRefundItem from json.
+func (s *CancellationSessionPreviewRefundItem) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionPreviewRefundItem to nil")
+	}
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -5592,17 +6091,50 @@ func (s *CancellationPreviewRefundItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"forfeited_amount\"")
 			}
+		case "setup_refund_amount":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.SetupRefundAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setup_refund_amount\"")
+			}
+		case "cooling_off_applied":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.CoolingOffApplied = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_applied\"")
+			}
+		case "applied_refund_policy":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.AppliedRefundPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"applied_refund_policy\"")
+			}
 		default:
 			return d.Skip()
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreviewRefundItem")
+		return errors.Wrap(err, "decode CancellationSessionPreviewRefundItem")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5614,8 +6146,8 @@ func (s *CancellationPreviewRefundItem) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreviewRefundItem) {
-					name = jsonFieldsNameOfCancellationPreviewRefundItem[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreviewRefundItem) {
+					name = jsonFieldsNameOfCancellationSessionPreviewRefundItem[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5636,27 +6168,27 @@ func (s *CancellationPreviewRefundItem) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreviewRefundItem) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreviewRefundItem) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreviewRefundItem) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreviewRefundItem) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *CancellationPreviewRequest) Encode(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRequest) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *CancellationPreviewRequest) encodeFields(e *jx.Encoder) {
+func (s *CancellationSessionPreviewRequest) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("items")
 		e.ArrStart()
@@ -5667,14 +6199,14 @@ func (s *CancellationPreviewRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCancellationPreviewRequest = [1]string{
+var jsonFieldsNameOfCancellationSessionPreviewRequest = [1]string{
 	0: "items",
 }
 
-// Decode decodes CancellationPreviewRequest from json.
-func (s *CancellationPreviewRequest) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreviewRequest from json.
+func (s *CancellationSessionPreviewRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationPreviewRequest to nil")
+		return errors.New("invalid: unable to decode CancellationSessionPreviewRequest to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -5683,9 +6215,9 @@ func (s *CancellationPreviewRequest) Decode(d *jx.Decoder) error {
 		case "items":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				s.Items = make([]CancellationItemInput, 0)
+				s.Items = make([]CancellationSessionItemInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CancellationItemInput
+					var elem CancellationSessionItemInput
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5703,7 +6235,7 @@ func (s *CancellationPreviewRequest) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode CancellationPreviewRequest")
+		return errors.Wrap(err, "decode CancellationSessionPreviewRequest")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -5720,8 +6252,8 @@ func (s *CancellationPreviewRequest) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfCancellationPreviewRequest) {
-					name = jsonFieldsNameOfCancellationPreviewRequest[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfCancellationSessionPreviewRequest) {
+					name = jsonFieldsNameOfCancellationSessionPreviewRequest[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5742,100 +6274,66 @@ func (s *CancellationPreviewRequest) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CancellationPreviewRequest) MarshalJSON() ([]byte, error) {
+func (s *CancellationSessionPreviewRequest) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationPreviewRequest) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionPreviewRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes CancellationRefundPolicy as json.
-func (s CancellationRefundPolicy) Encode(e *jx.Encoder) {
+// Encode encodes CancellationSessionStatus as json.
+func (s CancellationSessionStatus) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes CancellationRefundPolicy from json.
-func (s *CancellationRefundPolicy) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionStatus from json.
+func (s *CancellationSessionStatus) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CancellationRefundPolicy to nil")
+		return errors.New("invalid: unable to decode CancellationSessionStatus to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch CancellationRefundPolicy(v) {
-	case CancellationRefundPolicyNone:
-		*s = CancellationRefundPolicyNone
+	switch CancellationSessionStatus(v) {
+	case CancellationSessionStatusOpen:
+		*s = CancellationSessionStatusOpen
+	case CancellationSessionStatusExpired:
+		*s = CancellationSessionStatusExpired
+	case CancellationSessionStatusRequested:
+		*s = CancellationSessionStatusRequested
+	case CancellationSessionStatusScheduled:
+		*s = CancellationSessionStatusScheduled
+	case CancellationSessionStatusReleasing:
+		*s = CancellationSessionStatusReleasing
+	case CancellationSessionStatusCompleted:
+		*s = CancellationSessionStatusCompleted
+	case CancellationSessionStatusCanceled:
+		*s = CancellationSessionStatusCanceled
+	case CancellationSessionStatusFailed:
+		*s = CancellationSessionStatusFailed
 	default:
-		*s = CancellationRefundPolicy(v)
+		*s = CancellationSessionStatus(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s CancellationRefundPolicy) MarshalJSON() ([]byte, error) {
+func (s CancellationSessionStatus) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationRefundPolicy) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CancellationStatus as json.
-func (s CancellationStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CancellationStatus from json.
-func (s *CancellationStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CancellationStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CancellationStatus(v) {
-	case CancellationStatusRequested:
-		*s = CancellationStatusRequested
-	case CancellationStatusScheduled:
-		*s = CancellationStatusScheduled
-	case CancellationStatusReleasing:
-		*s = CancellationStatusReleasing
-	case CancellationStatusCompleted:
-		*s = CancellationStatusCompleted
-	case CancellationStatusCanceled:
-		*s = CancellationStatusCanceled
-	case CancellationStatusFailed:
-		*s = CancellationStatusFailed
-	default:
-		*s = CancellationStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CancellationStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CancellationStatus) UnmarshalJSON(data []byte) error {
+func (s *CancellationSessionStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -10871,57 +11369,151 @@ func (s *ContactUpdate) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes CreateCancellationCreated as json.
-func (s *CreateCancellationCreated) Encode(e *jx.Encoder) {
-	unwrapped := (*Cancellation)(s)
-
-	unwrapped.Encode(e)
+// Encode encodes CoolingOffRevocationReason as json.
+func (s CoolingOffRevocationReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
 }
 
-// Decode decodes CreateCancellationCreated from json.
-func (s *CreateCancellationCreated) Decode(d *jx.Decoder) error {
+// Decode decodes CoolingOffRevocationReason from json.
+func (s *CoolingOffRevocationReason) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CreateCancellationCreated to nil")
+		return errors.New("invalid: unable to decode CoolingOffRevocationReason to nil")
 	}
-	var unwrapped Cancellation
-	if err := func() error {
-		if err := unwrapped.Decode(d); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
 	}
-	*s = CreateCancellationCreated(unwrapped)
+	// Try to use constant string.
+	switch CoolingOffRevocationReason(v) {
+	case CoolingOffRevocationReasonUsageThresholdExceeded:
+		*s = CoolingOffRevocationReasonUsageThresholdExceeded
+	case CoolingOffRevocationReasonBenefitConsumed:
+		*s = CoolingOffRevocationReasonBenefitConsumed
+	case CoolingOffRevocationReasonPolicyViolation:
+		*s = CoolingOffRevocationReasonPolicyViolation
+	case CoolingOffRevocationReasonCustomerRequested:
+		*s = CoolingOffRevocationReasonCustomerRequested
+	case CoolingOffRevocationReasonOperatorAction:
+		*s = CoolingOffRevocationReasonOperatorAction
+	default:
+		*s = CoolingOffRevocationReason(v)
+	}
+
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CreateCancellationCreated) MarshalJSON() ([]byte, error) {
+func (s CoolingOffRevocationReason) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateCancellationCreated) UnmarshalJSON(data []byte) error {
+func (s *CoolingOffRevocationReason) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes CreateCancellationOK as json.
-func (s *CreateCancellationOK) Encode(e *jx.Encoder) {
-	unwrapped := (*Cancellation)(s)
+// Encode encodes CoolingOffScope as json.
+func (s CoolingOffScope) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CoolingOffScope from json.
+func (s *CoolingOffScope) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CoolingOffScope to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CoolingOffScope(v) {
+	case CoolingOffScopeNew:
+		*s = CoolingOffScopeNew
+	case CoolingOffScopeNewAndRenew:
+		*s = CoolingOffScopeNewAndRenew
+	default:
+		*s = CoolingOffScope(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CoolingOffScope) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CoolingOffScope) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CoolingOffStatus as json.
+func (s CoolingOffStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CoolingOffStatus from json.
+func (s *CoolingOffStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CoolingOffStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CoolingOffStatus(v) {
+	case CoolingOffStatusEligible:
+		*s = CoolingOffStatusEligible
+	case CoolingOffStatusExpired:
+		*s = CoolingOffStatusExpired
+	case CoolingOffStatusRevoked:
+		*s = CoolingOffStatusRevoked
+	case CoolingOffStatusQuotaExceeded:
+		*s = CoolingOffStatusQuotaExceeded
+	case CoolingOffStatusNotApplicable:
+		*s = CoolingOffStatusNotApplicable
+	default:
+		*s = CoolingOffStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CoolingOffStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CoolingOffStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateCancellationSessionCreated as json.
+func (s *CreateCancellationSessionCreated) Encode(e *jx.Encoder) {
+	unwrapped := (*CancellationSession)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes CreateCancellationOK from json.
-func (s *CreateCancellationOK) Decode(d *jx.Decoder) error {
+// Decode decodes CreateCancellationSessionCreated from json.
+func (s *CreateCancellationSessionCreated) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode CreateCancellationOK to nil")
+		return errors.New("invalid: unable to decode CreateCancellationSessionCreated to nil")
 	}
-	var unwrapped Cancellation
+	var unwrapped CancellationSession
 	if err := func() error {
 		if err := unwrapped.Decode(d); err != nil {
 			return err
@@ -10930,19 +11522,57 @@ func (s *CreateCancellationOK) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = CreateCancellationOK(unwrapped)
+	*s = CreateCancellationSessionCreated(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *CreateCancellationOK) MarshalJSON() ([]byte, error) {
+func (s *CreateCancellationSessionCreated) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateCancellationOK) UnmarshalJSON(data []byte) error {
+func (s *CreateCancellationSessionCreated) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateCancellationSessionOK as json.
+func (s *CreateCancellationSessionOK) Encode(e *jx.Encoder) {
+	unwrapped := (*CancellationSession)(s)
+
+	unwrapped.Encode(e)
+}
+
+// Decode decodes CreateCancellationSessionOK from json.
+func (s *CreateCancellationSessionOK) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateCancellationSessionOK to nil")
+	}
+	var unwrapped CancellationSession
+	if err := func() error {
+		if err := unwrapped.Decode(d); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = CreateCancellationSessionOK(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateCancellationSessionOK) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateCancellationSessionOK) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -18595,6 +19225,182 @@ func (s *NilAccountIdentity) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AppliedRefundPolicy as json.
+func (o NilAppliedRefundPolicy) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes AppliedRefundPolicy from json.
+func (o *NilAppliedRefundPolicy) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilAppliedRefundPolicy to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v AppliedRefundPolicy
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilAppliedRefundPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilAppliedRefundPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CancellationMode as json.
+func (o NilCancellationMode) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CancellationMode from json.
+func (o *NilCancellationMode) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilCancellationMode to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v CancellationMode
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilCancellationMode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilCancellationMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CancellationRefundPolicy as json.
+func (o NilCancellationRefundPolicy) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CancellationRefundPolicy from json.
+func (o *NilCancellationRefundPolicy) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilCancellationRefundPolicy to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v CancellationRefundPolicy
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilCancellationRefundPolicy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilCancellationRefundPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CancellationSessionPreview as json.
+func (o NilCancellationSessionPreview) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes CancellationSessionPreview from json.
+func (o *NilCancellationSessionPreview) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilCancellationSessionPreview to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v CancellationSessionPreview
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilCancellationSessionPreview) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilCancellationSessionPreview) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes CheckoutSessionDiscount as json.
 func (o NilCheckoutSessionDiscount) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -19219,6 +20025,52 @@ func (s *NilTrialSettings) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes url.URL as json.
+func (o NilURI) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	json.EncodeURI(e, o.Value)
+}
+
+// Decode decodes url.URL from json.
+func (o *NilURI) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilURI to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v url.URL
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	v, err := json.DecodeURI(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilURI) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilURI) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes uuid.UUID as json.
 func (o NilUUID) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -19770,18 +20622,18 @@ func (s *OptCancellationPolicy) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes CancellationPreviewRefund as json.
-func (o OptCancellationPreviewRefund) Encode(e *jx.Encoder) {
+// Encode encodes CancellationSessionPreviewRefund as json.
+func (o OptCancellationSessionPreviewRefund) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
 	o.Value.Encode(e)
 }
 
-// Decode decodes CancellationPreviewRefund from json.
-func (o *OptCancellationPreviewRefund) Decode(d *jx.Decoder) error {
+// Decode decodes CancellationSessionPreviewRefund from json.
+func (o *OptCancellationSessionPreviewRefund) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptCancellationPreviewRefund to nil")
+		return errors.New("invalid: unable to decode OptCancellationSessionPreviewRefund to nil")
 	}
 	o.Set = true
 	if err := o.Value.Decode(d); err != nil {
@@ -19791,47 +20643,14 @@ func (o *OptCancellationPreviewRefund) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptCancellationPreviewRefund) MarshalJSON() ([]byte, error) {
+func (s OptCancellationSessionPreviewRefund) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCancellationPreviewRefund) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CancellationRefundPolicy as json.
-func (o OptCancellationRefundPolicy) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CancellationRefundPolicy from json.
-func (o *OptCancellationRefundPolicy) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCancellationRefundPolicy to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCancellationRefundPolicy) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCancellationRefundPolicy) UnmarshalJSON(data []byte) error {
+func (s *OptCancellationSessionPreviewRefund) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20031,6 +20850,39 @@ func (s OptCheckoutSessionPreviewRequestInterval) MarshalJSON() ([]byte, error) 
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptCheckoutSessionPreviewRequestInterval) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CoolingOffScope as json.
+func (o OptCoolingOffScope) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CoolingOffScope from json.
+func (o *OptCoolingOffScope) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptCoolingOffScope to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptCoolingOffScope) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptCoolingOffScope) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20439,6 +21291,55 @@ func (s *OptMoney) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes CoolingOffRevocationReason as json.
+func (o OptNilCoolingOffRevocationReason) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CoolingOffRevocationReason from json.
+func (o *OptNilCoolingOffRevocationReason) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilCoolingOffRevocationReason to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v CoolingOffRevocationReason
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilCoolingOffRevocationReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilCoolingOffRevocationReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes time.Time as json.
 func (o OptNilDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
 	if !o.Set {
@@ -20537,57 +21438,6 @@ func (s OptNilInt) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilInt) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes int64 as json.
-func (o OptNilInt64) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Int64(int64(o.Value))
-}
-
-// Decode decodes int64 from json.
-func (o *OptNilInt64) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilInt64 to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v int64
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	v, err := d.Int64()
-	if err != nil {
-		return err
-	}
-	o.Value = int64(v)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilInt64) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilInt64) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -21200,6 +22050,39 @@ func (s *OptPaymentCancellationReason) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes PolicyInterval as json.
+func (o OptPolicyInterval) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes PolicyInterval from json.
+func (o *OptPolicyInterval) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptPolicyInterval to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptPolicyInterval) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptPolicyInterval) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes PriceTiersMode as json.
 func (o OptPriceTiersMode) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -21600,18 +22483,18 @@ func (s *OptSubscriptionDataInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SubscriptionItemCancellation as json.
-func (o OptSubscriptionItemCancellation) Encode(e *jx.Encoder) {
+// Encode encodes SubscriptionItemCancellationSession as json.
+func (o OptSubscriptionItemCancellationSession) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
 	o.Value.Encode(e)
 }
 
-// Decode decodes SubscriptionItemCancellation from json.
-func (o *OptSubscriptionItemCancellation) Decode(d *jx.Decoder) error {
+// Decode decodes SubscriptionItemCancellationSession from json.
+func (o *OptSubscriptionItemCancellationSession) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptSubscriptionItemCancellation to nil")
+		return errors.New("invalid: unable to decode OptSubscriptionItemCancellationSession to nil")
 	}
 	o.Set = true
 	if err := o.Value.Decode(d); err != nil {
@@ -21621,14 +22504,14 @@ func (o *OptSubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptSubscriptionItemCancellation) MarshalJSON() ([]byte, error) {
+func (s OptSubscriptionItemCancellationSession) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSubscriptionItemCancellation) UnmarshalJSON(data []byte) error {
+func (s *OptSubscriptionItemCancellationSession) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -22586,9 +23469,33 @@ func (s *OrderItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ShortRateThresholdSeconds.Set {
-			e.FieldStart("short_rate_threshold_seconds")
-			s.ShortRateThresholdSeconds.Encode(e)
+		if s.ShortRateThresholdInterval.Set {
+			e.FieldStart("short_rate_threshold_interval")
+			s.ShortRateThresholdInterval.Encode(e)
+		}
+	}
+	{
+		if s.ShortRateThresholdIntervalCount.Set {
+			e.FieldStart("short_rate_threshold_interval_count")
+			s.ShortRateThresholdIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffInterval.Set {
+			e.FieldStart("cooling_off_interval")
+			s.CoolingOffInterval.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffIntervalCount.Set {
+			e.FieldStart("cooling_off_interval_count")
+			s.CoolingOffIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffScope.Set {
+			e.FieldStart("cooling_off_scope")
+			s.CoolingOffScope.Encode(e)
 		}
 	}
 	{
@@ -22717,7 +23624,7 @@ func (s *OrderItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfOrderItem = [38]string{
+var jsonFieldsNameOfOrderItem = [42]string{
 	0:  "renewal_discounts_enabled",
 	1:  "invoice_item_ids",
 	2:  "position",
@@ -22731,31 +23638,35 @@ var jsonFieldsNameOfOrderItem = [38]string{
 	10: "list_amount",
 	11: "list_interval",
 	12: "short_rate_multiplier",
-	13: "short_rate_threshold_seconds",
-	14: "recurring_amount",
-	15: "setup_amount",
-	16: "type",
-	17: "usage_type",
-	18: "dimensions",
-	19: "tax_amount",
-	20: "tax_included_amount",
-	21: "id",
-	22: "order_id",
-	23: "price_id",
-	24: "product_id",
-	25: "product",
-	26: "plan_id",
-	27: "plan_name",
-	28: "quantity",
-	29: "unit_label",
-	30: "unit_amount",
-	31: "gross_amount",
-	32: "discount_amount",
-	33: "amount",
-	34: "currency",
-	35: "period_start",
-	36: "period_end",
-	37: "status",
+	13: "short_rate_threshold_interval",
+	14: "short_rate_threshold_interval_count",
+	15: "cooling_off_interval",
+	16: "cooling_off_interval_count",
+	17: "cooling_off_scope",
+	18: "recurring_amount",
+	19: "setup_amount",
+	20: "type",
+	21: "usage_type",
+	22: "dimensions",
+	23: "tax_amount",
+	24: "tax_included_amount",
+	25: "id",
+	26: "order_id",
+	27: "price_id",
+	28: "product_id",
+	29: "product",
+	30: "plan_id",
+	31: "plan_name",
+	32: "quantity",
+	33: "unit_label",
+	34: "unit_amount",
+	35: "gross_amount",
+	36: "discount_amount",
+	37: "amount",
+	38: "currency",
+	39: "period_start",
+	40: "period_end",
+	41: "status",
 }
 
 // Decode decodes OrderItem from json.
@@ -22763,7 +23674,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode OrderItem to nil")
 	}
-	var requiredBitSet [5]uint8
+	var requiredBitSet [6]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -22906,15 +23817,55 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"short_rate_multiplier\"")
 			}
-		case "short_rate_threshold_seconds":
+		case "short_rate_threshold_interval":
 			if err := func() error {
-				s.ShortRateThresholdSeconds.Reset()
-				if err := s.ShortRateThresholdSeconds.Decode(d); err != nil {
+				s.ShortRateThresholdInterval.Reset()
+				if err := s.ShortRateThresholdInterval.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_rate_threshold_seconds\"")
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval\"")
+			}
+		case "short_rate_threshold_interval_count":
+			if err := func() error {
+				s.ShortRateThresholdIntervalCount.Reset()
+				if err := s.ShortRateThresholdIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval_count\"")
+			}
+		case "cooling_off_interval":
+			if err := func() error {
+				s.CoolingOffInterval.Reset()
+				if err := s.CoolingOffInterval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval\"")
+			}
+		case "cooling_off_interval_count":
+			if err := func() error {
+				s.CoolingOffIntervalCount.Reset()
+				if err := s.CoolingOffIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval_count\"")
+			}
+		case "cooling_off_scope":
+			if err := func() error {
+				s.CoolingOffScope.Reset()
+				if err := s.CoolingOffScope.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_scope\"")
 			}
 		case "recurring_amount":
 			if err := func() error {
@@ -22937,7 +23888,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"setup_amount\"")
 			}
 		case "type":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -22947,7 +23898,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "usage_type":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.UsageType.Decode(d); err != nil {
 					return err
@@ -22957,7 +23908,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"usage_type\"")
 			}
 		case "dimensions":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.Dimensions.Decode(d); err != nil {
 					return err
@@ -22987,7 +23938,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tax_included_amount\"")
 			}
 		case "id":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.ID = v
@@ -23009,7 +23960,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"order_id\"")
 			}
 		case "price_id":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.PriceID = v
@@ -23041,7 +23992,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"product\"")
 			}
 		case "plan_id":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.PlanID = v
@@ -23053,7 +24004,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"plan_id\"")
 			}
 		case "plan_name":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.PlanName = string(v)
@@ -23065,7 +24016,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"plan_name\"")
 			}
 		case "quantity":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[4] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Quantity = string(v)
@@ -23127,7 +24078,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"amount\"")
 			}
 		case "currency":
-			requiredBitSet[4] |= 1 << 2
+			requiredBitSet[4] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.Currency = string(v)
@@ -23159,7 +24110,7 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"period_end\"")
 			}
 		case "status":
-			requiredBitSet[4] |= 1 << 5
+			requiredBitSet[5] |= 1 << 1
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -23177,12 +24128,13 @@ func (s *OrderItem) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [5]uint8{
+	for i, mask := range [6]uint8{
 		0b01000000,
 		0b00000000,
-		0b10100111,
-		0b00011100,
-		0b00100100,
+		0b01110000,
+		0b11001010,
+		0b01000001,
+		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26975,6 +27927,50 @@ func (s *PlanList) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes PolicyInterval as json.
+func (s PolicyInterval) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes PolicyInterval from json.
+func (s *PolicyInterval) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode PolicyInterval to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch PolicyInterval(v) {
+	case PolicyIntervalHour:
+		*s = PolicyIntervalHour
+	case PolicyIntervalDay:
+		*s = PolicyIntervalDay
+	case PolicyIntervalMonth:
+		*s = PolicyIntervalMonth
+	case PolicyIntervalYear:
+		*s = PolicyIntervalYear
+	default:
+		*s = PolicyInterval(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s PolicyInterval) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *PolicyInterval) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *Price) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -27043,9 +28039,33 @@ func (s *Price) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ShortRateThresholdSeconds.Set {
-			e.FieldStart("short_rate_threshold_seconds")
-			s.ShortRateThresholdSeconds.Encode(e)
+		if s.ShortRateThresholdInterval.Set {
+			e.FieldStart("short_rate_threshold_interval")
+			s.ShortRateThresholdInterval.Encode(e)
+		}
+	}
+	{
+		if s.ShortRateThresholdIntervalCount.Set {
+			e.FieldStart("short_rate_threshold_interval_count")
+			s.ShortRateThresholdIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffInterval.Set {
+			e.FieldStart("cooling_off_interval")
+			s.CoolingOffInterval.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffIntervalCount.Set {
+			e.FieldStart("cooling_off_interval_count")
+			s.CoolingOffIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffScope.Set {
+			e.FieldStart("cooling_off_scope")
+			s.CoolingOffScope.Encode(e)
 		}
 	}
 	{
@@ -27144,7 +28164,7 @@ func (s *Price) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPrice = [29]string{
+var jsonFieldsNameOfPrice = [33]string{
 	0:  "rates",
 	1:  "lookup_key",
 	2:  "product",
@@ -27156,24 +28176,28 @@ var jsonFieldsNameOfPrice = [29]string{
 	8:  "cancellation_policy",
 	9:  "refund_policy",
 	10: "short_rate_multiplier",
-	11: "short_rate_threshold_seconds",
-	12: "product_id",
-	13: "id",
-	14: "plan_id",
-	15: "currency",
-	16: "type",
-	17: "usage_type",
-	18: "billing_scheme",
-	19: "unit_amount",
-	20: "tiers_mode",
-	21: "tiers",
-	22: "min_quantity",
-	23: "max_quantity",
-	24: "quantity_step",
-	25: "interval_count",
-	26: "interval",
-	27: "setup_fee",
-	28: "minimum_funds",
+	11: "short_rate_threshold_interval",
+	12: "short_rate_threshold_interval_count",
+	13: "cooling_off_interval",
+	14: "cooling_off_interval_count",
+	15: "cooling_off_scope",
+	16: "product_id",
+	17: "id",
+	18: "plan_id",
+	19: "currency",
+	20: "type",
+	21: "usage_type",
+	22: "billing_scheme",
+	23: "unit_amount",
+	24: "tiers_mode",
+	25: "tiers",
+	26: "min_quantity",
+	27: "max_quantity",
+	28: "quantity_step",
+	29: "interval_count",
+	30: "interval",
+	31: "setup_fee",
+	32: "minimum_funds",
 }
 
 // Decode decodes Price from json.
@@ -27181,7 +28205,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode Price to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -27299,15 +28323,55 @@ func (s *Price) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"short_rate_multiplier\"")
 			}
-		case "short_rate_threshold_seconds":
+		case "short_rate_threshold_interval":
 			if err := func() error {
-				s.ShortRateThresholdSeconds.Reset()
-				if err := s.ShortRateThresholdSeconds.Decode(d); err != nil {
+				s.ShortRateThresholdInterval.Reset()
+				if err := s.ShortRateThresholdInterval.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_rate_threshold_seconds\"")
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval\"")
+			}
+		case "short_rate_threshold_interval_count":
+			if err := func() error {
+				s.ShortRateThresholdIntervalCount.Reset()
+				if err := s.ShortRateThresholdIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval_count\"")
+			}
+		case "cooling_off_interval":
+			if err := func() error {
+				s.CoolingOffInterval.Reset()
+				if err := s.CoolingOffInterval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval\"")
+			}
+		case "cooling_off_interval_count":
+			if err := func() error {
+				s.CoolingOffIntervalCount.Reset()
+				if err := s.CoolingOffIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval_count\"")
+			}
+		case "cooling_off_scope":
+			if err := func() error {
+				s.CoolingOffScope.Reset()
+				if err := s.CoolingOffScope.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_scope\"")
 			}
 		case "product_id":
 			if err := func() error {
@@ -27320,7 +28384,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"product_id\"")
 			}
 		case "id":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.ID = v
@@ -27332,7 +28396,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "plan_id":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.PlanID = v
@@ -27344,7 +28408,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"plan_id\"")
 			}
 		case "currency":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Currency = string(v)
@@ -27356,7 +28420,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"currency\"")
 			}
 		case "type":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Type.Decode(d); err != nil {
 					return err
@@ -27366,7 +28430,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
 		case "usage_type":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.UsageType.Decode(d); err != nil {
 					return err
@@ -27463,7 +28527,7 @@ func (s *Price) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"interval_count\"")
 			}
 		case "interval":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.Interval.Decode(d); err != nil {
 					return err
@@ -27501,11 +28565,12 @@ func (s *Price) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b11001100,
-		0b11100000,
-		0b00000011,
-		0b00000100,
+		0b00000000,
+		0b00111110,
+		0b01000000,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -29578,9 +30643,9 @@ func (s *Refund) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.CancellationItemID.Set {
-			e.FieldStart("cancellation_item_id")
-			s.CancellationItemID.Encode(e)
+		if s.CancellationSessionItemID.Set {
+			e.FieldStart("cancellation_session_item_id")
+			s.CancellationSessionItemID.Encode(e)
 		}
 	}
 	{
@@ -29661,7 +30726,7 @@ func (s *Refund) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfRefund = [17]string{
 	0:  "transaction_id",
-	1:  "cancellation_item_id",
+	1:  "cancellation_session_item_id",
 	2:  "transactions",
 	3:  "id",
 	4:  "billing_account_id",
@@ -29698,15 +30763,15 @@ func (s *Refund) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"transaction_id\"")
 			}
-		case "cancellation_item_id":
+		case "cancellation_session_item_id":
 			if err := func() error {
-				s.CancellationItemID.Reset()
-				if err := s.CancellationItemID.Decode(d); err != nil {
+				s.CancellationSessionItemID.Reset()
+				if err := s.CancellationSessionItemID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation_item_id\"")
+				return errors.Wrap(err, "decode field \"cancellation_session_item_id\"")
 			}
 		case "transactions":
 			requiredBitSet[0] |= 1 << 2
@@ -30887,21 +31952,49 @@ func (s *RenewalOptionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ShortRateThresholdSeconds.Set {
-			e.FieldStart("short_rate_threshold_seconds")
-			s.ShortRateThresholdSeconds.Encode(e)
+		if s.ShortRateThresholdInterval.Set {
+			e.FieldStart("short_rate_threshold_interval")
+			s.ShortRateThresholdInterval.Encode(e)
+		}
+	}
+	{
+		if s.ShortRateThresholdIntervalCount.Set {
+			e.FieldStart("short_rate_threshold_interval_count")
+			s.ShortRateThresholdIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffInterval.Set {
+			e.FieldStart("cooling_off_interval")
+			s.CoolingOffInterval.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffIntervalCount.Set {
+			e.FieldStart("cooling_off_interval_count")
+			s.CoolingOffIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffScope.Set {
+			e.FieldStart("cooling_off_scope")
+			s.CoolingOffScope.Encode(e)
 		}
 	}
 }
 
-var jsonFieldsNameOfRenewalOptionItem = [7]string{
-	0: "subscription_item_id",
-	1: "price_id",
-	2: "amount",
-	3: "cancellation_policy",
-	4: "refund_policy",
-	5: "short_rate_multiplier",
-	6: "short_rate_threshold_seconds",
+var jsonFieldsNameOfRenewalOptionItem = [11]string{
+	0:  "subscription_item_id",
+	1:  "price_id",
+	2:  "amount",
+	3:  "cancellation_policy",
+	4:  "refund_policy",
+	5:  "short_rate_multiplier",
+	6:  "short_rate_threshold_interval",
+	7:  "short_rate_threshold_interval_count",
+	8:  "cooling_off_interval",
+	9:  "cooling_off_interval_count",
+	10: "cooling_off_scope",
 }
 
 // Decode decodes RenewalOptionItem from json.
@@ -30909,7 +32002,7 @@ func (s *RenewalOptionItem) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode RenewalOptionItem to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -30975,15 +32068,55 @@ func (s *RenewalOptionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"short_rate_multiplier\"")
 			}
-		case "short_rate_threshold_seconds":
+		case "short_rate_threshold_interval":
 			if err := func() error {
-				s.ShortRateThresholdSeconds.Reset()
-				if err := s.ShortRateThresholdSeconds.Decode(d); err != nil {
+				s.ShortRateThresholdInterval.Reset()
+				if err := s.ShortRateThresholdInterval.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_rate_threshold_seconds\"")
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval\"")
+			}
+		case "short_rate_threshold_interval_count":
+			if err := func() error {
+				s.ShortRateThresholdIntervalCount.Reset()
+				if err := s.ShortRateThresholdIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval_count\"")
+			}
+		case "cooling_off_interval":
+			if err := func() error {
+				s.CoolingOffInterval.Reset()
+				if err := s.CoolingOffInterval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval\"")
+			}
+		case "cooling_off_interval_count":
+			if err := func() error {
+				s.CoolingOffIntervalCount.Reset()
+				if err := s.CoolingOffIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval_count\"")
+			}
+		case "cooling_off_scope":
+			if err := func() error {
+				s.CoolingOffScope.Reset()
+				if err := s.CoolingOffScope.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_scope\"")
 			}
 		default:
 			return d.Skip()
@@ -30994,8 +32127,9 @@ func (s *RenewalOptionItem) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00000111,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -34101,9 +35235,33 @@ func (s *SubscriptionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.ShortRateThresholdSeconds.Set {
-			e.FieldStart("short_rate_threshold_seconds")
-			s.ShortRateThresholdSeconds.Encode(e)
+		if s.ShortRateThresholdInterval.Set {
+			e.FieldStart("short_rate_threshold_interval")
+			s.ShortRateThresholdInterval.Encode(e)
+		}
+	}
+	{
+		if s.ShortRateThresholdIntervalCount.Set {
+			e.FieldStart("short_rate_threshold_interval_count")
+			s.ShortRateThresholdIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffInterval.Set {
+			e.FieldStart("cooling_off_interval")
+			s.CoolingOffInterval.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffIntervalCount.Set {
+			e.FieldStart("cooling_off_interval_count")
+			s.CoolingOffIntervalCount.Encode(e)
+		}
+	}
+	{
+		if s.CoolingOffScope.Set {
+			e.FieldStart("cooling_off_scope")
+			s.CoolingOffScope.Encode(e)
 		}
 	}
 	{
@@ -34143,9 +35301,9 @@ func (s *SubscriptionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Cancellation.Set {
-			e.FieldStart("cancellation")
-			s.Cancellation.Encode(e)
+		if s.CancellationSession.Set {
+			e.FieldStart("cancellation_session")
+			s.CancellationSession.Encode(e)
 		}
 	}
 	{
@@ -34172,9 +35330,27 @@ func (s *SubscriptionItem) encodeFields(e *jx.Encoder) {
 			s.EndedAt.Encode(e, json.EncodeDateTime)
 		}
 	}
+	{
+		if s.CoolingOffUntil.Set {
+			e.FieldStart("cooling_off_until")
+			s.CoolingOffUntil.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.CoolingOffRevokedAt.Set {
+			e.FieldStart("cooling_off_revoked_at")
+			s.CoolingOffRevokedAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.CoolingOffRevocationReason.Set {
+			e.FieldStart("cooling_off_revocation_reason")
+			s.CoolingOffRevocationReason.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSubscriptionItem = [27]string{
+var jsonFieldsNameOfSubscriptionItem = [34]string{
 	0:  "id",
 	1:  "subscription_id",
 	2:  "plan_id",
@@ -34190,18 +35366,25 @@ var jsonFieldsNameOfSubscriptionItem = [27]string{
 	12: "cancellation_policy",
 	13: "refund_policy",
 	14: "short_rate_multiplier",
-	15: "short_rate_threshold_seconds",
-	16: "list_amount",
-	17: "list_interval",
-	18: "coupon_id",
-	19: "coupon",
-	20: "discounted_renewals_remaining",
-	21: "order_item_id",
-	22: "cancellation",
-	23: "scheduled_change",
-	24: "created_at",
-	25: "started_at",
-	26: "ended_at",
+	15: "short_rate_threshold_interval",
+	16: "short_rate_threshold_interval_count",
+	17: "cooling_off_interval",
+	18: "cooling_off_interval_count",
+	19: "cooling_off_scope",
+	20: "list_amount",
+	21: "list_interval",
+	22: "coupon_id",
+	23: "coupon",
+	24: "discounted_renewals_remaining",
+	25: "order_item_id",
+	26: "cancellation_session",
+	27: "scheduled_change",
+	28: "created_at",
+	29: "started_at",
+	30: "ended_at",
+	31: "cooling_off_until",
+	32: "cooling_off_revoked_at",
+	33: "cooling_off_revocation_reason",
 }
 
 // Decode decodes SubscriptionItem from json.
@@ -34209,7 +35392,7 @@ func (s *SubscriptionItem) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SubscriptionItem to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -34375,15 +35558,55 @@ func (s *SubscriptionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"short_rate_multiplier\"")
 			}
-		case "short_rate_threshold_seconds":
+		case "short_rate_threshold_interval":
 			if err := func() error {
-				s.ShortRateThresholdSeconds.Reset()
-				if err := s.ShortRateThresholdSeconds.Decode(d); err != nil {
+				s.ShortRateThresholdInterval.Reset()
+				if err := s.ShortRateThresholdInterval.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_rate_threshold_seconds\"")
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval\"")
+			}
+		case "short_rate_threshold_interval_count":
+			if err := func() error {
+				s.ShortRateThresholdIntervalCount.Reset()
+				if err := s.ShortRateThresholdIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"short_rate_threshold_interval_count\"")
+			}
+		case "cooling_off_interval":
+			if err := func() error {
+				s.CoolingOffInterval.Reset()
+				if err := s.CoolingOffInterval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval\"")
+			}
+		case "cooling_off_interval_count":
+			if err := func() error {
+				s.CoolingOffIntervalCount.Reset()
+				if err := s.CoolingOffIntervalCount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_interval_count\"")
+			}
+		case "cooling_off_scope":
+			if err := func() error {
+				s.CoolingOffScope.Reset()
+				if err := s.CoolingOffScope.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_scope\"")
 			}
 		case "list_amount":
 			if err := func() error {
@@ -34445,15 +35668,15 @@ func (s *SubscriptionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"order_item_id\"")
 			}
-		case "cancellation":
+		case "cancellation_session":
 			if err := func() error {
-				s.Cancellation.Reset()
-				if err := s.Cancellation.Decode(d); err != nil {
+				s.CancellationSession.Reset()
+				if err := s.CancellationSession.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation\"")
+				return errors.Wrap(err, "decode field \"cancellation_session\"")
 			}
 		case "scheduled_change":
 			if err := func() error {
@@ -34495,6 +35718,36 @@ func (s *SubscriptionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"ended_at\"")
 			}
+		case "cooling_off_until":
+			if err := func() error {
+				s.CoolingOffUntil.Reset()
+				if err := s.CoolingOffUntil.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_until\"")
+			}
+		case "cooling_off_revoked_at":
+			if err := func() error {
+				s.CoolingOffRevokedAt.Reset()
+				if err := s.CoolingOffRevokedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_revoked_at\"")
+			}
+		case "cooling_off_revocation_reason":
+			if err := func() error {
+				s.CoolingOffRevocationReason.Reset()
+				if err := s.CoolingOffRevocationReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_revocation_reason\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -34504,9 +35757,10 @@ func (s *SubscriptionItem) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b11111111,
 		0b00000001,
+		0b00000000,
 		0b00000000,
 		0b00000000,
 	} {
@@ -34555,29 +35809,21 @@ func (s *SubscriptionItem) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SubscriptionItemCancellation) Encode(e *jx.Encoder) {
+func (s *SubscriptionItemCancellationSession) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *SubscriptionItemCancellation) encodeFields(e *jx.Encoder) {
-	{
-		if s.Reason.Set {
-			e.FieldStart("reason")
-			s.Reason.Encode(e)
-		}
-	}
-	{
-		if s.CancellationID.Set {
-			e.FieldStart("cancellation_id")
-			s.CancellationID.Encode(e)
-		}
-	}
+func (s *SubscriptionItemCancellationSession) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("id")
 		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("cancellation_session_id")
+		json.EncodeUUID(e, s.CancellationSessionID)
 	}
 	{
 		e.FieldStart("subscription_item_id")
@@ -34592,108 +35838,86 @@ func (s *SubscriptionItemCancellation) encodeFields(e *jx.Encoder) {
 		s.Mode.Encode(e)
 	}
 	{
-		e.FieldStart("requested_at")
-		json.EncodeDateTime(e, s.RequestedAt)
+		e.FieldStart("reason")
+		s.Reason.Encode(e)
 	}
 	{
-		if s.ScheduledAt.Set {
-			e.FieldStart("scheduled_at")
-			s.ScheduledAt.Encode(e, json.EncodeDateTime)
-		}
+		e.FieldStart("confirmed_at")
+		s.ConfirmedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.EffectiveAt.Set {
-			e.FieldStart("effective_at")
-			s.EffectiveAt.Encode(e, json.EncodeDateTime)
-		}
+		e.FieldStart("scheduled_at")
+		s.ScheduledAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.CompletedAt.Set {
-			e.FieldStart("completed_at")
-			s.CompletedAt.Encode(e, json.EncodeDateTime)
-		}
+		e.FieldStart("release_started_at")
+		s.ReleaseStartedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.ReleaseStartedAt.Set {
-			e.FieldStart("release_started_at")
-			s.ReleaseStartedAt.Encode(e, json.EncodeDateTime)
-		}
+		e.FieldStart("effective_at")
+		s.EffectiveAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.CanceledAt.Set {
-			e.FieldStart("canceled_at")
-			s.CanceledAt.Encode(e, json.EncodeDateTime)
-		}
+		e.FieldStart("completed_at")
+		s.CompletedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.RefundPolicy.Set {
-			e.FieldStart("refund_policy")
-			s.RefundPolicy.Encode(e)
-		}
+		e.FieldStart("canceled_at")
+		s.CanceledAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.FailureCode.Set {
-			e.FieldStart("failure_code")
-			s.FailureCode.Encode(e)
-		}
+		e.FieldStart("failed_at")
+		s.FailedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		if s.FailureReason.Set {
-			e.FieldStart("failure_reason")
-			s.FailureReason.Encode(e)
-		}
+		e.FieldStart("refund_policy")
+		s.RefundPolicy.Encode(e)
+	}
+	{
+		e.FieldStart("cooling_off_applied")
+		e.Bool(s.CoolingOffApplied)
+	}
+	{
+		e.FieldStart("applied_refund_policy")
+		s.AppliedRefundPolicy.Encode(e)
+	}
+	{
+		e.FieldStart("failure_code")
+		s.FailureCode.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSubscriptionItemCancellation = [15]string{
-	0:  "reason",
-	1:  "cancellation_id",
-	2:  "id",
-	3:  "subscription_item_id",
-	4:  "status",
-	5:  "mode",
-	6:  "requested_at",
+var jsonFieldsNameOfSubscriptionItemCancellationSession = [17]string{
+	0:  "id",
+	1:  "cancellation_session_id",
+	2:  "subscription_item_id",
+	3:  "status",
+	4:  "mode",
+	5:  "reason",
+	6:  "confirmed_at",
 	7:  "scheduled_at",
-	8:  "effective_at",
-	9:  "completed_at",
-	10: "release_started_at",
+	8:  "release_started_at",
+	9:  "effective_at",
+	10: "completed_at",
 	11: "canceled_at",
-	12: "refund_policy",
-	13: "failure_code",
-	14: "failure_reason",
+	12: "failed_at",
+	13: "refund_policy",
+	14: "cooling_off_applied",
+	15: "applied_refund_policy",
+	16: "failure_code",
 }
 
-// Decode decodes SubscriptionItemCancellation from json.
-func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
+// Decode decodes SubscriptionItemCancellationSession from json.
+func (s *SubscriptionItemCancellationSession) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SubscriptionItemCancellation to nil")
+		return errors.New("invalid: unable to decode SubscriptionItemCancellationSession to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "reason":
-			if err := func() error {
-				s.Reason.Reset()
-				if err := s.Reason.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reason\"")
-			}
-		case "cancellation_id":
-			if err := func() error {
-				s.CancellationID.Reset()
-				if err := s.CancellationID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation_id\"")
-			}
 		case "id":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.ID = v
@@ -34704,8 +35928,20 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
+		case "cancellation_session_id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.CancellationSessionID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cancellation_session_id\"")
+			}
 		case "subscription_item_id":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.SubscriptionItemID = v
@@ -34717,7 +35953,7 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscription_item_id\"")
 			}
 		case "status":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -34727,7 +35963,7 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "mode":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Mode.Decode(d); err != nil {
 					return err
@@ -34736,21 +35972,29 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"mode\"")
 			}
-		case "requested_at":
-			requiredBitSet[0] |= 1 << 6
+		case "reason":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.RequestedAt = v
-				if err != nil {
+				if err := s.Reason.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requested_at\"")
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		case "confirmed_at":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ConfirmedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"confirmed_at\"")
 			}
 		case "scheduled_at":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				s.ScheduledAt.Reset()
 				if err := s.ScheduledAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
@@ -34758,9 +36002,19 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"scheduled_at\"")
 			}
-		case "effective_at":
+		case "release_started_at":
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
-				s.EffectiveAt.Reset()
+				if err := s.ReleaseStartedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"release_started_at\"")
+			}
+		case "effective_at":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
 				if err := s.EffectiveAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
@@ -34769,8 +36023,8 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"effective_at\"")
 			}
 		case "completed_at":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				s.CompletedAt.Reset()
 				if err := s.CompletedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
@@ -34778,19 +36032,9 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"completed_at\"")
 			}
-		case "release_started_at":
-			if err := func() error {
-				s.ReleaseStartedAt.Reset()
-				if err := s.ReleaseStartedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"release_started_at\"")
-			}
 		case "canceled_at":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
-				s.CanceledAt.Reset()
 				if err := s.CanceledAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
@@ -34798,9 +36042,19 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"canceled_at\"")
 			}
-		case "refund_policy":
+		case "failed_at":
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
-				s.RefundPolicy.Reset()
+				if err := s.FailedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failed_at\"")
+			}
+		case "refund_policy":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
 				if err := s.RefundPolicy.Decode(d); err != nil {
 					return err
 				}
@@ -34808,9 +36062,31 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refund_policy\"")
 			}
-		case "failure_code":
+		case "cooling_off_applied":
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
-				s.FailureCode.Reset()
+				v, err := d.Bool()
+				s.CoolingOffApplied = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cooling_off_applied\"")
+			}
+		case "applied_refund_policy":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.AppliedRefundPolicy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"applied_refund_policy\"")
+			}
+		case "failure_code":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
 				if err := s.FailureCode.Decode(d); err != nil {
 					return err
 				}
@@ -34818,28 +36094,19 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failure_code\"")
 			}
-		case "failure_reason":
-			if err := func() error {
-				s.FailureReason.Reset()
-				if err := s.FailureReason.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"failure_reason\"")
-			}
 		default:
-			return d.Skip()
+			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode SubscriptionItemCancellation")
+		return errors.Wrap(err, "decode SubscriptionItemCancellationSession")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01111100,
-		0b00000000,
+	for i, mask := range [3]uint8{
+		0b11111111,
+		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -34851,8 +36118,8 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfSubscriptionItemCancellation) {
-					name = jsonFieldsNameOfSubscriptionItemCancellation[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfSubscriptionItemCancellationSession) {
+					name = jsonFieldsNameOfSubscriptionItemCancellationSession[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -34873,62 +36140,14 @@ func (s *SubscriptionItemCancellation) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *SubscriptionItemCancellation) MarshalJSON() ([]byte, error) {
+func (s *SubscriptionItemCancellationSession) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SubscriptionItemCancellation) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SubscriptionItemCancellationStatus as json.
-func (s SubscriptionItemCancellationStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SubscriptionItemCancellationStatus from json.
-func (s *SubscriptionItemCancellationStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SubscriptionItemCancellationStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SubscriptionItemCancellationStatus(v) {
-	case SubscriptionItemCancellationStatusRequested:
-		*s = SubscriptionItemCancellationStatusRequested
-	case SubscriptionItemCancellationStatusScheduled:
-		*s = SubscriptionItemCancellationStatusScheduled
-	case SubscriptionItemCancellationStatusReleasing:
-		*s = SubscriptionItemCancellationStatusReleasing
-	case SubscriptionItemCancellationStatusFailed:
-		*s = SubscriptionItemCancellationStatusFailed
-	case SubscriptionItemCancellationStatusCompleted:
-		*s = SubscriptionItemCancellationStatusCompleted
-	case SubscriptionItemCancellationStatusCanceled:
-		*s = SubscriptionItemCancellationStatusCanceled
-	default:
-		*s = SubscriptionItemCancellationStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SubscriptionItemCancellationStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SubscriptionItemCancellationStatus) UnmarshalJSON(data []byte) error {
+func (s *SubscriptionItemCancellationSession) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

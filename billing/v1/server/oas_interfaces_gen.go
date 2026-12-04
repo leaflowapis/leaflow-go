@@ -9,12 +9,16 @@ type CancelTopUpRes interface {
 	cancelTopUpRes()
 }
 
+type ConfirmCancellationSessionRes interface {
+	confirmCancellationSessionRes()
+}
+
 type ConfirmCheckoutSessionRes interface {
 	confirmCheckoutSessionRes()
 }
 
-type CreateCancellationRes interface {
-	createCancellationRes()
+type CreateCancellationSessionRes interface {
+	createCancellationSessionRes()
 }
 
 type CreateCheckoutSessionRes interface {
@@ -23,6 +27,10 @@ type CreateCheckoutSessionRes interface {
 
 type DownloadExportRes interface {
 	downloadExportRes()
+}
+
+type ExpireCancellationSessionRes interface {
+	expireCancellationSessionRes()
 }
 
 type ExpireCheckoutSessionRes interface {

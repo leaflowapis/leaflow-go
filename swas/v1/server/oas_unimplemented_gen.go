@@ -23,13 +23,13 @@ func (UnimplementedHandler) CreatePurchase(ctx context.Context, req *PurchaseCre
 	return r, ht.ErrNotImplemented
 }
 
-// GetCancellationRefundProgress implements get-cancellation-refund-progress operation.
+// GetCancellationSessionRefundProgress implements get-cancellation-session-refund-progress operation.
 //
 // Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 // currencies are null. A completed cancellation does not confirm that money has been returned.
 //
-// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-func (UnimplementedHandler) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (r GetCancellationRefundProgressRes, _ error) {
+// GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress
+func (UnimplementedHandler) GetCancellationSessionRefundProgress(ctx context.Context, params GetCancellationSessionRefundProgressParams) (r GetCancellationSessionRefundProgressRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

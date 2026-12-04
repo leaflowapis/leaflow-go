@@ -13,6 +13,58 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// Encode encodes CancellationSessionStatus as json.
+func (s CancellationSessionStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CancellationSessionStatus from json.
+func (s *CancellationSessionStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CancellationSessionStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CancellationSessionStatus(v) {
+	case CancellationSessionStatusOpen:
+		*s = CancellationSessionStatusOpen
+	case CancellationSessionStatusExpired:
+		*s = CancellationSessionStatusExpired
+	case CancellationSessionStatusRequested:
+		*s = CancellationSessionStatusRequested
+	case CancellationSessionStatusScheduled:
+		*s = CancellationSessionStatusScheduled
+	case CancellationSessionStatusReleasing:
+		*s = CancellationSessionStatusReleasing
+	case CancellationSessionStatusCompleted:
+		*s = CancellationSessionStatusCompleted
+	case CancellationSessionStatusCanceled:
+		*s = CancellationSessionStatusCanceled
+	case CancellationSessionStatusFailed:
+		*s = CancellationSessionStatusFailed
+	default:
+		*s = CancellationSessionStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CancellationSessionStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CancellationSessionStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *Catalog) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -1055,17 +1107,17 @@ func (s *FieldViolation) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressBadRequest as json.
-func (s *GetCancellationRefundProgressBadRequest) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressBadRequest as json.
+func (s *GetCancellationSessionRefundProgressBadRequest) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressBadRequest from json.
-func (s *GetCancellationRefundProgressBadRequest) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressBadRequest from json.
+func (s *GetCancellationSessionRefundProgressBadRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressBadRequest to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressBadRequest to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1076,34 +1128,34 @@ func (s *GetCancellationRefundProgressBadRequest) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressBadRequest(unwrapped)
+	*s = GetCancellationSessionRefundProgressBadRequest(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressBadRequest) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressBadRequest) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressBadRequest) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressBadRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressConflict as json.
-func (s *GetCancellationRefundProgressConflict) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressConflict as json.
+func (s *GetCancellationSessionRefundProgressConflict) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressConflict from json.
-func (s *GetCancellationRefundProgressConflict) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressConflict from json.
+func (s *GetCancellationSessionRefundProgressConflict) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressConflict to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressConflict to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1114,34 +1166,34 @@ func (s *GetCancellationRefundProgressConflict) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressConflict(unwrapped)
+	*s = GetCancellationSessionRefundProgressConflict(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressConflict) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressConflict) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressConflict) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressConflict) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressForbidden as json.
-func (s *GetCancellationRefundProgressForbidden) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressForbidden as json.
+func (s *GetCancellationSessionRefundProgressForbidden) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressForbidden from json.
-func (s *GetCancellationRefundProgressForbidden) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressForbidden from json.
+func (s *GetCancellationSessionRefundProgressForbidden) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressForbidden to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressForbidden to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1152,34 +1204,34 @@ func (s *GetCancellationRefundProgressForbidden) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressForbidden(unwrapped)
+	*s = GetCancellationSessionRefundProgressForbidden(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressForbidden) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressForbidden) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressForbidden) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressForbidden) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressNotFound as json.
-func (s *GetCancellationRefundProgressNotFound) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressNotFound as json.
+func (s *GetCancellationSessionRefundProgressNotFound) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressNotFound from json.
-func (s *GetCancellationRefundProgressNotFound) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressNotFound from json.
+func (s *GetCancellationSessionRefundProgressNotFound) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressNotFound to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressNotFound to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1190,34 +1242,34 @@ func (s *GetCancellationRefundProgressNotFound) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressNotFound(unwrapped)
+	*s = GetCancellationSessionRefundProgressNotFound(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressNotFound) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressNotFound) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressNotFound) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressNotFound) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressServiceUnavailable as json.
-func (s *GetCancellationRefundProgressServiceUnavailable) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressServiceUnavailable as json.
+func (s *GetCancellationSessionRefundProgressServiceUnavailable) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressServiceUnavailable from json.
-func (s *GetCancellationRefundProgressServiceUnavailable) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressServiceUnavailable from json.
+func (s *GetCancellationSessionRefundProgressServiceUnavailable) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressServiceUnavailable to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressServiceUnavailable to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1228,34 +1280,34 @@ func (s *GetCancellationRefundProgressServiceUnavailable) Decode(d *jx.Decoder) 
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressServiceUnavailable(unwrapped)
+	*s = GetCancellationSessionRefundProgressServiceUnavailable(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressServiceUnavailable) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressServiceUnavailable) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressServiceUnavailable) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressServiceUnavailable) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes GetCancellationRefundProgressUnauthorized as json.
-func (s *GetCancellationRefundProgressUnauthorized) Encode(e *jx.Encoder) {
+// Encode encodes GetCancellationSessionRefundProgressUnauthorized as json.
+func (s *GetCancellationSessionRefundProgressUnauthorized) Encode(e *jx.Encoder) {
 	unwrapped := (*Error)(s)
 
 	unwrapped.Encode(e)
 }
 
-// Decode decodes GetCancellationRefundProgressUnauthorized from json.
-func (s *GetCancellationRefundProgressUnauthorized) Decode(d *jx.Decoder) error {
+// Decode decodes GetCancellationSessionRefundProgressUnauthorized from json.
+func (s *GetCancellationSessionRefundProgressUnauthorized) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode GetCancellationRefundProgressUnauthorized to nil")
+		return errors.New("invalid: unable to decode GetCancellationSessionRefundProgressUnauthorized to nil")
 	}
 	var unwrapped Error
 	if err := func() error {
@@ -1266,19 +1318,19 @@ func (s *GetCancellationRefundProgressUnauthorized) Decode(d *jx.Decoder) error 
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = GetCancellationRefundProgressUnauthorized(unwrapped)
+	*s = GetCancellationSessionRefundProgressUnauthorized(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *GetCancellationRefundProgressUnauthorized) MarshalJSON() ([]byte, error) {
+func (s *GetCancellationSessionRefundProgressUnauthorized) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *GetCancellationRefundProgressUnauthorized) UnmarshalJSON(data []byte) error {
+func (s *GetCancellationSessionRefundProgressUnauthorized) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -5561,12 +5613,12 @@ func (s *RefundProgress) encodeFields(e *jx.Encoder) {
 		json.EncodeUUID(e, s.PurchaseID)
 	}
 	{
-		e.FieldStart("cancellation_id")
-		json.EncodeUUID(e, s.CancellationID)
+		e.FieldStart("cancellation_session_id")
+		json.EncodeUUID(e, s.CancellationSessionID)
 	}
 	{
-		e.FieldStart("cancellation_state")
-		s.CancellationState.Encode(e)
+		e.FieldStart("cancellation_session_status")
+		s.CancellationSessionStatus.Encode(e)
 	}
 	{
 		e.FieldStart("customer_refund")
@@ -5584,8 +5636,8 @@ func (s *RefundProgress) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfRefundProgress = [6]string{
 	0: "purchase_id",
-	1: "cancellation_id",
-	2: "cancellation_state",
+	1: "cancellation_session_id",
+	2: "cancellation_session_status",
 	3: "customer_refund",
 	4: "supplier_refund",
 	5: "observed_at",
@@ -5612,27 +5664,27 @@ func (s *RefundProgress) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"purchase_id\"")
 			}
-		case "cancellation_id":
+		case "cancellation_session_id":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
-				s.CancellationID = v
+				s.CancellationSessionID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation_id\"")
+				return errors.Wrap(err, "decode field \"cancellation_session_id\"")
 			}
-		case "cancellation_state":
+		case "cancellation_session_status":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.CancellationState.Decode(d); err != nil {
+				if err := s.CancellationSessionStatus.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cancellation_state\"")
+				return errors.Wrap(err, "decode field \"cancellation_session_status\"")
 			}
 		case "customer_refund":
 			requiredBitSet[0] |= 1 << 3
@@ -5718,54 +5770,6 @@ func (s *RefundProgress) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *RefundProgress) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes RefundProgressCancellationState as json.
-func (s RefundProgressCancellationState) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes RefundProgressCancellationState from json.
-func (s *RefundProgressCancellationState) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode RefundProgressCancellationState to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch RefundProgressCancellationState(v) {
-	case RefundProgressCancellationStateRequested:
-		*s = RefundProgressCancellationStateRequested
-	case RefundProgressCancellationStateScheduled:
-		*s = RefundProgressCancellationStateScheduled
-	case RefundProgressCancellationStateReleasing:
-		*s = RefundProgressCancellationStateReleasing
-	case RefundProgressCancellationStateCompleted:
-		*s = RefundProgressCancellationStateCompleted
-	case RefundProgressCancellationStateCanceled:
-		*s = RefundProgressCancellationStateCanceled
-	case RefundProgressCancellationStateFailed:
-		*s = RefundProgressCancellationStateFailed
-	default:
-		*s = RefundProgressCancellationState(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s RefundProgressCancellationState) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *RefundProgressCancellationState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

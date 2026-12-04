@@ -104,8 +104,8 @@ func (s *Server) decodeCancelOrderRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeCancelSubscriptionRequest(r *http.Request) (
-	req *CancelSubscriptionRequest,
+func (s *Server) decodeConfirmCancellationSessionRequest(r *http.Request) (
+	req *CancellationSessionConfirm,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -152,7 +152,7 @@ func (s *Server) decodeCancelSubscriptionRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CancelSubscriptionRequest
+		var request CancellationSessionConfirm
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -341,8 +341,8 @@ func (s *Server) decodeCreateBillingAccountRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeCreateCancellationRequest(r *http.Request) (
-	req *CancellationCreate,
+func (s *Server) decodeCreateCancellationSessionRequest(r *http.Request) (
+	req *CancellationSessionCreate,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -389,7 +389,7 @@ func (s *Server) decodeCreateCancellationRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CancellationCreate
+		var request CancellationSessionCreate
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1142,8 +1142,8 @@ func (s *Server) decodePayTogetherRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodePreviewCancellationRequest(r *http.Request) (
-	req *CancellationPreviewRequest,
+func (s *Server) decodePreviewCancellationSessionRequest(r *http.Request) (
+	req *CancellationSessionPreviewRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1190,7 +1190,7 @@ func (s *Server) decodePreviewCancellationRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CancellationPreviewRequest
+		var request CancellationSessionPreviewRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

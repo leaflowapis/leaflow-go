@@ -143,10 +143,10 @@ func decodeCancelOrderResponse(resp *http.Response) (res CancelOrderRes, _ error
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCancelSubscriptionResponse(resp *http.Response) (res *Cancellation, _ error) {
+func decodeCancelTopUpResponse(resp *http.Response) (res CancelTopUpRes, _ error) {
 	switch resp.StatusCode {
-	case 202:
-		// Code 202.
+	case 200:
+		// Code 200.
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
@@ -159,7 +159,7 @@ func decodeCancelSubscriptionResponse(resp *http.Response) (res *Cancellation, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response Cancellation
+			var response TopUp
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -184,6 +184,41 @@ func decodeCancelSubscriptionResponse(resp *http.Response) (res *Cancellation, _
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
+			}
+			return &response, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	case 409:
+		// Code 409.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response Error
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
 			}
 			return &response, nil
 		default:
@@ -235,7 +270,7 @@ func decodeCancelSubscriptionResponse(resp *http.Response) (res *Cancellation, _
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCancelTopUpResponse(resp *http.Response) (res CancelTopUpRes, _ error) {
+func decodeConfirmCancellationSessionResponse(resp *http.Response) (res ConfirmCancellationSessionRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -251,7 +286,7 @@ func decodeCancelTopUpResponse(resp *http.Response) (res CancelTopUpRes, _ error
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TopUp
+			var response CancellationSession
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -581,7 +616,7 @@ func decodeCreateBillingAccountResponse(resp *http.Response) (res *BillingAccoun
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateCancellationResponse(resp *http.Response) (res CreateCancellationRes, _ error) {
+func decodeCreateCancellationSessionResponse(resp *http.Response) (res CreateCancellationSessionRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -597,7 +632,7 @@ func decodeCreateCancellationResponse(resp *http.Response) (res CreateCancellati
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CreateCancellationOK
+			var response CreateCancellationSessionOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -641,7 +676,7 @@ func decodeCreateCancellationResponse(resp *http.Response) (res CreateCancellati
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CreateCancellationCreated
+			var response CreateCancellationSessionCreated
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1304,7 +1339,7 @@ func decodeCreateWithdrawalResponse(resp *http.Response) (res *Withdrawal, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteCancellationResponse(resp *http.Response) (res *Cancellation, _ error) {
+func decodeDeleteCancellationSessionResponse(resp *http.Response) (res *CancellationSession, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -1320,7 +1355,7 @@ func decodeDeleteCancellationResponse(resp *http.Response) (res *Cancellation, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response Cancellation
+			var response CancellationSession
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2139,6 +2174,133 @@ func decodeEstimateUsageResponse(resp *http.Response) (res *UsageEstimate, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
+func decodeExpireCancellationSessionResponse(resp *http.Response) (res ExpireCancellationSessionRes, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response CancellationSession
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			return &response, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	case 409:
+		// Code 409.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response Error
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			return &response, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ErrorStatusCode, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response Error
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			return &ErrorStatusCode{
+				StatusCode: resp.StatusCode,
+				Response:   response,
+			}, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
 func decodeExpireCheckoutSessionResponse(resp *http.Response) (res ExpireCheckoutSessionRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
@@ -2542,7 +2704,7 @@ func decodeGetBillingAccountResponse(resp *http.Response) (res *BillingAccount, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetCancellationResponse(resp *http.Response) (res *Cancellation, _ error) {
+func decodeGetCancellationSessionResponse(resp *http.Response) (res *CancellationSession, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -2558,7 +2720,7 @@ func decodeGetCancellationResponse(resp *http.Response) (res *Cancellation, _ er
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response Cancellation
+			var response CancellationSession
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4695,7 +4857,7 @@ func decodeListBillingAccountsResponse(resp *http.Response) (res *BillingAccount
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeListCancellationsResponse(resp *http.Response) (res *CancellationList, _ error) {
+func decodeListCancellationSessionsResponse(resp *http.Response) (res *CancellationSessionList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -4711,7 +4873,7 @@ func decodeListCancellationsResponse(resp *http.Response) (res *CancellationList
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CancellationList
+			var response CancellationSessionList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8204,7 +8366,7 @@ func decodePayTogetherResponse(resp *http.Response) (res *PaymentResult, _ error
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodePreviewCancellationResponse(resp *http.Response) (res *CancellationPreview, _ error) {
+func decodePreviewCancellationSessionResponse(resp *http.Response) (res *CancellationSessionPreview, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -8220,7 +8382,7 @@ func decodePreviewCancellationResponse(resp *http.Response) (res *CancellationPr
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CancellationPreview
+			var response CancellationSessionPreview
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

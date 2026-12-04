@@ -6,14 +6,14 @@ package swasv1server
 type OperationName = string
 
 const (
-	CreatePurchaseOperation                OperationName = "CreatePurchase"
-	GetCancellationRefundProgressOperation OperationName = "GetCancellationRefundProgress"
-	GetInstanceOperation                   OperationName = "GetInstance"
-	GetInstanceOperationOperation          OperationName = "GetInstanceOperation"
-	GetPurchaseOperation                   OperationName = "GetPurchase"
-	ListInstancesOperation                 OperationName = "ListInstances"
-	ListPlansOperation                     OperationName = "ListPlans"
-	RebootInstanceOperation                OperationName = "RebootInstance"
-	StartInstanceOperation                 OperationName = "StartInstance"
-	StopInstanceOperation                  OperationName = "StopInstance"
+	CreatePurchaseOperation                       OperationName = "CreatePurchase"
+	GetCancellationSessionRefundProgressOperation OperationName = "GetCancellationSessionRefundProgress"
+	GetInstanceOperation                          OperationName = "GetInstance"
+	GetInstanceOperationOperation                 OperationName = "GetInstanceOperation"
+	GetPurchaseOperation                          OperationName = "GetPurchase"
+	ListInstancesOperation                        OperationName = "ListInstances"
+	ListPlansOperation                            OperationName = "ListPlans"
+	RebootInstanceOperation                       OperationName = "RebootInstance"
+	StartInstanceOperation                        OperationName = "StartInstance"
+	StopInstanceOperation                         OperationName = "StopInstance"
 )

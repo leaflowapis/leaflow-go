@@ -5,8 +5,8 @@ type CreatePurchaseRes interface {
 	createPurchaseRes()
 }
 
-type GetCancellationRefundProgressRes interface {
-	getCancellationRefundProgressRes()
+type GetCancellationSessionRefundProgressRes interface {
+	getCancellationSessionRefundProgressRes()
 }
 
 type GetInstanceOperationRes interface {

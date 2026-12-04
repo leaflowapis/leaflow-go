@@ -48,24 +48,6 @@ type Invoker interface {
 	//
 	// POST /api/v1/orders/{orderId}:cancel
 	CancelOrder(ctx context.Context, request OptOrderCancel, params CancelOrderParams) (CancelOrderRes, error)
-	// CancelSubscription invokes cancel-subscription operation.
-	//
-	// Requests cancellation of every continuing item of the subscription on their agreed terms, with the
-	// same rules as creating a cancellation, the monthly refund quota and its 422
-	// `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` included. Give the selected option's `proration_date`
-	// and `refund.refundable_amount` from preview-cancellation for these items. Open to the owner of the
-	// subscription's current billing account and to members of its project with the project permission
-	// `billing:finance.manage`.
-	//
-	// Immediate cancellation asks the owning service to release the resources now; period-end cancellation
-	// keeps the subscription in service until its current term ends. The subscription becomes canceled
-	// when the service confirms the release; follow the returned cancellation. To cancel some items, or
-	// items released together across subscriptions, use create-cancellation; pending or provisioning
-	// purchases are canceled through their order. Repeating the request while the cancellation is open
-	// returns it.
-	//
-	// POST /api/v1/subscriptions/{subscriptionId}:cancel
-	CancelSubscription(ctx context.Context, request *CancelSubscriptionRequest, params CancelSubscriptionParams) (*Cancellation, error)
 	// CancelTopUp invokes cancel-top-up operation.
 	//
 	// Withdraws a pending top-up of the authenticated user at the payment gateway. It becomes `canceled`
@@ -79,6 +61,20 @@ type Invoker interface {
 	//
 	// POST /api/v1/top-ups/{topUpId}:cancel
 	CancelTopUp(ctx context.Context, params CancelTopUpParams) (CancelTopUpRes, error)
+	// ConfirmCancellationSession invokes confirm-cancellation-session operation.
+	//
+	// Confirms an `open` Cancellation Session with the chosen cancellation mode, `proration_date` (for
+	// `immediate`), and `expected_refundable_amount` from the preview, transitioning it to `requested`
+	// (for `immediate`) or `scheduled` (for `period_end`). Confirming an already-confirmed session again
+	// with the same parameters returns it unchanged; different parameters are refused with 409
+	// `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with 409
+	// `BILLING_CANCELLATION_SESSION_EXPIRED`.
+	//
+	// Open to the user who requested the session, the owner of its current billing account, and members of
+	// its project with the project permission `billing:finance.manage`.
+	//
+	// POST /api/v1/cancellation-sessions/{cancellationSessionId}:confirm
+	ConfirmCancellationSession(ctx context.Context, request *CancellationSessionConfirm, params ConfirmCancellationSessionParams) (ConfirmCancellationSessionRes, error)
 	// ConfirmCheckoutSession invokes confirm-checkout-session operation.
 	//
 	// Completes an open session under the choices saved on it: its promotion code, or otherwise the best
@@ -107,12 +103,13 @@ type Invoker interface {
 	//
 	// POST /api/v1/billing-accounts
 	CreateBillingAccount(ctx context.Context, request *BillingAccountCreate) (*BillingAccount, error)
-	// CreateCancellation invokes create-cancellation operation.
+	// CreateCancellationSession invokes create-cancellation-session operation.
 	//
-	// Ends subscription items of one service together, from one subscription or several. Deleting a
-	// resource is an `immediate` cancellation of every item released with it, such as a server with its
-	// disks or an address with its bandwidth. Open to the owner of the items' current billing account and
-	// to members of their project with the project permission `billing:finance.manage`.
+	// Creates and immediately confirms an `automatic` Cancellation Session ending subscription items of
+	// one service together, from one subscription or several. Deleting a resource is an `immediate`
+	// cancellation of every item released with it, such as a server with its disks or an address with its
+	// bandwidth. Open to the owner of the items' current billing account and to members of their project
+	// with the project permission `billing:finance.manage`.
 	//
 	// The owning service releases the resources at once for `immediate`, or at `scheduled_at`, the end of
 	// the subscription's current term, for `period_end`; until then the items are left out of renewals.
@@ -125,16 +122,17 @@ type Invoker interface {
 	// paid term lasts, and `immediate` unless its terms allow only the end of the paid term and that term
 	// has not ended. During a free trial a licensed item ends either way whatever its terms, `period_end`
 	// meaning the end of the trial, and nothing is refunded. For `period_end` the paid terms of all
-	// licensed items must end at the same time. Creating the cancellation fixes that time in
-	// `scheduled_at`; later changes to subscription terms do not move it. Metered and one-time items have
-	// no paid term: with `period_end` they end together with the licensed items of the same cancellation,
-	// and a cancellation without a licensed item ends only `immediate`.
+	// licensed items must end at the same time. Confirming the session fixes that time in `scheduled_at`;
+	// later changes to subscription terms do not move it. Metered and one-time items have no paid term:
+	// with `period_end` they end together with the licensed items of the same session, and a session
+	// without a licensed item ends only `immediate`.
 	//
 	// A billing account has a monthly refund quota: how many subscriptions it may end early with a refund
 	// in a UTC calendar month. An `immediate` cancellation costs one for every subscription with a refund
 	// above zero, unless it is withdrawn or fails. `period_end` cancellations, metered and one-time items,
 	// free trials and purchases that cost nothing cost none. The preview shows the quota in
-	// `refund_quota`.
+	// `refund_quota`. Items inside an active cooling-off window use the separate annual cooling-off quota
+	// (`cooling_off_quota` in the preview) rather than the monthly refund quota.
 	//
 	// Refused with:
 	//
@@ -146,24 +144,28 @@ type Invoker interface {
 	//    `meta.subscription_item_id`;
 	//  - 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when, for `period_end`, the paid terms end at
 	//    different times;
-	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item is already being canceled
-	//    (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
+	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an active cancellation
+	//    session (`meta.cancellation_session_id`), its subscription is being reclaimed (`meta.reason`
 	//    `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
 	//  - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 	//    subscriptions is in progress;
 	//  - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when the refund no longer equals
 	//    `expected_refundable_amount`;
-	//  - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the cancellation costs more of the monthly
+	//  - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
 	//    refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
 	//    `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
-	//    allow it.
+	//    allow it;
+	//  - 422 `BILLING_CANCELLATION_COOLING_OFF_QUOTA_EXCEEDED` when the session costs more of the annual
+	//    cooling-off quota than remains for items whose agreed terms allow only `period_end`, with
+	//    `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
+	//    `cooling_off_quota`; `period_end` stays available where the items allow it.
 	//
-	// Repeating the request for the same items, mode and amount while the cancellation is open returns it
+	// Repeating the request for the same items, mode and amount while the session is active returns it
 	// with 200. When it covers every continuing item of a subscription, unpaid renewal orders of that
 	// subscription are canceled with it and its automatic renewal is turned off.
 	//
-	// POST /api/v1/cancellations
-	CreateCancellation(ctx context.Context, request *CancellationCreate) (CreateCancellationRes, error)
+	// POST /api/v1/cancellation-sessions
+	CreateCancellationSession(ctx context.Context, request *CancellationSessionCreate) (CreateCancellationSessionRes, error)
 	// CreateCheckoutSession invokes create-checkout-session operation.
 	//
 	// Opens a Checkout Session renewing one or more subscriptions in one order, such as a machine and the
@@ -219,17 +221,19 @@ type Invoker interface {
 	//
 	// POST /api/v1/withdrawals
 	CreateWithdrawal(ctx context.Context, request *WithdrawalCreate) (*Withdrawal, error)
-	// DeleteCancellation invokes delete-cancellation operation.
+	// DeleteCancellationSession invokes delete-cancellation-session operation.
 	//
-	// Withdraws the whole cancellation, which stays with status `canceled`, while no resource has begun to
-	// be released; afterwards it is refused with 409 `BILLING_CANCELLATION_CONFLICT`. The items continue
-	// and renew with their subscriptions again; a subscription's automatic renewal, turned off when the
-	// cancellation covered all of its continuing items, stays off until it is turned on again. Withdrawing
-	// a withdrawn cancellation returns it unchanged. Open to the owner of the items' current billing
-	// account and to members of their project with the project permission `billing:finance.manage`.
+	// Withdraws a confirmed Cancellation Session (`requested` or `scheduled`), transitioning it to
+	// `canceled`, while no resource has begun to be released. Afterwards, or for `open` / `expired` /
+	// `failed` sessions, refused with 409 `BILLING_CANCELLATION_CONFLICT` (use
+	// `expire-cancellation-session` for an `open` session). The items continue and renew with their
+	// subscriptions again; a subscription's automatic renewal, turned off when the session covered all of
+	// its continuing items, stays off until it is turned on again. Withdrawing a `canceled` session
+	// returns it unchanged. Open to the owner of the items' current billing account and to members of
+	// their project with the project permission `billing:finance.manage`.
 	//
-	// DELETE /api/v1/cancellations/{cancellationId}
-	DeleteCancellation(ctx context.Context, params DeleteCancellationParams) (*Cancellation, error)
+	// DELETE /api/v1/cancellation-sessions/{cancellationSessionId}
+	DeleteCancellationSession(ctx context.Context, params DeleteCancellationSessionParams) (*CancellationSession, error)
 	// DeleteContact invokes delete-contact operation.
 	//
 	// Deletes a contact of this billing account; 404 if it does not exist in the account. A contact
@@ -294,6 +298,16 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/usage-estimates
 	EstimateUsage(ctx context.Context, request *UsageEstimateRequest) (*UsageEstimate, error)
+	// ExpireCancellationSession invokes expire-cancellation-session operation.
+	//
+	// Ends an `open` Cancellation Session without canceling any subscription. An `expired` session is
+	// returned unchanged. An already-confirmed session is refused with 409
+	// `BILLING_CANCELLATION_SESSION_CONFIRMED`; withdraw it with `delete-cancellation-session` instead.
+	// Open to the user who requested the session, the owner of its current billing account, and members of
+	// its project with the project permission `billing:finance.manage`.
+	//
+	// POST /api/v1/cancellation-sessions/{cancellationSessionId}:expire
+	ExpireCancellationSession(ctx context.Context, params ExpireCancellationSessionParams) (ExpireCancellationSessionRes, error)
 	// ExpireCheckoutSession invokes expire-checkout-session operation.
 	//
 	// Ends an open session without an order; the service that created it releases what it was holding for
@@ -329,13 +343,16 @@ type Invoker interface {
 	//
 	// GET /api/v1/billing-accounts/{accountId}
 	GetBillingAccount(ctx context.Context, params GetBillingAccountParams) (*BillingAccount, error)
-	// GetCancellation invokes get-cancellation operation.
+	// GetCancellationSession invokes get-cancellation-session operation.
 	//
-	// A cancellation paid by your billing account or of a project you are a member of, with its schedule,
-	// expected refundable amount and the outcome for each item, including partial success.
+	// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
+	// preview for the session's items. Once confirmed, schedule, expected refundable amount and per-item
+	// progress and refund splits are populated directly on the session. Open to the user who requested the
+	// session, the owner of its current billing account, and members of its project with the project
+	// permission `billing:finance.manage`.
 	//
-	// GET /api/v1/cancellations/{cancellationId}
-	GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error)
+	// GET /api/v1/cancellation-sessions/{cancellationSessionId}
+	GetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (*CancellationSession, error)
 	// GetCheckoutSession invokes get-checkout-session operation.
 	//
 	// A Checkout Session of your billing account or of a project you are a member of, with what completing
@@ -490,14 +507,15 @@ type Invoker interface {
 	//
 	// GET /api/v1/billing-accounts
 	ListBillingAccounts(ctx context.Context, params ListBillingAccountsParams) (*BillingAccountList, error)
-	// ListCancellations invokes list-cancellations operation.
+	// ListCancellationSessions invokes list-cancellation-sessions operation.
 	//
-	// Newest first; members of a project list its cancellations with `project_ids`. Filter by
-	// `subscription_item_id` and `status=open` to find an item's cancellation in progress, or by
-	// `subscription_id` for every item of a subscription.
+	// Cancellation Sessions of your billing accounts, newest first; members of a project list its sessions
+	// with `project_ids`. Filter by `subscription_item_id` and `status=active` to find an item's active
+	// cancellation session (`requested`, `scheduled`, or `releasing`), or by `subscription_id` for every
+	// item of a subscription. `status=open` matches only deferred sessions still waiting for confirmation.
 	//
-	// GET /api/v1/cancellations
-	ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error)
+	// GET /api/v1/cancellation-sessions
+	ListCancellationSessions(ctx context.Context, params ListCancellationSessionsParams) (*CancellationSessionList, error)
 	// ListCheckoutSessions invokes list-checkout-sessions operation.
 	//
 	// Checkout Sessions of your billing accounts, newest first; members of a project list its sessions
@@ -775,22 +793,23 @@ type Invoker interface {
 	//
 	// POST /api/v1/payments
 	PayTogether(ctx context.Context, request *PayTogetherRequest) (*PaymentResult, error)
-	// PreviewCancellation invokes preview-cancellation operation.
+	// PreviewCancellationSession invokes preview-cancellation-session operation.
 	//
 	// Evaluates both `immediate` and `period_end` cancellation modes for these items in one snapshot, per
 	// item and in total. Nothing is canceled, ended or refunded. Open to the owner of the items' current
 	// billing account and to members of their project.
 	//
-	// Mode-independent failures refuse the request as creating a cancellation does, including 400
+	// Mode-independent failures refuse the request as creating a Cancellation Session does, including 400
 	// `BILLING_CANCELLATION_INVALID`, 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or
 	// has ended, 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING`, 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT`, and
 	// 422 `BILLING_CANCELLATION_TERMS_UNSET`. Mode-specific restrictions are reported on each entry of
 	// `options` with `available: false` and `unavailable_reason` instead of failing the request; when
-	// `immediate` hits the monthly refund quota (`refund_quota_exceeded`), its `proration_date`,
-	// `refund_quota_cost` and `refund` amounts are still returned.
+	// `immediate` hits the monthly refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
+	// (`cooling_off_quota_exceeded`), its `proration_date`, quota cost and `refund` amounts are still
+	// returned.
 	//
-	// QUERY /api/v1/cancellations:preview
-	PreviewCancellation(ctx context.Context, request *CancellationPreviewRequest) (*CancellationPreview, error)
+	// QUERY /api/v1/cancellation-sessions:preview
+	PreviewCancellationSession(ctx context.Context, request *CancellationSessionPreviewRequest) (*CancellationSessionPreview, error)
 	// PreviewCheckoutSession invokes preview-checkout-session operation.
 	//
 	// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
@@ -983,10 +1002,10 @@ type Invoker interface {
 	// `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 	// provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 	// metered items, which continues until it is canceled, and 409
-	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while a cancellation of the
-	// whole subscription is open: creating it turned renewal off, and withdrawing it does not turn renewal
-	// back on. Open to the owner of the subscription's current billing account and to members of its
-	// project with the project permission `billing:finance.manage`.
+	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_session_id` while an active
+	// cancellation session of the whole subscription exists: confirming it turned renewal off, and
+	// withdrawing it does not turn renewal back on. Open to the owner of the subscription's current
+	// billing account and to members of its project with the project permission `billing:finance.manage`.
 	//
 	// PATCH /api/v1/subscriptions/{subscriptionId}
 	UpdateSubscription(ctx context.Context, request *SubscriptionUpdate, params UpdateSubscriptionParams) (*Subscription, error)
@@ -1197,162 +1216,6 @@ func (c *Client) sendCancelOrder(ctx context.Context, request OptOrderCancel, pa
 	return result, nil
 }
 
-// CancelSubscription invokes cancel-subscription operation.
-//
-// Requests cancellation of every continuing item of the subscription on their agreed terms, with the
-// same rules as creating a cancellation, the monthly refund quota and its 422
-// `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` included. Give the selected option's `proration_date`
-// and `refund.refundable_amount` from preview-cancellation for these items. Open to the owner of the
-// subscription's current billing account and to members of its project with the project permission
-// `billing:finance.manage`.
-//
-// Immediate cancellation asks the owning service to release the resources now; period-end cancellation
-// keeps the subscription in service until its current term ends. The subscription becomes canceled
-// when the service confirms the release; follow the returned cancellation. To cancel some items, or
-// items released together across subscriptions, use create-cancellation; pending or provisioning
-// purchases are canceled through their order. Repeating the request while the cancellation is open
-// returns it.
-//
-// POST /api/v1/subscriptions/{subscriptionId}:cancel
-func (c *Client) CancelSubscription(ctx context.Context, request *CancelSubscriptionRequest, params CancelSubscriptionParams) (*Cancellation, error) {
-	res, err := c.sendCancelSubscription(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendCancelSubscription(ctx context.Context, request *CancelSubscriptionRequest, params CancelSubscriptionParams) (res *Cancellation, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("cancel-subscription"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/subscriptions/{subscriptionId}:cancel"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, CancelSubscriptionOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/api/v1/subscriptions/"
-	{
-		// Encode "subscriptionId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "subscriptionId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.SubscriptionId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":cancel"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCancelSubscriptionRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, CancelSubscriptionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeCancelSubscriptionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // CancelTopUp invokes cancel-top-up operation.
 //
 // Withdraws a pending top-up of the authenticated user at the payment gateway. It becomes `canceled`
@@ -1485,6 +1348,158 @@ func (c *Client) sendCancelTopUp(ctx context.Context, params CancelTopUpParams) 
 
 	stage = "DecodeResponse"
 	result, err := decodeCancelTopUpResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ConfirmCancellationSession invokes confirm-cancellation-session operation.
+//
+// Confirms an `open` Cancellation Session with the chosen cancellation mode, `proration_date` (for
+// `immediate`), and `expected_refundable_amount` from the preview, transitioning it to `requested`
+// (for `immediate`) or `scheduled` (for `period_end`). Confirming an already-confirmed session again
+// with the same parameters returns it unchanged; different parameters are refused with 409
+// `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with 409
+// `BILLING_CANCELLATION_SESSION_EXPIRED`.
+//
+// Open to the user who requested the session, the owner of its current billing account, and members of
+// its project with the project permission `billing:finance.manage`.
+//
+// POST /api/v1/cancellation-sessions/{cancellationSessionId}:confirm
+func (c *Client) ConfirmCancellationSession(ctx context.Context, request *CancellationSessionConfirm, params ConfirmCancellationSessionParams) (ConfirmCancellationSessionRes, error) {
+	res, err := c.sendConfirmCancellationSession(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendConfirmCancellationSession(ctx context.Context, request *CancellationSessionConfirm, params ConfirmCancellationSessionParams) (res ConfirmCancellationSessionRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("confirm-cancellation-session"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}:confirm"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ConfirmCancellationSessionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/cancellation-sessions/"
+	{
+		// Encode "cancellationSessionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cancellationSessionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.CancellationSessionId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":confirm"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeConfirmCancellationSessionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, ConfirmCancellationSessionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeConfirmCancellationSessionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1777,12 +1792,13 @@ func (c *Client) sendCreateBillingAccount(ctx context.Context, request *BillingA
 	return result, nil
 }
 
-// CreateCancellation invokes create-cancellation operation.
+// CreateCancellationSession invokes create-cancellation-session operation.
 //
-// Ends subscription items of one service together, from one subscription or several. Deleting a
-// resource is an `immediate` cancellation of every item released with it, such as a server with its
-// disks or an address with its bandwidth. Open to the owner of the items' current billing account and
-// to members of their project with the project permission `billing:finance.manage`.
+// Creates and immediately confirms an `automatic` Cancellation Session ending subscription items of
+// one service together, from one subscription or several. Deleting a resource is an `immediate`
+// cancellation of every item released with it, such as a server with its disks or an address with its
+// bandwidth. Open to the owner of the items' current billing account and to members of their project
+// with the project permission `billing:finance.manage`.
 //
 // The owning service releases the resources at once for `immediate`, or at `scheduled_at`, the end of
 // the subscription's current term, for `period_end`; until then the items are left out of renewals.
@@ -1795,16 +1811,17 @@ func (c *Client) sendCreateBillingAccount(ctx context.Context, request *BillingA
 // paid term lasts, and `immediate` unless its terms allow only the end of the paid term and that term
 // has not ended. During a free trial a licensed item ends either way whatever its terms, `period_end`
 // meaning the end of the trial, and nothing is refunded. For `period_end` the paid terms of all
-// licensed items must end at the same time. Creating the cancellation fixes that time in
-// `scheduled_at`; later changes to subscription terms do not move it. Metered and one-time items have
-// no paid term: with `period_end` they end together with the licensed items of the same cancellation,
-// and a cancellation without a licensed item ends only `immediate`.
+// licensed items must end at the same time. Confirming the session fixes that time in `scheduled_at`;
+// later changes to subscription terms do not move it. Metered and one-time items have no paid term:
+// with `period_end` they end together with the licensed items of the same session, and a session
+// without a licensed item ends only `immediate`.
 //
 // A billing account has a monthly refund quota: how many subscriptions it may end early with a refund
 // in a UTC calendar month. An `immediate` cancellation costs one for every subscription with a refund
 // above zero, unless it is withdrawn or fails. `period_end` cancellations, metered and one-time items,
 // free trials and purchases that cost nothing cost none. The preview shows the quota in
-// `refund_quota`.
+// `refund_quota`. Items inside an active cooling-off window use the separate annual cooling-off quota
+// (`cooling_off_quota` in the preview) rather than the monthly refund quota.
 //
 // Refused with:
 //
@@ -1816,29 +1833,33 @@ func (c *Client) sendCreateBillingAccount(ctx context.Context, request *BillingA
 //     `meta.subscription_item_id`;
 //   - 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when, for `period_end`, the paid terms end at
 //     different times;
-//   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item is already being canceled
-//     (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
+//   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an active cancellation
+//     session (`meta.cancellation_session_id`), its subscription is being reclaimed (`meta.reason`
 //     `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
 //   - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 //     subscriptions is in progress;
 //   - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when the refund no longer equals
 //     `expected_refundable_amount`;
-//   - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the cancellation costs more of the monthly
+//   - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly
 //     refund quota than remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and
 //     `meta.reset_at` as in the preview's `refund_quota`; `period_end` stays available where the items
-//     allow it.
+//     allow it;
+//   - 422 `BILLING_CANCELLATION_COOLING_OFF_QUOTA_EXCEEDED` when the session costs more of the annual
+//     cooling-off quota than remains for items whose agreed terms allow only `period_end`, with
+//     `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's
+//     `cooling_off_quota`; `period_end` stays available where the items allow it.
 //
-// Repeating the request for the same items, mode and amount while the cancellation is open returns it
+// Repeating the request for the same items, mode and amount while the session is active returns it
 // with 200. When it covers every continuing item of a subscription, unpaid renewal orders of that
 // subscription are canceled with it and its automatic renewal is turned off.
 //
-// POST /api/v1/cancellations
-func (c *Client) CreateCancellation(ctx context.Context, request *CancellationCreate) (CreateCancellationRes, error) {
-	res, err := c.sendCreateCancellation(ctx, request)
+// POST /api/v1/cancellation-sessions
+func (c *Client) CreateCancellationSession(ctx context.Context, request *CancellationSessionCreate) (CreateCancellationSessionRes, error) {
+	res, err := c.sendCreateCancellationSession(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateCancellation(ctx context.Context, request *CancellationCreate) (res CreateCancellationRes, err error) {
+func (c *Client) sendCreateCancellationSession(ctx context.Context, request *CancellationSessionCreate) (res CreateCancellationSessionRes, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1849,9 +1870,9 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("create-cancellation"),
+		otelogen.OperationID("create-cancellation-session"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/cancellations"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1867,7 +1888,7 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, CreateCancellationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateCancellationSessionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -1885,7 +1906,7 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/cancellations"
+	pathParts[0] = "/api/v1/cancellation-sessions"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1893,7 +1914,7 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeCreateCancellationRequest(request, r); err != nil {
+	if err := encodeCreateCancellationSessionRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -1902,7 +1923,7 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, CreateCancellationOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, CreateCancellationSessionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -1945,7 +1966,7 @@ func (c *Client) sendCreateCancellation(ctx context.Context, request *Cancellati
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeCreateCancellationResponse(resp)
+	result, err := decodeCreateCancellationSessionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2741,26 +2762,28 @@ func (c *Client) sendCreateWithdrawal(ctx context.Context, request *WithdrawalCr
 	return result, nil
 }
 
-// DeleteCancellation invokes delete-cancellation operation.
+// DeleteCancellationSession invokes delete-cancellation-session operation.
 //
-// Withdraws the whole cancellation, which stays with status `canceled`, while no resource has begun to
-// be released; afterwards it is refused with 409 `BILLING_CANCELLATION_CONFLICT`. The items continue
-// and renew with their subscriptions again; a subscription's automatic renewal, turned off when the
-// cancellation covered all of its continuing items, stays off until it is turned on again. Withdrawing
-// a withdrawn cancellation returns it unchanged. Open to the owner of the items' current billing
-// account and to members of their project with the project permission `billing:finance.manage`.
+// Withdraws a confirmed Cancellation Session (`requested` or `scheduled`), transitioning it to
+// `canceled`, while no resource has begun to be released. Afterwards, or for `open` / `expired` /
+// `failed` sessions, refused with 409 `BILLING_CANCELLATION_CONFLICT` (use
+// `expire-cancellation-session` for an `open` session). The items continue and renew with their
+// subscriptions again; a subscription's automatic renewal, turned off when the session covered all of
+// its continuing items, stays off until it is turned on again. Withdrawing a `canceled` session
+// returns it unchanged. Open to the owner of the items' current billing account and to members of
+// their project with the project permission `billing:finance.manage`.
 //
-// DELETE /api/v1/cancellations/{cancellationId}
-func (c *Client) DeleteCancellation(ctx context.Context, params DeleteCancellationParams) (*Cancellation, error) {
-	res, err := c.sendDeleteCancellation(ctx, params)
+// DELETE /api/v1/cancellation-sessions/{cancellationSessionId}
+func (c *Client) DeleteCancellationSession(ctx context.Context, params DeleteCancellationSessionParams) (*CancellationSession, error) {
+	res, err := c.sendDeleteCancellationSession(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteCancellation(ctx context.Context, params DeleteCancellationParams) (res *Cancellation, err error) {
+func (c *Client) sendDeleteCancellationSession(ctx context.Context, params DeleteCancellationSessionParams) (res *CancellationSession, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-cancellation"),
+		otelogen.OperationID("delete-cancellation-session"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/api/v1/cancellations/{cancellationId}"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2776,7 +2799,7 @@ func (c *Client) sendDeleteCancellation(ctx context.Context, params DeleteCancel
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeleteCancellationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteCancellationSessionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -2794,16 +2817,16 @@ func (c *Client) sendDeleteCancellation(ctx context.Context, params DeleteCancel
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/cancellations/"
+	pathParts[0] = "/api/v1/cancellation-sessions/"
 	{
-		// Encode "cancellationId" parameter.
+		// Encode "cancellationSessionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "cancellationId",
+			Param:   "cancellationSessionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.CancellationId))
+			return e.EncodeValue(conv.UUIDToString(params.CancellationSessionId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2826,7 +2849,7 @@ func (c *Client) sendDeleteCancellation(ctx context.Context, params DeleteCancel
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, DeleteCancellationOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, DeleteCancellationSessionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -2869,7 +2892,7 @@ func (c *Client) sendDeleteCancellation(ctx context.Context, params DeleteCancel
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeDeleteCancellationResponse(resp)
+	result, err := decodeDeleteCancellationSessionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4048,6 +4071,142 @@ func (c *Client) sendEstimateUsage(ctx context.Context, request *UsageEstimateRe
 	return result, nil
 }
 
+// ExpireCancellationSession invokes expire-cancellation-session operation.
+//
+// Ends an `open` Cancellation Session without canceling any subscription. An `expired` session is
+// returned unchanged. An already-confirmed session is refused with 409
+// `BILLING_CANCELLATION_SESSION_CONFIRMED`; withdraw it with `delete-cancellation-session` instead.
+// Open to the user who requested the session, the owner of its current billing account, and members of
+// its project with the project permission `billing:finance.manage`.
+//
+// POST /api/v1/cancellation-sessions/{cancellationSessionId}:expire
+func (c *Client) ExpireCancellationSession(ctx context.Context, params ExpireCancellationSessionParams) (ExpireCancellationSessionRes, error) {
+	res, err := c.sendExpireCancellationSession(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendExpireCancellationSession(ctx context.Context, params ExpireCancellationSessionParams) (res ExpireCancellationSessionRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("expire-cancellation-session"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}:expire"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ExpireCancellationSessionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/cancellation-sessions/"
+	{
+		// Encode "cancellationSessionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "cancellationSessionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.CancellationSessionId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":expire"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, ExpireCancellationSessionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeExpireCancellationSessionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ExpireCheckoutSession invokes expire-checkout-session operation.
 //
 // Ends an open session without an order; the service that created it releases what it was holding for
@@ -4567,22 +4726,25 @@ func (c *Client) sendGetBillingAccount(ctx context.Context, params GetBillingAcc
 	return result, nil
 }
 
-// GetCancellation invokes get-cancellation operation.
+// GetCancellationSession invokes get-cancellation-session operation.
 //
-// A cancellation paid by your billing account or of a project you are a member of, with its schedule,
-// expected refundable amount and the outcome for each item, including partial success.
+// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation
+// preview for the session's items. Once confirmed, schedule, expected refundable amount and per-item
+// progress and refund splits are populated directly on the session. Open to the user who requested the
+// session, the owner of its current billing account, and members of its project with the project
+// permission `billing:finance.manage`.
 //
-// GET /api/v1/cancellations/{cancellationId}
-func (c *Client) GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error) {
-	res, err := c.sendGetCancellation(ctx, params)
+// GET /api/v1/cancellation-sessions/{cancellationSessionId}
+func (c *Client) GetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (*CancellationSession, error) {
+	res, err := c.sendGetCancellationSession(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetCancellation(ctx context.Context, params GetCancellationParams) (res *Cancellation, err error) {
+func (c *Client) sendGetCancellationSession(ctx context.Context, params GetCancellationSessionParams) (res *CancellationSession, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-cancellation"),
+		otelogen.OperationID("get-cancellation-session"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/cancellations/{cancellationId}"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions/{cancellationSessionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4598,7 +4760,7 @@ func (c *Client) sendGetCancellation(ctx context.Context, params GetCancellation
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetCancellationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetCancellationSessionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -4616,16 +4778,16 @@ func (c *Client) sendGetCancellation(ctx context.Context, params GetCancellation
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/api/v1/cancellations/"
+	pathParts[0] = "/api/v1/cancellation-sessions/"
 	{
-		// Encode "cancellationId" parameter.
+		// Encode "cancellationSessionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "cancellationId",
+			Param:   "cancellationSessionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.CancellationId))
+			return e.EncodeValue(conv.UUIDToString(params.CancellationSessionId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4648,7 +4810,7 @@ func (c *Client) sendGetCancellation(ctx context.Context, params GetCancellation
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, GetCancellationOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, GetCancellationSessionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4691,7 +4853,7 @@ func (c *Client) sendGetCancellation(ctx context.Context, params GetCancellation
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetCancellationResponse(resp)
+	result, err := decodeGetCancellationSessionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7947,23 +8109,24 @@ func (c *Client) sendListBillingAccounts(ctx context.Context, params ListBilling
 	return result, nil
 }
 
-// ListCancellations invokes list-cancellations operation.
+// ListCancellationSessions invokes list-cancellation-sessions operation.
 //
-// Newest first; members of a project list its cancellations with `project_ids`. Filter by
-// `subscription_item_id` and `status=open` to find an item's cancellation in progress, or by
-// `subscription_id` for every item of a subscription.
+// Cancellation Sessions of your billing accounts, newest first; members of a project list its sessions
+// with `project_ids`. Filter by `subscription_item_id` and `status=active` to find an item's active
+// cancellation session (`requested`, `scheduled`, or `releasing`), or by `subscription_id` for every
+// item of a subscription. `status=open` matches only deferred sessions still waiting for confirmation.
 //
-// GET /api/v1/cancellations
-func (c *Client) ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error) {
-	res, err := c.sendListCancellations(ctx, params)
+// GET /api/v1/cancellation-sessions
+func (c *Client) ListCancellationSessions(ctx context.Context, params ListCancellationSessionsParams) (*CancellationSessionList, error) {
+	res, err := c.sendListCancellationSessions(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListCancellations(ctx context.Context, params ListCancellationsParams) (res *CancellationList, err error) {
+func (c *Client) sendListCancellationSessions(ctx context.Context, params ListCancellationSessionsParams) (res *CancellationSessionList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-cancellations"),
+		otelogen.OperationID("list-cancellation-sessions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/cancellations"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7979,7 +8142,7 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListCancellationsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListCancellationSessionsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7997,7 +8160,7 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/cancellations"
+	pathParts[0] = "/api/v1/cancellation-sessions"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -8047,6 +8210,52 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.BillingAccountID.Get(); ok {
 				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "project_ids" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "project_ids",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.ProjectIds != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.ProjectIds {
+						if err := func() error {
+							return e.EncodeValue(conv.UUIDToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "product_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "product_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ProductID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -8113,32 +8322,6 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
-	{
-		// Encode "project_ids" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "project_ids",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.ProjectIds != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.ProjectIds {
-						if err := func() error {
-							return e.EncodeValue(conv.UUIDToString(item))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
@@ -8152,7 +8335,7 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, ListCancellationsOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, ListCancellationSessionsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -8195,7 +8378,7 @@ func (c *Client) sendListCancellations(ctx context.Context, params ListCancellat
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListCancellationsResponse(resp)
+	result, err := decodeListCancellationSessionsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15069,27 +15252,28 @@ func (c *Client) sendPayTogether(ctx context.Context, request *PayTogetherReques
 	return result, nil
 }
 
-// PreviewCancellation invokes preview-cancellation operation.
+// PreviewCancellationSession invokes preview-cancellation-session operation.
 //
 // Evaluates both `immediate` and `period_end` cancellation modes for these items in one snapshot, per
 // item and in total. Nothing is canceled, ended or refunded. Open to the owner of the items' current
 // billing account and to members of their project.
 //
-// Mode-independent failures refuse the request as creating a cancellation does, including 400
+// Mode-independent failures refuse the request as creating a Cancellation Session does, including 400
 // `BILLING_CANCELLATION_INVALID`, 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or
 // has ended, 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING`, 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT`, and
 // 422 `BILLING_CANCELLATION_TERMS_UNSET`. Mode-specific restrictions are reported on each entry of
 // `options` with `available: false` and `unavailable_reason` instead of failing the request; when
-// `immediate` hits the monthly refund quota (`refund_quota_exceeded`), its `proration_date`,
-// `refund_quota_cost` and `refund` amounts are still returned.
+// `immediate` hits the monthly refund quota (`refund_quota_exceeded`) or the annual cooling-off quota
+// (`cooling_off_quota_exceeded`), its `proration_date`, quota cost and `refund` amounts are still
+// returned.
 //
-// QUERY /api/v1/cancellations:preview
-func (c *Client) PreviewCancellation(ctx context.Context, request *CancellationPreviewRequest) (*CancellationPreview, error) {
-	res, err := c.sendPreviewCancellation(ctx, request)
+// QUERY /api/v1/cancellation-sessions:preview
+func (c *Client) PreviewCancellationSession(ctx context.Context, request *CancellationSessionPreviewRequest) (*CancellationSessionPreview, error) {
+	res, err := c.sendPreviewCancellationSession(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendPreviewCancellation(ctx context.Context, request *CancellationPreviewRequest) (res *CancellationPreview, err error) {
+func (c *Client) sendPreviewCancellationSession(ctx context.Context, request *CancellationSessionPreviewRequest) (res *CancellationSessionPreview, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -15100,9 +15284,9 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("preview-cancellation"),
+		otelogen.OperationID("preview-cancellation-session"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/api/v1/cancellations:preview"),
+		semconv.URLTemplateKey.String("/api/v1/cancellation-sessions:preview"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15118,7 +15302,7 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, PreviewCancellationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, PreviewCancellationSessionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -15136,7 +15320,7 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/cancellations:preview"
+	pathParts[0] = "/api/v1/cancellation-sessions:preview"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -15144,7 +15328,7 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodePreviewCancellationRequest(request, r); err != nil {
+	if err := encodePreviewCancellationSessionRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -15153,7 +15337,7 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, PreviewCancellationOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, PreviewCancellationSessionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -15196,7 +15380,7 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodePreviewCancellationResponse(resp)
+	result, err := decodePreviewCancellationSessionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -17497,10 +17681,10 @@ func (c *Client) sendUpdateContact(ctx context.Context, request *ContactUpdate, 
 // `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 // provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 // metered items, which continues until it is canceled, and 409
-// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while a cancellation of the
-// whole subscription is open: creating it turned renewal off, and withdrawing it does not turn renewal
-// back on. Open to the owner of the subscription's current billing account and to members of its
-// project with the project permission `billing:finance.manage`.
+// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_session_id` while an active
+// cancellation session of the whole subscription exists: confirming it turned renewal off, and
+// withdrawing it does not turn renewal back on. Open to the owner of the subscription's current
+// billing account and to members of its project with the project permission `billing:finance.manage`.
 //
 // PATCH /api/v1/subscriptions/{subscriptionId}
 func (c *Client) UpdateSubscription(ctx context.Context, request *SubscriptionUpdate, params UpdateSubscriptionParams) (*Subscription, error) {

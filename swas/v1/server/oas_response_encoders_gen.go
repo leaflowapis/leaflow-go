@@ -103,7 +103,7 @@ func encodeCreatePurchaseResponse(response CreatePurchaseRes, w http.ResponseWri
 	}
 }
 
-func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundProgressRes, w http.ResponseWriter, span trace.Span) error {
+func encodeGetCancellationSessionRefundProgressResponse(response GetCancellationSessionRefundProgressRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *RefundProgress:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -117,7 +117,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressBadRequest:
+	case *GetCancellationSessionRefundProgressBadRequest:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(400)
 
@@ -129,7 +129,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressUnauthorized:
+	case *GetCancellationSessionRefundProgressUnauthorized:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(401)
 
@@ -141,7 +141,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressForbidden:
+	case *GetCancellationSessionRefundProgressForbidden:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(403)
 
@@ -153,7 +153,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressNotFound:
+	case *GetCancellationSessionRefundProgressNotFound:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(404)
 
@@ -165,7 +165,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressConflict:
+	case *GetCancellationSessionRefundProgressConflict:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(409)
 
@@ -177,7 +177,7 @@ func encodeGetCancellationRefundProgressResponse(response GetCancellationRefundP
 
 		return nil
 
-	case *GetCancellationRefundProgressServiceUnavailable:
+	case *GetCancellationSessionRefundProgressServiceUnavailable:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(503)
 		span.SetStatus(codes.Error, http.StatusText(503))

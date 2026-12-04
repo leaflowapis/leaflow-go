@@ -1058,20 +1058,19 @@ func decodeCreateVirtualPrivateCloudSubnetParams(args [1]string, argsEscaped boo
 // DeleteElasticIPParams is parameters of delete-elastic-ip operation.
 type DeleteElasticIPParams struct {
 	ElasticIpId ElasticIpId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteElasticIPParams(packed middleware.Parameters) (params DeleteElasticIPParams) {
@@ -1084,11 +1083,20 @@ func unpackDeleteElasticIPParams(packed middleware.Parameters) (params DeleteEla
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -1156,17 +1164,22 @@ func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Reque
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1178,18 +1191,18 @@ func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -1207,7 +1220,48 @@ func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Reque
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}
@@ -1218,20 +1272,19 @@ func decodeDeleteElasticIPParams(args [1]string, argsEscaped bool, r *http.Reque
 // DeleteInstanceParams is parameters of delete-instance operation.
 type DeleteInstanceParams struct {
 	InstanceId InstanceId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteInstanceParams(packed middleware.Parameters) (params DeleteInstanceParams) {
@@ -1244,11 +1297,20 @@ func unpackDeleteInstanceParams(packed middleware.Parameters) (params DeleteInst
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -1316,17 +1378,22 @@ func decodeDeleteInstanceParams(args [1]string, argsEscaped bool, r *http.Reques
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1338,18 +1405,18 @@ func decodeDeleteInstanceParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -1367,7 +1434,48 @@ func decodeDeleteInstanceParams(args [1]string, argsEscaped bool, r *http.Reques
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}
@@ -1837,20 +1945,19 @@ func decodeDeleteNetworkInterfaceAddressParams(args [2]string, argsEscaped bool,
 // DeletePrivateImageParams is parameters of delete-private-image operation.
 type DeletePrivateImageParams struct {
 	PrivateImageId ImageId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeletePrivateImageParams(packed middleware.Parameters) (params DeletePrivateImageParams) {
@@ -1863,11 +1970,20 @@ func unpackDeletePrivateImageParams(packed middleware.Parameters) (params Delete
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -1935,17 +2051,22 @@ func decodeDeletePrivateImageParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1957,18 +2078,18 @@ func decodeDeletePrivateImageParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -1986,7 +2107,48 @@ func decodeDeletePrivateImageParams(args [1]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}
@@ -2681,20 +2843,19 @@ func decodeDeleteVirtualPrivateCloudSubnetParams(args [2]string, argsEscaped boo
 // DeleteVolumeParams is parameters of delete-volume operation.
 type DeleteVolumeParams struct {
 	VolumeId VolumeId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeParams(packed middleware.Parameters) (params DeleteVolumeParams) {
@@ -2707,11 +2868,20 @@ func unpackDeleteVolumeParams(packed middleware.Parameters) (params DeleteVolume
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -2779,17 +2949,22 @@ func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request)
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2801,18 +2976,18 @@ func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -2830,7 +3005,48 @@ func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}
@@ -2841,20 +3057,19 @@ func decodeDeleteVolumeParams(args [1]string, argsEscaped bool, r *http.Request)
 // DeleteVolumeBackupParams is parameters of delete-volume-backup operation.
 type DeleteVolumeBackupParams struct {
 	VolumeBackupId VolumeBackupId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeBackupParams(packed middleware.Parameters) (params DeleteVolumeBackupParams) {
@@ -2867,11 +3082,20 @@ func unpackDeleteVolumeBackupParams(packed middleware.Parameters) (params Delete
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -2939,17 +3163,22 @@ func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2961,18 +3190,18 @@ func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -2990,7 +3219,48 @@ func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}
@@ -3001,20 +3271,19 @@ func decodeDeleteVolumeBackupParams(args [1]string, argsEscaped bool, r *http.Re
 // DeleteVolumeSnapshotParams is parameters of delete-volume-snapshot operation.
 type DeleteVolumeSnapshotParams struct {
 	VolumeSnapshotId VolumeSnapshotId
-	// When the subscription items that pay for what is deleted end. `immediate` cancels them now and
-	// refunds a licensed one under its terms; `period_end` cancels them at the end of their subscription's
-	// paid period and keeps what is deleted working until then. Omitted, they are canceled now where the
-	// terms of every one of them allow it, and otherwise all at the end of the paid period, since one
-	// cancellation releases the whole set at one instant.
-	//
-	// Billing alone judges the mode against the terms each item was bought with. It refuses with 422
-	// `BILLING_CANCELLATION_MODE_FIXED` a mode those terms do not allow: a prepaid item whose terms allow
-	// only the end of its period ends only then, and a set with no prepaid item ends only now;
-	// pay-as-you-go items canceled with prepaid ones end with them at the end of the paid period. It
-	// refuses `period_end` with 409 `BILLING_CANCELLATION_SCHEDULES_DIFFER` when the paid periods end at
-	// different times. Ignored when nothing is subscribed, and when a cancellation is already open:
-	// deleting again answers with that one as it is.
-	CancellationMode OptCancellationMode `json:",omitempty,omitzero"`
+	// How Billing executes the cancellation when subscription items pay for what is deleted. `automatic`
+	// (default) creates and confirms the Cancellation Session immediately (`immediate` when allowed,
+	// `period_end` when terms allow only the end of the paid period, or refused with 422 when the
+	// cooling-off quota is exceeded) and returns it in `cancellation_session` (`status` `requested` or
+	// `scheduled`). `deferred` opens a Billing Cancellation Session in `open` status without canceling yet
+	// so the customer can preview both modes and confirm in Billing, and returns it in
+	// `cancellation_session`. Ignored when no subscription item pays for the resource.
+	CancellationExecution OptCancellationExecution `json:",omitempty,omitzero"`
+	// Where the client goes after the customer finishes a deferred cancellation in Billing. Any absolute
+	// URI with a scheme, including mobile and desktop application schemes. Billing stores it without
+	// checking the target; each client validates its own. Accepted only when `cancellation_execution` is
+	// `deferred`.
+	ReturnURL OptURI `json:",omitempty,omitzero"`
 }
 
 func unpackDeleteVolumeSnapshotParams(packed middleware.Parameters) (params DeleteVolumeSnapshotParams) {
@@ -3027,11 +3296,20 @@ func unpackDeleteVolumeSnapshotParams(packed middleware.Parameters) (params Dele
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CancellationMode = v.(OptCancellationMode)
+			params.CancellationExecution = v.(OptCancellationExecution)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "return_url",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ReturnURL = v.(OptURI)
 		}
 	}
 	return params
@@ -3099,17 +3377,22 @@ func decodeDeleteVolumeSnapshotParams(args [1]string, argsEscaped bool, r *http.
 			Err:  err,
 		}
 	}
-	// Decode query: cancellation_mode.
+	// Set default value for query: cancellation_execution.
+	{
+		val := CancellationExecution("automatic")
+		params.CancellationExecution.SetTo(val)
+	}
+	// Decode query: cancellation_execution.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCancellationModeVal CancellationMode
+				var paramsDotCancellationExecutionVal CancellationExecution
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3121,18 +3404,18 @@ func decodeDeleteVolumeSnapshotParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotCancellationModeVal = CancellationMode(c)
+					paramsDotCancellationExecutionVal = CancellationExecution(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CancellationMode.SetTo(paramsDotCancellationModeVal)
+				params.CancellationExecution.SetTo(paramsDotCancellationExecutionVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CancellationMode.Get(); ok {
+				if value, ok := params.CancellationExecution.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -3150,7 +3433,48 @@ func decodeDeleteVolumeSnapshotParams(args [1]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "cancellation_mode",
+			Name: "cancellation_execution",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: return_url.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotReturnURLVal url.URL
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToURL(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotReturnURLVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ReturnURL.SetTo(paramsDotReturnURLVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "return_url",
 			In:   "query",
 			Err:  err,
 		}

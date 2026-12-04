@@ -30,8 +30,8 @@ func encodeCancelOrderRequest(
 	return nil
 }
 
-func encodeCancelSubscriptionRequest(
-	req *CancelSubscriptionRequest,
+func encodeConfirmCancellationSessionRequest(
+	req *CancellationSessionConfirm,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -72,8 +72,8 @@ func encodeCreateBillingAccountRequest(
 	return nil
 }
 
-func encodeCreateCancellationRequest(
-	req *CancellationCreate,
+func encodeCreateCancellationSessionRequest(
+	req *CancellationSessionCreate,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -218,8 +218,8 @@ func encodePayTogetherRequest(
 	return nil
 }
 
-func encodePreviewCancellationRequest(
-	req *CancellationPreviewRequest,
+func encodePreviewCancellationSessionRequest(
+	req *CancellationSessionPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

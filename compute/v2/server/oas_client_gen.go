@@ -514,11 +514,11 @@ type Invoker interface {
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-	// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-	// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-	// now, a licensed item being refunded under its terms, and `period_end` keeps the elastic IP working
-	// until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers
-	// with it again, whatever mode is asked for.
+	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/elastic-ips/{elasticIpId}
 	DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error)
@@ -536,12 +536,12 @@ type Invoker interface {
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-	// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-	// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-	// licensed item being refunded under its terms, and `period_end` keeps the instance working until
-	// `scheduled_at` and releases it then. Volumes and elastic IPs kept after the release keep their
-	// items, and the subscription continues with them. Asking again while that cancellation is pending
-	// answers with it again, whatever mode is asked for.
+	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
+	// continues with them. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/instances/{instanceId}
 	DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error)
@@ -597,11 +597,11 @@ type Invoker interface {
 	// Billing instead. A subscribed resource is released through its subscription cancellation.
 	//
 	// While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-	// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-	// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-	// now, a licensed item being refunded under its terms, and `period_end` keeps the private image
-	// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-	// answers with it again, whatever mode is asked for.
+	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/private-images/{privateImageId}
 	DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error)
@@ -655,11 +655,11 @@ type Invoker interface {
 	// checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-	// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-	// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-	// licensed item being refunded under its terms, and `period_end` keeps the volume working until
-	// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-	// again, whatever mode is asked for.
+	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/volumes/{volumeId}
 	DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error)
@@ -676,11 +676,11 @@ type Invoker interface {
 	// Billing instead. A subscribed resource is released through its subscription cancellation.
 	//
 	// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-	// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-	// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-	// now, a licensed item being refunded under its terms, and `period_end` keeps the volume backup
-	// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-	// answers with it again, whatever mode is asked for.
+	// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+	// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+	// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+	// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/volume-backups/{volumeBackupId}
 	DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error)
@@ -695,11 +695,11 @@ type Invoker interface {
 	// Billing instead. A subscribed resource is released through its subscription cancellation.
 	//
 	// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-	// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-	// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-	// licensed item being refunded under its terms, and `period_end` keeps the snapshot working until
-	// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-	// again, whatever mode is asked for.
+	// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+	// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+	// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+	// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+	// session. Asking again while a cancellation session is active answers with it again.
 	//
 	// DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 	DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error)
@@ -5124,11 +5124,11 @@ func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVo
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the elastic IP working
-// until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers
-// with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
 func (c *Client) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error) {
@@ -5201,16 +5201,33 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -5295,12 +5312,12 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the instance (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the instance working until
-// `scheduled_at` and releases it then. Volumes and elastic IPs kept after the release keep their
-// items, and the subscription continues with them. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Volumes and elastic IPs kept after the release keep their items, and the subscription
+// continues with them. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/instances/{instanceId}
 func (c *Client) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error) {
@@ -5373,16 +5390,33 @@ func (c *Client) sendDeleteInstance(ctx context.Context, params DeleteInstancePa
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -6058,11 +6092,11 @@ func (c *Client) sendDeleteNetworkInterfaceAddress(ctx context.Context, params D
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the private image (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the private image
-// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/private-images/{privateImageId}
 func (c *Client) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error) {
@@ -6135,16 +6169,33 @@ func (c *Client) sendDeletePrivateImage(ctx context.Context, params DeletePrivat
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7099,11 +7150,11 @@ func (c *Client) sendDeleteVirtualPrivateCloudSubnet(ctx context.Context, params
 // checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the volume (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the volume working until
-// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-// again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volumes/{volumeId}
 func (c *Client) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error) {
@@ -7176,16 +7227,33 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7269,11 +7337,11 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels
-// them rather than being refused: Compute creates one Billing cancellation for the whole set and
-// answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set
-// now, a licensed item being refunded under its terms, and `period_end` keeps the volume backup
-// working until `scheduled_at` and releases it then. Asking again while that cancellation is pending
-// answers with it again, whatever mode is asked for.
+// them rather than being refused: `cancellation_execution` chooses whether Compute creates and
+// confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open`
+// status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the
+// session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
 func (c *Client) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error) {
@@ -7346,16 +7414,33 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7437,11 +7522,11 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 // Billing instead. A subscribed resource is released through its subscription cancellation.
 //
 // While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them
-// rather than being refused: Compute creates one Billing cancellation for the whole set and answers
-// with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a
-// licensed item being refunded under its terms, and `period_end` keeps the snapshot working until
-// `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it
-// again, whatever mode is asked for.
+// rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a
+// Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status
+// (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session
+// is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the
+// session. Asking again while a cancellation session is active answers with it again.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
 func (c *Client) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error) {
@@ -7514,16 +7599,33 @@ func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolu
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cancellation_mode" parameter.
+		// Encode "cancellation_execution" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cancellation_mode",
+			Name:    "cancellation_execution",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CancellationMode.Get(); ok {
+			if val, ok := params.CancellationExecution.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "return_url" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "return_url",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ReturnURL.Get(); ok {
+				return e.EncodeValue(conv.URLToString(val))
 			}
 			return nil
 		}); err != nil {

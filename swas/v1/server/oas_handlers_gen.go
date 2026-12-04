@@ -236,25 +236,25 @@ func (s *Server) handleCreatePurchaseRequest(args [0]string, argsEscaped bool, w
 	}
 }
 
-// handleGetCancellationRefundProgressRequest handles get-cancellation-refund-progress operation.
+// handleGetCancellationSessionRefundProgressRequest handles get-cancellation-session-refund-progress operation.
 //
 // Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 // currencies are null. A completed cancellation does not confirm that money has been returned.
 //
-// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress
+func (s *Server) handleGetCancellationSessionRefundProgressRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-cancellation-refund-progress"),
+		otelogen.OperationID("get-cancellation-session-refund-progress"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress"),
+		semconv.HTTPRouteKey.String("/api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetCancellationRefundProgressOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetCancellationSessionRefundProgressOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -309,15 +309,15 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetCancellationRefundProgressOperation,
-			ID:   "get-cancellation-refund-progress",
+			Name: GetCancellationSessionRefundProgressOperation,
+			ID:   "get-cancellation-session-refund-progress",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityScopedToken(ctx, GetCancellationRefundProgressOperation, r)
+			sctx, ok, err := s.securityScopedToken(ctx, GetCancellationSessionRefundProgressOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -357,7 +357,7 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 			return
 		}
 	}
-	params, err := decodeGetCancellationRefundProgressParams(args, argsEscaped, r)
+	params, err := decodeGetCancellationSessionRefundProgressParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -370,13 +370,13 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 
 	var rawBody []byte
 
-	var response GetCancellationRefundProgressRes
+	var response GetCancellationSessionRefundProgressRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetCancellationRefundProgressOperation,
+			OperationName:    GetCancellationSessionRefundProgressOperation,
 			OperationSummary: "Get cancellation refund progress",
-			OperationID:      "get-cancellation-refund-progress",
+			OperationID:      "get-cancellation-session-refund-progress",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -385,17 +385,17 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 					In:   "path",
 				}: params.InstanceId,
 				{
-					Name: "cancellationId",
+					Name: "cancellationSessionId",
 					In:   "path",
-				}: params.CancellationId,
+				}: params.CancellationSessionId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = GetCancellationRefundProgressParams
-			Response = GetCancellationRefundProgressRes
+			Params   = GetCancellationSessionRefundProgressParams
+			Response = GetCancellationSessionRefundProgressRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -404,14 +404,14 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 		](
 			m,
 			mreq,
-			unpackGetCancellationRefundProgressParams,
+			unpackGetCancellationSessionRefundProgressParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetCancellationRefundProgress(ctx, params)
+				response, err = s.h.GetCancellationSessionRefundProgress(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetCancellationRefundProgress(ctx, params)
+		response, err = s.h.GetCancellationSessionRefundProgress(ctx, params)
 	}
 	if err != nil {
 		defer recordError("Internal", err)
@@ -419,7 +419,7 @@ func (s *Server) handleGetCancellationRefundProgressRequest(args [2]string, args
 		return
 	}
 
-	if err := encodeGetCancellationRefundProgressResponse(response, w, span); err != nil {
+	if err := encodeGetCancellationSessionRefundProgressResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

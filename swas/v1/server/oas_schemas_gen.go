@@ -9,6 +9,102 @@ import (
 	"github.com/google/uuid"
 )
 
+// Lifecycle state of a Cancellation Session (and each of its items):
+//
+//   - `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
+//   - `expired`: ended without confirmation.
+//   - `requested`: confirmed `immediate` cancellation; release has not begun.
+//   - `scheduled`: confirmed `period_end` cancellation; release has not begun.
+//   - `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
+//   - `completed`: all items have ended and any refunds or credit notes have been issued.
+//   - `canceled`: withdrawn before release began; the items continue.
+//   - `failed`: refused by the owning service before release; the items continue and can be canceled
+//     again.
+//
+// Ref: #/components/schemas/CancellationSessionStatus
+type CancellationSessionStatus string
+
+const (
+	CancellationSessionStatusOpen      CancellationSessionStatus = "open"
+	CancellationSessionStatusExpired   CancellationSessionStatus = "expired"
+	CancellationSessionStatusRequested CancellationSessionStatus = "requested"
+	CancellationSessionStatusScheduled CancellationSessionStatus = "scheduled"
+	CancellationSessionStatusReleasing CancellationSessionStatus = "releasing"
+	CancellationSessionStatusCompleted CancellationSessionStatus = "completed"
+	CancellationSessionStatusCanceled  CancellationSessionStatus = "canceled"
+	CancellationSessionStatusFailed    CancellationSessionStatus = "failed"
+)
+
+// AllValues returns all CancellationSessionStatus values.
+func (CancellationSessionStatus) AllValues() []CancellationSessionStatus {
+	return []CancellationSessionStatus{
+		CancellationSessionStatusOpen,
+		CancellationSessionStatusExpired,
+		CancellationSessionStatusRequested,
+		CancellationSessionStatusScheduled,
+		CancellationSessionStatusReleasing,
+		CancellationSessionStatusCompleted,
+		CancellationSessionStatusCanceled,
+		CancellationSessionStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CancellationSessionStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case CancellationSessionStatusOpen:
+		return []byte(s), nil
+	case CancellationSessionStatusExpired:
+		return []byte(s), nil
+	case CancellationSessionStatusRequested:
+		return []byte(s), nil
+	case CancellationSessionStatusScheduled:
+		return []byte(s), nil
+	case CancellationSessionStatusReleasing:
+		return []byte(s), nil
+	case CancellationSessionStatusCompleted:
+		return []byte(s), nil
+	case CancellationSessionStatusCanceled:
+		return []byte(s), nil
+	case CancellationSessionStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CancellationSessionStatus) UnmarshalText(data []byte) error {
+	switch CancellationSessionStatus(data) {
+	case CancellationSessionStatusOpen:
+		*s = CancellationSessionStatusOpen
+		return nil
+	case CancellationSessionStatusExpired:
+		*s = CancellationSessionStatusExpired
+		return nil
+	case CancellationSessionStatusRequested:
+		*s = CancellationSessionStatusRequested
+		return nil
+	case CancellationSessionStatusScheduled:
+		*s = CancellationSessionStatusScheduled
+		return nil
+	case CancellationSessionStatusReleasing:
+		*s = CancellationSessionStatusReleasing
+		return nil
+	case CancellationSessionStatusCompleted:
+		*s = CancellationSessionStatusCompleted
+		return nil
+	case CancellationSessionStatusCanceled:
+		*s = CancellationSessionStatusCanceled
+		return nil
+	case CancellationSessionStatusFailed:
+		*s = CancellationSessionStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Bounded catalog snapshot for one requested region. Incomplete or unavailable price information is
 // not a purchasable offer. Provider plan IDs are unique regardless of the number of billing periods.
 // Ref: #/components/schemas/Catalog
@@ -291,29 +387,30 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
-type GetCancellationRefundProgressBadRequest Error
+type GetCancellationSessionRefundProgressBadRequest Error
 
-func (*GetCancellationRefundProgressBadRequest) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressBadRequest) getCancellationSessionRefundProgressRes() {}
 
-type GetCancellationRefundProgressConflict Error
+type GetCancellationSessionRefundProgressConflict Error
 
-func (*GetCancellationRefundProgressConflict) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressConflict) getCancellationSessionRefundProgressRes() {}
 
-type GetCancellationRefundProgressForbidden Error
+type GetCancellationSessionRefundProgressForbidden Error
 
-func (*GetCancellationRefundProgressForbidden) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressForbidden) getCancellationSessionRefundProgressRes() {}
 
-type GetCancellationRefundProgressNotFound Error
+type GetCancellationSessionRefundProgressNotFound Error
 
-func (*GetCancellationRefundProgressNotFound) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressNotFound) getCancellationSessionRefundProgressRes() {}
 
-type GetCancellationRefundProgressServiceUnavailable Error
+type GetCancellationSessionRefundProgressServiceUnavailable Error
 
-func (*GetCancellationRefundProgressServiceUnavailable) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressServiceUnavailable) getCancellationSessionRefundProgressRes() {
+}
 
-type GetCancellationRefundProgressUnauthorized Error
+type GetCancellationSessionRefundProgressUnauthorized Error
 
-func (*GetCancellationRefundProgressUnauthorized) getCancellationRefundProgressRes() {}
+func (*GetCancellationSessionRefundProgressUnauthorized) getCancellationSessionRefundProgressRes() {}
 
 type GetInstanceBadRequest Error
 
@@ -2258,11 +2355,11 @@ func (*RebootInstanceUnauthorized) rebootInstanceRes() {}
 // cancellation completion does not confirm cash settlement.
 // Ref: #/components/schemas/RefundProgress
 type RefundProgress struct {
-	PurchaseID        uuid.UUID                       `json:"purchase_id"`
-	CancellationID    uuid.UUID                       `json:"cancellation_id"`
-	CancellationState RefundProgressCancellationState `json:"cancellation_state"`
-	CustomerRefund    CustomerRefundProgress          `json:"customer_refund"`
-	SupplierRefund    SupplierRefundProgress          `json:"supplier_refund"`
+	PurchaseID                uuid.UUID                 `json:"purchase_id"`
+	CancellationSessionID     uuid.UUID                 `json:"cancellation_session_id"`
+	CancellationSessionStatus CancellationSessionStatus `json:"cancellation_session_status"`
+	CustomerRefund            CustomerRefundProgress    `json:"customer_refund"`
+	SupplierRefund            SupplierRefundProgress    `json:"supplier_refund"`
 	// UTC RFC 3339 timestamp.
 	ObservedAt time.Time `json:"observed_at"`
 }
@@ -2272,14 +2369,14 @@ func (s *RefundProgress) GetPurchaseID() uuid.UUID {
 	return s.PurchaseID
 }
 
-// GetCancellationID returns the value of CancellationID.
-func (s *RefundProgress) GetCancellationID() uuid.UUID {
-	return s.CancellationID
+// GetCancellationSessionID returns the value of CancellationSessionID.
+func (s *RefundProgress) GetCancellationSessionID() uuid.UUID {
+	return s.CancellationSessionID
 }
 
-// GetCancellationState returns the value of CancellationState.
-func (s *RefundProgress) GetCancellationState() RefundProgressCancellationState {
-	return s.CancellationState
+// GetCancellationSessionStatus returns the value of CancellationSessionStatus.
+func (s *RefundProgress) GetCancellationSessionStatus() CancellationSessionStatus {
+	return s.CancellationSessionStatus
 }
 
 // GetCustomerRefund returns the value of CustomerRefund.
@@ -2302,14 +2399,14 @@ func (s *RefundProgress) SetPurchaseID(val uuid.UUID) {
 	s.PurchaseID = val
 }
 
-// SetCancellationID sets the value of CancellationID.
-func (s *RefundProgress) SetCancellationID(val uuid.UUID) {
-	s.CancellationID = val
+// SetCancellationSessionID sets the value of CancellationSessionID.
+func (s *RefundProgress) SetCancellationSessionID(val uuid.UUID) {
+	s.CancellationSessionID = val
 }
 
-// SetCancellationState sets the value of CancellationState.
-func (s *RefundProgress) SetCancellationState(val RefundProgressCancellationState) {
-	s.CancellationState = val
+// SetCancellationSessionStatus sets the value of CancellationSessionStatus.
+func (s *RefundProgress) SetCancellationSessionStatus(val CancellationSessionStatus) {
+	s.CancellationSessionStatus = val
 }
 
 // SetCustomerRefund sets the value of CustomerRefund.
@@ -2327,76 +2424,7 @@ func (s *RefundProgress) SetObservedAt(val time.Time) {
 	s.ObservedAt = val
 }
 
-func (*RefundProgress) getCancellationRefundProgressRes() {}
-
-type RefundProgressCancellationState string
-
-const (
-	RefundProgressCancellationStateRequested RefundProgressCancellationState = "requested"
-	RefundProgressCancellationStateScheduled RefundProgressCancellationState = "scheduled"
-	RefundProgressCancellationStateReleasing RefundProgressCancellationState = "releasing"
-	RefundProgressCancellationStateCompleted RefundProgressCancellationState = "completed"
-	RefundProgressCancellationStateCanceled  RefundProgressCancellationState = "canceled"
-	RefundProgressCancellationStateFailed    RefundProgressCancellationState = "failed"
-)
-
-// AllValues returns all RefundProgressCancellationState values.
-func (RefundProgressCancellationState) AllValues() []RefundProgressCancellationState {
-	return []RefundProgressCancellationState{
-		RefundProgressCancellationStateRequested,
-		RefundProgressCancellationStateScheduled,
-		RefundProgressCancellationStateReleasing,
-		RefundProgressCancellationStateCompleted,
-		RefundProgressCancellationStateCanceled,
-		RefundProgressCancellationStateFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s RefundProgressCancellationState) MarshalText() ([]byte, error) {
-	switch s {
-	case RefundProgressCancellationStateRequested:
-		return []byte(s), nil
-	case RefundProgressCancellationStateScheduled:
-		return []byte(s), nil
-	case RefundProgressCancellationStateReleasing:
-		return []byte(s), nil
-	case RefundProgressCancellationStateCompleted:
-		return []byte(s), nil
-	case RefundProgressCancellationStateCanceled:
-		return []byte(s), nil
-	case RefundProgressCancellationStateFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *RefundProgressCancellationState) UnmarshalText(data []byte) error {
-	switch RefundProgressCancellationState(data) {
-	case RefundProgressCancellationStateRequested:
-		*s = RefundProgressCancellationStateRequested
-		return nil
-	case RefundProgressCancellationStateScheduled:
-		*s = RefundProgressCancellationStateScheduled
-		return nil
-	case RefundProgressCancellationStateReleasing:
-		*s = RefundProgressCancellationStateReleasing
-		return nil
-	case RefundProgressCancellationStateCompleted:
-		*s = RefundProgressCancellationStateCompleted
-		return nil
-	case RefundProgressCancellationStateCanceled:
-		*s = RefundProgressCancellationStateCanceled
-		return nil
-	case RefundProgressCancellationStateFailed:
-		*s = RefundProgressCancellationStateFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
+func (*RefundProgress) getCancellationSessionRefundProgressRes() {}
 
 type ScopedToken struct {
 	Token string

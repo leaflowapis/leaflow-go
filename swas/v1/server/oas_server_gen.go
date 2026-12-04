@@ -15,13 +15,13 @@ type Handler interface {
 	//
 	// POST /api/v1/purchases
 	CreatePurchase(ctx context.Context, req *PurchaseCreate, params CreatePurchaseParams) (CreatePurchaseRes, error)
-	// GetCancellationRefundProgress implements get-cancellation-refund-progress operation.
+	// GetCancellationSessionRefundProgress implements get-cancellation-session-refund-progress operation.
 	//
 	// Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 	// currencies are null. A completed cancellation does not confirm that money has been returned.
 	//
-	// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error)
+	// GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress
+	GetCancellationSessionRefundProgress(ctx context.Context, params GetCancellationSessionRefundProgressParams) (GetCancellationSessionRefundProgressRes, error)
 	// GetInstance implements get-instance operation.
 	//
 	// Returns an instance and its most recently observed status.

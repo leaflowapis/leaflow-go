@@ -273,7 +273,7 @@ func decodeCreatePurchaseResponse(resp *http.Response) (res CreatePurchaseRes, _
 	return res, validate.UnexpectedStatusCodeWithResponse(resp)
 }
 
-func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCancellationRefundProgressRes, _ error) {
+func decodeGetCancellationSessionRefundProgressResponse(resp *http.Response) (res GetCancellationSessionRefundProgressRes, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -333,7 +333,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressBadRequest
+			var response GetCancellationSessionRefundProgressBadRequest
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -368,7 +368,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressUnauthorized
+			var response GetCancellationSessionRefundProgressUnauthorized
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -403,7 +403,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressForbidden
+			var response GetCancellationSessionRefundProgressForbidden
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -438,7 +438,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressNotFound
+			var response GetCancellationSessionRefundProgressNotFound
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -473,7 +473,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressConflict
+			var response GetCancellationSessionRefundProgressConflict
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -508,7 +508,7 @@ func decodeGetCancellationRefundProgressResponse(resp *http.Response) (res GetCa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response GetCancellationRefundProgressServiceUnavailable
+			var response GetCancellationSessionRefundProgressServiceUnavailable
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

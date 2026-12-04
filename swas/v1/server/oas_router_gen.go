@@ -190,15 +190,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "cancellations/"
+						case 'c': // Prefix: "cancellation-sessions/"
 
-							if l := len("cancellations/"); len(elem) >= l && elem[0:l] == "cancellations/" {
+							if l := len("cancellation-sessions/"); len(elem) >= l && elem[0:l] == "cancellation-sessions/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "cancellationId"
+							// Param: "cancellationSessionId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -223,7 +223,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "GET":
-										s.handleGetCancellationRefundProgressRequest([2]string{
+										s.handleGetCancellationSessionRefundProgressRequest([2]string{
 											args[0],
 											args[1],
 										}, elemIsEscaped, w, r)
@@ -649,15 +649,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "cancellations/"
+						case 'c': // Prefix: "cancellation-sessions/"
 
-							if l := len("cancellations/"); len(elem) >= l && elem[0:l] == "cancellations/" {
+							if l := len("cancellation-sessions/"); len(elem) >= l && elem[0:l] == "cancellation-sessions/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "cancellationId"
+							// Param: "cancellationSessionId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -682,11 +682,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "GET":
-										r.name = GetCancellationRefundProgressOperation
+										r.name = GetCancellationSessionRefundProgressOperation
 										r.summary = "Get cancellation refund progress"
-										r.operationID = "get-cancellation-refund-progress"
+										r.operationID = "get-cancellation-session-refund-progress"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress"
+										r.pathPattern = "/api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress"
 										r.args = args
 										r.count = 2
 										return r, true
