@@ -414,6 +414,315 @@ func (s *BatchSkippedTarget) SetReason(val string) {
 	s.Reason = val
 }
 
+// Ref: #/components/schemas/BatchTcpPingItem
+type BatchTcpPingItem struct {
+	Index          int32              `json:"index"`
+	Target         string             `json:"target"`
+	ResolvedIP     NilString          `json:"resolved_ip"`
+	AddressFamily  NilAddressFamily   `json:"address_family"`
+	SentCount      int32              `json:"sent_count"`
+	ReceivedCount  int32              `json:"received_count"`
+	LostCount      int32              `json:"lost_count"`
+	PacketLossRate float64            `json:"packet_loss_rate"`
+	Port           NilInt32           `json:"port"`
+	Status         BatchTcpPingStatus `json:"status"`
+	MinMs          NilFloat64         `json:"min_ms"`
+	AvgMs          NilFloat64         `json:"avg_ms"`
+	MaxMs          NilFloat64         `json:"max_ms"`
+	ErrorCode      NilString          `json:"error_code"`
+	ErrorMessage   NilString          `json:"error_message"`
+}
+
+// GetIndex returns the value of Index.
+func (s *BatchTcpPingItem) GetIndex() int32 {
+	return s.Index
+}
+
+// GetTarget returns the value of Target.
+func (s *BatchTcpPingItem) GetTarget() string {
+	return s.Target
+}
+
+// GetResolvedIP returns the value of ResolvedIP.
+func (s *BatchTcpPingItem) GetResolvedIP() NilString {
+	return s.ResolvedIP
+}
+
+// GetAddressFamily returns the value of AddressFamily.
+func (s *BatchTcpPingItem) GetAddressFamily() NilAddressFamily {
+	return s.AddressFamily
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *BatchTcpPingItem) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetReceivedCount returns the value of ReceivedCount.
+func (s *BatchTcpPingItem) GetReceivedCount() int32 {
+	return s.ReceivedCount
+}
+
+// GetLostCount returns the value of LostCount.
+func (s *BatchTcpPingItem) GetLostCount() int32 {
+	return s.LostCount
+}
+
+// GetPacketLossRate returns the value of PacketLossRate.
+func (s *BatchTcpPingItem) GetPacketLossRate() float64 {
+	return s.PacketLossRate
+}
+
+// GetPort returns the value of Port.
+func (s *BatchTcpPingItem) GetPort() NilInt32 {
+	return s.Port
+}
+
+// GetStatus returns the value of Status.
+func (s *BatchTcpPingItem) GetStatus() BatchTcpPingStatus {
+	return s.Status
+}
+
+// GetMinMs returns the value of MinMs.
+func (s *BatchTcpPingItem) GetMinMs() NilFloat64 {
+	return s.MinMs
+}
+
+// GetAvgMs returns the value of AvgMs.
+func (s *BatchTcpPingItem) GetAvgMs() NilFloat64 {
+	return s.AvgMs
+}
+
+// GetMaxMs returns the value of MaxMs.
+func (s *BatchTcpPingItem) GetMaxMs() NilFloat64 {
+	return s.MaxMs
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *BatchTcpPingItem) GetErrorCode() NilString {
+	return s.ErrorCode
+}
+
+// GetErrorMessage returns the value of ErrorMessage.
+func (s *BatchTcpPingItem) GetErrorMessage() NilString {
+	return s.ErrorMessage
+}
+
+// SetIndex sets the value of Index.
+func (s *BatchTcpPingItem) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetTarget sets the value of Target.
+func (s *BatchTcpPingItem) SetTarget(val string) {
+	s.Target = val
+}
+
+// SetResolvedIP sets the value of ResolvedIP.
+func (s *BatchTcpPingItem) SetResolvedIP(val NilString) {
+	s.ResolvedIP = val
+}
+
+// SetAddressFamily sets the value of AddressFamily.
+func (s *BatchTcpPingItem) SetAddressFamily(val NilAddressFamily) {
+	s.AddressFamily = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *BatchTcpPingItem) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetReceivedCount sets the value of ReceivedCount.
+func (s *BatchTcpPingItem) SetReceivedCount(val int32) {
+	s.ReceivedCount = val
+}
+
+// SetLostCount sets the value of LostCount.
+func (s *BatchTcpPingItem) SetLostCount(val int32) {
+	s.LostCount = val
+}
+
+// SetPacketLossRate sets the value of PacketLossRate.
+func (s *BatchTcpPingItem) SetPacketLossRate(val float64) {
+	s.PacketLossRate = val
+}
+
+// SetPort sets the value of Port.
+func (s *BatchTcpPingItem) SetPort(val NilInt32) {
+	s.Port = val
+}
+
+// SetStatus sets the value of Status.
+func (s *BatchTcpPingItem) SetStatus(val BatchTcpPingStatus) {
+	s.Status = val
+}
+
+// SetMinMs sets the value of MinMs.
+func (s *BatchTcpPingItem) SetMinMs(val NilFloat64) {
+	s.MinMs = val
+}
+
+// SetAvgMs sets the value of AvgMs.
+func (s *BatchTcpPingItem) SetAvgMs(val NilFloat64) {
+	s.AvgMs = val
+}
+
+// SetMaxMs sets the value of MaxMs.
+func (s *BatchTcpPingItem) SetMaxMs(val NilFloat64) {
+	s.MaxMs = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *BatchTcpPingItem) SetErrorCode(val NilString) {
+	s.ErrorCode = val
+}
+
+// SetErrorMessage sets the value of ErrorMessage.
+func (s *BatchTcpPingItem) SetErrorMessage(val NilString) {
+	s.ErrorMessage = val
+}
+
+// Ref: #/components/schemas/BatchTcpPingSample
+type BatchTcpPingSample struct {
+	TotalCount     int32 `json:"total_count"`
+	CompletedCount int32 `json:"completed_count"`
+	AliveCount     int32 `json:"alive_count"`
+	OpenCount      int32 `json:"open_count"`
+	RefusedCount   int32 `json:"refused_count"`
+	// True for incremental real-time stream updates; false for cumulative snapshots.
+	Delta bool               `json:"delta"`
+	Items []BatchTcpPingItem `json:"items"`
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *BatchTcpPingSample) GetTotalCount() int32 {
+	return s.TotalCount
+}
+
+// GetCompletedCount returns the value of CompletedCount.
+func (s *BatchTcpPingSample) GetCompletedCount() int32 {
+	return s.CompletedCount
+}
+
+// GetAliveCount returns the value of AliveCount.
+func (s *BatchTcpPingSample) GetAliveCount() int32 {
+	return s.AliveCount
+}
+
+// GetOpenCount returns the value of OpenCount.
+func (s *BatchTcpPingSample) GetOpenCount() int32 {
+	return s.OpenCount
+}
+
+// GetRefusedCount returns the value of RefusedCount.
+func (s *BatchTcpPingSample) GetRefusedCount() int32 {
+	return s.RefusedCount
+}
+
+// GetDelta returns the value of Delta.
+func (s *BatchTcpPingSample) GetDelta() bool {
+	return s.Delta
+}
+
+// GetItems returns the value of Items.
+func (s *BatchTcpPingSample) GetItems() []BatchTcpPingItem {
+	return s.Items
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *BatchTcpPingSample) SetTotalCount(val int32) {
+	s.TotalCount = val
+}
+
+// SetCompletedCount sets the value of CompletedCount.
+func (s *BatchTcpPingSample) SetCompletedCount(val int32) {
+	s.CompletedCount = val
+}
+
+// SetAliveCount sets the value of AliveCount.
+func (s *BatchTcpPingSample) SetAliveCount(val int32) {
+	s.AliveCount = val
+}
+
+// SetOpenCount sets the value of OpenCount.
+func (s *BatchTcpPingSample) SetOpenCount(val int32) {
+	s.OpenCount = val
+}
+
+// SetRefusedCount sets the value of RefusedCount.
+func (s *BatchTcpPingSample) SetRefusedCount(val int32) {
+	s.RefusedCount = val
+}
+
+// SetDelta sets the value of Delta.
+func (s *BatchTcpPingSample) SetDelta(val bool) {
+	s.Delta = val
+}
+
+// SetItems sets the value of Items.
+func (s *BatchTcpPingSample) SetItems(val []BatchTcpPingItem) {
+	s.Items = val
+}
+
+// TCP handshake outcome observed for a `batch_tcpping` target (`open` = SYN-ACK, `refused` = TCP RST /
+// ECONNREFUSED 1-RTT, `timeout` = no reply, `error` = resolution/policy/rate-limit failure).
+// Ref: #/components/schemas/BatchTcpPingStatus
+type BatchTcpPingStatus string
+
+const (
+	BatchTcpPingStatusOpen    BatchTcpPingStatus = "open"
+	BatchTcpPingStatusRefused BatchTcpPingStatus = "refused"
+	BatchTcpPingStatusTimeout BatchTcpPingStatus = "timeout"
+	BatchTcpPingStatusError   BatchTcpPingStatus = "error"
+)
+
+// AllValues returns all BatchTcpPingStatus values.
+func (BatchTcpPingStatus) AllValues() []BatchTcpPingStatus {
+	return []BatchTcpPingStatus{
+		BatchTcpPingStatusOpen,
+		BatchTcpPingStatusRefused,
+		BatchTcpPingStatusTimeout,
+		BatchTcpPingStatusError,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BatchTcpPingStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case BatchTcpPingStatusOpen:
+		return []byte(s), nil
+	case BatchTcpPingStatusRefused:
+		return []byte(s), nil
+	case BatchTcpPingStatusTimeout:
+		return []byte(s), nil
+	case BatchTcpPingStatusError:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BatchTcpPingStatus) UnmarshalText(data []byte) error {
+	switch BatchTcpPingStatus(data) {
+	case BatchTcpPingStatusOpen:
+		*s = BatchTcpPingStatusOpen
+		return nil
+	case BatchTcpPingStatusRefused:
+		*s = BatchTcpPingStatusRefused
+		return nil
+	case BatchTcpPingStatusTimeout:
+		*s = BatchTcpPingStatusTimeout
+		return nil
+	case BatchTcpPingStatusError:
+		*s = BatchTcpPingStatusError
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type BearerAuth struct {
 	Token string
 	Roles []string
@@ -4459,6 +4768,7 @@ type NodeSample struct {
 	DNS            OptNilDnsSample            `json:"dns"`
 	HTTP           OptNilHttpSample           `json:"http"`
 	BatchPing      OptNilBatchPingSample      `json:"batch_ping"`
+	BatchTcpping   OptNilBatchTcpPingSample   `json:"batch_tcpping"`
 	FindPing       OptNilFindPingSample       `json:"find_ping"`
 }
 
@@ -4535,6 +4845,11 @@ func (s *NodeSample) GetHTTP() OptNilHttpSample {
 // GetBatchPing returns the value of BatchPing.
 func (s *NodeSample) GetBatchPing() OptNilBatchPingSample {
 	return s.BatchPing
+}
+
+// GetBatchTcpping returns the value of BatchTcpping.
+func (s *NodeSample) GetBatchTcpping() OptNilBatchTcpPingSample {
+	return s.BatchTcpping
 }
 
 // GetFindPing returns the value of FindPing.
@@ -4615,6 +4930,11 @@ func (s *NodeSample) SetHTTP(val OptNilHttpSample) {
 // SetBatchPing sets the value of BatchPing.
 func (s *NodeSample) SetBatchPing(val OptNilBatchPingSample) {
 	s.BatchPing = val
+}
+
+// SetBatchTcpping sets the value of BatchTcpping.
+func (s *NodeSample) SetBatchTcpping(val OptNilBatchTcpPingSample) {
+	s.BatchTcpping = val
 }
 
 // SetFindPing sets the value of FindPing.
@@ -6304,6 +6624,74 @@ func (o OptNilBatchPingSample) Or(d BatchPingSample) BatchPingSample {
 	return d
 }
 
+// NewOptNilBatchTcpPingSample returns new OptNilBatchTcpPingSample with value set to v.
+func NewOptNilBatchTcpPingSample(v BatchTcpPingSample) OptNilBatchTcpPingSample {
+	return OptNilBatchTcpPingSample{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilBatchTcpPingSample is optional nullable BatchTcpPingSample.
+type OptNilBatchTcpPingSample struct {
+	Value BatchTcpPingSample
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilBatchTcpPingSample was set.
+func (o OptNilBatchTcpPingSample) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilBatchTcpPingSample) Reset() {
+	var v BatchTcpPingSample
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilBatchTcpPingSample) SetTo(v BatchTcpPingSample) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilBatchTcpPingSample) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilBatchTcpPingSample) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v BatchTcpPingSample
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilBatchTcpPingSample) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilBatchTcpPingSample) Get() (v BatchTcpPingSample, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilBatchTcpPingSample) Or(d BatchTcpPingSample) BatchTcpPingSample {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilContinuousPingSample returns new OptNilContinuousPingSample with value set to v.
 func NewOptNilContinuousPingSample(v ContinuousPingSample) OptNilContinuousPingSample {
 	return OptNilContinuousPingSample{
@@ -7653,8 +8041,11 @@ type ProbeOptions struct {
 	PayloadBytes OptInt32     `json:"payload_bytes"`
 	MaxHops      OptInt32     `json:"max_hops"`
 	// Number of MTR trace cycles per hop.
-	Cycles        OptInt32         `json:"cycles"`
-	Port          OptInt32         `json:"port"`
+	Cycles OptInt32 `json:"cycles"`
+	Port   OptInt32 `json:"port"`
+	// Ordered TCP destination ports for `batch_tcpping` (max 4, defaults to `[443, 80]` when both `ports`
+	// and `port` are omitted).
+	Ports         []int32          `json:"ports"`
 	DNSRecordType OptDnsRecordType `json:"dns_record_type"`
 	DNSTransport  OptDnsTransport  `json:"dns_transport"`
 	DNSResolver   OptString        `json:"dns_resolver"`
@@ -7670,8 +8061,8 @@ type ProbeOptions struct {
 	Body          OptString    `json:"body"`
 	ContentType   OptString    `json:"content_type"`
 	CustomHeaders []HttpHeader `json:"custom_headers"`
-	// Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` (default
-	// `true`).
+	// Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` /
+	// `batch_tcpping` (default `true`).
 	CidrFilter  OptBool        `json:"cidr_filter"`
 	CidrGateway OptCidrGateway `json:"cidr_gateway"`
 }
@@ -7714,6 +8105,11 @@ func (s *ProbeOptions) GetCycles() OptInt32 {
 // GetPort returns the value of Port.
 func (s *ProbeOptions) GetPort() OptInt32 {
 	return s.Port
+}
+
+// GetPorts returns the value of Ports.
+func (s *ProbeOptions) GetPorts() []int32 {
+	return s.Ports
 }
 
 // GetDNSRecordType returns the value of DNSRecordType.
@@ -7834,6 +8230,11 @@ func (s *ProbeOptions) SetCycles(val OptInt32) {
 // SetPort sets the value of Port.
 func (s *ProbeOptions) SetPort(val OptInt32) {
 	s.Port = val
+}
+
+// SetPorts sets the value of Ports.
+func (s *ProbeOptions) SetPorts(val []int32) {
+	s.Ports = val
 }
 
 // SetDNSRecordType sets the value of DNSRecordType.
@@ -8533,6 +8934,7 @@ const (
 	ProbeTypeHTTP           ProbeType = "http"
 	ProbeTypeBatchPing      ProbeType = "batch_ping"
 	ProbeTypeFindPing       ProbeType = "find_ping"
+	ProbeTypeBatchTcpping   ProbeType = "batch_tcpping"
 )
 
 // AllValues returns all ProbeType values.
@@ -8546,6 +8948,7 @@ func (ProbeType) AllValues() []ProbeType {
 		ProbeTypeHTTP,
 		ProbeTypeBatchPing,
 		ProbeTypeFindPing,
+		ProbeTypeBatchTcpping,
 	}
 }
 
@@ -8567,6 +8970,8 @@ func (s ProbeType) MarshalText() ([]byte, error) {
 	case ProbeTypeBatchPing:
 		return []byte(s), nil
 	case ProbeTypeFindPing:
+		return []byte(s), nil
+	case ProbeTypeBatchTcpping:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -8599,6 +9004,9 @@ func (s *ProbeType) UnmarshalText(data []byte) error {
 		return nil
 	case ProbeTypeFindPing:
 		*s = ProbeTypeFindPing
+		return nil
+	case ProbeTypeBatchTcpping:
+		*s = ProbeTypeBatchTcpping
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
