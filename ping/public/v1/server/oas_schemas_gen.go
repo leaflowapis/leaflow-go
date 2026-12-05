@@ -2114,6 +2114,55 @@ func (s *HttpMethod) UnmarshalText(data []byte) error {
 	}
 }
 
+// Dispatch pacing strategy for HTTP probes (`probe_type == "http"` only). Defaults to `fast` when
+// omitted:
+//
+//   - `fast`: fan out to all selected nodes concurrently.
+//   - `slow`: stagger node fan-out in small batches across regions/carriers to avoid triggering target
+//     WAF or rate limits.
+//
+// Ref: #/components/schemas/HttpPacing
+type HttpPacing string
+
+const (
+	HttpPacingFast HttpPacing = "fast"
+	HttpPacingSlow HttpPacing = "slow"
+)
+
+// AllValues returns all HttpPacing values.
+func (HttpPacing) AllValues() []HttpPacing {
+	return []HttpPacing{
+		HttpPacingFast,
+		HttpPacingSlow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HttpPacing) MarshalText() ([]byte, error) {
+	switch s {
+	case HttpPacingFast:
+		return []byte(s), nil
+	case HttpPacingSlow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HttpPacing) UnmarshalText(data []byte) error {
+	switch HttpPacing(data) {
+	case HttpPacingFast:
+		*s = HttpPacingFast
+		return nil
+	case HttpPacingSlow:
+		*s = HttpPacingSlow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/HttpSample
 type HttpSample struct {
 	ResolvedIP    NilString        `json:"resolved_ip"`
@@ -3996,6 +4045,52 @@ func (o OptHttpMethod) Or(d HttpMethod) HttpMethod {
 	return d
 }
 
+// NewOptHttpPacing returns new OptHttpPacing with value set to v.
+func NewOptHttpPacing(v HttpPacing) OptHttpPacing {
+	return OptHttpPacing{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHttpPacing is optional HttpPacing.
+type OptHttpPacing struct {
+	Value HttpPacing
+	Set   bool
+}
+
+// IsSet returns true if OptHttpPacing was set.
+func (o OptHttpPacing) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHttpPacing) Reset() {
+	var v HttpPacing
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHttpPacing) SetTo(v HttpPacing) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHttpPacing) Get() (v HttpPacing, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHttpPacing) Or(d HttpPacing) HttpPacing {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptHttpVersion returns new OptHttpVersion with value set to v.
 func NewOptHttpVersion(v HttpVersion) OptHttpVersion {
 	return OptHttpVersion{
@@ -5527,6 +5622,7 @@ type ProbeOptions struct {
 	Dnssec        OptBool          `json:"dnssec"`
 	HTTPVersion   OptHttpVersion   `json:"http_version"`
 	HTTPMethod    OptHttpMethod    `json:"http_method"`
+	HTTPPacing    OptHttpPacing    `json:"http_pacing"`
 	Referer       OptString        `json:"referer"`
 	UserAgent     OptString        `json:"user_agent"`
 	Cookie        OptString        `json:"cookie"`
@@ -5605,6 +5701,11 @@ func (s *ProbeOptions) GetHTTPVersion() OptHttpVersion {
 // GetHTTPMethod returns the value of HTTPMethod.
 func (s *ProbeOptions) GetHTTPMethod() OptHttpMethod {
 	return s.HTTPMethod
+}
+
+// GetHTTPPacing returns the value of HTTPPacing.
+func (s *ProbeOptions) GetHTTPPacing() OptHttpPacing {
+	return s.HTTPPacing
 }
 
 // GetReferer returns the value of Referer.
@@ -5710,6 +5811,11 @@ func (s *ProbeOptions) SetHTTPVersion(val OptHttpVersion) {
 // SetHTTPMethod sets the value of HTTPMethod.
 func (s *ProbeOptions) SetHTTPMethod(val OptHttpMethod) {
 	s.HTTPMethod = val
+}
+
+// SetHTTPPacing sets the value of HTTPPacing.
+func (s *ProbeOptions) SetHTTPPacing(val OptHttpPacing) {
+	s.HTTPPacing = val
 }
 
 // SetReferer sets the value of Referer.

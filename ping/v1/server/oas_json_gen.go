@@ -5188,6 +5188,46 @@ func (s *HttpMethod) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes HttpPacing as json.
+func (s HttpPacing) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes HttpPacing from json.
+func (s *HttpPacing) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HttpPacing to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch HttpPacing(v) {
+	case HttpPacingFast:
+		*s = HttpPacingFast
+	case HttpPacingSlow:
+		*s = HttpPacingSlow
+	default:
+		*s = HttpPacing(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s HttpPacing) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HttpPacing) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *HttpSample) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -11032,6 +11072,39 @@ func (s *OptHttpMethod) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes HttpPacing as json.
+func (o OptHttpPacing) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes HttpPacing from json.
+func (o *OptHttpPacing) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptHttpPacing to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptHttpPacing) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptHttpPacing) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes HttpVersion as json.
 func (o OptHttpVersion) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -12717,6 +12790,12 @@ func (s *ProbeOptions) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.HTTPPacing.Set {
+			e.FieldStart("http_pacing")
+			s.HTTPPacing.Encode(e)
+		}
+	}
+	{
 		if s.Referer.Set {
 			e.FieldStart("referer")
 			s.Referer.Encode(e)
@@ -12764,7 +12843,7 @@ func (s *ProbeOptions) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProbeOptions = [21]string{
+var jsonFieldsNameOfProbeOptions = [22]string{
 	0:  "ip_version",
 	1:  "count",
 	2:  "interval_ms",
@@ -12779,13 +12858,14 @@ var jsonFieldsNameOfProbeOptions = [21]string{
 	11: "dnssec",
 	12: "http_version",
 	13: "http_method",
-	14: "referer",
-	15: "user_agent",
-	16: "cookie",
-	17: "max_redirects",
-	18: "body",
-	19: "content_type",
-	20: "custom_headers",
+	14: "http_pacing",
+	15: "referer",
+	16: "user_agent",
+	17: "cookie",
+	18: "max_redirects",
+	19: "body",
+	20: "content_type",
+	21: "custom_headers",
 }
 
 // Decode decodes ProbeOptions from json.
@@ -12935,6 +13015,16 @@ func (s *ProbeOptions) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"http_method\"")
+			}
+		case "http_pacing":
+			if err := func() error {
+				s.HTTPPacing.Reset()
+				if err := s.HTTPPacing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"http_pacing\"")
 			}
 		case "referer":
 			if err := func() error {
