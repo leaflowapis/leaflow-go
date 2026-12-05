@@ -94,6 +94,326 @@ func (s *ApproveProjectEnrollmentRequest) SetAllowPrivateTargets(val OptBool) {
 	s.AllowPrivateTargets = val
 }
 
+// Server-expanded target metadata for `batch_ping` and `find_ping` dispatches.
+// Ref: #/components/schemas/BatchMeta
+type BatchMeta struct {
+	// Ordered expanded targets for `batch_ping`; empty for `find_ping`.
+	Targets      []string `json:"targets"`
+	TotalTargets int32    `json:"total_targets"`
+	// Covered `/24` CIDR buckets for `find_ping`.
+	CidrList []string `json:"cidr_list"`
+	// Inclusive start IPv4 address for `find_ping`.
+	RangeStart OptNilString `json:"range_start"`
+	// Inclusive end IPv4 address for `find_ping`.
+	RangeEnd OptNilString         `json:"range_end"`
+	Skipped  []BatchSkippedTarget `json:"skipped"`
+}
+
+// GetTargets returns the value of Targets.
+func (s *BatchMeta) GetTargets() []string {
+	return s.Targets
+}
+
+// GetTotalTargets returns the value of TotalTargets.
+func (s *BatchMeta) GetTotalTargets() int32 {
+	return s.TotalTargets
+}
+
+// GetCidrList returns the value of CidrList.
+func (s *BatchMeta) GetCidrList() []string {
+	return s.CidrList
+}
+
+// GetRangeStart returns the value of RangeStart.
+func (s *BatchMeta) GetRangeStart() OptNilString {
+	return s.RangeStart
+}
+
+// GetRangeEnd returns the value of RangeEnd.
+func (s *BatchMeta) GetRangeEnd() OptNilString {
+	return s.RangeEnd
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *BatchMeta) GetSkipped() []BatchSkippedTarget {
+	return s.Skipped
+}
+
+// SetTargets sets the value of Targets.
+func (s *BatchMeta) SetTargets(val []string) {
+	s.Targets = val
+}
+
+// SetTotalTargets sets the value of TotalTargets.
+func (s *BatchMeta) SetTotalTargets(val int32) {
+	s.TotalTargets = val
+}
+
+// SetCidrList sets the value of CidrList.
+func (s *BatchMeta) SetCidrList(val []string) {
+	s.CidrList = val
+}
+
+// SetRangeStart sets the value of RangeStart.
+func (s *BatchMeta) SetRangeStart(val OptNilString) {
+	s.RangeStart = val
+}
+
+// SetRangeEnd sets the value of RangeEnd.
+func (s *BatchMeta) SetRangeEnd(val OptNilString) {
+	s.RangeEnd = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *BatchMeta) SetSkipped(val []BatchSkippedTarget) {
+	s.Skipped = val
+}
+
+// Ref: #/components/schemas/BatchPingItem
+type BatchPingItem struct {
+	Index          int32            `json:"index"`
+	Target         string           `json:"target"`
+	ResolvedIP     NilString        `json:"resolved_ip"`
+	AddressFamily  NilAddressFamily `json:"address_family"`
+	SentCount      int32            `json:"sent_count"`
+	ReceivedCount  int32            `json:"received_count"`
+	LostCount      int32            `json:"lost_count"`
+	PacketLossRate float64          `json:"packet_loss_rate"`
+	MinMs          NilFloat64       `json:"min_ms"`
+	AvgMs          NilFloat64       `json:"avg_ms"`
+	MaxMs          NilFloat64       `json:"max_ms"`
+	TTL            NilInt32         `json:"ttl"`
+	ErrorCode      NilString        `json:"error_code"`
+	ErrorMessage   NilString        `json:"error_message"`
+}
+
+// GetIndex returns the value of Index.
+func (s *BatchPingItem) GetIndex() int32 {
+	return s.Index
+}
+
+// GetTarget returns the value of Target.
+func (s *BatchPingItem) GetTarget() string {
+	return s.Target
+}
+
+// GetResolvedIP returns the value of ResolvedIP.
+func (s *BatchPingItem) GetResolvedIP() NilString {
+	return s.ResolvedIP
+}
+
+// GetAddressFamily returns the value of AddressFamily.
+func (s *BatchPingItem) GetAddressFamily() NilAddressFamily {
+	return s.AddressFamily
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *BatchPingItem) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetReceivedCount returns the value of ReceivedCount.
+func (s *BatchPingItem) GetReceivedCount() int32 {
+	return s.ReceivedCount
+}
+
+// GetLostCount returns the value of LostCount.
+func (s *BatchPingItem) GetLostCount() int32 {
+	return s.LostCount
+}
+
+// GetPacketLossRate returns the value of PacketLossRate.
+func (s *BatchPingItem) GetPacketLossRate() float64 {
+	return s.PacketLossRate
+}
+
+// GetMinMs returns the value of MinMs.
+func (s *BatchPingItem) GetMinMs() NilFloat64 {
+	return s.MinMs
+}
+
+// GetAvgMs returns the value of AvgMs.
+func (s *BatchPingItem) GetAvgMs() NilFloat64 {
+	return s.AvgMs
+}
+
+// GetMaxMs returns the value of MaxMs.
+func (s *BatchPingItem) GetMaxMs() NilFloat64 {
+	return s.MaxMs
+}
+
+// GetTTL returns the value of TTL.
+func (s *BatchPingItem) GetTTL() NilInt32 {
+	return s.TTL
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *BatchPingItem) GetErrorCode() NilString {
+	return s.ErrorCode
+}
+
+// GetErrorMessage returns the value of ErrorMessage.
+func (s *BatchPingItem) GetErrorMessage() NilString {
+	return s.ErrorMessage
+}
+
+// SetIndex sets the value of Index.
+func (s *BatchPingItem) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetTarget sets the value of Target.
+func (s *BatchPingItem) SetTarget(val string) {
+	s.Target = val
+}
+
+// SetResolvedIP sets the value of ResolvedIP.
+func (s *BatchPingItem) SetResolvedIP(val NilString) {
+	s.ResolvedIP = val
+}
+
+// SetAddressFamily sets the value of AddressFamily.
+func (s *BatchPingItem) SetAddressFamily(val NilAddressFamily) {
+	s.AddressFamily = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *BatchPingItem) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetReceivedCount sets the value of ReceivedCount.
+func (s *BatchPingItem) SetReceivedCount(val int32) {
+	s.ReceivedCount = val
+}
+
+// SetLostCount sets the value of LostCount.
+func (s *BatchPingItem) SetLostCount(val int32) {
+	s.LostCount = val
+}
+
+// SetPacketLossRate sets the value of PacketLossRate.
+func (s *BatchPingItem) SetPacketLossRate(val float64) {
+	s.PacketLossRate = val
+}
+
+// SetMinMs sets the value of MinMs.
+func (s *BatchPingItem) SetMinMs(val NilFloat64) {
+	s.MinMs = val
+}
+
+// SetAvgMs sets the value of AvgMs.
+func (s *BatchPingItem) SetAvgMs(val NilFloat64) {
+	s.AvgMs = val
+}
+
+// SetMaxMs sets the value of MaxMs.
+func (s *BatchPingItem) SetMaxMs(val NilFloat64) {
+	s.MaxMs = val
+}
+
+// SetTTL sets the value of TTL.
+func (s *BatchPingItem) SetTTL(val NilInt32) {
+	s.TTL = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *BatchPingItem) SetErrorCode(val NilString) {
+	s.ErrorCode = val
+}
+
+// SetErrorMessage sets the value of ErrorMessage.
+func (s *BatchPingItem) SetErrorMessage(val NilString) {
+	s.ErrorMessage = val
+}
+
+// Ref: #/components/schemas/BatchPingSample
+type BatchPingSample struct {
+	TotalCount     int32 `json:"total_count"`
+	CompletedCount int32 `json:"completed_count"`
+	AliveCount     int32 `json:"alive_count"`
+	// True for incremental real-time stream updates; false for cumulative snapshots.
+	Delta bool            `json:"delta"`
+	Items []BatchPingItem `json:"items"`
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *BatchPingSample) GetTotalCount() int32 {
+	return s.TotalCount
+}
+
+// GetCompletedCount returns the value of CompletedCount.
+func (s *BatchPingSample) GetCompletedCount() int32 {
+	return s.CompletedCount
+}
+
+// GetAliveCount returns the value of AliveCount.
+func (s *BatchPingSample) GetAliveCount() int32 {
+	return s.AliveCount
+}
+
+// GetDelta returns the value of Delta.
+func (s *BatchPingSample) GetDelta() bool {
+	return s.Delta
+}
+
+// GetItems returns the value of Items.
+func (s *BatchPingSample) GetItems() []BatchPingItem {
+	return s.Items
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *BatchPingSample) SetTotalCount(val int32) {
+	s.TotalCount = val
+}
+
+// SetCompletedCount sets the value of CompletedCount.
+func (s *BatchPingSample) SetCompletedCount(val int32) {
+	s.CompletedCount = val
+}
+
+// SetAliveCount sets the value of AliveCount.
+func (s *BatchPingSample) SetAliveCount(val int32) {
+	s.AliveCount = val
+}
+
+// SetDelta sets the value of Delta.
+func (s *BatchPingSample) SetDelta(val bool) {
+	s.Delta = val
+}
+
+// SetItems sets the value of Items.
+func (s *BatchPingSample) SetItems(val []BatchPingItem) {
+	s.Items = val
+}
+
+// An input entry excluded while expanding a `batch_ping` or `find_ping` request.
+// Ref: #/components/schemas/BatchSkippedTarget
+type BatchSkippedTarget struct {
+	Input  string `json:"input"`
+	Reason string `json:"reason"`
+}
+
+// GetInput returns the value of Input.
+func (s *BatchSkippedTarget) GetInput() string {
+	return s.Input
+}
+
+// GetReason returns the value of Reason.
+func (s *BatchSkippedTarget) GetReason() string {
+	return s.Reason
+}
+
+// SetInput sets the value of Input.
+func (s *BatchSkippedTarget) SetInput(val string) {
+	s.Input = val
+}
+
+// SetReason sets the value of Reason.
+func (s *BatchSkippedTarget) SetReason(val string) {
+	s.Reason = val
+}
+
 type BearerAuth struct {
 	Token string
 	Roles []string
@@ -283,6 +603,50 @@ func (s *CarrierResource) SetNodeCount(val int64) {
 // SetSchedulableNodeCount sets the value of SchedulableNodeCount.
 func (s *CarrierResource) SetSchedulableNodeCount(val int64) {
 	s.SchedulableNodeCount = val
+}
+
+// Which usable IPv4 host inside an expanded CIDR block is treated as the gateway when `cidr_filter` is
+// enabled (`probe_type == "batch_ping"` only). Defaults to `first`.
+// Ref: #/components/schemas/CidrGateway
+type CidrGateway string
+
+const (
+	CidrGatewayFirst CidrGateway = "first"
+	CidrGatewayLast  CidrGateway = "last"
+)
+
+// AllValues returns all CidrGateway values.
+func (CidrGateway) AllValues() []CidrGateway {
+	return []CidrGateway{
+		CidrGatewayFirst,
+		CidrGatewayLast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CidrGateway) MarshalText() ([]byte, error) {
+	switch s {
+	case CidrGatewayFirst:
+		return []byte(s), nil
+	case CidrGatewayLast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CidrGateway) UnmarshalText(data []byte) error {
+	switch CidrGateway(data) {
+	case CidrGatewayFirst:
+		*s = CidrGatewayFirst
+		return nil
+	case CidrGatewayLast:
+		*s = CidrGatewayLast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // CloseDispatchNoContent is response for CloseDispatch operation.
@@ -784,6 +1148,8 @@ type DispatchResource struct {
 	Samples OptDispatchResourceSamples `json:"samples"`
 	// Present when `wait` is supplied; enriched geographic and ASN metadata keyed by IP address.
 	IPMetadata OptDispatchResourceIPMetadata `json:"ip_metadata"`
+	// Present for `batch_ping` and `find_ping`; expanded target metadata and any skipped inputs.
+	BatchMeta OptBatchMeta `json:"batch_meta"`
 }
 
 // GetID returns the value of ID.
@@ -871,6 +1237,11 @@ func (s *DispatchResource) GetIPMetadata() OptDispatchResourceIPMetadata {
 	return s.IPMetadata
 }
 
+// GetBatchMeta returns the value of BatchMeta.
+func (s *DispatchResource) GetBatchMeta() OptBatchMeta {
+	return s.BatchMeta
+}
+
 // SetID sets the value of ID.
 func (s *DispatchResource) SetID(val string) {
 	s.ID = val
@@ -956,6 +1327,11 @@ func (s *DispatchResource) SetIPMetadata(val OptDispatchResourceIPMetadata) {
 	s.IPMetadata = val
 }
 
+// SetBatchMeta sets the value of BatchMeta.
+func (s *DispatchResource) SetBatchMeta(val OptBatchMeta) {
+	s.BatchMeta = val
+}
+
 // Present when `wait` is supplied; enriched geographic and ASN metadata keyed by IP address.
 type DispatchResourceIPMetadata map[string]IpMetadata
 
@@ -987,6 +1363,8 @@ type DispatchSamplesResponse struct {
 	CanonicalTarget string                            `json:"canonical_target"`
 	Samples         DispatchSamplesResponseSamples    `json:"samples"`
 	IPMetadata      DispatchSamplesResponseIPMetadata `json:"ip_metadata"`
+	// Present for `batch_ping` and `find_ping`; expanded target metadata and any skipped inputs.
+	BatchMeta OptBatchMeta `json:"batch_meta"`
 }
 
 // GetActive returns the value of Active.
@@ -1014,6 +1392,11 @@ func (s *DispatchSamplesResponse) GetIPMetadata() DispatchSamplesResponseIPMetad
 	return s.IPMetadata
 }
 
+// GetBatchMeta returns the value of BatchMeta.
+func (s *DispatchSamplesResponse) GetBatchMeta() OptBatchMeta {
+	return s.BatchMeta
+}
+
 // SetActive sets the value of Active.
 func (s *DispatchSamplesResponse) SetActive(val bool) {
 	s.Active = val
@@ -1037,6 +1420,11 @@ func (s *DispatchSamplesResponse) SetSamples(val DispatchSamplesResponseSamples)
 // SetIPMetadata sets the value of IPMetadata.
 func (s *DispatchSamplesResponse) SetIPMetadata(val DispatchSamplesResponseIPMetadata) {
 	s.IPMetadata = val
+}
+
+// SetBatchMeta sets the value of BatchMeta.
+func (s *DispatchSamplesResponse) SetBatchMeta(val OptBatchMeta) {
+	s.BatchMeta = val
 }
 
 type DispatchSamplesResponseIPMetadata map[string]IpMetadata
@@ -1786,6 +2174,66 @@ func (s *FindEnrollmentResponse) GetEnrollment() NilEnrollmentResource {
 // SetEnrollment sets the value of Enrollment.
 func (s *FindEnrollmentResponse) SetEnrollment(val NilEnrollmentResource) {
 	s.Enrollment = val
+}
+
+// Ref: #/components/schemas/FindPingSample
+type FindPingSample struct {
+	TotalCount   int32 `json:"total_count"`
+	ScannedCount int32 `json:"scanned_count"`
+	AliveCount   int32 `json:"alive_count"`
+	// True for incremental real-time stream updates; false for cumulative snapshots.
+	Delta    bool     `json:"delta"`
+	AliveIps []string `json:"alive_ips"`
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *FindPingSample) GetTotalCount() int32 {
+	return s.TotalCount
+}
+
+// GetScannedCount returns the value of ScannedCount.
+func (s *FindPingSample) GetScannedCount() int32 {
+	return s.ScannedCount
+}
+
+// GetAliveCount returns the value of AliveCount.
+func (s *FindPingSample) GetAliveCount() int32 {
+	return s.AliveCount
+}
+
+// GetDelta returns the value of Delta.
+func (s *FindPingSample) GetDelta() bool {
+	return s.Delta
+}
+
+// GetAliveIps returns the value of AliveIps.
+func (s *FindPingSample) GetAliveIps() []string {
+	return s.AliveIps
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *FindPingSample) SetTotalCount(val int32) {
+	s.TotalCount = val
+}
+
+// SetScannedCount sets the value of ScannedCount.
+func (s *FindPingSample) SetScannedCount(val int32) {
+	s.ScannedCount = val
+}
+
+// SetAliveCount sets the value of AliveCount.
+func (s *FindPingSample) SetAliveCount(val int32) {
+	s.AliveCount = val
+}
+
+// SetDelta sets the value of Delta.
+func (s *FindPingSample) SetDelta(val bool) {
+	s.Delta = val
+}
+
+// SetAliveIps sets the value of AliveIps.
+func (s *FindPingSample) SetAliveIps(val []string) {
+	s.AliveIps = val
 }
 
 // Ref: #/components/schemas/GeoNodeListResponse
@@ -4010,6 +4458,8 @@ type NodeSample struct {
 	TCP            OptNilTcpSample            `json:"tcp"`
 	DNS            OptNilDnsSample            `json:"dns"`
 	HTTP           OptNilHttpSample           `json:"http"`
+	BatchPing      OptNilBatchPingSample      `json:"batch_ping"`
+	FindPing       OptNilFindPingSample       `json:"find_ping"`
 }
 
 // GetNodeID returns the value of NodeID.
@@ -4082,6 +4532,16 @@ func (s *NodeSample) GetHTTP() OptNilHttpSample {
 	return s.HTTP
 }
 
+// GetBatchPing returns the value of BatchPing.
+func (s *NodeSample) GetBatchPing() OptNilBatchPingSample {
+	return s.BatchPing
+}
+
+// GetFindPing returns the value of FindPing.
+func (s *NodeSample) GetFindPing() OptNilFindPingSample {
+	return s.FindPing
+}
+
 // SetNodeID sets the value of NodeID.
 func (s *NodeSample) SetNodeID(val string) {
 	s.NodeID = val
@@ -4150,6 +4610,16 @@ func (s *NodeSample) SetDNS(val OptNilDnsSample) {
 // SetHTTP sets the value of HTTP.
 func (s *NodeSample) SetHTTP(val OptNilHttpSample) {
 	s.HTTP = val
+}
+
+// SetBatchPing sets the value of BatchPing.
+func (s *NodeSample) SetBatchPing(val OptNilBatchPingSample) {
+	s.BatchPing = val
+}
+
+// SetFindPing sets the value of FindPing.
+func (s *NodeSample) SetFindPing(val OptNilFindPingSample) {
+	s.FindPing = val
 }
 
 // Ref: #/components/schemas/NodeScope
@@ -5076,6 +5546,52 @@ func (s *OffsetPagination) SetTotalCount(val OptInt64) {
 	s.TotalCount = val
 }
 
+// NewOptBatchMeta returns new OptBatchMeta with value set to v.
+func NewOptBatchMeta(v BatchMeta) OptBatchMeta {
+	return OptBatchMeta{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBatchMeta is optional BatchMeta.
+type OptBatchMeta struct {
+	Value BatchMeta
+	Set   bool
+}
+
+// IsSet returns true if OptBatchMeta was set.
+func (o OptBatchMeta) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBatchMeta) Reset() {
+	var v BatchMeta
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBatchMeta) SetTo(v BatchMeta) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBatchMeta) Get() (v BatchMeta, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBatchMeta) Or(d BatchMeta) BatchMeta {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptBool returns new OptBool with value set to v.
 func NewOptBool(v bool) OptBool {
 	return OptBool{
@@ -5116,6 +5632,52 @@ func (o OptBool) Get() (v bool, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCidrGateway returns new OptCidrGateway with value set to v.
+func NewOptCidrGateway(v CidrGateway) OptCidrGateway {
+	return OptCidrGateway{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCidrGateway is optional CidrGateway.
+type OptCidrGateway struct {
+	Value CidrGateway
+	Set   bool
+}
+
+// IsSet returns true if OptCidrGateway was set.
+func (o OptCidrGateway) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCidrGateway) Reset() {
+	var v CidrGateway
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCidrGateway) SetTo(v CidrGateway) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCidrGateway) Get() (v CidrGateway, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCidrGateway) Or(d CidrGateway) CidrGateway {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5674,6 +6236,74 @@ func (o OptIpVersion) Or(d IpVersion) IpVersion {
 	return d
 }
 
+// NewOptNilBatchPingSample returns new OptNilBatchPingSample with value set to v.
+func NewOptNilBatchPingSample(v BatchPingSample) OptNilBatchPingSample {
+	return OptNilBatchPingSample{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilBatchPingSample is optional nullable BatchPingSample.
+type OptNilBatchPingSample struct {
+	Value BatchPingSample
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilBatchPingSample was set.
+func (o OptNilBatchPingSample) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilBatchPingSample) Reset() {
+	var v BatchPingSample
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilBatchPingSample) SetTo(v BatchPingSample) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilBatchPingSample) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilBatchPingSample) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v BatchPingSample
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilBatchPingSample) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilBatchPingSample) Get() (v BatchPingSample, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilBatchPingSample) Or(d BatchPingSample) BatchPingSample {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilContinuousPingSample returns new OptNilContinuousPingSample with value set to v.
 func NewOptNilContinuousPingSample(v ContinuousPingSample) OptNilContinuousPingSample {
 	return OptNilContinuousPingSample{
@@ -5804,6 +6434,74 @@ func (o OptNilDnsSample) Get() (v DnsSample, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilDnsSample) Or(d DnsSample) DnsSample {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilFindPingSample returns new OptNilFindPingSample with value set to v.
+func NewOptNilFindPingSample(v FindPingSample) OptNilFindPingSample {
+	return OptNilFindPingSample{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilFindPingSample is optional nullable FindPingSample.
+type OptNilFindPingSample struct {
+	Value FindPingSample
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilFindPingSample was set.
+func (o OptNilFindPingSample) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilFindPingSample) Reset() {
+	var v FindPingSample
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilFindPingSample) SetTo(v FindPingSample) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilFindPingSample) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilFindPingSample) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v FindPingSample
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilFindPingSample) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilFindPingSample) Get() (v FindPingSample, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilFindPingSample) Or(d FindPingSample) FindPingSample {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6862,6 +7560,8 @@ type PreflightDispatchResponse struct {
 	SelectionStrategyApplied SelectionStrategy `json:"selection_strategy_applied"`
 	CanonicalTarget          string            `json:"canonical_target"`
 	NodeIds                  []string          `json:"node_ids"`
+	// Present for `batch_ping` and `find_ping`; expanded target metadata and any skipped inputs.
+	BatchMeta OptBatchMeta `json:"batch_meta"`
 }
 
 // GetEligibleNodeCount returns the value of EligibleNodeCount.
@@ -6899,6 +7599,11 @@ func (s *PreflightDispatchResponse) GetNodeIds() []string {
 	return s.NodeIds
 }
 
+// GetBatchMeta returns the value of BatchMeta.
+func (s *PreflightDispatchResponse) GetBatchMeta() OptBatchMeta {
+	return s.BatchMeta
+}
+
 // SetEligibleNodeCount sets the value of EligibleNodeCount.
 func (s *PreflightDispatchResponse) SetEligibleNodeCount(val int32) {
 	s.EligibleNodeCount = val
@@ -6934,6 +7639,11 @@ func (s *PreflightDispatchResponse) SetNodeIds(val []string) {
 	s.NodeIds = val
 }
 
+// SetBatchMeta sets the value of BatchMeta.
+func (s *PreflightDispatchResponse) SetBatchMeta(val OptBatchMeta) {
+	s.BatchMeta = val
+}
+
 // Ref: #/components/schemas/ProbeOptions
 type ProbeOptions struct {
 	IPVersion    OptIpVersion `json:"ip_version"`
@@ -6960,6 +7670,10 @@ type ProbeOptions struct {
 	Body          OptString    `json:"body"`
 	ContentType   OptString    `json:"content_type"`
 	CustomHeaders []HttpHeader `json:"custom_headers"`
+	// Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` (default
+	// `true`).
+	CidrFilter  OptBool        `json:"cidr_filter"`
+	CidrGateway OptCidrGateway `json:"cidr_gateway"`
 }
 
 // GetIPVersion returns the value of IPVersion.
@@ -7072,6 +7786,16 @@ func (s *ProbeOptions) GetCustomHeaders() []HttpHeader {
 	return s.CustomHeaders
 }
 
+// GetCidrFilter returns the value of CidrFilter.
+func (s *ProbeOptions) GetCidrFilter() OptBool {
+	return s.CidrFilter
+}
+
+// GetCidrGateway returns the value of CidrGateway.
+func (s *ProbeOptions) GetCidrGateway() OptCidrGateway {
+	return s.CidrGateway
+}
+
 // SetIPVersion sets the value of IPVersion.
 func (s *ProbeOptions) SetIPVersion(val OptIpVersion) {
 	s.IPVersion = val
@@ -7180,6 +7904,16 @@ func (s *ProbeOptions) SetContentType(val OptString) {
 // SetCustomHeaders sets the value of CustomHeaders.
 func (s *ProbeOptions) SetCustomHeaders(val []HttpHeader) {
 	s.CustomHeaders = val
+}
+
+// SetCidrFilter sets the value of CidrFilter.
+func (s *ProbeOptions) SetCidrFilter(val OptBool) {
+	s.CidrFilter = val
+}
+
+// SetCidrGateway sets the value of CidrGateway.
+func (s *ProbeOptions) SetCidrGateway(val OptCidrGateway) {
+	s.CidrGateway = val
 }
 
 // Ref: #/components/schemas/ProbeRunListResponse
@@ -7797,6 +8531,8 @@ const (
 	ProbeTypeTCP            ProbeType = "tcp"
 	ProbeTypeDNS            ProbeType = "dns"
 	ProbeTypeHTTP           ProbeType = "http"
+	ProbeTypeBatchPing      ProbeType = "batch_ping"
+	ProbeTypeFindPing       ProbeType = "find_ping"
 )
 
 // AllValues returns all ProbeType values.
@@ -7808,6 +8544,8 @@ func (ProbeType) AllValues() []ProbeType {
 		ProbeTypeTCP,
 		ProbeTypeDNS,
 		ProbeTypeHTTP,
+		ProbeTypeBatchPing,
+		ProbeTypeFindPing,
 	}
 }
 
@@ -7825,6 +8563,10 @@ func (s ProbeType) MarshalText() ([]byte, error) {
 	case ProbeTypeDNS:
 		return []byte(s), nil
 	case ProbeTypeHTTP:
+		return []byte(s), nil
+	case ProbeTypeBatchPing:
+		return []byte(s), nil
+	case ProbeTypeFindPing:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7851,6 +8593,12 @@ func (s *ProbeType) UnmarshalText(data []byte) error {
 		return nil
 	case ProbeTypeHTTP:
 		*s = ProbeTypeHTTP
+		return nil
+	case ProbeTypeBatchPing:
+		*s = ProbeTypeBatchPing
+		return nil
+	case ProbeTypeFindPing:
+		*s = ProbeTypeFindPing
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

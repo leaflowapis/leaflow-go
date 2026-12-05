@@ -1439,6 +1439,811 @@ func (s *ApproveAccountEnrollmentRequest) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *BatchMeta) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BatchMeta) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("targets")
+		e.ArrStart()
+		for _, elem := range s.Targets {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("total_targets")
+		e.Int32(s.TotalTargets)
+	}
+	{
+		if s.CidrList != nil {
+			e.FieldStart("cidr_list")
+			e.ArrStart()
+			for _, elem := range s.CidrList {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.RangeStart.Set {
+			e.FieldStart("range_start")
+			s.RangeStart.Encode(e)
+		}
+	}
+	{
+		if s.RangeEnd.Set {
+			e.FieldStart("range_end")
+			s.RangeEnd.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("skipped")
+		e.ArrStart()
+		for _, elem := range s.Skipped {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfBatchMeta = [6]string{
+	0: "targets",
+	1: "total_targets",
+	2: "cidr_list",
+	3: "range_start",
+	4: "range_end",
+	5: "skipped",
+}
+
+// Decode decodes BatchMeta from json.
+func (s *BatchMeta) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BatchMeta to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "targets":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Targets = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Targets = append(s.Targets, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"targets\"")
+			}
+		case "total_targets":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalTargets = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"total_targets\"")
+			}
+		case "cidr_list":
+			if err := func() error {
+				s.CidrList = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.CidrList = append(s.CidrList, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cidr_list\"")
+			}
+		case "range_start":
+			if err := func() error {
+				s.RangeStart.Reset()
+				if err := s.RangeStart.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"range_start\"")
+			}
+		case "range_end":
+			if err := func() error {
+				s.RangeEnd.Reset()
+				if err := s.RangeEnd.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"range_end\"")
+			}
+		case "skipped":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Skipped = make([]BatchSkippedTarget, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem BatchSkippedTarget
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Skipped = append(s.Skipped, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"skipped\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BatchMeta")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00100011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBatchMeta) {
+					name = jsonFieldsNameOfBatchMeta[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BatchMeta) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BatchMeta) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BatchPingItem) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BatchPingItem) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("index")
+		e.Int32(s.Index)
+	}
+	{
+		e.FieldStart("target")
+		e.Str(s.Target)
+	}
+	{
+		e.FieldStart("resolved_ip")
+		s.ResolvedIP.Encode(e)
+	}
+	{
+		e.FieldStart("address_family")
+		s.AddressFamily.Encode(e)
+	}
+	{
+		e.FieldStart("sent_count")
+		e.Int32(s.SentCount)
+	}
+	{
+		e.FieldStart("received_count")
+		e.Int32(s.ReceivedCount)
+	}
+	{
+		e.FieldStart("lost_count")
+		e.Int32(s.LostCount)
+	}
+	{
+		e.FieldStart("packet_loss_rate")
+		e.Float64(s.PacketLossRate)
+	}
+	{
+		e.FieldStart("min_ms")
+		s.MinMs.Encode(e)
+	}
+	{
+		e.FieldStart("avg_ms")
+		s.AvgMs.Encode(e)
+	}
+	{
+		e.FieldStart("max_ms")
+		s.MaxMs.Encode(e)
+	}
+	{
+		e.FieldStart("ttl")
+		s.TTL.Encode(e)
+	}
+	{
+		e.FieldStart("error_code")
+		s.ErrorCode.Encode(e)
+	}
+	{
+		e.FieldStart("error_message")
+		s.ErrorMessage.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfBatchPingItem = [14]string{
+	0:  "index",
+	1:  "target",
+	2:  "resolved_ip",
+	3:  "address_family",
+	4:  "sent_count",
+	5:  "received_count",
+	6:  "lost_count",
+	7:  "packet_loss_rate",
+	8:  "min_ms",
+	9:  "avg_ms",
+	10: "max_ms",
+	11: "ttl",
+	12: "error_code",
+	13: "error_message",
+}
+
+// Decode decodes BatchPingItem from json.
+func (s *BatchPingItem) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BatchPingItem to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "index":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Index = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"index\"")
+			}
+		case "target":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Target = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"target\"")
+			}
+		case "resolved_ip":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.ResolvedIP.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"resolved_ip\"")
+			}
+		case "address_family":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AddressFamily.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"address_family\"")
+			}
+		case "sent_count":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.SentCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sent_count\"")
+			}
+		case "received_count":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.ReceivedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"received_count\"")
+			}
+		case "lost_count":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int32()
+				s.LostCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lost_count\"")
+			}
+		case "packet_loss_rate":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Float64()
+				s.PacketLossRate = float64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"packet_loss_rate\"")
+			}
+		case "min_ms":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.MinMs.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"min_ms\"")
+			}
+		case "avg_ms":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.AvgMs.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"avg_ms\"")
+			}
+		case "max_ms":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.MaxMs.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"max_ms\"")
+			}
+		case "ttl":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.TTL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ttl\"")
+			}
+		case "error_code":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.ErrorCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"error_code\"")
+			}
+		case "error_message":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.ErrorMessage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"error_message\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BatchPingItem")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBatchPingItem) {
+					name = jsonFieldsNameOfBatchPingItem[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BatchPingItem) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BatchPingItem) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BatchPingSample) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BatchPingSample) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("total_count")
+		e.Int32(s.TotalCount)
+	}
+	{
+		e.FieldStart("completed_count")
+		e.Int32(s.CompletedCount)
+	}
+	{
+		e.FieldStart("alive_count")
+		e.Int32(s.AliveCount)
+	}
+	{
+		e.FieldStart("delta")
+		e.Bool(s.Delta)
+	}
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfBatchPingSample = [5]string{
+	0: "total_count",
+	1: "completed_count",
+	2: "alive_count",
+	3: "delta",
+	4: "items",
+}
+
+// Decode decodes BatchPingSample from json.
+func (s *BatchPingSample) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BatchPingSample to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "total_count":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"total_count\"")
+			}
+		case "completed_count":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.CompletedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"completed_count\"")
+			}
+		case "alive_count":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.AliveCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"alive_count\"")
+			}
+		case "delta":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.Delta = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"delta\"")
+			}
+		case "items":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Items = make([]BatchPingItem, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem BatchPingItem
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BatchPingSample")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBatchPingSample) {
+					name = jsonFieldsNameOfBatchPingSample[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BatchPingSample) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BatchPingSample) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BatchSkippedTarget) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BatchSkippedTarget) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("input")
+		e.Str(s.Input)
+	}
+	{
+		e.FieldStart("reason")
+		e.Str(s.Reason)
+	}
+}
+
+var jsonFieldsNameOfBatchSkippedTarget = [2]string{
+	0: "input",
+	1: "reason",
+}
+
+// Decode decodes BatchSkippedTarget from json.
+func (s *BatchSkippedTarget) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BatchSkippedTarget to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "input":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Input = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"input\"")
+			}
+		case "reason":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Reason = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BatchSkippedTarget")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBatchSkippedTarget) {
+					name = jsonFieldsNameOfBatchSkippedTarget[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BatchSkippedTarget) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BatchSkippedTarget) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CarrierBrief) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -1917,6 +2722,46 @@ func (s *CarrierResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CarrierResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CidrGateway as json.
+func (s CidrGateway) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CidrGateway from json.
+func (s *CidrGateway) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CidrGateway to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CidrGateway(v) {
+	case CidrGatewayFirst:
+		*s = CidrGatewayFirst
+	case CidrGatewayLast:
+		*s = CidrGatewayLast
+	default:
+		*s = CidrGateway(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CidrGateway) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CidrGateway) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -3131,14 +3976,21 @@ func (s *DispatchSamplesResponse) encodeFields(e *jx.Encoder) {
 		e.FieldStart("ip_metadata")
 		s.IPMetadata.Encode(e)
 	}
+	{
+		if s.BatchMeta.Set {
+			e.FieldStart("batch_meta")
+			s.BatchMeta.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfDispatchSamplesResponse = [5]string{
+var jsonFieldsNameOfDispatchSamplesResponse = [6]string{
 	0: "active",
 	1: "probe_type",
 	2: "canonical_target",
 	3: "samples",
 	4: "ip_metadata",
+	5: "batch_meta",
 }
 
 // Decode decodes DispatchSamplesResponse from json.
@@ -3203,6 +4055,16 @@ func (s *DispatchSamplesResponse) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"ip_metadata\"")
+			}
+		case "batch_meta":
+			if err := func() error {
+				s.BatchMeta.Reset()
+				if err := s.BatchMeta.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"batch_meta\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -4805,6 +5667,182 @@ func (s *FindEnrollmentResponse) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *FindEnrollmentResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *FindPingSample) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *FindPingSample) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("total_count")
+		e.Int32(s.TotalCount)
+	}
+	{
+		e.FieldStart("scanned_count")
+		e.Int32(s.ScannedCount)
+	}
+	{
+		e.FieldStart("alive_count")
+		e.Int32(s.AliveCount)
+	}
+	{
+		e.FieldStart("delta")
+		e.Bool(s.Delta)
+	}
+	{
+		e.FieldStart("alive_ips")
+		e.ArrStart()
+		for _, elem := range s.AliveIps {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfFindPingSample = [5]string{
+	0: "total_count",
+	1: "scanned_count",
+	2: "alive_count",
+	3: "delta",
+	4: "alive_ips",
+}
+
+// Decode decodes FindPingSample from json.
+func (s *FindPingSample) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode FindPingSample to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "total_count":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"total_count\"")
+			}
+		case "scanned_count":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.ScannedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scanned_count\"")
+			}
+		case "alive_count":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.AliveCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"alive_count\"")
+			}
+		case "delta":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.Delta = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"delta\"")
+			}
+		case "alive_ips":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.AliveIps = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AliveIps = append(s.AliveIps, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"alive_ips\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode FindPingSample")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfFindPingSample) {
+					name = jsonFieldsNameOfFindPingSample[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *FindPingSample) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *FindPingSample) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -7482,9 +8520,21 @@ func (s *NodeSample) encodeFields(e *jx.Encoder) {
 			s.HTTP.Encode(e)
 		}
 	}
+	{
+		if s.BatchPing.Set {
+			e.FieldStart("batch_ping")
+			s.BatchPing.Encode(e)
+		}
+	}
+	{
+		if s.FindPing.Set {
+			e.FieldStart("find_ping")
+			s.FindPing.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfNodeSample = [14]string{
+var jsonFieldsNameOfNodeSample = [16]string{
 	0:  "node_id",
 	1:  "sequence",
 	2:  "terminal",
@@ -7499,6 +8549,8 @@ var jsonFieldsNameOfNodeSample = [14]string{
 	11: "tcp",
 	12: "dns",
 	13: "http",
+	14: "batch_ping",
+	15: "find_ping",
 }
 
 // Decode decodes NodeSample from json.
@@ -7666,6 +8718,26 @@ func (s *NodeSample) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"http\"")
+			}
+		case "batch_ping":
+			if err := func() error {
+				s.BatchPing.Reset()
+				if err := s.BatchPing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"batch_ping\"")
+			}
+		case "find_ping":
+			if err := func() error {
+				s.FindPing.Reset()
+				if err := s.FindPing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"find_ping\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -8174,6 +9246,39 @@ func (s *OptAltchaChallengeParametersData) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes BatchMeta as json.
+func (o OptBatchMeta) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes BatchMeta from json.
+func (o *OptBatchMeta) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptBatchMeta to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptBatchMeta) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptBatchMeta) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes bool as json.
 func (o OptBool) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -8205,6 +9310,39 @@ func (s OptBool) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptBool) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CidrGateway as json.
+func (o OptCidrGateway) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes CidrGateway from json.
+func (o *OptCidrGateway) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptCidrGateway to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptCidrGateway) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptCidrGateway) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -8544,6 +9682,55 @@ func (s *OptNetworkType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes BatchPingSample as json.
+func (o OptNilBatchPingSample) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes BatchPingSample from json.
+func (o *OptNilBatchPingSample) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilBatchPingSample to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v BatchPingSample
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilBatchPingSample) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilBatchPingSample) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ContinuousPingSample as json.
 func (o OptNilContinuousPingSample) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -8638,6 +9825,55 @@ func (s OptNilDnsSample) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilDnsSample) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes FindPingSample as json.
+func (o OptNilFindPingSample) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes FindPingSample from json.
+func (o *OptNilFindPingSample) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilFindPingSample to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v FindPingSample
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilFindPingSample) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilFindPingSample) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -9925,14 +11161,21 @@ func (s *PreflightPublicDispatchResponse) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		if s.BatchMeta.Set {
+			e.FieldStart("batch_meta")
+			s.BatchMeta.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfPreflightPublicDispatchResponse = [5]string{
+var jsonFieldsNameOfPreflightPublicDispatchResponse = [6]string{
 	0: "eligible_node_count",
 	1: "selected_node_count",
 	2: "selection_strategy_applied",
 	3: "canonical_target",
 	4: "node_ids",
+	5: "batch_meta",
 }
 
 // Decode decodes PreflightPublicDispatchResponse from json.
@@ -10009,6 +11252,16 @@ func (s *PreflightPublicDispatchResponse) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"node_ids\"")
+			}
+		case "batch_meta":
+			if err := func() error {
+				s.BatchMeta.Reset()
+				if err := s.BatchMeta.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"batch_meta\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -10211,9 +11464,21 @@ func (s *ProbeOptions) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.CidrFilter.Set {
+			e.FieldStart("cidr_filter")
+			s.CidrFilter.Encode(e)
+		}
+	}
+	{
+		if s.CidrGateway.Set {
+			e.FieldStart("cidr_gateway")
+			s.CidrGateway.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfProbeOptions = [22]string{
+var jsonFieldsNameOfProbeOptions = [24]string{
 	0:  "ip_version",
 	1:  "count",
 	2:  "interval_ms",
@@ -10236,6 +11501,8 @@ var jsonFieldsNameOfProbeOptions = [22]string{
 	19: "body",
 	20: "content_type",
 	21: "custom_headers",
+	22: "cidr_filter",
+	23: "cidr_gateway",
 }
 
 // Decode decodes ProbeOptions from json.
@@ -10473,6 +11740,26 @@ func (s *ProbeOptions) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"custom_headers\"")
 			}
+		case "cidr_filter":
+			if err := func() error {
+				s.CidrFilter.Reset()
+				if err := s.CidrFilter.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cidr_filter\"")
+			}
+		case "cidr_gateway":
+			if err := func() error {
+				s.CidrGateway.Reset()
+				if err := s.CidrGateway.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cidr_gateway\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -10525,6 +11812,10 @@ func (s *ProbeType) Decode(d *jx.Decoder) error {
 		*s = ProbeTypeDNS
 	case ProbeTypeHTTP:
 		*s = ProbeTypeHTTP
+	case ProbeTypeBatchPing:
+		*s = ProbeTypeBatchPing
+	case ProbeTypeFindPing:
+		*s = ProbeTypeFindPing
 	default:
 		*s = ProbeType(v)
 	}
@@ -10624,9 +11915,15 @@ func (s *PublicDispatchResource) encodeFields(e *jx.Encoder) {
 			s.IPMetadata.Encode(e)
 		}
 	}
+	{
+		if s.BatchMeta.Set {
+			e.FieldStart("batch_meta")
+			s.BatchMeta.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfPublicDispatchResource = [15]string{
+var jsonFieldsNameOfPublicDispatchResource = [16]string{
 	0:  "id",
 	1:  "viewer_id",
 	2:  "probe_type",
@@ -10642,6 +11939,7 @@ var jsonFieldsNameOfPublicDispatchResource = [15]string{
 	12: "completed",
 	13: "samples",
 	14: "ip_metadata",
+	15: "batch_meta",
 }
 
 // Decode decodes PublicDispatchResource from json.
@@ -10828,6 +12126,16 @@ func (s *PublicDispatchResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"ip_metadata\"")
+			}
+		case "batch_meta":
+			if err := func() error {
+				s.BatchMeta.Reset()
+				if err := s.BatchMeta.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"batch_meta\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
