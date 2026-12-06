@@ -1244,6 +1244,156 @@ func decodeCreatePeerConnectionCandidatesParams(args [3]string, argsEscaped bool
 	return params, nil
 }
 
+// CreateSessionShareParams is parameters of create-session-share operation.
+type CreateSessionShareParams struct {
+	SessionId string
+}
+
+func unpackCreateSessionShareParams(packed middleware.Parameters) (params CreateSessionShareParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "sessionId",
+			In:   "path",
+		}
+		params.SessionId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCreateSessionShareParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateSessionShareParams, _ error) {
+	// Decode path: sessionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "sessionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.SessionId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     40,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SessionId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "sessionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteAccountDelegationParams is parameters of delete-account-delegation operation.
+type DeleteAccountDelegationParams struct {
+	DelegationId uuid.UUID
+}
+
+func unpackDeleteAccountDelegationParams(packed middleware.Parameters) (params DeleteAccountDelegationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "delegationId",
+			In:   "path",
+		}
+		params.DelegationId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteAccountDelegationParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteAccountDelegationParams, _ error) {
+	// Decode path: delegationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "delegationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DelegationId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "delegationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteDashboardParams is parameters of delete-dashboard operation.
 type DeleteDashboardParams struct {
 	DashboardId uuid.UUID
@@ -2415,6 +2565,8 @@ func decodeDeletePeerConnectionParams(args [3]string, argsEscaped bool, r *http.
 // DeletePrivilegeAutoApprovalParams is parameters of delete-privilege-auto-approval operation.
 type DeletePrivilegeAutoApprovalParams struct {
 	MachineId uuid.UUID
+	// Target project member; defaults to the caller.
+	UserID OptUUID `json:",omitempty,omitzero"`
 }
 
 func unpackDeletePrivilegeAutoApprovalParams(packed middleware.Parameters) (params DeletePrivilegeAutoApprovalParams) {
@@ -2425,10 +2577,20 @@ func unpackDeletePrivilegeAutoApprovalParams(packed middleware.Parameters) (para
 		}
 		params.MachineId = packed[key].(uuid.UUID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.UserID = v.(OptUUID)
+		}
+	}
 	return params
 }
 
 func decodeDeletePrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r *http.Request) (params DeletePrivilegeAutoApprovalParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: machineId.
 	if err := func() error {
 		param := args[0]
@@ -2470,6 +2632,185 @@ func decodeDeletePrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "machineId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID.SetTo(paramsDotUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteSessionShareParams is parameters of delete-session-share operation.
+type DeleteSessionShareParams struct {
+	SessionId string
+	ShareId   uuid.UUID
+}
+
+func unpackDeleteSessionShareParams(packed middleware.Parameters) (params DeleteSessionShareParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "sessionId",
+			In:   "path",
+		}
+		params.SessionId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "shareId",
+			In:   "path",
+		}
+		params.ShareId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteSessionShareParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteSessionShareParams, _ error) {
+	// Decode path: sessionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "sessionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.SessionId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     40,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SessionId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "sessionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: shareId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "shareId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ShareId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "shareId",
 			In:   "path",
 			Err:  err,
 		}
@@ -2679,6 +3020,71 @@ func decodeFindEnrollmentByPairingCodeParams(args [0]string, argsEscaped bool, r
 		return params, &ogenerrors.DecodeParamError{
 			Name: "pairing_code",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetAccountDelegationParams is parameters of get-account-delegation operation.
+type GetAccountDelegationParams struct {
+	DelegationId uuid.UUID
+}
+
+func unpackGetAccountDelegationParams(packed middleware.Parameters) (params GetAccountDelegationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "delegationId",
+			In:   "path",
+		}
+		params.DelegationId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeGetAccountDelegationParams(args [1]string, argsEscaped bool, r *http.Request) (params GetAccountDelegationParams, _ error) {
+	// Decode path: delegationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "delegationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DelegationId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "delegationId",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -4063,6 +4469,9 @@ func decodeGetPeerConnectionParams(args [3]string, argsEscaped bool, r *http.Req
 // GetPrivilegeAutoApprovalParams is parameters of get-privilege-auto-approval operation.
 type GetPrivilegeAutoApprovalParams struct {
 	MachineId uuid.UUID
+	// Target project member; defaults to the caller. Reading another member's setting requires a matching
+	// `privilege.approve` delegation or machine-level privilege approval permission.
+	UserID OptUUID `json:",omitempty,omitzero"`
 }
 
 func unpackGetPrivilegeAutoApprovalParams(packed middleware.Parameters) (params GetPrivilegeAutoApprovalParams) {
@@ -4073,10 +4482,20 @@ func unpackGetPrivilegeAutoApprovalParams(packed middleware.Parameters) (params 
 		}
 		params.MachineId = packed[key].(uuid.UUID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.UserID = v.(OptUUID)
+		}
+	}
 	return params
 }
 
 func decodeGetPrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r *http.Request) (params GetPrivilegeAutoApprovalParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: machineId.
 	if err := func() error {
 		param := args[0]
@@ -4119,6 +4538,47 @@ func decodeGetPrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r *h
 		return params, &ogenerrors.DecodeParamError{
 			Name: "machineId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID.SetTo(paramsDotUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -4737,6 +5197,515 @@ func decodeIssuePublicDashboardTicketParams(args [1]string, argsEscaped bool, r 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "shareToken",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListAccountDelegationsParams is parameters of list-account-delegations operation.
+type ListAccountDelegationsParams struct {
+	// 1-based page number. Defaults to 1.
+	Page OptInt64 `json:",omitempty,omitzero"`
+	// Items per page. Defaults to 50; at most 200.
+	PageSize OptInt64 `json:",omitempty,omitzero"`
+	// Filter by relationship to the caller (`all`, `granted`, or `received`); defaults to `all`.
+	Direction OptAccountDelegationDirection `json:",omitempty,omitzero"`
+	// Return only delegations granted by this member.
+	PrincipalUserID OptUUID `json:",omitempty,omitzero"`
+	// Return only delegations granted directly to this member.
+	GranteeUserID OptUUID `json:",omitempty,omitzero"`
+	// Return only delegations granted to this directory group.
+	GranteeGroupID OptUUID `json:",omitempty,omitzero"`
+	// Return only delegations scoped to this machine.
+	MachineID OptUUID `json:",omitempty,omitzero"`
+	// Include expired delegations; defaults to false.
+	IncludeExpired OptBool `json:",omitempty,omitzero"`
+}
+
+func unpackListAccountDelegationsParams(packed middleware.Parameters) (params ListAccountDelegationsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "page",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Page = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_size",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PageSize = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "direction",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Direction = v.(OptAccountDelegationDirection)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "principal_user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PrincipalUserID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "grantee_user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.GranteeUserID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "grantee_group_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.GranteeGroupID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "machine_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.MachineID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "include_expired",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.IncludeExpired = v.(OptBool)
+		}
+	}
+	return params
+}
+
+func decodeListAccountDelegationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAccountDelegationsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Set default value for query: page.
+	{
+		val := int64(1)
+		params.Page.SetTo(val)
+	}
+	// Decode query: page.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Page.SetTo(paramsDotPageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           2147483647,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: page_size.
+	{
+		val := int64(50)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: page_size.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_size",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: direction.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "direction",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotDirectionVal AccountDelegationDirection
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDirectionVal = AccountDelegationDirection(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Direction.SetTo(paramsDotDirectionVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Direction.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "direction",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: principal_user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "principal_user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPrincipalUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPrincipalUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PrincipalUserID.SetTo(paramsDotPrincipalUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "principal_user_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: grantee_user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "grantee_user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotGranteeUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotGranteeUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.GranteeUserID.SetTo(paramsDotGranteeUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "grantee_user_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: grantee_group_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "grantee_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotGranteeGroupIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotGranteeGroupIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.GranteeGroupID.SetTo(paramsDotGranteeGroupIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "grantee_group_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: machine_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "machine_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMachineIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMachineIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.MachineID.SetTo(paramsDotMachineIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "machine_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: include_expired.
+	{
+		val := bool(false)
+		params.IncludeExpired.SetTo(val)
+	}
+	// Decode query: include_expired.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "include_expired",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIncludeExpiredVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIncludeExpiredVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IncludeExpired.SetTo(paramsDotIncludeExpiredVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "include_expired",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -7431,6 +8400,8 @@ type ListPrivilegeAutoApprovalsParams struct {
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
 	PageSize OptInt64 `json:",omitempty,omitzero"`
+	// Return only the automatic approvals of this project member; defaults to the caller.
+	UserID OptUUID `json:",omitempty,omitzero"`
 }
 
 func unpackListPrivilegeAutoApprovalsParams(packed middleware.Parameters) (params ListPrivilegeAutoApprovalsParams) {
@@ -7450,6 +8421,15 @@ func unpackListPrivilegeAutoApprovalsParams(packed middleware.Parameters) (param
 		}
 		if v, ok := packed[key]; ok {
 			params.PageSize = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.UserID = v.(OptUUID)
 		}
 	}
 	return params
@@ -7599,6 +8579,47 @@ func decodeListPrivilegeAutoApprovalsParams(args [0]string, argsEscaped bool, r 
 			Err:  err,
 		}
 	}
+	// Decode query: user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID.SetTo(paramsDotUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -7612,6 +8633,10 @@ type ListPrivilegeRequestsParams struct {
 	State OptPrivilegeRequestState `json:",omitempty,omitzero"`
 	// Return only the requests on this machine.
 	MachineID OptUUID `json:",omitempty,omitzero"`
+	// Return only the requests for this project member.
+	UserID OptUUID `json:",omitempty,omitzero"`
+	// Include requests of other members the caller is authorized to approve; defaults to true.
+	IncludeDelegated OptBool `json:",omitempty,omitzero"`
 }
 
 func unpackListPrivilegeRequestsParams(packed middleware.Parameters) (params ListPrivilegeRequestsParams) {
@@ -7649,6 +8674,24 @@ func unpackListPrivilegeRequestsParams(packed middleware.Parameters) (params Lis
 		}
 		if v, ok := packed[key]; ok {
 			params.MachineID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.UserID = v.(OptUUID)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "include_delegated",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.IncludeDelegated = v.(OptBool)
 		}
 	}
 	return params
@@ -7895,6 +8938,93 @@ func decodeListPrivilegeRequestsParams(args [0]string, argsEscaped bool, r *http
 			Err:  err,
 		}
 	}
+	// Decode query: user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID.SetTo(paramsDotUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: include_delegated.
+	{
+		val := bool(true)
+		params.IncludeDelegated.SetTo(val)
+	}
+	// Decode query: include_delegated.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "include_delegated",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIncludeDelegatedVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIncludeDelegatedVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IncludeDelegated.SetTo(paramsDotIncludeDelegatedVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "include_delegated",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -7915,6 +9045,91 @@ func unpackListSessionParticipantsParams(packed middleware.Parameters) (params L
 }
 
 func decodeListSessionParticipantsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListSessionParticipantsParams, _ error) {
+	// Decode path: sessionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "sessionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.SessionId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     40,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[a-z0-9-]+$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.SessionId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "sessionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListSessionSharesParams is parameters of list-session-shares operation.
+type ListSessionSharesParams struct {
+	SessionId string
+}
+
+func unpackListSessionSharesParams(packed middleware.Parameters) (params ListSessionSharesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "sessionId",
+			In:   "path",
+		}
+		params.SessionId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeListSessionSharesParams(args [1]string, argsEscaped bool, r *http.Request) (params ListSessionSharesParams, _ error) {
 	// Decode path: sessionId.
 	if err := func() error {
 		param := args[0]
@@ -10738,6 +11953,71 @@ func decodeTerminateSessionParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
+// UpdateAccountDelegationParams is parameters of update-account-delegation operation.
+type UpdateAccountDelegationParams struct {
+	DelegationId uuid.UUID
+}
+
+func unpackUpdateAccountDelegationParams(packed middleware.Parameters) (params UpdateAccountDelegationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "delegationId",
+			In:   "path",
+		}
+		params.DelegationId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateAccountDelegationParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateAccountDelegationParams, _ error) {
+	// Decode path: delegationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "delegationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DelegationId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "delegationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UpdateDashboardParams is parameters of update-dashboard operation.
 type UpdateDashboardParams struct {
 	DashboardId uuid.UUID
@@ -11346,6 +12626,8 @@ func decodeUpdateMcpServerParams(args [2]string, argsEscaped bool, r *http.Reque
 // UpdatePrivilegeAutoApprovalParams is parameters of update-privilege-auto-approval operation.
 type UpdatePrivilegeAutoApprovalParams struct {
 	MachineId uuid.UUID
+	// Target project member; defaults to the caller.
+	UserID OptUUID `json:",omitempty,omitzero"`
 }
 
 func unpackUpdatePrivilegeAutoApprovalParams(packed middleware.Parameters) (params UpdatePrivilegeAutoApprovalParams) {
@@ -11356,10 +12638,20 @@ func unpackUpdatePrivilegeAutoApprovalParams(packed middleware.Parameters) (para
 		}
 		params.MachineId = packed[key].(uuid.UUID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.UserID = v.(OptUUID)
+		}
+	}
 	return params
 }
 
 func decodeUpdatePrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdatePrivilegeAutoApprovalParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: machineId.
 	if err := func() error {
 		param := args[0]
@@ -11402,6 +12694,47 @@ func decodeUpdatePrivilegeAutoApprovalParams(args [1]string, argsEscaped bool, r
 		return params, &ogenerrors.DecodeParamError{
 			Name: "machineId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: user_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotUserIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID.SetTo(paramsDotUserIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "query",
 			Err:  err,
 		}
 	}

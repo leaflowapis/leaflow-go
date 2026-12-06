@@ -18315,6 +18315,55 @@ func (s *OptNilReasoningEffort) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes RemoteSessionResource as json.
+func (o OptNilRemoteSessionResource) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes RemoteSessionResource from json.
+func (o *OptNilRemoteSessionResource) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilRemoteSessionResource to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v RemoteSessionResource
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilRemoteSessionResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilRemoteSessionResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SkillResourceFiles as json.
 func (o OptNilSkillResourceFiles) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -22421,11 +22470,18 @@ func (s *PresentationResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("fileDiff")
 		s.FileDiff.Encode(e)
 	}
+	{
+		if s.RemoteSession.Set {
+			e.FieldStart("remoteSession")
+			s.RemoteSession.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfPresentationResource = [2]string{
+var jsonFieldsNameOfPresentationResource = [3]string{
 	0: "type",
 	1: "fileDiff",
+	2: "remoteSession",
 }
 
 // Decode decodes PresentationResource from json.
@@ -22456,6 +22512,16 @@ func (s *PresentationResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fileDiff\"")
+			}
+		case "remoteSession":
+			if err := func() error {
+				s.RemoteSession.Reset()
+				if err := s.RemoteSession.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"remoteSession\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -22531,6 +22597,8 @@ func (s *PresentationResourceType) Decode(d *jx.Decoder) error {
 	switch PresentationResourceType(v) {
 	case PresentationResourceTypeFileDiff:
 		*s = PresentationResourceTypeFileDiff
+	case PresentationResourceTypeRemoteSession:
+		*s = PresentationResourceTypeRemoteSession
 	default:
 		*s = PresentationResourceType(v)
 	}
@@ -23287,6 +23355,119 @@ func (s *RemindFormResponseBody) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *RemindFormResponseBody) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *RemoteSessionResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *RemoteSessionResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("hostId")
+		e.Str(s.HostId)
+	}
+	{
+		e.FieldStart("sessionId")
+		e.Str(s.SessionId)
+	}
+}
+
+var jsonFieldsNameOfRemoteSessionResource = [2]string{
+	0: "hostId",
+	1: "sessionId",
+}
+
+// Decode decodes RemoteSessionResource from json.
+func (s *RemoteSessionResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode RemoteSessionResource to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "hostId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.HostId = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"hostId\"")
+			}
+		case "sessionId":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.SessionId = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sessionId\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode RemoteSessionResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfRemoteSessionResource) {
+					name = jsonFieldsNameOfRemoteSessionResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *RemoteSessionResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *RemoteSessionResource) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

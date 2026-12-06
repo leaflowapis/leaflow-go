@@ -129,6 +129,19 @@ func encodeCommitParticipantMigrationResponse(response *MigrationStep, w http.Re
 	return nil
 }
 
+func encodeCreateAccountDelegationResponse(response *AccountDelegationResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateDashboardResponse(response *DashboardDetailResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -239,6 +252,19 @@ func encodeCreateSessionResponse(response *SessionResource, w http.ResponseWrite
 	return nil
 }
 
+func encodeCreateSessionShareResponse(response *SessionShareResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateSubscriptionResponse(response *SubscriptionCheckoutResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
@@ -248,6 +274,12 @@ func encodeCreateSubscriptionResponse(response *SubscriptionCheckoutResponse, w 
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeDeleteAccountDelegationResponse(response *DeleteAccountDelegationNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
@@ -325,6 +357,12 @@ func encodeDeletePrivilegeAutoApprovalResponse(response *DeletePrivilegeAutoAppr
 	return nil
 }
 
+func encodeDeleteSessionShareResponse(response *DeleteSessionShareNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeDeleteSubscriptionResponse(response *DeleteSubscriptionResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -365,6 +403,19 @@ func encodeDenyPrivilegeRequestResponse(response *PrivilegeRequestResource, w ht
 }
 
 func encodeFindEnrollmentByPairingCodeResponse(response *FindEnrollmentResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetAccountDelegationResponse(response *AccountDelegationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -650,6 +701,19 @@ func encodeIssuePublicDashboardTicketResponse(response *PublicDashboardTicket, w
 	return nil
 }
 
+func encodeListAccountDelegationsResponse(response *AccountDelegationList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeListDashboardsResponse(response *DashboardList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -820,6 +884,19 @@ func encodeListPrivilegeRequestsResponse(response *PrivilegeRequestList, w http.
 }
 
 func encodeListSessionParticipantsResponse(response *ParticipantList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeListSessionSharesResponse(response *SessionShareList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1021,6 +1098,19 @@ func encodeStopMachineCommandResponse(response *MachineCommandResource, w http.R
 }
 
 func encodeTerminateSessionResponse(response *SessionResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdateAccountDelegationResponse(response *AccountDelegationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

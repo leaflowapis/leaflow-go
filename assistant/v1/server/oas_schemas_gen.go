@@ -11409,6 +11409,74 @@ func (o OptNilReasoningEffort) Or(d ReasoningEffort) ReasoningEffort {
 	return d
 }
 
+// NewOptNilRemoteSessionResource returns new OptNilRemoteSessionResource with value set to v.
+func NewOptNilRemoteSessionResource(v RemoteSessionResource) OptNilRemoteSessionResource {
+	return OptNilRemoteSessionResource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilRemoteSessionResource is optional nullable RemoteSessionResource.
+type OptNilRemoteSessionResource struct {
+	Value RemoteSessionResource
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilRemoteSessionResource was set.
+func (o OptNilRemoteSessionResource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilRemoteSessionResource) Reset() {
+	var v RemoteSessionResource
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilRemoteSessionResource) SetTo(v RemoteSessionResource) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilRemoteSessionResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilRemoteSessionResource) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v RemoteSessionResource
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilRemoteSessionResource) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilRemoteSessionResource) Get() (v RemoteSessionResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilRemoteSessionResource) Or(d RemoteSessionResource) RemoteSessionResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilSkillResourceFiles returns new OptNilSkillResourceFiles with value set to v.
 func NewOptNilSkillResourceFiles(v SkillResourceFiles) OptNilSkillResourceFiles {
 	return OptNilSkillResourceFiles{
@@ -14563,8 +14631,9 @@ func (s *PlatformResourceSetupMethod) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/PresentationResource
 type PresentationResource struct {
 	// Determines which of the remaining fields is populated.
-	Type     PresentationResourceType `json:"type"`
-	FileDiff NilFileDiffResource      `json:"fileDiff"`
+	Type          PresentationResourceType    `json:"type"`
+	FileDiff      NilFileDiffResource         `json:"fileDiff"`
+	RemoteSession OptNilRemoteSessionResource `json:"remoteSession"`
 }
 
 // GetType returns the value of Type.
@@ -14577,6 +14646,11 @@ func (s *PresentationResource) GetFileDiff() NilFileDiffResource {
 	return s.FileDiff
 }
 
+// GetRemoteSession returns the value of RemoteSession.
+func (s *PresentationResource) GetRemoteSession() OptNilRemoteSessionResource {
+	return s.RemoteSession
+}
+
 // SetType sets the value of Type.
 func (s *PresentationResource) SetType(val PresentationResourceType) {
 	s.Type = val
@@ -14587,17 +14661,24 @@ func (s *PresentationResource) SetFileDiff(val NilFileDiffResource) {
 	s.FileDiff = val
 }
 
+// SetRemoteSession sets the value of RemoteSession.
+func (s *PresentationResource) SetRemoteSession(val OptNilRemoteSessionResource) {
+	s.RemoteSession = val
+}
+
 // Determines which of the remaining fields is populated.
 type PresentationResourceType string
 
 const (
-	PresentationResourceTypeFileDiff PresentationResourceType = "file_diff"
+	PresentationResourceTypeFileDiff      PresentationResourceType = "file_diff"
+	PresentationResourceTypeRemoteSession PresentationResourceType = "remote_session"
 )
 
 // AllValues returns all PresentationResourceType values.
 func (PresentationResourceType) AllValues() []PresentationResourceType {
 	return []PresentationResourceType{
 		PresentationResourceTypeFileDiff,
+		PresentationResourceTypeRemoteSession,
 	}
 }
 
@@ -14605,6 +14686,8 @@ func (PresentationResourceType) AllValues() []PresentationResourceType {
 func (s PresentationResourceType) MarshalText() ([]byte, error) {
 	switch s {
 	case PresentationResourceTypeFileDiff:
+		return []byte(s), nil
+	case PresentationResourceTypeRemoteSession:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -14616,6 +14699,9 @@ func (s *PresentationResourceType) UnmarshalText(data []byte) error {
 	switch PresentationResourceType(data) {
 	case PresentationResourceTypeFileDiff:
 		*s = PresentationResourceTypeFileDiff
+		return nil
+	case PresentationResourceTypeRemoteSession:
+		*s = PresentationResourceTypeRemoteSession
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -14882,6 +14968,36 @@ func (s *RemindFormResponseBody) GetRemindedCount() int64 {
 // SetRemindedCount sets the value of RemindedCount.
 func (s *RemindFormResponseBody) SetRemindedCount(val int64) {
 	s.RemindedCount = val
+}
+
+// A remote host session associated with a tool call, allowing authorized readers to open or take over
+// it.
+// Ref: #/components/schemas/RemoteSessionResource
+type RemoteSessionResource struct {
+	// Identifier of the remote host running the session.
+	HostId string `json:"hostId"`
+	// Identifier of the remote session.
+	SessionId string `json:"sessionId"`
+}
+
+// GetHostId returns the value of HostId.
+func (s *RemoteSessionResource) GetHostId() string {
+	return s.HostId
+}
+
+// GetSessionId returns the value of SessionId.
+func (s *RemoteSessionResource) GetSessionId() string {
+	return s.SessionId
+}
+
+// SetHostId sets the value of HostId.
+func (s *RemoteSessionResource) SetHostId(val string) {
+	s.HostId = val
+}
+
+// SetSessionId sets the value of SessionId.
+func (s *RemoteSessionResource) SetSessionId(val string) {
+	s.SessionId = val
 }
 
 // RenewThreadPresenceNoContent is response for RenewThreadPresence operation.

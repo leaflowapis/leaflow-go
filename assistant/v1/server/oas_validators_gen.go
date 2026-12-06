@@ -6771,6 +6771,8 @@ func (s PresentationResourceType) Validate() error {
 	switch s {
 	case "file_diff":
 		return nil
+	case "remote_session":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

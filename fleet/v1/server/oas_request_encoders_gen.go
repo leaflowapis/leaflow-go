@@ -94,6 +94,20 @@ func encodeCommitParticipantMigrationRequest(
 	return nil
 }
 
+func encodeCreateAccountDelegationRequest(
+	req *CreateAccountDelegationRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateDashboardRequest(
 	req *CreateDashboardRequest,
 	r *http.Request,
@@ -208,6 +222,20 @@ func encodeCreatePeerConnectionCandidatesRequest(
 
 func encodeCreateSessionRequest(
 	req *CreateSessionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateSessionShareRequest(
+	req *CreateSessionShareRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -368,6 +396,20 @@ func encodeSetMachineGroupMembersRequest(
 
 func encodeSetMachineGroupsRequest(
 	req *SetMachineGroupsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateAccountDelegationRequest(
+	req *UpdateAccountDelegationRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

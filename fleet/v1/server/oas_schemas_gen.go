@@ -16,6 +16,275 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+// Capability delegated from one project member's account to another member or directory group.
+// Ref: #/components/schemas/AccountDelegationCapability
+type AccountDelegationCapability string
+
+const (
+	AccountDelegationCapabilitySessionView      AccountDelegationCapability = "session.view"
+	AccountDelegationCapabilitySessionControl   AccountDelegationCapability = "session.control"
+	AccountDelegationCapabilitySessionOpen      AccountDelegationCapability = "session.open"
+	AccountDelegationCapabilityPrivilegeApprove AccountDelegationCapability = "privilege.approve"
+)
+
+// AllValues returns all AccountDelegationCapability values.
+func (AccountDelegationCapability) AllValues() []AccountDelegationCapability {
+	return []AccountDelegationCapability{
+		AccountDelegationCapabilitySessionView,
+		AccountDelegationCapabilitySessionControl,
+		AccountDelegationCapabilitySessionOpen,
+		AccountDelegationCapabilityPrivilegeApprove,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AccountDelegationCapability) MarshalText() ([]byte, error) {
+	switch s {
+	case AccountDelegationCapabilitySessionView:
+		return []byte(s), nil
+	case AccountDelegationCapabilitySessionControl:
+		return []byte(s), nil
+	case AccountDelegationCapabilitySessionOpen:
+		return []byte(s), nil
+	case AccountDelegationCapabilityPrivilegeApprove:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AccountDelegationCapability) UnmarshalText(data []byte) error {
+	switch AccountDelegationCapability(data) {
+	case AccountDelegationCapabilitySessionView:
+		*s = AccountDelegationCapabilitySessionView
+		return nil
+	case AccountDelegationCapabilitySessionControl:
+		*s = AccountDelegationCapabilitySessionControl
+		return nil
+	case AccountDelegationCapabilitySessionOpen:
+		*s = AccountDelegationCapabilitySessionOpen
+		return nil
+	case AccountDelegationCapabilityPrivilegeApprove:
+		*s = AccountDelegationCapabilityPrivilegeApprove
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AccountDelegationDirection
+type AccountDelegationDirection string
+
+const (
+	AccountDelegationDirectionAll      AccountDelegationDirection = "all"
+	AccountDelegationDirectionGranted  AccountDelegationDirection = "granted"
+	AccountDelegationDirectionReceived AccountDelegationDirection = "received"
+)
+
+// AllValues returns all AccountDelegationDirection values.
+func (AccountDelegationDirection) AllValues() []AccountDelegationDirection {
+	return []AccountDelegationDirection{
+		AccountDelegationDirectionAll,
+		AccountDelegationDirectionGranted,
+		AccountDelegationDirectionReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AccountDelegationDirection) MarshalText() ([]byte, error) {
+	switch s {
+	case AccountDelegationDirectionAll:
+		return []byte(s), nil
+	case AccountDelegationDirectionGranted:
+		return []byte(s), nil
+	case AccountDelegationDirectionReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AccountDelegationDirection) UnmarshalText(data []byte) error {
+	switch AccountDelegationDirection(data) {
+	case AccountDelegationDirectionAll:
+		*s = AccountDelegationDirectionAll
+		return nil
+	case AccountDelegationDirectionGranted:
+		*s = AccountDelegationDirectionGranted
+		return nil
+	case AccountDelegationDirectionReceived:
+		*s = AccountDelegationDirectionReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AccountDelegationList
+type AccountDelegationList struct {
+	Items      []AccountDelegationResource `json:"items"`
+	TotalCount int64                       `json:"total_count"`
+	Page       int64                       `json:"page"`
+	PageSize   int64                       `json:"page_size"`
+}
+
+// GetItems returns the value of Items.
+func (s *AccountDelegationList) GetItems() []AccountDelegationResource {
+	return s.Items
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *AccountDelegationList) GetTotalCount() int64 {
+	return s.TotalCount
+}
+
+// GetPage returns the value of Page.
+func (s *AccountDelegationList) GetPage() int64 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *AccountDelegationList) GetPageSize() int64 {
+	return s.PageSize
+}
+
+// SetItems sets the value of Items.
+func (s *AccountDelegationList) SetItems(val []AccountDelegationResource) {
+	s.Items = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *AccountDelegationList) SetTotalCount(val int64) {
+	s.TotalCount = val
+}
+
+// SetPage sets the value of Page.
+func (s *AccountDelegationList) SetPage(val int64) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *AccountDelegationList) SetPageSize(val int64) {
+	s.PageSize = val
+}
+
+// Ref: #/components/schemas/AccountDelegationResource
+type AccountDelegationResource struct {
+	ID           uuid.UUID                `json:"id"`
+	Principal    NamedIdentity            `json:"principal"`
+	GranteeUser  NilNamedIdentity         `json:"grantee_user"`
+	GranteeGroup NilDirectoryGroupSummary `json:"grantee_group"`
+	// Optional machine scope; null applies to every machine in the project.
+	MachineID    NilUUID                       `json:"machine_id"`
+	Capabilities []AccountDelegationCapability `json:"capabilities"`
+	CreatedBy    NamedIdentity                 `json:"created_by"`
+	ExpiresAt    NilDateTime                   `json:"expires_at"`
+	CreatedAt    time.Time                     `json:"created_at"`
+	UpdatedAt    time.Time                     `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *AccountDelegationResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetPrincipal returns the value of Principal.
+func (s *AccountDelegationResource) GetPrincipal() NamedIdentity {
+	return s.Principal
+}
+
+// GetGranteeUser returns the value of GranteeUser.
+func (s *AccountDelegationResource) GetGranteeUser() NilNamedIdentity {
+	return s.GranteeUser
+}
+
+// GetGranteeGroup returns the value of GranteeGroup.
+func (s *AccountDelegationResource) GetGranteeGroup() NilDirectoryGroupSummary {
+	return s.GranteeGroup
+}
+
+// GetMachineID returns the value of MachineID.
+func (s *AccountDelegationResource) GetMachineID() NilUUID {
+	return s.MachineID
+}
+
+// GetCapabilities returns the value of Capabilities.
+func (s *AccountDelegationResource) GetCapabilities() []AccountDelegationCapability {
+	return s.Capabilities
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *AccountDelegationResource) GetCreatedBy() NamedIdentity {
+	return s.CreatedBy
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AccountDelegationResource) GetExpiresAt() NilDateTime {
+	return s.ExpiresAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AccountDelegationResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *AccountDelegationResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *AccountDelegationResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetPrincipal sets the value of Principal.
+func (s *AccountDelegationResource) SetPrincipal(val NamedIdentity) {
+	s.Principal = val
+}
+
+// SetGranteeUser sets the value of GranteeUser.
+func (s *AccountDelegationResource) SetGranteeUser(val NilNamedIdentity) {
+	s.GranteeUser = val
+}
+
+// SetGranteeGroup sets the value of GranteeGroup.
+func (s *AccountDelegationResource) SetGranteeGroup(val NilDirectoryGroupSummary) {
+	s.GranteeGroup = val
+}
+
+// SetMachineID sets the value of MachineID.
+func (s *AccountDelegationResource) SetMachineID(val NilUUID) {
+	s.MachineID = val
+}
+
+// SetCapabilities sets the value of Capabilities.
+func (s *AccountDelegationResource) SetCapabilities(val []AccountDelegationCapability) {
+	s.Capabilities = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *AccountDelegationResource) SetCreatedBy(val NamedIdentity) {
+	s.CreatedBy = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AccountDelegationResource) SetExpiresAt(val NilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AccountDelegationResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *AccountDelegationResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
 // Ref: #/components/schemas/AddMachineGroupMemberRequest
 type AddMachineGroupMemberRequest struct {
 	MachineID uuid.UUID `json:"machine_id"`
@@ -891,6 +1160,69 @@ func (s *CommandState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CreateAccountDelegationRequest
+type CreateAccountDelegationRequest struct {
+	// Target project member; mutually exclusive with `grantee_group_id`.
+	GranteeUserID OptUUID `json:"grantee_user_id"`
+	// Target project directory group; mutually exclusive with `grantee_user_id`.
+	GranteeGroupID OptUUID `json:"grantee_group_id"`
+	// Optional machine scope; null or omitted applies to all machines in the project.
+	MachineID    OptNilUUID                    `json:"machine_id"`
+	Capabilities []AccountDelegationCapability `json:"capabilities"`
+	// Optional expiration timestamp (UTC); null or omitted means until revoked.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+}
+
+// GetGranteeUserID returns the value of GranteeUserID.
+func (s *CreateAccountDelegationRequest) GetGranteeUserID() OptUUID {
+	return s.GranteeUserID
+}
+
+// GetGranteeGroupID returns the value of GranteeGroupID.
+func (s *CreateAccountDelegationRequest) GetGranteeGroupID() OptUUID {
+	return s.GranteeGroupID
+}
+
+// GetMachineID returns the value of MachineID.
+func (s *CreateAccountDelegationRequest) GetMachineID() OptNilUUID {
+	return s.MachineID
+}
+
+// GetCapabilities returns the value of Capabilities.
+func (s *CreateAccountDelegationRequest) GetCapabilities() []AccountDelegationCapability {
+	return s.Capabilities
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *CreateAccountDelegationRequest) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// SetGranteeUserID sets the value of GranteeUserID.
+func (s *CreateAccountDelegationRequest) SetGranteeUserID(val OptUUID) {
+	s.GranteeUserID = val
+}
+
+// SetGranteeGroupID sets the value of GranteeGroupID.
+func (s *CreateAccountDelegationRequest) SetGranteeGroupID(val OptUUID) {
+	s.GranteeGroupID = val
+}
+
+// SetMachineID sets the value of MachineID.
+func (s *CreateAccountDelegationRequest) SetMachineID(val OptNilUUID) {
+	s.MachineID = val
+}
+
+// SetCapabilities sets the value of Capabilities.
+func (s *CreateAccountDelegationRequest) SetCapabilities(val []AccountDelegationCapability) {
+	s.Capabilities = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *CreateAccountDelegationRequest) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
+}
+
 // Ref: #/components/schemas/CreateDashboardRequest
 type CreateDashboardRequest struct {
 	Name        string                      `json:"name"`
@@ -1401,13 +1733,23 @@ func (s *CreatePeerConnectionRequest) SetRelay(val OptBool) {
 
 // Ref: #/components/schemas/CreateSessionRequest
 type CreateSessionRequest struct {
-	MachineID uuid.UUID         `json:"machine_id"`
-	Desktop   OptDesktopOptions `json:"desktop"`
+	MachineID uuid.UUID `json:"machine_id"`
+	// Optional project member whose account the session runs as; defaults to the caller. Opening a session
+	// for another member requires a matching `session.open` delegation or `fleet:machines.login_as` on the
+	// machine, and the target member must hold `fleet:machines.login`. When the target holds
+	// `fleet:machines.admin`, the caller must also hold `fleet:machines.admin`.
+	UserID  OptUUID           `json:"user_id"`
+	Desktop OptDesktopOptions `json:"desktop"`
 }
 
 // GetMachineID returns the value of MachineID.
 func (s *CreateSessionRequest) GetMachineID() uuid.UUID {
 	return s.MachineID
+}
+
+// GetUserID returns the value of UserID.
+func (s *CreateSessionRequest) GetUserID() OptUUID {
+	return s.UserID
 }
 
 // GetDesktop returns the value of Desktop.
@@ -1420,9 +1762,65 @@ func (s *CreateSessionRequest) SetMachineID(val uuid.UUID) {
 	s.MachineID = val
 }
 
+// SetUserID sets the value of UserID.
+func (s *CreateSessionRequest) SetUserID(val OptUUID) {
+	s.UserID = val
+}
+
 // SetDesktop sets the value of Desktop.
 func (s *CreateSessionRequest) SetDesktop(val OptDesktopOptions) {
 	s.Desktop = val
+}
+
+// Ref: #/components/schemas/CreateSessionShareRequest
+type CreateSessionShareRequest struct {
+	// Project member to share the session with; mutually exclusive with `grantee_group_id`.
+	GranteeUserID OptUUID `json:"grantee_user_id"`
+	// Project directory group to share the session with; mutually exclusive with `grantee_user_id`.
+	GranteeGroupID OptUUID          `json:"grantee_group_id"`
+	Role           SessionShareRole `json:"role"`
+	// Optional expiration timestamp (UTC); null or omitted means until session close or revocation.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+}
+
+// GetGranteeUserID returns the value of GranteeUserID.
+func (s *CreateSessionShareRequest) GetGranteeUserID() OptUUID {
+	return s.GranteeUserID
+}
+
+// GetGranteeGroupID returns the value of GranteeGroupID.
+func (s *CreateSessionShareRequest) GetGranteeGroupID() OptUUID {
+	return s.GranteeGroupID
+}
+
+// GetRole returns the value of Role.
+func (s *CreateSessionShareRequest) GetRole() SessionShareRole {
+	return s.Role
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *CreateSessionShareRequest) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// SetGranteeUserID sets the value of GranteeUserID.
+func (s *CreateSessionShareRequest) SetGranteeUserID(val OptUUID) {
+	s.GranteeUserID = val
+}
+
+// SetGranteeGroupID sets the value of GranteeGroupID.
+func (s *CreateSessionShareRequest) SetGranteeGroupID(val OptUUID) {
+	s.GranteeGroupID = val
+}
+
+// SetRole sets the value of Role.
+func (s *CreateSessionShareRequest) SetRole(val SessionShareRole) {
+	s.Role = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *CreateSessionShareRequest) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
 }
 
 // Ref: #/components/schemas/CreateSubscriptionRequest
@@ -2281,6 +2679,9 @@ func (s *DashboardVisibilityPatch) SetShowRtt(val OptBool) {
 	s.ShowRtt = val
 }
 
+// DeleteAccountDelegationNoContent is response for DeleteAccountDelegation operation.
+type DeleteAccountDelegationNoContent struct{}
+
 // DeleteDashboardNoContent is response for DeleteDashboard operation.
 type DeleteDashboardNoContent struct{}
 
@@ -2310,6 +2711,9 @@ type DeletePeerConnectionNoContent struct{}
 
 // DeletePrivilegeAutoApprovalNoContent is response for DeletePrivilegeAutoApproval operation.
 type DeletePrivilegeAutoApprovalNoContent struct{}
+
+// DeleteSessionShareNoContent is response for DeleteSessionShare operation.
+type DeleteSessionShareNoContent struct{}
 
 // The updated project subscription state and the Billing cancellation ID.
 // Ref: #/components/schemas/DeleteSubscriptionResponse
@@ -2732,6 +3136,44 @@ func (s *DirectoryGroupResource) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *DirectoryGroupResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// Compact reference to a project directory POSIX group.
+// Ref: #/components/schemas/DirectoryGroupSummary
+type DirectoryGroupSummary struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
+	Gid  int64     `json:"gid"`
+}
+
+// GetID returns the value of ID.
+func (s *DirectoryGroupSummary) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *DirectoryGroupSummary) GetName() string {
+	return s.Name
+}
+
+// GetGid returns the value of Gid.
+func (s *DirectoryGroupSummary) GetGid() int64 {
+	return s.Gid
+}
+
+// SetID sets the value of ID.
+func (s *DirectoryGroupSummary) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *DirectoryGroupSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetGid sets the value of Gid.
+func (s *DirectoryGroupSummary) SetGid(val int64) {
+	s.Gid = val
 }
 
 type DirectoryName string
@@ -5737,6 +6179,51 @@ func (o NilDesktopState) Or(d DesktopState) DesktopState {
 	return d
 }
 
+// NewNilDirectoryGroupSummary returns new NilDirectoryGroupSummary with value set to v.
+func NewNilDirectoryGroupSummary(v DirectoryGroupSummary) NilDirectoryGroupSummary {
+	return NilDirectoryGroupSummary{
+		Value: v,
+	}
+}
+
+// NilDirectoryGroupSummary is nullable DirectoryGroupSummary.
+type NilDirectoryGroupSummary struct {
+	Value DirectoryGroupSummary
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDirectoryGroupSummary) SetTo(v DirectoryGroupSummary) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDirectoryGroupSummary) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDirectoryGroupSummary) SetToNull() {
+	o.Null = true
+	var v DirectoryGroupSummary
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDirectoryGroupSummary) Get() (v DirectoryGroupSummary, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDirectoryGroupSummary) Or(d DirectoryGroupSummary) DirectoryGroupSummary {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -5956,6 +6443,51 @@ func (o NilMcpServerFailure) Get() (v McpServerFailure, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilMcpServerFailure) Or(d McpServerFailure) McpServerFailure {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNamedIdentity returns new NilNamedIdentity with value set to v.
+func NewNilNamedIdentity(v NamedIdentity) NilNamedIdentity {
+	return NilNamedIdentity{
+		Value: v,
+	}
+}
+
+// NilNamedIdentity is nullable NamedIdentity.
+type NilNamedIdentity struct {
+	Value NamedIdentity
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilNamedIdentity) SetTo(v NamedIdentity) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilNamedIdentity) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilNamedIdentity) SetToNull() {
+	o.Null = true
+	var v NamedIdentity
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilNamedIdentity) Get() (v NamedIdentity, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilNamedIdentity) Or(d NamedIdentity) NamedIdentity {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6406,6 +6938,52 @@ func (s *OperatingSystem) SetVersionID(val string) {
 // SetPrettyName sets the value of PrettyName.
 func (s *OperatingSystem) SetPrettyName(val string) {
 	s.PrettyName = val
+}
+
+// NewOptAccountDelegationDirection returns new OptAccountDelegationDirection with value set to v.
+func NewOptAccountDelegationDirection(v AccountDelegationDirection) OptAccountDelegationDirection {
+	return OptAccountDelegationDirection{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAccountDelegationDirection is optional AccountDelegationDirection.
+type OptAccountDelegationDirection struct {
+	Value AccountDelegationDirection
+	Set   bool
+}
+
+// IsSet returns true if OptAccountDelegationDirection was set.
+func (o OptAccountDelegationDirection) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAccountDelegationDirection) Reset() {
+	var v AccountDelegationDirection
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAccountDelegationDirection) SetTo(v AccountDelegationDirection) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAccountDelegationDirection) Get() (v AccountDelegationDirection, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAccountDelegationDirection) Or(d AccountDelegationDirection) AccountDelegationDirection {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
 }
 
 // NewOptBool returns new OptBool with value set to v.
@@ -7374,6 +7952,120 @@ func (o OptMcpTransport) Or(d McpTransport) McpTransport {
 	return d
 }
 
+// NewOptNamedIdentity returns new OptNamedIdentity with value set to v.
+func NewOptNamedIdentity(v NamedIdentity) OptNamedIdentity {
+	return OptNamedIdentity{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNamedIdentity is optional NamedIdentity.
+type OptNamedIdentity struct {
+	Value NamedIdentity
+	Set   bool
+}
+
+// IsSet returns true if OptNamedIdentity was set.
+func (o OptNamedIdentity) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNamedIdentity) Reset() {
+	var v NamedIdentity
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNamedIdentity) SetTo(v NamedIdentity) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNamedIdentity) Get() (v NamedIdentity, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNamedIdentity) Or(d NamedIdentity) NamedIdentity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilDateTime returns new OptNilDateTime with value set to v.
+func NewOptNilDateTime(v time.Time) OptNilDateTime {
+	return OptNilDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilDateTime is optional nullable time.Time.
+type OptNilDateTime struct {
+	Value time.Time
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilDateTime was set.
+func (o OptNilDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilDateTime) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilDateTime) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilDateTime) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilDateTime) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilMachineCommandResource returns new OptNilMachineCommandResource with value set to v.
 func NewOptNilMachineCommandResource(v MachineCommandResource) OptNilMachineCommandResource {
 	return OptNilMachineCommandResource{
@@ -7710,6 +8402,52 @@ func (o OptPrivilegeRequestState) Get() (v PrivilegeRequestState, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPrivilegeRequestState) Or(d PrivilegeRequestState) PrivilegeRequestState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSessionAccessLevel returns new OptSessionAccessLevel with value set to v.
+func NewOptSessionAccessLevel(v SessionAccessLevel) OptSessionAccessLevel {
+	return OptSessionAccessLevel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSessionAccessLevel is optional SessionAccessLevel.
+type OptSessionAccessLevel struct {
+	Value SessionAccessLevel
+	Set   bool
+}
+
+// IsSet returns true if OptSessionAccessLevel was set.
+func (o OptSessionAccessLevel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSessionAccessLevel) Reset() {
+	var v SessionAccessLevel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSessionAccessLevel) SetTo(v SessionAccessLevel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSessionAccessLevel) Get() (v SessionAccessLevel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSessionAccessLevel) Or(d SessionAccessLevel) SessionAccessLevel {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9008,9 +9746,11 @@ func (s *PrivilegeAutoApprovalMode) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/PrivilegeAutoApprovalResource
 type PrivilegeAutoApprovalResource struct {
-	ID        uuid.UUID                 `json:"id"`
-	MachineID uuid.UUID                 `json:"machine_id"`
-	Mode      PrivilegeAutoApprovalMode `json:"mode"`
+	ID        uuid.UUID `json:"id"`
+	MachineID uuid.UUID `json:"machine_id"`
+	// The project member this automatic approval applies to.
+	User OptNamedIdentity          `json:"user"`
+	Mode PrivilegeAutoApprovalMode `json:"mode"`
 	// When the automatic approval ends; null for one that lasts until removed.
 	ExpiresAt NilDateTime `json:"expires_at"`
 	CreatedAt time.Time   `json:"created_at"`
@@ -9025,6 +9765,11 @@ func (s *PrivilegeAutoApprovalResource) GetID() uuid.UUID {
 // GetMachineID returns the value of MachineID.
 func (s *PrivilegeAutoApprovalResource) GetMachineID() uuid.UUID {
 	return s.MachineID
+}
+
+// GetUser returns the value of User.
+func (s *PrivilegeAutoApprovalResource) GetUser() OptNamedIdentity {
+	return s.User
 }
 
 // GetMode returns the value of Mode.
@@ -9055,6 +9800,11 @@ func (s *PrivilegeAutoApprovalResource) SetID(val uuid.UUID) {
 // SetMachineID sets the value of MachineID.
 func (s *PrivilegeAutoApprovalResource) SetMachineID(val uuid.UUID) {
 	s.MachineID = val
+}
+
+// SetUser sets the value of User.
+func (s *PrivilegeAutoApprovalResource) SetUser(val OptNamedIdentity) {
+	s.User = val
 }
 
 // SetMode sets the value of Mode.
@@ -9181,6 +9931,8 @@ func (s *PrivilegeRequestList) SetPageSize(val int64) {
 type PrivilegeRequestResource struct {
 	ID        uuid.UUID `json:"id"`
 	MachineID uuid.UUID `json:"machine_id"`
+	// The project member whose account asked to become root.
+	User OptNamedIdentity `json:"user"`
 	// The session the asking program runs in; null when it runs in none, such as after an SSH login.
 	SessionID NilString `json:"session_id"`
 	// The account that asks to become root.
@@ -9214,6 +9966,11 @@ func (s *PrivilegeRequestResource) GetID() uuid.UUID {
 // GetMachineID returns the value of MachineID.
 func (s *PrivilegeRequestResource) GetMachineID() uuid.UUID {
 	return s.MachineID
+}
+
+// GetUser returns the value of User.
+func (s *PrivilegeRequestResource) GetUser() OptNamedIdentity {
+	return s.User
 }
 
 // GetSessionID returns the value of SessionID.
@@ -9284,6 +10041,11 @@ func (s *PrivilegeRequestResource) SetID(val uuid.UUID) {
 // SetMachineID sets the value of MachineID.
 func (s *PrivilegeRequestResource) SetMachineID(val uuid.UUID) {
 	s.MachineID = val
+}
+
+// SetUser sets the value of User.
+func (s *PrivilegeRequestResource) SetUser(val OptNamedIdentity) {
+	s.User = val
 }
 
 // SetSessionID sets the value of SessionID.
@@ -10523,6 +11285,63 @@ func (s *SendMcpRequestResponseResponse) init() SendMcpRequestResponseResponse {
 	return m
 }
 
+// Effective access level of a caller to a session (`owner`, `control`, `view`, or `none`).
+// Ref: #/components/schemas/SessionAccessLevel
+type SessionAccessLevel string
+
+const (
+	SessionAccessLevelNone    SessionAccessLevel = "none"
+	SessionAccessLevelView    SessionAccessLevel = "view"
+	SessionAccessLevelControl SessionAccessLevel = "control"
+	SessionAccessLevelOwner   SessionAccessLevel = "owner"
+)
+
+// AllValues returns all SessionAccessLevel values.
+func (SessionAccessLevel) AllValues() []SessionAccessLevel {
+	return []SessionAccessLevel{
+		SessionAccessLevelNone,
+		SessionAccessLevelView,
+		SessionAccessLevelControl,
+		SessionAccessLevelOwner,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SessionAccessLevel) MarshalText() ([]byte, error) {
+	switch s {
+	case SessionAccessLevelNone:
+		return []byte(s), nil
+	case SessionAccessLevelView:
+		return []byte(s), nil
+	case SessionAccessLevelControl:
+		return []byte(s), nil
+	case SessionAccessLevelOwner:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SessionAccessLevel) UnmarshalText(data []byte) error {
+	switch SessionAccessLevel(data) {
+	case SessionAccessLevelNone:
+		*s = SessionAccessLevelNone
+		return nil
+	case SessionAccessLevelView:
+		*s = SessionAccessLevelView
+		return nil
+	case SessionAccessLevelControl:
+		*s = SessionAccessLevelControl
+		return nil
+	case SessionAccessLevelOwner:
+		*s = SessionAccessLevelOwner
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Why a session ended. `close_requested` and `terminate_requested` follow a request; `logout` the user
 // logged out, such as when the shell of a terminal session exited; `disconnected_timeout`,
 // `no_participant_timeout` and `max_lifetime` a time limit passed; `display_exit` and `process_lost`
@@ -10752,6 +11571,8 @@ type SessionResource struct {
 	CloseReason NilSessionCloseReason `json:"close_reason"`
 	CreatedAt   time.Time             `json:"created_at"`
 	ClosedAt    NilDateTime           `json:"closed_at"`
+	// Effective access level of the authenticated caller to this session.
+	CallerAccess OptSessionAccessLevel `json:"caller_access"`
 }
 
 // GetID returns the value of ID.
@@ -10809,6 +11630,11 @@ func (s *SessionResource) GetClosedAt() NilDateTime {
 	return s.ClosedAt
 }
 
+// GetCallerAccess returns the value of CallerAccess.
+func (s *SessionResource) GetCallerAccess() OptSessionAccessLevel {
+	return s.CallerAccess
+}
+
 // SetID sets the value of ID.
 func (s *SessionResource) SetID(val string) {
 	s.ID = val
@@ -10862,6 +11688,172 @@ func (s *SessionResource) SetCreatedAt(val time.Time) {
 // SetClosedAt sets the value of ClosedAt.
 func (s *SessionResource) SetClosedAt(val NilDateTime) {
 	s.ClosedAt = val
+}
+
+// SetCallerAccess sets the value of CallerAccess.
+func (s *SessionResource) SetCallerAccess(val OptSessionAccessLevel) {
+	s.CallerAccess = val
+}
+
+// Ref: #/components/schemas/SessionShareList
+type SessionShareList struct {
+	Items []SessionShareResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *SessionShareList) GetItems() []SessionShareResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *SessionShareList) SetItems(val []SessionShareResource) {
+	s.Items = val
+}
+
+// Ref: #/components/schemas/SessionShareResource
+type SessionShareResource struct {
+	ID           uuid.UUID                `json:"id"`
+	SessionID    string                   `json:"session_id"`
+	GranteeUser  NilNamedIdentity         `json:"grantee_user"`
+	GranteeGroup NilDirectoryGroupSummary `json:"grantee_group"`
+	Role         SessionShareRole         `json:"role"`
+	CreatedBy    NamedIdentity            `json:"created_by"`
+	ExpiresAt    NilDateTime              `json:"expires_at"`
+	CreatedAt    time.Time                `json:"created_at"`
+	UpdatedAt    time.Time                `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *SessionShareResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetSessionID returns the value of SessionID.
+func (s *SessionShareResource) GetSessionID() string {
+	return s.SessionID
+}
+
+// GetGranteeUser returns the value of GranteeUser.
+func (s *SessionShareResource) GetGranteeUser() NilNamedIdentity {
+	return s.GranteeUser
+}
+
+// GetGranteeGroup returns the value of GranteeGroup.
+func (s *SessionShareResource) GetGranteeGroup() NilDirectoryGroupSummary {
+	return s.GranteeGroup
+}
+
+// GetRole returns the value of Role.
+func (s *SessionShareResource) GetRole() SessionShareRole {
+	return s.Role
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *SessionShareResource) GetCreatedBy() NamedIdentity {
+	return s.CreatedBy
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SessionShareResource) GetExpiresAt() NilDateTime {
+	return s.ExpiresAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SessionShareResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SessionShareResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SessionShareResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetSessionID sets the value of SessionID.
+func (s *SessionShareResource) SetSessionID(val string) {
+	s.SessionID = val
+}
+
+// SetGranteeUser sets the value of GranteeUser.
+func (s *SessionShareResource) SetGranteeUser(val NilNamedIdentity) {
+	s.GranteeUser = val
+}
+
+// SetGranteeGroup sets the value of GranteeGroup.
+func (s *SessionShareResource) SetGranteeGroup(val NilDirectoryGroupSummary) {
+	s.GranteeGroup = val
+}
+
+// SetRole sets the value of Role.
+func (s *SessionShareResource) SetRole(val SessionShareRole) {
+	s.Role = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *SessionShareResource) SetCreatedBy(val NamedIdentity) {
+	s.CreatedBy = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SessionShareResource) SetExpiresAt(val NilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SessionShareResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SessionShareResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Access level granted by a session share (`view` for read-only, `control` for interactive).
+// Ref: #/components/schemas/SessionShareRole
+type SessionShareRole string
+
+const (
+	SessionShareRoleView    SessionShareRole = "view"
+	SessionShareRoleControl SessionShareRole = "control"
+)
+
+// AllValues returns all SessionShareRole values.
+func (SessionShareRole) AllValues() []SessionShareRole {
+	return []SessionShareRole{
+		SessionShareRoleView,
+		SessionShareRoleControl,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SessionShareRole) MarshalText() ([]byte, error) {
+	switch s {
+	case SessionShareRoleView:
+		return []byte(s), nil
+	case SessionShareRoleControl:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SessionShareRole) UnmarshalText(data []byte) error {
+	switch SessionShareRole(data) {
+	case SessionShareRoleView:
+		*s = SessionShareRoleView
+		return nil
+	case SessionShareRoleControl:
+		*s = SessionShareRoleControl
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // `opening` starts; `open` runs; `closing` is ending; `closed` has ended.
@@ -11860,6 +12852,33 @@ func (s *ToolListUnavailableSourcesItemSource) UnmarshalText(data []byte) error 
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/UpdateAccountDelegationRequest
+type UpdateAccountDelegationRequest struct {
+	Capabilities []AccountDelegationCapability `json:"capabilities"`
+	// Optional new expiration timestamp (UTC); pass null to clear expiration.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+}
+
+// GetCapabilities returns the value of Capabilities.
+func (s *UpdateAccountDelegationRequest) GetCapabilities() []AccountDelegationCapability {
+	return s.Capabilities
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *UpdateAccountDelegationRequest) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// SetCapabilities sets the value of Capabilities.
+func (s *UpdateAccountDelegationRequest) SetCapabilities(val []AccountDelegationCapability) {
+	s.Capabilities = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *UpdateAccountDelegationRequest) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
 }
 
 // Ref: #/components/schemas/UpdateDashboardRequest

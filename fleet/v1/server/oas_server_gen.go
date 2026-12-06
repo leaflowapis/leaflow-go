@@ -115,6 +115,15 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, req *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
+	// CreateAccountDelegation implements create-account-delegation operation.
+	//
+	// Delegates selected session or privilege-approval capabilities on the caller's own account in the
+	// current project (optionally limited to a single machine) to another active project member or
+	// directory group. Provide exactly one of `grantee_user_id` or `grantee_group_id`. Explicit IAM deny
+	// rules on the grantee always take precedence over delegations.
+	//
+	// POST /api/v1/directory/delegations
+	CreateAccountDelegation(ctx context.Context, req *CreateAccountDelegationRequest) (*AccountDelegationResource, error)
 	// CreateDashboard implements create-dashboard operation.
 	//
 	// Creates a custom monitoring dashboard in the current project. A project may have at most 50
@@ -294,6 +303,14 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, req *CreateSessionRequest) (*SessionResource, error)
+	// CreateSessionShare implements create-session-share operation.
+	//
+	// Grants a project member or directory group `view` or `control` access to an open session, optionally
+	// until `expires_at`. Creating a share for the same grantee replaces its role and expiration.
+	// Available to the session owner and callers holding `fleet:sessions.manage`.
+	//
+	// POST /api/v1/sessions/{sessionId}/shares
+	CreateSessionShare(ctx context.Context, req *CreateSessionShareRequest, params CreateSessionShareParams) (*SessionShareResource, error)
 	// CreateSubscription implements create-subscription operation.
 	//
 	// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
@@ -309,6 +326,14 @@ type Handler interface {
 	//
 	// POST /api/v1/subscription
 	CreateSubscription(ctx context.Context, req *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
+	// DeleteAccountDelegation implements delete-account-delegation operation.
+	//
+	// Deletes an account delegation granted by the caller (or any project delegation when the caller holds
+	// `fleet:directory.manage`). Deleting one that does not exist succeeds. Active participants relying on
+	// the revoked delegation are detached immediately.
+	//
+	// DELETE /api/v1/directory/delegations/{delegationId}
+	DeleteAccountDelegation(ctx context.Context, params DeleteAccountDelegationParams) error
 	// DeleteDashboard implements delete-dashboard operation.
 	//
 	// Permanently deletes a custom dashboard and revokes any active public sharing stream.
@@ -405,11 +430,18 @@ type Handler interface {
 	DeletePeerConnection(ctx context.Context, params DeletePeerConnectionParams) error
 	// DeletePrivilegeAutoApproval implements delete-privilege-auto-approval operation.
 	//
-	// Removes it: the caller is asked about every later privilege request on the machine. Removing one
-	// that does not exist succeeds.
+	// Removes it: the target member (or their authorized approvers) is asked about every later privilege
+	// request on the machine. Removing one that does not exist succeeds.
 	//
 	// DELETE /api/v1/machines/{machineId}/privilege-auto-approval
 	DeletePrivilegeAutoApproval(ctx context.Context, params DeletePrivilegeAutoApprovalParams) error
+	// DeleteSessionShare implements delete-session-share operation.
+	//
+	// Removes a share from the session and detaches any participant whose effective access is no longer
+	// covered. Available to the session owner and callers holding `fleet:sessions.manage`.
+	//
+	// DELETE /api/v1/sessions/{sessionId}/shares/{shareId}
+	DeleteSessionShare(ctx context.Context, params DeleteSessionShareParams) error
 	// DeleteSubscription implements delete-subscription operation.
 	//
 	// Immediately cancels the current project's active or suspended paid plan subscription in Billing and
@@ -459,6 +491,12 @@ type Handler interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
+	// GetAccountDelegation implements get-account-delegation operation.
+	//
+	// Returns a single account delegation visible to the caller.
+	//
+	// GET /api/v1/directory/delegations/{delegationId}
+	GetAccountDelegation(ctx context.Context, params GetAccountDelegationParams) (*AccountDelegationResource, error)
 	// GetDashboard implements get-dashboard operation.
 	//
 	// Returns the dashboard metadata, visibility policy, and ordered active machines.
@@ -648,6 +686,15 @@ type Handler interface {
 	//
 	// POST /api/v1/public/dashboards/{shareToken}/ticket
 	IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (*PublicDashboardTicket, error)
+	// ListAccountDelegations implements list-account-delegations operation.
+	//
+	// Returns project-scoped account delegations visible to the caller: delegations granted by the caller,
+	// delegations received by the caller directly or through a directory group, or all project delegations
+	// for callers holding `fleet:directory.manage`. Expired delegations are omitted by default unless
+	// `include_expired` is true.
+	//
+	// GET /api/v1/directory/delegations
+	ListAccountDelegations(ctx context.Context, params ListAccountDelegationsParams) (*AccountDelegationList, error)
 	// ListDashboards implements list-dashboards operation.
 	//
 	// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
@@ -727,15 +774,17 @@ type Handler interface {
 	ListPlans(ctx context.Context) (*PlanList, error)
 	// ListPrivilegeAutoApprovals implements list-privilege-auto-approvals operation.
 	//
-	// Returns the caller's automatic approvals on the machines of the current project that are in effect,
-	// the most recently set first.
+	// Returns the target member's automatic approvals on the machines of the current project that are in
+	// effect, the most recently set first. Defaults to the caller.
 	//
 	// GET /api/v1/privilege-auto-approvals
 	ListPrivilegeAutoApprovals(ctx context.Context, params ListPrivilegeAutoApprovalsParams) (*PrivilegeAutoApprovalList, error)
 	// ListPrivilegeRequests implements list-privilege-requests operation.
 	//
-	// Returns the caller's privilege requests on the project's machines, newest first. Requests are kept
-	// for 30 days.
+	// Returns privilege requests on the project's machines for the caller's own account and, when
+	// `include_delegated` is true (default), requests the caller is authorized to decide via a
+	// `privilege.approve` delegation or machine-level `fleet:privilege.approve` (subject to
+	// `fleet:machines.admin` parity). Newest first; requests are kept for 30 days.
 	//
 	// GET /api/v1/privilege-requests
 	ListPrivilegeRequests(ctx context.Context, params ListPrivilegeRequestsParams) (*PrivilegeRequestList, error)
@@ -745,6 +794,13 @@ type Handler interface {
 	//
 	// GET /api/v1/sessions/{sessionId}/participants
 	ListSessionParticipants(ctx context.Context, params ListSessionParticipantsParams) (*ParticipantList, error)
+	// ListSessionShares implements list-session-shares operation.
+	//
+	// Returns the active shares configured on a session. Available to the session owner and callers
+	// holding `fleet:sessions.manage` on the session's machine.
+	//
+	// GET /api/v1/sessions/{sessionId}/shares
+	ListSessionShares(ctx context.Context, params ListSessionSharesParams) (*SessionShareList, error)
 	// ListSessions implements list-sessions operation.
 	//
 	// Returns the sessions of the current project's machines, newest first. Closed sessions are omitted
@@ -993,6 +1049,13 @@ type Handler interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
+	// UpdateAccountDelegation implements update-account-delegation operation.
+	//
+	// Updates the capabilities or expiration time of a delegation granted by the caller. Participants
+	// whose effective rights are no longer covered are ended immediately.
+	//
+	// PATCH /api/v1/directory/delegations/{delegationId}
+	UpdateAccountDelegation(ctx context.Context, req *UpdateAccountDelegationRequest, params UpdateAccountDelegationParams) (*AccountDelegationResource, error)
 	// UpdateDashboard implements update-dashboard operation.
 	//
 	// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
@@ -1091,12 +1154,14 @@ type Handler interface {
 	UpdateMcpServer(ctx context.Context, req *UpdateMcpServerRequest, params UpdateMcpServerParams) (*UpdateMcpServerResponse, error)
 	// UpdatePrivilegeAutoApproval implements update-privilege-auto-approval operation.
 	//
-	// Has the caller's privilege requests on the machine decided without asking them, in `mode`, until
-	// `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic approval.
-	// `automatic_review` is recommended; with `always_approve` any program that runs as the account
-	// becomes root without anyone being asked. It applies to the caller's own account only, which is
-	// created if the caller has none yet, and only while they may become root on the machine. Fails with
-	// `INVALID_ARGUMENT` when `expires_at` has passed.
+	// Has the target member's privilege requests on the machine decided without asking them, in `mode`,
+	// until `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic
+	// approval. `automatic_review` is recommended; with `always_approve` any program that runs as the
+	// account becomes root without anyone being asked. Defaults to the caller's own account (created if
+	// absent) and applies only while the account may become root on the machine. Acting on another
+	// member's account requires a `privilege.approve` delegation or machine-level
+	// `fleet:privilege.approve`, plus `fleet:machines.admin` on the machine. Fails with `INVALID_ARGUMENT`
+	// when `expires_at` has passed.
 	//
 	// PUT /api/v1/machines/{machineId}/privilege-auto-approval
 	UpdatePrivilegeAutoApproval(ctx context.Context, req *UpdatePrivilegeAutoApprovalRequest, params UpdatePrivilegeAutoApprovalParams) (*PrivilegeAutoApprovalResource, error)

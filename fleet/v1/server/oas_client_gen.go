@@ -136,6 +136,15 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}/participants/{participantId}:commitMigration
 	CommitParticipantMigration(ctx context.Context, request *MigrationStep, params CommitParticipantMigrationParams) (*MigrationStep, error)
+	// CreateAccountDelegation invokes create-account-delegation operation.
+	//
+	// Delegates selected session or privilege-approval capabilities on the caller's own account in the
+	// current project (optionally limited to a single machine) to another active project member or
+	// directory group. Provide exactly one of `grantee_user_id` or `grantee_group_id`. Explicit IAM deny
+	// rules on the grantee always take precedence over delegations.
+	//
+	// POST /api/v1/directory/delegations
+	CreateAccountDelegation(ctx context.Context, request *CreateAccountDelegationRequest) (*AccountDelegationResource, error)
 	// CreateDashboard invokes create-dashboard operation.
 	//
 	// Creates a custom monitoring dashboard in the current project. A project may have at most 50
@@ -315,6 +324,14 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions
 	CreateSession(ctx context.Context, request *CreateSessionRequest) (*SessionResource, error)
+	// CreateSessionShare invokes create-session-share operation.
+	//
+	// Grants a project member or directory group `view` or `control` access to an open session, optionally
+	// until `expires_at`. Creating a share for the same grantee replaces its role and expiration.
+	// Available to the session owner and callers holding `fleet:sessions.manage`.
+	//
+	// POST /api/v1/sessions/{sessionId}/shares
+	CreateSessionShare(ctx context.Context, request *CreateSessionShareRequest, params CreateSessionShareParams) (*SessionShareResource, error)
 	// CreateSubscription invokes create-subscription operation.
 	//
 	// Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
@@ -330,6 +347,14 @@ type Invoker interface {
 	//
 	// POST /api/v1/subscription
 	CreateSubscription(ctx context.Context, request *CreateSubscriptionRequest) (*SubscriptionCheckoutResponse, error)
+	// DeleteAccountDelegation invokes delete-account-delegation operation.
+	//
+	// Deletes an account delegation granted by the caller (or any project delegation when the caller holds
+	// `fleet:directory.manage`). Deleting one that does not exist succeeds. Active participants relying on
+	// the revoked delegation are detached immediately.
+	//
+	// DELETE /api/v1/directory/delegations/{delegationId}
+	DeleteAccountDelegation(ctx context.Context, params DeleteAccountDelegationParams) error
 	// DeleteDashboard invokes delete-dashboard operation.
 	//
 	// Permanently deletes a custom dashboard and revokes any active public sharing stream.
@@ -426,11 +451,18 @@ type Invoker interface {
 	DeletePeerConnection(ctx context.Context, params DeletePeerConnectionParams) error
 	// DeletePrivilegeAutoApproval invokes delete-privilege-auto-approval operation.
 	//
-	// Removes it: the caller is asked about every later privilege request on the machine. Removing one
-	// that does not exist succeeds.
+	// Removes it: the target member (or their authorized approvers) is asked about every later privilege
+	// request on the machine. Removing one that does not exist succeeds.
 	//
 	// DELETE /api/v1/machines/{machineId}/privilege-auto-approval
 	DeletePrivilegeAutoApproval(ctx context.Context, params DeletePrivilegeAutoApprovalParams) error
+	// DeleteSessionShare invokes delete-session-share operation.
+	//
+	// Removes a share from the session and detaches any participant whose effective access is no longer
+	// covered. Available to the session owner and callers holding `fleet:sessions.manage`.
+	//
+	// DELETE /api/v1/sessions/{sessionId}/shares/{shareId}
+	DeleteSessionShare(ctx context.Context, params DeleteSessionShareParams) error
 	// DeleteSubscription invokes delete-subscription operation.
 	//
 	// Immediately cancels the current project's active or suspended paid plan subscription in Billing and
@@ -480,6 +512,12 @@ type Invoker interface {
 	//
 	// GET /api/v1/enrollments:find
 	FindEnrollmentByPairingCode(ctx context.Context, params FindEnrollmentByPairingCodeParams) (*FindEnrollmentResponse, error)
+	// GetAccountDelegation invokes get-account-delegation operation.
+	//
+	// Returns a single account delegation visible to the caller.
+	//
+	// GET /api/v1/directory/delegations/{delegationId}
+	GetAccountDelegation(ctx context.Context, params GetAccountDelegationParams) (*AccountDelegationResource, error)
 	// GetDashboard invokes get-dashboard operation.
 	//
 	// Returns the dashboard metadata, visibility policy, and ordered active machines.
@@ -669,6 +707,15 @@ type Invoker interface {
 	//
 	// POST /api/v1/public/dashboards/{shareToken}/ticket
 	IssuePublicDashboardTicket(ctx context.Context, params IssuePublicDashboardTicketParams) (*PublicDashboardTicket, error)
+	// ListAccountDelegations invokes list-account-delegations operation.
+	//
+	// Returns project-scoped account delegations visible to the caller: delegations granted by the caller,
+	// delegations received by the caller directly or through a directory group, or all project delegations
+	// for callers holding `fleet:directory.manage`. Expired delegations are omitted by default unless
+	// `include_expired` is true.
+	//
+	// GET /api/v1/directory/delegations
+	ListAccountDelegations(ctx context.Context, params ListAccountDelegationsParams) (*AccountDelegationList, error)
 	// ListDashboards invokes list-dashboards operation.
 	//
 	// Returns the custom monitoring dashboards of the current project, ordered by `sort_order` ascending
@@ -748,15 +795,17 @@ type Invoker interface {
 	ListPlans(ctx context.Context) (*PlanList, error)
 	// ListPrivilegeAutoApprovals invokes list-privilege-auto-approvals operation.
 	//
-	// Returns the caller's automatic approvals on the machines of the current project that are in effect,
-	// the most recently set first.
+	// Returns the target member's automatic approvals on the machines of the current project that are in
+	// effect, the most recently set first. Defaults to the caller.
 	//
 	// GET /api/v1/privilege-auto-approvals
 	ListPrivilegeAutoApprovals(ctx context.Context, params ListPrivilegeAutoApprovalsParams) (*PrivilegeAutoApprovalList, error)
 	// ListPrivilegeRequests invokes list-privilege-requests operation.
 	//
-	// Returns the caller's privilege requests on the project's machines, newest first. Requests are kept
-	// for 30 days.
+	// Returns privilege requests on the project's machines for the caller's own account and, when
+	// `include_delegated` is true (default), requests the caller is authorized to decide via a
+	// `privilege.approve` delegation or machine-level `fleet:privilege.approve` (subject to
+	// `fleet:machines.admin` parity). Newest first; requests are kept for 30 days.
 	//
 	// GET /api/v1/privilege-requests
 	ListPrivilegeRequests(ctx context.Context, params ListPrivilegeRequestsParams) (*PrivilegeRequestList, error)
@@ -766,6 +815,13 @@ type Invoker interface {
 	//
 	// GET /api/v1/sessions/{sessionId}/participants
 	ListSessionParticipants(ctx context.Context, params ListSessionParticipantsParams) (*ParticipantList, error)
+	// ListSessionShares invokes list-session-shares operation.
+	//
+	// Returns the active shares configured on a session. Available to the session owner and callers
+	// holding `fleet:sessions.manage` on the session's machine.
+	//
+	// GET /api/v1/sessions/{sessionId}/shares
+	ListSessionShares(ctx context.Context, params ListSessionSharesParams) (*SessionShareList, error)
 	// ListSessions invokes list-sessions operation.
 	//
 	// Returns the sessions of the current project's machines, newest first. Closed sessions are omitted
@@ -1014,6 +1070,13 @@ type Invoker interface {
 	//
 	// POST /api/v1/sessions/{sessionId}:terminate
 	TerminateSession(ctx context.Context, params TerminateSessionParams) (*SessionResource, error)
+	// UpdateAccountDelegation invokes update-account-delegation operation.
+	//
+	// Updates the capabilities or expiration time of a delegation granted by the caller. Participants
+	// whose effective rights are no longer covered are ended immediately.
+	//
+	// PATCH /api/v1/directory/delegations/{delegationId}
+	UpdateAccountDelegation(ctx context.Context, request *UpdateAccountDelegationRequest, params UpdateAccountDelegationParams) (*AccountDelegationResource, error)
 	// UpdateDashboard invokes update-dashboard operation.
 	//
 	// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
@@ -1112,12 +1175,14 @@ type Invoker interface {
 	UpdateMcpServer(ctx context.Context, request *UpdateMcpServerRequest, params UpdateMcpServerParams) (*UpdateMcpServerResponse, error)
 	// UpdatePrivilegeAutoApproval invokes update-privilege-auto-approval operation.
 	//
-	// Has the caller's privilege requests on the machine decided without asking them, in `mode`, until
-	// `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic approval.
-	// `automatic_review` is recommended; with `always_approve` any program that runs as the account
-	// becomes root without anyone being asked. It applies to the caller's own account only, which is
-	// created if the caller has none yet, and only while they may become root on the machine. Fails with
-	// `INVALID_ARGUMENT` when `expires_at` has passed.
+	// Has the target member's privilege requests on the machine decided without asking them, in `mode`,
+	// until `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic
+	// approval. `automatic_review` is recommended; with `always_approve` any program that runs as the
+	// account becomes root without anyone being asked. Defaults to the caller's own account (created if
+	// absent) and applies only while the account may become root on the machine. Acting on another
+	// member's account requires a `privilege.approve` delegation or machine-level
+	// `fleet:privilege.approve`, plus `fleet:machines.admin` on the machine. Fails with `INVALID_ARGUMENT`
+	// when `expires_at` has passed.
 	//
 	// PUT /api/v1/machines/{machineId}/privilege-auto-approval
 	UpdatePrivilegeAutoApproval(ctx context.Context, request *UpdatePrivilegeAutoApprovalRequest, params UpdatePrivilegeAutoApprovalParams) (*PrivilegeAutoApprovalResource, error)
@@ -2499,6 +2564,134 @@ func (c *Client) sendCommitParticipantMigration(ctx context.Context, request *Mi
 	return result, nil
 }
 
+// CreateAccountDelegation invokes create-account-delegation operation.
+//
+// Delegates selected session or privilege-approval capabilities on the caller's own account in the
+// current project (optionally limited to a single machine) to another active project member or
+// directory group. Provide exactly one of `grantee_user_id` or `grantee_group_id`. Explicit IAM deny
+// rules on the grantee always take precedence over delegations.
+//
+// POST /api/v1/directory/delegations
+func (c *Client) CreateAccountDelegation(ctx context.Context, request *CreateAccountDelegationRequest) (*AccountDelegationResource, error) {
+	res, err := c.sendCreateAccountDelegation(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateAccountDelegation(ctx context.Context, request *CreateAccountDelegationRequest) (res *AccountDelegationResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-account-delegation"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/directory/delegations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateAccountDelegationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/directory/delegations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateAccountDelegationRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateAccountDelegationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateAccountDelegationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateDashboard invokes create-dashboard operation.
 //
 // Creates a custom monitoring dashboard in the current project. A project may have at most 50
@@ -3873,6 +4066,152 @@ func (c *Client) sendCreateSession(ctx context.Context, request *CreateSessionRe
 	return result, nil
 }
 
+// CreateSessionShare invokes create-session-share operation.
+//
+// Grants a project member or directory group `view` or `control` access to an open session, optionally
+// until `expires_at`. Creating a share for the same grantee replaces its role and expiration.
+// Available to the session owner and callers holding `fleet:sessions.manage`.
+//
+// POST /api/v1/sessions/{sessionId}/shares
+func (c *Client) CreateSessionShare(ctx context.Context, request *CreateSessionShareRequest, params CreateSessionShareParams) (*SessionShareResource, error) {
+	res, err := c.sendCreateSessionShare(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateSessionShare(ctx context.Context, request *CreateSessionShareRequest, params CreateSessionShareParams) (res *SessionShareResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-session-share"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/sessions/{sessionId}/shares"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateSessionShareOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/sessions/"
+	{
+		// Encode "sessionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "sessionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.SessionId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/shares"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateSessionShareRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CreateSessionShareOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateSessionShareResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateSubscription invokes create-subscription operation.
 //
 // Starts a Billing checkout to subscribe the current project to an active paid plan. Requires
@@ -4000,6 +4339,139 @@ func (c *Client) sendCreateSubscription(ctx context.Context, request *CreateSubs
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteAccountDelegation invokes delete-account-delegation operation.
+//
+// Deletes an account delegation granted by the caller (or any project delegation when the caller holds
+// `fleet:directory.manage`). Deleting one that does not exist succeeds. Active participants relying on
+// the revoked delegation are detached immediately.
+//
+// DELETE /api/v1/directory/delegations/{delegationId}
+func (c *Client) DeleteAccountDelegation(ctx context.Context, params DeleteAccountDelegationParams) error {
+	_, err := c.sendDeleteAccountDelegation(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteAccountDelegation(ctx context.Context, params DeleteAccountDelegationParams) (res *DeleteAccountDelegationNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-account-delegation"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/directory/delegations/{delegationId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteAccountDelegationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/directory/delegations/"
+	{
+		// Encode "delegationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "delegationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DelegationId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteAccountDelegationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteAccountDelegationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -5488,8 +5960,8 @@ func (c *Client) sendDeletePeerConnection(ctx context.Context, params DeletePeer
 
 // DeletePrivilegeAutoApproval invokes delete-privilege-auto-approval operation.
 //
-// Removes it: the caller is asked about every later privilege request on the machine. Removing one
-// that does not exist succeeds.
+// Removes it: the target member (or their authorized approvers) is asked about every later privilege
+// request on the machine. Removing one that does not exist succeeds.
 //
 // DELETE /api/v1/machines/{machineId}/privilege-auto-approval
 func (c *Client) DeletePrivilegeAutoApproval(ctx context.Context, params DeletePrivilegeAutoApprovalParams) error {
@@ -5557,6 +6029,27 @@ func (c *Client) sendDeletePrivilegeAutoApproval(ctx context.Context, params Del
 	pathParts[2] = "/privilege-auto-approval"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.UserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
@@ -5612,6 +6105,157 @@ func (c *Client) sendDeletePrivilegeAutoApproval(ctx context.Context, params Del
 
 	stage = "DecodeResponse"
 	result, err := decodeDeletePrivilegeAutoApprovalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteSessionShare invokes delete-session-share operation.
+//
+// Removes a share from the session and detaches any participant whose effective access is no longer
+// covered. Available to the session owner and callers holding `fleet:sessions.manage`.
+//
+// DELETE /api/v1/sessions/{sessionId}/shares/{shareId}
+func (c *Client) DeleteSessionShare(ctx context.Context, params DeleteSessionShareParams) error {
+	_, err := c.sendDeleteSessionShare(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteSessionShare(ctx context.Context, params DeleteSessionShareParams) (res *DeleteSessionShareNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-session-share"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/sessions/{sessionId}/shares/{shareId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteSessionShareOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/sessions/"
+	{
+		// Encode "sessionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "sessionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.SessionId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/shares/"
+	{
+		// Encode "shareId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "shareId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ShareId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteSessionShareOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteSessionShareResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6164,6 +6808,137 @@ func (c *Client) sendFindEnrollmentByPairingCode(ctx context.Context, params Fin
 
 	stage = "DecodeResponse"
 	result, err := decodeFindEnrollmentByPairingCodeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetAccountDelegation invokes get-account-delegation operation.
+//
+// Returns a single account delegation visible to the caller.
+//
+// GET /api/v1/directory/delegations/{delegationId}
+func (c *Client) GetAccountDelegation(ctx context.Context, params GetAccountDelegationParams) (*AccountDelegationResource, error) {
+	res, err := c.sendGetAccountDelegation(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetAccountDelegation(ctx context.Context, params GetAccountDelegationParams) (res *AccountDelegationResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-account-delegation"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/directory/delegations/{delegationId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetAccountDelegationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/directory/delegations/"
+	{
+		// Encode "delegationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "delegationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DelegationId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetAccountDelegationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetAccountDelegationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8000,6 +8775,27 @@ func (c *Client) sendGetPrivilegeAutoApproval(ctx context.Context, params GetPri
 	pathParts[2] = "/privilege-auto-approval"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.UserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
@@ -9077,6 +9873,262 @@ func (c *Client) sendIssuePublicDashboardTicket(ctx context.Context, params Issu
 
 	stage = "DecodeResponse"
 	result, err := decodeIssuePublicDashboardTicketResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListAccountDelegations invokes list-account-delegations operation.
+//
+// Returns project-scoped account delegations visible to the caller: delegations granted by the caller,
+// delegations received by the caller directly or through a directory group, or all project delegations
+// for callers holding `fleet:directory.manage`. Expired delegations are omitted by default unless
+// `include_expired` is true.
+//
+// GET /api/v1/directory/delegations
+func (c *Client) ListAccountDelegations(ctx context.Context, params ListAccountDelegationsParams) (*AccountDelegationList, error) {
+	res, err := c.sendListAccountDelegations(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListAccountDelegations(ctx context.Context, params ListAccountDelegationsParams) (res *AccountDelegationList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-account-delegations"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/directory/delegations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListAccountDelegationsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/directory/delegations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "direction" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "direction",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Direction.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "principal_user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "principal_user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PrincipalUserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "grantee_user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "grantee_user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.GranteeUserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "grantee_group_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "grantee_group_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.GranteeGroupID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "machine_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "machine_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.MachineID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "include_expired" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "include_expired",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IncludeExpired.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListAccountDelegationsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListAccountDelegationsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10959,8 +12011,8 @@ func (c *Client) sendListPlans(ctx context.Context) (res *PlanList, err error) {
 
 // ListPrivilegeAutoApprovals invokes list-privilege-auto-approvals operation.
 //
-// Returns the caller's automatic approvals on the machines of the current project that are in effect,
-// the most recently set first.
+// Returns the target member's automatic approvals on the machines of the current project that are in
+// effect, the most recently set first. Defaults to the caller.
 //
 // GET /api/v1/privilege-auto-approvals
 func (c *Client) ListPrivilegeAutoApprovals(ctx context.Context, params ListPrivilegeAutoApprovalsParams) (*PrivilegeAutoApprovalList, error) {
@@ -11045,6 +12097,23 @@ func (c *Client) sendListPrivilegeAutoApprovals(ctx context.Context, params List
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.UserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
@@ -11111,8 +12180,10 @@ func (c *Client) sendListPrivilegeAutoApprovals(ctx context.Context, params List
 
 // ListPrivilegeRequests invokes list-privilege-requests operation.
 //
-// Returns the caller's privilege requests on the project's machines, newest first. Requests are kept
-// for 30 days.
+// Returns privilege requests on the project's machines for the caller's own account and, when
+// `include_delegated` is true (default), requests the caller is authorized to decide via a
+// `privilege.approve` delegation or machine-level `fleet:privilege.approve` (subject to
+// `fleet:machines.admin` parity). Newest first; requests are kept for 30 days.
 //
 // GET /api/v1/privilege-requests
 func (c *Client) ListPrivilegeRequests(ctx context.Context, params ListPrivilegeRequestsParams) (*PrivilegeRequestList, error) {
@@ -11225,6 +12296,40 @@ func (c *Client) sendListPrivilegeRequests(ctx context.Context, params ListPrivi
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.MachineID.Get(); ok {
 				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.UserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "include_delegated" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "include_delegated",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IncludeDelegated.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -11420,6 +12525,139 @@ func (c *Client) sendListSessionParticipants(ctx context.Context, params ListSes
 
 	stage = "DecodeResponse"
 	result, err := decodeListSessionParticipantsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListSessionShares invokes list-session-shares operation.
+//
+// Returns the active shares configured on a session. Available to the session owner and callers
+// holding `fleet:sessions.manage` on the session's machine.
+//
+// GET /api/v1/sessions/{sessionId}/shares
+func (c *Client) ListSessionShares(ctx context.Context, params ListSessionSharesParams) (*SessionShareList, error) {
+	res, err := c.sendListSessionShares(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListSessionShares(ctx context.Context, params ListSessionSharesParams) (res *SessionShareList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-session-shares"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/sessions/{sessionId}/shares"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSessionSharesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/sessions/"
+	{
+		// Encode "sessionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "sessionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.SessionId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/shares"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListSessionSharesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListSessionSharesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -14196,6 +15434,150 @@ func (c *Client) sendTerminateSession(ctx context.Context, params TerminateSessi
 	return result, nil
 }
 
+// UpdateAccountDelegation invokes update-account-delegation operation.
+//
+// Updates the capabilities or expiration time of a delegation granted by the caller. Participants
+// whose effective rights are no longer covered are ended immediately.
+//
+// PATCH /api/v1/directory/delegations/{delegationId}
+func (c *Client) UpdateAccountDelegation(ctx context.Context, request *UpdateAccountDelegationRequest, params UpdateAccountDelegationParams) (*AccountDelegationResource, error) {
+	res, err := c.sendUpdateAccountDelegation(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateAccountDelegation(ctx context.Context, request *UpdateAccountDelegationRequest, params UpdateAccountDelegationParams) (res *AccountDelegationResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-account-delegation"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/directory/delegations/{delegationId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateAccountDelegationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/directory/delegations/"
+	{
+		// Encode "delegationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "delegationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DelegationId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateAccountDelegationRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateAccountDelegationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateAccountDelegationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UpdateDashboard invokes update-dashboard operation.
 //
 // Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling public
@@ -15282,12 +16664,14 @@ func (c *Client) sendUpdateMcpServer(ctx context.Context, request *UpdateMcpServ
 
 // UpdatePrivilegeAutoApproval invokes update-privilege-auto-approval operation.
 //
-// Has the caller's privilege requests on the machine decided without asking them, in `mode`, until
-// `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic approval.
-// `automatic_review` is recommended; with `always_approve` any program that runs as the account
-// becomes root without anyone being asked. It applies to the caller's own account only, which is
-// created if the caller has none yet, and only while they may become root on the machine. Fails with
-// `INVALID_ARGUMENT` when `expires_at` has passed.
+// Has the target member's privilege requests on the machine decided without asking them, in `mode`,
+// until `expires_at`, or until removed when `expires_at` is null, replacing any earlier automatic
+// approval. `automatic_review` is recommended; with `always_approve` any program that runs as the
+// account becomes root without anyone being asked. Defaults to the caller's own account (created if
+// absent) and applies only while the account may become root on the machine. Acting on another
+// member's account requires a `privilege.approve` delegation or machine-level
+// `fleet:privilege.approve`, plus `fleet:machines.admin` on the machine. Fails with `INVALID_ARGUMENT`
+// when `expires_at` has passed.
 //
 // PUT /api/v1/machines/{machineId}/privilege-auto-approval
 func (c *Client) UpdatePrivilegeAutoApproval(ctx context.Context, request *UpdatePrivilegeAutoApprovalRequest, params UpdatePrivilegeAutoApprovalParams) (*PrivilegeAutoApprovalResource, error) {
@@ -15363,6 +16747,27 @@ func (c *Client) sendUpdatePrivilegeAutoApproval(ctx context.Context, request *U
 	}
 	pathParts[2] = "/privilege-auto-approval"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "user_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "user_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.UserID.Get(); ok {
+				return e.EncodeValue(conv.UUIDToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "PUT", u)
