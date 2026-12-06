@@ -1013,6 +1013,8 @@ type Applicability struct {
 	Products []Product        `json:"products"`
 	Plans    []ApplicablePlan `json:"plans"`
 	Prices   []PriceOption    `json:"prices"`
+	// Meter selectors included in this applicability.
+	Meters []ApplicableMeter `json:"meters"`
 	// The price types covered; empty covers both.
 	PriceTypes []PriceType `json:"price_types"`
 	// The usage types covered; empty covers both.
@@ -1026,6 +1028,8 @@ type Applicability struct {
 	ExcludedProducts []Product        `json:"excluded_products"`
 	ExcludedPlans    []ApplicablePlan `json:"excluded_plans"`
 	ExcludedPrices   []PriceOption    `json:"excluded_prices"`
+	// Meter selectors excluded from this applicability.
+	ExcludedMeters []ApplicableMeter `json:"excluded_meters"`
 }
 
 // GetProducts returns the value of Products.
@@ -1041,6 +1045,11 @@ func (s *Applicability) GetPlans() []ApplicablePlan {
 // GetPrices returns the value of Prices.
 func (s *Applicability) GetPrices() []PriceOption {
 	return s.Prices
+}
+
+// GetMeters returns the value of Meters.
+func (s *Applicability) GetMeters() []ApplicableMeter {
+	return s.Meters
 }
 
 // GetPriceTypes returns the value of PriceTypes.
@@ -1083,6 +1092,11 @@ func (s *Applicability) GetExcludedPrices() []PriceOption {
 	return s.ExcludedPrices
 }
 
+// GetExcludedMeters returns the value of ExcludedMeters.
+func (s *Applicability) GetExcludedMeters() []ApplicableMeter {
+	return s.ExcludedMeters
+}
+
 // SetProducts sets the value of Products.
 func (s *Applicability) SetProducts(val []Product) {
 	s.Products = val
@@ -1096,6 +1110,11 @@ func (s *Applicability) SetPlans(val []ApplicablePlan) {
 // SetPrices sets the value of Prices.
 func (s *Applicability) SetPrices(val []PriceOption) {
 	s.Prices = val
+}
+
+// SetMeters sets the value of Meters.
+func (s *Applicability) SetMeters(val []ApplicableMeter) {
+	s.Meters = val
 }
 
 // SetPriceTypes sets the value of PriceTypes.
@@ -1136,6 +1155,83 @@ func (s *Applicability) SetExcludedPlans(val []ApplicablePlan) {
 // SetExcludedPrices sets the value of ExcludedPrices.
 func (s *Applicability) SetExcludedPrices(val []PriceOption) {
 	s.ExcludedPrices = val
+}
+
+// SetExcludedMeters sets the value of ExcludedMeters.
+func (s *Applicability) SetExcludedMeters(val []ApplicableMeter) {
+	s.ExcludedMeters = val
+}
+
+// A meter and optional dimension subset referenced by an applicability; empty dimensions matches every
+// reading of that meter.
+// Ref: #/components/schemas/ApplicableMeter
+type ApplicableMeter struct {
+	ID         uuid.UUID                 `json:"id"`
+	ProductID  string                    `json:"product_id"`
+	Name       string                    `json:"name"`
+	Active     bool                      `json:"active"`
+	Dimensions ApplicableMeterDimensions `json:"dimensions"`
+}
+
+// GetID returns the value of ID.
+func (s *ApplicableMeter) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *ApplicableMeter) GetProductID() string {
+	return s.ProductID
+}
+
+// GetName returns the value of Name.
+func (s *ApplicableMeter) GetName() string {
+	return s.Name
+}
+
+// GetActive returns the value of Active.
+func (s *ApplicableMeter) GetActive() bool {
+	return s.Active
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *ApplicableMeter) GetDimensions() ApplicableMeterDimensions {
+	return s.Dimensions
+}
+
+// SetID sets the value of ID.
+func (s *ApplicableMeter) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *ApplicableMeter) SetProductID(val string) {
+	s.ProductID = val
+}
+
+// SetName sets the value of Name.
+func (s *ApplicableMeter) SetName(val string) {
+	s.Name = val
+}
+
+// SetActive sets the value of Active.
+func (s *ApplicableMeter) SetActive(val bool) {
+	s.Active = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *ApplicableMeter) SetDimensions(val ApplicableMeterDimensions) {
+	s.Dimensions = val
+}
+
+type ApplicableMeterDimensions map[string]string
+
+func (s *ApplicableMeterDimensions) init() ApplicableMeterDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // A plan referenced by an applicability; active is false once it is archived, and the reference still
