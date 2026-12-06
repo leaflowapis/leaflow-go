@@ -1571,489 +1571,6 @@ func (s *BatchTcpPingStatus) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s *CarrierBrief) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CarrierBrief) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
-	}
-	{
-		e.FieldStart("code")
-		e.Str(s.Code)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		e.FieldStart("short_name")
-		e.Str(s.ShortName)
-	}
-	{
-		e.FieldStart("is_primary")
-		e.Bool(s.IsPrimary)
-	}
-}
-
-var jsonFieldsNameOfCarrierBrief = [5]string{
-	0: "id",
-	1: "code",
-	2: "display_name",
-	3: "short_name",
-	4: "is_primary",
-}
-
-// Decode decodes CarrierBrief from json.
-func (s *CarrierBrief) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CarrierBrief to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "code":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Code = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"code\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "short_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ShortName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_name\"")
-			}
-		case "is_primary":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Bool()
-				s.IsPrimary = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_primary\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CarrierBrief")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCarrierBrief) {
-					name = jsonFieldsNameOfCarrierBrief[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CarrierBrief) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CarrierBrief) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CarrierListResponse) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CarrierListResponse) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("items")
-		e.ArrStart()
-		for _, elem := range s.Items {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfCarrierListResponse = [1]string{
-	0: "items",
-}
-
-// Decode decodes CarrierListResponse from json.
-func (s *CarrierListResponse) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CarrierListResponse to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "items":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Items = make([]CarrierResource, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CarrierResource
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Items = append(s.Items, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"items\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CarrierListResponse")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCarrierListResponse) {
-					name = jsonFieldsNameOfCarrierListResponse[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CarrierListResponse) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CarrierListResponse) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CarrierResource) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CarrierResource) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
-	}
-	{
-		e.FieldStart("code")
-		e.Str(s.Code)
-	}
-	{
-		e.FieldStart("country_code")
-		s.CountryCode.Encode(e)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		e.FieldStart("short_name")
-		e.Str(s.ShortName)
-	}
-	{
-		e.FieldStart("sort_order")
-		e.Int32(s.SortOrder)
-	}
-	{
-		e.FieldStart("node_count")
-		e.Int64(s.NodeCount)
-	}
-	{
-		e.FieldStart("schedulable_node_count")
-		e.Int64(s.SchedulableNodeCount)
-	}
-}
-
-var jsonFieldsNameOfCarrierResource = [8]string{
-	0: "id",
-	1: "code",
-	2: "country_code",
-	3: "display_name",
-	4: "short_name",
-	5: "sort_order",
-	6: "node_count",
-	7: "schedulable_node_count",
-}
-
-// Decode decodes CarrierResource from json.
-func (s *CarrierResource) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CarrierResource to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "code":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Code = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"code\"")
-			}
-		case "country_code":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.CountryCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"country_code\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "short_name":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.ShortName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"short_name\"")
-			}
-		case "sort_order":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Int32()
-				s.SortOrder = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"sort_order\"")
-			}
-		case "node_count":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Int64()
-				s.NodeCount = int64(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"node_count\"")
-			}
-		case "schedulable_node_count":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Int64()
-				s.SchedulableNodeCount = int64(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"schedulable_node_count\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CarrierResource")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b11111111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCarrierResource) {
-					name = jsonFieldsNameOfCarrierResource[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CarrierResource) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CarrierResource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes CidrGateway as json.
 func (s CidrGateway) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -6019,26 +5536,6 @@ func (s *GeoNodeResource) encodeFields(e *jx.Encoder) {
 		s.Asn.Encode(e)
 	}
 	{
-		e.FieldStart("isp_name")
-		s.IspName.Encode(e)
-	}
-	{
-		e.FieldStart("network_type")
-		s.NetworkType.Encode(e)
-	}
-	{
-		e.FieldStart("primary_carrier_code")
-		s.PrimaryCarrierCode.Encode(e)
-	}
-	{
-		e.FieldStart("carrier_codes")
-		e.ArrStart()
-		for _, elem := range s.CarrierCodes {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-	{
 		e.FieldStart("capabilities")
 		e.ArrStart()
 		for _, elem := range s.Capabilities {
@@ -6068,7 +5565,7 @@ func (s *GeoNodeResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfGeoNodeResource = [22]string{
+var jsonFieldsNameOfGeoNodeResource = [18]string{
 	0:  "id",
 	1:  "scope",
 	2:  "name",
@@ -6081,16 +5578,12 @@ var jsonFieldsNameOfGeoNodeResource = [22]string{
 	9:  "latitude",
 	10: "longitude",
 	11: "asn",
-	12: "isp_name",
-	13: "network_type",
-	14: "primary_carrier_code",
-	15: "carrier_codes",
-	16: "capabilities",
-	17: "supports_ipv4",
-	18: "supports_ipv6",
-	19: "allow_private_targets_effective",
-	20: "online",
-	21: "schedulable",
+	12: "capabilities",
+	13: "supports_ipv4",
+	14: "supports_ipv6",
+	15: "allow_private_targets_effective",
+	16: "online",
+	17: "schedulable",
 }
 
 // Decode decodes GeoNodeResource from json.
@@ -6236,58 +5729,8 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asn\"")
 			}
-		case "isp_name":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.IspName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"isp_name\"")
-			}
-		case "network_type":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				if err := s.NetworkType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"network_type\"")
-			}
-		case "primary_carrier_code":
-			requiredBitSet[1] |= 1 << 6
-			if err := func() error {
-				if err := s.PrimaryCarrierCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"primary_carrier_code\"")
-			}
-		case "carrier_codes":
-			requiredBitSet[1] |= 1 << 7
-			if err := func() error {
-				s.CarrierCodes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.CarrierCodes = append(s.CarrierCodes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carrier_codes\"")
-			}
 		case "capabilities":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Capabilities = make([]ProbeType, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -6305,7 +5748,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capabilities\"")
 			}
 		case "supports_ipv4":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv4 = bool(v)
@@ -6317,7 +5760,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv4\"")
 			}
 		case "supports_ipv6":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv6 = bool(v)
@@ -6329,7 +5772,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv6\"")
 			}
 		case "allow_private_targets_effective":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.AllowPrivateTargetsEffective = bool(v)
@@ -6341,7 +5784,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"allow_private_targets_effective\"")
 			}
 		case "online":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.Online = bool(v)
@@ -6353,7 +5796,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"online\"")
 			}
 		case "schedulable":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.Schedulable = bool(v)
@@ -6376,7 +5819,7 @@ func (s *GeoNodeResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00111111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -8655,48 +8098,6 @@ func (s *MtrSample) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes NetworkType as json.
-func (s NetworkType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes NetworkType from json.
-func (s *NetworkType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode NetworkType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch NetworkType(v) {
-	case NetworkTypeEyeball:
-		*s = NetworkTypeEyeball
-	case NetworkTypeDatacenter:
-		*s = NetworkTypeDatacenter
-	case NetworkTypeEducation:
-		*s = NetworkTypeEducation
-	default:
-		*s = NetworkType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NetworkType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NetworkType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes AddressFamily as json.
 func (o NilAddressFamily) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -9422,26 +8823,6 @@ func (s *NodeNetworkSummary) encodeFields(e *jx.Encoder) {
 		s.Asn.Encode(e)
 	}
 	{
-		e.FieldStart("isp_name")
-		s.IspName.Encode(e)
-	}
-	{
-		e.FieldStart("network_type")
-		s.NetworkType.Encode(e)
-	}
-	{
-		e.FieldStart("primary_carrier_code")
-		s.PrimaryCarrierCode.Encode(e)
-	}
-	{
-		e.FieldStart("carriers")
-		e.ArrStart()
-		for _, elem := range s.Carriers {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
 		e.FieldStart("supports_ipv4")
 		e.Bool(s.SupportsIpv4)
 	}
@@ -9455,15 +8836,11 @@ func (s *NodeNetworkSummary) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNodeNetworkSummary = [8]string{
+var jsonFieldsNameOfNodeNetworkSummary = [4]string{
 	0: "asn",
-	1: "isp_name",
-	2: "network_type",
-	3: "primary_carrier_code",
-	4: "carriers",
-	5: "supports_ipv4",
-	6: "supports_ipv6",
-	7: "supports_http3",
+	1: "supports_ipv4",
+	2: "supports_ipv6",
+	3: "supports_http3",
 }
 
 // Decode decodes NodeNetworkSummary from json.
@@ -9485,56 +8862,8 @@ func (s *NodeNetworkSummary) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asn\"")
 			}
-		case "isp_name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.IspName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"isp_name\"")
-			}
-		case "network_type":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.NetworkType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"network_type\"")
-			}
-		case "primary_carrier_code":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.PrimaryCarrierCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"primary_carrier_code\"")
-			}
-		case "carriers":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				s.Carriers = make([]CarrierBrief, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CarrierBrief
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Carriers = append(s.Carriers, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carriers\"")
-			}
 		case "supports_ipv4":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv4 = bool(v)
@@ -9546,7 +8875,7 @@ func (s *NodeNetworkSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv4\"")
 			}
 		case "supports_ipv6":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv6 = bool(v)
@@ -9558,7 +8887,7 @@ func (s *NodeNetworkSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv6\"")
 			}
 		case "supports_http3":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsHttp3 = bool(v)
@@ -9579,7 +8908,7 @@ func (s *NodeNetworkSummary) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11111111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -10501,11 +9830,11 @@ func (s *NodeSelector) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.CarrierCodes != nil {
-			e.FieldStart("carrier_codes")
+		if s.Asns != nil {
+			e.FieldStart("asns")
 			e.ArrStart()
-			for _, elem := range s.CarrierCodes {
-				e.Str(elem)
+			for _, elem := range s.Asns {
+				e.Int64(elem)
 			}
 			e.ArrEnd()
 		}
@@ -10532,7 +9861,7 @@ var jsonFieldsNameOfNodeSelector = [10]string{
 	4: "countries",
 	5: "regions",
 	6: "excluded_countries",
-	7: "carrier_codes",
+	7: "asns",
 	8: "selection_strategy",
 	9: "max_nodes",
 }
@@ -10676,24 +10005,24 @@ func (s *NodeSelector) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"excluded_countries\"")
 			}
-		case "carrier_codes":
+		case "asns":
 			if err := func() error {
-				s.CarrierCodes = make([]string, 0)
+				s.Asns = make([]int64, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
+					var elem int64
+					v, err := d.Int64()
+					elem = int64(v)
 					if err != nil {
 						return err
 					}
-					s.CarrierCodes = append(s.CarrierCodes, elem)
+					s.Asns = append(s.Asns, elem)
 					return nil
 				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carrier_codes\"")
+				return errors.Wrap(err, "decode field \"asns\"")
 			}
 		case "selection_strategy":
 			if err := func() error {
@@ -11576,8 +10905,8 @@ func (s *ObservationGroupBy) Decode(d *jx.Decoder) error {
 		*s = ObservationGroupByRegion
 	case ObservationGroupByCountry:
 		*s = ObservationGroupByCountry
-	case ObservationGroupByCarrier:
-		*s = ObservationGroupByCarrier
+	case ObservationGroupByAsn:
+		*s = ObservationGroupByAsn
 	default:
 		*s = ObservationGroupBy(v)
 	}
@@ -11616,8 +10945,8 @@ func (s *ObservationMapBucket) encodeFields(e *jx.Encoder) {
 		e.Str(s.RegionCode)
 	}
 	{
-		e.FieldStart("carrier_code")
-		e.Str(s.CarrierCode)
+		e.FieldStart("asn")
+		s.Asn.Encode(e)
 	}
 	{
 		e.FieldStart("node_count")
@@ -11668,7 +10997,7 @@ func (s *ObservationMapBucket) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfObservationMapBucket = [14]string{
 	0:  "country_code",
 	1:  "region_code",
-	2:  "carrier_code",
+	2:  "asn",
 	3:  "node_count",
 	4:  "sample_count",
 	5:  "success_rate",
@@ -11715,17 +11044,15 @@ func (s *ObservationMapBucket) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"region_code\"")
 			}
-		case "carrier_code":
+		case "asn":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.CarrierCode = string(v)
-				if err != nil {
+				if err := s.Asn.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carrier_code\"")
+				return errors.Wrap(err, "decode field \"asn\"")
 			}
 		case "node_count":
 			requiredBitSet[0] |= 1 << 3
@@ -13713,26 +13040,6 @@ func (s *OwnedNodeNetwork) encodeFields(e *jx.Encoder) {
 		s.Asn.Encode(e)
 	}
 	{
-		e.FieldStart("isp_name")
-		s.IspName.Encode(e)
-	}
-	{
-		e.FieldStart("network_type")
-		s.NetworkType.Encode(e)
-	}
-	{
-		e.FieldStart("primary_carrier_code")
-		s.PrimaryCarrierCode.Encode(e)
-	}
-	{
-		e.FieldStart("carriers")
-		e.ArrStart()
-		for _, elem := range s.Carriers {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
 		e.FieldStart("supports_ipv4")
 		e.Bool(s.SupportsIpv4)
 	}
@@ -13750,18 +13057,14 @@ func (s *OwnedNodeNetwork) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfOwnedNodeNetwork = [11]string{
-	0:  "egress_ipv4",
-	1:  "egress_ipv6",
-	2:  "asn",
-	3:  "isp_name",
-	4:  "network_type",
-	5:  "primary_carrier_code",
-	6:  "carriers",
-	7:  "supports_ipv4",
-	8:  "supports_ipv6",
-	9:  "supports_http3",
-	10: "detected_at",
+var jsonFieldsNameOfOwnedNodeNetwork = [7]string{
+	0: "egress_ipv4",
+	1: "egress_ipv6",
+	2: "asn",
+	3: "supports_ipv4",
+	4: "supports_ipv6",
+	5: "supports_http3",
+	6: "detected_at",
 }
 
 // Decode decodes OwnedNodeNetwork from json.
@@ -13769,7 +13072,7 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode OwnedNodeNetwork to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -13803,56 +13106,8 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asn\"")
 			}
-		case "isp_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.IspName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"isp_name\"")
-			}
-		case "network_type":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.NetworkType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"network_type\"")
-			}
-		case "primary_carrier_code":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				if err := s.PrimaryCarrierCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"primary_carrier_code\"")
-			}
-		case "carriers":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				s.Carriers = make([]CarrierBrief, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem CarrierBrief
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Carriers = append(s.Carriers, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carriers\"")
-			}
 		case "supports_ipv4":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv4 = bool(v)
@@ -13864,7 +13119,7 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv4\"")
 			}
 		case "supports_ipv6":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsIpv6 = bool(v)
@@ -13876,7 +13131,7 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_ipv6\"")
 			}
 		case "supports_http3":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsHttp3 = bool(v)
@@ -13888,7 +13143,7 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_http3\"")
 			}
 		case "detected_at":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.DetectedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -13906,9 +13161,8 @@ func (s *OwnedNodeNetwork) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00000111,
+	for i, mask := range [1]uint8{
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -15541,25 +14795,9 @@ func (s *ProbeRunNodeSnapshot) encodeFields(e *jx.Encoder) {
 		e.FieldStart("asn")
 		s.Asn.Encode(e)
 	}
-	{
-		e.FieldStart("isp_name")
-		s.IspName.Encode(e)
-	}
-	{
-		e.FieldStart("primary_carrier_code")
-		s.PrimaryCarrierCode.Encode(e)
-	}
-	{
-		e.FieldStart("carrier_codes")
-		e.ArrStart()
-		for _, elem := range s.CarrierCodes {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
 }
 
-var jsonFieldsNameOfProbeRunNodeSnapshot = [14]string{
+var jsonFieldsNameOfProbeRunNodeSnapshot = [11]string{
 	0:  "id",
 	1:  "scope",
 	2:  "name",
@@ -15571,9 +14809,6 @@ var jsonFieldsNameOfProbeRunNodeSnapshot = [14]string{
 	8:  "latitude",
 	9:  "longitude",
 	10: "asn",
-	11: "isp_name",
-	12: "primary_carrier_code",
-	13: "carrier_codes",
 }
 
 // Decode decodes ProbeRunNodeSnapshot from json.
@@ -15699,46 +14934,6 @@ func (s *ProbeRunNodeSnapshot) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asn\"")
 			}
-		case "isp_name":
-			requiredBitSet[1] |= 1 << 3
-			if err := func() error {
-				if err := s.IspName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"isp_name\"")
-			}
-		case "primary_carrier_code":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.PrimaryCarrierCode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"primary_carrier_code\"")
-			}
-		case "carrier_codes":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				s.CarrierCodes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.CarrierCodes = append(s.CarrierCodes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"carrier_codes\"")
-			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -15750,7 +14945,7 @@ func (s *ProbeRunNodeSnapshot) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17157,8 +16352,8 @@ func (s *SelectionStrategy) Decode(d *jx.Decoder) error {
 	switch SelectionStrategy(v) {
 	case SelectionStrategyAuto:
 		*s = SelectionStrategyAuto
-	case SelectionStrategyPerRegionCarrier:
-		*s = SelectionStrategyPerRegionCarrier
+	case SelectionStrategyPerRegionAsn:
+		*s = SelectionStrategyPerRegionAsn
 	case SelectionStrategyGlobalBalanced:
 		*s = SelectionStrategyGlobalBalanced
 	case SelectionStrategyPerCountry:

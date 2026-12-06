@@ -1186,97 +1186,6 @@ func decodeHeartbeatDispatchParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// ListCarriersParams is parameters of list-carriers operation.
-type ListCarriersParams struct {
-	CountryCode OptString `json:",omitempty,omitzero"`
-}
-
-func unpackListCarriersParams(packed middleware.Parameters) (params ListCarriersParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "country_code",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.CountryCode = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeListCarriersParams(args [0]string, argsEscaped bool, r *http.Request) (params ListCarriersParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: country_code.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "country_code",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCountryCodeVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCountryCodeVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.CountryCode.SetTo(paramsDotCountryCodeVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.CountryCode.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     2,
-							MinLengthSet:  true,
-							MaxLength:     2,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "country_code",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ListGeoNodesParams is parameters of list-geo-nodes operation.
 type ListGeoNodesParams struct {
 	// Filter by one or more node scopes (comma-separated, e.g. `project,official`).
@@ -1911,8 +1820,8 @@ type ListNodesParams struct {
 	ContinentCode OptString   `json:",omitempty,omitzero"`
 	CountryCode   OptString   `json:",omitempty,omitzero"`
 	// ISO 3166-2 subdivision code (e.g. `CN-GD`).
-	RegionCode  OptString `json:",omitempty,omitzero"`
-	CarrierCode OptString `json:",omitempty,omitzero"`
+	RegionCode OptString `json:",omitempty,omitzero"`
+	Asn        OptInt64  `json:",omitempty,omitzero"`
 	// Filter project private nodes carrying this tag (`key` or `key=value`).
 	Tag             OptString    `json:",omitempty,omitzero"`
 	ProbeType       OptProbeType `json:",omitempty,omitzero"`
@@ -1963,11 +1872,11 @@ func unpackListNodesParams(packed middleware.Parameters) (params ListNodesParams
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CarrierCode = v.(OptString)
+			params.Asn = v.(OptInt64)
 		}
 	}
 	{
@@ -2313,55 +2222,53 @@ func decodeListNodesParams(args [0]string, argsEscaped bool, r *http.Request) (p
 			Err:  err,
 		}
 	}
-	// Decode query: carrier_code.
+	// Decode query: asn.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCarrierCodeVal string
+				var paramsDotAsnVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
 
-					paramsDotCarrierCodeVal = c
+					paramsDotAsnVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CarrierCode.SetTo(paramsDotCarrierCodeVal)
+				params.Asn.SetTo(paramsDotAsnVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CarrierCode.Get(); ok {
+				if value, ok := params.Asn.Get(); ok {
 					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     64,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           4294967295,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
 						}
 						return nil
 					}(); err != nil {
@@ -2376,7 +2283,7 @@ func decodeListNodesParams(args [0]string, argsEscaped bool, r *http.Request) (p
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 			Err:  err,
 		}
@@ -3314,8 +3221,8 @@ type QueryObservationBreakdownParams struct {
 	Scopes      []NodeScope `json:",omitempty"`
 	CountryCode OptString   `json:",omitempty,omitzero"`
 	// ISO 3166-2 subdivision code (e.g. `CN-GD`).
-	RegionCode  OptString `json:",omitempty,omitzero"`
-	CarrierCode OptString `json:",omitempty,omitzero"`
+	RegionCode OptString `json:",omitempty,omitzero"`
+	Asn        OptInt64  `json:",omitempty,omitzero"`
 	// Items returned in this page. Defaults to 50; at most 200.
 	Limit OptInt64 `json:",omitempty,omitzero"`
 }
@@ -3398,11 +3305,11 @@ func unpackQueryObservationBreakdownParams(packed middleware.Parameters) (params
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CarrierCode = v.(OptString)
+			params.Asn = v.(OptInt64)
 		}
 	}
 	{
@@ -3916,55 +3823,53 @@ func decodeQueryObservationBreakdownParams(args [0]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
-	// Decode query: carrier_code.
+	// Decode query: asn.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCarrierCodeVal string
+				var paramsDotAsnVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
 
-					paramsDotCarrierCodeVal = c
+					paramsDotAsnVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CarrierCode.SetTo(paramsDotCarrierCodeVal)
+				params.Asn.SetTo(paramsDotAsnVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CarrierCode.Get(); ok {
+				if value, ok := params.Asn.Get(); ok {
 					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     64,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           4294967295,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
 						}
 						return nil
 					}(); err != nil {
@@ -3979,7 +3884,7 @@ func decodeQueryObservationBreakdownParams(args [0]string, argsEscaped bool, r *
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 			Err:  err,
 		}
@@ -4544,8 +4449,8 @@ type QueryObservationTimeseriesParams struct {
 	Scopes      []NodeScope `json:",omitempty"`
 	CountryCode OptString   `json:",omitempty,omitzero"`
 	// ISO 3166-2 subdivision code (e.g. `CN-GD`).
-	RegionCode  OptString `json:",omitempty,omitzero"`
-	CarrierCode OptString `json:",omitempty,omitzero"`
+	RegionCode OptString `json:",omitempty,omitzero"`
+	Asn        OptInt64  `json:",omitempty,omitzero"`
 	// Comma-separated node ULIDs to include (at most 50).
 	NodeIds []string `json:",omitempty"`
 }
@@ -4630,11 +4535,11 @@ func unpackQueryObservationTimeseriesParams(packed middleware.Parameters) (param
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CarrierCode = v.(OptString)
+			params.Asn = v.(OptInt64)
 		}
 	}
 	{
@@ -5160,55 +5065,53 @@ func decodeQueryObservationTimeseriesParams(args [0]string, argsEscaped bool, r 
 			Err:  err,
 		}
 	}
-	// Decode query: carrier_code.
+	// Decode query: asn.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCarrierCodeVal string
+				var paramsDotAsnVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
 
-					paramsDotCarrierCodeVal = c
+					paramsDotAsnVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CarrierCode.SetTo(paramsDotCarrierCodeVal)
+				params.Asn.SetTo(paramsDotAsnVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.CarrierCode.Get(); ok {
+				if value, ok := params.Asn.Get(); ok {
 					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     64,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           4294967295,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
 						}
 						return nil
 					}(); err != nil {
@@ -5223,7 +5126,7 @@ func decodeQueryObservationTimeseriesParams(args [0]string, argsEscaped bool, r 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "carrier_code",
+			Name: "asn",
 			In:   "query",
 			Err:  err,
 		}

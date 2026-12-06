@@ -1252,172 +1252,6 @@ func (s *BatchTcpPingStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/CarrierBrief
-type CarrierBrief struct {
-	ID          uuid.UUID `json:"id"`
-	Code        string    `json:"code"`
-	DisplayName string    `json:"display_name"`
-	ShortName   string    `json:"short_name"`
-	IsPrimary   bool      `json:"is_primary"`
-}
-
-// GetID returns the value of ID.
-func (s *CarrierBrief) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetCode returns the value of Code.
-func (s *CarrierBrief) GetCode() string {
-	return s.Code
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *CarrierBrief) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetShortName returns the value of ShortName.
-func (s *CarrierBrief) GetShortName() string {
-	return s.ShortName
-}
-
-// GetIsPrimary returns the value of IsPrimary.
-func (s *CarrierBrief) GetIsPrimary() bool {
-	return s.IsPrimary
-}
-
-// SetID sets the value of ID.
-func (s *CarrierBrief) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetCode sets the value of Code.
-func (s *CarrierBrief) SetCode(val string) {
-	s.Code = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *CarrierBrief) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetShortName sets the value of ShortName.
-func (s *CarrierBrief) SetShortName(val string) {
-	s.ShortName = val
-}
-
-// SetIsPrimary sets the value of IsPrimary.
-func (s *CarrierBrief) SetIsPrimary(val bool) {
-	s.IsPrimary = val
-}
-
-// Ref: #/components/schemas/CarrierListResponse
-type CarrierListResponse struct {
-	Items []CarrierResource `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *CarrierListResponse) GetItems() []CarrierResource {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *CarrierListResponse) SetItems(val []CarrierResource) {
-	s.Items = val
-}
-
-// Ref: #/components/schemas/CarrierResource
-type CarrierResource struct {
-	ID                   uuid.UUID `json:"id"`
-	Code                 string    `json:"code"`
-	CountryCode          NilString `json:"country_code"`
-	DisplayName          string    `json:"display_name"`
-	ShortName            string    `json:"short_name"`
-	SortOrder            int32     `json:"sort_order"`
-	NodeCount            int64     `json:"node_count"`
-	SchedulableNodeCount int64     `json:"schedulable_node_count"`
-}
-
-// GetID returns the value of ID.
-func (s *CarrierResource) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetCode returns the value of Code.
-func (s *CarrierResource) GetCode() string {
-	return s.Code
-}
-
-// GetCountryCode returns the value of CountryCode.
-func (s *CarrierResource) GetCountryCode() NilString {
-	return s.CountryCode
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *CarrierResource) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetShortName returns the value of ShortName.
-func (s *CarrierResource) GetShortName() string {
-	return s.ShortName
-}
-
-// GetSortOrder returns the value of SortOrder.
-func (s *CarrierResource) GetSortOrder() int32 {
-	return s.SortOrder
-}
-
-// GetNodeCount returns the value of NodeCount.
-func (s *CarrierResource) GetNodeCount() int64 {
-	return s.NodeCount
-}
-
-// GetSchedulableNodeCount returns the value of SchedulableNodeCount.
-func (s *CarrierResource) GetSchedulableNodeCount() int64 {
-	return s.SchedulableNodeCount
-}
-
-// SetID sets the value of ID.
-func (s *CarrierResource) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetCode sets the value of Code.
-func (s *CarrierResource) SetCode(val string) {
-	s.Code = val
-}
-
-// SetCountryCode sets the value of CountryCode.
-func (s *CarrierResource) SetCountryCode(val NilString) {
-	s.CountryCode = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *CarrierResource) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetShortName sets the value of ShortName.
-func (s *CarrierResource) SetShortName(val string) {
-	s.ShortName = val
-}
-
-// SetSortOrder sets the value of SortOrder.
-func (s *CarrierResource) SetSortOrder(val int32) {
-	s.SortOrder = val
-}
-
-// SetNodeCount sets the value of NodeCount.
-func (s *CarrierResource) SetNodeCount(val int64) {
-	s.NodeCount = val
-}
-
-// SetSchedulableNodeCount sets the value of SchedulableNodeCount.
-func (s *CarrierResource) SetSchedulableNodeCount(val int64) {
-	s.SchedulableNodeCount = val
-}
-
 // Which usable IPv4 host inside an expanded CIDR block is treated as the gateway when `cidr_filter` is
 // enabled (`probe_type == "batch_ping"` only). Defaults to `first`.
 // Ref: #/components/schemas/CidrGateway
@@ -2863,8 +2697,8 @@ func (s *HttpMethod) UnmarshalText(data []byte) error {
 // omitted:
 //
 //   - `fast`: fan out to all selected nodes concurrently.
-//   - `slow`: stagger node fan-out in small batches across regions/carriers to avoid triggering target
-//     WAF or rate limits.
+//   - `slow`: stagger node fan-out in small batches across regions/ASNs to avoid triggering target WAF
+//     or rate limits.
 //
 // Ref: #/components/schemas/HttpPacing
 type HttpPacing string
@@ -3588,56 +3422,6 @@ func (s *MtrSample) SetHops(val []MtrHop) {
 	s.Hops = val
 }
 
-// Automatically derived network access classification (`eyeball`, `datacenter`, or `education`).
-// Ref: #/components/schemas/NetworkType
-type NetworkType string
-
-const (
-	NetworkTypeEyeball    NetworkType = "eyeball"
-	NetworkTypeDatacenter NetworkType = "datacenter"
-	NetworkTypeEducation  NetworkType = "education"
-)
-
-// AllValues returns all NetworkType values.
-func (NetworkType) AllValues() []NetworkType {
-	return []NetworkType{
-		NetworkTypeEyeball,
-		NetworkTypeDatacenter,
-		NetworkTypeEducation,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkType) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkTypeEyeball:
-		return []byte(s), nil
-	case NetworkTypeDatacenter:
-		return []byte(s), nil
-	case NetworkTypeEducation:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkType) UnmarshalText(data []byte) error {
-	switch NetworkType(data) {
-	case NetworkTypeEyeball:
-		*s = NetworkTypeEyeball
-		return nil
-	case NetworkTypeDatacenter:
-		*s = NetworkTypeDatacenter
-		return nil
-	case NetworkTypeEducation:
-		*s = NetworkTypeEducation
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // NewNilAddressFamily returns new NilAddressFamily with value set to v.
 func NewNilAddressFamily(v AddressFamily) NilAddressFamily {
 	return NilAddressFamily{
@@ -4126,44 +3910,18 @@ func (s *NodeLocation) SetLongitude(val NilFloat64) {
 	s.Longitude = val
 }
 
-// Automatically detected ASN, ISP, network type, and carrier classification derived from the node's
-// live egress IP. Read-only.
+// Automatically detected routing ASN derived from the node's live egress IP. Read-only.
 // Ref: #/components/schemas/NodeNetworkSummary
 type NodeNetworkSummary struct {
-	Asn         NilInt64    `json:"asn"`
-	IspName     NilString   `json:"isp_name"`
-	NetworkType NetworkType `json:"network_type"`
-	// Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-	PrimaryCarrierCode NilString      `json:"primary_carrier_code"`
-	Carriers           []CarrierBrief `json:"carriers"`
-	SupportsIpv4       bool           `json:"supports_ipv4"`
-	SupportsIpv6       bool           `json:"supports_ipv6"`
-	SupportsHttp3      bool           `json:"supports_http3"`
+	Asn           NilInt64 `json:"asn"`
+	SupportsIpv4  bool     `json:"supports_ipv4"`
+	SupportsIpv6  bool     `json:"supports_ipv6"`
+	SupportsHttp3 bool     `json:"supports_http3"`
 }
 
 // GetAsn returns the value of Asn.
 func (s *NodeNetworkSummary) GetAsn() NilInt64 {
 	return s.Asn
-}
-
-// GetIspName returns the value of IspName.
-func (s *NodeNetworkSummary) GetIspName() NilString {
-	return s.IspName
-}
-
-// GetNetworkType returns the value of NetworkType.
-func (s *NodeNetworkSummary) GetNetworkType() NetworkType {
-	return s.NetworkType
-}
-
-// GetPrimaryCarrierCode returns the value of PrimaryCarrierCode.
-func (s *NodeNetworkSummary) GetPrimaryCarrierCode() NilString {
-	return s.PrimaryCarrierCode
-}
-
-// GetCarriers returns the value of Carriers.
-func (s *NodeNetworkSummary) GetCarriers() []CarrierBrief {
-	return s.Carriers
 }
 
 // GetSupportsIpv4 returns the value of SupportsIpv4.
@@ -4184,26 +3942,6 @@ func (s *NodeNetworkSummary) GetSupportsHttp3() bool {
 // SetAsn sets the value of Asn.
 func (s *NodeNetworkSummary) SetAsn(val NilInt64) {
 	s.Asn = val
-}
-
-// SetIspName sets the value of IspName.
-func (s *NodeNetworkSummary) SetIspName(val NilString) {
-	s.IspName = val
-}
-
-// SetNetworkType sets the value of NetworkType.
-func (s *NodeNetworkSummary) SetNetworkType(val NetworkType) {
-	s.NetworkType = val
-}
-
-// SetPrimaryCarrierCode sets the value of PrimaryCarrierCode.
-func (s *NodeNetworkSummary) SetPrimaryCarrierCode(val NilString) {
-	s.PrimaryCarrierCode = val
-}
-
-// SetCarriers sets the value of Carriers.
-func (s *NodeNetworkSummary) SetCarriers(val []CarrierBrief) {
-	s.Carriers = val
 }
 
 // SetSupportsIpv4 sets the value of SupportsIpv4.
@@ -5139,52 +4877,6 @@ func (o OptIpVersion) Get() (v IpVersion, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptIpVersion) Or(d IpVersion) IpVersion {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNetworkType returns new OptNetworkType with value set to v.
-func NewOptNetworkType(v NetworkType) OptNetworkType {
-	return OptNetworkType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNetworkType is optional NetworkType.
-type OptNetworkType struct {
-	Value NetworkType
-	Set   bool
-}
-
-// IsSet returns true if OptNetworkType was set.
-func (o OptNetworkType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNetworkType) Reset() {
-	var v NetworkType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNetworkType) SetTo(v NetworkType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNetworkType) Get() (v NetworkType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNetworkType) Or(d NetworkType) NetworkType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6307,22 +5999,16 @@ func (o OptViewerContext) Or(d ViewerContext) ViewerContext {
 	return d
 }
 
-// Automatically detected egress IP, ASN, ISP, network type, and carrier metadata visible to the node
-// owner. Read-only.
+// Automatically detected egress IP and ASN visible to the node owner. Read-only.
 // Ref: #/components/schemas/OwnedNodeNetwork
 type OwnedNodeNetwork struct {
-	EgressIpv4  NilString   `json:"egress_ipv4"`
-	EgressIpv6  NilString   `json:"egress_ipv6"`
-	Asn         NilInt64    `json:"asn"`
-	IspName     NilString   `json:"isp_name"`
-	NetworkType NetworkType `json:"network_type"`
-	// Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-	PrimaryCarrierCode NilString      `json:"primary_carrier_code"`
-	Carriers           []CarrierBrief `json:"carriers"`
-	SupportsIpv4       bool           `json:"supports_ipv4"`
-	SupportsIpv6       bool           `json:"supports_ipv6"`
-	SupportsHttp3      bool           `json:"supports_http3"`
-	DetectedAt         NilDateTime    `json:"detected_at"`
+	EgressIpv4    NilString   `json:"egress_ipv4"`
+	EgressIpv6    NilString   `json:"egress_ipv6"`
+	Asn           NilInt64    `json:"asn"`
+	SupportsIpv4  bool        `json:"supports_ipv4"`
+	SupportsIpv6  bool        `json:"supports_ipv6"`
+	SupportsHttp3 bool        `json:"supports_http3"`
+	DetectedAt    NilDateTime `json:"detected_at"`
 }
 
 // GetEgressIpv4 returns the value of EgressIpv4.
@@ -6338,26 +6024,6 @@ func (s *OwnedNodeNetwork) GetEgressIpv6() NilString {
 // GetAsn returns the value of Asn.
 func (s *OwnedNodeNetwork) GetAsn() NilInt64 {
 	return s.Asn
-}
-
-// GetIspName returns the value of IspName.
-func (s *OwnedNodeNetwork) GetIspName() NilString {
-	return s.IspName
-}
-
-// GetNetworkType returns the value of NetworkType.
-func (s *OwnedNodeNetwork) GetNetworkType() NetworkType {
-	return s.NetworkType
-}
-
-// GetPrimaryCarrierCode returns the value of PrimaryCarrierCode.
-func (s *OwnedNodeNetwork) GetPrimaryCarrierCode() NilString {
-	return s.PrimaryCarrierCode
-}
-
-// GetCarriers returns the value of Carriers.
-func (s *OwnedNodeNetwork) GetCarriers() []CarrierBrief {
-	return s.Carriers
 }
 
 // GetSupportsIpv4 returns the value of SupportsIpv4.
@@ -6393,26 +6059,6 @@ func (s *OwnedNodeNetwork) SetEgressIpv6(val NilString) {
 // SetAsn sets the value of Asn.
 func (s *OwnedNodeNetwork) SetAsn(val NilInt64) {
 	s.Asn = val
-}
-
-// SetIspName sets the value of IspName.
-func (s *OwnedNodeNetwork) SetIspName(val NilString) {
-	s.IspName = val
-}
-
-// SetNetworkType sets the value of NetworkType.
-func (s *OwnedNodeNetwork) SetNetworkType(val NetworkType) {
-	s.NetworkType = val
-}
-
-// SetPrimaryCarrierCode sets the value of PrimaryCarrierCode.
-func (s *OwnedNodeNetwork) SetPrimaryCarrierCode(val NilString) {
-	s.PrimaryCarrierCode = val
-}
-
-// SetCarriers sets the value of Carriers.
-func (s *OwnedNodeNetwork) SetCarriers(val []CarrierBrief) {
-	s.Carriers = val
 }
 
 // SetSupportsIpv4 sets the value of SupportsIpv4.
@@ -7302,7 +6948,7 @@ func (s *PublicGeoNodeListResponse) SetViewer(val OptViewerContext) {
 	s.Viewer = val
 }
 
-// Compact automatically detected public node geography and carrier descriptor for map visualization.
+// Compact automatically detected public node geography and routing ASN for map visualization.
 // Ref: #/components/schemas/PublicGeoNodeResource
 type PublicGeoNodeResource struct {
 	ID            string          `json:"id"`
@@ -7311,23 +6957,18 @@ type PublicGeoNodeResource struct {
 	ContinentCode NilString       `json:"continent_code"`
 	CountryCode   NilString       `json:"country_code"`
 	// ISO 3166-2 subdivision code (e.g. `CN-GD`), or `null` when unknown.
-	RegionCode  NilString   `json:"region_code"`
-	RegionName  NilString   `json:"region_name"`
-	City        NilString   `json:"city"`
-	Latitude    NilFloat64  `json:"latitude"`
-	Longitude   NilFloat64  `json:"longitude"`
-	Asn         NilInt64    `json:"asn"`
-	IspName     NilString   `json:"isp_name"`
-	NetworkType NetworkType `json:"network_type"`
-	// Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-	PrimaryCarrierCode NilString `json:"primary_carrier_code"`
-	CarrierCodes       []string  `json:"carrier_codes"`
-	SponsorName        NilString `json:"sponsor_name"`
-	SponsorURL         NilString `json:"sponsor_url"`
-	SupportsIpv4       bool      `json:"supports_ipv4"`
-	SupportsIpv6       bool      `json:"supports_ipv6"`
-	Online             bool      `json:"online"`
-	Schedulable        bool      `json:"schedulable"`
+	RegionCode   NilString  `json:"region_code"`
+	RegionName   NilString  `json:"region_name"`
+	City         NilString  `json:"city"`
+	Latitude     NilFloat64 `json:"latitude"`
+	Longitude    NilFloat64 `json:"longitude"`
+	Asn          NilInt64   `json:"asn"`
+	SponsorName  NilString  `json:"sponsor_name"`
+	SponsorURL   NilString  `json:"sponsor_url"`
+	SupportsIpv4 bool       `json:"supports_ipv4"`
+	SupportsIpv6 bool       `json:"supports_ipv6"`
+	Online       bool       `json:"online"`
+	Schedulable  bool       `json:"schedulable"`
 }
 
 // GetID returns the value of ID.
@@ -7383,26 +7024,6 @@ func (s *PublicGeoNodeResource) GetLongitude() NilFloat64 {
 // GetAsn returns the value of Asn.
 func (s *PublicGeoNodeResource) GetAsn() NilInt64 {
 	return s.Asn
-}
-
-// GetIspName returns the value of IspName.
-func (s *PublicGeoNodeResource) GetIspName() NilString {
-	return s.IspName
-}
-
-// GetNetworkType returns the value of NetworkType.
-func (s *PublicGeoNodeResource) GetNetworkType() NetworkType {
-	return s.NetworkType
-}
-
-// GetPrimaryCarrierCode returns the value of PrimaryCarrierCode.
-func (s *PublicGeoNodeResource) GetPrimaryCarrierCode() NilString {
-	return s.PrimaryCarrierCode
-}
-
-// GetCarrierCodes returns the value of CarrierCodes.
-func (s *PublicGeoNodeResource) GetCarrierCodes() []string {
-	return s.CarrierCodes
 }
 
 // GetSponsorName returns the value of SponsorName.
@@ -7488,26 +7109,6 @@ func (s *PublicGeoNodeResource) SetLongitude(val NilFloat64) {
 // SetAsn sets the value of Asn.
 func (s *PublicGeoNodeResource) SetAsn(val NilInt64) {
 	s.Asn = val
-}
-
-// SetIspName sets the value of IspName.
-func (s *PublicGeoNodeResource) SetIspName(val NilString) {
-	s.IspName = val
-}
-
-// SetNetworkType sets the value of NetworkType.
-func (s *PublicGeoNodeResource) SetNetworkType(val NetworkType) {
-	s.NetworkType = val
-}
-
-// SetPrimaryCarrierCode sets the value of PrimaryCarrierCode.
-func (s *PublicGeoNodeResource) SetPrimaryCarrierCode(val NilString) {
-	s.PrimaryCarrierCode = val
-}
-
-// SetCarrierCodes sets the value of CarrierCodes.
-func (s *PublicGeoNodeResource) SetCarrierCodes(val []string) {
-	s.CarrierCodes = val
 }
 
 // SetSponsorName sets the value of SponsorName.
@@ -7708,7 +7309,7 @@ type PublicNodeSelector struct {
 	// ISO 3166-2 subdivision codes (e.g. `CN-GD`).
 	Regions           []string                   `json:"regions"`
 	ExcludedCountries []string                   `json:"excluded_countries"`
-	CarrierCodes      []string                   `json:"carrier_codes"`
+	Asns              []int64                    `json:"asns"`
 	SelectionStrategy OptPublicSelectionStrategy `json:"selection_strategy"`
 	// Optional node cap clamped by probe type and platform policy limits.
 	MaxNodes OptInt32 `json:"max_nodes"`
@@ -7739,9 +7340,9 @@ func (s *PublicNodeSelector) GetExcludedCountries() []string {
 	return s.ExcludedCountries
 }
 
-// GetCarrierCodes returns the value of CarrierCodes.
-func (s *PublicNodeSelector) GetCarrierCodes() []string {
-	return s.CarrierCodes
+// GetAsns returns the value of Asns.
+func (s *PublicNodeSelector) GetAsns() []int64 {
+	return s.Asns
 }
 
 // GetSelectionStrategy returns the value of SelectionStrategy.
@@ -7779,9 +7380,9 @@ func (s *PublicNodeSelector) SetExcludedCountries(val []string) {
 	s.ExcludedCountries = val
 }
 
-// SetCarrierCodes sets the value of CarrierCodes.
-func (s *PublicNodeSelector) SetCarrierCodes(val []string) {
-	s.CarrierCodes = val
+// SetAsns sets the value of Asns.
+func (s *PublicNodeSelector) SetAsns(val []int64) {
+	s.Asns = val
 }
 
 // SetSelectionStrategy sets the value of SelectionStrategy.
@@ -7796,28 +7397,28 @@ func (s *PublicNodeSelector) SetMaxNodes(val OptInt32) {
 
 // Controls how candidate public nodes are stratified and capped:
 //
-//   - `auto` (default): `per_region_carrier` for single-country/subdivision filters (such as China
-//     provinces x carriers) and `global_balanced` for global or multi-continent probes.
-//   - `per_region_carrier`: one optimal representative per `(country, region, carrier)` bucket.
+//   - `auto` (default): `per_region_asn` for single-country/subdivision filters (such as China
+//     provinces and ASNs) and `global_balanced` for global or multi-continent probes.
+//   - `per_region_asn`: one optimal representative per `(country, region, ASN)` bucket.
 //   - `global_balanced`: continent-balanced country representatives (1-2 per country) up to
 //     `max_nodes`.
-//   - `per_country`: one representative per `(country, primary_carrier)` bucket up to `max_nodes`.
+//   - `per_country`: one representative per `country` bucket up to `max_nodes`.
 //
 // Ref: #/components/schemas/PublicSelectionStrategy
 type PublicSelectionStrategy string
 
 const (
-	PublicSelectionStrategyAuto             PublicSelectionStrategy = "auto"
-	PublicSelectionStrategyPerRegionCarrier PublicSelectionStrategy = "per_region_carrier"
-	PublicSelectionStrategyGlobalBalanced   PublicSelectionStrategy = "global_balanced"
-	PublicSelectionStrategyPerCountry       PublicSelectionStrategy = "per_country"
+	PublicSelectionStrategyAuto           PublicSelectionStrategy = "auto"
+	PublicSelectionStrategyPerRegionAsn   PublicSelectionStrategy = "per_region_asn"
+	PublicSelectionStrategyGlobalBalanced PublicSelectionStrategy = "global_balanced"
+	PublicSelectionStrategyPerCountry     PublicSelectionStrategy = "per_country"
 )
 
 // AllValues returns all PublicSelectionStrategy values.
 func (PublicSelectionStrategy) AllValues() []PublicSelectionStrategy {
 	return []PublicSelectionStrategy{
 		PublicSelectionStrategyAuto,
-		PublicSelectionStrategyPerRegionCarrier,
+		PublicSelectionStrategyPerRegionAsn,
 		PublicSelectionStrategyGlobalBalanced,
 		PublicSelectionStrategyPerCountry,
 	}
@@ -7828,7 +7429,7 @@ func (s PublicSelectionStrategy) MarshalText() ([]byte, error) {
 	switch s {
 	case PublicSelectionStrategyAuto:
 		return []byte(s), nil
-	case PublicSelectionStrategyPerRegionCarrier:
+	case PublicSelectionStrategyPerRegionAsn:
 		return []byte(s), nil
 	case PublicSelectionStrategyGlobalBalanced:
 		return []byte(s), nil
@@ -7845,8 +7446,8 @@ func (s *PublicSelectionStrategy) UnmarshalText(data []byte) error {
 	case PublicSelectionStrategyAuto:
 		*s = PublicSelectionStrategyAuto
 		return nil
-	case PublicSelectionStrategyPerRegionCarrier:
-		*s = PublicSelectionStrategyPerRegionCarrier
+	case PublicSelectionStrategyPerRegionAsn:
+		*s = PublicSelectionStrategyPerRegionAsn
 		return nil
 	case PublicSelectionStrategyGlobalBalanced:
 		*s = PublicSelectionStrategyGlobalBalanced
@@ -8087,8 +7688,8 @@ func (s *TcpSample) SetTotalMs(val NilFloat64) {
 	s.TotalMs = val
 }
 
-// Editable display and sponsor attribution fields. Location, ASN, ISP, and carriers are automatically
-// detected and read-only.
+// Editable display and sponsor attribution fields. Location and ASN are automatically detected and
+// read-only.
 // Ref: #/components/schemas/UpdateAccountNodeRequest
 type UpdateAccountNodeRequest struct {
 	Name        OptString    `json:"name"`

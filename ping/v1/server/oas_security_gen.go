@@ -62,7 +62,6 @@ var operationRolesBearerAuth = map[string][]string{
 	GetNodeRegistrationOperation:        []string{},
 	GetProbeRunOperation:                []string{},
 	HeartbeatDispatchOperation:          []string{},
-	ListCarriersOperation:               []string{},
 	ListGeoNodesOperation:               []string{},
 	ListMonitorsOperation:               []string{},
 	ListNodeRegistrationsOperation:      []string{},

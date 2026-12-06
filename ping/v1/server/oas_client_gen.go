@@ -131,7 +131,7 @@ type Invoker interface {
 	GetMonitor(ctx context.Context, params GetMonitorParams) (*MonitorResource, error)
 	// GetNode invokes get-node operation.
 	//
-	// Returns detailed metadata, automatically detected egress IP/ISP/location, capabilities, and live
+	// Returns detailed metadata, automatically detected egress IP, ASN, location, capabilities, and live
 	// connection status for a private node belonging to the current project.
 	//
 	// GET /api/v1/nodes/{nodeId}
@@ -155,16 +155,10 @@ type Invoker interface {
 	//
 	// POST /api/v1/dispatches/{dispatchId}:heartbeat
 	HeartbeatDispatch(ctx context.Context, request *HeartbeatDispatchRequest, params HeartbeatDispatchParams) (*HeartbeatDispatchResponse, error)
-	// ListCarriers invokes list-carriers operation.
-	//
-	// Returns recognized network carriers for filter pickers and map carrier slicing.
-	//
-	// GET /api/v1/carriers
-	ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error)
 	// ListGeoNodes invokes list-geo-nodes operation.
 	//
-	// Returns a compact node catalog with automatically detected coordinates, subdivision codes, carrier
-	// codes, and project tags optimized for global and regional probe maps.
+	// Returns a compact node catalog with automatically detected coordinates, subdivision codes, ASNs, and
+	// project tags optimized for global and regional probe maps.
 	//
 	// GET /api/v1/nodes/geo
 	ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*GeoNodeListResponse, error)
@@ -216,8 +210,8 @@ type Invoker interface {
 	QueryObservationBreakdown(ctx context.Context, params QueryObservationBreakdownParams) (*ObservationBreakdownResponse, error)
 	// QueryObservationMap invokes query-observation-map operation.
 	//
-	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, carrier_code)`
-	// so global and regional probe maps can slice historical latency and availability by carrier without
+	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+	// global and regional probe maps can slice historical latency and availability by ASN without
 	// additional requests.
 	//
 	// GET /api/v1/observations/map
@@ -246,8 +240,8 @@ type Invoker interface {
 	// UpdateNode invokes update-node operation.
 	//
 	// Updates the display name, custom project tags, or project-side `allow_private_targets` policy of a
-	// private node. Geographic location, ASN, ISP, and carriers are automatically detected from the
-	// agent's live egress IP and cannot be edited manually. Requires `ping:node.write`.
+	// private node. Geographic location and ASN are automatically detected from the agent's live egress IP
+	// and cannot be edited manually. Requires `ping:node.write`.
 	//
 	// PATCH /api/v1/nodes/{nodeId}
 	UpdateNode(ctx context.Context, request *UpdateProjectNodeRequest, params UpdateNodeParams) (*ProjectNodeResource, error)
@@ -2168,7 +2162,7 @@ func (c *Client) sendGetMonitor(ctx context.Context, params GetMonitorParams) (r
 
 // GetNode invokes get-node operation.
 //
-// Returns detailed metadata, automatically detected egress IP/ISP/location, capabilities, and live
+// Returns detailed metadata, automatically detected egress IP, ASN, location, capabilities, and live
 // connection status for a private node belonging to the current project.
 //
 // GET /api/v1/nodes/{nodeId}
@@ -2696,144 +2690,10 @@ func (c *Client) sendHeartbeatDispatch(ctx context.Context, request *HeartbeatDi
 	return result, nil
 }
 
-// ListCarriers invokes list-carriers operation.
-//
-// Returns recognized network carriers for filter pickers and map carrier slicing.
-//
-// GET /api/v1/carriers
-func (c *Client) ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error) {
-	res, err := c.sendListCarriers(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListCarriers(ctx context.Context, params ListCarriersParams) (res *CarrierListResponse, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-carriers"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/carriers"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListCarriersOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/carriers"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "country_code" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "country_code",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CountryCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListCarriersOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListCarriersResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListGeoNodes invokes list-geo-nodes operation.
 //
-// Returns a compact node catalog with automatically detected coordinates, subdivision codes, carrier
-// codes, and project tags optimized for global and regional probe maps.
+// Returns a compact node catalog with automatically detected coordinates, subdivision codes, ASNs, and
+// project tags optimized for global and regional probe maps.
 //
 // GET /api/v1/nodes/geo
 func (c *Client) ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*GeoNodeListResponse, error) {
@@ -3460,16 +3320,16 @@ func (c *Client) sendListNodes(ctx context.Context, params ListNodesParams) (res
 		}
 	}
 	{
-		// Encode "carrier_code" parameter.
+		// Encode "asn" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CarrierCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Asn.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -4344,16 +4204,16 @@ func (c *Client) sendQueryObservationBreakdown(ctx context.Context, params Query
 		}
 	}
 	{
-		// Encode "carrier_code" parameter.
+		// Encode "asn" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CarrierCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Asn.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -4443,8 +4303,8 @@ func (c *Client) sendQueryObservationBreakdown(ctx context.Context, params Query
 
 // QueryObservationMap invokes query-observation-map operation.
 //
-// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, carrier_code)`
-// so global and regional probe maps can slice historical latency and availability by carrier without
+// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+// global and regional probe maps can slice historical latency and availability by ASN without
 // additional requests.
 //
 // GET /api/v1/observations/map
@@ -4894,16 +4754,16 @@ func (c *Client) sendQueryObservationTimeseries(ctx context.Context, params Quer
 		}
 	}
 	{
-		// Encode "carrier_code" parameter.
+		// Encode "asn" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CarrierCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Asn.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -5279,8 +5139,8 @@ func (c *Client) sendUpdateMonitor(ctx context.Context, request *UpdateMonitorRe
 // UpdateNode invokes update-node operation.
 //
 // Updates the display name, custom project tags, or project-side `allow_private_targets` policy of a
-// private node. Geographic location, ASN, ISP, and carriers are automatically detected from the
-// agent's live egress IP and cannot be edited manually. Requires `ping:node.write`.
+// private node. Geographic location and ASN are automatically detected from the agent's live egress IP
+// and cannot be edited manually. Requires `ping:node.write`.
 //
 // PATCH /api/v1/nodes/{nodeId}
 func (c *Client) UpdateNode(ctx context.Context, request *UpdateProjectNodeRequest, params UpdateNodeParams) (*ProjectNodeResource, error) {

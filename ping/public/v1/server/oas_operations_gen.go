@@ -22,7 +22,6 @@ const (
 	HeartbeatDispatchOperation             OperationName = "HeartbeatDispatch"
 	ListAccountNodeRegistrationsOperation  OperationName = "ListAccountNodeRegistrations"
 	ListAccountNodesOperation              OperationName = "ListAccountNodes"
-	ListCarriersOperation                  OperationName = "ListCarriers"
 	ListGeoNodesOperation                  OperationName = "ListGeoNodes"
 	ListNodesOperation                     OperationName = "ListNodes"
 	PreflightDispatchOperation             OperationName = "PreflightDispatch"

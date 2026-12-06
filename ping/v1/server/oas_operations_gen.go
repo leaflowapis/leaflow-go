@@ -24,7 +24,6 @@ const (
 	GetNodeRegistrationOperation        OperationName = "GetNodeRegistration"
 	GetProbeRunOperation                OperationName = "GetProbeRun"
 	HeartbeatDispatchOperation          OperationName = "HeartbeatDispatch"
-	ListCarriersOperation               OperationName = "ListCarriers"
 	ListGeoNodesOperation               OperationName = "ListGeoNodes"
 	ListMonitorsOperation               OperationName = "ListMonitors"
 	ListNodeRegistrationsOperation      OperationName = "ListNodeRegistrations"

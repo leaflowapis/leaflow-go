@@ -76,7 +76,7 @@ type Handler interface {
 	FindAccountEnrollment(ctx context.Context, params FindAccountEnrollmentParams) (*FindEnrollmentResponse, error)
 	// GetAccountNode implements get-account-node operation.
 	//
-	// Returns metadata, automatically detected egress IP/ISP/location details, active taints, and live
+	// Returns metadata, automatically detected egress IP, ASN, and location, active taints, and live
 	// connection status for a contributed node owned by the caller.
 	//
 	// GET /v1/account/nodes/{nodeId}
@@ -130,24 +130,18 @@ type Handler interface {
 	//
 	// GET /v1/account/nodes
 	ListAccountNodes(ctx context.Context, params ListAccountNodesParams) (*AccountNodeListResponse, error)
-	// ListCarriers implements list-carriers operation.
-	//
-	// Returns recognized network carriers and their active public node counts.
-	//
-	// GET /v1/carriers
-	ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error)
 	// ListGeoNodes implements list-geo-nodes operation.
 	//
 	// Returns a compact list of public nodes with automatically detected coordinates, ISO 3166-2
-	// subdivision codes, and carrier codes optimized for rendering global and regional probe maps with
-	// instant client-side carrier slicing.
+	// subdivision codes, and ASNs optimized for rendering global and regional probe maps with instant
+	// client-side ASN slicing.
 	//
 	// GET /v1/nodes/geo
 	ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*PublicGeoNodeListResponse, error)
 	// ListNodes implements list-nodes operation.
 	//
 	// Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-	// geographic location, network carrier, and sponsor metadata.
+	// geographic location, routing ASN, and sponsor metadata.
 	//
 	// GET /v1/nodes
 	ListNodes(ctx context.Context, params ListNodesParams) (*PublicNodeListResponse, error)
@@ -161,9 +155,8 @@ type Handler interface {
 	PreflightDispatch(ctx context.Context, req *CreatePublicDispatchRequest) (*PreflightPublicDispatchResponse, error)
 	// UpdateAccountNode implements update-account-node operation.
 	//
-	// Updates the display name or optional sponsor attribution of a contributed node. Geographic location,
-	// ASN, ISP, and network carriers are automatically detected from the agent's live egress IP and cannot
-	// be edited manually.
+	// Updates the display name or optional sponsor attribution of a contributed node. Geographic location
+	// and ASN are automatically detected from the agent's live egress IP and cannot be edited manually.
 	//
 	// PATCH /v1/account/nodes/{nodeId}
 	UpdateAccountNode(ctx context.Context, req *UpdateAccountNodeRequest, params UpdateAccountNodeParams) (*AccountNodeResource, error)

@@ -51,7 +51,7 @@ var (
 	rn24AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn31AllowedHeaders = map[string]string{
+	rn29AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
 )
@@ -403,68 +403,29 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'c': // Prefix: "c"
+			case 'c': // Prefix: "challenge"
 
-				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+				if l := len("challenge"); len(elem) >= l && elem[0:l] == "challenge" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					break
-				}
-				switch elem[0] {
-				case 'a': // Prefix: "arriers"
-
-					if l := len("arriers"); len(elem) >= l && elem[0:l] == "arriers" {
-						elem = elem[l:]
-					} else {
-						break
+					// Leaf node.
+					switch r.Method {
+					case "GET":
+						s.handleGetChallengeRequest([0]string{}, elemIsEscaped, w, r)
+					default:
+						s.notAllowed(w, r, notAllowedParams{
+							allowedMethods: "GET",
+							allowedHeaders: rn20AllowedHeaders,
+							acceptPost:     "",
+							acceptPatch:    "",
+						})
 					}
 
-					if len(elem) == 0 {
-						// Leaf node.
-						switch r.Method {
-						case "GET":
-							s.handleListCarriersRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
-								allowedHeaders: nil,
-								acceptPost:     "",
-								acceptPatch:    "",
-							})
-						}
-
-						return
-					}
-
-				case 'h': // Prefix: "hallenge"
-
-					if l := len("hallenge"); len(elem) >= l && elem[0:l] == "hallenge" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch r.Method {
-						case "GET":
-							s.handleGetChallengeRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
-								allowedHeaders: rn20AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "",
-							})
-						}
-
-						return
-					}
-
+					return
 				}
 
 			case 'd': // Prefix: "dispatches"
@@ -625,7 +586,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "POST",
-								allowedHeaders: rn31AllowedHeaders,
+								allowedHeaders: rn29AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -1136,68 +1097,29 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'c': // Prefix: "c"
+			case 'c': // Prefix: "challenge"
 
-				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+				if l := len("challenge"); len(elem) >= l && elem[0:l] == "challenge" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					break
-				}
-				switch elem[0] {
-				case 'a': // Prefix: "arriers"
-
-					if l := len("arriers"); len(elem) >= l && elem[0:l] == "arriers" {
-						elem = elem[l:]
-					} else {
-						break
+					// Leaf node.
+					switch method {
+					case "GET":
+						r.name = GetChallengeOperation
+						r.summary = "Fetch an Altcha v2 proof-of-work verification challenge"
+						r.operationID = "get-challenge"
+						r.operationGroup = ""
+						r.pathPattern = "/v1/challenge"
+						r.args = args
+						r.count = 0
+						return r, true
+					default:
+						return
 					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch method {
-						case "GET":
-							r.name = ListCarriersOperation
-							r.summary = "List network carriers"
-							r.operationID = "list-carriers"
-							r.operationGroup = ""
-							r.pathPattern = "/v1/carriers"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
-					}
-
-				case 'h': // Prefix: "hallenge"
-
-					if l := len("hallenge"); len(elem) >= l && elem[0:l] == "hallenge" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch method {
-						case "GET":
-							r.name = GetChallengeOperation
-							r.summary = "Fetch an Altcha v2 proof-of-work verification challenge"
-							r.operationID = "get-challenge"
-							r.operationGroup = ""
-							r.pathPattern = "/v1/challenge"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
-					}
-
 				}
 
 			case 'd': // Prefix: "dispatches"

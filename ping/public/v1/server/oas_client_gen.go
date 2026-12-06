@@ -97,7 +97,7 @@ type Invoker interface {
 	FindAccountEnrollment(ctx context.Context, params FindAccountEnrollmentParams) (*FindEnrollmentResponse, error)
 	// GetAccountNode invokes get-account-node operation.
 	//
-	// Returns metadata, automatically detected egress IP/ISP/location details, active taints, and live
+	// Returns metadata, automatically detected egress IP, ASN, and location, active taints, and live
 	// connection status for a contributed node owned by the caller.
 	//
 	// GET /v1/account/nodes/{nodeId}
@@ -151,24 +151,18 @@ type Invoker interface {
 	//
 	// GET /v1/account/nodes
 	ListAccountNodes(ctx context.Context, params ListAccountNodesParams) (*AccountNodeListResponse, error)
-	// ListCarriers invokes list-carriers operation.
-	//
-	// Returns recognized network carriers and their active public node counts.
-	//
-	// GET /v1/carriers
-	ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error)
 	// ListGeoNodes invokes list-geo-nodes operation.
 	//
 	// Returns a compact list of public nodes with automatically detected coordinates, ISO 3166-2
-	// subdivision codes, and carrier codes optimized for rendering global and regional probe maps with
-	// instant client-side carrier slicing.
+	// subdivision codes, and ASNs optimized for rendering global and regional probe maps with instant
+	// client-side ASN slicing.
 	//
 	// GET /v1/nodes/geo
 	ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*PublicGeoNodeListResponse, error)
 	// ListNodes invokes list-nodes operation.
 	//
 	// Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-	// geographic location, network carrier, and sponsor metadata.
+	// geographic location, routing ASN, and sponsor metadata.
 	//
 	// GET /v1/nodes
 	ListNodes(ctx context.Context, params ListNodesParams) (*PublicNodeListResponse, error)
@@ -182,9 +176,8 @@ type Invoker interface {
 	PreflightDispatch(ctx context.Context, request *CreatePublicDispatchRequest) (*PreflightPublicDispatchResponse, error)
 	// UpdateAccountNode invokes update-account-node operation.
 	//
-	// Updates the display name or optional sponsor attribution of a contributed node. Geographic location,
-	// ASN, ISP, and network carriers are automatically detected from the agent's live egress IP and cannot
-	// be edited manually.
+	// Updates the display name or optional sponsor attribution of a contributed node. Geographic location
+	// and ASN are automatically detected from the agent's live egress IP and cannot be edited manually.
 	//
 	// PATCH /v1/account/nodes/{nodeId}
 	UpdateAccountNode(ctx context.Context, request *UpdateAccountNodeRequest, params UpdateAccountNodeParams) (*AccountNodeResource, error)
@@ -1345,7 +1338,7 @@ func (c *Client) sendFindAccountEnrollment(ctx context.Context, params FindAccou
 
 // GetAccountNode invokes get-account-node operation.
 //
-// Returns metadata, automatically detected egress IP/ISP/location details, active taints, and live
+// Returns metadata, automatically detected egress IP, ASN, and location, active taints, and live
 // connection status for a contributed node owned by the caller.
 //
 // GET /v1/account/nodes/{nodeId}
@@ -2378,112 +2371,11 @@ func (c *Client) sendListAccountNodes(ctx context.Context, params ListAccountNod
 	return result, nil
 }
 
-// ListCarriers invokes list-carriers operation.
-//
-// Returns recognized network carriers and their active public node counts.
-//
-// GET /v1/carriers
-func (c *Client) ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error) {
-	res, err := c.sendListCarriers(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListCarriers(ctx context.Context, params ListCarriersParams) (res *CarrierListResponse, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-carriers"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/v1/carriers"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListCarriersOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/v1/carriers"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "country_code" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "country_code",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CountryCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListCarriersResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListGeoNodes invokes list-geo-nodes operation.
 //
 // Returns a compact list of public nodes with automatically detected coordinates, ISO 3166-2
-// subdivision codes, and carrier codes optimized for rendering global and regional probe maps with
-// instant client-side carrier slicing.
+// subdivision codes, and ASNs optimized for rendering global and regional probe maps with instant
+// client-side ASN slicing.
 //
 // GET /v1/nodes/geo
 func (c *Client) ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*PublicGeoNodeListResponse, error) {
@@ -2585,7 +2477,7 @@ func (c *Client) sendListGeoNodes(ctx context.Context, params ListGeoNodesParams
 // ListNodes invokes list-nodes operation.
 //
 // Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-// geographic location, network carrier, and sponsor metadata.
+// geographic location, routing ASN, and sponsor metadata.
 //
 // GET /v1/nodes
 func (c *Client) ListNodes(ctx context.Context, params ListNodesParams) (*PublicNodeListResponse, error) {
@@ -2688,33 +2580,16 @@ func (c *Client) sendListNodes(ctx context.Context, params ListNodesParams) (res
 		}
 	}
 	{
-		// Encode "carrier_code" parameter.
+		// Encode "asn" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "carrier_code",
+			Name:    "asn",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CarrierCode.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "network_type" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "network_type",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.NetworkType.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+			if val, ok := params.Asn.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -2967,9 +2842,8 @@ func (c *Client) sendPreflightDispatch(ctx context.Context, request *CreatePubli
 
 // UpdateAccountNode invokes update-account-node operation.
 //
-// Updates the display name or optional sponsor attribution of a contributed node. Geographic location,
-// ASN, ISP, and network carriers are automatically detected from the agent's live egress IP and cannot
-// be edited manually.
+// Updates the display name or optional sponsor attribution of a contributed node. Geographic location
+// and ASN are automatically detected from the agent's live egress IP and cannot be edited manually.
 //
 // PATCH /v1/account/nodes/{nodeId}
 func (c *Client) UpdateAccountNode(ctx context.Context, request *UpdateAccountNodeRequest, params UpdateAccountNodeParams) (*AccountNodeResource, error) {

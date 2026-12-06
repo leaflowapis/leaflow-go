@@ -105,7 +105,7 @@ func (UnimplementedHandler) FindAccountEnrollment(ctx context.Context, params Fi
 
 // GetAccountNode implements get-account-node operation.
 //
-// Returns metadata, automatically detected egress IP/ISP/location details, active taints, and live
+// Returns metadata, automatically detected egress IP, ASN, and location, active taints, and live
 // connection status for a contributed node owned by the caller.
 //
 // GET /v1/account/nodes/{nodeId}
@@ -183,20 +183,11 @@ func (UnimplementedHandler) ListAccountNodes(ctx context.Context, params ListAcc
 	return r, ht.ErrNotImplemented
 }
 
-// ListCarriers implements list-carriers operation.
-//
-// Returns recognized network carriers and their active public node counts.
-//
-// GET /v1/carriers
-func (UnimplementedHandler) ListCarriers(ctx context.Context, params ListCarriersParams) (r *CarrierListResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListGeoNodes implements list-geo-nodes operation.
 //
 // Returns a compact list of public nodes with automatically detected coordinates, ISO 3166-2
-// subdivision codes, and carrier codes optimized for rendering global and regional probe maps with
-// instant client-side carrier slicing.
+// subdivision codes, and ASNs optimized for rendering global and regional probe maps with instant
+// client-side ASN slicing.
 //
 // GET /v1/nodes/geo
 func (UnimplementedHandler) ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (r *PublicGeoNodeListResponse, _ error) {
@@ -206,7 +197,7 @@ func (UnimplementedHandler) ListGeoNodes(ctx context.Context, params ListGeoNode
 // ListNodes implements list-nodes operation.
 //
 // Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically detected
-// geographic location, network carrier, and sponsor metadata.
+// geographic location, routing ASN, and sponsor metadata.
 //
 // GET /v1/nodes
 func (UnimplementedHandler) ListNodes(ctx context.Context, params ListNodesParams) (r *PublicNodeListResponse, _ error) {
@@ -226,9 +217,8 @@ func (UnimplementedHandler) PreflightDispatch(ctx context.Context, req *CreatePu
 
 // UpdateAccountNode implements update-account-node operation.
 //
-// Updates the display name or optional sponsor attribution of a contributed node. Geographic location,
-// ASN, ISP, and network carriers are automatically detected from the agent's live egress IP and cannot
-// be edited manually.
+// Updates the display name or optional sponsor attribution of a contributed node. Geographic location
+// and ASN are automatically detected from the agent's live egress IP and cannot be edited manually.
 //
 // PATCH /v1/account/nodes/{nodeId}
 func (UnimplementedHandler) UpdateAccountNode(ctx context.Context, req *UpdateAccountNodeRequest, params UpdateAccountNodeParams) (r *AccountNodeResource, _ error) {

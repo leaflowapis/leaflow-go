@@ -110,7 +110,7 @@ type Handler interface {
 	GetMonitor(ctx context.Context, params GetMonitorParams) (*MonitorResource, error)
 	// GetNode implements get-node operation.
 	//
-	// Returns detailed metadata, automatically detected egress IP/ISP/location, capabilities, and live
+	// Returns detailed metadata, automatically detected egress IP, ASN, location, capabilities, and live
 	// connection status for a private node belonging to the current project.
 	//
 	// GET /api/v1/nodes/{nodeId}
@@ -134,16 +134,10 @@ type Handler interface {
 	//
 	// POST /api/v1/dispatches/{dispatchId}:heartbeat
 	HeartbeatDispatch(ctx context.Context, req *HeartbeatDispatchRequest, params HeartbeatDispatchParams) (*HeartbeatDispatchResponse, error)
-	// ListCarriers implements list-carriers operation.
-	//
-	// Returns recognized network carriers for filter pickers and map carrier slicing.
-	//
-	// GET /api/v1/carriers
-	ListCarriers(ctx context.Context, params ListCarriersParams) (*CarrierListResponse, error)
 	// ListGeoNodes implements list-geo-nodes operation.
 	//
-	// Returns a compact node catalog with automatically detected coordinates, subdivision codes, carrier
-	// codes, and project tags optimized for global and regional probe maps.
+	// Returns a compact node catalog with automatically detected coordinates, subdivision codes, ASNs, and
+	// project tags optimized for global and regional probe maps.
 	//
 	// GET /api/v1/nodes/geo
 	ListGeoNodes(ctx context.Context, params ListGeoNodesParams) (*GeoNodeListResponse, error)
@@ -195,8 +189,8 @@ type Handler interface {
 	QueryObservationBreakdown(ctx context.Context, params QueryObservationBreakdownParams) (*ObservationBreakdownResponse, error)
 	// QueryObservationMap implements query-observation-map operation.
 	//
-	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, carrier_code)`
-	// so global and regional probe maps can slice historical latency and availability by carrier without
+	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+	// global and regional probe maps can slice historical latency and availability by ASN without
 	// additional requests.
 	//
 	// GET /api/v1/observations/map
@@ -225,8 +219,8 @@ type Handler interface {
 	// UpdateNode implements update-node operation.
 	//
 	// Updates the display name, custom project tags, or project-side `allow_private_targets` policy of a
-	// private node. Geographic location, ASN, ISP, and carriers are automatically detected from the
-	// agent's live egress IP and cannot be edited manually. Requires `ping:node.write`.
+	// private node. Geographic location and ASN are automatically detected from the agent's live egress IP
+	// and cannot be edited manually. Requires `ping:node.write`.
 	//
 	// PATCH /api/v1/nodes/{nodeId}
 	UpdateNode(ctx context.Context, req *UpdateProjectNodeRequest, params UpdateNodeParams) (*ProjectNodeResource, error)

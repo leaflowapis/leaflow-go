@@ -2896,7 +2896,7 @@ func (s *Server) handleGetMonitorRequest(args [1]string, argsEscaped bool, w htt
 
 // handleGetNodeRequest handles get-node operation.
 //
-// Returns detailed metadata, automatically detected egress IP/ISP/location, capabilities, and live
+// Returns detailed metadata, automatically detected egress IP, ASN, location, capabilities, and live
 // connection status for a private node belonging to the current project.
 //
 // GET /api/v1/nodes/{nodeId}
@@ -3711,210 +3711,10 @@ func (s *Server) handleHeartbeatDispatchRequest(args [1]string, argsEscaped bool
 	}
 }
 
-// handleListCarriersRequest handles list-carriers operation.
-//
-// Returns recognized network carriers for filter pickers and map carrier slicing.
-//
-// GET /api/v1/carriers
-func (s *Server) handleListCarriersRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-carriers"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/carriers"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListCarriersOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: ListCarriersOperation,
-			ID:   "list-carriers",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListCarriersOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeListCarriersParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response *CarrierListResponse
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    ListCarriersOperation,
-			OperationSummary: "List network carriers",
-			OperationID:      "list-carriers",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "country_code",
-					In:   "query",
-				}: params.CountryCode,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = ListCarriersParams
-			Response = *CarrierListResponse
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackListCarriersParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListCarriers(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.ListCarriers(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeListCarriersResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleListGeoNodesRequest handles list-geo-nodes operation.
 //
-// Returns a compact node catalog with automatically detected coordinates, subdivision codes, carrier
-// codes, and project tags optimized for global and regional probe maps.
+// Returns a compact node catalog with automatically detected coordinates, subdivision codes, ASNs, and
+// project tags optimized for global and regional probe maps.
 //
 // GET /api/v1/nodes/geo
 func (s *Server) handleListGeoNodesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4696,9 +4496,9 @@ func (s *Server) handleListNodesRequest(args [0]string, argsEscaped bool, w http
 					In:   "query",
 				}: params.RegionCode,
 				{
-					Name: "carrier_code",
+					Name: "asn",
 					In:   "query",
-				}: params.CarrierCode,
+				}: params.Asn,
 				{
 					Name: "tag",
 					In:   "query",
@@ -5540,7 +5340,7 @@ func (s *Server) handleQueryObservationBreakdownRequest(args [0]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    QueryObservationBreakdownOperation,
-			OperationSummary: "Compare latency and availability across nodes, regions, countries, or carriers",
+			OperationSummary: "Compare latency and availability across nodes, regions, countries, or ASNs",
 			OperationID:      "query-observation-breakdown",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -5582,9 +5382,9 @@ func (s *Server) handleQueryObservationBreakdownRequest(args [0]string, argsEsca
 					In:   "query",
 				}: params.RegionCode,
 				{
-					Name: "carrier_code",
+					Name: "asn",
 					In:   "query",
-				}: params.CarrierCode,
+				}: params.Asn,
 				{
 					Name: "limit",
 					In:   "query",
@@ -5642,8 +5442,8 @@ func (s *Server) handleQueryObservationBreakdownRequest(args [0]string, argsEsca
 
 // handleQueryObservationMapRequest handles query-observation-map operation.
 //
-// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, carrier_code)`
-// so global and regional probe maps can slice historical latency and availability by carrier without
+// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+// global and regional probe maps can slice historical latency and availability by ASN without
 // additional requests.
 //
 // GET /api/v1/observations/map
@@ -5782,7 +5582,7 @@ func (s *Server) handleQueryObservationMapRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    QueryObservationMapOperation,
-			OperationSummary: "Query regional and per-carrier aggregated observation map data",
+			OperationSummary: "Query regional and per-ASN aggregated observation map data",
 			OperationID:      "query-observation-map",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -6050,9 +5850,9 @@ func (s *Server) handleQueryObservationTimeseriesRequest(args [0]string, argsEsc
 					In:   "query",
 				}: params.RegionCode,
 				{
-					Name: "carrier_code",
+					Name: "asn",
 					In:   "query",
-				}: params.CarrierCode,
+				}: params.Asn,
 				{
 					Name: "node_ids",
 					In:   "query",
@@ -6527,8 +6327,8 @@ func (s *Server) handleUpdateMonitorRequest(args [1]string, argsEscaped bool, w 
 // handleUpdateNodeRequest handles update-node operation.
 //
 // Updates the display name, custom project tags, or project-side `allow_private_targets` policy of a
-// private node. Geographic location, ASN, ISP, and carriers are automatically detected from the
-// agent's live egress IP and cannot be edited manually. Requires `ping:node.write`.
+// private node. Geographic location and ASN are automatically detected from the agent's live egress IP
+// and cannot be edited manually. Requires `ping:node.write`.
 //
 // PATCH /api/v1/nodes/{nodeId}
 func (s *Server) handleUpdateNodeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

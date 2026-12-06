@@ -75,58 +75,6 @@ func (NodeScope) EnumDescriptor() ([]byte, []int) {
 	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{0}
 }
 
-type NetworkType int32
-
-const (
-	NetworkType_NETWORK_TYPE_UNSPECIFIED NetworkType = 0
-	NetworkType_NETWORK_TYPE_EYEBALL     NetworkType = 1
-	NetworkType_NETWORK_TYPE_DATACENTER  NetworkType = 2
-	NetworkType_NETWORK_TYPE_EDUCATION   NetworkType = 3
-)
-
-// Enum value maps for NetworkType.
-var (
-	NetworkType_name = map[int32]string{
-		0: "NETWORK_TYPE_UNSPECIFIED",
-		1: "NETWORK_TYPE_EYEBALL",
-		2: "NETWORK_TYPE_DATACENTER",
-		3: "NETWORK_TYPE_EDUCATION",
-	}
-	NetworkType_value = map[string]int32{
-		"NETWORK_TYPE_UNSPECIFIED": 0,
-		"NETWORK_TYPE_EYEBALL":     1,
-		"NETWORK_TYPE_DATACENTER":  2,
-		"NETWORK_TYPE_EDUCATION":   3,
-	}
-)
-
-func (x NetworkType) Enum() *NetworkType {
-	p := new(NetworkType)
-	*p = x
-	return p
-}
-
-func (x NetworkType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (NetworkType) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[1].Descriptor()
-}
-
-func (NetworkType) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[1]
-}
-
-func (x NetworkType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use NetworkType.Descriptor instead.
-func (NetworkType) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{1}
-}
-
 type IcmpMode int32
 
 const (
@@ -163,11 +111,11 @@ func (x IcmpMode) String() string {
 }
 
 func (IcmpMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[2].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[1].Descriptor()
 }
 
 func (IcmpMode) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[2]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[1]
 }
 
 func (x IcmpMode) Number() protoreflect.EnumNumber {
@@ -176,7 +124,7 @@ func (x IcmpMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use IcmpMode.Descriptor instead.
 func (IcmpMode) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{2}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{1}
 }
 
 type ProbeType int32
@@ -233,11 +181,11 @@ func (x ProbeType) String() string {
 }
 
 func (ProbeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[3].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[2].Descriptor()
 }
 
 func (ProbeType) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[3]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[2]
 }
 
 func (x ProbeType) Number() protoreflect.EnumNumber {
@@ -246,7 +194,7 @@ func (x ProbeType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProbeType.Descriptor instead.
 func (ProbeType) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{3}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{2}
 }
 
 type EnrollmentState int32
@@ -285,11 +233,11 @@ func (x EnrollmentState) String() string {
 }
 
 func (EnrollmentState) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[4].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[3].Descriptor()
 }
 
 func (EnrollmentState) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[4]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[3]
 }
 
 func (x EnrollmentState) Number() protoreflect.EnumNumber {
@@ -298,7 +246,7 @@ func (x EnrollmentState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EnrollmentState.Descriptor instead.
 func (EnrollmentState) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{4}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{3}
 }
 
 type CapabilityState int32
@@ -334,11 +282,11 @@ func (x CapabilityState) String() string {
 }
 
 func (CapabilityState) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[5].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[4].Descriptor()
 }
 
 func (CapabilityState) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[5]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[4]
 }
 
 func (x CapabilityState) Number() protoreflect.EnumNumber {
@@ -347,7 +295,7 @@ func (x CapabilityState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CapabilityState.Descriptor instead.
 func (CapabilityState) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{5}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{4}
 }
 
 type IpVersion int32
@@ -386,11 +334,11 @@ func (x IpVersion) String() string {
 }
 
 func (IpVersion) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[6].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[5].Descriptor()
 }
 
 func (IpVersion) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[6]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[5]
 }
 
 func (x IpVersion) Number() protoreflect.EnumNumber {
@@ -399,7 +347,7 @@ func (x IpVersion) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use IpVersion.Descriptor instead.
 func (IpVersion) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{6}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{5}
 }
 
 type HttpVersion int32
@@ -441,11 +389,11 @@ func (x HttpVersion) String() string {
 }
 
 func (HttpVersion) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[7].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[6].Descriptor()
 }
 
 func (HttpVersion) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[7]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[6]
 }
 
 func (x HttpVersion) Number() protoreflect.EnumNumber {
@@ -454,7 +402,7 @@ func (x HttpVersion) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HttpVersion.Descriptor instead.
 func (HttpVersion) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{7}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{6}
 }
 
 type DnsTransport int32
@@ -493,11 +441,11 @@ func (x DnsTransport) String() string {
 }
 
 func (DnsTransport) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[8].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[7].Descriptor()
 }
 
 func (DnsTransport) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[8]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[7]
 }
 
 func (x DnsTransport) Number() protoreflect.EnumNumber {
@@ -506,7 +454,7 @@ func (x DnsTransport) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DnsTransport.Descriptor instead.
 func (DnsTransport) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{8}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{7}
 }
 
 type DispatchCloseReason int32
@@ -548,11 +496,11 @@ func (x DispatchCloseReason) String() string {
 }
 
 func (DispatchCloseReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[9].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[8].Descriptor()
 }
 
 func (DispatchCloseReason) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[9]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[8]
 }
 
 func (x DispatchCloseReason) Number() protoreflect.EnumNumber {
@@ -561,7 +509,7 @@ func (x DispatchCloseReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DispatchCloseReason.Descriptor instead.
 func (DispatchCloseReason) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{9}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{8}
 }
 
 type DispatchRejectReason int32
@@ -603,11 +551,11 @@ func (x DispatchRejectReason) String() string {
 }
 
 func (DispatchRejectReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[10].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[9].Descriptor()
 }
 
 func (DispatchRejectReason) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[10]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[9]
 }
 
 func (x DispatchRejectReason) Number() protoreflect.EnumNumber {
@@ -616,7 +564,7 @@ func (x DispatchRejectReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DispatchRejectReason.Descriptor instead.
 func (DispatchRejectReason) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{10}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{9}
 }
 
 type AddressFamily int32
@@ -652,11 +600,11 @@ func (x AddressFamily) String() string {
 }
 
 func (AddressFamily) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[11].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[10].Descriptor()
 }
 
 func (AddressFamily) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[11]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[10]
 }
 
 func (x AddressFamily) Number() protoreflect.EnumNumber {
@@ -665,7 +613,7 @@ func (x AddressFamily) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AddressFamily.Descriptor instead.
 func (AddressFamily) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{11}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{10}
 }
 
 type BatchTcpPingStatus int32
@@ -711,11 +659,11 @@ func (x BatchTcpPingStatus) String() string {
 }
 
 func (BatchTcpPingStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[12].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[11].Descriptor()
 }
 
 func (BatchTcpPingStatus) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[12]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[11]
 }
 
 func (x BatchTcpPingStatus) Number() protoreflect.EnumNumber {
@@ -724,7 +672,7 @@ func (x BatchTcpPingStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BatchTcpPingStatus.Descriptor instead.
 func (BatchTcpPingStatus) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{12}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{11}
 }
 
 type CloseReason int32
@@ -799,11 +747,11 @@ func (x CloseReason) String() string {
 }
 
 func (CloseReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_leaflow_ping_agent_v1_control_proto_enumTypes[13].Descriptor()
+	return file_leaflow_ping_agent_v1_control_proto_enumTypes[12].Descriptor()
 }
 
 func (CloseReason) Type() protoreflect.EnumType {
-	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[13]
+	return &file_leaflow_ping_agent_v1_control_proto_enumTypes[12]
 }
 
 func (x CloseReason) Number() protoreflect.EnumNumber {
@@ -812,7 +760,7 @@ func (x CloseReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CloseReason.Descriptor instead.
 func (CloseReason) EnumDescriptor() ([]byte, []int) {
-	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{13}
+	return file_leaflow_ping_agent_v1_control_proto_rawDescGZIP(), []int{12}
 }
 
 // Top-level message sent by the agent to the control plane.
@@ -1588,14 +1536,11 @@ type DetectedNetworkIdentity struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	CountryCode string                 `protobuf:"bytes,1,opt,name=country_code,json=countryCode,proto3" json:"country_code,omitempty"`
 	// ISO 3166-2 subdivision code, e.g. "CN-GD".
-	RegionCode    string      `protobuf:"bytes,2,opt,name=region_code,json=regionCode,proto3" json:"region_code,omitempty"`
-	City          string      `protobuf:"bytes,3,opt,name=city,proto3" json:"city,omitempty"`
-	Asn           uint32      `protobuf:"varint,4,opt,name=asn,proto3" json:"asn,omitempty"`
-	IspName       string      `protobuf:"bytes,5,opt,name=isp_name,json=ispName,proto3" json:"isp_name,omitempty"`
-	CarrierCodes  []string    `protobuf:"bytes,6,rep,name=carrier_codes,json=carrierCodes,proto3" json:"carrier_codes,omitempty"`
-	NetworkType   NetworkType `protobuf:"varint,7,opt,name=network_type,json=networkType,proto3,enum=leaflow.ping.agent.v1.NetworkType" json:"network_type,omitempty"`
-	EgressIpv4    string      `protobuf:"bytes,8,opt,name=egress_ipv4,json=egressIpv4,proto3" json:"egress_ipv4,omitempty"`
-	EgressIpv6    string      `protobuf:"bytes,9,opt,name=egress_ipv6,json=egressIpv6,proto3" json:"egress_ipv6,omitempty"`
+	RegionCode    string `protobuf:"bytes,2,opt,name=region_code,json=regionCode,proto3" json:"region_code,omitempty"`
+	City          string `protobuf:"bytes,3,opt,name=city,proto3" json:"city,omitempty"`
+	Asn           uint32 `protobuf:"varint,4,opt,name=asn,proto3" json:"asn,omitempty"`
+	EgressIpv4    string `protobuf:"bytes,8,opt,name=egress_ipv4,json=egressIpv4,proto3" json:"egress_ipv4,omitempty"`
+	EgressIpv6    string `protobuf:"bytes,9,opt,name=egress_ipv6,json=egressIpv6,proto3" json:"egress_ipv6,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1656,27 +1601,6 @@ func (x *DetectedNetworkIdentity) GetAsn() uint32 {
 		return x.Asn
 	}
 	return 0
-}
-
-func (x *DetectedNetworkIdentity) GetIspName() string {
-	if x != nil {
-		return x.IspName
-	}
-	return ""
-}
-
-func (x *DetectedNetworkIdentity) GetCarrierCodes() []string {
-	if x != nil {
-		return x.CarrierCodes
-	}
-	return nil
-}
-
-func (x *DetectedNetworkIdentity) GetNetworkType() NetworkType {
-	if x != nil {
-		return x.NetworkType
-	}
-	return NetworkType_NETWORK_TYPE_UNSPECIFIED
 }
 
 func (x *DetectedNetworkIdentity) GetEgressIpv4() string {
@@ -5700,20 +5624,17 @@ const file_leaflow_ping_agent_v1_control_proto_rawDesc = "" +
 	"\x14EnrollmentCredential\x12\x1d\n" +
 	"\n" +
 	"public_key\x18\x01 \x01(\fR\tpublicKey\x12\x1c\n" +
-	"\tsignature\x18\x02 \x01(\fR\tsignature\"\xcc\x02\n" +
+	"\tsignature\x18\x02 \x01(\fR\tsignature\"\xfe\x01\n" +
 	"\x17DetectedNetworkIdentity\x12!\n" +
 	"\fcountry_code\x18\x01 \x01(\tR\vcountryCode\x12\x1f\n" +
 	"\vregion_code\x18\x02 \x01(\tR\n" +
 	"regionCode\x12\x12\n" +
 	"\x04city\x18\x03 \x01(\tR\x04city\x12\x10\n" +
-	"\x03asn\x18\x04 \x01(\rR\x03asn\x12\x19\n" +
-	"\bisp_name\x18\x05 \x01(\tR\aispName\x12#\n" +
-	"\rcarrier_codes\x18\x06 \x03(\tR\fcarrierCodes\x12E\n" +
-	"\fnetwork_type\x18\a \x01(\x0e2\".leaflow.ping.agent.v1.NetworkTypeR\vnetworkType\x12\x1f\n" +
+	"\x03asn\x18\x04 \x01(\rR\x03asn\x12\x1f\n" +
 	"\vegress_ipv4\x18\b \x01(\tR\n" +
 	"egressIpv4\x12\x1f\n" +
 	"\vegress_ipv6\x18\t \x01(\tR\n" +
-	"egressIpv6\"\xf1\x01\n" +
+	"egressIpv6J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bR\bisp_nameR\rcarrier_codesR\fnetwork_type\"\xf1\x01\n" +
 	"\tNodeState\x12 \n" +
 	"\vschedulable\x18\x01 \x01(\bR\vschedulable\x121\n" +
 	"\x14schedulable_blockers\x18\x02 \x03(\tR\x13schedulableBlockers\x122\n" +
@@ -6165,12 +6086,7 @@ const file_leaflow_ping_agent_v1_control_proto_rawDesc = "" +
 	"\x16NODE_SCOPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13NODE_SCOPE_OFFICIAL\x10\x01\x12\x1a\n" +
 	"\x16NODE_SCOPE_CONTRIBUTED\x10\x02\x12\x16\n" +
-	"\x12NODE_SCOPE_PROJECT\x10\x03*~\n" +
-	"\vNetworkType\x12\x1c\n" +
-	"\x18NETWORK_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
-	"\x14NETWORK_TYPE_EYEBALL\x10\x01\x12\x1b\n" +
-	"\x17NETWORK_TYPE_DATACENTER\x10\x02\x12\x1a\n" +
-	"\x16NETWORK_TYPE_EDUCATION\x10\x03*o\n" +
+	"\x12NODE_SCOPE_PROJECT\x10\x03*o\n" +
 	"\bIcmpMode\x12\x19\n" +
 	"\x15ICMP_MODE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rICMP_MODE_RAW\x10\x01\x12\x1a\n" +
@@ -6265,182 +6181,180 @@ func file_leaflow_ping_agent_v1_control_proto_rawDescGZIP() []byte {
 	return file_leaflow_ping_agent_v1_control_proto_rawDescData
 }
 
-var file_leaflow_ping_agent_v1_control_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
+var file_leaflow_ping_agent_v1_control_proto_enumTypes = make([]protoimpl.EnumInfo, 13)
 var file_leaflow_ping_agent_v1_control_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_leaflow_ping_agent_v1_control_proto_goTypes = []any{
 	(NodeScope)(0),                  // 0: leaflow.ping.agent.v1.NodeScope
-	(NetworkType)(0),                // 1: leaflow.ping.agent.v1.NetworkType
-	(IcmpMode)(0),                   // 2: leaflow.ping.agent.v1.IcmpMode
-	(ProbeType)(0),                  // 3: leaflow.ping.agent.v1.ProbeType
-	(EnrollmentState)(0),            // 4: leaflow.ping.agent.v1.EnrollmentState
-	(CapabilityState)(0),            // 5: leaflow.ping.agent.v1.CapabilityState
-	(IpVersion)(0),                  // 6: leaflow.ping.agent.v1.IpVersion
-	(HttpVersion)(0),                // 7: leaflow.ping.agent.v1.HttpVersion
-	(DnsTransport)(0),               // 8: leaflow.ping.agent.v1.DnsTransport
-	(DispatchCloseReason)(0),        // 9: leaflow.ping.agent.v1.DispatchCloseReason
-	(DispatchRejectReason)(0),       // 10: leaflow.ping.agent.v1.DispatchRejectReason
-	(AddressFamily)(0),              // 11: leaflow.ping.agent.v1.AddressFamily
-	(BatchTcpPingStatus)(0),         // 12: leaflow.ping.agent.v1.BatchTcpPingStatus
-	(CloseReason)(0),                // 13: leaflow.ping.agent.v1.CloseReason
-	(*ClientMessage)(nil),           // 14: leaflow.ping.agent.v1.ClientMessage
-	(*ServerMessage)(nil),           // 15: leaflow.ping.agent.v1.ServerMessage
-	(*ServerHello)(nil),             // 16: leaflow.ping.agent.v1.ServerHello
-	(*ClientHello)(nil),             // 17: leaflow.ping.agent.v1.ClientHello
-	(*NodeCredential)(nil),          // 18: leaflow.ping.agent.v1.NodeCredential
-	(*EnrollmentCredential)(nil),    // 19: leaflow.ping.agent.v1.EnrollmentCredential
-	(*DetectedNetworkIdentity)(nil), // 20: leaflow.ping.agent.v1.DetectedNetworkIdentity
-	(*NodeState)(nil),               // 21: leaflow.ping.agent.v1.NodeState
-	(*EgressAttestation)(nil),       // 22: leaflow.ping.agent.v1.EgressAttestation
-	(*Welcome)(nil),                 // 23: leaflow.ping.agent.v1.Welcome
-	(*OsRelease)(nil),               // 24: leaflow.ping.agent.v1.OsRelease
-	(*EnrollNodeRequest)(nil),       // 25: leaflow.ping.agent.v1.EnrollNodeRequest
-	(*EnrollNodeResponse)(nil),      // 26: leaflow.ping.agent.v1.EnrollNodeResponse
-	(*ProbeCapability)(nil),         // 27: leaflow.ping.agent.v1.ProbeCapability
-	(*ReportNodeStatus)(nil),        // 28: leaflow.ping.agent.v1.ReportNodeStatus
-	(*ReportNodeStatusAck)(nil),     // 29: leaflow.ping.agent.v1.ReportNodeStatusAck
-	(*NodeConfigUpdated)(nil),       // 30: leaflow.ping.agent.v1.NodeConfigUpdated
-	(*PingOptions)(nil),             // 31: leaflow.ping.agent.v1.PingOptions
-	(*ContinuousPingOptions)(nil),   // 32: leaflow.ping.agent.v1.ContinuousPingOptions
-	(*MtrOptions)(nil),              // 33: leaflow.ping.agent.v1.MtrOptions
-	(*TcpOptions)(nil),              // 34: leaflow.ping.agent.v1.TcpOptions
-	(*DnsOptions)(nil),              // 35: leaflow.ping.agent.v1.DnsOptions
-	(*HttpHeader)(nil),              // 36: leaflow.ping.agent.v1.HttpHeader
-	(*HttpOptions)(nil),             // 37: leaflow.ping.agent.v1.HttpOptions
-	(*BatchPingOptions)(nil),        // 38: leaflow.ping.agent.v1.BatchPingOptions
-	(*FindPingOptions)(nil),         // 39: leaflow.ping.agent.v1.FindPingOptions
-	(*BatchTcpPingOptions)(nil),     // 40: leaflow.ping.agent.v1.BatchTcpPingOptions
-	(*OpenDispatch)(nil),            // 41: leaflow.ping.agent.v1.OpenDispatch
-	(*RenewDispatch)(nil),           // 42: leaflow.ping.agent.v1.RenewDispatch
-	(*CloseDispatch)(nil),           // 43: leaflow.ping.agent.v1.CloseDispatch
-	(*DispatchRejected)(nil),        // 44: leaflow.ping.agent.v1.DispatchRejected
-	(*ProbeSample)(nil),             // 45: leaflow.ping.agent.v1.ProbeSample
-	(*BatchPingItem)(nil),           // 46: leaflow.ping.agent.v1.BatchPingItem
-	(*BatchPingSample)(nil),         // 47: leaflow.ping.agent.v1.BatchPingSample
-	(*FindPingSample)(nil),          // 48: leaflow.ping.agent.v1.FindPingSample
-	(*BatchTcpPingItem)(nil),        // 49: leaflow.ping.agent.v1.BatchTcpPingItem
-	(*BatchTcpPingSample)(nil),      // 50: leaflow.ping.agent.v1.BatchTcpPingSample
-	(*PingReply)(nil),               // 51: leaflow.ping.agent.v1.PingReply
-	(*PingSample)(nil),              // 52: leaflow.ping.agent.v1.PingSample
-	(*ContinuousPingSample)(nil),    // 53: leaflow.ping.agent.v1.ContinuousPingSample
-	(*MtrHop)(nil),                  // 54: leaflow.ping.agent.v1.MtrHop
-	(*MtrSample)(nil),               // 55: leaflow.ping.agent.v1.MtrSample
-	(*TcpSample)(nil),               // 56: leaflow.ping.agent.v1.TcpSample
-	(*DnsRecord)(nil),               // 57: leaflow.ping.agent.v1.DnsRecord
-	(*DnsSample)(nil),               // 58: leaflow.ping.agent.v1.DnsSample
-	(*HttpTlsInfo)(nil),             // 59: leaflow.ping.agent.v1.HttpTlsInfo
-	(*HttpSample)(nil),              // 60: leaflow.ping.agent.v1.HttpSample
-	(*Ping)(nil),                    // 61: leaflow.ping.agent.v1.Ping
-	(*Pong)(nil),                    // 62: leaflow.ping.agent.v1.Pong
-	(*Fragment)(nil),                // 63: leaflow.ping.agent.v1.Fragment
-	(*Close)(nil),                   // 64: leaflow.ping.agent.v1.Close
-	(*durationpb.Duration)(nil),     // 65: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),   // 66: google.protobuf.Timestamp
+	(IcmpMode)(0),                   // 1: leaflow.ping.agent.v1.IcmpMode
+	(ProbeType)(0),                  // 2: leaflow.ping.agent.v1.ProbeType
+	(EnrollmentState)(0),            // 3: leaflow.ping.agent.v1.EnrollmentState
+	(CapabilityState)(0),            // 4: leaflow.ping.agent.v1.CapabilityState
+	(IpVersion)(0),                  // 5: leaflow.ping.agent.v1.IpVersion
+	(HttpVersion)(0),                // 6: leaflow.ping.agent.v1.HttpVersion
+	(DnsTransport)(0),               // 7: leaflow.ping.agent.v1.DnsTransport
+	(DispatchCloseReason)(0),        // 8: leaflow.ping.agent.v1.DispatchCloseReason
+	(DispatchRejectReason)(0),       // 9: leaflow.ping.agent.v1.DispatchRejectReason
+	(AddressFamily)(0),              // 10: leaflow.ping.agent.v1.AddressFamily
+	(BatchTcpPingStatus)(0),         // 11: leaflow.ping.agent.v1.BatchTcpPingStatus
+	(CloseReason)(0),                // 12: leaflow.ping.agent.v1.CloseReason
+	(*ClientMessage)(nil),           // 13: leaflow.ping.agent.v1.ClientMessage
+	(*ServerMessage)(nil),           // 14: leaflow.ping.agent.v1.ServerMessage
+	(*ServerHello)(nil),             // 15: leaflow.ping.agent.v1.ServerHello
+	(*ClientHello)(nil),             // 16: leaflow.ping.agent.v1.ClientHello
+	(*NodeCredential)(nil),          // 17: leaflow.ping.agent.v1.NodeCredential
+	(*EnrollmentCredential)(nil),    // 18: leaflow.ping.agent.v1.EnrollmentCredential
+	(*DetectedNetworkIdentity)(nil), // 19: leaflow.ping.agent.v1.DetectedNetworkIdentity
+	(*NodeState)(nil),               // 20: leaflow.ping.agent.v1.NodeState
+	(*EgressAttestation)(nil),       // 21: leaflow.ping.agent.v1.EgressAttestation
+	(*Welcome)(nil),                 // 22: leaflow.ping.agent.v1.Welcome
+	(*OsRelease)(nil),               // 23: leaflow.ping.agent.v1.OsRelease
+	(*EnrollNodeRequest)(nil),       // 24: leaflow.ping.agent.v1.EnrollNodeRequest
+	(*EnrollNodeResponse)(nil),      // 25: leaflow.ping.agent.v1.EnrollNodeResponse
+	(*ProbeCapability)(nil),         // 26: leaflow.ping.agent.v1.ProbeCapability
+	(*ReportNodeStatus)(nil),        // 27: leaflow.ping.agent.v1.ReportNodeStatus
+	(*ReportNodeStatusAck)(nil),     // 28: leaflow.ping.agent.v1.ReportNodeStatusAck
+	(*NodeConfigUpdated)(nil),       // 29: leaflow.ping.agent.v1.NodeConfigUpdated
+	(*PingOptions)(nil),             // 30: leaflow.ping.agent.v1.PingOptions
+	(*ContinuousPingOptions)(nil),   // 31: leaflow.ping.agent.v1.ContinuousPingOptions
+	(*MtrOptions)(nil),              // 32: leaflow.ping.agent.v1.MtrOptions
+	(*TcpOptions)(nil),              // 33: leaflow.ping.agent.v1.TcpOptions
+	(*DnsOptions)(nil),              // 34: leaflow.ping.agent.v1.DnsOptions
+	(*HttpHeader)(nil),              // 35: leaflow.ping.agent.v1.HttpHeader
+	(*HttpOptions)(nil),             // 36: leaflow.ping.agent.v1.HttpOptions
+	(*BatchPingOptions)(nil),        // 37: leaflow.ping.agent.v1.BatchPingOptions
+	(*FindPingOptions)(nil),         // 38: leaflow.ping.agent.v1.FindPingOptions
+	(*BatchTcpPingOptions)(nil),     // 39: leaflow.ping.agent.v1.BatchTcpPingOptions
+	(*OpenDispatch)(nil),            // 40: leaflow.ping.agent.v1.OpenDispatch
+	(*RenewDispatch)(nil),           // 41: leaflow.ping.agent.v1.RenewDispatch
+	(*CloseDispatch)(nil),           // 42: leaflow.ping.agent.v1.CloseDispatch
+	(*DispatchRejected)(nil),        // 43: leaflow.ping.agent.v1.DispatchRejected
+	(*ProbeSample)(nil),             // 44: leaflow.ping.agent.v1.ProbeSample
+	(*BatchPingItem)(nil),           // 45: leaflow.ping.agent.v1.BatchPingItem
+	(*BatchPingSample)(nil),         // 46: leaflow.ping.agent.v1.BatchPingSample
+	(*FindPingSample)(nil),          // 47: leaflow.ping.agent.v1.FindPingSample
+	(*BatchTcpPingItem)(nil),        // 48: leaflow.ping.agent.v1.BatchTcpPingItem
+	(*BatchTcpPingSample)(nil),      // 49: leaflow.ping.agent.v1.BatchTcpPingSample
+	(*PingReply)(nil),               // 50: leaflow.ping.agent.v1.PingReply
+	(*PingSample)(nil),              // 51: leaflow.ping.agent.v1.PingSample
+	(*ContinuousPingSample)(nil),    // 52: leaflow.ping.agent.v1.ContinuousPingSample
+	(*MtrHop)(nil),                  // 53: leaflow.ping.agent.v1.MtrHop
+	(*MtrSample)(nil),               // 54: leaflow.ping.agent.v1.MtrSample
+	(*TcpSample)(nil),               // 55: leaflow.ping.agent.v1.TcpSample
+	(*DnsRecord)(nil),               // 56: leaflow.ping.agent.v1.DnsRecord
+	(*DnsSample)(nil),               // 57: leaflow.ping.agent.v1.DnsSample
+	(*HttpTlsInfo)(nil),             // 58: leaflow.ping.agent.v1.HttpTlsInfo
+	(*HttpSample)(nil),              // 59: leaflow.ping.agent.v1.HttpSample
+	(*Ping)(nil),                    // 60: leaflow.ping.agent.v1.Ping
+	(*Pong)(nil),                    // 61: leaflow.ping.agent.v1.Pong
+	(*Fragment)(nil),                // 62: leaflow.ping.agent.v1.Fragment
+	(*Close)(nil),                   // 63: leaflow.ping.agent.v1.Close
+	(*durationpb.Duration)(nil),     // 64: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),   // 65: google.protobuf.Timestamp
 }
 var file_leaflow_ping_agent_v1_control_proto_depIdxs = []int32{
-	17, // 0: leaflow.ping.agent.v1.ClientMessage.client_hello:type_name -> leaflow.ping.agent.v1.ClientHello
-	61, // 1: leaflow.ping.agent.v1.ClientMessage.ping:type_name -> leaflow.ping.agent.v1.Ping
-	62, // 2: leaflow.ping.agent.v1.ClientMessage.pong:type_name -> leaflow.ping.agent.v1.Pong
-	25, // 3: leaflow.ping.agent.v1.ClientMessage.enroll_node:type_name -> leaflow.ping.agent.v1.EnrollNodeRequest
-	28, // 4: leaflow.ping.agent.v1.ClientMessage.report_status:type_name -> leaflow.ping.agent.v1.ReportNodeStatus
-	45, // 5: leaflow.ping.agent.v1.ClientMessage.probe_sample:type_name -> leaflow.ping.agent.v1.ProbeSample
-	44, // 6: leaflow.ping.agent.v1.ClientMessage.dispatch_rejected:type_name -> leaflow.ping.agent.v1.DispatchRejected
-	64, // 7: leaflow.ping.agent.v1.ClientMessage.close:type_name -> leaflow.ping.agent.v1.Close
-	63, // 8: leaflow.ping.agent.v1.ClientMessage.fragment:type_name -> leaflow.ping.agent.v1.Fragment
-	16, // 9: leaflow.ping.agent.v1.ServerMessage.server_hello:type_name -> leaflow.ping.agent.v1.ServerHello
-	23, // 10: leaflow.ping.agent.v1.ServerMessage.welcome:type_name -> leaflow.ping.agent.v1.Welcome
-	61, // 11: leaflow.ping.agent.v1.ServerMessage.ping:type_name -> leaflow.ping.agent.v1.Ping
-	62, // 12: leaflow.ping.agent.v1.ServerMessage.pong:type_name -> leaflow.ping.agent.v1.Pong
-	26, // 13: leaflow.ping.agent.v1.ServerMessage.enroll_node_response:type_name -> leaflow.ping.agent.v1.EnrollNodeResponse
-	29, // 14: leaflow.ping.agent.v1.ServerMessage.report_status_ack:type_name -> leaflow.ping.agent.v1.ReportNodeStatusAck
-	41, // 15: leaflow.ping.agent.v1.ServerMessage.open_dispatch:type_name -> leaflow.ping.agent.v1.OpenDispatch
-	42, // 16: leaflow.ping.agent.v1.ServerMessage.renew_dispatch:type_name -> leaflow.ping.agent.v1.RenewDispatch
-	43, // 17: leaflow.ping.agent.v1.ServerMessage.close_dispatch:type_name -> leaflow.ping.agent.v1.CloseDispatch
-	30, // 18: leaflow.ping.agent.v1.ServerMessage.node_config_updated:type_name -> leaflow.ping.agent.v1.NodeConfigUpdated
-	64, // 19: leaflow.ping.agent.v1.ServerMessage.close:type_name -> leaflow.ping.agent.v1.Close
-	63, // 20: leaflow.ping.agent.v1.ServerMessage.fragment:type_name -> leaflow.ping.agent.v1.Fragment
-	65, // 21: leaflow.ping.agent.v1.ServerHello.ping_interval:type_name -> google.protobuf.Duration
-	65, // 22: leaflow.ping.agent.v1.ServerHello.idle_timeout:type_name -> google.protobuf.Duration
-	18, // 23: leaflow.ping.agent.v1.ClientHello.node:type_name -> leaflow.ping.agent.v1.NodeCredential
-	19, // 24: leaflow.ping.agent.v1.ClientHello.enrollment:type_name -> leaflow.ping.agent.v1.EnrollmentCredential
-	1,  // 25: leaflow.ping.agent.v1.DetectedNetworkIdentity.network_type:type_name -> leaflow.ping.agent.v1.NetworkType
-	20, // 26: leaflow.ping.agent.v1.NodeState.detected_identity:type_name -> leaflow.ping.agent.v1.DetectedNetworkIdentity
-	66, // 27: leaflow.ping.agent.v1.EgressAttestation.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 28: leaflow.ping.agent.v1.Welcome.scope:type_name -> leaflow.ping.agent.v1.NodeScope
-	21, // 29: leaflow.ping.agent.v1.Welcome.state:type_name -> leaflow.ping.agent.v1.NodeState
-	22, // 30: leaflow.ping.agent.v1.Welcome.egress_attestation:type_name -> leaflow.ping.agent.v1.EgressAttestation
-	24, // 31: leaflow.ping.agent.v1.EnrollNodeRequest.os_release:type_name -> leaflow.ping.agent.v1.OsRelease
-	4,  // 32: leaflow.ping.agent.v1.EnrollNodeResponse.state:type_name -> leaflow.ping.agent.v1.EnrollmentState
-	65, // 33: leaflow.ping.agent.v1.EnrollNodeResponse.retry_after:type_name -> google.protobuf.Duration
-	3,  // 34: leaflow.ping.agent.v1.ProbeCapability.probe_type:type_name -> leaflow.ping.agent.v1.ProbeType
-	5,  // 35: leaflow.ping.agent.v1.ProbeCapability.state:type_name -> leaflow.ping.agent.v1.CapabilityState
-	24, // 36: leaflow.ping.agent.v1.ReportNodeStatus.os_release:type_name -> leaflow.ping.agent.v1.OsRelease
-	27, // 37: leaflow.ping.agent.v1.ReportNodeStatus.capabilities:type_name -> leaflow.ping.agent.v1.ProbeCapability
-	2,  // 38: leaflow.ping.agent.v1.ReportNodeStatus.icmp_v4_mode:type_name -> leaflow.ping.agent.v1.IcmpMode
-	2,  // 39: leaflow.ping.agent.v1.ReportNodeStatus.icmp_v6_mode:type_name -> leaflow.ping.agent.v1.IcmpMode
-	21, // 40: leaflow.ping.agent.v1.ReportNodeStatusAck.state:type_name -> leaflow.ping.agent.v1.NodeState
-	21, // 41: leaflow.ping.agent.v1.NodeConfigUpdated.state:type_name -> leaflow.ping.agent.v1.NodeState
-	22, // 42: leaflow.ping.agent.v1.NodeConfigUpdated.egress_attestation:type_name -> leaflow.ping.agent.v1.EgressAttestation
-	6,  // 43: leaflow.ping.agent.v1.PingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	6,  // 44: leaflow.ping.agent.v1.ContinuousPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	6,  // 45: leaflow.ping.agent.v1.MtrOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	6,  // 46: leaflow.ping.agent.v1.TcpOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	8,  // 47: leaflow.ping.agent.v1.DnsOptions.transport:type_name -> leaflow.ping.agent.v1.DnsTransport
-	6,  // 48: leaflow.ping.agent.v1.HttpOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	7,  // 49: leaflow.ping.agent.v1.HttpOptions.http_version:type_name -> leaflow.ping.agent.v1.HttpVersion
-	36, // 50: leaflow.ping.agent.v1.HttpOptions.custom_headers:type_name -> leaflow.ping.agent.v1.HttpHeader
-	6,  // 51: leaflow.ping.agent.v1.BatchPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	6,  // 52: leaflow.ping.agent.v1.BatchTcpPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
-	3,  // 53: leaflow.ping.agent.v1.OpenDispatch.probe_type:type_name -> leaflow.ping.agent.v1.ProbeType
-	65, // 54: leaflow.ping.agent.v1.OpenDispatch.lease:type_name -> google.protobuf.Duration
-	31, // 55: leaflow.ping.agent.v1.OpenDispatch.ping:type_name -> leaflow.ping.agent.v1.PingOptions
-	32, // 56: leaflow.ping.agent.v1.OpenDispatch.continuous_ping:type_name -> leaflow.ping.agent.v1.ContinuousPingOptions
-	33, // 57: leaflow.ping.agent.v1.OpenDispatch.mtr:type_name -> leaflow.ping.agent.v1.MtrOptions
-	34, // 58: leaflow.ping.agent.v1.OpenDispatch.tcp:type_name -> leaflow.ping.agent.v1.TcpOptions
-	35, // 59: leaflow.ping.agent.v1.OpenDispatch.dns:type_name -> leaflow.ping.agent.v1.DnsOptions
-	37, // 60: leaflow.ping.agent.v1.OpenDispatch.http:type_name -> leaflow.ping.agent.v1.HttpOptions
-	38, // 61: leaflow.ping.agent.v1.OpenDispatch.batch_ping:type_name -> leaflow.ping.agent.v1.BatchPingOptions
-	39, // 62: leaflow.ping.agent.v1.OpenDispatch.find_ping:type_name -> leaflow.ping.agent.v1.FindPingOptions
-	40, // 63: leaflow.ping.agent.v1.OpenDispatch.batch_tcpping:type_name -> leaflow.ping.agent.v1.BatchTcpPingOptions
-	65, // 64: leaflow.ping.agent.v1.RenewDispatch.lease:type_name -> google.protobuf.Duration
-	9,  // 65: leaflow.ping.agent.v1.CloseDispatch.reason:type_name -> leaflow.ping.agent.v1.DispatchCloseReason
-	10, // 66: leaflow.ping.agent.v1.DispatchRejected.reason:type_name -> leaflow.ping.agent.v1.DispatchRejectReason
-	66, // 67: leaflow.ping.agent.v1.ProbeSample.emitted_at:type_name -> google.protobuf.Timestamp
-	52, // 68: leaflow.ping.agent.v1.ProbeSample.ping:type_name -> leaflow.ping.agent.v1.PingSample
-	53, // 69: leaflow.ping.agent.v1.ProbeSample.continuous_ping:type_name -> leaflow.ping.agent.v1.ContinuousPingSample
-	55, // 70: leaflow.ping.agent.v1.ProbeSample.mtr:type_name -> leaflow.ping.agent.v1.MtrSample
-	56, // 71: leaflow.ping.agent.v1.ProbeSample.tcp:type_name -> leaflow.ping.agent.v1.TcpSample
-	58, // 72: leaflow.ping.agent.v1.ProbeSample.dns:type_name -> leaflow.ping.agent.v1.DnsSample
-	60, // 73: leaflow.ping.agent.v1.ProbeSample.http:type_name -> leaflow.ping.agent.v1.HttpSample
-	47, // 74: leaflow.ping.agent.v1.ProbeSample.batch_ping:type_name -> leaflow.ping.agent.v1.BatchPingSample
-	48, // 75: leaflow.ping.agent.v1.ProbeSample.find_ping:type_name -> leaflow.ping.agent.v1.FindPingSample
-	50, // 76: leaflow.ping.agent.v1.ProbeSample.batch_tcpping:type_name -> leaflow.ping.agent.v1.BatchTcpPingSample
-	11, // 77: leaflow.ping.agent.v1.BatchPingItem.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	46, // 78: leaflow.ping.agent.v1.BatchPingSample.items:type_name -> leaflow.ping.agent.v1.BatchPingItem
-	11, // 79: leaflow.ping.agent.v1.BatchTcpPingItem.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	12, // 80: leaflow.ping.agent.v1.BatchTcpPingItem.status:type_name -> leaflow.ping.agent.v1.BatchTcpPingStatus
-	49, // 81: leaflow.ping.agent.v1.BatchTcpPingSample.items:type_name -> leaflow.ping.agent.v1.BatchTcpPingItem
-	11, // 82: leaflow.ping.agent.v1.PingSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	51, // 83: leaflow.ping.agent.v1.PingSample.replies:type_name -> leaflow.ping.agent.v1.PingReply
-	11, // 84: leaflow.ping.agent.v1.ContinuousPingSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	11, // 85: leaflow.ping.agent.v1.MtrSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	54, // 86: leaflow.ping.agent.v1.MtrSample.hops:type_name -> leaflow.ping.agent.v1.MtrHop
-	11, // 87: leaflow.ping.agent.v1.TcpSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	8,  // 88: leaflow.ping.agent.v1.DnsSample.transport:type_name -> leaflow.ping.agent.v1.DnsTransport
-	57, // 89: leaflow.ping.agent.v1.DnsSample.answers:type_name -> leaflow.ping.agent.v1.DnsRecord
-	57, // 90: leaflow.ping.agent.v1.DnsSample.authorities:type_name -> leaflow.ping.agent.v1.DnsRecord
-	57, // 91: leaflow.ping.agent.v1.DnsSample.additionals:type_name -> leaflow.ping.agent.v1.DnsRecord
-	66, // 92: leaflow.ping.agent.v1.HttpTlsInfo.not_before:type_name -> google.protobuf.Timestamp
-	66, // 93: leaflow.ping.agent.v1.HttpTlsInfo.not_after:type_name -> google.protobuf.Timestamp
-	11, // 94: leaflow.ping.agent.v1.HttpSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
-	36, // 95: leaflow.ping.agent.v1.HttpSample.headers:type_name -> leaflow.ping.agent.v1.HttpHeader
-	59, // 96: leaflow.ping.agent.v1.HttpSample.tls:type_name -> leaflow.ping.agent.v1.HttpTlsInfo
-	13, // 97: leaflow.ping.agent.v1.Close.reason:type_name -> leaflow.ping.agent.v1.CloseReason
-	65, // 98: leaflow.ping.agent.v1.Close.retry_delay:type_name -> google.protobuf.Duration
-	99, // [99:99] is the sub-list for method output_type
-	99, // [99:99] is the sub-list for method input_type
-	99, // [99:99] is the sub-list for extension type_name
-	99, // [99:99] is the sub-list for extension extendee
-	0,  // [0:99] is the sub-list for field type_name
+	16, // 0: leaflow.ping.agent.v1.ClientMessage.client_hello:type_name -> leaflow.ping.agent.v1.ClientHello
+	60, // 1: leaflow.ping.agent.v1.ClientMessage.ping:type_name -> leaflow.ping.agent.v1.Ping
+	61, // 2: leaflow.ping.agent.v1.ClientMessage.pong:type_name -> leaflow.ping.agent.v1.Pong
+	24, // 3: leaflow.ping.agent.v1.ClientMessage.enroll_node:type_name -> leaflow.ping.agent.v1.EnrollNodeRequest
+	27, // 4: leaflow.ping.agent.v1.ClientMessage.report_status:type_name -> leaflow.ping.agent.v1.ReportNodeStatus
+	44, // 5: leaflow.ping.agent.v1.ClientMessage.probe_sample:type_name -> leaflow.ping.agent.v1.ProbeSample
+	43, // 6: leaflow.ping.agent.v1.ClientMessage.dispatch_rejected:type_name -> leaflow.ping.agent.v1.DispatchRejected
+	63, // 7: leaflow.ping.agent.v1.ClientMessage.close:type_name -> leaflow.ping.agent.v1.Close
+	62, // 8: leaflow.ping.agent.v1.ClientMessage.fragment:type_name -> leaflow.ping.agent.v1.Fragment
+	15, // 9: leaflow.ping.agent.v1.ServerMessage.server_hello:type_name -> leaflow.ping.agent.v1.ServerHello
+	22, // 10: leaflow.ping.agent.v1.ServerMessage.welcome:type_name -> leaflow.ping.agent.v1.Welcome
+	60, // 11: leaflow.ping.agent.v1.ServerMessage.ping:type_name -> leaflow.ping.agent.v1.Ping
+	61, // 12: leaflow.ping.agent.v1.ServerMessage.pong:type_name -> leaflow.ping.agent.v1.Pong
+	25, // 13: leaflow.ping.agent.v1.ServerMessage.enroll_node_response:type_name -> leaflow.ping.agent.v1.EnrollNodeResponse
+	28, // 14: leaflow.ping.agent.v1.ServerMessage.report_status_ack:type_name -> leaflow.ping.agent.v1.ReportNodeStatusAck
+	40, // 15: leaflow.ping.agent.v1.ServerMessage.open_dispatch:type_name -> leaflow.ping.agent.v1.OpenDispatch
+	41, // 16: leaflow.ping.agent.v1.ServerMessage.renew_dispatch:type_name -> leaflow.ping.agent.v1.RenewDispatch
+	42, // 17: leaflow.ping.agent.v1.ServerMessage.close_dispatch:type_name -> leaflow.ping.agent.v1.CloseDispatch
+	29, // 18: leaflow.ping.agent.v1.ServerMessage.node_config_updated:type_name -> leaflow.ping.agent.v1.NodeConfigUpdated
+	63, // 19: leaflow.ping.agent.v1.ServerMessage.close:type_name -> leaflow.ping.agent.v1.Close
+	62, // 20: leaflow.ping.agent.v1.ServerMessage.fragment:type_name -> leaflow.ping.agent.v1.Fragment
+	64, // 21: leaflow.ping.agent.v1.ServerHello.ping_interval:type_name -> google.protobuf.Duration
+	64, // 22: leaflow.ping.agent.v1.ServerHello.idle_timeout:type_name -> google.protobuf.Duration
+	17, // 23: leaflow.ping.agent.v1.ClientHello.node:type_name -> leaflow.ping.agent.v1.NodeCredential
+	18, // 24: leaflow.ping.agent.v1.ClientHello.enrollment:type_name -> leaflow.ping.agent.v1.EnrollmentCredential
+	19, // 25: leaflow.ping.agent.v1.NodeState.detected_identity:type_name -> leaflow.ping.agent.v1.DetectedNetworkIdentity
+	65, // 26: leaflow.ping.agent.v1.EgressAttestation.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 27: leaflow.ping.agent.v1.Welcome.scope:type_name -> leaflow.ping.agent.v1.NodeScope
+	20, // 28: leaflow.ping.agent.v1.Welcome.state:type_name -> leaflow.ping.agent.v1.NodeState
+	21, // 29: leaflow.ping.agent.v1.Welcome.egress_attestation:type_name -> leaflow.ping.agent.v1.EgressAttestation
+	23, // 30: leaflow.ping.agent.v1.EnrollNodeRequest.os_release:type_name -> leaflow.ping.agent.v1.OsRelease
+	3,  // 31: leaflow.ping.agent.v1.EnrollNodeResponse.state:type_name -> leaflow.ping.agent.v1.EnrollmentState
+	64, // 32: leaflow.ping.agent.v1.EnrollNodeResponse.retry_after:type_name -> google.protobuf.Duration
+	2,  // 33: leaflow.ping.agent.v1.ProbeCapability.probe_type:type_name -> leaflow.ping.agent.v1.ProbeType
+	4,  // 34: leaflow.ping.agent.v1.ProbeCapability.state:type_name -> leaflow.ping.agent.v1.CapabilityState
+	23, // 35: leaflow.ping.agent.v1.ReportNodeStatus.os_release:type_name -> leaflow.ping.agent.v1.OsRelease
+	26, // 36: leaflow.ping.agent.v1.ReportNodeStatus.capabilities:type_name -> leaflow.ping.agent.v1.ProbeCapability
+	1,  // 37: leaflow.ping.agent.v1.ReportNodeStatus.icmp_v4_mode:type_name -> leaflow.ping.agent.v1.IcmpMode
+	1,  // 38: leaflow.ping.agent.v1.ReportNodeStatus.icmp_v6_mode:type_name -> leaflow.ping.agent.v1.IcmpMode
+	20, // 39: leaflow.ping.agent.v1.ReportNodeStatusAck.state:type_name -> leaflow.ping.agent.v1.NodeState
+	20, // 40: leaflow.ping.agent.v1.NodeConfigUpdated.state:type_name -> leaflow.ping.agent.v1.NodeState
+	21, // 41: leaflow.ping.agent.v1.NodeConfigUpdated.egress_attestation:type_name -> leaflow.ping.agent.v1.EgressAttestation
+	5,  // 42: leaflow.ping.agent.v1.PingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	5,  // 43: leaflow.ping.agent.v1.ContinuousPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	5,  // 44: leaflow.ping.agent.v1.MtrOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	5,  // 45: leaflow.ping.agent.v1.TcpOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	7,  // 46: leaflow.ping.agent.v1.DnsOptions.transport:type_name -> leaflow.ping.agent.v1.DnsTransport
+	5,  // 47: leaflow.ping.agent.v1.HttpOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	6,  // 48: leaflow.ping.agent.v1.HttpOptions.http_version:type_name -> leaflow.ping.agent.v1.HttpVersion
+	35, // 49: leaflow.ping.agent.v1.HttpOptions.custom_headers:type_name -> leaflow.ping.agent.v1.HttpHeader
+	5,  // 50: leaflow.ping.agent.v1.BatchPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	5,  // 51: leaflow.ping.agent.v1.BatchTcpPingOptions.ip_version:type_name -> leaflow.ping.agent.v1.IpVersion
+	2,  // 52: leaflow.ping.agent.v1.OpenDispatch.probe_type:type_name -> leaflow.ping.agent.v1.ProbeType
+	64, // 53: leaflow.ping.agent.v1.OpenDispatch.lease:type_name -> google.protobuf.Duration
+	30, // 54: leaflow.ping.agent.v1.OpenDispatch.ping:type_name -> leaflow.ping.agent.v1.PingOptions
+	31, // 55: leaflow.ping.agent.v1.OpenDispatch.continuous_ping:type_name -> leaflow.ping.agent.v1.ContinuousPingOptions
+	32, // 56: leaflow.ping.agent.v1.OpenDispatch.mtr:type_name -> leaflow.ping.agent.v1.MtrOptions
+	33, // 57: leaflow.ping.agent.v1.OpenDispatch.tcp:type_name -> leaflow.ping.agent.v1.TcpOptions
+	34, // 58: leaflow.ping.agent.v1.OpenDispatch.dns:type_name -> leaflow.ping.agent.v1.DnsOptions
+	36, // 59: leaflow.ping.agent.v1.OpenDispatch.http:type_name -> leaflow.ping.agent.v1.HttpOptions
+	37, // 60: leaflow.ping.agent.v1.OpenDispatch.batch_ping:type_name -> leaflow.ping.agent.v1.BatchPingOptions
+	38, // 61: leaflow.ping.agent.v1.OpenDispatch.find_ping:type_name -> leaflow.ping.agent.v1.FindPingOptions
+	39, // 62: leaflow.ping.agent.v1.OpenDispatch.batch_tcpping:type_name -> leaflow.ping.agent.v1.BatchTcpPingOptions
+	64, // 63: leaflow.ping.agent.v1.RenewDispatch.lease:type_name -> google.protobuf.Duration
+	8,  // 64: leaflow.ping.agent.v1.CloseDispatch.reason:type_name -> leaflow.ping.agent.v1.DispatchCloseReason
+	9,  // 65: leaflow.ping.agent.v1.DispatchRejected.reason:type_name -> leaflow.ping.agent.v1.DispatchRejectReason
+	65, // 66: leaflow.ping.agent.v1.ProbeSample.emitted_at:type_name -> google.protobuf.Timestamp
+	51, // 67: leaflow.ping.agent.v1.ProbeSample.ping:type_name -> leaflow.ping.agent.v1.PingSample
+	52, // 68: leaflow.ping.agent.v1.ProbeSample.continuous_ping:type_name -> leaflow.ping.agent.v1.ContinuousPingSample
+	54, // 69: leaflow.ping.agent.v1.ProbeSample.mtr:type_name -> leaflow.ping.agent.v1.MtrSample
+	55, // 70: leaflow.ping.agent.v1.ProbeSample.tcp:type_name -> leaflow.ping.agent.v1.TcpSample
+	57, // 71: leaflow.ping.agent.v1.ProbeSample.dns:type_name -> leaflow.ping.agent.v1.DnsSample
+	59, // 72: leaflow.ping.agent.v1.ProbeSample.http:type_name -> leaflow.ping.agent.v1.HttpSample
+	46, // 73: leaflow.ping.agent.v1.ProbeSample.batch_ping:type_name -> leaflow.ping.agent.v1.BatchPingSample
+	47, // 74: leaflow.ping.agent.v1.ProbeSample.find_ping:type_name -> leaflow.ping.agent.v1.FindPingSample
+	49, // 75: leaflow.ping.agent.v1.ProbeSample.batch_tcpping:type_name -> leaflow.ping.agent.v1.BatchTcpPingSample
+	10, // 76: leaflow.ping.agent.v1.BatchPingItem.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	45, // 77: leaflow.ping.agent.v1.BatchPingSample.items:type_name -> leaflow.ping.agent.v1.BatchPingItem
+	10, // 78: leaflow.ping.agent.v1.BatchTcpPingItem.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	11, // 79: leaflow.ping.agent.v1.BatchTcpPingItem.status:type_name -> leaflow.ping.agent.v1.BatchTcpPingStatus
+	48, // 80: leaflow.ping.agent.v1.BatchTcpPingSample.items:type_name -> leaflow.ping.agent.v1.BatchTcpPingItem
+	10, // 81: leaflow.ping.agent.v1.PingSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	50, // 82: leaflow.ping.agent.v1.PingSample.replies:type_name -> leaflow.ping.agent.v1.PingReply
+	10, // 83: leaflow.ping.agent.v1.ContinuousPingSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	10, // 84: leaflow.ping.agent.v1.MtrSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	53, // 85: leaflow.ping.agent.v1.MtrSample.hops:type_name -> leaflow.ping.agent.v1.MtrHop
+	10, // 86: leaflow.ping.agent.v1.TcpSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	7,  // 87: leaflow.ping.agent.v1.DnsSample.transport:type_name -> leaflow.ping.agent.v1.DnsTransport
+	56, // 88: leaflow.ping.agent.v1.DnsSample.answers:type_name -> leaflow.ping.agent.v1.DnsRecord
+	56, // 89: leaflow.ping.agent.v1.DnsSample.authorities:type_name -> leaflow.ping.agent.v1.DnsRecord
+	56, // 90: leaflow.ping.agent.v1.DnsSample.additionals:type_name -> leaflow.ping.agent.v1.DnsRecord
+	65, // 91: leaflow.ping.agent.v1.HttpTlsInfo.not_before:type_name -> google.protobuf.Timestamp
+	65, // 92: leaflow.ping.agent.v1.HttpTlsInfo.not_after:type_name -> google.protobuf.Timestamp
+	10, // 93: leaflow.ping.agent.v1.HttpSample.address_family:type_name -> leaflow.ping.agent.v1.AddressFamily
+	35, // 94: leaflow.ping.agent.v1.HttpSample.headers:type_name -> leaflow.ping.agent.v1.HttpHeader
+	58, // 95: leaflow.ping.agent.v1.HttpSample.tls:type_name -> leaflow.ping.agent.v1.HttpTlsInfo
+	12, // 96: leaflow.ping.agent.v1.Close.reason:type_name -> leaflow.ping.agent.v1.CloseReason
+	64, // 97: leaflow.ping.agent.v1.Close.retry_delay:type_name -> google.protobuf.Duration
+	98, // [98:98] is the sub-list for method output_type
+	98, // [98:98] is the sub-list for method input_type
+	98, // [98:98] is the sub-list for extension type_name
+	98, // [98:98] is the sub-list for extension extendee
+	0,  // [0:98] is the sub-list for field type_name
 }
 
 func init() { file_leaflow_ping_agent_v1_control_proto_init() }
@@ -6517,7 +6431,7 @@ func file_leaflow_ping_agent_v1_control_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_leaflow_ping_agent_v1_control_proto_rawDesc), len(file_leaflow_ping_agent_v1_control_proto_rawDesc)),
-			NumEnums:      14,
+			NumEnums:      13,
 			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   0,

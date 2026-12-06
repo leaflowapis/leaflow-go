@@ -793,100 +793,6 @@ func (s BatchTcpPingStatus) Validate() error {
 	}
 }
 
-func (s *CarrierListResponse) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CarrierResource) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := (validate.Int{
-			MinSet:        true,
-			Min:           0,
-			MaxSet:        false,
-			Max:           0,
-			MinExclusive:  false,
-			MaxExclusive:  false,
-			MultipleOfSet: false,
-			MultipleOf:    0,
-			Pattern:       nil,
-		}).Validate(int64(s.NodeCount)); err != nil {
-			return errors.Wrap(err, "int")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "node_count",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := (validate.Int{
-			MinSet:        true,
-			Min:           0,
-			MaxSet:        false,
-			Max:           0,
-			MinExclusive:  false,
-			MaxExclusive:  false,
-			MultipleOfSet: false,
-			MultipleOf:    0,
-			Pattern:       nil,
-		}).Validate(int64(s.SchedulableNodeCount)); err != nil {
-			return errors.Wrap(err, "int")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "schedulable_node_count",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s CidrGateway) Validate() error {
 	switch s {
 	case "first":
@@ -2214,28 +2120,6 @@ func (s *GeoNodeResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.NetworkType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "network_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.CarrierCodes == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "carrier_codes",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if s.Capabilities == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -2985,19 +2869,6 @@ func (s *MtrSample) Validate() error {
 	return nil
 }
 
-func (s NetworkType) Validate() error {
-	switch s {
-	case "eyeball":
-		return nil
-	case "datacenter":
-		return nil
-	case "education":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *NodeListResponse) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -3088,40 +2959,6 @@ func (s *NodeLocation) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "longitude",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *NodeNetworkSummary) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.NetworkType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "network_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Carriers == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "carriers",
 			Error: err,
 		})
 	}
@@ -3783,7 +3620,7 @@ func (s *NodeSelector) Validate() error {
 		})
 	}
 	if err := func() error {
-		if s.CarrierCodes == nil {
+		if s.Asns == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
@@ -3791,26 +3628,24 @@ func (s *NodeSelector) Validate() error {
 			MinLengthSet: false,
 			MaxLength:    32,
 			MaxLengthSet: true,
-		}).ValidateLength(len(s.CarrierCodes)); err != nil {
+		}).ValidateLength(len(s.Asns)); err != nil {
 			return errors.Wrap(err, "array")
 		}
 		var failures []validate.FieldError
-		for i, elem := range s.CarrierCodes {
+		for i, elem := range s.Asns {
 			if err := func() error {
-				if err := (validate.String{
-					MinLength:     1,
-					MinLengthSet:  true,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(elem)); err != nil {
-					return errors.Wrap(err, "string")
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        true,
+					Max:           4294967295,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(elem)); err != nil {
+					return errors.Wrap(err, "int")
 				}
 				return nil
 			}(); err != nil {
@@ -3826,7 +3661,7 @@ func (s *NodeSelector) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "carrier_codes",
+			Name:  "asns",
 			Error: err,
 		})
 	}
@@ -3918,17 +3753,6 @@ func (s *NodeSummaryResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "location",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Network.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "network",
 			Error: err,
 		})
 	}
@@ -4205,7 +4029,7 @@ func (s ObservationGroupBy) Validate() error {
 		return nil
 	case "country":
 		return nil
-	case "carrier":
+	case "asn":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -4736,40 +4560,6 @@ func (s *OffsetPagination) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "total_count",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *OwnedNodeNetwork) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.NetworkType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "network_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Carriers == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "carriers",
 			Error: err,
 		})
 	}
@@ -6004,17 +5794,6 @@ func (s *ProbeRunNodeSnapshot) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if s.CarrierCodes == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "carrier_codes",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -6264,17 +6043,6 @@ func (s *ProjectNodeResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Network.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "network",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if s.Capabilities == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -6338,7 +6106,7 @@ func (s SelectionStrategy) Validate() error {
 	switch s {
 	case "auto":
 		return nil
-	case "per_region_carrier":
+	case "per_region_asn":
 		return nil
 	case "global_balanced":
 		return nil
