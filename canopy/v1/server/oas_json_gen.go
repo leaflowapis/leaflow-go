@@ -10370,6 +10370,156 @@ func (s *ModelParameterType) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ModelPricingTier) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ModelPricingTier) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("tier")
+		e.Str(s.Tier)
+	}
+	{
+		e.FieldStart("windows")
+		e.ArrStart()
+		for _, elem := range s.Windows {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("meters")
+		e.ArrStart()
+		for _, elem := range s.Meters {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfModelPricingTier = [3]string{
+	0: "tier",
+	1: "windows",
+	2: "meters",
+}
+
+// Decode decodes ModelPricingTier from json.
+func (s *ModelPricingTier) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ModelPricingTier to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "tier":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Tier = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tier\"")
+			}
+		case "windows":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Windows = make([]TimeWindow, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem TimeWindow
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Windows = append(s.Windows, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"windows\"")
+			}
+		case "meters":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Meters = make([]ModelMeter, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ModelMeter
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Meters = append(s.Meters, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"meters\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ModelPricingTier")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfModelPricingTier) {
+					name = jsonFieldsNameOfModelPricingTier[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ModelPricingTier) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ModelPricingTier) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ModelResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -10470,9 +10620,19 @@ func (s *ModelResource) encodeFields(e *jx.Encoder) {
 			s.FreeAccess.Encode(e)
 		}
 	}
+	{
+		if s.PricingTiers != nil {
+			e.FieldStart("pricing_tiers")
+			e.ArrStart()
+			for _, elem := range s.PricingTiers {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfModelResource = [17]string{
+var jsonFieldsNameOfModelResource = [18]string{
 	0:  "context_length",
 	1:  "display_name",
 	2:  "family",
@@ -10490,6 +10650,7 @@ var jsonFieldsNameOfModelResource = [17]string{
 	14: "access_granted",
 	15: "moderation_disabled",
 	16: "free_access",
+	17: "pricing_tiers",
 }
 
 // Decode decodes ModelResource from json.
@@ -10727,6 +10888,23 @@ func (s *ModelResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"free_access\"")
+			}
+		case "pricing_tiers":
+			if err := func() error {
+				s.PricingTiers = make([]ModelPricingTier, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ModelPricingTier
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.PricingTiers = append(s.PricingTiers, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pricing_tiers\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -14638,6 +14816,12 @@ func (s *RequestResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Stream)
 	}
 	{
+		if s.PricingTier.Set {
+			e.FieldStart("pricing_tier")
+			s.PricingTier.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("upstream_status")
 		e.Int64(s.UpstreamStatus)
 	}
@@ -14667,7 +14851,7 @@ func (s *RequestResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfRequestResource = [30]string{
+var jsonFieldsNameOfRequestResource = [31]string{
 	0:  "api_key_id",
 	1:  "cache_read_tokens",
 	2:  "cache_write_tokens",
@@ -14692,12 +14876,13 @@ var jsonFieldsNameOfRequestResource = [30]string{
 	21: "started_at",
 	22: "status",
 	23: "stream",
-	24: "upstream_status",
-	25: "total_tokens",
-	26: "usage_source",
-	27: "reasoning",
-	28: "media",
-	29: "media_details",
+	24: "pricing_tier",
+	25: "upstream_status",
+	26: "total_tokens",
+	27: "usage_source",
+	28: "reasoning",
+	29: "media",
+	30: "media_details",
 }
 
 // Decode decodes RequestResource from json.
@@ -14961,8 +15146,18 @@ func (s *RequestResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"stream\"")
 			}
+		case "pricing_tier":
+			if err := func() error {
+				s.PricingTier.Reset()
+				if err := s.PricingTier.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pricing_tier\"")
+			}
 		case "upstream_status":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int64()
 				s.UpstreamStatus = int64(v)
@@ -14974,7 +15169,7 @@ func (s *RequestResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"upstream_status\"")
 			}
 		case "total_tokens":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.TotalTokens.Decode(d); err != nil {
 					return err
@@ -14984,7 +15179,7 @@ func (s *RequestResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"total_tokens\"")
 			}
 		case "usage_source":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.UsageSource.Decode(d); err != nil {
 					return err
@@ -14994,7 +15189,7 @@ func (s *RequestResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"usage_source\"")
 			}
 		case "reasoning":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.Reasoning.Decode(d); err != nil {
 					return err
@@ -15036,7 +15231,7 @@ func (s *RequestResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11011111,
 		0b11111000,
-		0b00001111,
+		0b00011110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -18908,6 +19103,166 @@ func (s SystemOneUsageAdditional) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SystemOneUsageAdditional) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *TimeWindow) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *TimeWindow) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("timezone")
+		e.Str(s.Timezone)
+	}
+	{
+		if s.Weekdays != nil {
+			e.FieldStart("weekdays")
+			e.ArrStart()
+			for _, elem := range s.Weekdays {
+				e.Int32(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		e.FieldStart("start_minute")
+		e.Int32(s.StartMinute)
+	}
+	{
+		e.FieldStart("end_minute")
+		e.Int32(s.EndMinute)
+	}
+}
+
+var jsonFieldsNameOfTimeWindow = [4]string{
+	0: "timezone",
+	1: "weekdays",
+	2: "start_minute",
+	3: "end_minute",
+}
+
+// Decode decodes TimeWindow from json.
+func (s *TimeWindow) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TimeWindow to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "timezone":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Timezone = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"timezone\"")
+			}
+		case "weekdays":
+			if err := func() error {
+				s.Weekdays = make([]int32, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem int32
+					v, err := d.Int32()
+					elem = int32(v)
+					if err != nil {
+						return err
+					}
+					s.Weekdays = append(s.Weekdays, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"weekdays\"")
+			}
+		case "start_minute":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.StartMinute = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"start_minute\"")
+			}
+		case "end_minute":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.EndMinute = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"end_minute\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TimeWindow")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001101,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfTimeWindow) {
+					name = jsonFieldsNameOfTimeWindow[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *TimeWindow) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TimeWindow) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

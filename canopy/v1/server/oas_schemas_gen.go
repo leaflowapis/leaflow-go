@@ -5211,6 +5211,47 @@ func (s *ModelParameterType) UnmarshalText(data []byte) error {
 	}
 }
 
+// A time-of-use metering tier for a model, pairing its active schedule windows with the Billing
+// dimension templates used during those windows.
+// Ref: #/components/schemas/ModelPricingTier
+type ModelPricingTier struct {
+	// Tier identifier, such as `offpeak`.
+	Tier    string       `json:"tier"`
+	Windows []TimeWindow `json:"windows"`
+	// Billable kinds and Billing query dimension templates used during these windows.
+	Meters []ModelMeter `json:"meters"`
+}
+
+// GetTier returns the value of Tier.
+func (s *ModelPricingTier) GetTier() string {
+	return s.Tier
+}
+
+// GetWindows returns the value of Windows.
+func (s *ModelPricingTier) GetWindows() []TimeWindow {
+	return s.Windows
+}
+
+// GetMeters returns the value of Meters.
+func (s *ModelPricingTier) GetMeters() []ModelMeter {
+	return s.Meters
+}
+
+// SetTier sets the value of Tier.
+func (s *ModelPricingTier) SetTier(val string) {
+	s.Tier = val
+}
+
+// SetWindows sets the value of Windows.
+func (s *ModelPricingTier) SetWindows(val []TimeWindow) {
+	s.Windows = val
+}
+
+// SetMeters sets the value of Meters.
+func (s *ModelPricingTier) SetMeters(val []ModelMeter) {
+	s.Meters = val
+}
+
 // Ref: #/components/schemas/ModelResource
 type ModelResource struct {
 	// The context window. Advisory only; the server does not truncate on its basis.
@@ -5248,6 +5289,9 @@ type ModelResource struct {
 	// Public limits for keyless free inference when enabled on this model. Null when the model requires an
 	// API key or project token.
 	FreeAccess OptNilModelFreeAccess `json:"free_access"`
+	// Active time-of-use metering tiers published for this model. Omitted when the model uses only
+	// standard rates.
+	PricingTiers []ModelPricingTier `json:"pricing_tiers"`
 }
 
 // GetContextLength returns the value of ContextLength.
@@ -5335,6 +5379,11 @@ func (s *ModelResource) GetFreeAccess() OptNilModelFreeAccess {
 	return s.FreeAccess
 }
 
+// GetPricingTiers returns the value of PricingTiers.
+func (s *ModelResource) GetPricingTiers() []ModelPricingTier {
+	return s.PricingTiers
+}
+
 // SetContextLength sets the value of ContextLength.
 func (s *ModelResource) SetContextLength(val int64) {
 	s.ContextLength = val
@@ -5418,6 +5467,11 @@ func (s *ModelResource) SetModerationDisabled(val bool) {
 // SetFreeAccess sets the value of FreeAccess.
 func (s *ModelResource) SetFreeAccess(val OptNilModelFreeAccess) {
 	s.FreeAccess = val
+}
+
+// SetPricingTiers sets the value of PricingTiers.
+func (s *ModelResource) SetPricingTiers(val []ModelPricingTier) {
+	s.PricingTiers = val
 }
 
 func (*ModelResource) getModelRes()    {}
@@ -9098,6 +9152,9 @@ type RequestResource struct {
 	StartedAt time.Time             `json:"started_at"`
 	Status    RequestResourceStatus `json:"status"`
 	Stream    bool                  `json:"stream"`
+	// Time-of-use pricing tier recorded when the request started (such as `offpeak`); omitted for standard
+	// rates.
+	PricingTier OptString `json:"pricing_tier"`
 	// The HTTP status returned upstream. 0 indicates that the request never reached it.
 	UpstreamStatus int64 `json:"upstream_status"`
 	// Total tokens across all five classes. Null on a request billed on a non-token meter.
@@ -9229,6 +9286,11 @@ func (s *RequestResource) GetStatus() RequestResourceStatus {
 // GetStream returns the value of Stream.
 func (s *RequestResource) GetStream() bool {
 	return s.Stream
+}
+
+// GetPricingTier returns the value of PricingTier.
+func (s *RequestResource) GetPricingTier() OptString {
+	return s.PricingTier
 }
 
 // GetUpstreamStatus returns the value of UpstreamStatus.
@@ -9379,6 +9441,11 @@ func (s *RequestResource) SetStatus(val RequestResourceStatus) {
 // SetStream sets the value of Stream.
 func (s *RequestResource) SetStream(val bool) {
 	s.Stream = val
+}
+
+// SetPricingTier sets the value of PricingTier.
+func (s *RequestResource) SetPricingTier(val OptString) {
+	s.PricingTier = val
 }
 
 // SetUpstreamStatus sets the value of UpstreamStatus.
@@ -11147,6 +11214,60 @@ func (s *SystemOneUsageAdditional) init() SystemOneUsageAdditional {
 		*s = m
 	}
 	return m
+}
+
+// Recurring local half-open time window `[start_minute, end_minute)`. When
+// `start_minute > end_minute`, the window crosses midnight and `weekdays` applies to the starting day.
+// Ref: #/components/schemas/TimeWindow
+type TimeWindow struct {
+	// IANA timezone identifier, such as `Asia/Shanghai` or `UTC`.
+	Timezone string `json:"timezone"`
+	// Optional ISO weekdays (1=Monday .. 7=Sunday). Omitted when applicable every day.
+	Weekdays []int32 `json:"weekdays"`
+	// Inclusive start minute of day (`0..1439`).
+	StartMinute int32 `json:"start_minute"`
+	// Exclusive end minute of day (`1..1440`).
+	EndMinute int32 `json:"end_minute"`
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *TimeWindow) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetWeekdays returns the value of Weekdays.
+func (s *TimeWindow) GetWeekdays() []int32 {
+	return s.Weekdays
+}
+
+// GetStartMinute returns the value of StartMinute.
+func (s *TimeWindow) GetStartMinute() int32 {
+	return s.StartMinute
+}
+
+// GetEndMinute returns the value of EndMinute.
+func (s *TimeWindow) GetEndMinute() int32 {
+	return s.EndMinute
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *TimeWindow) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetWeekdays sets the value of Weekdays.
+func (s *TimeWindow) SetWeekdays(val []int32) {
+	s.Weekdays = val
+}
+
+// SetStartMinute sets the value of StartMinute.
+func (s *TimeWindow) SetStartMinute(val int32) {
+	s.StartMinute = val
+}
+
+// SetEndMinute sets the value of EndMinute.
+func (s *TimeWindow) SetEndMinute(val int32) {
+	s.EndMinute = val
 }
 
 // Ref: #/components/schemas/TotalsResource
