@@ -71,9 +71,15 @@ func (s *AccountBalance) encodeFields(e *jx.Encoder) {
 		e.FieldStart("pending_refund_amount")
 		s.PendingRefundAmount.Encode(e)
 	}
+	{
+		if s.ReservedAmount.Set {
+			e.FieldStart("reserved_amount")
+			s.ReservedAmount.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfAccountBalance = [11]string{
+var jsonFieldsNameOfAccountBalance = [12]string{
 	0:  "available_balance",
 	1:  "estimated_credit_applied",
 	2:  "unbilled_amount",
@@ -85,6 +91,7 @@ var jsonFieldsNameOfAccountBalance = [11]string{
 	8:  "credit_groups",
 	9:  "amount_due",
 	10: "pending_refund_amount",
+	11: "reserved_amount",
 }
 
 // Decode decodes AccountBalance from json.
@@ -217,6 +224,16 @@ func (s *AccountBalance) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"pending_refund_amount\"")
+			}
+		case "reserved_amount":
+			if err := func() error {
+				s.ReservedAmount.Reset()
+				if err := s.ReservedAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reserved_amount\"")
 			}
 		default:
 			return d.Skip()

@@ -77,6 +77,9 @@ type AccountBalance struct {
 	// Balance held for pending top-up refunds and not spendable. Unbilled usage is reported separately and
 	// reduces available_balance.
 	PendingRefundAmount Money `json:"pending_refund_amount"`
+	// Funds temporarily reserved for active metered requests in progress. Released or converted to
+	// unbilled_amount once each request finishes.
+	ReservedAmount OptMoney `json:"reserved_amount"`
 }
 
 // GetAvailableBalance returns the value of AvailableBalance.
@@ -134,6 +137,11 @@ func (s *AccountBalance) GetPendingRefundAmount() Money {
 	return s.PendingRefundAmount
 }
 
+// GetReservedAmount returns the value of ReservedAmount.
+func (s *AccountBalance) GetReservedAmount() OptMoney {
+	return s.ReservedAmount
+}
+
 // SetAvailableBalance sets the value of AvailableBalance.
 func (s *AccountBalance) SetAvailableBalance(val Money) {
 	s.AvailableBalance = val
@@ -187,6 +195,11 @@ func (s *AccountBalance) SetAmountDue(val Money) {
 // SetPendingRefundAmount sets the value of PendingRefundAmount.
 func (s *AccountBalance) SetPendingRefundAmount(val Money) {
 	s.PendingRefundAmount = val
+}
+
+// SetReservedAmount sets the value of ReservedAmount.
+func (s *AccountBalance) SetReservedAmount(val OptMoney) {
+	s.ReservedAmount = val
 }
 
 // `ARREARS`: the balance is negative. `PROJECTS_ASSIGNED`: the account still pays for a project, yours
