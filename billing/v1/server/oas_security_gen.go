@@ -37,8 +37,7 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesAccessTokenAuth is a private map storing roles per operation.
 var operationRolesAccessTokenAuth = map[string][]string{
-	BatchBreakdownUsageChargesOperation:  []string{},
-	BreakdownUsageChargesOperation:       []string{},
+	BatchPayInvoicesOperation:            []string{},
 	CancelOrderOperation:                 []string{},
 	CancelTopUpOperation:                 []string{},
 	ConfirmCheckoutSessionOperation:      []string{},
@@ -108,13 +107,13 @@ var operationRolesAccessTokenAuth = map[string][]string{
 	ListWithdrawalItemsOperation:         []string{},
 	ListWithdrawalsOperation:             []string{},
 	PayInvoiceOperation:                  []string{},
-	PayTogetherOperation:                 []string{},
+	PreviewBatchInvoicePaymentOperation:  []string{},
 	PreviewCancellationOperation:         []string{},
 	PreviewInvoicePaymentOperation:       []string{},
 	PreviewOrderRefundOperation:          []string{},
-	PreviewPayTogetherOperation:          []string{},
 	PreviewWithdrawalOperation:           []string{},
 	QueryQuotesOperation:                 []string{},
+	QueryUsageBreakdownsOperation:        []string{},
 	RenewSubscriptionOperation:           []string{},
 	ResumeBillingAccountOperation:        []string{},
 	SetDefaultPaymentMethodOperation:     []string{},

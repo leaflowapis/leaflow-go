@@ -13,44 +13,23 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// BatchBreakdownUsageCharges implements batch-breakdown-usage-charges operation.
+// BatchPayInvoices implements batch-pay-invoices operation.
 //
-// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
-// total) in a single read-only snapshot, returning one outcome per request in request order, including
-// per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
+// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
+// then balance, without a payment gateway. Open to the owner of the billing account.
 //
-// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
-// exceeds 100 entries, or contains more than 1000 total measured items across the batch.
+// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
+// total other than `expected_amount` fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
+// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
+// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
+// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
+// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
+// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
+// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
+// canceled, being reclaimed or ended.
 //
-// QUERY /api/v1/usage-charges:batchBreakdown
-func (UnimplementedHandler) BatchBreakdownUsageCharges(ctx context.Context, req *BatchUsageChargeBreakdownRequest) (r *BatchUsageChargeBreakdownResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BreakdownUsageCharges implements breakdown-usage-charges operation.
-//
-// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-// source splits once paid; items not yet settled are evaluated against the historical rate and account
-// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-// `unpriced` with null amounts rather than zero.
-//
-// Open to the owner of the billing account that covers `occurred_at` and to members of the
-// subscription's project with the project permission `billing:finance.manage` when that project is
-// currently assigned to the same account.
-//
-// Refused with:
-//
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-//     subscription item is not metered, `occurred_at` is outside the item's active service period or
-//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-//     `duration_seconds` is given for a non-duration meter;
-//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-//
-// QUERY /api/v1/usage-charges:breakdown
-func (UnimplementedHandler) BreakdownUsageCharges(ctx context.Context, req *UsageChargeBreakdownRequest) (r *UsageChargeBreakdown, _ error) {
+// POST /api/v1/invoices:batchPay
+func (UnimplementedHandler) BatchPayInvoices(ctx context.Context, req *BatchPayInvoicesRequest) (r *PaymentResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -953,23 +932,16 @@ func (UnimplementedHandler) PayInvoice(ctx context.Context, req OptPayInvoiceReq
 	return r, ht.ErrNotImplemented
 }
 
-// PayTogether implements pay-together operation.
+// PreviewBatchInvoicePayment implements preview-batch-invoice-payment operation.
 //
-// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
-// then balance, without a payment gateway.
+// What paying these invoices together now from eligible credit grants and balance would take, per
+// invoice in payment order, calculated as `batch-pay-invoices` does. Nothing is charged, reserved or
+// created. Open to the owner of the billing account. Refused with the same errors as
+// `batch-pay-invoices`, except that insufficient account funds show as a `shortfall_amount` above zero
+// instead of an error.
 //
-// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
-// total other than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
-// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
-// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
-// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
-// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
-// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
-// canceled, being reclaimed or ended.
-//
-// POST /api/v1/payments
-func (UnimplementedHandler) PayTogether(ctx context.Context, req *PayTogetherRequest) (r *PaymentResult, _ error) {
+// QUERY /api/v1/invoices:previewBatchPayment
+func (UnimplementedHandler) PreviewBatchInvoicePayment(ctx context.Context, req *BatchPaymentPreviewRequest) (r *BatchPaymentPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -983,8 +955,8 @@ func (UnimplementedHandler) PayTogether(ctx context.Context, req *PayTogetherReq
 //
 // Refused with:
 //
-//   - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do
-//     not share one service, project, account, and currency;
+//   - 400 `BILLING_CANCELLATION_INVALID` when `subscription_item_ids` is invalid (`metadata.field`), or
+//     the items do not share one service, project, account, and currency;
 //   - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
 //   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
 //     (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
@@ -1026,19 +998,7 @@ func (UnimplementedHandler) PreviewInvoicePayment(ctx context.Context, params Pr
 // its project.
 //
 // QUERY /api/v1/orders/{orderId}:previewRefund
-func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, req *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (r *OrderRefundPreview, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// PreviewPayTogether implements preview-pay-together operation.
-//
-// What paying these invoices together now would take from credit grants and from the balance, per
-// invoice in payment order, calculated as paying together does. Nothing is charged, reserved or
-// created. Refused with the same errors as paying together, except that insufficient funds show as a
-// `gateway_amount` above zero instead of an error.
-//
-// QUERY /api/v1/payments:preview
-func (UnimplementedHandler) PreviewPayTogether(ctx context.Context, req *PayTogetherPreviewRequest) (r *PaymentPreview, _ error) {
+func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, req OptOrderRefundPreviewRequest, params PreviewOrderRefundParams) (r *OrderRefundPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1077,6 +1037,37 @@ func (UnimplementedHandler) PreviewWithdrawal(ctx context.Context, params Previe
 //
 // QUERY /api/v1/quotes
 func (UnimplementedHandler) QueryQuotes(ctx context.Context, req *QuoteBatchRequest) (r *QuoteBatch, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryUsageBreakdowns implements query-usage-breakdowns operation.
+//
+// Calculates cost breakdowns for one or more metered usage slices (up to 100 entries in `usages` and
+// at most 1000 measured items across the batch) in a single read-only snapshot, returning one outcome
+// per entry in request order, including per-entry errors. Nothing is stored or charged.
+//
+// For each slice, settled items return the recorded window's unit rate and allowance coverage;
+// invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
+// not yet settled are evaluated against the historical rate and account discounts effective at
+// `occurred_at`. Items that had no effective rate at `occurred_at` return `unpriced` with null amounts
+// rather than zero.
+//
+// Each entry is authorized independently: open to the owner of the billing account that covers
+// `occurred_at` and to members of the subscription's project with the project permission
+// `billing:finance.manage` when that project is currently assigned to the same account.
+//
+// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `usages` is empty,
+// exceeds 100 entries, or contains more than 1000 total measured items across the batch. Individual
+// entries report per-entry errors on `error` without failing valid siblings, including:
+//
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+//     subscription item is not metered, `occurred_at` is outside the item's active service period or
+//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+//     `duration_seconds` is given for a non-duration meter;
+//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+//
+// QUERY /api/v1/usage-breakdowns
+func (UnimplementedHandler) QueryUsageBreakdowns(ctx context.Context, req *UsageBreakdownQueryRequest) (r *UsageBreakdownBatch, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

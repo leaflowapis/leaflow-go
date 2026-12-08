@@ -6,8 +6,7 @@ package billingv1server
 type OperationName = string
 
 const (
-	BatchBreakdownUsageChargesOperation  OperationName = "BatchBreakdownUsageCharges"
-	BreakdownUsageChargesOperation       OperationName = "BreakdownUsageCharges"
+	BatchPayInvoicesOperation            OperationName = "BatchPayInvoices"
 	CancelOrderOperation                 OperationName = "CancelOrder"
 	CancelTopUpOperation                 OperationName = "CancelTopUp"
 	ConfirmCheckoutSessionOperation      OperationName = "ConfirmCheckoutSession"
@@ -86,13 +85,13 @@ const (
 	ListWithdrawalItemsOperation         OperationName = "ListWithdrawalItems"
 	ListWithdrawalsOperation             OperationName = "ListWithdrawals"
 	PayInvoiceOperation                  OperationName = "PayInvoice"
-	PayTogetherOperation                 OperationName = "PayTogether"
+	PreviewBatchInvoicePaymentOperation  OperationName = "PreviewBatchInvoicePayment"
 	PreviewCancellationOperation         OperationName = "PreviewCancellation"
 	PreviewInvoicePaymentOperation       OperationName = "PreviewInvoicePayment"
 	PreviewOrderRefundOperation          OperationName = "PreviewOrderRefund"
-	PreviewPayTogetherOperation          OperationName = "PreviewPayTogether"
 	PreviewWithdrawalOperation           OperationName = "PreviewWithdrawal"
 	QueryQuotesOperation                 OperationName = "QueryQuotes"
+	QueryUsageBreakdownsOperation        OperationName = "QueryUsageBreakdowns"
 	RenewSubscriptionOperation           OperationName = "RenewSubscription"
 	ResumeBillingAccountOperation        OperationName = "ResumeBillingAccount"
 	SearchPricesOperation                OperationName = "SearchPrices"

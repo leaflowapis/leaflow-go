@@ -10,22 +10,8 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeBatchBreakdownUsageChargesRequest(
-	req *BatchUsageChargeBreakdownRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBreakdownUsageChargesRequest(
-	req *UsageChargeBreakdownRequest,
+func encodeBatchPayInvoicesRequest(
+	req *BatchPayInvoicesRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -204,8 +190,8 @@ func encodePayInvoiceRequest(
 	return nil
 }
 
-func encodePayTogetherRequest(
-	req *PayTogetherRequest,
+func encodePreviewBatchInvoicePaymentRequest(
+	req *BatchPaymentPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -233,27 +219,19 @@ func encodePreviewCancellationRequest(
 }
 
 func encodePreviewOrderRefundRequest(
-	req *OrderRefundPreviewRequest,
+	req OptOrderRefundPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
 	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodePreviewPayTogetherRequest(
-	req *PayTogetherPreviewRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
 	e := new(jx.Encoder)
 	{
-		req.Encode(e)
+		if req.Set {
+			req.Encode(e)
+		}
 	}
 	encoded := e.Bytes()
 	ht.SetBody(r, bytes.NewReader(encoded), contentType)
@@ -262,6 +240,20 @@ func encodePreviewPayTogetherRequest(
 
 func encodeQueryQuotesRequest(
 	req *QuoteBatchRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeQueryUsageBreakdownsRequest(
+	req *UsageBreakdownQueryRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -8,41 +8,23 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// BatchBreakdownUsageCharges implements batch-breakdown-usage-charges operation.
+	// BatchPayInvoices implements batch-pay-invoices operation.
 	//
-	// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
-	// total) in a single read-only snapshot, returning one outcome per request in request order, including
-	// per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-	// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
+	// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
+	// then balance, without a payment gateway. Open to the owner of the billing account.
 	//
-	// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
-	// exceeds 100 entries, or contains more than 1000 total measured items across the batch.
+	// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
+	// total other than `expected_amount` fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
+	// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
+	// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
+	// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
+	// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
+	// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
+	// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
+	// canceled, being reclaimed or ended.
 	//
-	// QUERY /api/v1/usage-charges:batchBreakdown
-	BatchBreakdownUsageCharges(ctx context.Context, req *BatchUsageChargeBreakdownRequest) (*BatchUsageChargeBreakdownResponse, error)
-	// BreakdownUsageCharges implements breakdown-usage-charges operation.
-	//
-	// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-	// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-	// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-	// source splits once paid; items not yet settled are evaluated against the historical rate and account
-	// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-	// `unpriced` with null amounts rather than zero.
-	//
-	// Open to the owner of the billing account that covers `occurred_at` and to members of the
-	// subscription's project with the project permission `billing:finance.manage` when that project is
-	// currently assigned to the same account.
-	//
-	// Refused with:
-	//
-	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-	//    subscription item is not metered, `occurred_at` is outside the item's active service period or
-	//    project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-	//    `duration_seconds` is given for a non-duration meter;
-	//  - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-	//
-	// QUERY /api/v1/usage-charges:breakdown
-	BreakdownUsageCharges(ctx context.Context, req *UsageChargeBreakdownRequest) (*UsageChargeBreakdown, error)
+	// POST /api/v1/invoices:batchPay
+	BatchPayInvoices(ctx context.Context, req *BatchPayInvoicesRequest) (*PaymentResult, error)
 	// CancelOrder implements cancel-order operation.
 	//
 	// Cancels the selected undelivered items of an order that has not been accepted, without recording a
@@ -708,23 +690,16 @@ type Handler interface {
 	//
 	// POST /api/v1/invoices/{invoiceId}:pay
 	PayInvoice(ctx context.Context, req OptPayInvoiceRequest, params PayInvoiceParams) (*PaymentResult, error)
-	// PayTogether implements pay-together operation.
+	// PreviewBatchInvoicePayment implements preview-batch-invoice-payment operation.
 	//
-	// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
-	// then balance, without a payment gateway.
+	// What paying these invoices together now from eligible credit grants and balance would take, per
+	// invoice in payment order, calculated as `batch-pay-invoices` does. Nothing is charged, reserved or
+	// created. Open to the owner of the billing account. Refused with the same errors as
+	// `batch-pay-invoices`, except that insufficient account funds show as a `shortfall_amount` above zero
+	// instead of an error.
 	//
-	// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
-	// total other than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
-	// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
-	// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
-	// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
-	// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-	// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
-	// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
-	// canceled, being reclaimed or ended.
-	//
-	// POST /api/v1/payments
-	PayTogether(ctx context.Context, req *PayTogetherRequest) (*PaymentResult, error)
+	// QUERY /api/v1/invoices:previewBatchPayment
+	PreviewBatchInvoicePayment(ctx context.Context, req *BatchPaymentPreviewRequest) (*BatchPaymentPreview, error)
 	// PreviewCancellation implements preview-cancellation operation.
 	//
 	// Stateless preview of an immediate cancellation for these subscription items, per item and in total.
@@ -735,8 +710,8 @@ type Handler interface {
 	//
 	// Refused with:
 	//
-	//  - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do
-	//    not share one service, project, account, and currency;
+	//  - 400 `BILLING_CANCELLATION_INVALID` when `subscription_item_ids` is invalid (`metadata.field`), or
+	//    the items do not share one service, project, account, and currency;
 	//  - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
 	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
 	//    (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
@@ -772,16 +747,7 @@ type Handler interface {
 	// its project.
 	//
 	// QUERY /api/v1/orders/{orderId}:previewRefund
-	PreviewOrderRefund(ctx context.Context, req *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
-	// PreviewPayTogether implements preview-pay-together operation.
-	//
-	// What paying these invoices together now would take from credit grants and from the balance, per
-	// invoice in payment order, calculated as paying together does. Nothing is charged, reserved or
-	// created. Refused with the same errors as paying together, except that insufficient funds show as a
-	// `gateway_amount` above zero instead of an error.
-	//
-	// QUERY /api/v1/payments:preview
-	PreviewPayTogether(ctx context.Context, req *PayTogetherPreviewRequest) (*PaymentPreview, error)
+	PreviewOrderRefund(ctx context.Context, req OptOrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
 	// PreviewWithdrawal implements preview-withdrawal operation.
 	//
 	// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
@@ -814,6 +780,34 @@ type Handler interface {
 	//
 	// QUERY /api/v1/quotes
 	QueryQuotes(ctx context.Context, req *QuoteBatchRequest) (*QuoteBatch, error)
+	// QueryUsageBreakdowns implements query-usage-breakdowns operation.
+	//
+	// Calculates cost breakdowns for one or more metered usage slices (up to 100 entries in `usages` and
+	// at most 1000 measured items across the batch) in a single read-only snapshot, returning one outcome
+	// per entry in request order, including per-entry errors. Nothing is stored or charged.
+	//
+	// For each slice, settled items return the recorded window's unit rate and allowance coverage;
+	// invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
+	// not yet settled are evaluated against the historical rate and account discounts effective at
+	// `occurred_at`. Items that had no effective rate at `occurred_at` return `unpriced` with null amounts
+	// rather than zero.
+	//
+	// Each entry is authorized independently: open to the owner of the billing account that covers
+	// `occurred_at` and to members of the subscription's project with the project permission
+	// `billing:finance.manage` when that project is currently assigned to the same account.
+	//
+	// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `usages` is empty,
+	// exceeds 100 entries, or contains more than 1000 total measured items across the batch. Individual
+	// entries report per-entry errors on `error` without failing valid siblings, including:
+	//
+	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+	//    subscription item is not metered, `occurred_at` is outside the item's active service period or
+	//    project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+	//    `duration_seconds` is given for a non-duration meter;
+	//  - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+	//
+	// QUERY /api/v1/usage-breakdowns
+	QueryUsageBreakdowns(ctx context.Context, req *UsageBreakdownQueryRequest) (*UsageBreakdownBatch, error)
 	// RenewSubscription implements renew-subscription operation.
 	//
 	// Buys further periods for the whole subscription from current_term_end and pays for them at once:

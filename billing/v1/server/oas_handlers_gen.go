@@ -33,30 +33,35 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 	return c.ResponseWriter
 }
 
-// handleBatchBreakdownUsageChargesRequest handles batch-breakdown-usage-charges operation.
+// handleBatchPayInvoicesRequest handles batch-pay-invoices operation.
 //
-// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
-// total) in a single read-only snapshot, returning one outcome per request in request order, including
-// per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
+// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
+// then balance, without a payment gateway. Open to the owner of the billing account.
 //
-// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
-// exceeds 100 entries, or contains more than 1000 total measured items across the batch.
+// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
+// total other than `expected_amount` fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
+// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
+// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
+// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
+// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
+// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
+// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
+// canceled, being reclaimed or ended.
 //
-// QUERY /api/v1/usage-charges:batchBreakdown
-func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /api/v1/invoices:batchPay
+func (s *Server) handleBatchPayInvoicesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-breakdown-usage-charges"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/usage-charges:batchBreakdown"),
+		otelogen.OperationID("batch-pay-invoices"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/api/v1/invoices:batchPay"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchBreakdownUsageChargesOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchPayInvoicesOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -111,15 +116,15 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: BatchBreakdownUsageChargesOperation,
-			ID:   "batch-breakdown-usage-charges",
+			Name: BatchPayInvoicesOperation,
+			ID:   "batch-pay-invoices",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, BatchBreakdownUsageChargesOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, BatchPayInvoicesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -163,7 +168,7 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeBatchBreakdownUsageChargesRequest(r)
+	request, rawBody, close, err := s.decodeBatchPayInvoicesRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -179,13 +184,13 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *BatchUsageChargeBreakdownResponse
+	var response *PaymentResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    BatchBreakdownUsageChargesOperation,
-			OperationSummary: "Batch break down usage charges",
-			OperationID:      "batch-breakdown-usage-charges",
+			OperationName:    BatchPayInvoicesOperation,
+			OperationSummary: "Batch pay invoices",
+			OperationID:      "batch-pay-invoices",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -193,9 +198,9 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 		}
 
 		type (
-			Request  = *BatchUsageChargeBreakdownRequest
+			Request  = *BatchPayInvoicesRequest
 			Params   = struct{}
-			Response = *BatchUsageChargeBreakdownResponse
+			Response = *PaymentResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -206,12 +211,12 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchBreakdownUsageCharges(ctx, request)
+				response, err = s.h.BatchPayInvoices(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchBreakdownUsageCharges(ctx, request)
+		response, err = s.h.BatchPayInvoices(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -230,224 +235,7 @@ func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEsc
 		return
 	}
 
-	if err := encodeBatchBreakdownUsageChargesResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleBreakdownUsageChargesRequest handles breakdown-usage-charges operation.
-//
-// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-// source splits once paid; items not yet settled are evaluated against the historical rate and account
-// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-// `unpriced` with null amounts rather than zero.
-//
-// Open to the owner of the billing account that covers `occurred_at` and to members of the
-// subscription's project with the project permission `billing:finance.manage` when that project is
-// currently assigned to the same account.
-//
-// Refused with:
-//
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-//     subscription item is not metered, `occurred_at` is outside the item's active service period or
-//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-//     `duration_seconds` is given for a non-duration meter;
-//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-//
-// QUERY /api/v1/usage-charges:breakdown
-func (s *Server) handleBreakdownUsageChargesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("breakdown-usage-charges"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/usage-charges:breakdown"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), BreakdownUsageChargesOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: BreakdownUsageChargesOperation,
-			ID:   "breakdown-usage-charges",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, BreakdownUsageChargesOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeBreakdownUsageChargesRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *UsageChargeBreakdown
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    BreakdownUsageChargesOperation,
-			OperationSummary: "Break down usage charges",
-			OperationID:      "breakdown-usage-charges",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *UsageChargeBreakdownRequest
-			Params   = struct{}
-			Response = *UsageChargeBreakdown
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BreakdownUsageCharges(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.BreakdownUsageCharges(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeBreakdownUsageChargesResponse(response, w, span); err != nil {
+	if err := encodeBatchPayInvoicesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -16564,35 +16352,28 @@ func (s *Server) handlePayInvoiceRequest(args [1]string, argsEscaped bool, w htt
 	}
 }
 
-// handlePayTogetherRequest handles pay-together operation.
+// handlePreviewBatchInvoicePaymentRequest handles preview-batch-invoice-payment operation.
 //
-// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and
-// then balance, without a payment gateway.
+// What paying these invoices together now from eligible credit grants and balance would take, per
+// invoice in payment order, calculated as `batch-pay-invoices` does. Nothing is charged, reserved or
+// created. Open to the owner of the billing account. Refused with the same errors as
+// `batch-pay-invoices`, except that insufficient account funds show as a `shortfall_amount` above zero
+// instead of an error.
 //
-// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a
-// total other than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
-// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
-// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
-// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
-// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
-// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
-// canceled, being reclaimed or ended.
-//
-// POST /api/v1/payments
-func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// QUERY /api/v1/invoices:previewBatchPayment
+func (s *Server) handlePreviewBatchInvoicePaymentRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("pay-together"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/payments"),
+		otelogen.OperationID("preview-batch-invoice-payment"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRouteKey.String("/api/v1/invoices:previewBatchPayment"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), PayTogetherOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), PreviewBatchInvoicePaymentOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -16647,15 +16428,15 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: PayTogetherOperation,
-			ID:   "pay-together",
+			Name: PreviewBatchInvoicePaymentOperation,
+			ID:   "preview-batch-invoice-payment",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, PayTogetherOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, PreviewBatchInvoicePaymentOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -16699,7 +16480,7 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodePayTogetherRequest(r)
+	request, rawBody, close, err := s.decodePreviewBatchInvoicePaymentRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -16715,13 +16496,13 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response *PaymentResult
+	var response *BatchPaymentPreview
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    PayTogetherOperation,
-			OperationSummary: "Pay together",
-			OperationID:      "pay-together",
+			OperationName:    PreviewBatchInvoicePaymentOperation,
+			OperationSummary: "Preview batch invoice payment",
+			OperationID:      "preview-batch-invoice-payment",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -16729,9 +16510,9 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 		}
 
 		type (
-			Request  = *PayTogetherRequest
+			Request  = *BatchPaymentPreviewRequest
 			Params   = struct{}
-			Response = *PaymentResult
+			Response = *BatchPaymentPreview
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -16742,12 +16523,12 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PayTogether(ctx, request)
+				response, err = s.h.PreviewBatchInvoicePayment(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.PayTogether(ctx, request)
+		response, err = s.h.PreviewBatchInvoicePayment(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -16766,7 +16547,7 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 		return
 	}
 
-	if err := encodePayTogetherResponse(response, w, span); err != nil {
+	if err := encodePreviewBatchInvoicePaymentResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -16785,8 +16566,8 @@ func (s *Server) handlePayTogetherRequest(args [0]string, argsEscaped bool, w ht
 //
 // Refused with:
 //
-//   - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do
-//     not share one service, project, account, and currency;
+//   - 400 `BILLING_CANCELLATION_INVALID` when `subscription_item_ids` is invalid (`metadata.field`), or
+//     the items do not share one service, project, account, and currency;
 //   - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
 //   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
 //     (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
@@ -17382,7 +17163,7 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *OrderRefundPreviewRequest
+			Request  = OptOrderRefundPreviewRequest
 			Params   = PreviewOrderRefundParams
 			Response = *OrderRefundPreview
 		)
@@ -17420,209 +17201,6 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 	}
 
 	if err := encodePreviewOrderRefundResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handlePreviewPayTogetherRequest handles preview-pay-together operation.
-//
-// What paying these invoices together now would take from credit grants and from the balance, per
-// invoice in payment order, calculated as paying together does. Nothing is charged, reserved or
-// created. Refused with the same errors as paying together, except that insufficient funds show as a
-// `gateway_amount` above zero instead of an error.
-//
-// QUERY /api/v1/payments:preview
-func (s *Server) handlePreviewPayTogetherRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("preview-pay-together"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/payments:preview"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), PreviewPayTogetherOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: PreviewPayTogetherOperation,
-			ID:   "preview-pay-together",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, PreviewPayTogetherOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodePreviewPayTogetherRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *PaymentPreview
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    PreviewPayTogetherOperation,
-			OperationSummary: "Preview paying together",
-			OperationID:      "preview-pay-together",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *PayTogetherPreviewRequest
-			Params   = struct{}
-			Response = *PaymentPreview
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PreviewPayTogether(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.PreviewPayTogether(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodePreviewPayTogetherResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -18048,6 +17626,228 @@ func (s *Server) handleQueryQuotesRequest(args [0]string, argsEscaped bool, w ht
 	}
 
 	if err := encodeQueryQuotesResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleQueryUsageBreakdownsRequest handles query-usage-breakdowns operation.
+//
+// Calculates cost breakdowns for one or more metered usage slices (up to 100 entries in `usages` and
+// at most 1000 measured items across the batch) in a single read-only snapshot, returning one outcome
+// per entry in request order, including per-entry errors. Nothing is stored or charged.
+//
+// For each slice, settled items return the recorded window's unit rate and allowance coverage;
+// invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
+// not yet settled are evaluated against the historical rate and account discounts effective at
+// `occurred_at`. Items that had no effective rate at `occurred_at` return `unpriced` with null amounts
+// rather than zero.
+//
+// Each entry is authorized independently: open to the owner of the billing account that covers
+// `occurred_at` and to members of the subscription's project with the project permission
+// `billing:finance.manage` when that project is currently assigned to the same account.
+//
+// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `usages` is empty,
+// exceeds 100 entries, or contains more than 1000 total measured items across the batch. Individual
+// entries report per-entry errors on `error` without failing valid siblings, including:
+//
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+//     subscription item is not metered, `occurred_at` is outside the item's active service period or
+//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+//     `duration_seconds` is given for a non-duration meter;
+//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+//
+// QUERY /api/v1/usage-breakdowns
+func (s *Server) handleQueryUsageBreakdownsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-usage-breakdowns"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRouteKey.String("/api/v1/usage-breakdowns"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), QueryUsageBreakdownsOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: QueryUsageBreakdownsOperation,
+			ID:   "query-usage-breakdowns",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, QueryUsageBreakdownsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "AccessTokenAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:AccessTokenAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeQueryUsageBreakdownsRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *UsageBreakdownBatch
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    QueryUsageBreakdownsOperation,
+			OperationSummary: "Query usage breakdowns",
+			OperationID:      "query-usage-breakdowns",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			Raw:              r,
+		}
+
+		type (
+			Request  = *UsageBreakdownQueryRequest
+			Params   = struct{}
+			Response = *UsageBreakdownBatch
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.QueryUsageBreakdowns(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.QueryUsageBreakdowns(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeQueryUsageBreakdownsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
