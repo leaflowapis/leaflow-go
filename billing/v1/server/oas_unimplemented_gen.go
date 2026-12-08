@@ -13,6 +13,21 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// BatchGetUsageChargeBreakdowns implements batch-get-usage-charge-breakdowns operation.
+//
+// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
+// total) in a single read-only snapshot, returning one outcome per request in request order, including
+// per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
+// discount, tax, and funding rules as `get-usage-charge-breakdown` and is authorized independently.
+//
+// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
+// exceeds 100 entries, or contains more than 1000 total measured items across the batch.
+//
+// QUERY /api/v1/usage-charges:batchBreakdown
+func (UnimplementedHandler) BatchGetUsageChargeBreakdowns(ctx context.Context, req *BatchUsageChargeBreakdownRequest) (r *BatchUsageChargeBreakdownResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CancelOrder implements cancel-order operation.
 //
 // Cancels the selected undelivered items of an order that has not been accepted, without recording a

@@ -1382,6 +1382,79 @@ func (s *AppliedRefundPolicy) UnmarshalText(data []byte) error {
 	}
 }
 
+// Outcome for the corresponding entry in `requests`, in request order. Exactly one of `breakdown` or
+// `error` is present.
+// Ref: #/components/schemas/BatchUsageChargeBreakdownEntry
+type BatchUsageChargeBreakdownEntry struct {
+	// Zero-based index into `requests`.
+	Index     int                     `json:"index"`
+	Breakdown OptUsageChargeBreakdown `json:"breakdown"`
+	Error     OptError                `json:"error"`
+}
+
+// GetIndex returns the value of Index.
+func (s *BatchUsageChargeBreakdownEntry) GetIndex() int {
+	return s.Index
+}
+
+// GetBreakdown returns the value of Breakdown.
+func (s *BatchUsageChargeBreakdownEntry) GetBreakdown() OptUsageChargeBreakdown {
+	return s.Breakdown
+}
+
+// GetError returns the value of Error.
+func (s *BatchUsageChargeBreakdownEntry) GetError() OptError {
+	return s.Error
+}
+
+// SetIndex sets the value of Index.
+func (s *BatchUsageChargeBreakdownEntry) SetIndex(val int) {
+	s.Index = val
+}
+
+// SetBreakdown sets the value of Breakdown.
+func (s *BatchUsageChargeBreakdownEntry) SetBreakdown(val OptUsageChargeBreakdown) {
+	s.Breakdown = val
+}
+
+// SetError sets the value of Error.
+func (s *BatchUsageChargeBreakdownEntry) SetError(val OptError) {
+	s.Error = val
+}
+
+// Up to 100 metered usage slices to break down in one read-only snapshot, with at most 1000 measured
+// entries across the batch.
+// Ref: #/components/schemas/BatchUsageChargeBreakdownRequest
+type BatchUsageChargeBreakdownRequest struct {
+	Requests []UsageChargeBreakdownRequest `json:"requests"`
+}
+
+// GetRequests returns the value of Requests.
+func (s *BatchUsageChargeBreakdownRequest) GetRequests() []UsageChargeBreakdownRequest {
+	return s.Requests
+}
+
+// SetRequests sets the value of Requests.
+func (s *BatchUsageChargeBreakdownRequest) SetRequests(val []UsageChargeBreakdownRequest) {
+	s.Requests = val
+}
+
+// Ref: #/components/schemas/BatchUsageChargeBreakdownResponse
+type BatchUsageChargeBreakdownResponse struct {
+	// One entry per request in `requests`, in request order, including per-entry errors.
+	Items []BatchUsageChargeBreakdownEntry `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *BatchUsageChargeBreakdownResponse) GetItems() []BatchUsageChargeBreakdownEntry {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *BatchUsageChargeBreakdownResponse) SetItems(val []BatchUsageChargeBreakdownEntry) {
+	s.Items = val
+}
+
 // Ref: #/components/schemas/BillingAccount
 type BillingAccount struct {
 	// The active contact used for invoices, of this account; null clears it.
@@ -12235,6 +12308,52 @@ func (o OptEarlyCancellationPolicy) Or(d EarlyCancellationPolicy) EarlyCancellat
 	return d
 }
 
+// NewOptError returns new OptError with value set to v.
+func NewOptError(v Error) OptError {
+	return OptError{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptError is optional Error.
+type OptError struct {
+	Value Error
+	Set   bool
+}
+
+// IsSet returns true if OptError was set.
+func (o OptError) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptError) Reset() {
+	var v Error
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptError) SetTo(v Error) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptError) Get() (v Error, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptError) Or(d Error) Error {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -14749,6 +14868,52 @@ func (o OptUUID) Get() (v uuid.UUID, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUsageChargeBreakdown returns new OptUsageChargeBreakdown with value set to v.
+func NewOptUsageChargeBreakdown(v UsageChargeBreakdown) OptUsageChargeBreakdown {
+	return OptUsageChargeBreakdown{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUsageChargeBreakdown is optional UsageChargeBreakdown.
+type OptUsageChargeBreakdown struct {
+	Value UsageChargeBreakdown
+	Set   bool
+}
+
+// IsSet returns true if OptUsageChargeBreakdown was set.
+func (o OptUsageChargeBreakdown) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUsageChargeBreakdown) Reset() {
+	var v UsageChargeBreakdown
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUsageChargeBreakdown) SetTo(v UsageChargeBreakdown) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUsageChargeBreakdown) Get() (v UsageChargeBreakdown, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUsageChargeBreakdown) Or(d UsageChargeBreakdown) UsageChargeBreakdown {
 	if v, ok := o.Get(); ok {
 		return v
 	}
