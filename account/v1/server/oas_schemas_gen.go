@@ -1131,7 +1131,7 @@ func (s *IdentityVerificationResourceStatus) UnmarshalText(data []byte) error {
 
 // What an invitation states before it is accepted. It carries neither the invitation id nor the full
 // recipient address; the invitations listed against the current account are returned by
-// `list-my-invitations`.
+// `list-invitations`.
 // Ref: #/components/schemas/InvitationPreviewResource
 type InvitationPreviewResource struct {
 	// The masked recipient address, enough for the recipient to recognise it.

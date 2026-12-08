@@ -17,7 +17,7 @@ var _ Handler = UnimplementedHandler{}
 //
 // No token is required; the invitation is addressed to the email address of the current account.
 //
-// POST /account/v1/me/invitations/{invitationId}:accept
+// POST /api/v1/invitations/{invitationId}:accept
 func (UnimplementedHandler) AcceptInvitation(ctx context.Context, params AcceptInvitationParams) (r *AcceptedInvitationResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -26,7 +26,7 @@ func (UnimplementedHandler) AcceptInvitation(ctx context.Context, params AcceptI
 //
 // A token that does not match, and an invitation that no longer stands, answer the same way.
 //
-// POST /account/v1/me/invitations:accept
+// POST /api/v1/invitations:accept
 func (UnimplementedHandler) AcceptInvitationByToken(ctx context.Context, req *AcceptInvitationByTokenRequestBody) (r *AcceptedInvitationResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -43,7 +43,7 @@ func (UnimplementedHandler) AcceptInvitationByToken(ctx context.Context, req *Ac
 // An access token issued to an application is rejected, so that an application cannot authorize
 // itself.
 //
-// POST /account/v1/me/authorized-applications
+// POST /api/v1/authorized-applications
 func (UnimplementedHandler) AuthorizeApplication(ctx context.Context, req *AuthorizeApplicationRequestBody) (r *AuthorizedApplicationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -53,8 +53,25 @@ func (UnimplementedHandler) AuthorizeApplication(ctx context.Context, req *Autho
 // Returns the account to use. Cancelling when no deletion is open returns `state` `none`. Fails with
 // 409 `ACCOUNT_DELETION_NOT_CANCELLABLE` once `scheduled_at` has passed.
 //
-// POST /account/v1/me:undelete
+// POST /api/v1/me:undelete
 func (UnimplementedHandler) CancelAccountDeletion(ctx context.Context) (r *AccountDeletionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CheckProjectSlug implements check-project-slug operation.
+//
+// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
+// only by creating a project with it or by setting it, either of which may still fail with 409
+// `PROJECT_SLUG_TAKEN`.
+//
+// Fails with:
+//
+//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
+//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
+//     operation shares its limit with `GET /api/v1/projects:lookup`.
+//
+// GET /api/v1/projects:checkSlug
+func (UnimplementedHandler) CheckProjectSlug(ctx context.Context, params CheckProjectSlugParams) (r *ProjectSlugAvailabilityResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -73,7 +90,7 @@ func (UnimplementedHandler) CancelAccountDeletion(ctx context.Context) (r *Accou
 //     often. Attempts count whether or not they succeed; creating a project without a custom slug does
 //     not count.
 //
-// POST /account/v1/projects
+// POST /api/v1/projects
 func (UnimplementedHandler) CreateProject(ctx context.Context, req *CreateProjectRequestBody) (r *ProjectAccessResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -83,7 +100,7 @@ func (UnimplementedHandler) CreateProject(ctx context.Context, req *CreateProjec
 // Fails with 409 `SSH_KEY_ALREADY_EXISTS` while the same key is active on any account, this one
 // included, and with 412 `SSH_KEY_QUOTA_EXCEEDED` while the account already holds 50 active keys.
 //
-// POST /account/v1/me/ssh-keys
+// POST /api/v1/ssh-keys
 func (UnimplementedHandler) CreateSSHKey(ctx context.Context, req *CreateSSHKeyRequestBody) (r *SSHKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -112,7 +129,7 @@ func (UnimplementedHandler) CreateSSHKey(ctx context.Context, req *CreateSSHKeyR
 // application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with
 // 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
 //
-// POST /account/v1/projects/{projectId}/scoped-tokens
+// POST /api/v1/projects/{projectId}/scoped-tokens
 func (UnimplementedHandler) CreateScopedToken(ctx context.Context, params CreateScopedTokenParams) (r *ScopedTokenResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -131,7 +148,7 @@ func (UnimplementedHandler) CreateScopedToken(ctx context.Context, params Create
 // Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or
 // service account answer 429.
 //
-// POST /account/v1/oauth/token
+// POST /api/v1/oauth/token
 func (UnimplementedHandler) ExchangeServiceAccountToken(ctx context.Context, req ExchangeServiceAccountTokenReq) (r *OAuthTokenResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -141,10 +158,10 @@ func (UnimplementedHandler) ExchangeServiceAccountToken(ctx context.Context, req
 // Provisions the account automatically on first sign-in using the name, email address and verification
 // status from the token claims.
 //
-// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
-// account answers 410 `USER_DELETED`.
+// `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account
+// answers 410 `USER_DELETED`.
 //
-// GET /account/v1/me
+// GET /api/v1/me
 func (UnimplementedHandler) GetAccount(ctx context.Context) (r *AccountResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -159,7 +176,7 @@ func (UnimplementedHandler) GetAccount(ctx context.Context) (r *AccountResource,
 // project, are not listed here. Read them from those services before requesting; they are checked
 // again after the request, and a refusal shows up in `rejected_at` and `objections`.
 //
-// GET /account/v1/me/deletion
+// GET /api/v1/me/deletion
 func (UnimplementedHandler) GetAccountDeletion(ctx context.Context) (r *AccountDeletionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -176,7 +193,7 @@ func (UnimplementedHandler) GetAccountDeletion(ctx context.Context) (r *AccountD
 // The authorization page returns the user only to a `redirect_uri` that exactly matches one of
 // `redirect_uris`; if none matches, the user is not redirected.
 //
-// GET /account/v1/applications/{clientId}
+// GET /api/v1/applications/{clientId}
 func (UnimplementedHandler) GetApplication(ctx context.Context, params GetApplicationParams) (r *ApplicationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -186,7 +203,7 @@ func (UnimplementedHandler) GetApplication(ctx context.Context, params GetApplic
 // The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
 // document number appear in no response.
 //
-// GET /account/v1/me/identity-verification
+// GET /api/v1/identity-verification
 func (UnimplementedHandler) GetIdentityVerification(ctx context.Context) (r *IdentityVerificationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -199,25 +216,8 @@ func (UnimplementedHandler) GetIdentityVerification(ctx context.Context) (r *Ide
 //   - 404 `PROJECT_NOT_FOUND` when no project has the id;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project.
 //
-// GET /account/v1/projects/{projectId}
+// GET /api/v1/projects/{projectId}
 func (UnimplementedHandler) GetProject(ctx context.Context, params GetProjectParams) (r *ProjectAccessResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetProjectSlugAvailability implements get-project-slug-availability operation.
-//
-// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
-// only by creating a project with it or by setting it, either of which may still fail with 409
-// `PROJECT_SLUG_TAKEN`.
-//
-// Fails with:
-//
-//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/projects:lookup`.
-//
-// GET /account/v1/project-slugs/{slug}/availability
-func (UnimplementedHandler) GetProjectSlugAvailability(ctx context.Context, params GetProjectSlugAvailabilityParams) (r *ProjectSlugAvailabilityResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -225,7 +225,7 @@ func (UnimplementedHandler) GetProjectSlugAvailability(ctx context.Context, para
 //
 // Get an SSH key of the current account.
 //
-// GET /account/v1/me/ssh-keys/{keyId}
+// GET /api/v1/ssh-keys/{keyId}
 func (UnimplementedHandler) GetSSHKey(ctx context.Context, params GetSSHKeyParams) (r *SSHKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -239,7 +239,7 @@ func (UnimplementedHandler) GetSSHKey(ctx context.Context, params GetSSHKeyParam
 //
 // Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 //
-// GET /account/v1/settings
+// GET /api/v1/settings
 func (UnimplementedHandler) GetSettings(ctx context.Context) (r *SettingsResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -253,8 +253,17 @@ func (UnimplementedHandler) GetSettings(ctx context.Context) (r *SettingsResourc
 // When called with an access token issued to an application, only the authorizations of that
 // application are returned.
 //
-// GET /account/v1/me/authorized-applications
+// GET /api/v1/authorized-applications
 func (UnimplementedHandler) ListAuthorizedApplications(ctx context.Context, params ListAuthorizedApplicationsParams) (r *LengthAwarePageAuthorizedApplicationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListInvitations implements list-invitations operation.
+//
+// Matched against the email address of the current account.
+//
+// GET /api/v1/invitations
+func (UnimplementedHandler) ListInvitations(ctx context.Context, params ListInvitationsParams) (r *LengthAwarePageInvitationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -269,17 +278,8 @@ func (UnimplementedHandler) ListAuthorizedApplications(ctx context.Context, para
 // Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the
 // European Union, are not listed.
 //
-// GET /account/v1/locales
+// GET /api/v1/locales
 func (UnimplementedHandler) ListLocales(ctx context.Context) (r *LocaleOptionsResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListMyInvitations implements list-my-invitations operation.
-//
-// Matched against the email address of the current account.
-//
-// GET /account/v1/me/invitations
-func (UnimplementedHandler) ListMyInvitations(ctx context.Context, params ListMyInvitationsParams) (r *LengthAwarePageInvitationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -287,7 +287,7 @@ func (UnimplementedHandler) ListMyInvitations(ctx context.Context, params ListMy
 //
 // Most recent first.
 //
-// GET /account/v1/me/ssh-keys
+// GET /api/v1/ssh-keys
 func (UnimplementedHandler) ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (r *LengthAwarePageSSHKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -303,7 +303,7 @@ func (UnimplementedHandler) ListSSHKeys(ctx context.Context, params ListSSHKeysP
 // A token that does not exist, one already redeemed, one revoked and one expired all answer the same
 // 404.
 //
-// QUERY /account/v1/invitations:lookup
+// QUERY /api/v1/invitations:lookup
 func (UnimplementedHandler) LookupInvitation(ctx context.Context, req *LookupInvitationRequestBody) (r *InvitationPreviewResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -320,9 +320,9 @@ func (UnimplementedHandler) LookupInvitation(ctx context.Context, req *LookupInv
 //   - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
 //   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+//     operation shares its limit with `GET /api/v1/projects:checkSlug`.
 //
-// GET /account/v1/projects:lookup
+// GET /api/v1/projects:lookup
 func (UnimplementedHandler) LookupProject(ctx context.Context, params LookupProjectParams) (r *ProjectAccessResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -332,7 +332,7 @@ func (UnimplementedHandler) LookupProject(ctx context.Context, params LookupProj
 // Only the name can change. The key, its type and its fingerprint are three statements about one
 // thing, and changing one of them would leave the row describing a key that does not exist.
 //
-// PATCH /account/v1/me/ssh-keys/{keyId}
+// PATCH /api/v1/ssh-keys/{keyId}
 func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyRequestBody, params RenameSSHKeyParams) (r *SSHKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -341,7 +341,7 @@ func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyR
 //
 // The account is frozen at once: it can no longer enter a project or change anything in one. The
 // answer is 202 with `state` `checking` while the services holding data for the account are asked
-// whether it can be closed. Poll `GET /account/v1/me/deletion` until `state` leaves `checking`, which
+// whether it can be closed. Poll `GET /api/v1/me/deletion` until `state` leaves `checking`, which
 // normally takes a few seconds.
 //
 //   - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and
@@ -349,8 +349,8 @@ func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyR
 //   - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days
 //     after the request. The conditions are checked once more at that time.
 //
-// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
+// The deletion can be cancelled with `POST /api/v1/me:undelete` until `scheduled_at`, and not after.
+// Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 // remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
@@ -358,7 +358,7 @@ func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyR
 // caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and
 // retry.
 //
-// DELETE /account/v1/me
+// DELETE /api/v1/me
 func (UnimplementedHandler) RequestAccountDeletion(ctx context.Context, params RequestAccountDeletionParams) (r *AccountDeletionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -372,7 +372,7 @@ func (UnimplementedHandler) RequestAccountDeletion(ctx context.Context, params R
 // When called with an access token issued to an application, only the authorizations of that
 // application can be revoked; this allows an application to disconnect itself.
 //
-// DELETE /account/v1/me/authorized-applications/{authorizationId}
+// DELETE /api/v1/authorized-applications/{authorizationId}
 func (UnimplementedHandler) RevokeAuthorizedApplication(ctx context.Context, params RevokeAuthorizedApplicationParams) (r *AuthorizedApplicationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -384,7 +384,7 @@ func (UnimplementedHandler) RevokeAuthorizedApplication(ctx context.Context, par
 //
 // The same key can then be added again, to this account or another.
 //
-// DELETE /account/v1/me/ssh-keys/{keyId}
+// DELETE /api/v1/ssh-keys/{keyId}
 func (UnimplementedHandler) RevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams) (r *SSHKeyResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -395,7 +395,7 @@ func (UnimplementedHandler) RevokeSSHKey(ctx context.Context, params RevokeSSHKe
 // with AND. Without `statuses`, only active projects are returned; projects being deleted and deleted
 // projects are returned only when asked for by status.
 //
-// QUERY /account/v1/projects
+// QUERY /api/v1/projects
 func (UnimplementedHandler) SearchProjects(ctx context.Context, req *SearchProjectsRequestBody) (r *ProjectAccessList, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -405,7 +405,7 @@ func (UnimplementedHandler) SearchProjects(ctx context.Context, req *SearchProje
 // A submission awaiting review, and an account already verified, are both refused. A rejected
 // submission may be corrected and sent again.
 //
-// POST /account/v1/me/identity-verification
+// POST /api/v1/identity-verification
 func (UnimplementedHandler) SubmitIdentityVerification(ctx context.Context, req *SubmitIdentityVerificationRequestBody) (r *IdentityVerificationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -415,7 +415,7 @@ func (UnimplementedHandler) SubmitIdentityVerification(ctx context.Context, req 
 // The name and email address cannot be changed here. They come from the identity provider, and a
 // change would be overwritten at the next sign-in.
 //
-// PATCH /account/v1/me
+// PATCH /api/v1/me
 func (UnimplementedHandler) UpdateAccount(ctx context.Context, req *UpdateAccountRequestBody) (r *AccountResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

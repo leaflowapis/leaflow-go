@@ -87,7 +87,7 @@ type Invoker interface {
 	//
 	// Adds a key the project shares, such as one used by CI or a bastion. It belongs to the project rather
 	// than to the member adding it; a member adds a key of their own to their account
-	// (`POST /account/v1/me/ssh-keys` on the account API).
+	// (`POST /api/v1/ssh-keys` on the account API).
 	//
 	// Requires `iam:ssh_keys.manage`.
 	//
@@ -275,7 +275,7 @@ type Invoker interface {
 	// ListSSHKeys invokes list-ssh-keys operation.
 	//
 	// The keys the project shares. The keys of members are their own and belong to their accounts
-	// (`/account/v1/me/ssh-keys` on the account API), so they are not listed here.
+	// (`/api/v1/ssh-keys` on the account API), so they are not listed here.
 	//
 	// GET /api/v1/ssh-keys
 	ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error)
@@ -1003,7 +1003,7 @@ func (c *Client) sendCreateRole(ctx context.Context, request *CreateRoleRequestB
 //
 // Adds a key the project shares, such as one used by CI or a bastion. It belongs to the project rather
 // than to the member adding it; a member adds a key of their own to their account
-// (`POST /account/v1/me/ssh-keys` on the account API).
+// (`POST /api/v1/ssh-keys` on the account API).
 //
 // Requires `iam:ssh_keys.manage`.
 //
@@ -4316,7 +4316,7 @@ func (c *Client) sendListRoles(ctx context.Context) (res *RoleListResponseBody, 
 // ListSSHKeys invokes list-ssh-keys operation.
 //
 // The keys the project shares. The keys of members are their own and belong to their accounts
-// (`/account/v1/me/ssh-keys` on the account API), so they are not listed here.
+// (`/api/v1/ssh-keys` on the account API), so they are not listed here.
 //
 // GET /api/v1/ssh-keys
 func (c *Client) ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error) {

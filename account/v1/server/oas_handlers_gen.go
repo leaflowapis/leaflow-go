@@ -37,14 +37,14 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // No token is required; the invitation is addressed to the email address of the current account.
 //
-// POST /account/v1/me/invitations/{invitationId}:accept
+// POST /api/v1/invitations/{invitationId}:accept
 func (s *Server) handleAcceptInvitationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("accept-invitation"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me/invitations/{invitationId}:accept"),
+		semconv.HTTPRouteKey.String("/api/v1/invitations/{invitationId}:accept"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -237,14 +237,14 @@ func (s *Server) handleAcceptInvitationRequest(args [1]string, argsEscaped bool,
 //
 // A token that does not match, and an invitation that no longer stands, answer the same way.
 //
-// POST /account/v1/me/invitations:accept
+// POST /api/v1/invitations:accept
 func (s *Server) handleAcceptInvitationByTokenRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("accept-invitation-by-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me/invitations:accept"),
+		semconv.HTTPRouteKey.String("/api/v1/invitations:accept"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -445,14 +445,14 @@ func (s *Server) handleAcceptInvitationByTokenRequest(args [0]string, argsEscape
 // An access token issued to an application is rejected, so that an application cannot authorize
 // itself.
 //
-// POST /account/v1/me/authorized-applications
+// POST /api/v1/authorized-applications
 func (s *Server) handleAuthorizeApplicationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("authorize-application"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me/authorized-applications"),
+		semconv.HTTPRouteKey.String("/api/v1/authorized-applications"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -646,14 +646,14 @@ func (s *Server) handleAuthorizeApplicationRequest(args [0]string, argsEscaped b
 // Returns the account to use. Cancelling when no deletion is open returns `state` `none`. Fails with
 // 409 `ACCOUNT_DELETION_NOT_CANCELLABLE` once `scheduled_at` has passed.
 //
-// POST /account/v1/me:undelete
+// POST /api/v1/me:undelete
 func (s *Server) handleCancelAccountDeletionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("cancel-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me:undelete"),
+		semconv.HTTPRouteKey.String("/api/v1/me:undelete"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -827,6 +827,214 @@ func (s *Server) handleCancelAccountDeletionRequest(args [0]string, argsEscaped 
 	}
 }
 
+// handleCheckProjectSlugRequest handles check-project-slug operation.
+//
+// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
+// only by creating a project with it or by setting it, either of which may still fail with 409
+// `PROJECT_SLUG_TAKEN`.
+//
+// Fails with:
+//
+//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
+//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
+//     operation shares its limit with `GET /api/v1/projects:lookup`.
+//
+// GET /api/v1/projects:checkSlug
+func (s *Server) handleCheckProjectSlugRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("check-project-slug"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/api/v1/projects:checkSlug"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CheckProjectSlugOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: CheckProjectSlugOperation,
+			ID:   "check-project-slug",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CheckProjectSlugOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeCheckProjectSlugParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response *ProjectSlugAvailabilityResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    CheckProjectSlugOperation,
+			OperationSummary: "Check whether a custom slug can be chosen",
+			OperationID:      "check-project-slug",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "slug",
+					In:   "query",
+				}: params.Slug,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = CheckProjectSlugParams
+			Response = *ProjectSlugAvailabilityResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackCheckProjectSlugParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.CheckProjectSlug(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.CheckProjectSlug(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeCheckProjectSlugResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleCreateProjectRequest handles create-project operation.
 //
 // The caller becomes its owner. The project is created with the built-in `OWNER` and `ADMIN` roles and
@@ -842,14 +1050,14 @@ func (s *Server) handleCancelAccountDeletionRequest(args [0]string, argsEscaped 
 //     often. Attempts count whether or not they succeed; creating a project without a custom slug does
 //     not count.
 //
-// POST /account/v1/projects
+// POST /api/v1/projects
 func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-project"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/projects"),
+		semconv.HTTPRouteKey.String("/api/v1/projects"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1043,14 +1251,14 @@ func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w 
 // Fails with 409 `SSH_KEY_ALREADY_EXISTS` while the same key is active on any account, this one
 // included, and with 412 `SSH_KEY_QUOTA_EXCEEDED` while the account already holds 50 active keys.
 //
-// POST /account/v1/me/ssh-keys
+// POST /api/v1/ssh-keys
 func (s *Server) handleCreateSSHKeyRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me/ssh-keys"),
+		semconv.HTTPRouteKey.String("/api/v1/ssh-keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1263,14 +1471,14 @@ func (s *Server) handleCreateSSHKeyRequest(args [0]string, argsEscaped bool, w h
 // application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with
 // 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
 //
-// POST /account/v1/projects/{projectId}/scoped-tokens
+// POST /api/v1/projects/{projectId}/scoped-tokens
 func (s *Server) handleCreateScopedTokenRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-scoped-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/projects/{projectId}/scoped-tokens"),
+		semconv.HTTPRouteKey.String("/api/v1/projects/{projectId}/scoped-tokens"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1473,14 +1681,14 @@ func (s *Server) handleCreateScopedTokenRequest(args [1]string, argsEscaped bool
 // Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or
 // service account answer 429.
 //
-// POST /account/v1/oauth/token
+// POST /api/v1/oauth/token
 func (s *Server) handleExchangeServiceAccountTokenRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("exchange-service-account-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/oauth/token"),
+		semconv.HTTPRouteKey.String("/api/v1/oauth/token"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1628,17 +1836,17 @@ func (s *Server) handleExchangeServiceAccountTokenRequest(args [0]string, argsEs
 // Provisions the account automatically on first sign-in using the name, email address and verification
 // status from the token claims.
 //
-// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
-// account answers 410 `USER_DELETED`.
+// `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account
+// answers 410 `USER_DELETED`.
 //
-// GET /account/v1/me
+// GET /api/v1/me
 func (s *Server) handleGetAccountRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-account"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me"),
+		semconv.HTTPRouteKey.String("/api/v1/me"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -1822,14 +2030,14 @@ func (s *Server) handleGetAccountRequest(args [0]string, argsEscaped bool, w htt
 // project, are not listed here. Read them from those services before requesting; they are checked
 // again after the request, and a refusal shows up in `rejected_at` and `objections`.
 //
-// GET /account/v1/me/deletion
+// GET /api/v1/me/deletion
 func (s *Server) handleGetAccountDeletionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/deletion"),
+		semconv.HTTPRouteKey.String("/api/v1/me/deletion"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -2015,14 +2223,14 @@ func (s *Server) handleGetAccountDeletionRequest(args [0]string, argsEscaped boo
 // The authorization page returns the user only to a `redirect_uri` that exactly matches one of
 // `redirect_uris`; if none matches, the user is not redirected.
 //
-// GET /account/v1/applications/{clientId}
+// GET /api/v1/applications/{clientId}
 func (s *Server) handleGetApplicationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-application"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/applications/{clientId}"),
+		semconv.HTTPRouteKey.String("/api/v1/applications/{clientId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -2216,14 +2424,14 @@ func (s *Server) handleGetApplicationRequest(args [1]string, argsEscaped bool, w
 // The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
 // document number appear in no response.
 //
-// GET /account/v1/me/identity-verification
+// GET /api/v1/identity-verification
 func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-identity-verification"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/identity-verification"),
+		semconv.HTTPRouteKey.String("/api/v1/identity-verification"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -2405,14 +2613,14 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 //   - 404 `PROJECT_NOT_FOUND` when no project has the id;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project.
 //
-// GET /account/v1/projects/{projectId}
+// GET /api/v1/projects/{projectId}
 func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-project"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/projects/{projectId}"),
+		semconv.HTTPRouteKey.String("/api/v1/projects/{projectId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -2601,226 +2809,18 @@ func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w htt
 	}
 }
 
-// handleGetProjectSlugAvailabilityRequest handles get-project-slug-availability operation.
-//
-// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
-// only by creating a project with it or by setting it, either of which may still fail with 409
-// `PROJECT_SLUG_TAKEN`.
-//
-// Fails with:
-//
-//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/projects:lookup`.
-//
-// GET /account/v1/project-slugs/{slug}/availability
-func (s *Server) handleGetProjectSlugAvailabilityRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-project-slug-availability"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/project-slugs/{slug}/availability"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetProjectSlugAvailabilityOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: GetProjectSlugAvailabilityOperation,
-			ID:   "get-project-slug-availability",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetProjectSlugAvailabilityOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeGetProjectSlugAvailabilityParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response *ProjectSlugAvailabilityResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    GetProjectSlugAvailabilityOperation,
-			OperationSummary: "Check whether a custom slug can be chosen",
-			OperationID:      "get-project-slug-availability",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "slug",
-					In:   "path",
-				}: params.Slug,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = GetProjectSlugAvailabilityParams
-			Response = *ProjectSlugAvailabilityResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackGetProjectSlugAvailabilityParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetProjectSlugAvailability(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.GetProjectSlugAvailability(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeGetProjectSlugAvailabilityResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleGetSSHKeyRequest handles get-ssh-key operation.
 //
 // Get an SSH key of the current account.
 //
-// GET /account/v1/me/ssh-keys/{keyId}
+// GET /api/v1/ssh-keys/{keyId}
 func (s *Server) handleGetSSHKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.HTTPRouteKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -3018,14 +3018,14 @@ func (s *Server) handleGetSSHKeyRequest(args [1]string, argsEscaped bool, w http
 //
 // Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 //
-// GET /account/v1/settings
+// GET /api/v1/settings
 func (s *Server) handleGetSettingsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-settings"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/settings"),
+		semconv.HTTPRouteKey.String("/api/v1/settings"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -3158,14 +3158,14 @@ func (s *Server) handleGetSettingsRequest(args [0]string, argsEscaped bool, w ht
 // When called with an access token issued to an application, only the authorizations of that
 // application are returned.
 //
-// GET /account/v1/me/authorized-applications
+// GET /api/v1/authorized-applications
 func (s *Server) handleListAuthorizedApplicationsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-authorized-applications"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/authorized-applications"),
+		semconv.HTTPRouteKey.String("/api/v1/authorized-applications"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -3358,6 +3358,210 @@ func (s *Server) handleListAuthorizedApplicationsRequest(args [0]string, argsEsc
 	}
 }
 
+// handleListInvitationsRequest handles list-invitations operation.
+//
+// Matched against the email address of the current account.
+//
+// GET /api/v1/invitations
+func (s *Server) handleListInvitationsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-invitations"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/api/v1/invitations"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListInvitationsOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: ListInvitationsOperation,
+			ID:   "list-invitations",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, ListInvitationsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeListInvitationsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response *LengthAwarePageInvitationResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    ListInvitationsOperation,
+			OperationSummary: "List invitations addressed to the caller",
+			OperationID:      "list-invitations",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "limit",
+					In:   "query",
+				}: params.Limit,
+				{
+					Name: "offset",
+					In:   "query",
+				}: params.Offset,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = ListInvitationsParams
+			Response = *LengthAwarePageInvitationResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackListInvitationsParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.ListInvitations(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.ListInvitations(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeListInvitationsResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleListLocalesRequest handles list-locales operation.
 //
 // No token required.
@@ -3369,14 +3573,14 @@ func (s *Server) handleListAuthorizedApplicationsRequest(args [0]string, argsEsc
 // Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the
 // European Union, are not listed.
 //
-// GET /account/v1/locales
+// GET /api/v1/locales
 func (s *Server) handleListLocalesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-locales"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/locales"),
+		semconv.HTTPRouteKey.String("/api/v1/locales"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -3500,222 +3704,18 @@ func (s *Server) handleListLocalesRequest(args [0]string, argsEscaped bool, w ht
 	}
 }
 
-// handleListMyInvitationsRequest handles list-my-invitations operation.
-//
-// Matched against the email address of the current account.
-//
-// GET /account/v1/me/invitations
-func (s *Server) handleListMyInvitationsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-my-invitations"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/invitations"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListMyInvitationsOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: ListMyInvitationsOperation,
-			ID:   "list-my-invitations",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListMyInvitationsOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeListMyInvitationsParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response *LengthAwarePageInvitationResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    ListMyInvitationsOperation,
-			OperationSummary: "List invitations addressed to the caller",
-			OperationID:      "list-my-invitations",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "limit",
-					In:   "query",
-				}: params.Limit,
-				{
-					Name: "offset",
-					In:   "query",
-				}: params.Offset,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = ListMyInvitationsParams
-			Response = *LengthAwarePageInvitationResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackListMyInvitationsParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListMyInvitations(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.ListMyInvitations(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeListMyInvitationsResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleListSSHKeysRequest handles list-ssh-keys operation.
 //
 // Most recent first.
 //
-// GET /account/v1/me/ssh-keys
+// GET /api/v1/ssh-keys
 func (s *Server) handleListSSHKeysRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-ssh-keys"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/me/ssh-keys"),
+		semconv.HTTPRouteKey.String("/api/v1/ssh-keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -3923,14 +3923,14 @@ func (s *Server) handleListSSHKeysRequest(args [0]string, argsEscaped bool, w ht
 // A token that does not exist, one already redeemed, one revoked and one expired all answer the same
 // 404.
 //
-// QUERY /account/v1/invitations:lookup
+// QUERY /api/v1/invitations:lookup
 func (s *Server) handleLookupInvitationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("lookup-invitation"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/account/v1/invitations:lookup"),
+		semconv.HTTPRouteKey.String("/api/v1/invitations:lookup"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4085,16 +4085,16 @@ func (s *Server) handleLookupInvitationRequest(args [0]string, argsEscaped bool,
 //   - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
 //   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+//     operation shares its limit with `GET /api/v1/projects:checkSlug`.
 //
-// GET /account/v1/projects:lookup
+// GET /api/v1/projects:lookup
 func (s *Server) handleLookupProjectRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("lookup-project"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/account/v1/projects:lookup"),
+		semconv.HTTPRouteKey.String("/api/v1/projects:lookup"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4288,14 +4288,14 @@ func (s *Server) handleLookupProjectRequest(args [0]string, argsEscaped bool, w 
 // Only the name can change. The key, its type and its fingerprint are three statements about one
 // thing, and changing one of them would leave the row describing a key that does not exist.
 //
-// PATCH /account/v1/me/ssh-keys/{keyId}
+// PATCH /api/v1/ssh-keys/{keyId}
 func (s *Server) handleRenameSSHKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("rename-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.HTTPRouteKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4503,7 +4503,7 @@ func (s *Server) handleRenameSSHKeyRequest(args [1]string, argsEscaped bool, w h
 //
 // The account is frozen at once: it can no longer enter a project or change anything in one. The
 // answer is 202 with `state` `checking` while the services holding data for the account are asked
-// whether it can be closed. Poll `GET /account/v1/me/deletion` until `state` leaves `checking`, which
+// whether it can be closed. Poll `GET /api/v1/me/deletion` until `state` leaves `checking`, which
 // normally takes a few seconds.
 //
 //   - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and
@@ -4511,8 +4511,8 @@ func (s *Server) handleRenameSSHKeyRequest(args [1]string, argsEscaped bool, w h
 //   - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days
 //     after the request. The conditions are checked once more at that time.
 //
-// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
+// The deletion can be cancelled with `POST /api/v1/me:undelete` until `scheduled_at`, and not after.
+// Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 // remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
@@ -4520,14 +4520,14 @@ func (s *Server) handleRenameSSHKeyRequest(args [1]string, argsEscaped bool, w h
 // caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and
 // retry.
 //
-// DELETE /account/v1/me
+// DELETE /api/v1/me
 func (s *Server) handleRequestAccountDeletionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("request-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/account/v1/me"),
+		semconv.HTTPRouteKey.String("/api/v1/me"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4725,14 +4725,14 @@ func (s *Server) handleRequestAccountDeletionRequest(args [0]string, argsEscaped
 // When called with an access token issued to an application, only the authorizations of that
 // application can be revoked; this allows an application to disconnect itself.
 //
-// DELETE /account/v1/me/authorized-applications/{authorizationId}
+// DELETE /api/v1/authorized-applications/{authorizationId}
 func (s *Server) handleRevokeAuthorizedApplicationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("revoke-authorized-application"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/account/v1/me/authorized-applications/{authorizationId}"),
+		semconv.HTTPRouteKey.String("/api/v1/authorized-applications/{authorizationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4928,14 +4928,14 @@ func (s *Server) handleRevokeAuthorizedApplicationRequest(args [1]string, argsEs
 //
 // The same key can then be added again, to this account or another.
 //
-// DELETE /account/v1/me/ssh-keys/{keyId}
+// DELETE /api/v1/ssh-keys/{keyId}
 func (s *Server) handleRevokeSSHKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("revoke-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.HTTPRouteKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5130,14 +5130,14 @@ func (s *Server) handleRevokeSSHKeyRequest(args [1]string, argsEscaped bool, w h
 // with AND. Without `statuses`, only active projects are returned; projects being deleted and deleted
 // projects are returned only when asked for by status.
 //
-// QUERY /account/v1/projects
+// QUERY /api/v1/projects
 func (s *Server) handleSearchProjectsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("search-projects"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/account/v1/projects"),
+		semconv.HTTPRouteKey.String("/api/v1/projects"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5331,14 +5331,14 @@ func (s *Server) handleSearchProjectsRequest(args [0]string, argsEscaped bool, w
 // A submission awaiting review, and an account already verified, are both refused. A rejected
 // submission may be corrected and sent again.
 //
-// POST /account/v1/me/identity-verification
+// POST /api/v1/identity-verification
 func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("submit-identity-verification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/account/v1/me/identity-verification"),
+		semconv.HTTPRouteKey.String("/api/v1/identity-verification"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5532,14 +5532,14 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 // The name and email address cannot be changed here. They come from the identity provider, and a
 // change would be overwritten at the next sign-in.
 //
-// PATCH /account/v1/me
+// PATCH /api/v1/me
 func (s *Server) handleUpdateAccountRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("update-account"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/account/v1/me"),
+		semconv.HTTPRouteKey.String("/api/v1/me"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)

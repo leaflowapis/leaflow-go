@@ -15,7 +15,7 @@ import (
 type SecurityHandler interface {
 	// HandleScopedToken handles ScopedToken security.
 	// A scoped token issued by IAM. Sign in at auth.leaflow.net to obtain an access token, then exchange
-	// it for a scoped token (`POST /account/v1/projects/{projectId}/scoped-tokens`).
+	// it for a scoped token (`POST /api/v1/projects/{projectId}/scoped-tokens`).
 	//
 	// A scoped token states both the current user and the current project. Neither the path nor the
 	// headers carry a `project_id`.
@@ -98,7 +98,7 @@ func (s *Server) securityScopedToken(ctx context.Context, operationName Operatio
 type SecuritySource interface {
 	// ScopedToken provides ScopedToken security value.
 	// A scoped token issued by IAM. Sign in at auth.leaflow.net to obtain an access token, then exchange
-	// it for a scoped token (`POST /account/v1/projects/{projectId}/scoped-tokens`).
+	// it for a scoped token (`POST /api/v1/projects/{projectId}/scoped-tokens`).
 	//
 	// A scoped token states both the current user and the current project. Neither the path nor the
 	// headers carry a `project_id`.

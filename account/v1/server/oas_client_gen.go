@@ -33,13 +33,13 @@ type Invoker interface {
 	//
 	// No token is required; the invitation is addressed to the email address of the current account.
 	//
-	// POST /account/v1/me/invitations/{invitationId}:accept
+	// POST /api/v1/invitations/{invitationId}:accept
 	AcceptInvitation(ctx context.Context, params AcceptInvitationParams) (*AcceptedInvitationResponseBody, error)
 	// AcceptInvitationByToken invokes accept-invitation-by-token operation.
 	//
 	// A token that does not match, and an invitation that no longer stands, answer the same way.
 	//
-	// POST /account/v1/me/invitations:accept
+	// POST /api/v1/invitations:accept
 	AcceptInvitationByToken(ctx context.Context, request *AcceptInvitationByTokenRequestBody) (*AcceptedInvitationResponseBody, error)
 	// AuthorizeApplication invokes authorize-application operation.
 	//
@@ -53,15 +53,29 @@ type Invoker interface {
 	// An access token issued to an application is rejected, so that an application cannot authorize
 	// itself.
 	//
-	// POST /account/v1/me/authorized-applications
+	// POST /api/v1/authorized-applications
 	AuthorizeApplication(ctx context.Context, request *AuthorizeApplicationRequestBody) (*AuthorizedApplicationResource, error)
 	// CancelAccountDeletion invokes cancel-account-deletion operation.
 	//
 	// Returns the account to use. Cancelling when no deletion is open returns `state` `none`. Fails with
 	// 409 `ACCOUNT_DELETION_NOT_CANCELLABLE` once `scheduled_at` has passed.
 	//
-	// POST /account/v1/me:undelete
+	// POST /api/v1/me:undelete
 	CancelAccountDeletion(ctx context.Context) (*AccountDeletionResource, error)
+	// CheckProjectSlug invokes check-project-slug operation.
+	//
+	// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
+	// only by creating a project with it or by setting it, either of which may still fail with 409
+	// `PROJECT_SLUG_TAKEN`.
+	//
+	// Fails with:
+	//
+	//  - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
+	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
+	//    operation shares its limit with `GET /api/v1/projects:lookup`.
+	//
+	// GET /api/v1/projects:checkSlug
+	CheckProjectSlug(ctx context.Context, params CheckProjectSlugParams) (*ProjectSlugAvailabilityResource, error)
 	// CreateProject invokes create-project operation.
 	//
 	// The caller becomes its owner. The project is created with the built-in `OWNER` and `ADMIN` roles and
@@ -77,14 +91,14 @@ type Invoker interface {
 	//    often. Attempts count whether or not they succeed; creating a project without a custom slug does
 	//    not count.
 	//
-	// POST /account/v1/projects
+	// POST /api/v1/projects
 	CreateProject(ctx context.Context, request *CreateProjectRequestBody) (*ProjectAccessResource, error)
 	// CreateSSHKey invokes create-ssh-key operation.
 	//
 	// Fails with 409 `SSH_KEY_ALREADY_EXISTS` while the same key is active on any account, this one
 	// included, and with 412 `SSH_KEY_QUOTA_EXCEEDED` while the account already holds 50 active keys.
 	//
-	// POST /account/v1/me/ssh-keys
+	// POST /api/v1/ssh-keys
 	CreateSSHKey(ctx context.Context, request *CreateSSHKeyRequestBody) (*SSHKeyResource, error)
 	// CreateScopedToken invokes create-scoped-token operation.
 	//
@@ -110,7 +124,7 @@ type Invoker interface {
 	// application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with
 	// 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
 	//
-	// POST /account/v1/projects/{projectId}/scoped-tokens
+	// POST /api/v1/projects/{projectId}/scoped-tokens
 	CreateScopedToken(ctx context.Context, params CreateScopedTokenParams) (*ScopedTokenResponseBody, error)
 	// ExchangeServiceAccountToken invokes exchange-service-account-token operation.
 	//
@@ -126,17 +140,17 @@ type Invoker interface {
 	// Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or
 	// service account answer 429.
 	//
-	// POST /account/v1/oauth/token
+	// POST /api/v1/oauth/token
 	ExchangeServiceAccountToken(ctx context.Context, request ExchangeServiceAccountTokenReq) (*OAuthTokenResponseBody, error)
 	// GetAccount invokes get-account operation.
 	//
 	// Provisions the account automatically on first sign-in using the name, email address and verification
 	// status from the token claims.
 	//
-	// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
-	// account answers 410 `USER_DELETED`.
+	// `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account
+	// answers 410 `USER_DELETED`.
 	//
-	// GET /account/v1/me
+	// GET /api/v1/me
 	GetAccount(ctx context.Context) (*AccountResource, error)
 	// GetAccountDeletion invokes get-account-deletion operation.
 	//
@@ -148,7 +162,7 @@ type Invoker interface {
 	// project, are not listed here. Read them from those services before requesting; they are checked
 	// again after the request, and a refusal shows up in `rejected_at` and `objections`.
 	//
-	// GET /account/v1/me/deletion
+	// GET /api/v1/me/deletion
 	GetAccountDeletion(ctx context.Context) (*AccountDeletionResource, error)
 	// GetApplication invokes get-application operation.
 	//
@@ -162,14 +176,14 @@ type Invoker interface {
 	// The authorization page returns the user only to a `redirect_uri` that exactly matches one of
 	// `redirect_uris`; if none matches, the user is not redirected.
 	//
-	// GET /account/v1/applications/{clientId}
+	// GET /api/v1/applications/{clientId}
 	GetApplication(ctx context.Context, params GetApplicationParams) (*ApplicationResource, error)
 	// GetIdentityVerification invokes get-identity-verification operation.
 	//
 	// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
 	// document number appear in no response.
 	//
-	// GET /account/v1/me/identity-verification
+	// GET /api/v1/identity-verification
 	GetIdentityVerification(ctx context.Context) (*IdentityVerificationResource, error)
 	// GetProject invokes get-project operation.
 	//
@@ -179,27 +193,13 @@ type Invoker interface {
 	//  - 404 `PROJECT_NOT_FOUND` when no project has the id;
 	//  - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project.
 	//
-	// GET /account/v1/projects/{projectId}
+	// GET /api/v1/projects/{projectId}
 	GetProject(ctx context.Context, params GetProjectParams) (*ProjectAccessResource, error)
-	// GetProjectSlugAvailability invokes get-project-slug-availability operation.
-	//
-	// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
-	// only by creating a project with it or by setting it, either of which may still fail with 409
-	// `PROJECT_SLUG_TAKEN`.
-	//
-	// Fails with:
-	//
-	//  - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-	//    operation shares its limit with `GET /account/v1/projects:lookup`.
-	//
-	// GET /account/v1/project-slugs/{slug}/availability
-	GetProjectSlugAvailability(ctx context.Context, params GetProjectSlugAvailabilityParams) (*ProjectSlugAvailabilityResource, error)
 	// GetSSHKey invokes get-ssh-key operation.
 	//
 	// Get an SSH key of the current account.
 	//
-	// GET /account/v1/me/ssh-keys/{keyId}
+	// GET /api/v1/ssh-keys/{keyId}
 	GetSSHKey(ctx context.Context, params GetSSHKeyParams) (*SSHKeyResource, error)
 	// GetSettings invokes get-settings operation.
 	//
@@ -210,7 +210,7 @@ type Invoker interface {
 	//
 	// Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 	//
-	// GET /account/v1/settings
+	// GET /api/v1/settings
 	GetSettings(ctx context.Context) (*SettingsResource, error)
 	// ListAuthorizedApplications invokes list-authorized-applications operation.
 	//
@@ -221,8 +221,14 @@ type Invoker interface {
 	// When called with an access token issued to an application, only the authorizations of that
 	// application are returned.
 	//
-	// GET /account/v1/me/authorized-applications
+	// GET /api/v1/authorized-applications
 	ListAuthorizedApplications(ctx context.Context, params ListAuthorizedApplicationsParams) (*LengthAwarePageAuthorizedApplicationResource, error)
+	// ListInvitations invokes list-invitations operation.
+	//
+	// Matched against the email address of the current account.
+	//
+	// GET /api/v1/invitations
+	ListInvitations(ctx context.Context, params ListInvitationsParams) (*LengthAwarePageInvitationResource, error)
 	// ListLocales invokes list-locales operation.
 	//
 	// No token required.
@@ -234,19 +240,13 @@ type Invoker interface {
 	// Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the
 	// European Union, are not listed.
 	//
-	// GET /account/v1/locales
+	// GET /api/v1/locales
 	ListLocales(ctx context.Context) (*LocaleOptionsResource, error)
-	// ListMyInvitations invokes list-my-invitations operation.
-	//
-	// Matched against the email address of the current account.
-	//
-	// GET /account/v1/me/invitations
-	ListMyInvitations(ctx context.Context, params ListMyInvitationsParams) (*LengthAwarePageInvitationResource, error)
 	// ListSSHKeys invokes list-ssh-keys operation.
 	//
 	// Most recent first.
 	//
-	// GET /account/v1/me/ssh-keys
+	// GET /api/v1/ssh-keys
 	ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error)
 	// LookupInvitation invokes lookup-invitation operation.
 	//
@@ -259,7 +259,7 @@ type Invoker interface {
 	// A token that does not exist, one already redeemed, one revoked and one expired all answer the same
 	// 404.
 	//
-	// QUERY /account/v1/invitations:lookup
+	// QUERY /api/v1/invitations:lookup
 	LookupInvitation(ctx context.Context, request *LookupInvitationRequestBody) (*InvitationPreviewResource, error)
 	// LookupProject invokes lookup-project operation.
 	//
@@ -273,22 +273,22 @@ type Invoker interface {
 	//  - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
 	//  - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
 	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-	//    operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+	//    operation shares its limit with `GET /api/v1/projects:checkSlug`.
 	//
-	// GET /account/v1/projects:lookup
+	// GET /api/v1/projects:lookup
 	LookupProject(ctx context.Context, params LookupProjectParams) (*ProjectAccessResource, error)
 	// RenameSSHKey invokes rename-ssh-key operation.
 	//
 	// Only the name can change. The key, its type and its fingerprint are three statements about one
 	// thing, and changing one of them would leave the row describing a key that does not exist.
 	//
-	// PATCH /account/v1/me/ssh-keys/{keyId}
+	// PATCH /api/v1/ssh-keys/{keyId}
 	RenameSSHKey(ctx context.Context, request *RenameSSHKeyRequestBody, params RenameSSHKeyParams) (*SSHKeyResource, error)
 	// RequestAccountDeletion invokes request-account-deletion operation.
 	//
 	// The account is frozen at once: it can no longer enter a project or change anything in one. The
 	// answer is 202 with `state` `checking` while the services holding data for the account are asked
-	// whether it can be closed. Poll `GET /account/v1/me/deletion` until `state` leaves `checking`, which
+	// whether it can be closed. Poll `GET /api/v1/me/deletion` until `state` leaves `checking`, which
 	// normally takes a few seconds.
 	//
 	//  - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and
@@ -296,8 +296,8 @@ type Invoker interface {
 	//  - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days
 	//    after the request. The conditions are checked once more at that time.
 	//
-	// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-	// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
+	// The deletion can be cancelled with `POST /api/v1/me:undelete` until `scheduled_at`, and not after.
+	// Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 	// remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 	//
 	// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
@@ -305,7 +305,7 @@ type Invoker interface {
 	// caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and
 	// retry.
 	//
-	// DELETE /account/v1/me
+	// DELETE /api/v1/me
 	RequestAccountDeletion(ctx context.Context, params RequestAccountDeletionParams) (*AccountDeletionResource, error)
 	// RevokeAuthorizedApplication invokes revoke-authorized-application operation.
 	//
@@ -316,7 +316,7 @@ type Invoker interface {
 	// When called with an access token issued to an application, only the authorizations of that
 	// application can be revoked; this allows an application to disconnect itself.
 	//
-	// DELETE /account/v1/me/authorized-applications/{authorizationId}
+	// DELETE /api/v1/authorized-applications/{authorizationId}
 	RevokeAuthorizedApplication(ctx context.Context, params RevokeAuthorizedApplicationParams) (*AuthorizedApplicationResource, error)
 	// RevokeSSHKey invokes revoke-ssh-key operation.
 	//
@@ -325,7 +325,7 @@ type Invoker interface {
 	//
 	// The same key can then be added again, to this account or another.
 	//
-	// DELETE /account/v1/me/ssh-keys/{keyId}
+	// DELETE /api/v1/ssh-keys/{keyId}
 	RevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams) (*SSHKeyResource, error)
 	// SearchProjects invokes search-projects operation.
 	//
@@ -333,21 +333,21 @@ type Invoker interface {
 	// with AND. Without `statuses`, only active projects are returned; projects being deleted and deleted
 	// projects are returned only when asked for by status.
 	//
-	// QUERY /account/v1/projects
+	// QUERY /api/v1/projects
 	SearchProjects(ctx context.Context, request *SearchProjectsRequestBody) (*ProjectAccessList, error)
 	// SubmitIdentityVerification invokes submit-identity-verification operation.
 	//
 	// A submission awaiting review, and an account already verified, are both refused. A rejected
 	// submission may be corrected and sent again.
 	//
-	// POST /account/v1/me/identity-verification
+	// POST /api/v1/identity-verification
 	SubmitIdentityVerification(ctx context.Context, request *SubmitIdentityVerificationRequestBody) (*IdentityVerificationResource, error)
 	// UpdateAccount invokes update-account operation.
 	//
 	// The name and email address cannot be changed here. They come from the identity provider, and a
 	// change would be overwritten at the next sign-in.
 	//
-	// PATCH /account/v1/me
+	// PATCH /api/v1/me
 	UpdateAccount(ctx context.Context, request *UpdateAccountRequestBody) (*AccountResource, error)
 }
 
@@ -396,7 +396,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 //
 // No token is required; the invitation is addressed to the email address of the current account.
 //
-// POST /account/v1/me/invitations/{invitationId}:accept
+// POST /api/v1/invitations/{invitationId}:accept
 func (c *Client) AcceptInvitation(ctx context.Context, params AcceptInvitationParams) (*AcceptedInvitationResponseBody, error) {
 	res, err := c.sendAcceptInvitation(ctx, params)
 	return res, err
@@ -406,7 +406,7 @@ func (c *Client) sendAcceptInvitation(ctx context.Context, params AcceptInvitati
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("accept-invitation"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/invitations/{invitationId}:accept"),
+		semconv.URLTemplateKey.String("/api/v1/invitations/{invitationId}:accept"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -440,7 +440,7 @@ func (c *Client) sendAcceptInvitation(ctx context.Context, params AcceptInvitati
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/account/v1/me/invitations/"
+	pathParts[0] = "/api/v1/invitations/"
 	{
 		// Encode "invitationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -528,7 +528,7 @@ func (c *Client) sendAcceptInvitation(ctx context.Context, params AcceptInvitati
 //
 // A token that does not match, and an invitation that no longer stands, answer the same way.
 //
-// POST /account/v1/me/invitations:accept
+// POST /api/v1/invitations:accept
 func (c *Client) AcceptInvitationByToken(ctx context.Context, request *AcceptInvitationByTokenRequestBody) (*AcceptedInvitationResponseBody, error) {
 	res, err := c.sendAcceptInvitationByToken(ctx, request)
 	return res, err
@@ -547,7 +547,7 @@ func (c *Client) sendAcceptInvitationByToken(ctx context.Context, request *Accep
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("accept-invitation-by-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/invitations:accept"),
+		semconv.URLTemplateKey.String("/api/v1/invitations:accept"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -581,7 +581,7 @@ func (c *Client) sendAcceptInvitationByToken(ctx context.Context, request *Accep
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/invitations:accept"
+	pathParts[0] = "/api/v1/invitations:accept"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -661,7 +661,7 @@ func (c *Client) sendAcceptInvitationByToken(ctx context.Context, request *Accep
 // An access token issued to an application is rejected, so that an application cannot authorize
 // itself.
 //
-// POST /account/v1/me/authorized-applications
+// POST /api/v1/authorized-applications
 func (c *Client) AuthorizeApplication(ctx context.Context, request *AuthorizeApplicationRequestBody) (*AuthorizedApplicationResource, error) {
 	res, err := c.sendAuthorizeApplication(ctx, request)
 	return res, err
@@ -680,7 +680,7 @@ func (c *Client) sendAuthorizeApplication(ctx context.Context, request *Authoriz
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("authorize-application"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/authorized-applications"),
+		semconv.URLTemplateKey.String("/api/v1/authorized-applications"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -714,7 +714,7 @@ func (c *Client) sendAuthorizeApplication(ctx context.Context, request *Authoriz
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/authorized-applications"
+	pathParts[0] = "/api/v1/authorized-applications"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -787,7 +787,7 @@ func (c *Client) sendAuthorizeApplication(ctx context.Context, request *Authoriz
 // Returns the account to use. Cancelling when no deletion is open returns `state` `none`. Fails with
 // 409 `ACCOUNT_DELETION_NOT_CANCELLABLE` once `scheduled_at` has passed.
 //
-// POST /account/v1/me:undelete
+// POST /api/v1/me:undelete
 func (c *Client) CancelAccountDeletion(ctx context.Context) (*AccountDeletionResource, error) {
 	res, err := c.sendCancelAccountDeletion(ctx)
 	return res, err
@@ -797,7 +797,7 @@ func (c *Client) sendCancelAccountDeletion(ctx context.Context) (res *AccountDel
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("cancel-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me:undelete"),
+		semconv.URLTemplateKey.String("/api/v1/me:undelete"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -831,7 +831,7 @@ func (c *Client) sendCancelAccountDeletion(ctx context.Context) (res *AccountDel
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me:undelete"
+	pathParts[0] = "/api/v1/me:undelete"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -896,6 +896,145 @@ func (c *Client) sendCancelAccountDeletion(ctx context.Context) (res *AccountDel
 	return result, nil
 }
 
+// CheckProjectSlug invokes check-project-slug operation.
+//
+// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
+// only by creating a project with it or by setting it, either of which may still fail with 409
+// `PROJECT_SLUG_TAKEN`.
+//
+// Fails with:
+//
+//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
+//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
+//     operation shares its limit with `GET /api/v1/projects:lookup`.
+//
+// GET /api/v1/projects:checkSlug
+func (c *Client) CheckProjectSlug(ctx context.Context, params CheckProjectSlugParams) (*ProjectSlugAvailabilityResource, error) {
+	res, err := c.sendCheckProjectSlug(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendCheckProjectSlug(ctx context.Context, params CheckProjectSlugParams) (res *ProjectSlugAvailabilityResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("check-project-slug"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/projects:checkSlug"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CheckProjectSlugOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/projects:checkSlug"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "slug" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "slug",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.Slug))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CheckProjectSlugOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCheckProjectSlugResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateProject invokes create-project operation.
 //
 // The caller becomes its owner. The project is created with the built-in `OWNER` and `ADMIN` roles and
@@ -911,7 +1050,7 @@ func (c *Client) sendCancelAccountDeletion(ctx context.Context) (res *AccountDel
 //     often. Attempts count whether or not they succeed; creating a project without a custom slug does
 //     not count.
 //
-// POST /account/v1/projects
+// POST /api/v1/projects
 func (c *Client) CreateProject(ctx context.Context, request *CreateProjectRequestBody) (*ProjectAccessResource, error) {
 	res, err := c.sendCreateProject(ctx, request)
 	return res, err
@@ -930,7 +1069,7 @@ func (c *Client) sendCreateProject(ctx context.Context, request *CreateProjectRe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-project"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/projects"),
+		semconv.URLTemplateKey.String("/api/v1/projects"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -964,7 +1103,7 @@ func (c *Client) sendCreateProject(ctx context.Context, request *CreateProjectRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/projects"
+	pathParts[0] = "/api/v1/projects"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1037,7 +1176,7 @@ func (c *Client) sendCreateProject(ctx context.Context, request *CreateProjectRe
 // Fails with 409 `SSH_KEY_ALREADY_EXISTS` while the same key is active on any account, this one
 // included, and with 412 `SSH_KEY_QUOTA_EXCEEDED` while the account already holds 50 active keys.
 //
-// POST /account/v1/me/ssh-keys
+// POST /api/v1/ssh-keys
 func (c *Client) CreateSSHKey(ctx context.Context, request *CreateSSHKeyRequestBody) (*SSHKeyResource, error) {
 	res, err := c.sendCreateSSHKey(ctx, request)
 	return res, err
@@ -1056,7 +1195,7 @@ func (c *Client) sendCreateSSHKey(ctx context.Context, request *CreateSSHKeyRequ
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/ssh-keys"),
+		semconv.URLTemplateKey.String("/api/v1/ssh-keys"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1090,7 +1229,7 @@ func (c *Client) sendCreateSSHKey(ctx context.Context, request *CreateSSHKeyRequ
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/ssh-keys"
+	pathParts[0] = "/api/v1/ssh-keys"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1182,7 +1321,7 @@ func (c *Client) sendCreateSSHKey(ctx context.Context, request *CreateSSHKeyRequ
 // application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with
 // 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
 //
-// POST /account/v1/projects/{projectId}/scoped-tokens
+// POST /api/v1/projects/{projectId}/scoped-tokens
 func (c *Client) CreateScopedToken(ctx context.Context, params CreateScopedTokenParams) (*ScopedTokenResponseBody, error) {
 	res, err := c.sendCreateScopedToken(ctx, params)
 	return res, err
@@ -1192,7 +1331,7 @@ func (c *Client) sendCreateScopedToken(ctx context.Context, params CreateScopedT
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-scoped-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/projects/{projectId}/scoped-tokens"),
+		semconv.URLTemplateKey.String("/api/v1/projects/{projectId}/scoped-tokens"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1226,7 +1365,7 @@ func (c *Client) sendCreateScopedToken(ctx context.Context, params CreateScopedT
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/account/v1/projects/"
+	pathParts[0] = "/api/v1/projects/"
 	{
 		// Encode "projectId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -1324,7 +1463,7 @@ func (c *Client) sendCreateScopedToken(ctx context.Context, params CreateScopedT
 // Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or
 // service account answer 429.
 //
-// POST /account/v1/oauth/token
+// POST /api/v1/oauth/token
 func (c *Client) ExchangeServiceAccountToken(ctx context.Context, request ExchangeServiceAccountTokenReq) (*OAuthTokenResponseBody, error) {
 	res, err := c.sendExchangeServiceAccountToken(ctx, request)
 	return res, err
@@ -1357,7 +1496,7 @@ func (c *Client) sendExchangeServiceAccountToken(ctx context.Context, request Ex
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("exchange-service-account-token"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/oauth/token"),
+		semconv.URLTemplateKey.String("/api/v1/oauth/token"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1391,7 +1530,7 @@ func (c *Client) sendExchangeServiceAccountToken(ctx context.Context, request Ex
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/oauth/token"
+	pathParts[0] = "/api/v1/oauth/token"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1431,10 +1570,10 @@ func (c *Client) sendExchangeServiceAccountToken(ctx context.Context, request Ex
 // Provisions the account automatically on first sign-in using the name, email address and verification
 // status from the token claims.
 //
-// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted
-// account answers 410 `USER_DELETED`.
+// `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account
+// answers 410 `USER_DELETED`.
 //
-// GET /account/v1/me
+// GET /api/v1/me
 func (c *Client) GetAccount(ctx context.Context) (*AccountResource, error) {
 	res, err := c.sendGetAccount(ctx)
 	return res, err
@@ -1444,7 +1583,7 @@ func (c *Client) sendGetAccount(ctx context.Context) (res *AccountResource, err 
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-account"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me"),
+		semconv.URLTemplateKey.String("/api/v1/me"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1478,7 +1617,7 @@ func (c *Client) sendGetAccount(ctx context.Context) (res *AccountResource, err 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me"
+	pathParts[0] = "/api/v1/me"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1553,7 +1692,7 @@ func (c *Client) sendGetAccount(ctx context.Context) (res *AccountResource, err 
 // project, are not listed here. Read them from those services before requesting; they are checked
 // again after the request, and a refusal shows up in `rejected_at` and `objections`.
 //
-// GET /account/v1/me/deletion
+// GET /api/v1/me/deletion
 func (c *Client) GetAccountDeletion(ctx context.Context) (*AccountDeletionResource, error) {
 	res, err := c.sendGetAccountDeletion(ctx)
 	return res, err
@@ -1563,7 +1702,7 @@ func (c *Client) sendGetAccountDeletion(ctx context.Context) (res *AccountDeleti
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/deletion"),
+		semconv.URLTemplateKey.String("/api/v1/me/deletion"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1597,7 +1736,7 @@ func (c *Client) sendGetAccountDeletion(ctx context.Context) (res *AccountDeleti
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/deletion"
+	pathParts[0] = "/api/v1/me/deletion"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1674,7 +1813,7 @@ func (c *Client) sendGetAccountDeletion(ctx context.Context) (res *AccountDeleti
 // The authorization page returns the user only to a `redirect_uri` that exactly matches one of
 // `redirect_uris`; if none matches, the user is not redirected.
 //
-// GET /account/v1/applications/{clientId}
+// GET /api/v1/applications/{clientId}
 func (c *Client) GetApplication(ctx context.Context, params GetApplicationParams) (*ApplicationResource, error) {
 	res, err := c.sendGetApplication(ctx, params)
 	return res, err
@@ -1684,7 +1823,7 @@ func (c *Client) sendGetApplication(ctx context.Context, params GetApplicationPa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-application"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/applications/{clientId}"),
+		semconv.URLTemplateKey.String("/api/v1/applications/{clientId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1718,7 +1857,7 @@ func (c *Client) sendGetApplication(ctx context.Context, params GetApplicationPa
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/applications/"
+	pathParts[0] = "/api/v1/applications/"
 	{
 		// Encode "clientId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -1806,7 +1945,7 @@ func (c *Client) sendGetApplication(ctx context.Context, params GetApplicationPa
 // The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
 // document number appear in no response.
 //
-// GET /account/v1/me/identity-verification
+// GET /api/v1/identity-verification
 func (c *Client) GetIdentityVerification(ctx context.Context) (*IdentityVerificationResource, error) {
 	res, err := c.sendGetIdentityVerification(ctx)
 	return res, err
@@ -1816,7 +1955,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-identity-verification"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/identity-verification"),
+		semconv.URLTemplateKey.String("/api/v1/identity-verification"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1850,7 +1989,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/identity-verification"
+	pathParts[0] = "/api/v1/identity-verification"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -1923,7 +2062,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 //   - 404 `PROJECT_NOT_FOUND` when no project has the id;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project.
 //
-// GET /account/v1/projects/{projectId}
+// GET /api/v1/projects/{projectId}
 func (c *Client) GetProject(ctx context.Context, params GetProjectParams) (*ProjectAccessResource, error) {
 	res, err := c.sendGetProject(ctx, params)
 	return res, err
@@ -1933,7 +2072,7 @@ func (c *Client) sendGetProject(ctx context.Context, params GetProjectParams) (r
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-project"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/projects/{projectId}"),
+		semconv.URLTemplateKey.String("/api/v1/projects/{projectId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1967,7 +2106,7 @@ func (c *Client) sendGetProject(ctx context.Context, params GetProjectParams) (r
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/projects/"
+	pathParts[0] = "/api/v1/projects/"
 	{
 		// Encode "projectId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2050,151 +2189,11 @@ func (c *Client) sendGetProject(ctx context.Context, params GetProjectParams) (r
 	return result, nil
 }
 
-// GetProjectSlugAvailability invokes get-project-slug-availability operation.
-//
-// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
-// only by creating a project with it or by setting it, either of which may still fail with 409
-// `PROJECT_SLUG_TAKEN`.
-//
-// Fails with:
-//
-//   - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-//   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/projects:lookup`.
-//
-// GET /account/v1/project-slugs/{slug}/availability
-func (c *Client) GetProjectSlugAvailability(ctx context.Context, params GetProjectSlugAvailabilityParams) (*ProjectSlugAvailabilityResource, error) {
-	res, err := c.sendGetProjectSlugAvailability(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendGetProjectSlugAvailability(ctx context.Context, params GetProjectSlugAvailabilityParams) (res *ProjectSlugAvailabilityResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-project-slug-availability"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/project-slugs/{slug}/availability"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetProjectSlugAvailabilityOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/account/v1/project-slugs/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Slug))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/availability"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetProjectSlugAvailabilityOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeGetProjectSlugAvailabilityResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // GetSSHKey invokes get-ssh-key operation.
 //
 // Get an SSH key of the current account.
 //
-// GET /account/v1/me/ssh-keys/{keyId}
+// GET /api/v1/ssh-keys/{keyId}
 func (c *Client) GetSSHKey(ctx context.Context, params GetSSHKeyParams) (*SSHKeyResource, error) {
 	res, err := c.sendGetSSHKey(ctx, params)
 	return res, err
@@ -2204,7 +2203,7 @@ func (c *Client) sendGetSSHKey(ctx context.Context, params GetSSHKeyParams) (res
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.URLTemplateKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2238,7 +2237,7 @@ func (c *Client) sendGetSSHKey(ctx context.Context, params GetSSHKeyParams) (res
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/me/ssh-keys/"
+	pathParts[0] = "/api/v1/ssh-keys/"
 	{
 		// Encode "keyId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -2330,7 +2329,7 @@ func (c *Client) sendGetSSHKey(ctx context.Context, params GetSSHKeyParams) (res
 //
 // Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
 //
-// GET /account/v1/settings
+// GET /api/v1/settings
 func (c *Client) GetSettings(ctx context.Context) (*SettingsResource, error) {
 	res, err := c.sendGetSettings(ctx)
 	return res, err
@@ -2340,7 +2339,7 @@ func (c *Client) sendGetSettings(ctx context.Context) (res *SettingsResource, er
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-settings"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/settings"),
+		semconv.URLTemplateKey.String("/api/v1/settings"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2374,7 +2373,7 @@ func (c *Client) sendGetSettings(ctx context.Context) (res *SettingsResource, er
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/settings"
+	pathParts[0] = "/api/v1/settings"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -2415,7 +2414,7 @@ func (c *Client) sendGetSettings(ctx context.Context) (res *SettingsResource, er
 // When called with an access token issued to an application, only the authorizations of that
 // application are returned.
 //
-// GET /account/v1/me/authorized-applications
+// GET /api/v1/authorized-applications
 func (c *Client) ListAuthorizedApplications(ctx context.Context, params ListAuthorizedApplicationsParams) (*LengthAwarePageAuthorizedApplicationResource, error) {
 	res, err := c.sendListAuthorizedApplications(ctx, params)
 	return res, err
@@ -2425,7 +2424,7 @@ func (c *Client) sendListAuthorizedApplications(ctx context.Context, params List
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-authorized-applications"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/authorized-applications"),
+		semconv.URLTemplateKey.String("/api/v1/authorized-applications"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2459,7 +2458,7 @@ func (c *Client) sendListAuthorizedApplications(ctx context.Context, params List
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/authorized-applications"
+	pathParts[0] = "/api/v1/authorized-applications"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -2562,108 +2561,21 @@ func (c *Client) sendListAuthorizedApplications(ctx context.Context, params List
 	return result, nil
 }
 
-// ListLocales invokes list-locales operation.
-//
-// No token required.
-//
-// Country names and their order follow `Accept-Language`. A name is rendered in the requested language
-// and the list is ordered by the rules of that language rather than by code point. Simplified Chinese
-// applies when the header is absent.
-//
-// Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the
-// European Union, are not listed.
-//
-// GET /account/v1/locales
-func (c *Client) ListLocales(ctx context.Context) (*LocaleOptionsResource, error) {
-	res, err := c.sendListLocales(ctx)
-	return res, err
-}
-
-func (c *Client) sendListLocales(ctx context.Context) (res *LocaleOptionsResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-locales"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/locales"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListLocalesOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/account/v1/locales"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListLocalesResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ListMyInvitations invokes list-my-invitations operation.
+// ListInvitations invokes list-invitations operation.
 //
 // Matched against the email address of the current account.
 //
-// GET /account/v1/me/invitations
-func (c *Client) ListMyInvitations(ctx context.Context, params ListMyInvitationsParams) (*LengthAwarePageInvitationResource, error) {
-	res, err := c.sendListMyInvitations(ctx, params)
+// GET /api/v1/invitations
+func (c *Client) ListInvitations(ctx context.Context, params ListInvitationsParams) (*LengthAwarePageInvitationResource, error) {
+	res, err := c.sendListInvitations(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitationsParams) (res *LengthAwarePageInvitationResource, err error) {
+func (c *Client) sendListInvitations(ctx context.Context, params ListInvitationsParams) (res *LengthAwarePageInvitationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-my-invitations"),
+		otelogen.OperationID("list-invitations"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/invitations"),
+		semconv.URLTemplateKey.String("/api/v1/invitations"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2679,7 +2591,7 @@ func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitat
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListMyInvitationsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListInvitationsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -2697,7 +2609,7 @@ func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitat
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/invitations"
+	pathParts[0] = "/api/v1/invitations"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -2749,7 +2661,7 @@ func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitat
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListMyInvitationsOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListInvitationsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -2792,7 +2704,94 @@ func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitat
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListMyInvitationsResponse(resp)
+	result, err := decodeListInvitationsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListLocales invokes list-locales operation.
+//
+// No token required.
+//
+// Country names and their order follow `Accept-Language`. A name is rendered in the requested language
+// and the list is ordered by the rules of that language rather than by code point. Simplified Chinese
+// applies when the header is absent.
+//
+// Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the
+// European Union, are not listed.
+//
+// GET /api/v1/locales
+func (c *Client) ListLocales(ctx context.Context) (*LocaleOptionsResource, error) {
+	res, err := c.sendListLocales(ctx)
+	return res, err
+}
+
+func (c *Client) sendListLocales(ctx context.Context) (res *LocaleOptionsResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-locales"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/locales"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListLocalesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/locales"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListLocalesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2804,7 +2803,7 @@ func (c *Client) sendListMyInvitations(ctx context.Context, params ListMyInvitat
 //
 // Most recent first.
 //
-// GET /account/v1/me/ssh-keys
+// GET /api/v1/ssh-keys
 func (c *Client) ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error) {
 	res, err := c.sendListSSHKeys(ctx, params)
 	return res, err
@@ -2814,7 +2813,7 @@ func (c *Client) sendListSSHKeys(ctx context.Context, params ListSSHKeysParams) 
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-ssh-keys"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/me/ssh-keys"),
+		semconv.URLTemplateKey.String("/api/v1/ssh-keys"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2848,7 +2847,7 @@ func (c *Client) sendListSSHKeys(ctx context.Context, params ListSSHKeysParams) 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/ssh-keys"
+	pathParts[0] = "/api/v1/ssh-keys"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -2979,7 +2978,7 @@ func (c *Client) sendListSSHKeys(ctx context.Context, params ListSSHKeysParams) 
 // A token that does not exist, one already redeemed, one revoked and one expired all answer the same
 // 404.
 //
-// QUERY /account/v1/invitations:lookup
+// QUERY /api/v1/invitations:lookup
 func (c *Client) LookupInvitation(ctx context.Context, request *LookupInvitationRequestBody) (*InvitationPreviewResource, error) {
 	res, err := c.sendLookupInvitation(ctx, request)
 	return res, err
@@ -2998,7 +2997,7 @@ func (c *Client) sendLookupInvitation(ctx context.Context, request *LookupInvita
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("lookup-invitation"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/account/v1/invitations:lookup"),
+		semconv.URLTemplateKey.String("/api/v1/invitations:lookup"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3032,7 +3031,7 @@ func (c *Client) sendLookupInvitation(ctx context.Context, request *LookupInvita
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/invitations:lookup"
+	pathParts[0] = "/api/v1/invitations:lookup"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -3079,9 +3078,9 @@ func (c *Client) sendLookupInvitation(ctx context.Context, request *LookupInvita
 //   - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
 //   - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
 //   - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-//     operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+//     operation shares its limit with `GET /api/v1/projects:checkSlug`.
 //
-// GET /account/v1/projects:lookup
+// GET /api/v1/projects:lookup
 func (c *Client) LookupProject(ctx context.Context, params LookupProjectParams) (*ProjectAccessResource, error) {
 	res, err := c.sendLookupProject(ctx, params)
 	return res, err
@@ -3091,7 +3090,7 @@ func (c *Client) sendLookupProject(ctx context.Context, params LookupProjectPara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("lookup-project"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/account/v1/projects:lookup"),
+		semconv.URLTemplateKey.String("/api/v1/projects:lookup"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3125,7 +3124,7 @@ func (c *Client) sendLookupProject(ctx context.Context, params LookupProjectPara
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/projects:lookup"
+	pathParts[0] = "/api/v1/projects:lookup"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -3213,7 +3212,7 @@ func (c *Client) sendLookupProject(ctx context.Context, params LookupProjectPara
 // Only the name can change. The key, its type and its fingerprint are three statements about one
 // thing, and changing one of them would leave the row describing a key that does not exist.
 //
-// PATCH /account/v1/me/ssh-keys/{keyId}
+// PATCH /api/v1/ssh-keys/{keyId}
 func (c *Client) RenameSSHKey(ctx context.Context, request *RenameSSHKeyRequestBody, params RenameSSHKeyParams) (*SSHKeyResource, error) {
 	res, err := c.sendRenameSSHKey(ctx, request, params)
 	return res, err
@@ -3232,7 +3231,7 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("rename-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.URLTemplateKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3266,7 +3265,7 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/me/ssh-keys/"
+	pathParts[0] = "/api/v1/ssh-keys/"
 	{
 		// Encode "keyId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3356,7 +3355,7 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 //
 // The account is frozen at once: it can no longer enter a project or change anything in one. The
 // answer is 202 with `state` `checking` while the services holding data for the account are asked
-// whether it can be closed. Poll `GET /account/v1/me/deletion` until `state` leaves `checking`, which
+// whether it can be closed. Poll `GET /api/v1/me/deletion` until `state` leaves `checking`, which
 // normally takes a few seconds.
 //
 //   - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and
@@ -3364,8 +3363,8 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 //   - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days
 //     after the request. The conditions are checked once more at that time.
 //
-// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not
-// after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
+// The deletion can be cancelled with `POST /api/v1/me:undelete` until `scheduled_at`, and not after.
+// Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any
 // remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
@@ -3373,7 +3372,7 @@ func (c *Client) sendRenameSSHKey(ctx context.Context, request *RenameSSHKeyRequ
 // caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and
 // retry.
 //
-// DELETE /account/v1/me
+// DELETE /api/v1/me
 func (c *Client) RequestAccountDeletion(ctx context.Context, params RequestAccountDeletionParams) (*AccountDeletionResource, error) {
 	res, err := c.sendRequestAccountDeletion(ctx, params)
 	return res, err
@@ -3383,7 +3382,7 @@ func (c *Client) sendRequestAccountDeletion(ctx context.Context, params RequestA
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("request-account-deletion"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/account/v1/me"),
+		semconv.URLTemplateKey.String("/api/v1/me"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3417,7 +3416,7 @@ func (c *Client) sendRequestAccountDeletion(ctx context.Context, params RequestA
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me"
+	pathParts[0] = "/api/v1/me"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -3509,7 +3508,7 @@ func (c *Client) sendRequestAccountDeletion(ctx context.Context, params RequestA
 // When called with an access token issued to an application, only the authorizations of that
 // application can be revoked; this allows an application to disconnect itself.
 //
-// DELETE /account/v1/me/authorized-applications/{authorizationId}
+// DELETE /api/v1/authorized-applications/{authorizationId}
 func (c *Client) RevokeAuthorizedApplication(ctx context.Context, params RevokeAuthorizedApplicationParams) (*AuthorizedApplicationResource, error) {
 	res, err := c.sendRevokeAuthorizedApplication(ctx, params)
 	return res, err
@@ -3519,7 +3518,7 @@ func (c *Client) sendRevokeAuthorizedApplication(ctx context.Context, params Rev
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("revoke-authorized-application"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/account/v1/me/authorized-applications/{authorizationId}"),
+		semconv.URLTemplateKey.String("/api/v1/authorized-applications/{authorizationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3553,7 +3552,7 @@ func (c *Client) sendRevokeAuthorizedApplication(ctx context.Context, params Rev
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/me/authorized-applications/"
+	pathParts[0] = "/api/v1/authorized-applications/"
 	{
 		// Encode "authorizationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3643,7 +3642,7 @@ func (c *Client) sendRevokeAuthorizedApplication(ctx context.Context, params Rev
 //
 // The same key can then be added again, to this account or another.
 //
-// DELETE /account/v1/me/ssh-keys/{keyId}
+// DELETE /api/v1/ssh-keys/{keyId}
 func (c *Client) RevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams) (*SSHKeyResource, error) {
 	res, err := c.sendRevokeSSHKey(ctx, params)
 	return res, err
@@ -3653,7 +3652,7 @@ func (c *Client) sendRevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("revoke-ssh-key"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/account/v1/me/ssh-keys/{keyId}"),
+		semconv.URLTemplateKey.String("/api/v1/ssh-keys/{keyId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3687,7 +3686,7 @@ func (c *Client) sendRevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/account/v1/me/ssh-keys/"
+	pathParts[0] = "/api/v1/ssh-keys/"
 	{
 		// Encode "keyId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -3776,7 +3775,7 @@ func (c *Client) sendRevokeSSHKey(ctx context.Context, params RevokeSSHKeyParams
 // with AND. Without `statuses`, only active projects are returned; projects being deleted and deleted
 // projects are returned only when asked for by status.
 //
-// QUERY /account/v1/projects
+// QUERY /api/v1/projects
 func (c *Client) SearchProjects(ctx context.Context, request *SearchProjectsRequestBody) (*ProjectAccessList, error) {
 	res, err := c.sendSearchProjects(ctx, request)
 	return res, err
@@ -3795,7 +3794,7 @@ func (c *Client) sendSearchProjects(ctx context.Context, request *SearchProjects
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("search-projects"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/account/v1/projects"),
+		semconv.URLTemplateKey.String("/api/v1/projects"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3829,7 +3828,7 @@ func (c *Client) sendSearchProjects(ctx context.Context, request *SearchProjects
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/projects"
+	pathParts[0] = "/api/v1/projects"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -3902,7 +3901,7 @@ func (c *Client) sendSearchProjects(ctx context.Context, request *SearchProjects
 // A submission awaiting review, and an account already verified, are both refused. A rejected
 // submission may be corrected and sent again.
 //
-// POST /account/v1/me/identity-verification
+// POST /api/v1/identity-verification
 func (c *Client) SubmitIdentityVerification(ctx context.Context, request *SubmitIdentityVerificationRequestBody) (*IdentityVerificationResource, error) {
 	res, err := c.sendSubmitIdentityVerification(ctx, request)
 	return res, err
@@ -3921,7 +3920,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("submit-identity-verification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/account/v1/me/identity-verification"),
+		semconv.URLTemplateKey.String("/api/v1/identity-verification"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3955,7 +3954,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me/identity-verification"
+	pathParts[0] = "/api/v1/identity-verification"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4028,7 +4027,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 // The name and email address cannot be changed here. They come from the identity provider, and a
 // change would be overwritten at the next sign-in.
 //
-// PATCH /account/v1/me
+// PATCH /api/v1/me
 func (c *Client) UpdateAccount(ctx context.Context, request *UpdateAccountRequestBody) (*AccountResource, error) {
 	res, err := c.sendUpdateAccount(ctx, request)
 	return res, err
@@ -4047,7 +4046,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("update-account"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/account/v1/me"),
+		semconv.URLTemplateKey.String("/api/v1/me"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4081,7 +4080,7 @@ func (c *Client) sendUpdateAccount(ctx context.Context, request *UpdateAccountRe
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/account/v1/me"
+	pathParts[0] = "/api/v1/me"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"

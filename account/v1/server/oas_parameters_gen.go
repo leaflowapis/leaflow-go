@@ -80,6 +80,84 @@ func decodeAcceptInvitationParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
+// CheckProjectSlugParams is parameters of check-project-slug operation.
+type CheckProjectSlugParams struct {
+	// Custom project slug to check.
+	Slug string
+}
+
+func unpackCheckProjectSlugParams(packed middleware.Parameters) (params CheckProjectSlugParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "slug",
+			In:   "query",
+		}
+		params.Slug = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCheckProjectSlugParams(args [0]string, argsEscaped bool, r *http.Request) (params CheckProjectSlugParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: slug.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "slug",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Slug = c
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     63,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.Slug)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "slug",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CreateScopedTokenParams is parameters of create-scoped-token operation.
 type CreateScopedTokenParams struct {
 	ProjectId uuid.UUID
@@ -288,91 +366,6 @@ func decodeGetProjectParams(args [1]string, argsEscaped bool, r *http.Request) (
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "projectId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetProjectSlugAvailabilityParams is parameters of get-project-slug-availability operation.
-type GetProjectSlugAvailabilityParams struct {
-	Slug string
-}
-
-func unpackGetProjectSlugAvailabilityParams(packed middleware.Parameters) (params GetProjectSlugAvailabilityParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "slug",
-			In:   "path",
-		}
-		params.Slug = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetProjectSlugAvailabilityParams(args [1]string, argsEscaped bool, r *http.Request) (params GetProjectSlugAvailabilityParams, _ error) {
-	// Decode path: slug.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "slug",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Slug = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     1,
-					MinLengthSet:  true,
-					MaxLength:     63,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Slug)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "slug",
 			In:   "path",
 			Err:  err,
 		}
@@ -622,15 +615,15 @@ func decodeListAuthorizedApplicationsParams(args [0]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// ListMyInvitationsParams is parameters of list-my-invitations operation.
-type ListMyInvitationsParams struct {
+// ListInvitationsParams is parameters of list-invitations operation.
+type ListInvitationsParams struct {
 	// Items returned in this page. Defaults to 50; at most 200.
 	Limit OptInt64 `json:",omitempty,omitzero"`
 	// Items to skip. Defaults to 0; at most 10000.
 	Offset OptInt64 `json:",omitempty,omitzero"`
 }
 
-func unpackListMyInvitationsParams(packed middleware.Parameters) (params ListMyInvitationsParams) {
+func unpackListInvitationsParams(packed middleware.Parameters) (params ListInvitationsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "limit",
@@ -652,7 +645,7 @@ func unpackListMyInvitationsParams(packed middleware.Parameters) (params ListMyI
 	return params
 }
 
-func decodeListMyInvitationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListMyInvitationsParams, _ error) {
+func decodeListInvitationsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListInvitationsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Set default value for query: limit.
 	{

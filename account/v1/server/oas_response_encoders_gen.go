@@ -64,6 +64,19 @@ func encodeCancelAccountDeletionResponse(response *AccountDeletionResource, w ht
 	return nil
 }
 
+func encodeCheckProjectSlugResponse(response *ProjectSlugAvailabilityResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateProjectResponse(response *ProjectAccessResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -181,19 +194,6 @@ func encodeGetProjectResponse(response *ProjectAccessResource, w http.ResponseWr
 	return nil
 }
 
-func encodeGetProjectSlugAvailabilityResponse(response *ProjectSlugAvailabilityResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetSSHKeyResponse(response *SSHKeyResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -233,7 +233,7 @@ func encodeListAuthorizedApplicationsResponse(response *LengthAwarePageAuthorize
 	return nil
 }
 
-func encodeListLocalesResponse(response *LocaleOptionsResource, w http.ResponseWriter, span trace.Span) error {
+func encodeListInvitationsResponse(response *LengthAwarePageInvitationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -246,7 +246,7 @@ func encodeListLocalesResponse(response *LocaleOptionsResource, w http.ResponseW
 	return nil
 }
 
-func encodeListMyInvitationsResponse(response *LengthAwarePageInvitationResource, w http.ResponseWriter, span trace.Span) error {
+func encodeListLocalesResponse(response *LocaleOptionsResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

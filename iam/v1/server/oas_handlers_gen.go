@@ -882,7 +882,7 @@ func (s *Server) handleCreateRoleRequest(args [0]string, argsEscaped bool, w htt
 //
 // Adds a key the project shares, such as one used by CI or a bastion. It belongs to the project rather
 // than to the member adding it; a member adds a key of their own to their account
-// (`POST /account/v1/me/ssh-keys` on the account API).
+// (`POST /api/v1/ssh-keys` on the account API).
 //
 // Requires `iam:ssh_keys.manage`.
 //
@@ -5838,7 +5838,7 @@ func (s *Server) handleListRolesRequest(args [0]string, argsEscaped bool, w http
 // handleListSSHKeysRequest handles list-ssh-keys operation.
 //
 // The keys the project shares. The keys of members are their own and belong to their accounts
-// (`/account/v1/me/ssh-keys` on the account API), so they are not listed here.
+// (`/api/v1/ssh-keys` on the account API), so they are not listed here.
 //
 // GET /api/v1/ssh-keys
 func (s *Server) handleListSSHKeysRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
