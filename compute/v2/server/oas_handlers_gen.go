@@ -1171,8 +1171,7 @@ func (s *Server) handleAttachInstanceVolumeRequest(args [1]string, argsEscaped b
 //     `BILLING_TRIAL_OFFER_EXCEEDED`.
 //   - Pay-as-you-go: there is no checkout. The change starts at once, `checkout_session_id` and
 //     `order_id` are null, and the new limit is metered from the instant it is applied; if it fails,
-//     the old limit stays in effect and metered. `checkout` and `proration_date` are refused with
-//     `ELASTIC_IP_CHECKOUT_UNUSED`.
+//     the old limit stays in effect and metered.
 //
 // The elastic IP is `updating_bandwidth` until the change is applied or ends, so other operations and
 // a second change are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. The current limit stays in

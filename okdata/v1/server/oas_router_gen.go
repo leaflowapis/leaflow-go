@@ -298,7 +298,7 @@ var (
 	rn6AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
-		"POST":   "Authorization,Content-Type",
+		"POST":   "Authorization",
 	}
 	rn562AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
@@ -4485,7 +4485,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "DELETE,GET,POST",
 							allowedHeaders: rn6AllowedHeaders,
-							acceptPost:     "application/json",
+							acceptPost:     "",
 							acceptPatch:    "",
 						})
 					}

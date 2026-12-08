@@ -313,18 +313,11 @@ func (s *AssociateIpv6CidrBlockRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("billing")
 		s.Billing.Encode(e)
 	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfAssociateIpv6CidrBlockRequestBody = [3]string{
+var jsonFieldsNameOfAssociateIpv6CidrBlockRequestBody = [2]string{
 	0: "line_id",
 	1: "billing",
-	2: "checkout",
 }
 
 // Decode decodes AssociateIpv6CidrBlockRequestBody from json.
@@ -355,16 +348,6 @@ func (s *AssociateIpv6CidrBlockRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"billing\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -2583,24 +2566,10 @@ func (s *ChangeElasticIpBandwidthRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("bandwidth_mbps")
 		e.Int64(s.BandwidthMbps)
 	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfChangeElasticIpBandwidthRequestBody = [3]string{
+var jsonFieldsNameOfChangeElasticIpBandwidthRequestBody = [1]string{
 	0: "bandwidth_mbps",
-	1: "proration_date",
-	2: "checkout",
 }
 
 // Decode decodes ChangeElasticIpBandwidthRequestBody from json.
@@ -2623,26 +2592,6 @@ func (s *ChangeElasticIpBandwidthRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"bandwidth_mbps\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -2796,178 +2745,6 @@ func (s *ChangeElasticIpChargeTypeRequestBody) UnmarshalJSON(data []byte) error 
 }
 
 // Encode implements json.Marshaler.
-func (s *CheckoutOptions) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CheckoutOptions) encodeFields(e *jx.Encoder) {
-	{
-		if s.Mode.Set {
-			e.FieldStart("mode")
-			s.Mode.Encode(e)
-		}
-	}
-	{
-		if s.ExpectedAmount.Set {
-			e.FieldStart("expected_amount")
-			s.ExpectedAmount.Encode(e)
-		}
-	}
-	{
-		if s.ReturnURL.Set {
-			e.FieldStart("return_url")
-			s.ReturnURL.Encode(e)
-		}
-	}
-	{
-		if s.AutoRenew.Set {
-			e.FieldStart("auto_renew")
-			s.AutoRenew.Encode(e)
-		}
-	}
-	{
-		if s.TrialGrantID.Set {
-			e.FieldStart("trial_grant_id")
-			s.TrialGrantID.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCheckoutOptions = [5]string{
-	0: "mode",
-	1: "expected_amount",
-	2: "return_url",
-	3: "auto_renew",
-	4: "trial_grant_id",
-}
-
-// Decode decodes CheckoutOptions from json.
-func (s *CheckoutOptions) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CheckoutOptions to nil")
-	}
-	s.setDefaults()
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "mode":
-			if err := func() error {
-				s.Mode.Reset()
-				if err := s.Mode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"mode\"")
-			}
-		case "expected_amount":
-			if err := func() error {
-				s.ExpectedAmount.Reset()
-				if err := s.ExpectedAmount.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expected_amount\"")
-			}
-		case "return_url":
-			if err := func() error {
-				s.ReturnURL.Reset()
-				if err := s.ReturnURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"return_url\"")
-			}
-		case "auto_renew":
-			if err := func() error {
-				s.AutoRenew.Reset()
-				if err := s.AutoRenew.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"auto_renew\"")
-			}
-		case "trial_grant_id":
-			if err := func() error {
-				s.TrialGrantID.Reset()
-				if err := s.TrialGrantID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"trial_grant_id\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CheckoutOptions")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CheckoutOptions) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CheckoutOptions) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CheckoutOptionsMode as json.
-func (s CheckoutOptionsMode) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CheckoutOptionsMode from json.
-func (s *CheckoutOptionsMode) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CheckoutOptionsMode to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CheckoutOptionsMode(v) {
-	case CheckoutOptionsModeAutomatic:
-		*s = CheckoutOptionsModeAutomatic
-	case CheckoutOptionsModeDeferred:
-		*s = CheckoutOptionsModeDeferred
-	default:
-		*s = CheckoutOptionsMode(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CheckoutOptionsMode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CheckoutOptionsMode) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *ConsoleResponseBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -3097,12 +2874,6 @@ func (s *CreateElasticIpRequestBody) encodeFields(e *jx.Encoder) {
 		s.Billing.Encode(e)
 	}
 	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
-	{
 		if s.InstanceID.Set {
 			e.FieldStart("instance_id")
 			s.InstanceID.Encode(e)
@@ -3110,14 +2881,13 @@ func (s *CreateElasticIpRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateElasticIpRequestBody = [7]string{
+var jsonFieldsNameOfCreateElasticIpRequestBody = [6]string{
 	0: "internet_charge_type",
 	1: "address",
 	2: "bandwidth_mbps",
 	3: "line_id",
 	4: "billing",
-	5: "checkout",
-	6: "instance_id",
+	5: "instance_id",
 }
 
 // Decode decodes CreateElasticIpRequestBody from json.
@@ -3181,16 +2951,6 @@ func (s *CreateElasticIpRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"billing\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		case "instance_id":
 			if err := func() error {
@@ -3465,15 +3225,9 @@ func (s *CreateInstanceRequestBody) encodeFields(e *jx.Encoder) {
 			s.JoinFleet.Encode(e)
 		}
 	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfCreateInstanceRequestBody = [13]string{
+var jsonFieldsNameOfCreateInstanceRequestBody = [12]string{
 	0:  "launch_template",
 	1:  "name",
 	2:  "count",
@@ -3486,7 +3240,6 @@ var jsonFieldsNameOfCreateInstanceRequestBody = [13]string{
 	9:  "labels",
 	10: "description",
 	11: "join_fleet",
-	12: "checkout",
 }
 
 // Decode decodes CreateInstanceRequestBody from json.
@@ -3627,16 +3380,6 @@ func (s *CreateInstanceRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"join_fleet\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -4402,18 +4145,11 @@ func (s *CreatePrivateImageRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfCreatePrivateImageRequestBody = [3]string{
+var jsonFieldsNameOfCreatePrivateImageRequestBody = [2]string{
 	0: "instance_id",
 	1: "name",
-	2: "checkout",
 }
 
 // Decode decodes CreatePrivateImageRequestBody from json.
@@ -4446,16 +4182,6 @@ func (s *CreatePrivateImageRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -5574,18 +5300,11 @@ func (s *CreateVolumeBackupRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfCreateVolumeBackupRequestBody = [3]string{
+var jsonFieldsNameOfCreateVolumeBackupRequestBody = [2]string{
 	0: "volume_id",
 	1: "name",
-	2: "checkout",
 }
 
 // Decode decodes CreateVolumeBackupRequestBody from json.
@@ -5618,16 +5337,6 @@ func (s *CreateVolumeBackupRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -5851,12 +5560,6 @@ func (s *CreateVolumeRequestBody) encodeFields(e *jx.Encoder) {
 		s.Billing.Encode(e)
 	}
 	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
-	{
 		if s.InstanceID.Set {
 			e.FieldStart("instance_id")
 			s.InstanceID.Encode(e)
@@ -5864,15 +5567,14 @@ func (s *CreateVolumeRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateVolumeRequestBody = [8]string{
+var jsonFieldsNameOfCreateVolumeRequestBody = [7]string{
 	0: "volume_type_id",
 	1: "name",
 	2: "size_gib",
 	3: "volume_snapshot_id",
 	4: "volume_backup_id",
 	5: "billing",
-	6: "checkout",
-	7: "instance_id",
+	6: "instance_id",
 }
 
 // Decode decodes CreateVolumeRequestBody from json.
@@ -5945,16 +5647,6 @@ func (s *CreateVolumeRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"billing\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		case "instance_id":
 			if err := func() error {
@@ -6165,18 +5857,11 @@ func (s *CreateVolumeSnapshotRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfCreateVolumeSnapshotRequestBody = [3]string{
+var jsonFieldsNameOfCreateVolumeSnapshotRequestBody = [2]string{
 	0: "volume_id",
 	1: "name",
-	2: "checkout",
 }
 
 // Decode decodes CreateVolumeSnapshotRequestBody from json.
@@ -6209,16 +5894,6 @@ func (s *CreateVolumeSnapshotRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -19371,72 +19046,6 @@ func (s *OptBootVolume) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes CheckoutOptions as json.
-func (o OptCheckoutOptions) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes CheckoutOptions from json.
-func (o *OptCheckoutOptions) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCheckoutOptions to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCheckoutOptions) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCheckoutOptions) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CheckoutOptionsMode as json.
-func (o OptCheckoutOptionsMode) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CheckoutOptionsMode from json.
-func (o *OptCheckoutOptionsMode) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCheckoutOptionsMode to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCheckoutOptionsMode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCheckoutOptionsMode) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes CreateInstanceRequestBodyLabels as json.
 func (o OptCreateInstanceRequestBodyLabels) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -19502,41 +19111,6 @@ func (s OptCreateVirtualPrivateCloudRequestBodyMtu) MarshalJSON() ([]byte, error
 func (s *OptCreateVirtualPrivateCloudRequestBodyMtu) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
-}
-
-// Encode encodes time.Time as json.
-func (o OptDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
-	if !o.Set {
-		return
-	}
-	format(e, o.Value)
-}
-
-// Decode decodes time.Time from json.
-func (o *OptDateTime) Decode(d *jx.Decoder, format func(*jx.Decoder) (time.Time, error)) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptDateTime to nil")
-	}
-	o.Set = true
-	v, err := format(d)
-	if err != nil {
-		return err
-	}
-	o.Value = v
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptDateTime) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e, json.EncodeDateTime)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptDateTime) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d, json.DecodeDateTime)
 }
 
 // Encode encodes ErrorStatusMetadata as json.
@@ -20234,76 +19808,6 @@ func (s OptString) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptString) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes url.URL as json.
-func (o OptURI) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	json.EncodeURI(e, o.Value)
-}
-
-// Decode decodes url.URL from json.
-func (o *OptURI) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptURI to nil")
-	}
-	o.Set = true
-	v, err := json.DecodeURI(d)
-	if err != nil {
-		return err
-	}
-	o.Value = v
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptURI) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptURI) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes uuid.UUID as json.
-func (o OptUUID) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	json.EncodeUUID(e, o.Value)
-}
-
-// Decode decodes uuid.UUID from json.
-func (o *OptUUID) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptUUID to nil")
-	}
-	o.Set = true
-	v, err := json.DecodeUUID(d)
-	if err != nil {
-		return err
-	}
-	o.Value = v
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptUUID) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptUUID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -23879,24 +23383,10 @@ func (s *ResizeInstanceRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("instance_type_id")
 		s.InstanceTypeID.Encode(e)
 	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfResizeInstanceRequestBody = [3]string{
+var jsonFieldsNameOfResizeInstanceRequestBody = [1]string{
 	0: "instance_type_id",
-	1: "proration_date",
-	2: "checkout",
 }
 
 // Decode decodes ResizeInstanceRequestBody from json.
@@ -23917,26 +23407,6 @@ func (s *ResizeInstanceRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"instance_type_id\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -24133,24 +23603,10 @@ func (s *ResizeVolumeRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("size_gib")
 		e.Int64(s.SizeGib)
 	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfResizeVolumeRequestBody = [3]string{
+var jsonFieldsNameOfResizeVolumeRequestBody = [1]string{
 	0: "size_gib",
-	1: "proration_date",
-	2: "checkout",
 }
 
 // Decode decodes ResizeVolumeRequestBody from json.
@@ -24173,26 +23629,6 @@ func (s *ResizeVolumeRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"size_gib\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -24263,24 +23699,10 @@ func (s *RetypeVolumeRequestBody) encodeFields(e *jx.Encoder) {
 		e.FieldStart("volume_type_id")
 		s.VolumeTypeID.Encode(e)
 	}
-	{
-		if s.ProrationDate.Set {
-			e.FieldStart("proration_date")
-			s.ProrationDate.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.Checkout.Set {
-			e.FieldStart("checkout")
-			s.Checkout.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfRetypeVolumeRequestBody = [3]string{
+var jsonFieldsNameOfRetypeVolumeRequestBody = [1]string{
 	0: "volume_type_id",
-	1: "proration_date",
-	2: "checkout",
 }
 
 // Decode decodes RetypeVolumeRequestBody from json.
@@ -24301,26 +23723,6 @@ func (s *RetypeVolumeRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volume_type_id\"")
-			}
-		case "proration_date":
-			if err := func() error {
-				s.ProrationDate.Reset()
-				if err := s.ProrationDate.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"proration_date\"")
-			}
-		case "checkout":
-			if err := func() error {
-				s.Checkout.Reset()
-				if err := s.Checkout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"checkout\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

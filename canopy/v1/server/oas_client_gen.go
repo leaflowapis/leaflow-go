@@ -80,17 +80,17 @@ type Invoker interface {
 	CreateEmbeddings(ctx context.Context, request *EmbeddingRequest) (CreateEmbeddingsRes, error)
 	// CreateEnablement invokes create-enablement operation.
 	//
-	// Purchases the model platform enablement for this project. The enablement itself has no charge;
-	// requests are metered under it by the tokens they use. It takes no billing choice. Returns the
-	// enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted,
-	// which with automatic checkout and nothing to pay happens without further action.
+	// Initiates the model platform enablement for this project. The enablement itself has no upfront
+	// charge; requests are metered under it by the tokens they use. Returns the enablement as `pending`
+	// with an open Checkout Session to be completed in Billing; it becomes `active` once checkout
+	// completes and Billing accepts the order.
 	//
-	// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of
-	// the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the
-	// service has no price in the currency of the project's billing account.
+	// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by
+	// Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no
+	// price in the currency of the project's billing account.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateImage invokes create-image operation.
 	//
 	// Generates one or more images from a text prompt. Unified multimodal image models (such as Qwen-Image
@@ -1119,31 +1119,22 @@ func (c *Client) sendCreateEmbeddings(ctx context.Context, request *EmbeddingReq
 
 // CreateEnablement invokes create-enablement operation.
 //
-// Purchases the model platform enablement for this project. The enablement itself has no charge;
-// requests are metered under it by the tokens they use. It takes no billing choice. Returns the
-// enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted,
-// which with automatic checkout and nothing to pay happens without further action.
+// Initiates the model platform enablement for this project. The enablement itself has no upfront
+// charge; requests are metered under it by the tokens they use. Returns the enablement as `pending`
+// with an open Checkout Session to be completed in Billing; it becomes `active` once checkout
+// completes and Billing accepts the order.
 //
-// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of
-// the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the
-// service has no price in the currency of the project's billing account.
+// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by
+// Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no
+// price in the currency of the project's billing account.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error) {
-	res, err := c.sendCreateEnablement(ctx, request)
+func (c *Client) CreateEnablement(ctx context.Context) (CreateEnablementRes, error) {
+	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (res CreateEnablementRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
+func (c *Client) sendCreateEnablement(ctx context.Context) (res CreateEnablementRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1188,9 +1179,6 @@ func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnable
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCreateEnablementRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{

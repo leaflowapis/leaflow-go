@@ -60,7 +60,7 @@ type Handler interface {
 	// Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateWechatChannelsVideoShareLink implements create-wechat-channels-video-share-link operation.
 	//
 	// A link that opens a Channels video in WeChat (weixin.qq.com/sph/…), made from the video's ID. Each

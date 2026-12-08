@@ -4,7 +4,6 @@ package canopyv1server
 
 import (
 	"io"
-	"net/url"
 	"time"
 
 	"github.com/go-faster/errors"
@@ -865,128 +864,6 @@ func (s *ChatCompletionRequestMessagesItem) init() ChatCompletionRequestMessages
 	return m
 }
 
-// Shared checkout choices for a product purchase. The service may set them or forward its client's
-// choices unchanged; it does not need to read them, and Billing validates them. Omitting this object
-// or mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes
-// are supplied only to Billing. A service may retain a failed creation record when Billing refuses a
-// purchase; no infrastructure is created for that refusal.
-// Ref: #/components/schemas/CheckoutOptions
-type CheckoutOptions struct {
-	Mode OptCheckoutOptionsMode `json:"mode"`
-	// Expected invoice total after discounts and tax, before applying credit grants or balance. A
-	// different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount. Accepted
-	// only in automatic mode; with deferred it is refused with HTTP 400. For deferred checkout, give the
-	// expected amount when completing it through Billing.
-	ExpectedAmount OptString `json:"expected_amount"`
-	// Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
-	// scheme, including mobile and desktop application schemes. Billing stores it without checking the
-	// target; each client validates its own.
-	ReturnURL OptURI `json:"return_url"`
-	// Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
-	// when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
-	// when the trial ends.
-	AutoRenew OptBool `json:"auto_renew"`
-	// A free trial grant of the paying billing account that the customer chose to use. The first new
-	// subscription of the purchase whose lines are all of plans the grant's offer lists, within each
-	// plan's max_quantity, and that has a licensed line and no trial of its own, opens with the offer's
-	// free trial. Accepted only in automatic mode; with deferred it is refused with HTTP 400, and the
-	// grant is chosen when completing the checkout through Billing. Refused with
-	// BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.
-	TrialGrantID OptUUID `json:"trial_grant_id"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CheckoutOptions) GetMode() OptCheckoutOptionsMode {
-	return s.Mode
-}
-
-// GetExpectedAmount returns the value of ExpectedAmount.
-func (s *CheckoutOptions) GetExpectedAmount() OptString {
-	return s.ExpectedAmount
-}
-
-// GetReturnURL returns the value of ReturnURL.
-func (s *CheckoutOptions) GetReturnURL() OptURI {
-	return s.ReturnURL
-}
-
-// GetAutoRenew returns the value of AutoRenew.
-func (s *CheckoutOptions) GetAutoRenew() OptBool {
-	return s.AutoRenew
-}
-
-// GetTrialGrantID returns the value of TrialGrantID.
-func (s *CheckoutOptions) GetTrialGrantID() OptUUID {
-	return s.TrialGrantID
-}
-
-// SetMode sets the value of Mode.
-func (s *CheckoutOptions) SetMode(val OptCheckoutOptionsMode) {
-	s.Mode = val
-}
-
-// SetExpectedAmount sets the value of ExpectedAmount.
-func (s *CheckoutOptions) SetExpectedAmount(val OptString) {
-	s.ExpectedAmount = val
-}
-
-// SetReturnURL sets the value of ReturnURL.
-func (s *CheckoutOptions) SetReturnURL(val OptURI) {
-	s.ReturnURL = val
-}
-
-// SetAutoRenew sets the value of AutoRenew.
-func (s *CheckoutOptions) SetAutoRenew(val OptBool) {
-	s.AutoRenew = val
-}
-
-// SetTrialGrantID sets the value of TrialGrantID.
-func (s *CheckoutOptions) SetTrialGrantID(val OptUUID) {
-	s.TrialGrantID = val
-}
-
-// Merged schema.
-type CheckoutOptionsMode string
-
-const (
-	CheckoutOptionsModeAutomatic CheckoutOptionsMode = "automatic"
-	CheckoutOptionsModeDeferred  CheckoutOptionsMode = "deferred"
-)
-
-// AllValues returns all CheckoutOptionsMode values.
-func (CheckoutOptionsMode) AllValues() []CheckoutOptionsMode {
-	return []CheckoutOptionsMode{
-		CheckoutOptionsModeAutomatic,
-		CheckoutOptionsModeDeferred,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutOptionsMode) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutOptionsModeAutomatic:
-		return []byte(s), nil
-	case CheckoutOptionsModeDeferred:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutOptionsMode) UnmarshalText(data []byte) error {
-	switch CheckoutOptionsMode(data) {
-	case CheckoutOptionsModeAutomatic:
-		*s = CheckoutOptionsModeAutomatic
-		return nil
-	case CheckoutOptionsModeDeferred:
-		*s = CheckoutOptionsModeDeferred
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/CreateAPIKeyRequestBody
 type CreateAPIKeyRequestBody struct {
 	// Ignored while `restrict_models` is false.
@@ -1115,29 +992,13 @@ func (s CreateChatCompletionOKTextEventStream) Read(p []byte) (n int, err error)
 
 func (*CreateChatCompletionOKTextEventStream) createChatCompletionRes() {}
 
-// Ref: #/components/schemas/CreateEnablementRequestBody
-type CreateEnablementRequestBody struct {
-	Checkout OptCheckoutOptions `json:"checkout"`
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *CreateEnablementRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateEnablementRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
-}
-
 // The enablement, `pending` until its order is accepted, and its Checkout Session.
 // Ref: #/components/schemas/CreateEnablementResponseBody
 type CreateEnablementResponseBody struct {
 	Enablement EnablementResource `json:"enablement"`
-	// The Billing Checkout Session of this enablement. With deferred checkout, the customer completes it
-	// in Billing.
+	// The open Billing Checkout Session of this enablement, to be completed in Billing.
 	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
+	// The order created when checkout completes; null until then.
 	OrderID NilUUID `json:"order_id"`
 }
 
@@ -6389,98 +6250,6 @@ func (o OptBool) Or(d bool) bool {
 	return d
 }
 
-// NewOptCheckoutOptions returns new OptCheckoutOptions with value set to v.
-func NewOptCheckoutOptions(v CheckoutOptions) OptCheckoutOptions {
-	return OptCheckoutOptions{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutOptions is optional CheckoutOptions.
-type OptCheckoutOptions struct {
-	Value CheckoutOptions
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutOptions was set.
-func (o OptCheckoutOptions) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutOptions) Reset() {
-	var v CheckoutOptions
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutOptions) SetTo(v CheckoutOptions) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutOptions) Get() (v CheckoutOptions, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutOptions) Or(d CheckoutOptions) CheckoutOptions {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCheckoutOptionsMode returns new OptCheckoutOptionsMode with value set to v.
-func NewOptCheckoutOptionsMode(v CheckoutOptionsMode) OptCheckoutOptionsMode {
-	return OptCheckoutOptionsMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutOptionsMode is optional CheckoutOptionsMode.
-type OptCheckoutOptionsMode struct {
-	Value CheckoutOptionsMode
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutOptionsMode was set.
-func (o OptCheckoutOptionsMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutOptionsMode) Reset() {
-	var v CheckoutOptionsMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutOptionsMode) SetTo(v CheckoutOptionsMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutOptionsMode) Get() (v CheckoutOptionsMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutOptionsMode) Or(d CheckoutOptionsMode) CheckoutOptionsMode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptDecisionInputTokensDetails returns new OptDecisionInputTokensDetails with value set to v.
 func NewOptDecisionInputTokensDetails(v DecisionInputTokensDetails) OptDecisionInputTokensDetails {
 	return OptDecisionInputTokensDetails{
@@ -8669,52 +8438,6 @@ func (o OptSystemOneRequestAssets) Get() (v SystemOneRequestAssets, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptSystemOneRequestAssets) Or(d SystemOneRequestAssets) SystemOneRequestAssets {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptURI returns new OptURI with value set to v.
-func NewOptURI(v url.URL) OptURI {
-	return OptURI{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptURI is optional url.URL.
-type OptURI struct {
-	Value url.URL
-	Set   bool
-}
-
-// IsSet returns true if OptURI was set.
-func (o OptURI) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptURI) Reset() {
-	var v url.URL
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptURI) SetTo(v url.URL) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptURI) Get() (v url.URL, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptURI) Or(d url.URL) url.URL {
 	if v, ok := o.Get(); ok {
 		return v
 	}

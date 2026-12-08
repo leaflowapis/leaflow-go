@@ -18,11 +18,10 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
-	"^[!-~]+$":                       ogenregex.MustCompile("^[!-~]+$"),
-	"^[0-9]+$":                       ogenregex.MustCompile("^[0-9]+$"),
-	"^[0-9]{1,15}([.][0-9]{1,10})?$": ogenregex.MustCompile("^[0-9]{1,15}([.][0-9]{1,10})?$"),
-	"^[^,]+$":                        ogenregex.MustCompile("^[^,]+$"),
-	"^[^/]+$":                        ogenregex.MustCompile("^[^/]+$"),
+	"^[!-~]+$": ogenregex.MustCompile("^[!-~]+$"),
+	"^[0-9]+$": ogenregex.MustCompile("^[0-9]+$"),
+	"^[^,]+$":  ogenregex.MustCompile("^[^,]+$"),
+	"^[^/]+$":  ogenregex.MustCompile("^[^/]+$"),
 }
 var (
 	// Allocate option closure once.

@@ -377,21 +377,6 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeCreateEnablementRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response CreateEnablementRes
 	if m := s.cfg.Middleware; m != nil {
@@ -400,14 +385,14 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 			OperationName:    CreateEnablementOperation,
 			OperationSummary: "Enable project mail service",
 			OperationID:      "create-enablement",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
 			Raw:              r,
 		}
 
 		type (
-			Request  = *CreateEnablementRequestBody
+			Request  = struct{}
 			Params   = struct{}
 			Response = CreateEnablementRes
 		)
@@ -420,12 +405,12 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CreateEnablement(ctx, request)
+				response, err = s.h.CreateEnablement(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.CreateEnablement(ctx, request)
+		response, err = s.h.CreateEnablement(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {

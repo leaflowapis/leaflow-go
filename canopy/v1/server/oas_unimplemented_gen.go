@@ -79,17 +79,17 @@ func (UnimplementedHandler) CreateEmbeddings(ctx context.Context, req *Embedding
 
 // CreateEnablement implements create-enablement operation.
 //
-// Purchases the model platform enablement for this project. The enablement itself has no charge;
-// requests are metered under it by the tokens they use. It takes no billing choice. Returns the
-// enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted,
-// which with automatic checkout and nothing to pay happens without further action.
+// Initiates the model platform enablement for this project. The enablement itself has no upfront
+// charge; requests are metered under it by the tokens they use. Returns the enablement as `pending`
+// with an open Checkout Session to be completed in Billing; it becomes `active` once checkout
+// completes and Billing accepts the order.
 //
-// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of
-// the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the
-// service has no price in the currency of the project's billing account.
+// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by
+// Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no
+// price in the currency of the project's billing account.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (r CreateEnablementRes, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r CreateEnablementRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

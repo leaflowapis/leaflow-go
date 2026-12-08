@@ -32,7 +32,7 @@ func (UnimplementedHandler) BatchUpdateMessages(ctx context.Context, req *BatchU
 // Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (r CreateEnablementRes, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r CreateEnablementRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

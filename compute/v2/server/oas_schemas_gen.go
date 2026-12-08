@@ -4,7 +4,6 @@ package computev2server
 
 import (
 	"fmt"
-	"net/url"
 	"time"
 
 	"github.com/go-faster/errors"
@@ -173,8 +172,7 @@ type AssociateIpv6CidrBlockRequestBody struct {
 	// An internet line of the virtual private cloud's region whose `ipv6_billing` is not null.
 	LineID InternetLineId `json:"line_id"`
 	// The selected pay-as-you-go Billing price of the line's `ipv6_billing` Plan.
-	Billing  BillingChoice      `json:"billing"`
-	Checkout OptCheckoutOptions `json:"checkout"`
+	Billing BillingChoice `json:"billing"`
 }
 
 // GetLineID returns the value of LineID.
@@ -187,11 +185,6 @@ func (s *AssociateIpv6CidrBlockRequestBody) GetBilling() BillingChoice {
 	return s.Billing
 }
 
-// GetCheckout returns the value of Checkout.
-func (s *AssociateIpv6CidrBlockRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetLineID sets the value of LineID.
 func (s *AssociateIpv6CidrBlockRequestBody) SetLineID(val InternetLineId) {
 	s.LineID = val
@@ -200,11 +193,6 @@ func (s *AssociateIpv6CidrBlockRequestBody) SetLineID(val InternetLineId) {
 // SetBilling sets the value of Billing.
 func (s *AssociateIpv6CidrBlockRequestBody) SetBilling(val BillingChoice) {
 	s.Billing = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *AssociateIpv6CidrBlockRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // The virtual private cloud with the new block, and the Checkout Session that buys it.
@@ -1199,15 +1187,6 @@ func NewExistingBootVolumeBootVolume(v ExistingBootVolume) BootVolume {
 type ChangeElasticIpBandwidthRequestBody struct {
 	// The new ceiling on the traffic the address sends, in Mbit/s.
 	BandwidthMbps int64 `json:"bandwidth_mbps"`
-	// The `proration_date` of the Billing Checkout Session preview for this change, so that the order is
-	// priced from the same instant. Only on a prepaid network item, and only for automatic checkout;
-	// deferred checkout is priced when the customer completes it. Defaults to the time of the request; it
-	// must be a whole second, not in the future and at most 10 minutes old, otherwise the request is
-	// refused with `BILLING_CHANGE_INVALID`.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// How the purchase of the change is checked out. Only on a prepaid network item; a pay-as-you-go one
-	// has nothing to check out and refuses it with `ELASTIC_IP_CHECKOUT_UNUSED`.
-	Checkout OptCheckoutOptions `json:"checkout"`
 }
 
 // GetBandwidthMbps returns the value of BandwidthMbps.
@@ -1215,29 +1194,9 @@ func (s *ChangeElasticIpBandwidthRequestBody) GetBandwidthMbps() int64 {
 	return s.BandwidthMbps
 }
 
-// GetProrationDate returns the value of ProrationDate.
-func (s *ChangeElasticIpBandwidthRequestBody) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *ChangeElasticIpBandwidthRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetBandwidthMbps sets the value of BandwidthMbps.
 func (s *ChangeElasticIpBandwidthRequestBody) SetBandwidthMbps(val int64) {
 	s.BandwidthMbps = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *ChangeElasticIpBandwidthRequestBody) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *ChangeElasticIpBandwidthRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // Ref: #/components/schemas/ChangeElasticIpChargeTypeRequestBody
@@ -1253,128 +1212,6 @@ func (s *ChangeElasticIpChargeTypeRequestBody) GetInternetChargeType() InternetC
 // SetInternetChargeType sets the value of InternetChargeType.
 func (s *ChangeElasticIpChargeTypeRequestBody) SetInternetChargeType(val InternetChargeType) {
 	s.InternetChargeType = val
-}
-
-// Shared checkout choices for a product purchase. The service may set them or forward its client's
-// choices unchanged; it does not need to read them, and Billing validates them. Omitting this object
-// or mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes
-// are supplied only to Billing. A service may retain a failed creation record when Billing refuses a
-// purchase; no infrastructure is created for that refusal.
-// Ref: #/components/schemas/CheckoutOptions
-type CheckoutOptions struct {
-	Mode OptCheckoutOptionsMode `json:"mode"`
-	// Expected invoice total after discounts and tax, before applying credit grants or balance. A
-	// different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount. Accepted
-	// only in automatic mode; with deferred it is refused with HTTP 400. For deferred checkout, give the
-	// expected amount when completing it through Billing.
-	ExpectedAmount OptString `json:"expected_amount"`
-	// Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
-	// scheme, including mobile and desktop application schemes. Billing stores it without checking the
-	// target; each client validates its own.
-	ReturnURL OptURI `json:"return_url"`
-	// Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
-	// when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
-	// when the trial ends.
-	AutoRenew OptBool `json:"auto_renew"`
-	// A free trial grant of the paying billing account that the customer chose to use. The first new
-	// subscription of the purchase whose lines are all of plans the grant's offer lists, within each
-	// plan's max_quantity, and that has a licensed line and no trial of its own, opens with the offer's
-	// free trial. Accepted only in automatic mode; with deferred it is refused with HTTP 400, and the
-	// grant is chosen when completing the checkout through Billing. Refused with
-	// BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.
-	TrialGrantID OptUUID `json:"trial_grant_id"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CheckoutOptions) GetMode() OptCheckoutOptionsMode {
-	return s.Mode
-}
-
-// GetExpectedAmount returns the value of ExpectedAmount.
-func (s *CheckoutOptions) GetExpectedAmount() OptString {
-	return s.ExpectedAmount
-}
-
-// GetReturnURL returns the value of ReturnURL.
-func (s *CheckoutOptions) GetReturnURL() OptURI {
-	return s.ReturnURL
-}
-
-// GetAutoRenew returns the value of AutoRenew.
-func (s *CheckoutOptions) GetAutoRenew() OptBool {
-	return s.AutoRenew
-}
-
-// GetTrialGrantID returns the value of TrialGrantID.
-func (s *CheckoutOptions) GetTrialGrantID() OptUUID {
-	return s.TrialGrantID
-}
-
-// SetMode sets the value of Mode.
-func (s *CheckoutOptions) SetMode(val OptCheckoutOptionsMode) {
-	s.Mode = val
-}
-
-// SetExpectedAmount sets the value of ExpectedAmount.
-func (s *CheckoutOptions) SetExpectedAmount(val OptString) {
-	s.ExpectedAmount = val
-}
-
-// SetReturnURL sets the value of ReturnURL.
-func (s *CheckoutOptions) SetReturnURL(val OptURI) {
-	s.ReturnURL = val
-}
-
-// SetAutoRenew sets the value of AutoRenew.
-func (s *CheckoutOptions) SetAutoRenew(val OptBool) {
-	s.AutoRenew = val
-}
-
-// SetTrialGrantID sets the value of TrialGrantID.
-func (s *CheckoutOptions) SetTrialGrantID(val OptUUID) {
-	s.TrialGrantID = val
-}
-
-// Merged schema.
-type CheckoutOptionsMode string
-
-const (
-	CheckoutOptionsModeAutomatic CheckoutOptionsMode = "automatic"
-	CheckoutOptionsModeDeferred  CheckoutOptionsMode = "deferred"
-)
-
-// AllValues returns all CheckoutOptionsMode values.
-func (CheckoutOptionsMode) AllValues() []CheckoutOptionsMode {
-	return []CheckoutOptionsMode{
-		CheckoutOptionsModeAutomatic,
-		CheckoutOptionsModeDeferred,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutOptionsMode) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutOptionsModeAutomatic:
-		return []byte(s), nil
-	case CheckoutOptionsModeDeferred:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutOptionsMode) UnmarshalText(data []byte) error {
-	switch CheckoutOptionsMode(data) {
-	case CheckoutOptionsModeAutomatic:
-		*s = CheckoutOptionsModeAutomatic
-		return nil
-	case CheckoutOptionsModeDeferred:
-		*s = CheckoutOptionsModeDeferred
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/ConsoleResponseBody
@@ -1405,8 +1242,7 @@ type CreateElasticIpRequestBody struct {
 	LineID        InternetLineId `json:"line_id"`
 	// The selected Billing price for this component. Required even when joining an existing subscription;
 	// Billing checks compatibility.
-	Billing  BillingChoice      `json:"billing"`
-	Checkout OptCheckoutOptions `json:"checkout"`
+	Billing BillingChoice `json:"billing"`
 	// Buy the elastic IP for this instance of the project; see the operation.
 	InstanceID OptInstanceId `json:"instance_id"`
 }
@@ -1434,11 +1270,6 @@ func (s *CreateElasticIpRequestBody) GetLineID() InternetLineId {
 // GetBilling returns the value of Billing.
 func (s *CreateElasticIpRequestBody) GetBilling() BillingChoice {
 	return s.Billing
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *CreateElasticIpRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
 }
 
 // GetInstanceID returns the value of InstanceID.
@@ -1469,11 +1300,6 @@ func (s *CreateElasticIpRequestBody) SetLineID(val InternetLineId) {
 // SetBilling sets the value of Billing.
 func (s *CreateElasticIpRequestBody) SetBilling(val BillingChoice) {
 	s.Billing = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateElasticIpRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // SetInstanceID sets the value of InstanceID.
@@ -1567,8 +1393,7 @@ type CreateInstanceRequestBody struct {
 	// existing volume, is rejected with 422 `INSTANCE_FLEET_UNSUPPORTED` before an order is placed. If
 	// Fleet is unavailable when an instance is created, the instance is still created and its
 	// `fleet_machine_id` is null.
-	JoinFleet OptBool            `json:"join_fleet"`
-	Checkout  OptCheckoutOptions `json:"checkout"`
+	JoinFleet OptBool `json:"join_fleet"`
 }
 
 // GetLaunchTemplate returns the value of LaunchTemplate.
@@ -1631,11 +1456,6 @@ func (s *CreateInstanceRequestBody) GetJoinFleet() OptBool {
 	return s.JoinFleet
 }
 
-// GetCheckout returns the value of Checkout.
-func (s *CreateInstanceRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetLaunchTemplate sets the value of LaunchTemplate.
 func (s *CreateInstanceRequestBody) SetLaunchTemplate(val OptLaunchTemplateReference) {
 	s.LaunchTemplate = val
@@ -1694,11 +1514,6 @@ func (s *CreateInstanceRequestBody) SetDescription(val OptString) {
 // SetJoinFleet sets the value of JoinFleet.
 func (s *CreateInstanceRequestBody) SetJoinFleet(val OptBool) {
 	s.JoinFleet = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateInstanceRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // Your own classification of each instance, as key-value pairs. A key may not contain a colon,
@@ -1917,9 +1732,8 @@ func (s *CreateNetworkInterfaceRequestBody) SetAddress(val OptString) {
 // Ref: #/components/schemas/CreatePrivateImageRequestBody
 type CreatePrivateImageRequestBody struct {
 	// Captured from the boot volume of this instance; data volumes are not included.
-	InstanceID InstanceId         `json:"instance_id"`
-	Name       string             `json:"name"`
-	Checkout   OptCheckoutOptions `json:"checkout"`
+	InstanceID InstanceId `json:"instance_id"`
+	Name       string     `json:"name"`
 }
 
 // GetInstanceID returns the value of InstanceID.
@@ -1932,11 +1746,6 @@ func (s *CreatePrivateImageRequestBody) GetName() string {
 	return s.Name
 }
 
-// GetCheckout returns the value of Checkout.
-func (s *CreatePrivateImageRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetInstanceID sets the value of InstanceID.
 func (s *CreatePrivateImageRequestBody) SetInstanceID(val InstanceId) {
 	s.InstanceID = val
@@ -1945,11 +1754,6 @@ func (s *CreatePrivateImageRequestBody) SetInstanceID(val InstanceId) {
 // SetName sets the value of Name.
 func (s *CreatePrivateImageRequestBody) SetName(val string) {
 	s.Name = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreatePrivateImageRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // The new private image, `pending` until its order is accepted, and its Checkout Session.
@@ -2316,9 +2120,8 @@ func (s *CreateVirtualPrivateCloudSubnetRequestBody) SetIpv4Cidr(val string) {
 
 // Ref: #/components/schemas/CreateVolumeBackupRequestBody
 type CreateVolumeBackupRequestBody struct {
-	VolumeID VolumeId           `json:"volume_id"`
-	Name     string             `json:"name"`
-	Checkout OptCheckoutOptions `json:"checkout"`
+	VolumeID VolumeId `json:"volume_id"`
+	Name     string   `json:"name"`
 }
 
 // GetVolumeID returns the value of VolumeID.
@@ -2331,11 +2134,6 @@ func (s *CreateVolumeBackupRequestBody) GetName() string {
 	return s.Name
 }
 
-// GetCheckout returns the value of Checkout.
-func (s *CreateVolumeBackupRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetVolumeID sets the value of VolumeID.
 func (s *CreateVolumeBackupRequestBody) SetVolumeID(val VolumeId) {
 	s.VolumeID = val
@@ -2344,11 +2142,6 @@ func (s *CreateVolumeBackupRequestBody) SetVolumeID(val VolumeId) {
 // SetName sets the value of Name.
 func (s *CreateVolumeBackupRequestBody) SetName(val string) {
 	s.Name = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateVolumeBackupRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // The new backup, `pending` until its order is accepted, and its Checkout Session.
@@ -2414,8 +2207,7 @@ type CreateVolumeRequestBody struct {
 	VolumeBackupID OptVolumeBackupId `json:"volume_backup_id"`
 	// The selected Billing price for this component. Required even when joining an existing subscription;
 	// Billing checks compatibility.
-	Billing  BillingChoice      `json:"billing"`
-	Checkout OptCheckoutOptions `json:"checkout"`
+	Billing BillingChoice `json:"billing"`
 	// Buy the volume for this instance of the project; see the operation.
 	InstanceID OptInstanceId `json:"instance_id"`
 }
@@ -2448,11 +2240,6 @@ func (s *CreateVolumeRequestBody) GetVolumeBackupID() OptVolumeBackupId {
 // GetBilling returns the value of Billing.
 func (s *CreateVolumeRequestBody) GetBilling() BillingChoice {
 	return s.Billing
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *CreateVolumeRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
 }
 
 // GetInstanceID returns the value of InstanceID.
@@ -2488,11 +2275,6 @@ func (s *CreateVolumeRequestBody) SetVolumeBackupID(val OptVolumeBackupId) {
 // SetBilling sets the value of Billing.
 func (s *CreateVolumeRequestBody) SetBilling(val BillingChoice) {
 	s.Billing = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateVolumeRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // SetInstanceID sets the value of InstanceID.
@@ -2548,9 +2330,8 @@ func (*CreateVolumeResponseBody) createVolumeRes() {}
 // checked independently.
 // Ref: #/components/schemas/CreateVolumeSnapshotRequestBody
 type CreateVolumeSnapshotRequestBody struct {
-	VolumeID VolumeId           `json:"volume_id"`
-	Name     string             `json:"name"`
-	Checkout OptCheckoutOptions `json:"checkout"`
+	VolumeID VolumeId `json:"volume_id"`
+	Name     string   `json:"name"`
 }
 
 // GetVolumeID returns the value of VolumeID.
@@ -2563,11 +2344,6 @@ func (s *CreateVolumeSnapshotRequestBody) GetName() string {
 	return s.Name
 }
 
-// GetCheckout returns the value of Checkout.
-func (s *CreateVolumeSnapshotRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetVolumeID sets the value of VolumeID.
 func (s *CreateVolumeSnapshotRequestBody) SetVolumeID(val VolumeId) {
 	s.VolumeID = val
@@ -2576,11 +2352,6 @@ func (s *CreateVolumeSnapshotRequestBody) SetVolumeID(val VolumeId) {
 // SetName sets the value of Name.
 func (s *CreateVolumeSnapshotRequestBody) SetName(val string) {
 	s.Name = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *CreateVolumeSnapshotRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // The new snapshot, `pending` until its order is accepted, and its Checkout Session.
@@ -10301,98 +10072,6 @@ func (o OptBootVolume) Or(d BootVolume) BootVolume {
 	return d
 }
 
-// NewOptCheckoutOptions returns new OptCheckoutOptions with value set to v.
-func NewOptCheckoutOptions(v CheckoutOptions) OptCheckoutOptions {
-	return OptCheckoutOptions{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutOptions is optional CheckoutOptions.
-type OptCheckoutOptions struct {
-	Value CheckoutOptions
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutOptions was set.
-func (o OptCheckoutOptions) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutOptions) Reset() {
-	var v CheckoutOptions
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutOptions) SetTo(v CheckoutOptions) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutOptions) Get() (v CheckoutOptions, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutOptions) Or(d CheckoutOptions) CheckoutOptions {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCheckoutOptionsMode returns new OptCheckoutOptionsMode with value set to v.
-func NewOptCheckoutOptionsMode(v CheckoutOptionsMode) OptCheckoutOptionsMode {
-	return OptCheckoutOptionsMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutOptionsMode is optional CheckoutOptionsMode.
-type OptCheckoutOptionsMode struct {
-	Value CheckoutOptionsMode
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutOptionsMode was set.
-func (o OptCheckoutOptionsMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutOptionsMode) Reset() {
-	var v CheckoutOptionsMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutOptionsMode) SetTo(v CheckoutOptionsMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutOptionsMode) Get() (v CheckoutOptionsMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutOptionsMode) Or(d CheckoutOptionsMode) CheckoutOptionsMode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptCreateInstanceRequestBodyLabels returns new OptCreateInstanceRequestBodyLabels with value set to v.
 func NewOptCreateInstanceRequestBodyLabels(v CreateInstanceRequestBodyLabels) OptCreateInstanceRequestBodyLabels {
 	return OptCreateInstanceRequestBodyLabels{
@@ -11629,98 +11308,6 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptURI returns new OptURI with value set to v.
-func NewOptURI(v url.URL) OptURI {
-	return OptURI{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptURI is optional url.URL.
-type OptURI struct {
-	Value url.URL
-	Set   bool
-}
-
-// IsSet returns true if OptURI was set.
-func (o OptURI) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptURI) Reset() {
-	var v url.URL
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptURI) SetTo(v url.URL) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptURI) Get() (v url.URL, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptURI) Or(d url.URL) url.URL {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptUUID returns new OptUUID with value set to v.
-func NewOptUUID(v uuid.UUID) OptUUID {
-	return OptUUID{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptUUID is optional uuid.UUID.
-type OptUUID struct {
-	Value uuid.UUID
-	Set   bool
-}
-
-// IsSet returns true if OptUUID was set.
-func (o OptUUID) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptUUID) Reset() {
-	var v uuid.UUID
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptUUID) SetTo(v uuid.UUID) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptUUID) Get() (v uuid.UUID, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13727,13 +13314,6 @@ type ResizeInstanceRequestBody struct {
 	// more machine of it (409 `INSTANCE_TYPE_SOLD_OUT`, `INSTANCE_TYPE_CAPACITY_REACHED` or
 	// `INSTANCE_TYPE_NO_HOST_ROOM`). The change is purchased through Billing.
 	InstanceTypeID InstanceTypeId `json:"instance_type_id"`
-	// The `proration_date` of the Billing Checkout Session preview for this change, so that the order is
-	// priced from the same instant. Only for automatic checkout; deferred checkout is priced when the
-	// customer completes it. Defaults to the time of the request; it must be a whole second, not in the
-	// future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// How the purchase of the change is checked out.
-	Checkout OptCheckoutOptions `json:"checkout"`
 }
 
 // GetInstanceTypeID returns the value of InstanceTypeID.
@@ -13741,29 +13321,9 @@ func (s *ResizeInstanceRequestBody) GetInstanceTypeID() InstanceTypeId {
 	return s.InstanceTypeID
 }
 
-// GetProrationDate returns the value of ProrationDate.
-func (s *ResizeInstanceRequestBody) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *ResizeInstanceRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetInstanceTypeID sets the value of InstanceTypeID.
 func (s *ResizeInstanceRequestBody) SetInstanceTypeID(val InstanceTypeId) {
 	s.InstanceTypeID = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *ResizeInstanceRequestBody) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *ResizeInstanceRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // The instance and the Checkout Session for the resize. The instance is still on its current type,
@@ -13814,13 +13374,6 @@ func (*ResizeInstanceResponseBody) resizeInstanceRes() {}
 type ResizeVolumeRequestBody struct {
 	// The new capacity. Must be larger than the current capacity.
 	SizeGib int64 `json:"size_gib"`
-	// The `proration_date` of the Billing Checkout Session preview for this change, so that the order is
-	// priced from the same instant. Only for automatic checkout; deferred checkout is priced when the
-	// customer completes it. Defaults to the time of the request; it must be a whole second, not in the
-	// future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// How the purchase of the change is checked out.
-	Checkout OptCheckoutOptions `json:"checkout"`
 }
 
 // GetSizeGib returns the value of SizeGib.
@@ -13828,42 +13381,15 @@ func (s *ResizeVolumeRequestBody) GetSizeGib() int64 {
 	return s.SizeGib
 }
 
-// GetProrationDate returns the value of ProrationDate.
-func (s *ResizeVolumeRequestBody) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *ResizeVolumeRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetSizeGib sets the value of SizeGib.
 func (s *ResizeVolumeRequestBody) SetSizeGib(val int64) {
 	s.SizeGib = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *ResizeVolumeRequestBody) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *ResizeVolumeRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // Ref: #/components/schemas/RetypeVolumeRequestBody
 type RetypeVolumeRequestBody struct {
 	// The volume type to move the detached volume to, at its current capacity.
 	VolumeTypeID VolumeTypeId `json:"volume_type_id"`
-	// The `proration_date` of the Billing Checkout Session preview for this change, so that the order is
-	// priced from the same instant. Only for automatic checkout; deferred checkout is priced when the
-	// customer completes it. Defaults to the time of the request; it must be a whole second, not in the
-	// future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-	ProrationDate OptDateTime `json:"proration_date"`
-	// How the purchase of the change is checked out.
-	Checkout OptCheckoutOptions `json:"checkout"`
 }
 
 // GetVolumeTypeID returns the value of VolumeTypeID.
@@ -13871,29 +13397,9 @@ func (s *RetypeVolumeRequestBody) GetVolumeTypeID() VolumeTypeId {
 	return s.VolumeTypeID
 }
 
-// GetProrationDate returns the value of ProrationDate.
-func (s *RetypeVolumeRequestBody) GetProrationDate() OptDateTime {
-	return s.ProrationDate
-}
-
-// GetCheckout returns the value of Checkout.
-func (s *RetypeVolumeRequestBody) GetCheckout() OptCheckoutOptions {
-	return s.Checkout
-}
-
 // SetVolumeTypeID sets the value of VolumeTypeID.
 func (s *RetypeVolumeRequestBody) SetVolumeTypeID(val VolumeTypeId) {
 	s.VolumeTypeID = val
-}
-
-// SetProrationDate sets the value of ProrationDate.
-func (s *RetypeVolumeRequestBody) SetProrationDate(val OptDateTime) {
-	s.ProrationDate = val
-}
-
-// SetCheckout sets the value of Checkout.
-func (s *RetypeVolumeRequestBody) SetCheckout(val OptCheckoutOptions) {
-	s.Checkout = val
 }
 
 // Ref: #/components/schemas/RevertVolumeRequestBody

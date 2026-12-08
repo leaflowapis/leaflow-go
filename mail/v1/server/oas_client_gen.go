@@ -45,7 +45,7 @@ type Invoker interface {
 	// Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateInbox invokes create-inbox operation.
 	//
 	// Idempotently provisions an active `@onleaflow.cloud` inbox for an active member of the authenticated
@@ -426,21 +426,12 @@ func (c *Client) sendBatchUpdateMessages(ctx context.Context, request *BatchUpda
 // Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error) {
-	res, err := c.sendCreateEnablement(ctx, request)
+func (c *Client) CreateEnablement(ctx context.Context) (CreateEnablementRes, error) {
+	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (res CreateEnablementRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
+func (c *Client) sendCreateEnablement(ctx context.Context) (res CreateEnablementRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -485,9 +476,6 @@ func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnable
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCreateEnablementRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{

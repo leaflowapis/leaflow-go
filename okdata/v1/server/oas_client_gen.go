@@ -81,7 +81,7 @@ type Invoker interface {
 	// Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateWechatChannelsVideoShareLink invokes create-wechat-channels-video-share-link operation.
 	//
 	// A link that opens a Channels video in WeChat (weixin.qq.com/sph/…), made from the video's ID. Each
@@ -4278,21 +4278,12 @@ func (c *Client) sendBatchGetXUsers(ctx context.Context, params BatchGetXUsersPa
 // Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (CreateEnablementRes, error) {
-	res, err := c.sendCreateEnablement(ctx, request)
+func (c *Client) CreateEnablement(ctx context.Context) (CreateEnablementRes, error) {
+	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnablementRequestBody) (res CreateEnablementRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
+func (c *Client) sendCreateEnablement(ctx context.Context) (res CreateEnablementRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4337,9 +4328,6 @@ func (c *Client) sendCreateEnablement(ctx context.Context, request *CreateEnable
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCreateEnablementRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{

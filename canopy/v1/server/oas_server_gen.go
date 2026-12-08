@@ -59,17 +59,17 @@ type Handler interface {
 	CreateEmbeddings(ctx context.Context, req *EmbeddingRequest) (CreateEmbeddingsRes, error)
 	// CreateEnablement implements create-enablement operation.
 	//
-	// Purchases the model platform enablement for this project. The enablement itself has no charge;
-	// requests are metered under it by the tokens they use. It takes no billing choice. Returns the
-	// enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted,
-	// which with automatic checkout and nothing to pay happens without further action.
+	// Initiates the model platform enablement for this project. The enablement itself has no upfront
+	// charge; requests are metered under it by the tokens they use. Returns the enablement as `pending`
+	// with an open Checkout Session to be completed in Billing; it becomes `active` once checkout
+	// completes and Billing accepts the order.
 	//
-	// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of
-	// the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the
-	// service has no price in the currency of the project's billing account.
+	// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by
+	// Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no
+	// price in the currency of the project's billing account.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateImage implements create-image operation.
 	//
 	// Generates one or more images from a text prompt. Unified multimodal image models (such as Qwen-Image

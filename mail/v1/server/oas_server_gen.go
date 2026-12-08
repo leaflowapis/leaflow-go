@@ -24,7 +24,7 @@ type Handler interface {
 	// Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
 	// CreateInbox implements create-inbox operation.
 	//
 	// Idempotently provisions an active `@onleaflow.cloud` inbox for an active member of the authenticated

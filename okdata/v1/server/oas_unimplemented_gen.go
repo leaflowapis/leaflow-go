@@ -74,7 +74,7 @@ func (UnimplementedHandler) BatchGetXUsers(ctx context.Context, params BatchGetX
 // Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context, req *CreateEnablementRequestBody) (r CreateEnablementRes, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r CreateEnablementRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

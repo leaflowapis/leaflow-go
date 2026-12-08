@@ -989,14 +989,14 @@ func (s *Server) handleCreateEmbeddingsRequest(args [0]string, argsEscaped bool,
 
 // handleCreateEnablementRequest handles create-enablement operation.
 //
-// Purchases the model platform enablement for this project. The enablement itself has no charge;
-// requests are metered under it by the tokens they use. It takes no billing choice. Returns the
-// enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted,
-// which with automatic checkout and nothing to pay happens without further action.
+// Initiates the model platform enablement for this project. The enablement itself has no upfront
+// charge; requests are metered under it by the tokens they use. Returns the enablement as `pending`
+// with an open Checkout Session to be completed in Billing; it becomes `active` once checkout
+// completes and Billing accepts the order.
 //
-// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of
-// the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the
-// service has no price in the currency of the project's billing account.
+// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by
+// Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no
+// price in the currency of the project's billing account.
 //
 // POST /api/v1/enablement
 func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1116,21 +1116,6 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeCreateEnablementRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response CreateEnablementRes
 	if m := s.cfg.Middleware; m != nil {
@@ -1139,14 +1124,14 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 			OperationName:    CreateEnablementOperation,
 			OperationSummary: "Enable the model platform service",
 			OperationID:      "create-enablement",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
 			Raw:              r,
 		}
 
 		type (
-			Request  = *CreateEnablementRequestBody
+			Request  = struct{}
 			Params   = struct{}
 			Response = CreateEnablementRes
 		)
@@ -1159,12 +1144,12 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CreateEnablement(ctx, request)
+				response, err = s.h.CreateEnablement(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.CreateEnablement(ctx, request)
+		response, err = s.h.CreateEnablement(ctx)
 	}
 	if err != nil {
 		defer recordError("Internal", err)

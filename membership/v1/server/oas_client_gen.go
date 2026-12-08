@@ -1624,15 +1624,6 @@ func (c *Client) UpgradeMembership(ctx context.Context, request *MembershipUpgra
 }
 
 func (c *Client) sendUpgradeMembership(ctx context.Context, request *MembershipUpgrade, params UpgradeMembershipParams) (res *MembershipPurchase, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("upgrade-membership"),
 		semconv.HTTPRequestMethodKey.String("POST"),
