@@ -59,8 +59,10 @@ type Handler interface {
 	//
 	// Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 	//
+	// Returns 409: An enablement is already pending or active.
+	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error)
 	// CreateWechatChannelsVideoShareLink implements create-wechat-channels-video-share-link operation.
 	//
 	// A link that opens a Channels video in WeChat (weixin.qq.com/sph/…), made from the video's ID. Each
@@ -79,8 +81,10 @@ type Handler interface {
 	// Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
 	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 	//
+	// Returns 409: The enablement is not active or has a conflicting operation in progress.
+	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
 	// GetAlibaba1688Product implements get-alibaba-1688-product operation.
 	//
 	// One 1688 offer by ID: title, price range and tiered wholesale prices, minimum order, units sold this

@@ -35,41 +35,41 @@ type Invoker interface {
 	// Idempotency-Key after a timeout. Acceptance is not confirmation of payment or instance delivery.
 	//
 	// POST /api/v1/purchases
-	CreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (CreatePurchaseRes, error)
+	CreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (*Purchase, error)
 	// GetCancellationRefundProgress invokes get-cancellation-refund-progress operation.
 	//
 	// Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 	// currencies are null. A completed cancellation does not confirm that money has been returned.
 	//
 	// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error)
+	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (*RefundProgress, error)
 	// GetInstance invokes get-instance operation.
 	//
 	// Returns an instance and its most recently observed status.
 	//
 	// GET /api/v1/instances/{instanceId}
-	GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error)
+	GetInstance(ctx context.Context, params GetInstanceParams) (*Instance, error)
 	// GetInstanceOperation invokes get-instance-operation operation.
 	//
 	// Returns management progress for the specified instance. Unknown progress is not confirmation of
 	// success; do not repeat an operation solely because its outcome is unknown.
 	//
 	// GET /api/v1/instances/{instanceId}/operations/{operationId}
-	GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (GetInstanceOperationRes, error)
+	GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (*ManagementOperation, error)
 	// GetPurchase invokes get-purchase operation.
 	//
 	// Returns purchase, delivery and Billing progress. Payment and instance delivery may finish at
 	// different times.
 	//
 	// GET /api/v1/purchases/{purchaseId}
-	GetPurchase(ctx context.Context, params GetPurchaseParams) (GetPurchaseRes, error)
+	GetPurchase(ctx context.Context, params GetPurchaseParams) (*Purchase, error)
 	// ListInstances invokes list-instances operation.
 	//
 	// Lists the current project's instances in the requested region. Pagination uses page and page_size;
 	// total_count is returned when known.
 	//
 	// GET /api/v1/instances
-	ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error)
+	ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceList, error)
 	// ListPlans invokes list-plans operation.
 	//
 	// Lists one plan per provider plan ID in the requested region. The default response preserves the
@@ -77,26 +77,26 @@ type Invoker interface {
 	// for explicit billing-period selection. Archived snapshot prices are never offered for purchase.
 	//
 	// GET /api/v1/catalog/plans
-	ListPlans(ctx context.Context, params ListPlansParams) (ListPlansRes, error)
+	ListPlans(ctx context.Context, params ListPlansParams) (*Catalog, error)
 	// RebootInstance invokes reboot-instance operation.
 	//
 	// Reboots an existing instance. Returns an operation to poll; an unchanged Running status does not
 	// confirm completion.
 	//
 	// POST /api/v1/instances/{instanceId}:reboot
-	RebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (RebootInstanceRes, error)
+	RebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (*ManagementOperation, error)
 	// StartInstance invokes start-instance operation.
 	//
 	// Starts an existing instance. Returns an operation to poll; acceptance is not completion.
 	//
 	// POST /api/v1/instances/{instanceId}:start
-	StartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (StartInstanceRes, error)
+	StartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (*ManagementOperation, error)
 	// StopInstance invokes stop-instance operation.
 	//
 	// Stops an existing instance. Returns an operation to poll; acceptance is not completion.
 	//
 	// POST /api/v1/instances/{instanceId}:stop
-	StopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (StopInstanceRes, error)
+	StopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (*ManagementOperation, error)
 }
 
 // Client implements OAS client.
@@ -146,12 +146,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Idempotency-Key after a timeout. Acceptance is not confirmation of payment or instance delivery.
 //
 // POST /api/v1/purchases
-func (c *Client) CreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (CreatePurchaseRes, error) {
+func (c *Client) CreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (*Purchase, error) {
 	res, err := c.sendCreatePurchase(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (res CreatePurchaseRes, err error) {
+func (c *Client) sendCreatePurchase(ctx context.Context, request *PurchaseCreate, params CreatePurchaseParams) (res *Purchase, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -286,12 +286,12 @@ func (c *Client) sendCreatePurchase(ctx context.Context, request *PurchaseCreate
 // currencies are null. A completed cancellation does not confirm that money has been returned.
 //
 // GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-func (c *Client) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error) {
+func (c *Client) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (*RefundProgress, error) {
 	res, err := c.sendGetCancellationRefundProgress(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (res GetCancellationRefundProgressRes, err error) {
+func (c *Client) sendGetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (res *RefundProgress, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-cancellation-refund-progress"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -437,12 +437,12 @@ func (c *Client) sendGetCancellationRefundProgress(ctx context.Context, params G
 // Returns an instance and its most recently observed status.
 //
 // GET /api/v1/instances/{instanceId}
-func (c *Client) GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error) {
+func (c *Client) GetInstance(ctx context.Context, params GetInstanceParams) (*Instance, error) {
 	res, err := c.sendGetInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) (res GetInstanceRes, err error) {
+func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) (res *Instance, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-instance"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -569,12 +569,12 @@ func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) 
 // success; do not repeat an operation solely because its outcome is unknown.
 //
 // GET /api/v1/instances/{instanceId}/operations/{operationId}
-func (c *Client) GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (GetInstanceOperationRes, error) {
+func (c *Client) GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (*ManagementOperation, error) {
 	res, err := c.sendGetInstanceOperation(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (res GetInstanceOperationRes, err error) {
+func (c *Client) sendGetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (res *ManagementOperation, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-instance-operation"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -720,12 +720,12 @@ func (c *Client) sendGetInstanceOperation(ctx context.Context, params GetInstanc
 // different times.
 //
 // GET /api/v1/purchases/{purchaseId}
-func (c *Client) GetPurchase(ctx context.Context, params GetPurchaseParams) (GetPurchaseRes, error) {
+func (c *Client) GetPurchase(ctx context.Context, params GetPurchaseParams) (*Purchase, error) {
 	res, err := c.sendGetPurchase(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetPurchase(ctx context.Context, params GetPurchaseParams) (res GetPurchaseRes, err error) {
+func (c *Client) sendGetPurchase(ctx context.Context, params GetPurchaseParams) (res *Purchase, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-purchase"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -852,12 +852,12 @@ func (c *Client) sendGetPurchase(ctx context.Context, params GetPurchaseParams) 
 // total_count is returned when known.
 //
 // GET /api/v1/instances
-func (c *Client) ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error) {
+func (c *Client) ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceList, error) {
 	res, err := c.sendListInstances(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstances(ctx context.Context, params ListInstancesParams) (res ListInstancesRes, err error) {
+func (c *Client) sendListInstances(ctx context.Context, params ListInstancesParams) (res *InstanceList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instances"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1019,12 +1019,12 @@ func (c *Client) sendListInstances(ctx context.Context, params ListInstancesPara
 // for explicit billing-period selection. Archived snapshot prices are never offered for purchase.
 //
 // GET /api/v1/catalog/plans
-func (c *Client) ListPlans(ctx context.Context, params ListPlansParams) (ListPlansRes, error) {
+func (c *Client) ListPlans(ctx context.Context, params ListPlansParams) (*Catalog, error) {
 	res, err := c.sendListPlans(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListPlans(ctx context.Context, params ListPlansParams) (res ListPlansRes, err error) {
+func (c *Client) sendListPlans(ctx context.Context, params ListPlansParams) (res *Catalog, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-plans"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1168,12 +1168,12 @@ func (c *Client) sendListPlans(ctx context.Context, params ListPlansParams) (res
 // confirm completion.
 //
 // POST /api/v1/instances/{instanceId}:reboot
-func (c *Client) RebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (RebootInstanceRes, error) {
+func (c *Client) RebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (*ManagementOperation, error) {
 	res, err := c.sendRebootInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (res RebootInstanceRes, err error) {
+func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstance, params RebootInstanceParams) (res *ManagementOperation, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reboot-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1317,12 +1317,12 @@ func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstance
 // Starts an existing instance. Returns an operation to poll; acceptance is not completion.
 //
 // POST /api/v1/instances/{instanceId}:start
-func (c *Client) StartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (StartInstanceRes, error) {
+func (c *Client) StartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (*ManagementOperation, error) {
 	res, err := c.sendStartInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendStartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (res StartInstanceRes, err error) {
+func (c *Client) sendStartInstance(ctx context.Context, request *StartInstance, params StartInstanceParams) (res *ManagementOperation, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("start-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1466,12 +1466,12 @@ func (c *Client) sendStartInstance(ctx context.Context, request *StartInstance, 
 // Stops an existing instance. Returns an operation to poll; acceptance is not completion.
 //
 // POST /api/v1/instances/{instanceId}:stop
-func (c *Client) StopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (StopInstanceRes, error) {
+func (c *Client) StopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (*ManagementOperation, error) {
 	res, err := c.sendStopInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendStopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (res StopInstanceRes, err error) {
+func (c *Client) sendStopInstance(ctx context.Context, request *StopInstance, params StopInstanceParams) (res *ManagementOperation, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("stop-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),

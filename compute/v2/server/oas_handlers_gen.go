@@ -171,7 +171,7 @@ func (s *Server) handleAcceptVirtualPrivateCloudPeeringRequest(args [1]string, a
 
 	var rawBody []byte
 
-	var response AcceptVirtualPrivateCloudPeeringRes
+	var response *VirtualPrivateCloudPeeringResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -192,7 +192,7 @@ func (s *Server) handleAcceptVirtualPrivateCloudPeeringRequest(args [1]string, a
 		type (
 			Request  = struct{}
 			Params   = AcceptVirtualPrivateCloudPeeringParams
-			Response = AcceptVirtualPrivateCloudPeeringRes
+			Response = *VirtualPrivateCloudPeeringResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -407,7 +407,7 @@ func (s *Server) handleAssociateElasticIPRequest(args [1]string, argsEscaped boo
 		}
 	}()
 
-	var response AssociateElasticIPRes
+	var response *ElasticIp
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -428,7 +428,7 @@ func (s *Server) handleAssociateElasticIPRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = AssociateElasticIpRequestBody
 			Params   = AssociateElasticIPParams
-			Response = AssociateElasticIPRes
+			Response = *ElasticIp
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -649,7 +649,7 @@ func (s *Server) handleAssociateVirtualPrivateCloudIpv6CidrBlockRequest(args [1]
 		}
 	}()
 
-	var response AssociateVirtualPrivateCloudIpv6CidrBlockRes
+	var response *AssociateIpv6CidrBlockResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -670,7 +670,7 @@ func (s *Server) handleAssociateVirtualPrivateCloudIpv6CidrBlockRequest(args [1]
 		type (
 			Request  = *AssociateIpv6CidrBlockRequestBody
 			Params   = AssociateVirtualPrivateCloudIpv6CidrBlockParams
-			Response = AssociateVirtualPrivateCloudIpv6CidrBlockRes
+			Response = *AssociateIpv6CidrBlockResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -870,7 +870,7 @@ func (s *Server) handleAttachInstanceNetworkInterfaceRequest(args [1]string, arg
 		}
 	}()
 
-	var response AttachInstanceNetworkInterfaceRes
+	var response *NetworkInterface
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -891,7 +891,7 @@ func (s *Server) handleAttachInstanceNetworkInterfaceRequest(args [1]string, arg
 		type (
 			Request  = *AttachNetworkInterfaceRequestBody
 			Params   = AttachInstanceNetworkInterfaceParams
-			Response = AttachInstanceNetworkInterfaceRes
+			Response = *NetworkInterface
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1091,7 +1091,7 @@ func (s *Server) handleAttachInstanceVolumeRequest(args [1]string, argsEscaped b
 		}
 	}()
 
-	var response AttachInstanceVolumeRes
+	var response *VolumeResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1112,7 +1112,7 @@ func (s *Server) handleAttachInstanceVolumeRequest(args [1]string, argsEscaped b
 		type (
 			Request  = *AttachVolumeRequestBody
 			Params   = AttachInstanceVolumeParams
-			Response = AttachInstanceVolumeRes
+			Response = *VolumeResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1327,7 +1327,7 @@ func (s *Server) handleChangeElasticIPBandwidthRequest(args [1]string, argsEscap
 		}
 	}()
 
-	var response ChangeElasticIPBandwidthRes
+	var response *ElasticIpChangeResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1348,7 +1348,7 @@ func (s *Server) handleChangeElasticIPBandwidthRequest(args [1]string, argsEscap
 		type (
 			Request  = *ChangeElasticIpBandwidthRequestBody
 			Params   = ChangeElasticIPBandwidthParams
-			Response = ChangeElasticIPBandwidthRes
+			Response = *ElasticIpChangeResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1552,7 +1552,7 @@ func (s *Server) handleChangeElasticIPChargeTypeRequest(args [1]string, argsEsca
 		}
 	}()
 
-	var response ChangeElasticIPChargeTypeRes
+	var response *ElasticIp
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1573,7 +1573,7 @@ func (s *Server) handleChangeElasticIPChargeTypeRequest(args [1]string, argsEsca
 		type (
 			Request  = *ChangeElasticIpChargeTypeRequestBody
 			Params   = ChangeElasticIPChargeTypeParams
-			Response = ChangeElasticIPChargeTypeRes
+			Response = *ElasticIp
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1797,7 +1797,7 @@ func (s *Server) handleCreateElasticIPRequest(args [0]string, argsEscaped bool, 
 		}
 	}()
 
-	var response CreateElasticIPRes
+	var response *CreateElasticIpResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1813,7 +1813,7 @@ func (s *Server) handleCreateElasticIPRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = *CreateElasticIpRequestBody
 			Params   = struct{}
-			Response = CreateElasticIPRes
+			Response = *CreateElasticIpResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1910,7 +1910,7 @@ func (s *Server) handleCreateElasticIPRequest(args [0]string, argsEscaped bool, 
 // `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready,
 // `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual
 // private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`.
-// `meta` names the resource.
+// `metadata` names the resource.
 //
 // Each instance is `pending` from the moment the Checkout Session is created until it is delivered or
 // the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -2053,7 +2053,7 @@ func (s *Server) handleCreateInstanceRequest(args [0]string, argsEscaped bool, w
 		}
 	}()
 
-	var response CreateInstanceRes
+	var response *CreateInstanceResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2069,7 +2069,7 @@ func (s *Server) handleCreateInstanceRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = *CreateInstanceRequestBody
 			Params   = struct{}
-			Response = CreateInstanceRes
+			Response = *CreateInstanceResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3327,7 +3327,7 @@ func (s *Server) handleCreatePrivateImageRequest(args [0]string, argsEscaped boo
 		}
 	}()
 
-	var response CreatePrivateImageRes
+	var response *CreatePrivateImageResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -3343,7 +3343,7 @@ func (s *Server) handleCreatePrivateImageRequest(args [0]string, argsEscaped boo
 		type (
 			Request  = *CreatePrivateImageRequestBody
 			Params   = struct{}
-			Response = CreatePrivateImageRes
+			Response = *CreatePrivateImageResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4835,7 +4835,7 @@ func (s *Server) handleCreateVolumeRequest(args [0]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response CreateVolumeRes
+	var response *CreateVolumeResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4851,7 +4851,7 @@ func (s *Server) handleCreateVolumeRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = *CreateVolumeRequestBody
 			Params   = struct{}
-			Response = CreateVolumeRes
+			Response = *CreateVolumeResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5052,7 +5052,7 @@ func (s *Server) handleCreateVolumeBackupRequest(args [0]string, argsEscaped boo
 		}
 	}()
 
-	var response CreateVolumeBackupRes
+	var response *CreateVolumeBackupResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5068,7 +5068,7 @@ func (s *Server) handleCreateVolumeBackupRequest(args [0]string, argsEscaped boo
 		type (
 			Request  = *CreateVolumeBackupRequestBody
 			Params   = struct{}
-			Response = CreateVolumeBackupRes
+			Response = *CreateVolumeBackupResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5268,7 +5268,7 @@ func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped b
 		}
 	}()
 
-	var response CreateVolumeSnapshotRes
+	var response *CreateVolumeSnapshotResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5284,7 +5284,7 @@ func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped b
 		type (
 			Request  = *CreateVolumeSnapshotRequestBody
 			Params   = struct{}
-			Response = CreateVolumeSnapshotRes
+			Response = *CreateVolumeSnapshotResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5334,8 +5334,8 @@ func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped b
 // release is complete. Deleting the association or replacing it alone does not release the address.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the elastic IP (those in its `release_set`), deleting it
 // immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
@@ -5478,7 +5478,7 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response DeleteElasticIPRes
+	var response *DeleteElasticIpResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5499,7 +5499,7 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = DeleteElasticIPParams
-			Response = DeleteElasticIPRes
+			Response = *DeleteElasticIpResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5558,8 +5558,8 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 // delete that image first.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the instance and attached volumes deleted with it (those in its
 // `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
@@ -5703,7 +5703,7 @@ func (s *Server) handleDeleteInstanceRequest(args [1]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response DeleteInstanceRes
+	var response *DeleteInstanceResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5724,7 +5724,7 @@ func (s *Server) handleDeleteInstanceRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = DeleteInstanceParams
-			Response = DeleteInstanceRes
+			Response = *DeleteInstanceResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6310,7 +6310,7 @@ func (s *Server) handleDeleteNetworkInterfaceRequest(args [1]string, argsEscaped
 
 	var rawBody []byte
 
-	var response DeleteNetworkInterfaceRes
+	var response *NetworkInterface
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6331,7 +6331,7 @@ func (s *Server) handleDeleteNetworkInterfaceRequest(args [1]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = DeleteNetworkInterfaceParams
-			Response = DeleteNetworkInterfaceRes
+			Response = *NetworkInterface
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6599,8 +6599,8 @@ func (s *Server) handleDeleteNetworkInterfaceAddressRequest(args [2]string, args
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the private image (those in its `release_set`), deleting it
@@ -6744,7 +6744,7 @@ func (s *Server) handleDeletePrivateImageRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response DeletePrivateImageRes
+	var response *DeletePrivateImageResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6765,7 +6765,7 @@ func (s *Server) handleDeletePrivateImageRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = DeletePrivateImageParams
-			Response = DeletePrivateImageRes
+			Response = *DeletePrivateImageResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7351,7 +7351,7 @@ func (s *Server) handleDeleteVirtualPrivateCloudRequest(args [1]string, argsEsca
 
 	var rawBody []byte
 
-	var response DeleteVirtualPrivateCloudRes
+	var response *VirtualPrivateCloud
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7372,7 +7372,7 @@ func (s *Server) handleDeleteVirtualPrivateCloudRequest(args [1]string, argsEsca
 		type (
 			Request  = struct{}
 			Params   = DeleteVirtualPrivateCloudParams
-			Response = DeleteVirtualPrivateCloudRes
+			Response = *VirtualPrivateCloud
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7551,7 +7551,7 @@ func (s *Server) handleDeleteVirtualPrivateCloudPeeringRequest(args [1]string, a
 
 	var rawBody []byte
 
-	var response DeleteVirtualPrivateCloudPeeringRes
+	var response *VirtualPrivateCloudPeeringResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7572,7 +7572,7 @@ func (s *Server) handleDeleteVirtualPrivateCloudPeeringRequest(args [1]string, a
 		type (
 			Request  = struct{}
 			Params   = DeleteVirtualPrivateCloudPeeringParams
-			Response = DeleteVirtualPrivateCloudPeeringRes
+			Response = *VirtualPrivateCloudPeeringResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8032,8 +8032,8 @@ func (s *Server) handleDeleteVirtualPrivateCloudSubnetRequest(args [2]string, ar
 // snapshots created from it still exist.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the volume (those in its `release_set`), deleting it immediately
 // starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
@@ -8176,7 +8176,7 @@ func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response DeleteVolumeRes
+	var response *DeleteVolumeResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8197,7 +8197,7 @@ func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = DeleteVolumeParams
-			Response = DeleteVolumeRes
+			Response = *DeleteVolumeResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8249,8 +8249,8 @@ func (s *Server) handleDeleteVolumeRequest(args [1]string, argsEscaped bool, w h
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the volume backup (those in its `release_set`), deleting it
@@ -8394,7 +8394,7 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response DeleteVolumeBackupRes
+	var response *DeleteVolumeBackupResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8415,7 +8415,7 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = DeleteVolumeBackupParams
-			Response = DeleteVolumeBackupRes
+			Response = *DeleteVolumeBackupResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8465,8 +8465,8 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 // cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
@@ -8610,7 +8610,7 @@ func (s *Server) handleDeleteVolumeSnapshotRequest(args [1]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response DeleteVolumeSnapshotRes
+	var response *DeleteVolumeSnapshotResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8631,7 +8631,7 @@ func (s *Server) handleDeleteVolumeSnapshotRequest(args [1]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = DeleteVolumeSnapshotParams
-			Response = DeleteVolumeSnapshotRes
+			Response = *DeleteVolumeSnapshotResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8815,7 +8815,7 @@ func (s *Server) handleDetachInstanceNetworkInterfaceRequest(args [2]string, arg
 
 	var rawBody []byte
 
-	var response DetachInstanceNetworkInterfaceRes
+	var response *NetworkInterface
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8840,7 +8840,7 @@ func (s *Server) handleDetachInstanceNetworkInterfaceRequest(args [2]string, arg
 		type (
 			Request  = struct{}
 			Params   = DetachInstanceNetworkInterfaceParams
-			Response = DetachInstanceNetworkInterfaceRes
+			Response = *NetworkInterface
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9027,7 +9027,7 @@ func (s *Server) handleDetachInstanceVolumeRequest(args [2]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response DetachInstanceVolumeRes
+	var response *VolumeResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -9052,7 +9052,7 @@ func (s *Server) handleDetachInstanceVolumeRequest(args [2]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = DetachInstanceVolumeParams
-			Response = DetachInstanceVolumeRes
+			Response = *VolumeResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9234,7 +9234,7 @@ func (s *Server) handleDisassociateElasticIPRequest(args [1]string, argsEscaped 
 
 	var rawBody []byte
 
-	var response DisassociateElasticIPRes
+	var response *ElasticIp
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -9255,7 +9255,7 @@ func (s *Server) handleDisassociateElasticIPRequest(args [1]string, argsEscaped 
 		type (
 			Request  = struct{}
 			Params   = DisassociateElasticIPParams
-			Response = DisassociateElasticIPRes
+			Response = *ElasticIp
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9463,7 +9463,7 @@ func (s *Server) handleDisassociateVirtualPrivateCloudIpv6CidrBlockRequest(args 
 		}
 	}()
 
-	var response DisassociateVirtualPrivateCloudIpv6CidrBlockRes
+	var response *VirtualPrivateCloud
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -9484,7 +9484,7 @@ func (s *Server) handleDisassociateVirtualPrivateCloudIpv6CidrBlockRequest(args 
 		type (
 			Request  = *DisassociateIpv6CidrBlockRequestBody
 			Params   = DisassociateVirtualPrivateCloudIpv6CidrBlockParams
-			Response = DisassociateVirtualPrivateCloudIpv6CidrBlockRes
+			Response = *VirtualPrivateCloud
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21117,7 +21117,7 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 		}
 	}()
 
-	var response RebootInstanceRes
+	var response *Instance
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21138,7 +21138,7 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = *RebootInstanceRequestBody
 			Params   = RebootInstanceParams
-			Response = RebootInstanceRes
+			Response = *Instance
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21345,7 +21345,7 @@ func (s *Server) handleRebuildInstanceRequest(args [1]string, argsEscaped bool, 
 		}
 	}()
 
-	var response RebuildInstanceRes
+	var response *RebuildInstanceResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21366,7 +21366,7 @@ func (s *Server) handleRebuildInstanceRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = *RebuildInstanceRequestBody
 			Params   = RebuildInstanceParams
-			Response = RebuildInstanceRes
+			Response = *RebuildInstanceResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21547,7 +21547,7 @@ func (s *Server) handleRejectVirtualPrivateCloudPeeringRequest(args [1]string, a
 
 	var rawBody []byte
 
-	var response RejectVirtualPrivateCloudPeeringRes
+	var response *VirtualPrivateCloudPeeringResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21568,7 +21568,7 @@ func (s *Server) handleRejectVirtualPrivateCloudPeeringRequest(args [1]string, a
 		type (
 			Request  = struct{}
 			Params   = RejectVirtualPrivateCloudPeeringParams
-			Response = RejectVirtualPrivateCloudPeeringRes
+			Response = *VirtualPrivateCloudPeeringResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21764,7 +21764,7 @@ func (s *Server) handleReplaceNetworkInterfaceSecurityGroupsRequest(args [1]stri
 		}
 	}()
 
-	var response ReplaceNetworkInterfaceSecurityGroupsRes
+	var response *NetworkInterface
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21785,7 +21785,7 @@ func (s *Server) handleReplaceNetworkInterfaceSecurityGroupsRequest(args [1]stri
 		type (
 			Request  = *ReplaceNetworkInterfaceSecurityGroupsRequestBody
 			Params   = ReplaceNetworkInterfaceSecurityGroupsParams
-			Response = ReplaceNetworkInterfaceSecurityGroupsRes
+			Response = *NetworkInterface
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21986,7 +21986,7 @@ func (s *Server) handleRescueInstanceRequest(args [1]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response RescueInstanceRes
+	var response *RescueInstanceResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22007,7 +22007,7 @@ func (s *Server) handleRescueInstanceRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = RescueInstanceParams
-			Response = RescueInstanceRes
+			Response = *RescueInstanceResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22208,7 +22208,7 @@ func (s *Server) handleResetInstancePasswordRequest(args [1]string, argsEscaped 
 		}
 	}()
 
-	var response ResetInstancePasswordRes
+	var response *ResetInstancePasswordResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22229,7 +22229,7 @@ func (s *Server) handleResetInstancePasswordRequest(args [1]string, argsEscaped 
 		type (
 			Request  = PasswordChoice
 			Params   = ResetInstancePasswordParams
-			Response = ResetInstancePasswordRes
+			Response = *ResetInstancePasswordResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22283,14 +22283,14 @@ func (s *Server) handleResetInstancePasswordRequest(args [1]string, argsEscaped 
 // before anything is ordered: fewer network interfaces than are attached with 409
 // `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409
 // `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP
-// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `meta.elastic_ip_id`. The request returns 202
-// with the instance and the Checkout Session for the change, including for metered terms. The instance
-// keeps its usage type and period, priced with the target type's matching option; a target type
-// without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began
-// with a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing
-// accepts the order. Do not submit the change again after paying. After an uncertain response, look
-// the Checkout Session up in Billing before submitting again.
+// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns
+// 202 with the instance and the Checkout Session for the change, including for metered terms. The
+// instance keeps its usage type and period, priced with the target type's matching option; a target
+// type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that
+// began with a trial grant, the subscription has to stay within the plans and quantities of the trial
+// offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once
+// Billing accepts the order. Do not submit the change again after paying. After an uncertain response,
+// look the Checkout Session up in Billing before submitting again.
 //
 // The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is
 // canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY`
@@ -22446,7 +22446,7 @@ func (s *Server) handleResizeInstanceRequest(args [1]string, argsEscaped bool, w
 		}
 	}()
 
-	var response ResizeInstanceRes
+	var response *ResizeInstanceResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22467,7 +22467,7 @@ func (s *Server) handleResizeInstanceRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = *ResizeInstanceRequestBody
 			Params   = ResizeInstanceParams
-			Response = ResizeInstanceRes
+			Response = *ResizeInstanceResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22676,7 +22676,7 @@ func (s *Server) handleResizeVolumeRequest(args [1]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response ResizeVolumeRes
+	var response *VolumeChangeResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22697,7 +22697,7 @@ func (s *Server) handleResizeVolumeRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = *ResizeVolumeRequestBody
 			Params   = ResizeVolumeParams
-			Response = ResizeVolumeRes
+			Response = *VolumeChangeResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22905,7 +22905,7 @@ func (s *Server) handleRetypeVolumeRequest(args [1]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response RetypeVolumeRes
+	var response *VolumeChangeResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22926,7 +22926,7 @@ func (s *Server) handleRetypeVolumeRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = *RetypeVolumeRequestBody
 			Params   = RetypeVolumeParams
-			Response = RetypeVolumeRes
+			Response = *VolumeChangeResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23132,7 +23132,7 @@ func (s *Server) handleRevertVolumeRequest(args [1]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response RevertVolumeRes
+	var response *VolumeResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23153,7 +23153,7 @@ func (s *Server) handleRevertVolumeRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = *RevertVolumeRequestBody
 			Params   = RevertVolumeParams
-			Response = RevertVolumeRes
+			Response = *VolumeResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23580,7 +23580,7 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response StartInstanceRes
+	var response *Instance
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23601,7 +23601,7 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = StartInstanceParams
-			Response = StartInstanceRes
+			Response = *Instance
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23788,7 +23788,7 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response StopInstanceRes
+	var response *Instance
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23809,7 +23809,7 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = StopInstanceParams
-			Response = StopInstanceRes
+			Response = *Instance
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23989,7 +23989,7 @@ func (s *Server) handleUnrescueInstanceRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response UnrescueInstanceRes
+	var response *Instance
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -24010,7 +24010,7 @@ func (s *Server) handleUnrescueInstanceRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = UnrescueInstanceParams
-			Response = UnrescueInstanceRes
+			Response = *Instance
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

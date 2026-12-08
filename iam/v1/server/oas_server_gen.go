@@ -347,8 +347,8 @@ type Handler interface {
 	//  - 412 `PROJECT_SLUG_ALREADY_SET` when the project already holds a different custom slug;
 	//  - 403 `PROJECT_PERMISSION_DENIED` when the caller is not the owner;
 	//  - 429 `PROJECT_SLUG_CLAIM_RATE_LIMITED` when the caller has attempted to set custom slugs too
-	//    often. Attempts count whether or not they succeed, and `meta.retry_after_seconds` on the error
-	//    states how many seconds to wait before retrying.
+	//    often. Attempts count whether or not they succeed, and `metadata.retry_after_seconds` on the
+	//    error states how many seconds to wait before retrying.
 	//
 	// PUT /api/v1/project/slug
 	SetProjectSlug(ctx context.Context, req *SetProjectSlugRequestBody) (*ProjectAccessResource, error)

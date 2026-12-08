@@ -37,7 +37,7 @@ type Invoker interface {
 	// `pending` refuses both methods.
 	//
 	// POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept
-	AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (AcceptVirtualPrivateCloudPeeringRes, error)
+	AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error)
 	// AssociateElasticIP invokes associate-elastic-ip operation.
 	//
 	// Points the elastic IP at a target: an instance, which means the primary private IPv4 address of its
@@ -64,7 +64,7 @@ type Invoker interface {
 	// `INTERNET_LINE_MISMATCH`.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:associate
-	AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (AssociateElasticIPRes, error)
+	AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error)
 	// AssociateVirtualPrivateCloudIpv6CidrBlock invokes associate-virtual-private-cloud-ipv6-cidr-block operation.
 	//
 	// Associates an IPv6 /56 CIDR block from the selected internet line with the virtual private cloud.
@@ -97,7 +97,7 @@ type Invoker interface {
 	// provisioning.
 	//
 	// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock
-	AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (AssociateVirtualPrivateCloudIpv6CidrBlockRes, error)
+	AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (*AssociateIpv6CidrBlockResponseBody, error)
 	// AttachInstanceNetworkInterface invokes attach-instance-network-interface operation.
 	//
 	// Returns the network interface; the instance is `attaching_network_interface` and the interface is
@@ -109,7 +109,7 @@ type Invoker interface {
 	// is refused with `INSTANCE_STILL_PENDING`.
 	//
 	// POST /api/v2/instances/{instanceId}/network-interfaces
-	AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (AttachInstanceNetworkInterfaceRes, error)
+	AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (*NetworkInterface, error)
 	// AttachInstanceVolume invokes attach-instance-volume operation.
 	//
 	// The volume must be in the same region and availability zone as the instance. Returns the volume; the
@@ -121,7 +121,7 @@ type Invoker interface {
 	// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
 	//
 	// POST /api/v2/instances/{instanceId}/volumes
-	AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (AttachInstanceVolumeRes, error)
+	AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error)
 	// ChangeElasticIPBandwidth invokes change-elastic-ip-bandwidth operation.
 	//
 	// Changes the bandwidth ceiling of this elastic IP, which limits the traffic the address sends. The
@@ -148,7 +148,7 @@ type Invoker interface {
 	// an address that is not associated is checked when the address is associated with an instance.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
-	ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (ChangeElasticIPBandwidthRes, error)
+	ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (*ElasticIpChangeResponseBody, error)
 	// ChangeElasticIPChargeType invokes change-elastic-ip-charge-type operation.
 	//
 	// Moves a pay-as-you-go elastic IP between charging for its bandwidth and charging for its traffic,
@@ -164,7 +164,7 @@ type Invoker interface {
 	// is `updating_internet_charge_type` until the change is applied.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
-	ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (ChangeElasticIPChargeTypeRes, error)
+	ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (*ElasticIp, error)
 	// CreateElasticIP invokes create-elastic-ip operation.
 	//
 	// Select an internet line. The elastic IP is bought through a Billing Checkout Session, and no address
@@ -210,7 +210,7 @@ type Invoker interface {
 	// payment.
 	//
 	// POST /api/v2/elastic-ips
-	CreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (CreateElasticIPRes, error)
+	CreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (*CreateElasticIpResponseBody, error)
 	// CreateInstance invokes create-instance operation.
 	//
 	// Creates a Billing Checkout Session, including for metered terms, and returns one `pending` instance
@@ -264,7 +264,7 @@ type Invoker interface {
 	// `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready,
 	// `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual
 	// private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`.
-	// `meta` names the resource.
+	// `metadata` names the resource.
 	//
 	// Each instance is `pending` from the moment the Checkout Session is created until it is delivered or
 	// the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -272,7 +272,7 @@ type Invoker interface {
 	// payment.
 	//
 	// POST /api/v2/instances
-	CreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (CreateInstanceRes, error)
+	CreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (*CreateInstanceResponseBody, error)
 	// CreateInstanceConsoleURL invokes create-instance-console-url operation.
 	//
 	// Issues an address for the instance's VNC console, operated from a browser through a noVNC client. It
@@ -352,7 +352,7 @@ type Invoker interface {
 	// `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
 	//
 	// POST /api/v2/private-images
-	CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (CreatePrivateImageRes, error)
+	CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (*CreatePrivateImageResponseBody, error)
 	// CreateSecurityGroup invokes create-security-group operation.
 	//
 	// A new security group admits all outbound traffic and denies inbound traffic, except ICMP
@@ -457,7 +457,7 @@ type Invoker interface {
 	// payment.
 	//
 	// POST /api/v2/volumes
-	CreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (CreateVolumeRes, error)
+	CreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (*CreateVolumeResponseBody, error)
 	// CreateVolumeBackup invokes create-volume-backup operation.
 	//
 	// Creates a backup of the volume. It remains restorable after the source volume is deleted and may be
@@ -480,7 +480,7 @@ type Invoker interface {
 	// payment.
 	//
 	// POST /api/v2/volume-backups
-	CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (CreateVolumeBackupRes, error)
+	CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (*CreateVolumeBackupResponseBody, error)
 	// CreateVolumeSnapshot invokes create-volume-snapshot operation.
 	//
 	// Creates a snapshot of the volume. A running instance may produce a file-system-inconsistent
@@ -502,15 +502,15 @@ type Invoker interface {
 	// payment.
 	//
 	// POST /api/v2/volume-snapshots
-	CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (CreateVolumeSnapshotRes, error)
+	CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (*CreateVolumeSnapshotResponseBody, error)
 	// DeleteElasticIP invokes delete-elastic-ip operation.
 	//
 	// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
 	// release is complete. Deleting the association or replacing it alone does not release the address.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-	// checkout created one. Expire the session or cancel the order in Billing instead.
+	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+	// once checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the elastic IP (those in its `release_set`), deleting it
 	// immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
@@ -523,7 +523,7 @@ type Invoker interface {
 	// `cancellation_id`.
 	//
 	// DELETE /api/v2/elastic-ips/{elasticIpId}
-	DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error)
+	DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (*DeleteElasticIpResponseBody, error)
 	// DeleteInstance invokes delete-instance operation.
 	//
 	// Immediately releases the instance. The boot volume is deleted with the instance when its
@@ -539,8 +539,8 @@ type Invoker interface {
 	// delete that image first.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-	// checkout created one. Expire the session or cancel the order in Billing instead.
+	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+	// once checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the instance and attached volumes deleted with it (those in its
 	// `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
@@ -554,7 +554,7 @@ type Invoker interface {
 	// the same `cancellation_id`.
 	//
 	// DELETE /api/v2/instances/{instanceId}
-	DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error)
+	DeleteInstance(ctx context.Context, params DeleteInstanceParams) (*DeleteInstanceResponseBody, error)
 	// DeleteLaunchTemplate invokes delete-launch-template operation.
 	//
 	// Deletes the template with every version. Instances created from it are not affected and keep naming
@@ -575,7 +575,7 @@ type Invoker interface {
 	// network interface still attached to an instance cannot be deleted either.
 	//
 	// DELETE /api/v2/network-interfaces/{networkInterfaceId}
-	DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (DeleteNetworkInterfaceRes, error)
+	DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (*NetworkInterface, error)
 	// DeleteNetworkInterfaceAddress invokes delete-network-interface-address operation.
 	//
 	// Removes a secondary IPv4 address and answers 202 with the network interface `removing_address` until
@@ -602,8 +602,8 @@ type Invoker interface {
 	// Quota capacity and storage metering are released only after cleanup is confirmed.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
-	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+	// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+	// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 	// Billing instead.
 	//
 	// While subscription items pay for the private image (those in its `release_set`), deleting it
@@ -617,7 +617,7 @@ type Invoker interface {
 	// `cancellation_id`.
 	//
 	// DELETE /api/v2/private-images/{privateImageId}
-	DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error)
+	DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (*DeletePrivateImageResponseBody, error)
 	// DeleteSecurityGroup invokes delete-security-group operation.
 	//
 	// Refused while a network interface uses the group. The default security group cannot be deleted; it
@@ -638,13 +638,13 @@ type Invoker interface {
 	// blocks stops being billed.
 	//
 	// DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-	DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (DeleteVirtualPrivateCloudRes, error)
+	DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (*VirtualPrivateCloud, error)
 	// DeleteVirtualPrivateCloudPeering invokes delete-virtual-private-cloud-peering operation.
 	//
 	// Delete peering.
 	//
 	// DELETE /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}
-	DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (DeleteVirtualPrivateCloudPeeringRes, error)
+	DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error)
 	// DeleteVirtualPrivateCloudRoute invokes delete-virtual-private-cloud-route operation.
 	//
 	// A route has no update; replace it by creating the new route and deleting the old one. A peering's
@@ -665,8 +665,8 @@ type Invoker interface {
 	// snapshots created from it still exist.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-	// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-	// checkout created one. Expire the session or cancel the order in Billing instead.
+	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+	// once checkout created one. Expire the session or cancel the order in Billing instead.
 	//
 	// While subscription items pay for the volume (those in its `release_set`), deleting it immediately
 	// starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
@@ -679,7 +679,7 @@ type Invoker interface {
 	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volumes/{volumeId}
-	DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error)
+	DeleteVolume(ctx context.Context, params DeleteVolumeParams) (*DeleteVolumeResponseBody, error)
 	// DeleteVolumeBackup invokes delete-volume-backup operation.
 	//
 	// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether
@@ -688,8 +688,8 @@ type Invoker interface {
 	// Quota capacity and storage metering are released only after cleanup is confirmed.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
-	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+	// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+	// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 	// Billing instead.
 	//
 	// While subscription items pay for the volume backup (those in its `release_set`), deleting it
@@ -703,15 +703,15 @@ type Invoker interface {
 	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volume-backups/{volumeBackupId}
-	DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error)
+	DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (*DeleteVolumeBackupResponseBody, error)
 	// DeleteVolumeSnapshot invokes delete-volume-snapshot operation.
 	//
 	// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
 	// cleanup is confirmed.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
-	// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-	// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+	// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+	// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 	// Billing instead.
 	//
 	// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
@@ -725,7 +725,7 @@ type Invoker interface {
 	// `cancellation_id`.
 	//
 	// DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
-	DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error)
+	DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (*DeleteVolumeSnapshotResponseBody, error)
 	// DetachInstanceNetworkInterface invokes detach-instance-network-interface operation.
 	//
 	// The primary network interface cannot be detached; the instance would lose its network address. The
@@ -736,7 +736,7 @@ type Invoker interface {
 	// `detaching` until it is detached.
 	//
 	// DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
-	DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (DetachInstanceNetworkInterfaceRes, error)
+	DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (*NetworkInterface, error)
 	// DetachInstanceVolume invokes detach-instance-volume operation.
 	//
 	// Unmount the device inside the instance before calling this endpoint. Forcibly detaching a file
@@ -750,7 +750,7 @@ type Invoker interface {
 	// volume is detached.
 	//
 	// DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
-	DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (DetachInstanceVolumeRes, error)
+	DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (*VolumeResource, error)
 	// DisassociateElasticIP invokes disassociate-elastic-ip operation.
 	//
 	// The address remains held by the project and simply no longer points at any network interface. The
@@ -759,7 +759,7 @@ type Invoker interface {
 	// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:disassociate
-	DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (DisassociateElasticIPRes, error)
+	DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (*ElasticIp, error)
 	// DisassociateVirtualPrivateCloudIpv6CidrBlock invokes disassociate-virtual-private-cloud-ipv6-cidr-block operation.
 	//
 	// Disassociates the block and cancels its traffic subscription in Billing. This operation removes all
@@ -779,7 +779,7 @@ type Invoker interface {
 	// state without starting another disassociation.
 	//
 	// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock
-	DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (DisassociateVirtualPrivateCloudIpv6CidrBlockRes, error)
+	DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (*VirtualPrivateCloud, error)
 	// GetAttackIncident invokes get-attack-incident operation.
 	//
 	// Get an attack incident.
@@ -1188,7 +1188,7 @@ type Invoker interface {
 	// The instance is `rebooting` until the reboot has finished.
 	//
 	// POST /api/v2/instances/{instanceId}:reboot
-	RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (RebootInstanceRes, error)
+	RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (*Instance, error)
 	// RebuildInstance invokes rebuild-instance operation.
 	//
 	// All data on the boot volume is erased and cannot be recovered. Attached data volumes are unaffected.
@@ -1207,7 +1207,7 @@ type Invoker interface {
 	// The instance is `rebuilding` until the rebuild has finished.
 	//
 	// POST /api/v2/instances/{instanceId}:rebuild
-	RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (RebuildInstanceRes, error)
+	RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (*RebuildInstanceResponseBody, error)
 	// RejectVirtualPrivateCloudPeering invokes reject-virtual-private-cloud-peering operation.
 	//
 	// Ends the peering with its `acceptance` `rejected` and its `status` `deleted`; no connectivity is
@@ -1215,7 +1215,7 @@ type Invoker interface {
 	// a peering whose `acceptance` is no longer `pending` refuses both methods.
 	//
 	// POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject
-	RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (RejectVirtualPrivateCloudPeeringRes, error)
+	RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error)
 	// ReplaceNetworkInterfaceSecurityGroups invokes replace-network-interface-security-groups operation.
 	//
 	// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
@@ -1223,7 +1223,7 @@ type Invoker interface {
 	// it is in place, and the network interface is `updating_security_groups` until then.
 	//
 	// POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
-	ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (ReplaceNetworkInterfaceSecurityGroupsRes, error)
+	ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (*NetworkInterface, error)
 	// RescueInstance invokes rescue-instance operation.
 	//
 	// Boots a temporary rescue environment in place of the instance's own system, with the original boot
@@ -1251,7 +1251,7 @@ type Invoker interface {
 	// is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 	//
 	// POST /api/v2/instances/{instanceId}:rescue
-	RescueInstance(ctx context.Context, params RescueInstanceParams) (RescueInstanceRes, error)
+	RescueInstance(ctx context.Context, params RescueInstanceParams) (*RescueInstanceResponseBody, error)
 	// ResetInstancePassword invokes reset-instance-password operation.
 	//
 	// Sets the password of the login account (`login_username`) without a reboot; root is never given one.
@@ -1264,7 +1264,7 @@ type Invoker interface {
 	// has been removed or stopped inside the instance.
 	//
 	// POST /api/v2/instances/{instanceId}:resetPassword
-	ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (ResetInstancePasswordRes, error)
+	ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (*ResetInstancePasswordResponseBody, error)
 	// ResizeInstance invokes resize-instance operation.
 	//
 	// Changes the instance's type cold, through a change of its subscription item purchased in Billing:
@@ -1275,14 +1275,14 @@ type Invoker interface {
 	// before anything is ordered: fewer network interfaces than are attached with 409
 	// `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409
 	// `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP
-	// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `meta.elastic_ip_id`. The request returns 202
-	// with the instance and the Checkout Session for the change, including for metered terms. The instance
-	// keeps its usage type and period, priced with the target type's matching option; a target type
-	// without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began
-	// with a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-	// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing
-	// accepts the order. Do not submit the change again after paying. After an uncertain response, look
-	// the Checkout Session up in Billing before submitting again.
+	// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns
+	// 202 with the instance and the Checkout Session for the change, including for metered terms. The
+	// instance keeps its usage type and period, priced with the target type's matching option; a target
+	// type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that
+	// began with a trial grant, the subscription has to stay within the plans and quantities of the trial
+	// offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once
+	// Billing accepts the order. Do not submit the change again after paying. After an uncertain response,
+	// look the Checkout Session up in Billing before submitting again.
 	//
 	// The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is
 	// canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY`
@@ -1293,7 +1293,7 @@ type Invoker interface {
 	// resize.
 	//
 	// POST /api/v2/instances/{instanceId}:resize
-	ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (ResizeInstanceRes, error)
+	ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (*ResizeInstanceResponseBody, error)
 	// ResizeVolume invokes resize-volume operation.
 	//
 	// Grows the volume through a change of its subscription item purchased in Billing. Only an increase is
@@ -1314,7 +1314,7 @@ type Invoker interface {
 	// limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 	//
 	// POST /api/v2/volumes/{volumeId}:resize
-	ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (ResizeVolumeRes, error)
+	ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (*VolumeChangeResponseBody, error)
 	// RetypeVolume invokes retype-volume operation.
 	//
 	// Moves the volume to another volume type at the same capacity, priced as that type, through a change
@@ -1334,7 +1334,7 @@ type Invoker interface {
 	// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
 	//
 	// POST /api/v2/volumes/{volumeId}:retype
-	RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (RetypeVolumeRes, error)
+	RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (*VolumeChangeResponseBody, error)
 	// RevertVolume invokes revert-volume operation.
 	//
 	// Restores the contents of the volume to the moment the snapshot was taken. All data written after
@@ -1352,7 +1352,7 @@ type Invoker interface {
 	// which is `reverting` until the revert is complete.
 	//
 	// POST /api/v2/volumes/{volumeId}:revert
-	RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (RevertVolumeRes, error)
+	RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (*VolumeResource, error)
 	// RunInstanceCommand invokes run-instance-command operation.
 	//
 	// Runs one command over SSH and returns what it wrote. This is not a shell. There is no terminal, no
@@ -1397,7 +1397,7 @@ type Invoker interface {
 	// later.
 	//
 	// POST /api/v2/instances/{instanceId}:start
-	StartInstance(ctx context.Context, params StartInstanceParams) (StartInstanceRes, error)
+	StartInstance(ctx context.Context, params StartInstanceParams) (*Instance, error)
 	// StopInstance invokes stop-instance operation.
 	//
 	// Shuts the instance down on its host. It keeps its volumes, network interfaces, addresses and quota,
@@ -1411,14 +1411,14 @@ type Invoker interface {
 	// have network interfaces and volumes attached and detached; rescuing it needs it running.
 	//
 	// POST /api/v2/instances/{instanceId}:stop
-	StopInstance(ctx context.Context, params StopInstanceParams) (StopInstanceRes, error)
+	StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error)
 	// UnrescueInstance invokes unrescue-instance operation.
 	//
 	// Restores boot from the original boot volume. Completion is shown by the instance state, and the
 	// instance is `unrescuing` until then.
 	//
 	// POST /api/v2/instances/{instanceId}:unrescue
-	UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (UnrescueInstanceRes, error)
+	UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (*Instance, error)
 	// UpdateInstance invokes update-instance operation.
 	//
 	// Changes the descriptive fields `name`, `labels` and `description`; all are optional and at least one
@@ -1552,12 +1552,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // `pending` refuses both methods.
 //
 // POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept
-func (c *Client) AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (AcceptVirtualPrivateCloudPeeringRes, error) {
+func (c *Client) AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error) {
 	res, err := c.sendAcceptVirtualPrivateCloudPeering(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (res AcceptVirtualPrivateCloudPeeringRes, err error) {
+func (c *Client) sendAcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (res *VirtualPrivateCloudPeeringResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("accept-virtual-private-cloud-peering"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1708,12 +1708,12 @@ func (c *Client) sendAcceptVirtualPrivateCloudPeering(ctx context.Context, param
 // `INTERNET_LINE_MISMATCH`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
-func (c *Client) AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (AssociateElasticIPRes, error) {
+func (c *Client) AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error) {
 	res, err := c.sendAssociateElasticIP(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (res AssociateElasticIPRes, err error) {
+func (c *Client) sendAssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (res *ElasticIp, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1882,12 +1882,12 @@ func (c *Client) sendAssociateElasticIP(ctx context.Context, request AssociateEl
 // provisioning.
 //
 // POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock
-func (c *Client) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (AssociateVirtualPrivateCloudIpv6CidrBlockRes, error) {
+func (c *Client) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (*AssociateIpv6CidrBlockResponseBody, error) {
 	res, err := c.sendAssociateVirtualPrivateCloudIpv6CidrBlock(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (res AssociateVirtualPrivateCloudIpv6CidrBlockRes, err error) {
+func (c *Client) sendAssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (res *AssociateIpv6CidrBlockResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2035,12 +2035,12 @@ func (c *Client) sendAssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Conte
 // is refused with `INSTANCE_STILL_PENDING`.
 //
 // POST /api/v2/instances/{instanceId}/network-interfaces
-func (c *Client) AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (AttachInstanceNetworkInterfaceRes, error) {
+func (c *Client) AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (*NetworkInterface, error) {
 	res, err := c.sendAttachInstanceNetworkInterface(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (res AttachInstanceNetworkInterfaceRes, err error) {
+func (c *Client) sendAttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (res *NetworkInterface, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2188,12 +2188,12 @@ func (c *Client) sendAttachInstanceNetworkInterface(ctx context.Context, request
 // awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
 //
 // POST /api/v2/instances/{instanceId}/volumes
-func (c *Client) AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (AttachInstanceVolumeRes, error) {
+func (c *Client) AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error) {
 	res, err := c.sendAttachInstanceVolume(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (res AttachInstanceVolumeRes, err error) {
+func (c *Client) sendAttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (res *VolumeResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2356,12 +2356,12 @@ func (c *Client) sendAttachInstanceVolume(ctx context.Context, request *AttachVo
 // an address that is not associated is checked when the address is associated with an instance.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
-func (c *Client) ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (ChangeElasticIPBandwidthRes, error) {
+func (c *Client) ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (*ElasticIpChangeResponseBody, error) {
 	res, err := c.sendChangeElasticIPBandwidth(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (res ChangeElasticIPBandwidthRes, err error) {
+func (c *Client) sendChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (res *ElasticIpChangeResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2513,12 +2513,12 @@ func (c *Client) sendChangeElasticIPBandwidth(ctx context.Context, request *Chan
 // is `updating_internet_charge_type` until the change is applied.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
-func (c *Client) ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (ChangeElasticIPChargeTypeRes, error) {
+func (c *Client) ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (*ElasticIp, error) {
 	res, err := c.sendChangeElasticIPChargeType(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (res ChangeElasticIPChargeTypeRes, err error) {
+func (c *Client) sendChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (res *ElasticIp, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2700,12 +2700,12 @@ func (c *Client) sendChangeElasticIPChargeType(ctx context.Context, request *Cha
 // payment.
 //
 // POST /api/v2/elastic-ips
-func (c *Client) CreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (CreateElasticIPRes, error) {
+func (c *Client) CreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (*CreateElasticIpResponseBody, error) {
 	res, err := c.sendCreateElasticIP(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (res CreateElasticIPRes, err error) {
+func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (res *CreateElasticIpResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2873,7 +2873,7 @@ func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElastic
 // `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready,
 // `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual
 // private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`.
-// `meta` names the resource.
+// `metadata` names the resource.
 //
 // Each instance is `pending` from the moment the Checkout Session is created until it is delivered or
 // the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -2881,12 +2881,12 @@ func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElastic
 // payment.
 //
 // POST /api/v2/instances
-func (c *Client) CreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (CreateInstanceRes, error) {
+func (c *Client) CreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (*CreateInstanceResponseBody, error) {
 	res, err := c.sendCreateInstance(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (res CreateInstanceRes, err error) {
+func (c *Client) sendCreateInstance(ctx context.Context, request *CreateInstanceRequestBody) (res *CreateInstanceResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -3729,12 +3729,12 @@ func (c *Client) sendCreateNetworkInterfaceAddress(ctx context.Context, request 
 // `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
 //
 // POST /api/v2/private-images
-func (c *Client) CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (CreatePrivateImageRes, error) {
+func (c *Client) CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (*CreatePrivateImageResponseBody, error) {
 	res, err := c.sendCreatePrivateImage(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (res CreatePrivateImageRes, err error) {
+func (c *Client) sendCreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (res *CreatePrivateImageResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -4733,12 +4733,12 @@ func (c *Client) sendCreateVirtualPrivateCloudSubnet(ctx context.Context, reques
 // payment.
 //
 // POST /api/v2/volumes
-func (c *Client) CreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (CreateVolumeRes, error) {
+func (c *Client) CreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (*CreateVolumeResponseBody, error) {
 	res, err := c.sendCreateVolume(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (res CreateVolumeRes, err error) {
+func (c *Client) sendCreateVolume(ctx context.Context, request *CreateVolumeRequestBody) (res *CreateVolumeResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -4875,12 +4875,12 @@ func (c *Client) sendCreateVolume(ctx context.Context, request *CreateVolumeRequ
 // payment.
 //
 // POST /api/v2/volume-backups
-func (c *Client) CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (CreateVolumeBackupRes, error) {
+func (c *Client) CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (*CreateVolumeBackupResponseBody, error) {
 	res, err := c.sendCreateVolumeBackup(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (res CreateVolumeBackupRes, err error) {
+func (c *Client) sendCreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (res *CreateVolumeBackupResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -5016,12 +5016,12 @@ func (c *Client) sendCreateVolumeBackup(ctx context.Context, request *CreateVolu
 // payment.
 //
 // POST /api/v2/volume-snapshots
-func (c *Client) CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (CreateVolumeSnapshotRes, error) {
+func (c *Client) CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (*CreateVolumeSnapshotResponseBody, error) {
 	res, err := c.sendCreateVolumeSnapshot(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (res CreateVolumeSnapshotRes, err error) {
+func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (res *CreateVolumeSnapshotResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -5142,8 +5142,8 @@ func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVo
 // release is complete. Deleting the association or replacing it alone does not release the address.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the elastic IP (those in its `release_set`), deleting it
 // immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
@@ -5156,12 +5156,12 @@ func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVo
 // `cancellation_id`.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
-func (c *Client) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (DeleteElasticIPRes, error) {
+func (c *Client) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (*DeleteElasticIpResponseBody, error) {
 	res, err := c.sendDeleteElasticIP(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (res DeleteElasticIPRes, err error) {
+func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (res *DeleteElasticIpResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-elastic-ip"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -5300,8 +5300,8 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 // delete that image first.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the instance and attached volumes deleted with it (those in its
 // `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
@@ -5315,12 +5315,12 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 // the same `cancellation_id`.
 //
 // DELETE /api/v2/instances/{instanceId}
-func (c *Client) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (DeleteInstanceRes, error) {
+func (c *Client) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (*DeleteInstanceResponseBody, error) {
 	res, err := c.sendDeleteInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteInstance(ctx context.Context, params DeleteInstanceParams) (res DeleteInstanceRes, err error) {
+func (c *Client) sendDeleteInstance(ctx context.Context, params DeleteInstanceParams) (res *DeleteInstanceResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-instance"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -5739,12 +5739,12 @@ func (c *Client) sendDeleteLaunchTemplateVersion(ctx context.Context, params Del
 // network interface still attached to an instance cannot be deleted either.
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}
-func (c *Client) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (DeleteNetworkInterfaceRes, error) {
+func (c *Client) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (*NetworkInterface, error) {
 	res, err := c.sendDeleteNetworkInterface(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (res DeleteNetworkInterfaceRes, err error) {
+func (c *Client) sendDeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (res *NetworkInterface, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-network-interface"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -6044,8 +6044,8 @@ func (c *Client) sendDeleteNetworkInterfaceAddress(ctx context.Context, params D
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the private image (those in its `release_set`), deleting it
@@ -6059,12 +6059,12 @@ func (c *Client) sendDeleteNetworkInterfaceAddress(ctx context.Context, params D
 // `cancellation_id`.
 //
 // DELETE /api/v2/private-images/{privateImageId}
-func (c *Client) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (DeletePrivateImageRes, error) {
+func (c *Client) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (*DeletePrivateImageResponseBody, error) {
 	res, err := c.sendDeletePrivateImage(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (res DeletePrivateImageRes, err error) {
+func (c *Client) sendDeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (res *DeletePrivateImageResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-private-image"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -6486,12 +6486,12 @@ func (c *Client) sendDeleteSecurityGroupRule(ctx context.Context, params DeleteS
 // blocks stops being billed.
 //
 // DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-func (c *Client) DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (DeleteVirtualPrivateCloudRes, error) {
+func (c *Client) DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (*VirtualPrivateCloud, error) {
 	res, err := c.sendDeleteVirtualPrivateCloud(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (res DeleteVirtualPrivateCloudRes, err error) {
+func (c *Client) sendDeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (res *VirtualPrivateCloud, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-virtual-private-cloud"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -6620,12 +6620,12 @@ func (c *Client) sendDeleteVirtualPrivateCloud(ctx context.Context, params Delet
 // Delete peering.
 //
 // DELETE /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}
-func (c *Client) DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (DeleteVirtualPrivateCloudPeeringRes, error) {
+func (c *Client) DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error) {
 	res, err := c.sendDeleteVirtualPrivateCloudPeering(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (res DeleteVirtualPrivateCloudPeeringRes, err error) {
+func (c *Client) sendDeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (res *VirtualPrivateCloudPeeringResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-virtual-private-cloud-peering"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7069,8 +7069,8 @@ func (c *Client) sendDeleteVirtualPrivateCloudSubnet(ctx context.Context, params
 // snapshots created from it still exist.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the volume (those in its `release_set`), deleting it immediately
 // starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
@@ -7083,12 +7083,12 @@ func (c *Client) sendDeleteVirtualPrivateCloudSubnet(ctx context.Context, params
 // `cancellation_id`.
 //
 // DELETE /api/v2/volumes/{volumeId}
-func (c *Client) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (DeleteVolumeRes, error) {
+func (c *Client) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (*DeleteVolumeResponseBody, error) {
 	res, err := c.sendDeleteVolume(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams) (res DeleteVolumeRes, err error) {
+func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams) (res *DeleteVolumeResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-volume"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7220,8 +7220,8 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the volume backup (those in its `release_set`), deleting it
@@ -7235,12 +7235,12 @@ func (c *Client) sendDeleteVolume(ctx context.Context, params DeleteVolumeParams
 // `cancellation_id`.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
-func (c *Client) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (DeleteVolumeBackupRes, error) {
+func (c *Client) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (*DeleteVolumeBackupResponseBody, error) {
 	res, err := c.sendDeleteVolumeBackup(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (res DeleteVolumeBackupRes, err error) {
+func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (res *DeleteVolumeBackupResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-volume-backup"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7370,8 +7370,8 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 // cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
@@ -7385,12 +7385,12 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 // `cancellation_id`.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
-func (c *Client) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (DeleteVolumeSnapshotRes, error) {
+func (c *Client) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (*DeleteVolumeSnapshotResponseBody, error) {
 	res, err := c.sendDeleteVolumeSnapshot(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (res DeleteVolumeSnapshotRes, err error) {
+func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (res *DeleteVolumeSnapshotResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-volume-snapshot"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7524,12 +7524,12 @@ func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolu
 // `detaching` until it is detached.
 //
 // DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
-func (c *Client) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (DetachInstanceNetworkInterfaceRes, error) {
+func (c *Client) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (*NetworkInterface, error) {
 	res, err := c.sendDetachInstanceNetworkInterface(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (res DetachInstanceNetworkInterfaceRes, err error) {
+func (c *Client) sendDetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (res *NetworkInterface, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("detach-instance-network-interface"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7688,12 +7688,12 @@ func (c *Client) sendDetachInstanceNetworkInterface(ctx context.Context, params 
 // volume is detached.
 //
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
-func (c *Client) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (DetachInstanceVolumeRes, error) {
+func (c *Client) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (*VolumeResource, error) {
 	res, err := c.sendDetachInstanceVolume(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (res DetachInstanceVolumeRes, err error) {
+func (c *Client) sendDetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (res *VolumeResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("detach-instance-volume"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7847,12 +7847,12 @@ func (c *Client) sendDetachInstanceVolume(ctx context.Context, params DetachInst
 // is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:disassociate
-func (c *Client) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (DisassociateElasticIPRes, error) {
+func (c *Client) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (*ElasticIp, error) {
 	res, err := c.sendDisassociateElasticIP(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendDisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (res DisassociateElasticIPRes, err error) {
+func (c *Client) sendDisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (res *ElasticIp, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("disassociate-elastic-ip"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7996,12 +7996,12 @@ func (c *Client) sendDisassociateElasticIP(ctx context.Context, params Disassoci
 // state without starting another disassociation.
 //
 // POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock
-func (c *Client) DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (DisassociateVirtualPrivateCloudIpv6CidrBlockRes, error) {
+func (c *Client) DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (*VirtualPrivateCloud, error) {
 	res, err := c.sendDisassociateVirtualPrivateCloudIpv6CidrBlock(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendDisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (res DisassociateVirtualPrivateCloudIpv6CidrBlockRes, err error) {
+func (c *Client) sendDisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, request *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (res *VirtualPrivateCloud, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -17273,12 +17273,12 @@ func (c *Client) sendListVolumes(ctx context.Context, params ListVolumesParams) 
 // The instance is `rebooting` until the reboot has finished.
 //
 // POST /api/v2/instances/{instanceId}:reboot
-func (c *Client) RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (RebootInstanceRes, error) {
+func (c *Client) RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (*Instance, error) {
 	res, err := c.sendRebootInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (res RebootInstanceRes, err error) {
+func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (res *Instance, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reboot-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17424,12 +17424,12 @@ func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstance
 // The instance is `rebuilding` until the rebuild has finished.
 //
 // POST /api/v2/instances/{instanceId}:rebuild
-func (c *Client) RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (RebuildInstanceRes, error) {
+func (c *Client) RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (*RebuildInstanceResponseBody, error) {
 	res, err := c.sendRebuildInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (res RebuildInstanceRes, err error) {
+func (c *Client) sendRebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (res *RebuildInstanceResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -17573,12 +17573,12 @@ func (c *Client) sendRebuildInstance(ctx context.Context, request *RebuildInstan
 // a peering whose `acceptance` is no longer `pending` refuses both methods.
 //
 // POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject
-func (c *Client) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (RejectVirtualPrivateCloudPeeringRes, error) {
+func (c *Client) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (*VirtualPrivateCloudPeeringResource, error) {
 	res, err := c.sendRejectVirtualPrivateCloudPeering(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (res RejectVirtualPrivateCloudPeeringRes, err error) {
+func (c *Client) sendRejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (res *VirtualPrivateCloudPeeringResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("reject-virtual-private-cloud-peering"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17710,12 +17710,12 @@ func (c *Client) sendRejectVirtualPrivateCloudPeering(ctx context.Context, param
 // it is in place, and the network interface is `updating_security_groups` until then.
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
-func (c *Client) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (ReplaceNetworkInterfaceSecurityGroupsRes, error) {
+func (c *Client) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (*NetworkInterface, error) {
 	res, err := c.sendReplaceNetworkInterfaceSecurityGroups(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (res ReplaceNetworkInterfaceSecurityGroupsRes, err error) {
+func (c *Client) sendReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (res *NetworkInterface, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -17879,12 +17879,12 @@ func (c *Client) sendReplaceNetworkInterfaceSecurityGroups(ctx context.Context, 
 // is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 //
 // POST /api/v2/instances/{instanceId}:rescue
-func (c *Client) RescueInstance(ctx context.Context, params RescueInstanceParams) (RescueInstanceRes, error) {
+func (c *Client) RescueInstance(ctx context.Context, params RescueInstanceParams) (*RescueInstanceResponseBody, error) {
 	res, err := c.sendRescueInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRescueInstance(ctx context.Context, params RescueInstanceParams) (res RescueInstanceRes, err error) {
+func (c *Client) sendRescueInstance(ctx context.Context, params RescueInstanceParams) (res *RescueInstanceResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("rescue-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18021,12 +18021,12 @@ func (c *Client) sendRescueInstance(ctx context.Context, params RescueInstancePa
 // has been removed or stopped inside the instance.
 //
 // POST /api/v2/instances/{instanceId}:resetPassword
-func (c *Client) ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (ResetInstancePasswordRes, error) {
+func (c *Client) ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (*ResetInstancePasswordResponseBody, error) {
 	res, err := c.sendResetInstancePassword(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (res ResetInstancePasswordRes, err error) {
+func (c *Client) sendResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (res *ResetInstancePasswordResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -18173,14 +18173,14 @@ func (c *Client) sendResetInstancePassword(ctx context.Context, request Password
 // before anything is ordered: fewer network interfaces than are attached with 409
 // `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409
 // `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP
-// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `meta.elastic_ip_id`. The request returns 202
-// with the instance and the Checkout Session for the change, including for metered terms. The instance
-// keeps its usage type and period, priced with the target type's matching option; a target type
-// without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began
-// with a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing
-// accepts the order. Do not submit the change again after paying. After an uncertain response, look
-// the Checkout Session up in Billing before submitting again.
+// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns
+// 202 with the instance and the Checkout Session for the change, including for metered terms. The
+// instance keeps its usage type and period, priced with the target type's matching option; a target
+// type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that
+// began with a trial grant, the subscription has to stay within the plans and quantities of the trial
+// offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once
+// Billing accepts the order. Do not submit the change again after paying. After an uncertain response,
+// look the Checkout Session up in Billing before submitting again.
 //
 // The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is
 // canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY`
@@ -18191,12 +18191,12 @@ func (c *Client) sendResetInstancePassword(ctx context.Context, request Password
 // resize.
 //
 // POST /api/v2/instances/{instanceId}:resize
-func (c *Client) ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (ResizeInstanceRes, error) {
+func (c *Client) ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (*ResizeInstanceResponseBody, error) {
 	res, err := c.sendResizeInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (res ResizeInstanceRes, err error) {
+func (c *Client) sendResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (res *ResizeInstanceResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -18353,12 +18353,12 @@ func (c *Client) sendResizeInstance(ctx context.Context, request *ResizeInstance
 // limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 //
 // POST /api/v2/volumes/{volumeId}:resize
-func (c *Client) ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (ResizeVolumeRes, error) {
+func (c *Client) ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (*VolumeChangeResponseBody, error) {
 	res, err := c.sendResizeVolume(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (res ResizeVolumeRes, err error) {
+func (c *Client) sendResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (res *VolumeChangeResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -18514,12 +18514,12 @@ func (c *Client) sendResizeVolume(ctx context.Context, request *ResizeVolumeRequ
 // otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
 //
 // POST /api/v2/volumes/{volumeId}:retype
-func (c *Client) RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (RetypeVolumeRes, error) {
+func (c *Client) RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (*VolumeChangeResponseBody, error) {
 	res, err := c.sendRetypeVolume(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (res RetypeVolumeRes, err error) {
+func (c *Client) sendRetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (res *VolumeChangeResponseBody, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -18673,12 +18673,12 @@ func (c *Client) sendRetypeVolume(ctx context.Context, request *RetypeVolumeRequ
 // which is `reverting` until the revert is complete.
 //
 // POST /api/v2/volumes/{volumeId}:revert
-func (c *Client) RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (RevertVolumeRes, error) {
+func (c *Client) RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (*VolumeResource, error) {
 	res, err := c.sendRevertVolume(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (res RevertVolumeRes, err error) {
+func (c *Client) sendRevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (res *VolumeResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -19000,12 +19000,12 @@ func (c *Client) sendRunInstanceCommand(ctx context.Context, request *RunInstanc
 // later.
 //
 // POST /api/v2/instances/{instanceId}:start
-func (c *Client) StartInstance(ctx context.Context, params StartInstanceParams) (StartInstanceRes, error) {
+func (c *Client) StartInstance(ctx context.Context, params StartInstanceParams) (*Instance, error) {
 	res, err := c.sendStartInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendStartInstance(ctx context.Context, params StartInstanceParams) (res StartInstanceRes, err error) {
+func (c *Client) sendStartInstance(ctx context.Context, params StartInstanceParams) (res *Instance, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("start-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -19143,12 +19143,12 @@ func (c *Client) sendStartInstance(ctx context.Context, params StartInstancePara
 // have network interfaces and volumes attached and detached; rescuing it needs it running.
 //
 // POST /api/v2/instances/{instanceId}:stop
-func (c *Client) StopInstance(ctx context.Context, params StopInstanceParams) (StopInstanceRes, error) {
+func (c *Client) StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error) {
 	res, err := c.sendStopInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendStopInstance(ctx context.Context, params StopInstanceParams) (res StopInstanceRes, err error) {
+func (c *Client) sendStopInstance(ctx context.Context, params StopInstanceParams) (res *Instance, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("stop-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -19279,12 +19279,12 @@ func (c *Client) sendStopInstance(ctx context.Context, params StopInstanceParams
 // instance is `unrescuing` until then.
 //
 // POST /api/v2/instances/{instanceId}:unrescue
-func (c *Client) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (UnrescueInstanceRes, error) {
+func (c *Client) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (*Instance, error) {
 	res, err := c.sendUnrescueInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendUnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (res UnrescueInstanceRes, err error) {
+func (c *Client) sendUnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (res *Instance, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("unrescue-instance"),
 		semconv.HTTPRequestMethodKey.String("POST"),

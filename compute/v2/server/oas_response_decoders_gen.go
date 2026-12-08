@@ -13,7 +13,7 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func decodeAcceptVirtualPrivateCloudPeeringResponse(resp *http.Response) (res AcceptVirtualPrivateCloudPeeringRes, _ error) {
+func decodeAcceptVirtualPrivateCloudPeeringResponse(resp *http.Response) (res *VirtualPrivateCloudPeeringResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -59,41 +59,6 @@ func decodeAcceptVirtualPrivateCloudPeeringResponse(resp *http.Response) (res Ac
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -140,7 +105,7 @@ func decodeAcceptVirtualPrivateCloudPeeringResponse(resp *http.Response) (res Ac
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAssociateElasticIPResponse(resp *http.Response) (res AssociateElasticIPRes, _ error) {
+func decodeAssociateElasticIPResponse(resp *http.Response) (res *ElasticIp, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -186,41 +151,6 @@ func decodeAssociateElasticIPResponse(resp *http.Response) (res AssociateElastic
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -267,7 +197,7 @@ func decodeAssociateElasticIPResponse(resp *http.Response) (res AssociateElastic
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAssociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response) (res AssociateVirtualPrivateCloudIpv6CidrBlockRes, _ error) {
+func decodeAssociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response) (res *AssociateIpv6CidrBlockResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -313,41 +243,6 @@ func decodeAssociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -394,7 +289,7 @@ func decodeAssociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAttachInstanceNetworkInterfaceResponse(resp *http.Response) (res AttachInstanceNetworkInterfaceRes, _ error) {
+func decodeAttachInstanceNetworkInterfaceResponse(resp *http.Response) (res *NetworkInterface, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -440,41 +335,6 @@ func decodeAttachInstanceNetworkInterfaceResponse(resp *http.Response) (res Atta
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -521,7 +381,7 @@ func decodeAttachInstanceNetworkInterfaceResponse(resp *http.Response) (res Atta
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAttachInstanceVolumeResponse(resp *http.Response) (res AttachInstanceVolumeRes, _ error) {
+func decodeAttachInstanceVolumeResponse(resp *http.Response) (res *VolumeResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -567,41 +427,6 @@ func decodeAttachInstanceVolumeResponse(resp *http.Response) (res AttachInstance
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -648,7 +473,7 @@ func decodeAttachInstanceVolumeResponse(resp *http.Response) (res AttachInstance
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeChangeElasticIPBandwidthResponse(resp *http.Response) (res ChangeElasticIPBandwidthRes, _ error) {
+func decodeChangeElasticIPBandwidthResponse(resp *http.Response) (res *ElasticIpChangeResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -694,41 +519,6 @@ func decodeChangeElasticIPBandwidthResponse(resp *http.Response) (res ChangeElas
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -775,7 +565,7 @@ func decodeChangeElasticIPBandwidthResponse(resp *http.Response) (res ChangeElas
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeChangeElasticIPChargeTypeResponse(resp *http.Response) (res ChangeElasticIPChargeTypeRes, _ error) {
+func decodeChangeElasticIPChargeTypeResponse(resp *http.Response) (res *ElasticIp, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -821,41 +611,6 @@ func decodeChangeElasticIPChargeTypeResponse(resp *http.Response) (res ChangeEla
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -902,7 +657,7 @@ func decodeChangeElasticIPChargeTypeResponse(resp *http.Response) (res ChangeEla
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateElasticIPResponse(resp *http.Response) (res CreateElasticIPRes, _ error) {
+func decodeCreateElasticIPResponse(resp *http.Response) (res *CreateElasticIpResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -948,41 +703,6 @@ func decodeCreateElasticIPResponse(resp *http.Response) (res CreateElasticIPRes,
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -1029,7 +749,7 @@ func decodeCreateElasticIPResponse(resp *http.Response) (res CreateElasticIPRes,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateInstanceResponse(resp *http.Response) (res CreateInstanceRes, _ error) {
+func decodeCreateInstanceResponse(resp *http.Response) (res *CreateInstanceResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -1070,41 +790,6 @@ func decodeCreateInstanceResponse(resp *http.Response) (res CreateInstanceRes, _
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -1607,7 +1292,7 @@ func decodeCreateNetworkInterfaceAddressResponse(resp *http.Response) (res *Netw
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreatePrivateImageResponse(resp *http.Response) (res CreatePrivateImageRes, _ error) {
+func decodeCreatePrivateImageResponse(resp *http.Response) (res *CreatePrivateImageResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -1648,41 +1333,6 @@ func decodeCreatePrivateImageResponse(resp *http.Response) (res CreatePrivateIma
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -2286,7 +1936,7 @@ func decodeCreateVirtualPrivateCloudSubnetResponse(resp *http.Response) (res *Vi
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateVolumeResponse(resp *http.Response) (res CreateVolumeRes, _ error) {
+func decodeCreateVolumeResponse(resp *http.Response) (res *CreateVolumeResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2332,41 +1982,6 @@ func decodeCreateVolumeResponse(resp *http.Response) (res CreateVolumeRes, _ err
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -2413,7 +2028,7 @@ func decodeCreateVolumeResponse(resp *http.Response) (res CreateVolumeRes, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateVolumeBackupResponse(resp *http.Response) (res CreateVolumeBackupRes, _ error) {
+func decodeCreateVolumeBackupResponse(resp *http.Response) (res *CreateVolumeBackupResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2459,41 +2074,6 @@ func decodeCreateVolumeBackupResponse(resp *http.Response) (res CreateVolumeBack
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -2540,7 +2120,7 @@ func decodeCreateVolumeBackupResponse(resp *http.Response) (res CreateVolumeBack
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateVolumeSnapshotResponse(resp *http.Response) (res CreateVolumeSnapshotRes, _ error) {
+func decodeCreateVolumeSnapshotResponse(resp *http.Response) (res *CreateVolumeSnapshotResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2586,41 +2166,6 @@ func decodeCreateVolumeSnapshotResponse(resp *http.Response) (res CreateVolumeSn
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -2667,7 +2212,7 @@ func decodeCreateVolumeSnapshotResponse(resp *http.Response) (res CreateVolumeSn
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteElasticIPResponse(resp *http.Response) (res DeleteElasticIPRes, _ error) {
+func decodeDeleteElasticIPResponse(resp *http.Response) (res *DeleteElasticIpResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2713,41 +2258,6 @@ func decodeDeleteElasticIPResponse(resp *http.Response) (res DeleteElasticIPRes,
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -2794,7 +2304,7 @@ func decodeDeleteElasticIPResponse(resp *http.Response) (res DeleteElasticIPRes,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteInstanceResponse(resp *http.Response) (res DeleteInstanceRes, _ error) {
+func decodeDeleteInstanceResponse(resp *http.Response) (res *DeleteInstanceResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2835,41 +2345,6 @@ func decodeDeleteInstanceResponse(resp *http.Response) (res DeleteInstanceRes, _
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -3023,7 +2498,7 @@ func decodeDeleteLaunchTemplateVersionResponse(resp *http.Response) (res *Delete
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteNetworkInterfaceResponse(resp *http.Response) (res DeleteNetworkInterfaceRes, _ error) {
+func decodeDeleteNetworkInterfaceResponse(resp *http.Response) (res *NetworkInterface, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -3064,41 +2539,6 @@ func decodeDeleteNetworkInterfaceResponse(resp *http.Response) (res DeleteNetwor
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -3242,7 +2682,7 @@ func decodeDeleteNetworkInterfaceAddressResponse(resp *http.Response) (res *Netw
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeletePrivateImageResponse(resp *http.Response) (res DeletePrivateImageRes, _ error) {
+func decodeDeletePrivateImageResponse(resp *http.Response) (res *DeletePrivateImageResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -3283,41 +2723,6 @@ func decodeDeletePrivateImageResponse(resp *http.Response) (res DeletePrivateIma
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -3471,7 +2876,7 @@ func decodeDeleteSecurityGroupRuleResponse(resp *http.Response) (res *DeleteSecu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteVirtualPrivateCloudResponse(resp *http.Response) (res DeleteVirtualPrivateCloudRes, _ error) {
+func decodeDeleteVirtualPrivateCloudResponse(resp *http.Response) (res *VirtualPrivateCloud, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -3512,41 +2917,6 @@ func decodeDeleteVirtualPrivateCloudResponse(resp *http.Response) (res DeleteVir
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -3598,7 +2968,7 @@ func decodeDeleteVirtualPrivateCloudResponse(resp *http.Response) (res DeleteVir
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteVirtualPrivateCloudPeeringResponse(resp *http.Response) (res DeleteVirtualPrivateCloudPeeringRes, _ error) {
+func decodeDeleteVirtualPrivateCloudPeeringResponse(resp *http.Response) (res *VirtualPrivateCloudPeeringResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -3639,41 +3009,6 @@ func decodeDeleteVirtualPrivateCloudPeeringResponse(resp *http.Response) (res De
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -3827,7 +3162,7 @@ func decodeDeleteVirtualPrivateCloudSubnetResponse(resp *http.Response) (res *De
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteVolumeResponse(resp *http.Response) (res DeleteVolumeRes, _ error) {
+func decodeDeleteVolumeResponse(resp *http.Response) (res *DeleteVolumeResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -3873,41 +3208,6 @@ func decodeDeleteVolumeResponse(resp *http.Response) (res DeleteVolumeRes, _ err
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -3954,7 +3254,7 @@ func decodeDeleteVolumeResponse(resp *http.Response) (res DeleteVolumeRes, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteVolumeBackupResponse(resp *http.Response) (res DeleteVolumeBackupRes, _ error) {
+func decodeDeleteVolumeBackupResponse(resp *http.Response) (res *DeleteVolumeBackupResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4000,41 +3300,6 @@ func decodeDeleteVolumeBackupResponse(resp *http.Response) (res DeleteVolumeBack
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -4081,7 +3346,7 @@ func decodeDeleteVolumeBackupResponse(resp *http.Response) (res DeleteVolumeBack
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteVolumeSnapshotResponse(resp *http.Response) (res DeleteVolumeSnapshotRes, _ error) {
+func decodeDeleteVolumeSnapshotResponse(resp *http.Response) (res *DeleteVolumeSnapshotResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4127,41 +3392,6 @@ func decodeDeleteVolumeSnapshotResponse(resp *http.Response) (res DeleteVolumeSn
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -4208,7 +3438,7 @@ func decodeDeleteVolumeSnapshotResponse(resp *http.Response) (res DeleteVolumeSn
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDetachInstanceNetworkInterfaceResponse(resp *http.Response) (res DetachInstanceNetworkInterfaceRes, _ error) {
+func decodeDetachInstanceNetworkInterfaceResponse(resp *http.Response) (res *NetworkInterface, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4254,41 +3484,6 @@ func decodeDetachInstanceNetworkInterfaceResponse(resp *http.Response) (res Deta
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -4335,7 +3530,7 @@ func decodeDetachInstanceNetworkInterfaceResponse(resp *http.Response) (res Deta
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDetachInstanceVolumeResponse(resp *http.Response) (res DetachInstanceVolumeRes, _ error) {
+func decodeDetachInstanceVolumeResponse(resp *http.Response) (res *VolumeResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4381,41 +3576,6 @@ func decodeDetachInstanceVolumeResponse(resp *http.Response) (res DetachInstance
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -4462,7 +3622,7 @@ func decodeDetachInstanceVolumeResponse(resp *http.Response) (res DetachInstance
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDisassociateElasticIPResponse(resp *http.Response) (res DisassociateElasticIPRes, _ error) {
+func decodeDisassociateElasticIPResponse(resp *http.Response) (res *ElasticIp, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4508,41 +3668,6 @@ func decodeDisassociateElasticIPResponse(resp *http.Response) (res DisassociateE
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -4589,7 +3714,7 @@ func decodeDisassociateElasticIPResponse(resp *http.Response) (res DisassociateE
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDisassociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response) (res DisassociateVirtualPrivateCloudIpv6CidrBlockRes, _ error) {
+func decodeDisassociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Response) (res *VirtualPrivateCloud, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -4630,41 +3755,6 @@ func decodeDisassociateVirtualPrivateCloudIpv6CidrBlockResponse(resp *http.Respo
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -9767,7 +8857,7 @@ func decodeListVolumesResponse(resp *http.Response) (res *VolumeListResponseBody
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRebootInstanceResponse(resp *http.Response) (res RebootInstanceRes, _ error) {
+func decodeRebootInstanceResponse(resp *http.Response) (res *Instance, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -9813,41 +8903,6 @@ func decodeRebootInstanceResponse(resp *http.Response) (res RebootInstanceRes, _
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -9894,7 +8949,7 @@ func decodeRebootInstanceResponse(resp *http.Response) (res RebootInstanceRes, _
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRebuildInstanceResponse(resp *http.Response) (res RebuildInstanceRes, _ error) {
+func decodeRebuildInstanceResponse(resp *http.Response) (res *RebuildInstanceResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -9940,41 +8995,6 @@ func decodeRebuildInstanceResponse(resp *http.Response) (res RebuildInstanceRes,
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10021,7 +9041,7 @@ func decodeRebuildInstanceResponse(resp *http.Response) (res RebuildInstanceRes,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRejectVirtualPrivateCloudPeeringResponse(resp *http.Response) (res RejectVirtualPrivateCloudPeeringRes, _ error) {
+func decodeRejectVirtualPrivateCloudPeeringResponse(resp *http.Response) (res *VirtualPrivateCloudPeeringResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -10067,41 +9087,6 @@ func decodeRejectVirtualPrivateCloudPeeringResponse(resp *http.Response) (res Re
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10148,7 +9133,7 @@ func decodeRejectVirtualPrivateCloudPeeringResponse(resp *http.Response) (res Re
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeReplaceNetworkInterfaceSecurityGroupsResponse(resp *http.Response) (res ReplaceNetworkInterfaceSecurityGroupsRes, _ error) {
+func decodeReplaceNetworkInterfaceSecurityGroupsResponse(resp *http.Response) (res *NetworkInterface, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10194,41 +9179,6 @@ func decodeReplaceNetworkInterfaceSecurityGroupsResponse(resp *http.Response) (r
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10275,7 +9225,7 @@ func decodeReplaceNetworkInterfaceSecurityGroupsResponse(resp *http.Response) (r
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRescueInstanceResponse(resp *http.Response) (res RescueInstanceRes, _ error) {
+func decodeRescueInstanceResponse(resp *http.Response) (res *RescueInstanceResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10321,41 +9271,6 @@ func decodeRescueInstanceResponse(resp *http.Response) (res RescueInstanceRes, _
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10402,7 +9317,7 @@ func decodeRescueInstanceResponse(resp *http.Response) (res RescueInstanceRes, _
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeResetInstancePasswordResponse(resp *http.Response) (res ResetInstancePasswordRes, _ error) {
+func decodeResetInstancePasswordResponse(resp *http.Response) (res *ResetInstancePasswordResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -10439,41 +9354,6 @@ func decodeResetInstancePasswordResponse(resp *http.Response) (res ResetInstance
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10520,7 +9400,7 @@ func decodeResetInstancePasswordResponse(resp *http.Response) (res ResetInstance
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeResizeInstanceResponse(resp *http.Response) (res ResizeInstanceRes, _ error) {
+func decodeResizeInstanceResponse(resp *http.Response) (res *ResizeInstanceResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10566,41 +9446,6 @@ func decodeResizeInstanceResponse(resp *http.Response) (res ResizeInstanceRes, _
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10647,7 +9492,7 @@ func decodeResizeInstanceResponse(resp *http.Response) (res ResizeInstanceRes, _
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeResizeVolumeResponse(resp *http.Response) (res ResizeVolumeRes, _ error) {
+func decodeResizeVolumeResponse(resp *http.Response) (res *VolumeChangeResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10693,41 +9538,6 @@ func decodeResizeVolumeResponse(resp *http.Response) (res ResizeVolumeRes, _ err
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10774,7 +9584,7 @@ func decodeResizeVolumeResponse(resp *http.Response) (res ResizeVolumeRes, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRetypeVolumeResponse(resp *http.Response) (res RetypeVolumeRes, _ error) {
+func decodeRetypeVolumeResponse(resp *http.Response) (res *VolumeChangeResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10820,41 +9630,6 @@ func decodeRetypeVolumeResponse(resp *http.Response) (res RetypeVolumeRes, _ err
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ErrorStatusCode, err error) {
@@ -10901,7 +9676,7 @@ func decodeRetypeVolumeResponse(resp *http.Response) (res RetypeVolumeRes, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRevertVolumeResponse(resp *http.Response) (res RevertVolumeRes, _ error) {
+func decodeRevertVolumeResponse(resp *http.Response) (res *VolumeResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -10942,41 +9717,6 @@ func decodeRevertVolumeResponse(resp *http.Response) (res RevertVolumeRes, _ err
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -11111,7 +9851,7 @@ func decodeRunInstanceCommandResponse(resp *http.Response) (res *RunInstanceComm
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStartInstanceResponse(resp *http.Response) (res StartInstanceRes, _ error) {
+func decodeStartInstanceResponse(resp *http.Response) (res *Instance, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -11152,41 +9892,6 @@ func decodeStartInstanceResponse(resp *http.Response) (res StartInstanceRes, _ e
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -11238,7 +9943,7 @@ func decodeStartInstanceResponse(resp *http.Response) (res StartInstanceRes, _ e
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStopInstanceResponse(resp *http.Response) (res StopInstanceRes, _ error) {
+func decodeStopInstanceResponse(resp *http.Response) (res *Instance, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -11279,41 +9984,6 @@ func decodeStopInstanceResponse(resp *http.Response) (res StopInstanceRes, _ err
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:
@@ -11365,7 +10035,7 @@ func decodeStopInstanceResponse(resp *http.Response) (res StopInstanceRes, _ err
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeUnrescueInstanceResponse(resp *http.Response) (res UnrescueInstanceRes, _ error) {
+func decodeUnrescueInstanceResponse(resp *http.Response) (res *Instance, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -11406,41 +10076,6 @@ func decodeUnrescueInstanceResponse(resp *http.Response) (res UnrescueInstanceRe
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	case 409:
-		// Code 409.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response Error
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
 			}
 			return &response, nil
 		default:

@@ -40,6 +40,13 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 // project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it
 // was created with.
 //
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser without a project.
+//   - 404: An event was not found.
+//
 // POST /api/v1/account/realtime/tickets
 func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -123,8 +130,9 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 					Security:         "AccessTokenAuth",
 					Err:              err,
 				}
-				defer recordError("Security:AccessTokenAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:AccessTokenAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -151,8 +159,9 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -174,7 +183,7 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 		}
 	}()
 
-	var response CreateAccountRealtimeTicketRes
+	var response *RealtimeTicket
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -190,7 +199,7 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 		type (
 			Request  = *RealtimeTicketRequest
 			Params   = struct{}
-			Response = CreateAccountRealtimeTicketRes
+			Response = *RealtimeTicket
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -209,8 +218,19 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 		response, err = s.h.CreateAccountRealtimeTicket(ctx, request)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -227,6 +247,11 @@ func (s *Server) handleCreateAccountRealtimeTicketRequest(args [0]string, argsEs
 //
 // Creates an event with its first version in one of the project's namespaces. The first segment of the
 // name is that namespace, followed by at least a resource and an action.
+//
+// Errors:
+//
+//   - 404: The project has no namespace named by the first segment.
+//   - 409: An event with this name already exists in the project.
 //
 // POST /api/v1/events
 func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -311,8 +336,9 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -339,8 +365,9 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -362,7 +389,7 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response CreateEventRes
+	var response *EventResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -378,7 +405,7 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 		type (
 			Request  = *CreateEventRequest
 			Params   = struct{}
-			Response = CreateEventRes
+			Response = *EventResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -397,8 +424,19 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 		response, err = s.h.CreateEvent(ctx, request)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -416,6 +454,11 @@ func (s *Server) handleCreateEventRequest(args [0]string, argsEscaped bool, w ht
 // Adds a version to an existing event. The version number must be greater than every existing version.
 // A version number's schema may gain optional properties, but it may not remove or change existing
 // ones; use a new version for a breaking change.
+//
+// Errors:
+//
+//   - 404: Event not found.
+//   - 409: The version already exists or conflicts with an earlier version.
 //
 // POST /api/v1/events/{eventName}/versions
 func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -500,8 +543,9 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -528,8 +572,9 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -561,7 +606,7 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 		}
 	}()
 
-	var response CreateEventVersionRes
+	var response *EventVersion
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -582,7 +627,7 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = *CreateVersionRequest
 			Params   = CreateEventVersionParams
-			Response = CreateEventVersionRes
+			Response = *EventVersion
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -601,8 +646,19 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 		response, err = s.h.CreateEventVersion(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -619,6 +675,11 @@ func (s *Server) handleCreateEventVersionRequest(args [1]string, argsEscaped boo
 //
 // Creates a namespace in the current project. Its name is a single segment, unique within the project;
 // names reserved for the platform are rejected.
+//
+// Errors:
+//
+//   - 403: The name is reserved for the platform.
+//   - 409: A namespace with this name already exists in the project.
 //
 // POST /api/v1/namespaces
 func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -703,8 +764,9 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -731,8 +793,9 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -754,7 +817,7 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 		}
 	}()
 
-	var response CreateNamespaceRes
+	var response *NamespaceResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -770,7 +833,7 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = *CreateNamespaceRequest
 			Params   = struct{}
-			Response = CreateNamespaceRes
+			Response = *NamespaceResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -789,8 +852,19 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.CreateNamespace(ctx, request)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -812,6 +886,13 @@ func (s *Server) handleCreateNamespaceRequest(args [0]string, argsEscaped bool, 
 // the caller's current permissions allow, which may be limited to some resources or to none. The
 // caller must still be a member of the project. The ticket lives no longer than the scoped token it
 // was created with. It is not a bearer token for other APIs.
+//
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser.
+//   - 404: An event was not found.
 //
 // POST /api/v1/realtime/tickets
 func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -896,8 +977,9 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -924,8 +1006,9 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -947,7 +1030,7 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 		}
 	}()
 
-	var response CreateRealtimeTicketRes
+	var response *RealtimeTicket
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -963,7 +1046,7 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 		type (
 			Request  = *RealtimeTicketRequest
 			Params   = struct{}
-			Response = CreateRealtimeTicketRes
+			Response = *RealtimeTicket
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -982,8 +1065,19 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 		response, err = s.h.CreateRealtimeTicket(ctx, request)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1000,6 +1094,12 @@ func (s *Server) handleCreateRealtimeTicketRequest(args [0]string, argsEscaped b
 //
 // Deletes one of the project's namespaces together with every event and version in it. Publishing or
 // subscribing to those events fails from then on. Platform namespaces cannot be deleted.
+//
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
+//   - 409: An event was created in the namespace while it was being deleted; retry.
 //
 // DELETE /api/v1/namespaces/{namespaceName}
 func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1084,8 +1184,9 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -1112,8 +1213,9 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1130,7 +1232,7 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response DeleteNamespaceRes
+	var response *DeleteNamespaceNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1151,7 +1253,7 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = DeleteNamespaceParams
-			Response = DeleteNamespaceRes
+			Response = *DeleteNamespaceNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1162,16 +1264,27 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 			mreq,
 			unpackDeleteNamespaceParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.DeleteNamespace(ctx, params)
+				err = s.h.DeleteNamespace(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.DeleteNamespace(ctx, params)
+		err = s.h.DeleteNamespace(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1187,6 +1300,8 @@ func (s *Server) handleDeleteNamespaceRequest(args [1]string, argsEscaped bool, 
 // handleGetEventRequest handles get-event operation.
 //
 // Returns the event and every version, newest first.
+//
+// Returns 404: Event not found.
 //
 // GET /api/v1/events/{eventName}
 func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1271,8 +1386,9 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -1299,8 +1415,9 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1317,7 +1434,7 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 
 	var rawBody []byte
 
-	var response GetEventRes
+	var response *EventDetail
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1338,7 +1455,7 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 		type (
 			Request  = struct{}
 			Params   = GetEventParams
-			Response = GetEventRes
+			Response = *EventDetail
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1357,8 +1474,19 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 		response, err = s.h.GetEvent(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1374,6 +1502,8 @@ func (s *Server) handleGetEventRequest(args [1]string, argsEscaped bool, w http.
 // handleGetEventVersionRequest handles get-event-version operation.
 //
 // Returns one version of an event.
+//
+// Returns 404: Event or version not found.
 //
 // GET /api/v1/events/{eventName}/versions/{version}
 func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1458,8 +1588,9 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -1486,8 +1617,9 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1504,7 +1636,7 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response GetEventVersionRes
+	var response *EventVersion
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1529,7 +1661,7 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = GetEventVersionParams
-			Response = GetEventVersionRes
+			Response = *EventVersion
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1548,8 +1680,19 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.GetEventVersion(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1565,6 +1708,8 @@ func (s *Server) handleGetEventVersionRequest(args [2]string, argsEscaped bool, 
 // handleGetNamespaceRequest handles get-namespace operation.
 //
 // Returns a platform namespace or one of the project's own.
+//
+// Returns 404: Namespace not found.
 //
 // GET /api/v1/namespaces/{namespaceName}
 func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1649,8 +1794,9 @@ func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w h
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -1677,8 +1823,9 @@ func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w h
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1695,7 +1842,7 @@ func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response GetNamespaceRes
+	var response *NamespaceResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1716,7 +1863,7 @@ func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = GetNamespaceParams
-			Response = GetNamespaceRes
+			Response = *NamespaceResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1735,8 +1882,19 @@ func (s *Server) handleGetNamespaceRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.GetNamespace(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1836,8 +1994,9 @@ func (s *Server) handleListEventsRequest(args [0]string, argsEscaped bool, w htt
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -1864,8 +2023,9 @@ func (s *Server) handleListEventsRequest(args [0]string, argsEscaped bool, w htt
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1882,7 +2042,7 @@ func (s *Server) handleListEventsRequest(args [0]string, argsEscaped bool, w htt
 
 	var rawBody []byte
 
-	var response ListEventsRes
+	var response *EventList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1919,7 +2079,7 @@ func (s *Server) handleListEventsRequest(args [0]string, argsEscaped bool, w htt
 		type (
 			Request  = struct{}
 			Params   = ListEventsParams
-			Response = ListEventsRes
+			Response = *EventList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1938,8 +2098,19 @@ func (s *Server) handleListEventsRequest(args [0]string, argsEscaped bool, w htt
 		response, err = s.h.ListEvents(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2040,8 +2211,9 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -2068,8 +2240,9 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2086,7 +2259,7 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response ListNamespacesRes
+	var response *NamespaceList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2119,7 +2292,7 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = ListNamespacesParams
-			Response = ListNamespacesRes
+			Response = *NamespaceList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2138,8 +2311,19 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.ListNamespaces(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2158,6 +2342,13 @@ func (s *Server) handleListNamespacesRequest(args [0]string, argsEscaped bool, w
 // rejected, none is published. The response carries the identity of each message in request order; it
 // does not mean a consumer received it. Only events defined by the current project can be published
 // here.
+//
+// Errors:
+//
+//   - 400: A payload does not match its version's schema.
+//   - 403: Current permission denied, or the event is in a platform namespace.
+//   - 404: Event or version not found.
+//   - 409: The event or version is archived.
 //
 // POST /api/v1/events:publish
 func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2242,8 +2433,9 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -2270,8 +2462,9 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2293,7 +2486,7 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 		}
 	}()
 
-	var response PublishEventsRes
+	var response *PublishResponse
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2309,7 +2502,7 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 		type (
 			Request  = *PublishRequest
 			Params   = struct{}
-			Response = PublishEventsRes
+			Response = *PublishResponse
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2328,8 +2521,19 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.PublishEvents(ctx, request)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2346,6 +2550,8 @@ func (s *Server) handlePublishEventsRequest(args [0]string, argsEscaped bool, w 
 //
 // Changes the description, tags, or status. Only the fields present in the request are changed. An
 // archived event stops accepting new messages; existing versions remain readable.
+//
+// Returns 404: Event not found.
 //
 // PATCH /api/v1/events/{eventName}
 func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2430,8 +2636,9 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -2458,8 +2665,9 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2491,7 +2699,7 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response UpdateEventRes
+	var response *EventResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2512,7 +2720,7 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = *UpdateEventRequest
 			Params   = UpdateEventParams
-			Response = UpdateEventRes
+			Response = *EventResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2531,8 +2739,19 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.UpdateEvent(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2550,6 +2769,11 @@ func (s *Server) handleUpdateEventRequest(args [1]string, argsEscaped bool, w ht
 // Changes the description or status of one of the project's namespaces. Only the fields present in the
 // request are changed. While a namespace is archived, its events cannot be created, published or
 // subscribed to; restoring it lifts that. Platform namespaces cannot be changed.
+//
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
 //
 // PATCH /api/v1/namespaces/{namespaceName}
 func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2634,8 +2858,9 @@ func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, 
 					Security:         "BearerAuth",
 					Err:              err,
 				}
-				defer recordError("Security:BearerAuth", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
 				return
 			}
 			if ok {
@@ -2662,8 +2887,9 @@ func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2695,7 +2921,7 @@ func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, 
 		}
 	}()
 
-	var response UpdateNamespaceRes
+	var response *NamespaceResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2716,7 +2942,7 @@ func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = *UpdateNamespaceRequest
 			Params   = UpdateNamespaceParams
-			Response = UpdateNamespaceRes
+			Response = *NamespaceResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2735,8 +2961,19 @@ func (s *Server) handleUpdateNamespaceRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.UpdateNamespace(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 

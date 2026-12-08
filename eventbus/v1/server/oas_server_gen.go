@@ -15,30 +15,52 @@ type Handler interface {
 	// project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it
 	// was created with.
 	//
+	// Errors:
+	//
+	//  - 400: The request names no events, too many events, or the same event twice.
+	//  - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+	//    browser without a project.
+	//  - 404: An event was not found.
+	//
 	// POST /api/v1/account/realtime/tickets
-	CreateAccountRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (CreateAccountRealtimeTicketRes, error)
+	CreateAccountRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (*RealtimeTicket, error)
 	// CreateEvent implements create-event operation.
 	//
 	// Creates an event with its first version in one of the project's namespaces. The first segment of the
 	// name is that namespace, followed by at least a resource and an action.
 	//
+	// Errors:
+	//
+	//  - 404: The project has no namespace named by the first segment.
+	//  - 409: An event with this name already exists in the project.
+	//
 	// POST /api/v1/events
-	CreateEvent(ctx context.Context, req *CreateEventRequest) (CreateEventRes, error)
+	CreateEvent(ctx context.Context, req *CreateEventRequest) (*EventResource, error)
 	// CreateEventVersion implements create-event-version operation.
 	//
 	// Adds a version to an existing event. The version number must be greater than every existing version.
 	// A version number's schema may gain optional properties, but it may not remove or change existing
 	// ones; use a new version for a breaking change.
 	//
+	// Errors:
+	//
+	//  - 404: Event not found.
+	//  - 409: The version already exists or conflicts with an earlier version.
+	//
 	// POST /api/v1/events/{eventName}/versions
-	CreateEventVersion(ctx context.Context, req *CreateVersionRequest, params CreateEventVersionParams) (CreateEventVersionRes, error)
+	CreateEventVersion(ctx context.Context, req *CreateVersionRequest, params CreateEventVersionParams) (*EventVersion, error)
 	// CreateNamespace implements create-namespace operation.
 	//
 	// Creates a namespace in the current project. Its name is a single segment, unique within the project;
 	// names reserved for the platform are rejected.
 	//
+	// Errors:
+	//
+	//  - 403: The name is reserved for the platform.
+	//  - 409: A namespace with this name already exists in the project.
+	//
 	// POST /api/v1/namespaces
-	CreateNamespace(ctx context.Context, req *CreateNamespaceRequest) (CreateNamespaceRes, error)
+	CreateNamespace(ctx context.Context, req *CreateNamespaceRequest) (*NamespaceResource, error)
 	// CreateRealtimeTicket implements create-realtime-ticket operation.
 	//
 	// Issues a short-lived ticket for the named events in the current project. For an event defined by the
@@ -49,46 +71,65 @@ type Handler interface {
 	// caller must still be a member of the project. The ticket lives no longer than the scoped token it
 	// was created with. It is not a bearer token for other APIs.
 	//
+	// Errors:
+	//
+	//  - 400: The request names no events, too many events, or the same event twice.
+	//  - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+	//    browser.
+	//  - 404: An event was not found.
+	//
 	// POST /api/v1/realtime/tickets
-	CreateRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (CreateRealtimeTicketRes, error)
+	CreateRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (*RealtimeTicket, error)
 	// DeleteNamespace implements delete-namespace operation.
 	//
 	// Deletes one of the project's namespaces together with every event and version in it. Publishing or
 	// subscribing to those events fails from then on. Platform namespaces cannot be deleted.
 	//
+	// Errors:
+	//
+	//  - 403: The namespace is a platform namespace.
+	//  - 404: Namespace not found.
+	//  - 409: An event was created in the namespace while it was being deleted; retry.
+	//
 	// DELETE /api/v1/namespaces/{namespaceName}
-	DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (DeleteNamespaceRes, error)
+	DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) error
 	// GetEvent implements get-event operation.
 	//
 	// Returns the event and every version, newest first.
 	//
+	// Returns 404: Event not found.
+	//
 	// GET /api/v1/events/{eventName}
-	GetEvent(ctx context.Context, params GetEventParams) (GetEventRes, error)
+	GetEvent(ctx context.Context, params GetEventParams) (*EventDetail, error)
 	// GetEventVersion implements get-event-version operation.
 	//
 	// Returns one version of an event.
 	//
+	// Returns 404: Event or version not found.
+	//
 	// GET /api/v1/events/{eventName}/versions/{version}
-	GetEventVersion(ctx context.Context, params GetEventVersionParams) (GetEventVersionRes, error)
+	GetEventVersion(ctx context.Context, params GetEventVersionParams) (*EventVersion, error)
 	// GetNamespace implements get-namespace operation.
 	//
 	// Returns a platform namespace or one of the project's own.
 	//
+	// Returns 404: Namespace not found.
+	//
 	// GET /api/v1/namespaces/{namespaceName}
-	GetNamespace(ctx context.Context, params GetNamespaceParams) (GetNamespaceRes, error)
+	GetNamespace(ctx context.Context, params GetNamespaceParams) (*NamespaceResource, error)
 	// ListEvents implements list-events operation.
 	//
 	// Returns the platform events and the project's own events. Ordered by name.
 	//
 	// GET /api/v1/events
-	ListEvents(ctx context.Context, params ListEventsParams) (ListEventsRes, error)
+	ListEvents(ctx context.Context, params ListEventsParams) (*EventList, error)
 	// ListNamespaces implements list-namespaces operation.
 	//
 	// Returns the platform namespaces followed by the project's own, each group ordered by name. Archived
 	// namespaces are omitted unless `include_archived` is true.
 	//
 	// GET /api/v1/namespaces
-	ListNamespaces(ctx context.Context, params ListNamespacesParams) (ListNamespacesRes, error)
+	ListNamespaces(ctx context.Context, params ListNamespacesParams) (*NamespaceList, error)
 	// PublishEvents implements publish-events operation.
 	//
 	// Validates every message against its selected version and publishes the batch. If any message is
@@ -96,23 +137,41 @@ type Handler interface {
 	// does not mean a consumer received it. Only events defined by the current project can be published
 	// here.
 	//
+	// Errors:
+	//
+	//  - 400: A payload does not match its version's schema.
+	//  - 403: Current permission denied, or the event is in a platform namespace.
+	//  - 404: Event or version not found.
+	//  - 409: The event or version is archived.
+	//
 	// POST /api/v1/events:publish
-	PublishEvents(ctx context.Context, req *PublishRequest) (PublishEventsRes, error)
+	PublishEvents(ctx context.Context, req *PublishRequest) (*PublishResponse, error)
 	// UpdateEvent implements update-event operation.
 	//
 	// Changes the description, tags, or status. Only the fields present in the request are changed. An
 	// archived event stops accepting new messages; existing versions remain readable.
 	//
+	// Returns 404: Event not found.
+	//
 	// PATCH /api/v1/events/{eventName}
-	UpdateEvent(ctx context.Context, req *UpdateEventRequest, params UpdateEventParams) (UpdateEventRes, error)
+	UpdateEvent(ctx context.Context, req *UpdateEventRequest, params UpdateEventParams) (*EventResource, error)
 	// UpdateNamespace implements update-namespace operation.
 	//
 	// Changes the description or status of one of the project's namespaces. Only the fields present in the
 	// request are changed. While a namespace is archived, its events cannot be created, published or
 	// subscribed to; restoring it lifts that. Platform namespaces cannot be changed.
 	//
+	// Errors:
+	//
+	//  - 403: The namespace is a platform namespace.
+	//  - 404: Namespace not found.
+	//
 	// PATCH /api/v1/namespaces/{namespaceName}
-	UpdateNamespace(ctx context.Context, req *UpdateNamespaceRequest, params UpdateNamespaceParams) (UpdateNamespaceRes, error)
+	UpdateNamespace(ctx context.Context, req *UpdateNamespaceRequest, params UpdateNamespaceParams) (*NamespaceResource, error)
+	// NewError creates *ErrorStatusCode from error returned by handler.
+	//
+	// Used for common default response.
+	NewError(ctx context.Context, err error) *ErrorStatusCode
 }
 
 // Server implements http server based on OpenAPI v3 specification and

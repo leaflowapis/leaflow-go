@@ -14,41 +14,41 @@ type Handler interface {
 	// Idempotency-Key after a timeout. Acceptance is not confirmation of payment or instance delivery.
 	//
 	// POST /api/v1/purchases
-	CreatePurchase(ctx context.Context, req *PurchaseCreate, params CreatePurchaseParams) (CreatePurchaseRes, error)
+	CreatePurchase(ctx context.Context, req *PurchaseCreate, params CreatePurchaseParams) (*Purchase, error)
 	// GetCancellationRefundProgress implements get-cancellation-refund-progress operation.
 	//
 	// Returns cancellation and refund progress for the specified instance. Unknown refund amounts and
 	// currencies are null. A completed cancellation does not confirm that money has been returned.
 	//
 	// GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (GetCancellationRefundProgressRes, error)
+	GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (*RefundProgress, error)
 	// GetInstance implements get-instance operation.
 	//
 	// Returns an instance and its most recently observed status.
 	//
 	// GET /api/v1/instances/{instanceId}
-	GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error)
+	GetInstance(ctx context.Context, params GetInstanceParams) (*Instance, error)
 	// GetInstanceOperation implements get-instance-operation operation.
 	//
 	// Returns management progress for the specified instance. Unknown progress is not confirmation of
 	// success; do not repeat an operation solely because its outcome is unknown.
 	//
 	// GET /api/v1/instances/{instanceId}/operations/{operationId}
-	GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (GetInstanceOperationRes, error)
+	GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (*ManagementOperation, error)
 	// GetPurchase implements get-purchase operation.
 	//
 	// Returns purchase, delivery and Billing progress. Payment and instance delivery may finish at
 	// different times.
 	//
 	// GET /api/v1/purchases/{purchaseId}
-	GetPurchase(ctx context.Context, params GetPurchaseParams) (GetPurchaseRes, error)
+	GetPurchase(ctx context.Context, params GetPurchaseParams) (*Purchase, error)
 	// ListInstances implements list-instances operation.
 	//
 	// Lists the current project's instances in the requested region. Pagination uses page and page_size;
 	// total_count is returned when known.
 	//
 	// GET /api/v1/instances
-	ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error)
+	ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceList, error)
 	// ListPlans implements list-plans operation.
 	//
 	// Lists one plan per provider plan ID in the requested region. The default response preserves the
@@ -56,26 +56,30 @@ type Handler interface {
 	// for explicit billing-period selection. Archived snapshot prices are never offered for purchase.
 	//
 	// GET /api/v1/catalog/plans
-	ListPlans(ctx context.Context, params ListPlansParams) (ListPlansRes, error)
+	ListPlans(ctx context.Context, params ListPlansParams) (*Catalog, error)
 	// RebootInstance implements reboot-instance operation.
 	//
 	// Reboots an existing instance. Returns an operation to poll; an unchanged Running status does not
 	// confirm completion.
 	//
 	// POST /api/v1/instances/{instanceId}:reboot
-	RebootInstance(ctx context.Context, req *RebootInstance, params RebootInstanceParams) (RebootInstanceRes, error)
+	RebootInstance(ctx context.Context, req *RebootInstance, params RebootInstanceParams) (*ManagementOperation, error)
 	// StartInstance implements start-instance operation.
 	//
 	// Starts an existing instance. Returns an operation to poll; acceptance is not completion.
 	//
 	// POST /api/v1/instances/{instanceId}:start
-	StartInstance(ctx context.Context, req *StartInstance, params StartInstanceParams) (StartInstanceRes, error)
+	StartInstance(ctx context.Context, req *StartInstance, params StartInstanceParams) (*ManagementOperation, error)
 	// StopInstance implements stop-instance operation.
 	//
 	// Stops an existing instance. Returns an operation to poll; acceptance is not completion.
 	//
 	// POST /api/v1/instances/{instanceId}:stop
-	StopInstance(ctx context.Context, req *StopInstance, params StopInstanceParams) (StopInstanceRes, error)
+	StopInstance(ctx context.Context, req *StopInstance, params StopInstanceParams) (*ManagementOperation, error)
+	// NewError creates *ErrorStatusCode from error returned by handler.
+	//
+	// Used for common default response.
+	NewError(ctx context.Context, err error) *ErrorStatusCode
 }
 
 // Server implements http server based on OpenAPI v3 specification and

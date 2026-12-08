@@ -21,7 +21,7 @@ var _ Handler = UnimplementedHandler{}
 // `pending` refuses both methods.
 //
 // POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept
-func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (r AcceptVirtualPrivateCloudPeeringRes, _ error) {
+func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -51,7 +51,7 @@ func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context
 // `INTERNET_LINE_MISMATCH`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
-func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req AssociateElasticIpRequestBody, params AssociateElasticIPParams) (r AssociateElasticIPRes, _ error) {
+func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req AssociateElasticIpRequestBody, params AssociateElasticIPParams) (r *ElasticIp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -87,7 +87,7 @@ func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req Associat
 // provisioning.
 //
 // POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock
-func (UnimplementedHandler) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (r AssociateVirtualPrivateCloudIpv6CidrBlockRes, _ error) {
+func (UnimplementedHandler) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (r *AssociateIpv6CidrBlockResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -102,7 +102,7 @@ func (UnimplementedHandler) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx contex
 // is refused with `INSTANCE_STILL_PENDING`.
 //
 // POST /api/v2/instances/{instanceId}/network-interfaces
-func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, req *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (r AttachInstanceNetworkInterfaceRes, _ error) {
+func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, req *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -117,7 +117,7 @@ func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, 
 // awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
 //
 // POST /api/v2/instances/{instanceId}/volumes
-func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (r AttachInstanceVolumeRes, _ error) {
+func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (r *VolumeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -147,7 +147,7 @@ func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *Attac
 // an address that is not associated is checked when the address is associated with an instance.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
-func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (r ChangeElasticIPBandwidthRes, _ error) {
+func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (r *ElasticIpChangeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -166,7 +166,7 @@ func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *C
 // is `updating_internet_charge_type` until the change is applied.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
-func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (r ChangeElasticIPChargeTypeRes, _ error) {
+func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (r *ElasticIp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -215,7 +215,7 @@ func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *
 // payment.
 //
 // POST /api/v2/elastic-ips
-func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElasticIpRequestBody) (r CreateElasticIPRes, _ error) {
+func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElasticIpRequestBody) (r *CreateElasticIpResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -272,7 +272,7 @@ func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElas
 // `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready,
 // `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual
 // private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`.
-// `meta` names the resource.
+// `metadata` names the resource.
 //
 // Each instance is `pending` from the moment the Checkout Session is created until it is delivered or
 // the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -280,7 +280,7 @@ func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElas
 // payment.
 //
 // POST /api/v2/instances
-func (UnimplementedHandler) CreateInstance(ctx context.Context, req *CreateInstanceRequestBody) (r CreateInstanceRes, _ error) {
+func (UnimplementedHandler) CreateInstance(ctx context.Context, req *CreateInstanceRequestBody) (r *CreateInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -378,7 +378,7 @@ func (UnimplementedHandler) CreateNetworkInterfaceAddress(ctx context.Context, r
 // `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
 //
 // POST /api/v2/private-images
-func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreatePrivateImageRequestBody) (r CreatePrivateImageRes, _ error) {
+func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreatePrivateImageRequestBody) (r *CreatePrivateImageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -504,7 +504,7 @@ func (UnimplementedHandler) CreateVirtualPrivateCloudSubnet(ctx context.Context,
 // payment.
 //
 // POST /api/v2/volumes
-func (UnimplementedHandler) CreateVolume(ctx context.Context, req *CreateVolumeRequestBody) (r CreateVolumeRes, _ error) {
+func (UnimplementedHandler) CreateVolume(ctx context.Context, req *CreateVolumeRequestBody) (r *CreateVolumeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -530,7 +530,7 @@ func (UnimplementedHandler) CreateVolume(ctx context.Context, req *CreateVolumeR
 // payment.
 //
 // POST /api/v2/volume-backups
-func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateVolumeBackupRequestBody) (r CreateVolumeBackupRes, _ error) {
+func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateVolumeBackupRequestBody) (r *CreateVolumeBackupResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -555,7 +555,7 @@ func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateV
 // payment.
 //
 // POST /api/v2/volume-snapshots
-func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *CreateVolumeSnapshotRequestBody) (r CreateVolumeSnapshotRes, _ error) {
+func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *CreateVolumeSnapshotRequestBody) (r *CreateVolumeSnapshotResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -565,8 +565,8 @@ func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *Creat
 // release is complete. Deleting the association or replacing it alone does not release the address.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the elastic IP (those in its `release_set`), deleting it
 // immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
@@ -579,7 +579,7 @@ func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *Creat
 // `cancellation_id`.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}
-func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (r DeleteElasticIPRes, _ error) {
+func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (r *DeleteElasticIpResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -598,8 +598,8 @@ func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteEl
 // delete that image first.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the instance and attached volumes deleted with it (those in its
 // `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions
@@ -613,7 +613,7 @@ func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteEl
 // the same `cancellation_id`.
 //
 // DELETE /api/v2/instances/{instanceId}
-func (UnimplementedHandler) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (r DeleteInstanceRes, _ error) {
+func (UnimplementedHandler) DeleteInstance(ctx context.Context, params DeleteInstanceParams) (r *DeleteInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -643,7 +643,7 @@ func (UnimplementedHandler) DeleteLaunchTemplateVersion(ctx context.Context, par
 // network interface still attached to an instance cannot be deleted either.
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (r DeleteNetworkInterfaceRes, _ error) {
+func (UnimplementedHandler) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -676,8 +676,8 @@ func (UnimplementedHandler) DeleteNetworkInterfaceAddress(ctx context.Context, p
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the private image (those in its `release_set`), deleting it
@@ -691,7 +691,7 @@ func (UnimplementedHandler) DeleteNetworkInterfaceAddress(ctx context.Context, p
 // `cancellation_id`.
 //
 // DELETE /api/v2/private-images/{privateImageId}
-func (UnimplementedHandler) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (r DeletePrivateImageRes, _ error) {
+func (UnimplementedHandler) DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (r *DeletePrivateImageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -721,7 +721,7 @@ func (UnimplementedHandler) DeleteSecurityGroupRule(ctx context.Context, params 
 // blocks stops being billed.
 //
 // DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (r DeleteVirtualPrivateCloudRes, _ error) {
+func (UnimplementedHandler) DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (r *VirtualPrivateCloud, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -730,7 +730,7 @@ func (UnimplementedHandler) DeleteVirtualPrivateCloud(ctx context.Context, param
 // Delete peering.
 //
 // DELETE /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (r DeleteVirtualPrivateCloudPeeringRes, _ error) {
+func (UnimplementedHandler) DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -760,8 +760,8 @@ func (UnimplementedHandler) DeleteVirtualPrivateCloudSubnet(ctx context.Context,
 // snapshots created from it still exist.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once
-// checkout created one. Expire the session or cancel the order in Billing instead.
+// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
+// once checkout created one. Expire the session or cancel the order in Billing instead.
 //
 // While subscription items pay for the volume (those in its `release_set`), deleting it immediately
 // starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
@@ -774,7 +774,7 @@ func (UnimplementedHandler) DeleteVirtualPrivateCloudSubnet(ctx context.Context,
 // `cancellation_id`.
 //
 // DELETE /api/v2/volumes/{volumeId}
-func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (r DeleteVolumeRes, _ error) {
+func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (r *DeleteVolumeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -786,8 +786,8 @@ func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolum
 // Quota capacity and storage metering are released only after cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the volume backup (those in its `release_set`), deleting it
@@ -801,7 +801,7 @@ func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolum
 // `cancellation_id`.
 //
 // DELETE /api/v2/volume-backups/{volumeBackupId}
-func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (r DeleteVolumeBackupRes, _ error) {
+func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (r *DeleteVolumeBackupResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -811,8 +811,8 @@ func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params Delet
 // cleanup is confirmed.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and
-// `meta.order_id` its order once checkout created one. Expire the session or cancel the order in
+// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
+// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
 // Billing instead.
 //
 // While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
@@ -826,7 +826,7 @@ func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params Delet
 // `cancellation_id`.
 //
 // DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
-func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (r DeleteVolumeSnapshotRes, _ error) {
+func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (r *DeleteVolumeSnapshotResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -840,7 +840,7 @@ func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params Del
 // `detaching` until it is detached.
 //
 // DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (r DetachInstanceNetworkInterfaceRes, _ error) {
+func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -857,7 +857,7 @@ func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, 
 // volume is detached.
 //
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
-func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (r DetachInstanceVolumeRes, _ error) {
+func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (r *VolumeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -869,7 +869,7 @@ func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params Det
 // is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:disassociate
-func (UnimplementedHandler) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (r DisassociateElasticIPRes, _ error) {
+func (UnimplementedHandler) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (r *ElasticIp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -892,7 +892,7 @@ func (UnimplementedHandler) DisassociateElasticIP(ctx context.Context, params Di
 // state without starting another disassociation.
 //
 // POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock
-func (UnimplementedHandler) DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (r DisassociateVirtualPrivateCloudIpv6CidrBlockRes, _ error) {
+func (UnimplementedHandler) DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (r *VirtualPrivateCloud, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1469,7 +1469,7 @@ func (UnimplementedHandler) ListVolumes(ctx context.Context, params ListVolumesP
 // The instance is `rebooting` until the reboot has finished.
 //
 // POST /api/v2/instances/{instanceId}:reboot
-func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInstanceRequestBody, params RebootInstanceParams) (r RebootInstanceRes, _ error) {
+func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInstanceRequestBody, params RebootInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1491,7 +1491,7 @@ func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInsta
 // The instance is `rebuilding` until the rebuild has finished.
 //
 // POST /api/v2/instances/{instanceId}:rebuild
-func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildInstanceRequestBody, params RebuildInstanceParams) (r RebuildInstanceRes, _ error) {
+func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildInstanceRequestBody, params RebuildInstanceParams) (r *RebuildInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1502,7 +1502,7 @@ func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildIns
 // a peering whose `acceptance` is no longer `pending` refuses both methods.
 //
 // POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject
-func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (r RejectVirtualPrivateCloudPeeringRes, _ error) {
+func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1513,7 +1513,7 @@ func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context
 // it is in place, and the network interface is `updating_security_groups` until then.
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
-func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, req *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (r ReplaceNetworkInterfaceSecurityGroupsRes, _ error) {
+func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, req *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1544,7 +1544,7 @@ func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Co
 // is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 //
 // POST /api/v2/instances/{instanceId}:rescue
-func (UnimplementedHandler) RescueInstance(ctx context.Context, params RescueInstanceParams) (r RescueInstanceRes, _ error) {
+func (UnimplementedHandler) RescueInstance(ctx context.Context, params RescueInstanceParams) (r *RescueInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1560,7 +1560,7 @@ func (UnimplementedHandler) RescueInstance(ctx context.Context, params RescueIns
 // has been removed or stopped inside the instance.
 //
 // POST /api/v2/instances/{instanceId}:resetPassword
-func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req PasswordChoice, params ResetInstancePasswordParams) (r ResetInstancePasswordRes, _ error) {
+func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req PasswordChoice, params ResetInstancePasswordParams) (r *ResetInstancePasswordResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1574,14 +1574,14 @@ func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req Passw
 // before anything is ordered: fewer network interfaces than are attached with 409
 // `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409
 // `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP
-// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `meta.elastic_ip_id`. The request returns 202
-// with the instance and the Checkout Session for the change, including for metered terms. The instance
-// keeps its usage type and period, priced with the target type's matching option; a target type
-// without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began
-// with a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing
-// accepts the order. Do not submit the change again after paying. After an uncertain response, look
-// the Checkout Session up in Billing before submitting again.
+// has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns
+// 202 with the instance and the Checkout Session for the change, including for metered terms. The
+// instance keeps its usage type and period, priced with the target type's matching option; a target
+// type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that
+// began with a trial grant, the subscription has to stay within the plans and quantities of the trial
+// offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once
+// Billing accepts the order. Do not submit the change again after paying. After an uncertain response,
+// look the Checkout Session up in Billing before submitting again.
 //
 // The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is
 // canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY`
@@ -1592,7 +1592,7 @@ func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req Passw
 // resize.
 //
 // POST /api/v2/instances/{instanceId}:resize
-func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInstanceRequestBody, params ResizeInstanceParams) (r ResizeInstanceRes, _ error) {
+func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInstanceRequestBody, params ResizeInstanceParams) (r *ResizeInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1616,7 +1616,7 @@ func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInsta
 // limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 //
 // POST /api/v2/volumes/{volumeId}:resize
-func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeRequestBody, params ResizeVolumeParams) (r ResizeVolumeRes, _ error) {
+func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeRequestBody, params ResizeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1639,7 +1639,7 @@ func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeR
 // otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
 //
 // POST /api/v2/volumes/{volumeId}:retype
-func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeRequestBody, params RetypeVolumeParams) (r RetypeVolumeRes, _ error) {
+func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeRequestBody, params RetypeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1660,7 +1660,7 @@ func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeR
 // which is `reverting` until the revert is complete.
 //
 // POST /api/v2/volumes/{volumeId}:revert
-func (UnimplementedHandler) RevertVolume(ctx context.Context, req *RevertVolumeRequestBody, params RevertVolumeParams) (r RevertVolumeRes, _ error) {
+func (UnimplementedHandler) RevertVolume(ctx context.Context, req *RevertVolumeRequestBody, params RevertVolumeParams) (r *VolumeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1711,7 +1711,7 @@ func (UnimplementedHandler) RunInstanceCommand(ctx context.Context, req *RunInst
 // later.
 //
 // POST /api/v2/instances/{instanceId}:start
-func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInstanceParams) (r StartInstanceRes, _ error) {
+func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1728,7 +1728,7 @@ func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInsta
 // have network interfaces and volumes attached and detached; rescuing it needs it running.
 //
 // POST /api/v2/instances/{instanceId}:stop
-func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanceParams) (r StopInstanceRes, _ error) {
+func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1738,7 +1738,7 @@ func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanc
 // instance is `unrescuing` until then.
 //
 // POST /api/v2/instances/{instanceId}:unrescue
-func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (r UnrescueInstanceRes, _ error) {
+func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

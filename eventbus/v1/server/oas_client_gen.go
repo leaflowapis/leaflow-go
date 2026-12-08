@@ -36,30 +36,52 @@ type Invoker interface {
 	// project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it
 	// was created with.
 	//
+	// Errors:
+	//
+	//  - 400: The request names no events, too many events, or the same event twice.
+	//  - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+	//    browser without a project.
+	//  - 404: An event was not found.
+	//
 	// POST /api/v1/account/realtime/tickets
-	CreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (CreateAccountRealtimeTicketRes, error)
+	CreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (*RealtimeTicket, error)
 	// CreateEvent invokes create-event operation.
 	//
 	// Creates an event with its first version in one of the project's namespaces. The first segment of the
 	// name is that namespace, followed by at least a resource and an action.
 	//
+	// Errors:
+	//
+	//  - 404: The project has no namespace named by the first segment.
+	//  - 409: An event with this name already exists in the project.
+	//
 	// POST /api/v1/events
-	CreateEvent(ctx context.Context, request *CreateEventRequest) (CreateEventRes, error)
+	CreateEvent(ctx context.Context, request *CreateEventRequest) (*EventResource, error)
 	// CreateEventVersion invokes create-event-version operation.
 	//
 	// Adds a version to an existing event. The version number must be greater than every existing version.
 	// A version number's schema may gain optional properties, but it may not remove or change existing
 	// ones; use a new version for a breaking change.
 	//
+	// Errors:
+	//
+	//  - 404: Event not found.
+	//  - 409: The version already exists or conflicts with an earlier version.
+	//
 	// POST /api/v1/events/{eventName}/versions
-	CreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (CreateEventVersionRes, error)
+	CreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (*EventVersion, error)
 	// CreateNamespace invokes create-namespace operation.
 	//
 	// Creates a namespace in the current project. Its name is a single segment, unique within the project;
 	// names reserved for the platform are rejected.
 	//
+	// Errors:
+	//
+	//  - 403: The name is reserved for the platform.
+	//  - 409: A namespace with this name already exists in the project.
+	//
 	// POST /api/v1/namespaces
-	CreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (CreateNamespaceRes, error)
+	CreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (*NamespaceResource, error)
 	// CreateRealtimeTicket invokes create-realtime-ticket operation.
 	//
 	// Issues a short-lived ticket for the named events in the current project. For an event defined by the
@@ -70,46 +92,65 @@ type Invoker interface {
 	// caller must still be a member of the project. The ticket lives no longer than the scoped token it
 	// was created with. It is not a bearer token for other APIs.
 	//
+	// Errors:
+	//
+	//  - 400: The request names no events, too many events, or the same event twice.
+	//  - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+	//    browser.
+	//  - 404: An event was not found.
+	//
 	// POST /api/v1/realtime/tickets
-	CreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (CreateRealtimeTicketRes, error)
+	CreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (*RealtimeTicket, error)
 	// DeleteNamespace invokes delete-namespace operation.
 	//
 	// Deletes one of the project's namespaces together with every event and version in it. Publishing or
 	// subscribing to those events fails from then on. Platform namespaces cannot be deleted.
 	//
+	// Errors:
+	//
+	//  - 403: The namespace is a platform namespace.
+	//  - 404: Namespace not found.
+	//  - 409: An event was created in the namespace while it was being deleted; retry.
+	//
 	// DELETE /api/v1/namespaces/{namespaceName}
-	DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (DeleteNamespaceRes, error)
+	DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) error
 	// GetEvent invokes get-event operation.
 	//
 	// Returns the event and every version, newest first.
 	//
+	// Returns 404: Event not found.
+	//
 	// GET /api/v1/events/{eventName}
-	GetEvent(ctx context.Context, params GetEventParams) (GetEventRes, error)
+	GetEvent(ctx context.Context, params GetEventParams) (*EventDetail, error)
 	// GetEventVersion invokes get-event-version operation.
 	//
 	// Returns one version of an event.
 	//
+	// Returns 404: Event or version not found.
+	//
 	// GET /api/v1/events/{eventName}/versions/{version}
-	GetEventVersion(ctx context.Context, params GetEventVersionParams) (GetEventVersionRes, error)
+	GetEventVersion(ctx context.Context, params GetEventVersionParams) (*EventVersion, error)
 	// GetNamespace invokes get-namespace operation.
 	//
 	// Returns a platform namespace or one of the project's own.
 	//
+	// Returns 404: Namespace not found.
+	//
 	// GET /api/v1/namespaces/{namespaceName}
-	GetNamespace(ctx context.Context, params GetNamespaceParams) (GetNamespaceRes, error)
+	GetNamespace(ctx context.Context, params GetNamespaceParams) (*NamespaceResource, error)
 	// ListEvents invokes list-events operation.
 	//
 	// Returns the platform events and the project's own events. Ordered by name.
 	//
 	// GET /api/v1/events
-	ListEvents(ctx context.Context, params ListEventsParams) (ListEventsRes, error)
+	ListEvents(ctx context.Context, params ListEventsParams) (*EventList, error)
 	// ListNamespaces invokes list-namespaces operation.
 	//
 	// Returns the platform namespaces followed by the project's own, each group ordered by name. Archived
 	// namespaces are omitted unless `include_archived` is true.
 	//
 	// GET /api/v1/namespaces
-	ListNamespaces(ctx context.Context, params ListNamespacesParams) (ListNamespacesRes, error)
+	ListNamespaces(ctx context.Context, params ListNamespacesParams) (*NamespaceList, error)
 	// PublishEvents invokes publish-events operation.
 	//
 	// Validates every message against its selected version and publishes the batch. If any message is
@@ -117,23 +158,37 @@ type Invoker interface {
 	// does not mean a consumer received it. Only events defined by the current project can be published
 	// here.
 	//
+	// Errors:
+	//
+	//  - 400: A payload does not match its version's schema.
+	//  - 403: Current permission denied, or the event is in a platform namespace.
+	//  - 404: Event or version not found.
+	//  - 409: The event or version is archived.
+	//
 	// POST /api/v1/events:publish
-	PublishEvents(ctx context.Context, request *PublishRequest) (PublishEventsRes, error)
+	PublishEvents(ctx context.Context, request *PublishRequest) (*PublishResponse, error)
 	// UpdateEvent invokes update-event operation.
 	//
 	// Changes the description, tags, or status. Only the fields present in the request are changed. An
 	// archived event stops accepting new messages; existing versions remain readable.
 	//
+	// Returns 404: Event not found.
+	//
 	// PATCH /api/v1/events/{eventName}
-	UpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (UpdateEventRes, error)
+	UpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (*EventResource, error)
 	// UpdateNamespace invokes update-namespace operation.
 	//
 	// Changes the description or status of one of the project's namespaces. Only the fields present in the
 	// request are changed. While a namespace is archived, its events cannot be created, published or
 	// subscribed to; restoring it lifts that. Platform namespaces cannot be changed.
 	//
+	// Errors:
+	//
+	//  - 403: The namespace is a platform namespace.
+	//  - 404: Namespace not found.
+	//
 	// PATCH /api/v1/namespaces/{namespaceName}
-	UpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (UpdateNamespaceRes, error)
+	UpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (*NamespaceResource, error)
 }
 
 // Client implements OAS client.
@@ -184,13 +239,20 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it
 // was created with.
 //
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser without a project.
+//   - 404: An event was not found.
+//
 // POST /api/v1/account/realtime/tickets
-func (c *Client) CreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (CreateAccountRealtimeTicketRes, error) {
+func (c *Client) CreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (*RealtimeTicket, error) {
 	res, err := c.sendCreateAccountRealtimeTicket(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (res CreateAccountRealtimeTicketRes, err error) {
+func (c *Client) sendCreateAccountRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (res *RealtimeTicket, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -310,13 +372,18 @@ func (c *Client) sendCreateAccountRealtimeTicket(ctx context.Context, request *R
 // Creates an event with its first version in one of the project's namespaces. The first segment of the
 // name is that namespace, followed by at least a resource and an action.
 //
+// Errors:
+//
+//   - 404: The project has no namespace named by the first segment.
+//   - 409: An event with this name already exists in the project.
+//
 // POST /api/v1/events
-func (c *Client) CreateEvent(ctx context.Context, request *CreateEventRequest) (CreateEventRes, error) {
+func (c *Client) CreateEvent(ctx context.Context, request *CreateEventRequest) (*EventResource, error) {
 	res, err := c.sendCreateEvent(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateEvent(ctx context.Context, request *CreateEventRequest) (res CreateEventRes, err error) {
+func (c *Client) sendCreateEvent(ctx context.Context, request *CreateEventRequest) (res *EventResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -437,13 +504,18 @@ func (c *Client) sendCreateEvent(ctx context.Context, request *CreateEventReques
 // A version number's schema may gain optional properties, but it may not remove or change existing
 // ones; use a new version for a breaking change.
 //
+// Errors:
+//
+//   - 404: Event not found.
+//   - 409: The version already exists or conflicts with an earlier version.
+//
 // POST /api/v1/events/{eventName}/versions
-func (c *Client) CreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (CreateEventVersionRes, error) {
+func (c *Client) CreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (*EventVersion, error) {
 	res, err := c.sendCreateEventVersion(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (res CreateEventVersionRes, err error) {
+func (c *Client) sendCreateEventVersion(ctx context.Context, request *CreateVersionRequest, params CreateEventVersionParams) (res *EventVersion, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -582,13 +654,18 @@ func (c *Client) sendCreateEventVersion(ctx context.Context, request *CreateVers
 // Creates a namespace in the current project. Its name is a single segment, unique within the project;
 // names reserved for the platform are rejected.
 //
+// Errors:
+//
+//   - 403: The name is reserved for the platform.
+//   - 409: A namespace with this name already exists in the project.
+//
 // POST /api/v1/namespaces
-func (c *Client) CreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (CreateNamespaceRes, error) {
+func (c *Client) CreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (*NamespaceResource, error) {
 	res, err := c.sendCreateNamespace(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (res CreateNamespaceRes, err error) {
+func (c *Client) sendCreateNamespace(ctx context.Context, request *CreateNamespaceRequest) (res *NamespaceResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -713,13 +790,20 @@ func (c *Client) sendCreateNamespace(ctx context.Context, request *CreateNamespa
 // caller must still be a member of the project. The ticket lives no longer than the scoped token it
 // was created with. It is not a bearer token for other APIs.
 //
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser.
+//   - 404: An event was not found.
+//
 // POST /api/v1/realtime/tickets
-func (c *Client) CreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (CreateRealtimeTicketRes, error) {
+func (c *Client) CreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (*RealtimeTicket, error) {
 	res, err := c.sendCreateRealtimeTicket(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendCreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (res CreateRealtimeTicketRes, err error) {
+func (c *Client) sendCreateRealtimeTicket(ctx context.Context, request *RealtimeTicketRequest) (res *RealtimeTicket, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -839,13 +923,19 @@ func (c *Client) sendCreateRealtimeTicket(ctx context.Context, request *Realtime
 // Deletes one of the project's namespaces together with every event and version in it. Publishing or
 // subscribing to those events fails from then on. Platform namespaces cannot be deleted.
 //
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
+//   - 409: An event was created in the namespace while it was being deleted; retry.
+//
 // DELETE /api/v1/namespaces/{namespaceName}
-func (c *Client) DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (DeleteNamespaceRes, error) {
-	res, err := c.sendDeleteNamespace(ctx, params)
-	return res, err
+func (c *Client) DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) error {
+	_, err := c.sendDeleteNamespace(ctx, params)
+	return err
 }
 
-func (c *Client) sendDeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (res DeleteNamespaceRes, err error) {
+func (c *Client) sendDeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (res *DeleteNamespaceNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-namespace"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -970,13 +1060,15 @@ func (c *Client) sendDeleteNamespace(ctx context.Context, params DeleteNamespace
 //
 // Returns the event and every version, newest first.
 //
+// Returns 404: Event not found.
+//
 // GET /api/v1/events/{eventName}
-func (c *Client) GetEvent(ctx context.Context, params GetEventParams) (GetEventRes, error) {
+func (c *Client) GetEvent(ctx context.Context, params GetEventParams) (*EventDetail, error) {
 	res, err := c.sendGetEvent(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetEvent(ctx context.Context, params GetEventParams) (res GetEventRes, err error) {
+func (c *Client) sendGetEvent(ctx context.Context, params GetEventParams) (res *EventDetail, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-event"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1101,13 +1193,15 @@ func (c *Client) sendGetEvent(ctx context.Context, params GetEventParams) (res G
 //
 // Returns one version of an event.
 //
+// Returns 404: Event or version not found.
+//
 // GET /api/v1/events/{eventName}/versions/{version}
-func (c *Client) GetEventVersion(ctx context.Context, params GetEventVersionParams) (GetEventVersionRes, error) {
+func (c *Client) GetEventVersion(ctx context.Context, params GetEventVersionParams) (*EventVersion, error) {
 	res, err := c.sendGetEventVersion(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetEventVersion(ctx context.Context, params GetEventVersionParams) (res GetEventVersionRes, err error) {
+func (c *Client) sendGetEventVersion(ctx context.Context, params GetEventVersionParams) (res *EventVersion, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-event-version"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1251,13 +1345,15 @@ func (c *Client) sendGetEventVersion(ctx context.Context, params GetEventVersion
 //
 // Returns a platform namespace or one of the project's own.
 //
+// Returns 404: Namespace not found.
+//
 // GET /api/v1/namespaces/{namespaceName}
-func (c *Client) GetNamespace(ctx context.Context, params GetNamespaceParams) (GetNamespaceRes, error) {
+func (c *Client) GetNamespace(ctx context.Context, params GetNamespaceParams) (*NamespaceResource, error) {
 	res, err := c.sendGetNamespace(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetNamespace(ctx context.Context, params GetNamespaceParams) (res GetNamespaceRes, err error) {
+func (c *Client) sendGetNamespace(ctx context.Context, params GetNamespaceParams) (res *NamespaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-namespace"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1383,12 +1479,12 @@ func (c *Client) sendGetNamespace(ctx context.Context, params GetNamespaceParams
 // Returns the platform events and the project's own events. Ordered by name.
 //
 // GET /api/v1/events
-func (c *Client) ListEvents(ctx context.Context, params ListEventsParams) (ListEventsRes, error) {
+func (c *Client) ListEvents(ctx context.Context, params ListEventsParams) (*EventList, error) {
 	res, err := c.sendListEvents(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListEvents(ctx context.Context, params ListEventsParams) (res ListEventsRes, err error) {
+func (c *Client) sendListEvents(ctx context.Context, params ListEventsParams) (res *EventList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-events"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1586,12 +1682,12 @@ func (c *Client) sendListEvents(ctx context.Context, params ListEventsParams) (r
 // namespaces are omitted unless `include_archived` is true.
 //
 // GET /api/v1/namespaces
-func (c *Client) ListNamespaces(ctx context.Context, params ListNamespacesParams) (ListNamespacesRes, error) {
+func (c *Client) ListNamespaces(ctx context.Context, params ListNamespacesParams) (*NamespaceList, error) {
 	res, err := c.sendListNamespaces(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListNamespaces(ctx context.Context, params ListNamespacesParams) (res ListNamespacesRes, err error) {
+func (c *Client) sendListNamespaces(ctx context.Context, params ListNamespacesParams) (res *NamespaceList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-namespaces"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1773,13 +1869,20 @@ func (c *Client) sendListNamespaces(ctx context.Context, params ListNamespacesPa
 // does not mean a consumer received it. Only events defined by the current project can be published
 // here.
 //
+// Errors:
+//
+//   - 400: A payload does not match its version's schema.
+//   - 403: Current permission denied, or the event is in a platform namespace.
+//   - 404: Event or version not found.
+//   - 409: The event or version is archived.
+//
 // POST /api/v1/events:publish
-func (c *Client) PublishEvents(ctx context.Context, request *PublishRequest) (PublishEventsRes, error) {
+func (c *Client) PublishEvents(ctx context.Context, request *PublishRequest) (*PublishResponse, error) {
 	res, err := c.sendPublishEvents(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendPublishEvents(ctx context.Context, request *PublishRequest) (res PublishEventsRes, err error) {
+func (c *Client) sendPublishEvents(ctx context.Context, request *PublishRequest) (res *PublishResponse, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1899,13 +2002,15 @@ func (c *Client) sendPublishEvents(ctx context.Context, request *PublishRequest)
 // Changes the description, tags, or status. Only the fields present in the request are changed. An
 // archived event stops accepting new messages; existing versions remain readable.
 //
+// Returns 404: Event not found.
+//
 // PATCH /api/v1/events/{eventName}
-func (c *Client) UpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (UpdateEventRes, error) {
+func (c *Client) UpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (*EventResource, error) {
 	res, err := c.sendUpdateEvent(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (res UpdateEventRes, err error) {
+func (c *Client) sendUpdateEvent(ctx context.Context, request *UpdateEventRequest, params UpdateEventParams) (res *EventResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2044,13 +2149,18 @@ func (c *Client) sendUpdateEvent(ctx context.Context, request *UpdateEventReques
 // request are changed. While a namespace is archived, its events cannot be created, published or
 // subscribed to; restoring it lifts that. Platform namespaces cannot be changed.
 //
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
+//
 // PATCH /api/v1/namespaces/{namespaceName}
-func (c *Client) UpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (UpdateNamespaceRes, error) {
+func (c *Client) UpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (*NamespaceResource, error) {
 	res, err := c.sendUpdateNamespace(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (res UpdateNamespaceRes, err error) {
+func (c *Client) sendUpdateNamespace(ctx context.Context, request *UpdateNamespaceRequest, params UpdateNamespaceParams) (res *NamespaceResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {

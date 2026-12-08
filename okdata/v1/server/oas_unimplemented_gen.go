@@ -73,8 +73,10 @@ func (UnimplementedHandler) BatchGetXUsers(ctx context.Context, params BatchGetX
 //
 // Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 //
+// Returns 409: An enablement is already pending or active.
+//
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r CreateEnablementRes, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -99,8 +101,10 @@ func (UnimplementedHandler) CreateWechatChannelsVideoShareLink(ctx context.Conte
 // Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
 // checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 //
+// Returns 409: The enablement is not active or has a conflicting operation in progress.
+//
 // DELETE /api/v1/enablement
-func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r DeleteEnablementRes, _ error) {
+func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

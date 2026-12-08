@@ -30,16 +30,19 @@ type Handler interface {
 	// The canceled items keep their agreed amounts and discounts: credit notes reduce the issued invoice,
 	// and collected amounts return to their original payment sources, possibly asynchronously. An online
 	// payment waiting for the payer is canceled with the order; one the gateway is processing is refused
-	// with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Repeating the cancellation does not refund
-	// twice.
+	// with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Repeating the cancellation does not
+	// refund twice.
 	//
 	// An accepted order is canceled by its owning service, and delivered items are ended by deleting or
 	// disabling the resource through its owning service. Refunds are previewed with
 	// `preview-order-refund`. Open to the owner of the order's billing account and to members of its
 	// project.
 	//
+	// Returns 409: The order is accepted, its payment outcome is unresolved, or the scheduled change must
+	// be called off by its owning service.
+	//
 	// POST /api/v1/orders/{orderId}:cancel
-	CancelOrder(ctx context.Context, req OptOrderCancel, params CancelOrderParams) (CancelOrderRes, error)
+	CancelOrder(ctx context.Context, req OptOrderCancel, params CancelOrderParams) (*Order, error)
 	// CancelTopUp implements cancel-top-up operation.
 	//
 	// Withdraws a pending top-up of the authenticated user at the payment gateway. It becomes `canceled`
@@ -51,8 +54,10 @@ type Handler interface {
 	// naming the outcome, or while the gateway is processing the payment, with `status` `pending`; read
 	// the top-up again later.
 	//
+	// Returns 409: The top-up already has another outcome or can no longer be withdrawn.
+	//
 	// POST /api/v1/top-ups/{topUpId}:cancel
-	CancelTopUp(ctx context.Context, params CancelTopUpParams) (CancelTopUpRes, error)
+	CancelTopUp(ctx context.Context, params CancelTopUpParams) (*TopUp, error)
 	// ConfirmCheckoutSession implements confirm-checkout-session operation.
 	//
 	// Completes an open session under the choices saved on it: its promotion code, or otherwise the best
@@ -72,8 +77,10 @@ type Handler interface {
 	//
 	// Open to the owner of the session's billing account and to members of its project.
 	//
+	// Returns 409: The total changed, or the session is already complete with other terms or has expired.
+	//
 	// POST /api/v1/checkout-sessions/{checkoutSessionId}:confirm
-	ConfirmCheckoutSession(ctx context.Context, req *CheckoutSessionConfirm, params ConfirmCheckoutSessionParams) (ConfirmCheckoutSessionRes, error)
+	ConfirmCheckoutSession(ctx context.Context, req *CheckoutSessionConfirm, params ConfirmCheckoutSessionParams) (*CheckoutSessionResult, error)
 	// CreateBillingAccount implements create-billing-account operation.
 	//
 	// Creates a billing account. Its currency is fixed: prices, orders, invoices and balance are all in
@@ -96,8 +103,13 @@ type Handler interface {
 	// the project permission `billing:finance.manage`. Keep `checkout_session_id` and read the session
 	// after an unknown outcome; creating it again conflicts.
 	//
+	// Returns 409: The session already exists, refused with `BILLING_CHECKOUT_SESSION_EXISTS`, or a
+	// subscription has an operation in progress, refused with `BILLING_SUBSCRIPTION_OPERATION_PENDING` and
+	// `metadata.subscription_id`: a pending renewal, a pending or paid change of an item waiting to
+	// switch, an in-progress cancellation of the whole subscription or a committed reclaim.
+	//
 	// POST /api/v1/checkout-sessions
-	CreateCheckoutSession(ctx context.Context, req *CheckoutSessionCreate) (CreateCheckoutSessionRes, error)
+	CreateCheckoutSession(ctx context.Context, req *CheckoutSessionCreate) (*CheckoutSession, error)
 	// CreateContact implements create-contact operation.
 	//
 	// Creates a contact for the billing account. To use it on invoices, set the account's
@@ -171,8 +183,13 @@ type Handler interface {
 	// Streams the generated export file when `status` is `succeeded`. Refused with 409 while pending,
 	// running or failed, and with 410 `BILLING_EXPORT_EXPIRED` once expired.
 	//
+	// Errors:
+	//
+	//  - 409: The export has not succeeded yet.
+	//  - 410: The export file has expired and been removed.
+	//
 	// GET /api/v1/exports/{exportId}/content
-	DownloadExport(ctx context.Context, params DownloadExportParams) (DownloadExportRes, error)
+	DownloadExport(ctx context.Context, params DownloadExportParams) (*DownloadExportOKHeaders, error)
 	// DownloadInvoicePdf implements download-invoice-pdf operation.
 	//
 	// Renders a commercial invoice PDF for an issued invoice readable with get-invoice, using the supplier
@@ -206,8 +223,11 @@ type Handler interface {
 	// the purchase. An expired session is returned unchanged. Open to the owner of the session's billing
 	// account and to members of its project.
 	//
+	// Returns 409: A complete session is refused with `BILLING_CHECKOUT_SESSION_COMPLETE`; cancel its
+	// order instead.
+	//
 	// POST /api/v1/checkout-sessions/{checkoutSessionId}:expire
-	ExpireCheckoutSession(ctx context.Context, params ExpireCheckoutSessionParams) (ExpireCheckoutSessionRes, error)
+	ExpireCheckoutSession(ctx context.Context, params ExpireCheckoutSessionParams) (*CheckoutSession, error)
 	// GetAccountBalance implements get-account-balance operation.
 	//
 	// The balance of an account, with credit groups, unpaid invoice amounts, unbilled estimates and
@@ -374,7 +394,7 @@ type Handler interface {
 	//
 	// Refused with:
 	//
-	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`meta.field`), the
+	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
 	//    subscription item is not metered, `occurred_at` is outside the item's active service period or
 	//    project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
 	//    `duration_seconds` is given for a non-duration meter;
@@ -671,14 +691,14 @@ type Handler interface {
 	// retries never apply credit grants or balance twice. Paying any other way first cancels that payment;
 	// if the gateway had already collected it, the invoice is paid by it and nothing more is charged. A
 	// payment the gateway is still processing fails with `BILLING_PAYMENT_PENDING` and
-	// `meta.transaction_id`.
+	// `metadata.transaction_id`.
 	//
 	// A paid invoice returns its existing result without another charge. Refused with
 	// `BILLING_INVOICE_NOT_PAYABLE` for a void invoice; `BILLING_ORDER_FAILED` or `BILLING_ORDER_CANCELED`
 	// for the invoice of a failed or canceled order; `BILLING_ORDER_EXPIRED` after the order's payment
-	// deadline; `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `subscription_canceling`,
+	// deadline; `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
 	// `subscription_reclaiming` or `subscription_ended` for a renewal invoice whose subscription is being
-	// canceled, is being reclaimed or has ended; and `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason`
+	// canceled, is being reclaimed or has ended; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason`
 	// `fractional_amount` when the amount left for the gateway is not a whole number of the currency's
 	// minor unit; such an invoice is collected from credit grants and balance automatically, including
 	// right after a top-up.
@@ -697,9 +717,9 @@ type Handler interface {
 	// total other than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
 	// invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
 	// one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
-	// `meta.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
+	// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
 	// `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-	// state; and `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `subscription_canceling`,
+	// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
 	// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
 	// canceled, being reclaimed or ended.
 	//
@@ -715,16 +735,16 @@ type Handler interface {
 	//
 	// Refused with:
 	//
-	//  - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`meta.field`), or the items do not
-	//    share one service, project, account, and currency;
+	//  - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do
+	//    not share one service, project, account, and currency;
 	//  - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
 	//  - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-	//    (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
-	//    `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
+	//    (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
+	//    `reclaim_requested`), or the item has a paid change waiting to switch (`metadata.order_id`);
 	//  - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 	//    subscriptions is in progress;
 	//  - 422 `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no early cancellation terms
-	//    (`meta.subscription_item_id`).
+	//    (`metadata.subscription_item_id`).
 	//
 	// Policy and quota restrictions are reported with HTTP 200, `cancelable: false`, and
 	// `unavailable_reason` instead of failing the request. When immediate cancellation hits the monthly
@@ -811,8 +831,13 @@ type Handler interface {
 	//
 	// Keep order_id and read the order after an unknown outcome; creating it again conflicts.
 	//
+	// Returns 409: The order already exists, or the subscription has an operation in progress, refused
+	// with `BILLING_SUBSCRIPTION_OPERATION_PENDING`: a pending renewal, a pending or paid change of an
+	// item waiting to switch, an in-progress cancellation of the whole subscription or a committed
+	// reclaim.
+	//
 	// POST /api/v1/subscriptions/{subscriptionId}:renew
-	RenewSubscription(ctx context.Context, req *RenewRequest, params RenewSubscriptionParams) (RenewSubscriptionRes, error)
+	RenewSubscription(ctx context.Context, req *RenewRequest, params RenewSubscriptionParams) (*PaymentResult, error)
 	// ResumeBillingAccount implements resume-billing-account operation.
 	//
 	// Resumes a billing account you suspended. Refused with `BILLING_ACCOUNT_SUSPENDED_BY_OPERATOR` when
@@ -925,7 +950,7 @@ type Handler interface {
 	// `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 	// provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 	// metered items, which continues until it is canceled, and 409
-	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while an in-progress
+	// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `metadata.cancellation_id` while an in-progress
 	// cancellation of the whole subscription exists: starting it turned renewal off, and aborting it does
 	// not turn renewal back on for licensed subscriptions. Open to the owner of the subscription's current
 	// billing account and to members of its project with the project permission `billing:finance.manage`.

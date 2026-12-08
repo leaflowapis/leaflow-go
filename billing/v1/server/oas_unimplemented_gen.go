@@ -38,16 +38,19 @@ func (UnimplementedHandler) BatchGetUsageChargeBreakdowns(ctx context.Context, r
 // The canceled items keep their agreed amounts and discounts: credit notes reduce the issued invoice,
 // and collected amounts return to their original payment sources, possibly asynchronously. An online
 // payment waiting for the payer is canceled with the order; one the gateway is processing is refused
-// with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Repeating the cancellation does not refund
-// twice.
+// with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Repeating the cancellation does not
+// refund twice.
 //
 // An accepted order is canceled by its owning service, and delivered items are ended by deleting or
 // disabling the resource through its owning service. Refunds are previewed with
 // `preview-order-refund`. Open to the owner of the order's billing account and to members of its
 // project.
 //
+// Returns 409: The order is accepted, its payment outcome is unresolved, or the scheduled change must
+// be called off by its owning service.
+//
 // POST /api/v1/orders/{orderId}:cancel
-func (UnimplementedHandler) CancelOrder(ctx context.Context, req OptOrderCancel, params CancelOrderParams) (r CancelOrderRes, _ error) {
+func (UnimplementedHandler) CancelOrder(ctx context.Context, req OptOrderCancel, params CancelOrderParams) (r *Order, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -62,8 +65,10 @@ func (UnimplementedHandler) CancelOrder(ctx context.Context, req OptOrderCancel,
 // naming the outcome, or while the gateway is processing the payment, with `status` `pending`; read
 // the top-up again later.
 //
+// Returns 409: The top-up already has another outcome or can no longer be withdrawn.
+//
 // POST /api/v1/top-ups/{topUpId}:cancel
-func (UnimplementedHandler) CancelTopUp(ctx context.Context, params CancelTopUpParams) (r CancelTopUpRes, _ error) {
+func (UnimplementedHandler) CancelTopUp(ctx context.Context, params CancelTopUpParams) (r *TopUp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -86,8 +91,10 @@ func (UnimplementedHandler) CancelTopUp(ctx context.Context, params CancelTopUpP
 //
 // Open to the owner of the session's billing account and to members of its project.
 //
+// Returns 409: The total changed, or the session is already complete with other terms or has expired.
+//
 // POST /api/v1/checkout-sessions/{checkoutSessionId}:confirm
-func (UnimplementedHandler) ConfirmCheckoutSession(ctx context.Context, req *CheckoutSessionConfirm, params ConfirmCheckoutSessionParams) (r ConfirmCheckoutSessionRes, _ error) {
+func (UnimplementedHandler) ConfirmCheckoutSession(ctx context.Context, req *CheckoutSessionConfirm, params ConfirmCheckoutSessionParams) (r *CheckoutSessionResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -116,8 +123,13 @@ func (UnimplementedHandler) CreateBillingAccount(ctx context.Context, req *Billi
 // the project permission `billing:finance.manage`. Keep `checkout_session_id` and read the session
 // after an unknown outcome; creating it again conflicts.
 //
+// Returns 409: The session already exists, refused with `BILLING_CHECKOUT_SESSION_EXISTS`, or a
+// subscription has an operation in progress, refused with `BILLING_SUBSCRIPTION_OPERATION_PENDING` and
+// `metadata.subscription_id`: a pending renewal, a pending or paid change of an item waiting to
+// switch, an in-progress cancellation of the whole subscription or a committed reclaim.
+//
 // POST /api/v1/checkout-sessions
-func (UnimplementedHandler) CreateCheckoutSession(ctx context.Context, req *CheckoutSessionCreate) (r CreateCheckoutSessionRes, _ error) {
+func (UnimplementedHandler) CreateCheckoutSession(ctx context.Context, req *CheckoutSessionCreate) (r *CheckoutSession, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -221,8 +233,13 @@ func (UnimplementedHandler) DownloadCreditNotePdf(ctx context.Context, params Do
 // Streams the generated export file when `status` is `succeeded`. Refused with 409 while pending,
 // running or failed, and with 410 `BILLING_EXPORT_EXPIRED` once expired.
 //
+// Errors:
+//
+//   - 409: The export has not succeeded yet.
+//   - 410: The export file has expired and been removed.
+//
 // GET /api/v1/exports/{exportId}/content
-func (UnimplementedHandler) DownloadExport(ctx context.Context, params DownloadExportParams) (r DownloadExportRes, _ error) {
+func (UnimplementedHandler) DownloadExport(ctx context.Context, params DownloadExportParams) (r *DownloadExportOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -268,8 +285,11 @@ func (UnimplementedHandler) EstimateUsage(ctx context.Context, req *UsageEstimat
 // the purchase. An expired session is returned unchanged. Open to the owner of the session's billing
 // account and to members of its project.
 //
+// Returns 409: A complete session is refused with `BILLING_CHECKOUT_SESSION_COMPLETE`; cancel its
+// order instead.
+//
 // POST /api/v1/checkout-sessions/{checkoutSessionId}:expire
-func (UnimplementedHandler) ExpireCheckoutSession(ctx context.Context, params ExpireCheckoutSessionParams) (r ExpireCheckoutSessionRes, _ error) {
+func (UnimplementedHandler) ExpireCheckoutSession(ctx context.Context, params ExpireCheckoutSessionParams) (r *CheckoutSession, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -499,7 +519,7 @@ func (UnimplementedHandler) GetTrialGrant(ctx context.Context, params GetTrialGr
 //
 // Refused with:
 //
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`meta.field`), the
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
 //     subscription item is not metered, `occurred_at` is outside the item's active service period or
 //     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
 //     `duration_seconds` is given for a non-duration meter;
@@ -913,14 +933,14 @@ func (UnimplementedHandler) ListWithdrawals(ctx context.Context, params ListWith
 // retries never apply credit grants or balance twice. Paying any other way first cancels that payment;
 // if the gateway had already collected it, the invoice is paid by it and nothing more is charged. A
 // payment the gateway is still processing fails with `BILLING_PAYMENT_PENDING` and
-// `meta.transaction_id`.
+// `metadata.transaction_id`.
 //
 // A paid invoice returns its existing result without another charge. Refused with
 // `BILLING_INVOICE_NOT_PAYABLE` for a void invoice; `BILLING_ORDER_FAILED` or `BILLING_ORDER_CANCELED`
 // for the invoice of a failed or canceled order; `BILLING_ORDER_EXPIRED` after the order's payment
-// deadline; `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `subscription_canceling`,
+// deadline; `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
 // `subscription_reclaiming` or `subscription_ended` for a renewal invoice whose subscription is being
-// canceled, is being reclaimed or has ended; and `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason`
+// canceled, is being reclaimed or has ended; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason`
 // `fractional_amount` when the amount left for the gateway is not a whole number of the currency's
 // minor unit; such an invoice is collected from credit grants and balance automatically, including
 // right after a top-up.
@@ -942,9 +962,9 @@ func (UnimplementedHandler) PayInvoice(ctx context.Context, req OptPayInvoiceReq
 // total other than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid
 // invoices are not charged again. An earlier online payment for one of the invoices is canceled first;
 // one the gateway is still processing is refused with `BILLING_PAYMENT_PENDING` and
-// `meta.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
+// `metadata.transaction_id`. Also refused with `BILLING_INVOICE_NOT_PAYABLE` for a void invoice;
 // `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-// state; and `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `subscription_canceling`,
+// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
 // `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being
 // canceled, being reclaimed or ended.
 //
@@ -963,16 +983,16 @@ func (UnimplementedHandler) PayTogether(ctx context.Context, req *PayTogetherReq
 //
 // Refused with:
 //
-//   - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`meta.field`), or the items do not
-//     share one service, project, account, and currency;
+//   - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do
+//     not share one service, project, account, and currency;
 //   - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
 //   - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-//     (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason`
-//     `reclaim_requested`), or the item has a paid change waiting to switch (`meta.order_id`);
+//     (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
+//     `reclaim_requested`), or the item has a paid change waiting to switch (`metadata.order_id`);
 //   - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their
 //     subscriptions is in progress;
 //   - 422 `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no early cancellation terms
-//     (`meta.subscription_item_id`).
+//     (`metadata.subscription_item_id`).
 //
 // Policy and quota restrictions are reported with HTTP 200, `cancelable: false`, and
 // `unavailable_reason` instead of failing the request. When immediate cancellation hits the monthly
@@ -1077,8 +1097,13 @@ func (UnimplementedHandler) PreviewWithdrawal(ctx context.Context, req *Withdraw
 //
 // Keep order_id and read the order after an unknown outcome; creating it again conflicts.
 //
+// Returns 409: The order already exists, or the subscription has an operation in progress, refused
+// with `BILLING_SUBSCRIPTION_OPERATION_PENDING`: a pending renewal, a pending or paid change of an
+// item waiting to switch, an in-progress cancellation of the whole subscription or a committed
+// reclaim.
+//
 // POST /api/v1/subscriptions/{subscriptionId}:renew
-func (UnimplementedHandler) RenewSubscription(ctx context.Context, req *RenewRequest, params RenewSubscriptionParams) (r RenewSubscriptionRes, _ error) {
+func (UnimplementedHandler) RenewSubscription(ctx context.Context, req *RenewRequest, params RenewSubscriptionParams) (r *PaymentResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1224,7 +1249,7 @@ func (UnimplementedHandler) UpdateContact(ctx context.Context, req *ContactUpdat
 // `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or
 // provisioning subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only
 // metered items, which continues until it is canceled, and 409
-// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id` while an in-progress
+// `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `metadata.cancellation_id` while an in-progress
 // cancellation of the whole subscription exists: starting it turned renewal off, and aborting it does
 // not turn renewal back on for licensed subscriptions. Open to the owner of the subscription's current
 // billing account and to members of its project with the project permission `billing:finance.manage`.

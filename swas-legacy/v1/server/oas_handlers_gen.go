@@ -120,8 +120,9 @@ func (s *Server) handleCreateInstanceConsoleRequest(args [1]string, argsEscaped 
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -148,8 +149,9 @@ func (s *Server) handleCreateInstanceConsoleRequest(args [1]string, argsEscaped 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -225,8 +227,19 @@ func (s *Server) handleCreateInstanceConsoleRequest(args [1]string, argsEscaped 
 		response, err = s.h.CreateInstanceConsole(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -326,8 +339,9 @@ func (s *Server) handleCreateInstanceFirewallRuleRequest(args [1]string, argsEsc
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -354,8 +368,9 @@ func (s *Server) handleCreateInstanceFirewallRuleRequest(args [1]string, argsEsc
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -387,7 +402,7 @@ func (s *Server) handleCreateInstanceFirewallRuleRequest(args [1]string, argsEsc
 		}
 	}()
 
-	var response CreateInstanceFirewallRuleRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -412,7 +427,7 @@ func (s *Server) handleCreateInstanceFirewallRuleRequest(args [1]string, argsEsc
 		type (
 			Request  = *FirewallWriteRequest
 			Params   = CreateInstanceFirewallRuleParams
-			Response = CreateInstanceFirewallRuleRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -431,8 +446,19 @@ func (s *Server) handleCreateInstanceFirewallRuleRequest(args [1]string, argsEsc
 		response, err = s.h.CreateInstanceFirewallRule(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -532,8 +558,9 @@ func (s *Server) handleDeleteInstanceFirewallRuleRequest(args [2]string, argsEsc
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -560,8 +587,9 @@ func (s *Server) handleDeleteInstanceFirewallRuleRequest(args [2]string, argsEsc
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -593,7 +621,7 @@ func (s *Server) handleDeleteInstanceFirewallRuleRequest(args [2]string, argsEsc
 		}
 	}()
 
-	var response DeleteInstanceFirewallRuleRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -622,7 +650,7 @@ func (s *Server) handleDeleteInstanceFirewallRuleRequest(args [2]string, argsEsc
 		type (
 			Request  = *GenerationRequest
 			Params   = DeleteInstanceFirewallRuleParams
-			Response = DeleteInstanceFirewallRuleRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -641,8 +669,19 @@ func (s *Server) handleDeleteInstanceFirewallRuleRequest(args [2]string, argsEsc
 		response, err = s.h.DeleteInstanceFirewallRule(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -742,8 +781,9 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -770,8 +810,9 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -788,7 +829,7 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response GetInstanceRes
+	var response *InstanceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -809,7 +850,7 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = GetInstanceParams
-			Response = GetInstanceRes
+			Response = *InstanceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -828,8 +869,19 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.GetInstance(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -929,8 +981,9 @@ func (s *Server) handleGetInstanceTrafficRequest(args [1]string, argsEscaped boo
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -957,8 +1010,9 @@ func (s *Server) handleGetInstanceTrafficRequest(args [1]string, argsEscaped boo
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -975,7 +1029,7 @@ func (s *Server) handleGetInstanceTrafficRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response GetInstanceTrafficRes
+	var response *TrafficHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -996,7 +1050,7 @@ func (s *Server) handleGetInstanceTrafficRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = GetInstanceTrafficParams
-			Response = GetInstanceTrafficRes
+			Response = *TrafficHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1015,8 +1069,19 @@ func (s *Server) handleGetInstanceTrafficRequest(args [1]string, argsEscaped boo
 		response, err = s.h.GetInstanceTraffic(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1116,8 +1181,9 @@ func (s *Server) handleListInstanceFirewallRulesRequest(args [1]string, argsEsca
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -1144,8 +1210,9 @@ func (s *Server) handleListInstanceFirewallRulesRequest(args [1]string, argsEsca
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1162,7 +1229,7 @@ func (s *Server) handleListInstanceFirewallRulesRequest(args [1]string, argsEsca
 
 	var rawBody []byte
 
-	var response ListInstanceFirewallRulesRes
+	var response *FirewallRuleListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1191,7 +1258,7 @@ func (s *Server) handleListInstanceFirewallRulesRequest(args [1]string, argsEsca
 		type (
 			Request  = struct{}
 			Params   = ListInstanceFirewallRulesParams
-			Response = ListInstanceFirewallRulesRes
+			Response = *FirewallRuleListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1210,8 +1277,19 @@ func (s *Server) handleListInstanceFirewallRulesRequest(args [1]string, argsEsca
 		response, err = s.h.ListInstanceFirewallRules(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1311,8 +1389,9 @@ func (s *Server) handleListInstanceMetricsRequest(args [1]string, argsEscaped bo
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -1339,8 +1418,9 @@ func (s *Server) handleListInstanceMetricsRequest(args [1]string, argsEscaped bo
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1357,7 +1437,7 @@ func (s *Server) handleListInstanceMetricsRequest(args [1]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response ListInstanceMetricsRes
+	var response *MetricsHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1382,7 +1462,7 @@ func (s *Server) handleListInstanceMetricsRequest(args [1]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = ListInstanceMetricsParams
-			Response = ListInstanceMetricsRes
+			Response = *MetricsHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1401,8 +1481,19 @@ func (s *Server) handleListInstanceMetricsRequest(args [1]string, argsEscaped bo
 		response, err = s.h.ListInstanceMetrics(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1502,8 +1593,9 @@ func (s *Server) handleListInstanceOperationsRequest(args [1]string, argsEscaped
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -1530,8 +1622,9 @@ func (s *Server) handleListInstanceOperationsRequest(args [1]string, argsEscaped
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1548,7 +1641,7 @@ func (s *Server) handleListInstanceOperationsRequest(args [1]string, argsEscaped
 
 	var rawBody []byte
 
-	var response ListInstanceOperationsRes
+	var response *OperationLogListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1577,7 +1670,7 @@ func (s *Server) handleListInstanceOperationsRequest(args [1]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = ListInstanceOperationsParams
-			Response = ListInstanceOperationsRes
+			Response = *OperationLogListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1596,8 +1689,19 @@ func (s *Server) handleListInstanceOperationsRequest(args [1]string, argsEscaped
 		response, err = s.h.ListInstanceOperations(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1697,8 +1801,9 @@ func (s *Server) handleListInstanceReinstallImagesRequest(args [1]string, argsEs
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -1725,8 +1830,9 @@ func (s *Server) handleListInstanceReinstallImagesRequest(args [1]string, argsEs
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1743,7 +1849,7 @@ func (s *Server) handleListInstanceReinstallImagesRequest(args [1]string, argsEs
 
 	var rawBody []byte
 
-	var response ListInstanceReinstallImagesRes
+	var response *ImageListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1772,7 +1878,7 @@ func (s *Server) handleListInstanceReinstallImagesRequest(args [1]string, argsEs
 		type (
 			Request  = struct{}
 			Params   = ListInstanceReinstallImagesParams
-			Response = ListInstanceReinstallImagesRes
+			Response = *ImageListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1791,8 +1897,19 @@ func (s *Server) handleListInstanceReinstallImagesRequest(args [1]string, argsEs
 		response, err = s.h.ListInstanceReinstallImages(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -1892,8 +2009,9 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -1920,8 +2038,9 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -1938,7 +2057,7 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response ListInstancesRes
+	var response *InstanceListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1963,7 +2082,7 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = ListInstancesParams
-			Response = ListInstancesRes
+			Response = *InstanceListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1982,8 +2101,19 @@ func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.ListInstances(ctx, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2083,8 +2213,9 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -2111,8 +2242,9 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2144,7 +2276,7 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 		}
 	}()
 
-	var response RebootInstanceRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2169,7 +2301,7 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = *GenerationRequest
 			Params   = RebootInstanceParams
-			Response = RebootInstanceRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2188,8 +2320,19 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.RebootInstance(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2289,8 +2432,9 @@ func (s *Server) handleReinstallInstanceRequest(args [1]string, argsEscaped bool
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -2317,8 +2461,9 @@ func (s *Server) handleReinstallInstanceRequest(args [1]string, argsEscaped bool
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2350,7 +2495,7 @@ func (s *Server) handleReinstallInstanceRequest(args [1]string, argsEscaped bool
 		}
 	}()
 
-	var response ReinstallInstanceRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2375,7 +2520,7 @@ func (s *Server) handleReinstallInstanceRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = *ReinstallRequest
 			Params   = ReinstallInstanceParams
-			Response = ReinstallInstanceRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2394,8 +2539,19 @@ func (s *Server) handleReinstallInstanceRequest(args [1]string, argsEscaped bool
 		response, err = s.h.ReinstallInstance(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2495,8 +2651,9 @@ func (s *Server) handleSetInstancePasswordRequest(args [1]string, argsEscaped bo
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -2523,8 +2680,9 @@ func (s *Server) handleSetInstancePasswordRequest(args [1]string, argsEscaped bo
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2556,7 +2714,7 @@ func (s *Server) handleSetInstancePasswordRequest(args [1]string, argsEscaped bo
 		}
 	}()
 
-	var response SetInstancePasswordRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2581,7 +2739,7 @@ func (s *Server) handleSetInstancePasswordRequest(args [1]string, argsEscaped bo
 		type (
 			Request  = *PasswordRequest
 			Params   = SetInstancePasswordParams
-			Response = SetInstancePasswordRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2600,8 +2758,19 @@ func (s *Server) handleSetInstancePasswordRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SetInstancePassword(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2701,8 +2870,9 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -2729,8 +2899,9 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2762,7 +2933,7 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 		}
 	}()
 
-	var response StartInstanceRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2787,7 +2958,7 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 		type (
 			Request  = *GenerationRequest
 			Params   = StartInstanceParams
-			Response = StartInstanceRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2806,8 +2977,19 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 		response, err = s.h.StartInstance(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -2907,8 +3089,9 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -2935,8 +3118,9 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -2968,7 +3152,7 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response StopInstanceRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2993,7 +3177,7 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = *GenerationRequest
 			Params   = StopInstanceParams
-			Response = StopInstanceRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3012,8 +3196,19 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.StopInstance(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 
@@ -3113,8 +3308,9 @@ func (s *Server) handleUpdateInstanceFirewallRuleRequest(args [2]string, argsEsc
 					Security:         "ScopedToken",
 					Err:              err,
 				}
-				defer recordError("Security:ScopedToken", err)
-				s.cfg.ErrorHandler(ctx, w, r, err)
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ScopedToken", err)
+				}
 				return
 			}
 			if ok {
@@ -3141,8 +3337,9 @@ func (s *Server) handleUpdateInstanceFirewallRuleRequest(args [2]string, argsEsc
 				OperationContext: opErrContext,
 				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
 			}
-			defer recordError("Security", err)
-			s.cfg.ErrorHandler(ctx, w, r, err)
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
 			return
 		}
 	}
@@ -3174,7 +3371,7 @@ func (s *Server) handleUpdateInstanceFirewallRuleRequest(args [2]string, argsEsc
 		}
 	}()
 
-	var response UpdateInstanceFirewallRuleRes
+	var response *OperationHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -3203,7 +3400,7 @@ func (s *Server) handleUpdateInstanceFirewallRuleRequest(args [2]string, argsEsc
 		type (
 			Request  = *FirewallWriteRequest
 			Params   = UpdateInstanceFirewallRuleParams
-			Response = UpdateInstanceFirewallRuleRes
+			Response = *OperationHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3222,8 +3419,19 @@ func (s *Server) handleUpdateInstanceFirewallRuleRequest(args [2]string, argsEsc
 		response, err = s.h.UpdateInstanceFirewallRule(ctx, request, params)
 	}
 	if err != nil {
-		defer recordError("Internal", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
 		return
 	}
 

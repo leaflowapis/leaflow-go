@@ -706,6 +706,8 @@ func (s *Server) handleBatchGetXUsersRequest(args [0]string, argsEscaped bool, w
 //
 // Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 //
+// Returns 409: An enablement is already pending or active.
+//
 // POST /api/v1/enablement
 func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -827,7 +829,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response CreateEnablementRes
+	var response *CreateEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -843,7 +845,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = CreateEnablementRes
+			Response = *CreateEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1118,6 +1120,8 @@ func (s *Server) handleCreateWechatChannelsVideoShareLinkRequest(args [1]string,
 // Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
 // checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 //
+// Returns 409: The enablement is not active or has a conflicting operation in progress.
+//
 // DELETE /api/v1/enablement
 func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -1239,7 +1243,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response DeleteEnablementRes
+	var response *DeleteEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1255,7 +1259,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = DeleteEnablementRes
+			Response = *DeleteEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

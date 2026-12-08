@@ -107,10 +107,10 @@ func (UnimplementedHandler) CreateSSHKey(ctx context.Context, req *CreateSSHKeyR
 //
 // An access token issued to an application is exchanged only for a project for which the user has
 // authorized that application. Otherwise, the exchange fails with 403
-// `APPLICATION_AUTHORIZATION_REQUIRED`, whose `meta` contains the `client_id` and the `project_id`;
-// the application should then direct the user to the authorization page. For a disabled application
-// the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with 404
-// `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
+// `APPLICATION_AUTHORIZATION_REQUIRED`, whose `metadata` contains the `client_id` and the
+// `project_id`; the application should then direct the user to the authorization page. For a disabled
+// application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with
+// 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
 //
 // POST /account/v1/projects/{projectId}/scoped-tokens
 func (UnimplementedHandler) CreateScopedToken(ctx context.Context, params CreateScopedTokenParams) (r *ScopedTokenResponseBody, _ error) {
@@ -367,7 +367,7 @@ func (UnimplementedHandler) RenameSSHKey(ctx context.Context, req *RenameSSHKeyR
 //
 // Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS`
 // while `blocking_projects` is not empty, and with 401 `INSUFFICIENT_USER_AUTHENTICATION` unless the
-// caller signed in within the last `meta.max_age` seconds; sign in again with that `max_age` and
+// caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and
 // retry.
 //
 // DELETE /account/v1/me

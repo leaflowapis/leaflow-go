@@ -19,7 +19,7 @@ var _ Handler = UnimplementedHandler{}
 // Idempotency-Key after a timeout. Acceptance is not confirmation of payment or instance delivery.
 //
 // POST /api/v1/purchases
-func (UnimplementedHandler) CreatePurchase(ctx context.Context, req *PurchaseCreate, params CreatePurchaseParams) (r CreatePurchaseRes, _ error) {
+func (UnimplementedHandler) CreatePurchase(ctx context.Context, req *PurchaseCreate, params CreatePurchaseParams) (r *Purchase, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -29,7 +29,7 @@ func (UnimplementedHandler) CreatePurchase(ctx context.Context, req *PurchaseCre
 // currencies are null. A completed cancellation does not confirm that money has been returned.
 //
 // GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress
-func (UnimplementedHandler) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (r GetCancellationRefundProgressRes, _ error) {
+func (UnimplementedHandler) GetCancellationRefundProgress(ctx context.Context, params GetCancellationRefundProgressParams) (r *RefundProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -38,7 +38,7 @@ func (UnimplementedHandler) GetCancellationRefundProgress(ctx context.Context, p
 // Returns an instance and its most recently observed status.
 //
 // GET /api/v1/instances/{instanceId}
-func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceParams) (r GetInstanceRes, _ error) {
+func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -48,7 +48,7 @@ func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceP
 // success; do not repeat an operation solely because its outcome is unknown.
 //
 // GET /api/v1/instances/{instanceId}/operations/{operationId}
-func (UnimplementedHandler) GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (r GetInstanceOperationRes, _ error) {
+func (UnimplementedHandler) GetInstanceOperation(ctx context.Context, params GetInstanceOperationParams) (r *ManagementOperation, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -58,7 +58,7 @@ func (UnimplementedHandler) GetInstanceOperation(ctx context.Context, params Get
 // different times.
 //
 // GET /api/v1/purchases/{purchaseId}
-func (UnimplementedHandler) GetPurchase(ctx context.Context, params GetPurchaseParams) (r GetPurchaseRes, _ error) {
+func (UnimplementedHandler) GetPurchase(ctx context.Context, params GetPurchaseParams) (r *Purchase, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -68,7 +68,7 @@ func (UnimplementedHandler) GetPurchase(ctx context.Context, params GetPurchaseP
 // total_count is returned when known.
 //
 // GET /api/v1/instances
-func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstancesParams) (r ListInstancesRes, _ error) {
+func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstancesParams) (r *InstanceList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -79,7 +79,7 @@ func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstan
 // for explicit billing-period selection. Archived snapshot prices are never offered for purchase.
 //
 // GET /api/v1/catalog/plans
-func (UnimplementedHandler) ListPlans(ctx context.Context, params ListPlansParams) (r ListPlansRes, _ error) {
+func (UnimplementedHandler) ListPlans(ctx context.Context, params ListPlansParams) (r *Catalog, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -89,7 +89,7 @@ func (UnimplementedHandler) ListPlans(ctx context.Context, params ListPlansParam
 // confirm completion.
 //
 // POST /api/v1/instances/{instanceId}:reboot
-func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInstance, params RebootInstanceParams) (r RebootInstanceRes, _ error) {
+func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInstance, params RebootInstanceParams) (r *ManagementOperation, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -98,7 +98,7 @@ func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInsta
 // Starts an existing instance. Returns an operation to poll; acceptance is not completion.
 //
 // POST /api/v1/instances/{instanceId}:start
-func (UnimplementedHandler) StartInstance(ctx context.Context, req *StartInstance, params StartInstanceParams) (r StartInstanceRes, _ error) {
+func (UnimplementedHandler) StartInstance(ctx context.Context, req *StartInstance, params StartInstanceParams) (r *ManagementOperation, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -107,6 +107,14 @@ func (UnimplementedHandler) StartInstance(ctx context.Context, req *StartInstanc
 // Stops an existing instance. Returns an operation to poll; acceptance is not completion.
 //
 // POST /api/v1/instances/{instanceId}:stop
-func (UnimplementedHandler) StopInstance(ctx context.Context, req *StopInstance, params StopInstanceParams) (r StopInstanceRes, _ error) {
+func (UnimplementedHandler) StopInstance(ctx context.Context, req *StopInstance, params StopInstanceParams) (r *ManagementOperation, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// NewError creates *ErrorStatusCode from error returned by handler.
+//
+// Used for common default response.
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ErrorStatusCode) {
+	r = new(ErrorStatusCode)
+	return r
 }

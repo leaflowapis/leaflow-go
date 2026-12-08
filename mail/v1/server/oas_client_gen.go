@@ -45,7 +45,7 @@ type Invoker interface {
 	// Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error)
 	// CreateInbox invokes create-inbox operation.
 	//
 	// Idempotently provisions an active `@onleaflow.cloud` inbox for an active member of the authenticated
@@ -64,7 +64,7 @@ type Invoker interface {
 	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
 	// DeleteMessage invokes delete-message operation.
 	//
 	// Removes the message body, raw archive, and attachments from the tenant inbox view. Outbound delivery
@@ -426,12 +426,12 @@ func (c *Client) sendBatchUpdateMessages(ctx context.Context, request *BatchUpda
 // Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context) (CreateEnablementRes, error) {
+func (c *Client) CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error) {
 	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context) (res CreateEnablementRes, err error) {
+func (c *Client) sendCreateEnablement(ctx context.Context) (res *CreateEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -671,12 +671,12 @@ func (c *Client) sendCreateInbox(ctx context.Context, request *CreateInboxReques
 // checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 //
 // DELETE /api/v1/enablement
-func (c *Client) DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error) {
+func (c *Client) DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error) {
 	res, err := c.sendDeleteEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendDeleteEnablement(ctx context.Context) (res DeleteEnablementRes, err error) {
+func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-enablement"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),

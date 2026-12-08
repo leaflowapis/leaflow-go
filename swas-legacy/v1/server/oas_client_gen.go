@@ -40,91 +40,91 @@ type Invoker interface {
 	// Create instance firewall rule.
 	//
 	// POST /api/v1/instances/{instanceId}/firewall-rules
-	CreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (CreateInstanceFirewallRuleRes, error)
+	CreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (*OperationHeaders, error)
 	// DeleteInstanceFirewallRule invokes delete-instance-firewall-rule operation.
 	//
 	// Delete instance firewall rule.
 	//
 	// DELETE /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-	DeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (DeleteInstanceFirewallRuleRes, error)
+	DeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (*OperationHeaders, error)
 	// GetInstance invokes get-instance operation.
 	//
 	// Get instance.
 	//
 	// GET /api/v1/instances/{instanceId}
-	GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error)
+	GetInstance(ctx context.Context, params GetInstanceParams) (*InstanceHeaders, error)
 	// GetInstanceTraffic invokes get-instance-traffic operation.
 	//
 	// Get instance traffic.
 	//
 	// GET /api/v1/instances/{instanceId}/traffic
-	GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (GetInstanceTrafficRes, error)
+	GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (*TrafficHeaders, error)
 	// ListInstanceFirewallRules invokes list-instance-firewall-rules operation.
 	//
 	// List instance firewall rules.
 	//
 	// GET /api/v1/instances/{instanceId}/firewall-rules
-	ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (ListInstanceFirewallRulesRes, error)
+	ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (*FirewallRuleListHeaders, error)
 	// ListInstanceMetrics invokes list-instance-metrics operation.
 	//
 	// List instance metrics.
 	//
 	// GET /api/v1/instances/{instanceId}/metrics
-	ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (ListInstanceMetricsRes, error)
+	ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (*MetricsHeaders, error)
 	// ListInstanceOperations invokes list-instance-operations operation.
 	//
 	// List instance operations.
 	//
 	// GET /api/v1/instances/{instanceId}/operation-logs
-	ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (ListInstanceOperationsRes, error)
+	ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (*OperationLogListHeaders, error)
 	// ListInstanceReinstallImages invokes list-instance-reinstall-images operation.
 	//
 	// List instance reinstall images.
 	//
 	// GET /api/v1/instances/{instanceId}/reinstall-images
-	ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (ListInstanceReinstallImagesRes, error)
+	ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (*ImageListHeaders, error)
 	// ListInstances invokes list-instances operation.
 	//
 	// List instances.
 	//
 	// GET /api/v1/instances
-	ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error)
+	ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceListHeaders, error)
 	// RebootInstance invokes reboot-instance operation.
 	//
 	// Reboot instance.
 	//
 	// POST /api/v1/instances/{instanceId}/reboot
-	RebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (RebootInstanceRes, error)
+	RebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (*OperationHeaders, error)
 	// ReinstallInstance invokes reinstall-instance operation.
 	//
 	// Reinstall instance.
 	//
 	// POST /api/v1/instances/{instanceId}/reinstall
-	ReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (ReinstallInstanceRes, error)
+	ReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (*OperationHeaders, error)
 	// SetInstancePassword invokes set-instance-password operation.
 	//
 	// Set instance password.
 	//
 	// POST /api/v1/instances/{instanceId}/password
-	SetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (SetInstancePasswordRes, error)
+	SetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (*OperationHeaders, error)
 	// StartInstance invokes start-instance operation.
 	//
 	// Start instance.
 	//
 	// POST /api/v1/instances/{instanceId}/start
-	StartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (StartInstanceRes, error)
+	StartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (*OperationHeaders, error)
 	// StopInstance invokes stop-instance operation.
 	//
 	// Stop instance.
 	//
 	// POST /api/v1/instances/{instanceId}/stop
-	StopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (StopInstanceRes, error)
+	StopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (*OperationHeaders, error)
 	// UpdateInstanceFirewallRule invokes update-instance-firewall-rule operation.
 	//
 	// Update instance firewall rule.
 	//
 	// PATCH /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-	UpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (UpdateInstanceFirewallRuleRes, error)
+	UpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (*OperationHeaders, error)
 }
 
 // Client implements OAS client.
@@ -331,12 +331,12 @@ func (c *Client) sendCreateInstanceConsole(ctx context.Context, request *Generat
 // Create instance firewall rule.
 //
 // POST /api/v1/instances/{instanceId}/firewall-rules
-func (c *Client) CreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (CreateInstanceFirewallRuleRes, error) {
+func (c *Client) CreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (*OperationHeaders, error) {
 	res, err := c.sendCreateInstanceFirewallRule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (res CreateInstanceFirewallRuleRes, err error) {
+func (c *Client) sendCreateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -489,12 +489,12 @@ func (c *Client) sendCreateInstanceFirewallRule(ctx context.Context, request *Fi
 // Delete instance firewall rule.
 //
 // DELETE /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-func (c *Client) DeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (DeleteInstanceFirewallRuleRes, error) {
+func (c *Client) DeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (*OperationHeaders, error) {
 	res, err := c.sendDeleteInstanceFirewallRule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendDeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (res DeleteInstanceFirewallRuleRes, err error) {
+func (c *Client) sendDeleteInstanceFirewallRule(ctx context.Context, request *GenerationRequest, params DeleteInstanceFirewallRuleParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -665,12 +665,12 @@ func (c *Client) sendDeleteInstanceFirewallRule(ctx context.Context, request *Ge
 // Get instance.
 //
 // GET /api/v1/instances/{instanceId}
-func (c *Client) GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error) {
+func (c *Client) GetInstance(ctx context.Context, params GetInstanceParams) (*InstanceHeaders, error) {
 	res, err := c.sendGetInstance(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) (res GetInstanceRes, err error) {
+func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) (res *InstanceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-instance"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -796,12 +796,12 @@ func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) 
 // Get instance traffic.
 //
 // GET /api/v1/instances/{instanceId}/traffic
-func (c *Client) GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (GetInstanceTrafficRes, error) {
+func (c *Client) GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (*TrafficHeaders, error) {
 	res, err := c.sendGetInstanceTraffic(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (res GetInstanceTrafficRes, err error) {
+func (c *Client) sendGetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (res *TrafficHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("get-instance-traffic"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -928,12 +928,12 @@ func (c *Client) sendGetInstanceTraffic(ctx context.Context, params GetInstanceT
 // List instance firewall rules.
 //
 // GET /api/v1/instances/{instanceId}/firewall-rules
-func (c *Client) ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (ListInstanceFirewallRulesRes, error) {
+func (c *Client) ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (*FirewallRuleListHeaders, error) {
 	res, err := c.sendListInstanceFirewallRules(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (res ListInstanceFirewallRulesRes, err error) {
+func (c *Client) sendListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (res *FirewallRuleListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instance-firewall-rules"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1098,12 +1098,12 @@ func (c *Client) sendListInstanceFirewallRules(ctx context.Context, params ListI
 // List instance metrics.
 //
 // GET /api/v1/instances/{instanceId}/metrics
-func (c *Client) ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (ListInstanceMetricsRes, error) {
+func (c *Client) ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (*MetricsHeaders, error) {
 	res, err := c.sendListInstanceMetrics(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (res ListInstanceMetricsRes, err error) {
+func (c *Client) sendListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (res *MetricsHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instance-metrics"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1251,12 +1251,12 @@ func (c *Client) sendListInstanceMetrics(ctx context.Context, params ListInstanc
 // List instance operations.
 //
 // GET /api/v1/instances/{instanceId}/operation-logs
-func (c *Client) ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (ListInstanceOperationsRes, error) {
+func (c *Client) ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (*OperationLogListHeaders, error) {
 	res, err := c.sendListInstanceOperations(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (res ListInstanceOperationsRes, err error) {
+func (c *Client) sendListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (res *OperationLogListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instance-operations"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1421,12 +1421,12 @@ func (c *Client) sendListInstanceOperations(ctx context.Context, params ListInst
 // List instance reinstall images.
 //
 // GET /api/v1/instances/{instanceId}/reinstall-images
-func (c *Client) ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (ListInstanceReinstallImagesRes, error) {
+func (c *Client) ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (*ImageListHeaders, error) {
 	res, err := c.sendListInstanceReinstallImages(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (res ListInstanceReinstallImagesRes, err error) {
+func (c *Client) sendListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (res *ImageListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instance-reinstall-images"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1591,12 +1591,12 @@ func (c *Client) sendListInstanceReinstallImages(ctx context.Context, params Lis
 // List instances.
 //
 // GET /api/v1/instances
-func (c *Client) ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error) {
+func (c *Client) ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceListHeaders, error) {
 	res, err := c.sendListInstances(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListInstances(ctx context.Context, params ListInstancesParams) (res ListInstancesRes, err error) {
+func (c *Client) sendListInstances(ctx context.Context, params ListInstancesParams) (res *InstanceListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("list-instances"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1742,12 +1742,12 @@ func (c *Client) sendListInstances(ctx context.Context, params ListInstancesPara
 // Reboot instance.
 //
 // POST /api/v1/instances/{instanceId}/reboot
-func (c *Client) RebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (RebootInstanceRes, error) {
+func (c *Client) RebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (*OperationHeaders, error) {
 	res, err := c.sendRebootInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (res RebootInstanceRes, err error) {
+func (c *Client) sendRebootInstance(ctx context.Context, request *GenerationRequest, params RebootInstanceParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1900,12 +1900,12 @@ func (c *Client) sendRebootInstance(ctx context.Context, request *GenerationRequ
 // Reinstall instance.
 //
 // POST /api/v1/instances/{instanceId}/reinstall
-func (c *Client) ReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (ReinstallInstanceRes, error) {
+func (c *Client) ReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (*OperationHeaders, error) {
 	res, err := c.sendReinstallInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (res ReinstallInstanceRes, err error) {
+func (c *Client) sendReinstallInstance(ctx context.Context, request *ReinstallRequest, params ReinstallInstanceParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2058,12 +2058,12 @@ func (c *Client) sendReinstallInstance(ctx context.Context, request *ReinstallRe
 // Set instance password.
 //
 // POST /api/v1/instances/{instanceId}/password
-func (c *Client) SetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (SetInstancePasswordRes, error) {
+func (c *Client) SetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (*OperationHeaders, error) {
 	res, err := c.sendSetInstancePassword(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (res SetInstancePasswordRes, err error) {
+func (c *Client) sendSetInstancePassword(ctx context.Context, request *PasswordRequest, params SetInstancePasswordParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2216,12 +2216,12 @@ func (c *Client) sendSetInstancePassword(ctx context.Context, request *PasswordR
 // Start instance.
 //
 // POST /api/v1/instances/{instanceId}/start
-func (c *Client) StartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (StartInstanceRes, error) {
+func (c *Client) StartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (*OperationHeaders, error) {
 	res, err := c.sendStartInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendStartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (res StartInstanceRes, err error) {
+func (c *Client) sendStartInstance(ctx context.Context, request *GenerationRequest, params StartInstanceParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2374,12 +2374,12 @@ func (c *Client) sendStartInstance(ctx context.Context, request *GenerationReque
 // Stop instance.
 //
 // POST /api/v1/instances/{instanceId}/stop
-func (c *Client) StopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (StopInstanceRes, error) {
+func (c *Client) StopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (*OperationHeaders, error) {
 	res, err := c.sendStopInstance(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendStopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (res StopInstanceRes, err error) {
+func (c *Client) sendStopInstance(ctx context.Context, request *GenerationRequest, params StopInstanceParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -2532,12 +2532,12 @@ func (c *Client) sendStopInstance(ctx context.Context, request *GenerationReques
 // Update instance firewall rule.
 //
 // PATCH /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-func (c *Client) UpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (UpdateInstanceFirewallRuleRes, error) {
+func (c *Client) UpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (*OperationHeaders, error) {
 	res, err := c.sendUpdateInstanceFirewallRule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (res UpdateInstanceFirewallRuleRes, err error) {
+func (c *Client) sendUpdateInstanceFirewallRule(ctx context.Context, request *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (res *OperationHeaders, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {

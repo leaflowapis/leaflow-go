@@ -20,8 +20,15 @@ var _ Handler = UnimplementedHandler{}
 // project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it
 // was created with.
 //
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser without a project.
+//   - 404: An event was not found.
+//
 // POST /api/v1/account/realtime/tickets
-func (UnimplementedHandler) CreateAccountRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (r CreateAccountRealtimeTicketRes, _ error) {
+func (UnimplementedHandler) CreateAccountRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (r *RealtimeTicket, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -30,8 +37,13 @@ func (UnimplementedHandler) CreateAccountRealtimeTicket(ctx context.Context, req
 // Creates an event with its first version in one of the project's namespaces. The first segment of the
 // name is that namespace, followed by at least a resource and an action.
 //
+// Errors:
+//
+//   - 404: The project has no namespace named by the first segment.
+//   - 409: An event with this name already exists in the project.
+//
 // POST /api/v1/events
-func (UnimplementedHandler) CreateEvent(ctx context.Context, req *CreateEventRequest) (r CreateEventRes, _ error) {
+func (UnimplementedHandler) CreateEvent(ctx context.Context, req *CreateEventRequest) (r *EventResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -41,8 +53,13 @@ func (UnimplementedHandler) CreateEvent(ctx context.Context, req *CreateEventReq
 // A version number's schema may gain optional properties, but it may not remove or change existing
 // ones; use a new version for a breaking change.
 //
+// Errors:
+//
+//   - 404: Event not found.
+//   - 409: The version already exists or conflicts with an earlier version.
+//
 // POST /api/v1/events/{eventName}/versions
-func (UnimplementedHandler) CreateEventVersion(ctx context.Context, req *CreateVersionRequest, params CreateEventVersionParams) (r CreateEventVersionRes, _ error) {
+func (UnimplementedHandler) CreateEventVersion(ctx context.Context, req *CreateVersionRequest, params CreateEventVersionParams) (r *EventVersion, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -51,8 +68,13 @@ func (UnimplementedHandler) CreateEventVersion(ctx context.Context, req *CreateV
 // Creates a namespace in the current project. Its name is a single segment, unique within the project;
 // names reserved for the platform are rejected.
 //
+// Errors:
+//
+//   - 403: The name is reserved for the platform.
+//   - 409: A namespace with this name already exists in the project.
+//
 // POST /api/v1/namespaces
-func (UnimplementedHandler) CreateNamespace(ctx context.Context, req *CreateNamespaceRequest) (r CreateNamespaceRes, _ error) {
+func (UnimplementedHandler) CreateNamespace(ctx context.Context, req *CreateNamespaceRequest) (r *NamespaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -66,8 +88,15 @@ func (UnimplementedHandler) CreateNamespace(ctx context.Context, req *CreateName
 // caller must still be a member of the project. The ticket lives no longer than the scoped token it
 // was created with. It is not a bearer token for other APIs.
 //
+// Errors:
+//
+//   - 400: The request names no events, too many events, or the same event twice.
+//   - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a
+//     browser.
+//   - 404: An event was not found.
+//
 // POST /api/v1/realtime/tickets
-func (UnimplementedHandler) CreateRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (r CreateRealtimeTicketRes, _ error) {
+func (UnimplementedHandler) CreateRealtimeTicket(ctx context.Context, req *RealtimeTicketRequest) (r *RealtimeTicket, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -76,17 +105,25 @@ func (UnimplementedHandler) CreateRealtimeTicket(ctx context.Context, req *Realt
 // Deletes one of the project's namespaces together with every event and version in it. Publishing or
 // subscribing to those events fails from then on. Platform namespaces cannot be deleted.
 //
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
+//   - 409: An event was created in the namespace while it was being deleted; retry.
+//
 // DELETE /api/v1/namespaces/{namespaceName}
-func (UnimplementedHandler) DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) (r DeleteNamespaceRes, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) DeleteNamespace(ctx context.Context, params DeleteNamespaceParams) error {
+	return ht.ErrNotImplemented
 }
 
 // GetEvent implements get-event operation.
 //
 // Returns the event and every version, newest first.
 //
+// Returns 404: Event not found.
+//
 // GET /api/v1/events/{eventName}
-func (UnimplementedHandler) GetEvent(ctx context.Context, params GetEventParams) (r GetEventRes, _ error) {
+func (UnimplementedHandler) GetEvent(ctx context.Context, params GetEventParams) (r *EventDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -94,8 +131,10 @@ func (UnimplementedHandler) GetEvent(ctx context.Context, params GetEventParams)
 //
 // Returns one version of an event.
 //
+// Returns 404: Event or version not found.
+//
 // GET /api/v1/events/{eventName}/versions/{version}
-func (UnimplementedHandler) GetEventVersion(ctx context.Context, params GetEventVersionParams) (r GetEventVersionRes, _ error) {
+func (UnimplementedHandler) GetEventVersion(ctx context.Context, params GetEventVersionParams) (r *EventVersion, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -103,8 +142,10 @@ func (UnimplementedHandler) GetEventVersion(ctx context.Context, params GetEvent
 //
 // Returns a platform namespace or one of the project's own.
 //
+// Returns 404: Namespace not found.
+//
 // GET /api/v1/namespaces/{namespaceName}
-func (UnimplementedHandler) GetNamespace(ctx context.Context, params GetNamespaceParams) (r GetNamespaceRes, _ error) {
+func (UnimplementedHandler) GetNamespace(ctx context.Context, params GetNamespaceParams) (r *NamespaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -113,7 +154,7 @@ func (UnimplementedHandler) GetNamespace(ctx context.Context, params GetNamespac
 // Returns the platform events and the project's own events. Ordered by name.
 //
 // GET /api/v1/events
-func (UnimplementedHandler) ListEvents(ctx context.Context, params ListEventsParams) (r ListEventsRes, _ error) {
+func (UnimplementedHandler) ListEvents(ctx context.Context, params ListEventsParams) (r *EventList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -123,7 +164,7 @@ func (UnimplementedHandler) ListEvents(ctx context.Context, params ListEventsPar
 // namespaces are omitted unless `include_archived` is true.
 //
 // GET /api/v1/namespaces
-func (UnimplementedHandler) ListNamespaces(ctx context.Context, params ListNamespacesParams) (r ListNamespacesRes, _ error) {
+func (UnimplementedHandler) ListNamespaces(ctx context.Context, params ListNamespacesParams) (r *NamespaceList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -134,8 +175,15 @@ func (UnimplementedHandler) ListNamespaces(ctx context.Context, params ListNames
 // does not mean a consumer received it. Only events defined by the current project can be published
 // here.
 //
+// Errors:
+//
+//   - 400: A payload does not match its version's schema.
+//   - 403: Current permission denied, or the event is in a platform namespace.
+//   - 404: Event or version not found.
+//   - 409: The event or version is archived.
+//
 // POST /api/v1/events:publish
-func (UnimplementedHandler) PublishEvents(ctx context.Context, req *PublishRequest) (r PublishEventsRes, _ error) {
+func (UnimplementedHandler) PublishEvents(ctx context.Context, req *PublishRequest) (r *PublishResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -144,8 +192,10 @@ func (UnimplementedHandler) PublishEvents(ctx context.Context, req *PublishReque
 // Changes the description, tags, or status. Only the fields present in the request are changed. An
 // archived event stops accepting new messages; existing versions remain readable.
 //
+// Returns 404: Event not found.
+//
 // PATCH /api/v1/events/{eventName}
-func (UnimplementedHandler) UpdateEvent(ctx context.Context, req *UpdateEventRequest, params UpdateEventParams) (r UpdateEventRes, _ error) {
+func (UnimplementedHandler) UpdateEvent(ctx context.Context, req *UpdateEventRequest, params UpdateEventParams) (r *EventResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -155,7 +205,20 @@ func (UnimplementedHandler) UpdateEvent(ctx context.Context, req *UpdateEventReq
 // request are changed. While a namespace is archived, its events cannot be created, published or
 // subscribed to; restoring it lifts that. Platform namespaces cannot be changed.
 //
+// Errors:
+//
+//   - 403: The namespace is a platform namespace.
+//   - 404: Namespace not found.
+//
 // PATCH /api/v1/namespaces/{namespaceName}
-func (UnimplementedHandler) UpdateNamespace(ctx context.Context, req *UpdateNamespaceRequest, params UpdateNamespaceParams) (r UpdateNamespaceRes, _ error) {
+func (UnimplementedHandler) UpdateNamespace(ctx context.Context, req *UpdateNamespaceRequest, params UpdateNamespaceParams) (r *NamespaceResource, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// NewError creates *ErrorStatusCode from error returned by handler.
+//
+// Used for common default response.
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ErrorStatusCode) {
+	r = new(ErrorStatusCode)
+	return r
 }

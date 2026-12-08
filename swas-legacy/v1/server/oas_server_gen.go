@@ -19,91 +19,95 @@ type Handler interface {
 	// Create instance firewall rule.
 	//
 	// POST /api/v1/instances/{instanceId}/firewall-rules
-	CreateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (CreateInstanceFirewallRuleRes, error)
+	CreateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (*OperationHeaders, error)
 	// DeleteInstanceFirewallRule implements delete-instance-firewall-rule operation.
 	//
 	// Delete instance firewall rule.
 	//
 	// DELETE /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-	DeleteInstanceFirewallRule(ctx context.Context, req *GenerationRequest, params DeleteInstanceFirewallRuleParams) (DeleteInstanceFirewallRuleRes, error)
+	DeleteInstanceFirewallRule(ctx context.Context, req *GenerationRequest, params DeleteInstanceFirewallRuleParams) (*OperationHeaders, error)
 	// GetInstance implements get-instance operation.
 	//
 	// Get instance.
 	//
 	// GET /api/v1/instances/{instanceId}
-	GetInstance(ctx context.Context, params GetInstanceParams) (GetInstanceRes, error)
+	GetInstance(ctx context.Context, params GetInstanceParams) (*InstanceHeaders, error)
 	// GetInstanceTraffic implements get-instance-traffic operation.
 	//
 	// Get instance traffic.
 	//
 	// GET /api/v1/instances/{instanceId}/traffic
-	GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (GetInstanceTrafficRes, error)
+	GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (*TrafficHeaders, error)
 	// ListInstanceFirewallRules implements list-instance-firewall-rules operation.
 	//
 	// List instance firewall rules.
 	//
 	// GET /api/v1/instances/{instanceId}/firewall-rules
-	ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (ListInstanceFirewallRulesRes, error)
+	ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (*FirewallRuleListHeaders, error)
 	// ListInstanceMetrics implements list-instance-metrics operation.
 	//
 	// List instance metrics.
 	//
 	// GET /api/v1/instances/{instanceId}/metrics
-	ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (ListInstanceMetricsRes, error)
+	ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (*MetricsHeaders, error)
 	// ListInstanceOperations implements list-instance-operations operation.
 	//
 	// List instance operations.
 	//
 	// GET /api/v1/instances/{instanceId}/operation-logs
-	ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (ListInstanceOperationsRes, error)
+	ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (*OperationLogListHeaders, error)
 	// ListInstanceReinstallImages implements list-instance-reinstall-images operation.
 	//
 	// List instance reinstall images.
 	//
 	// GET /api/v1/instances/{instanceId}/reinstall-images
-	ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (ListInstanceReinstallImagesRes, error)
+	ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (*ImageListHeaders, error)
 	// ListInstances implements list-instances operation.
 	//
 	// List instances.
 	//
 	// GET /api/v1/instances
-	ListInstances(ctx context.Context, params ListInstancesParams) (ListInstancesRes, error)
+	ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceListHeaders, error)
 	// RebootInstance implements reboot-instance operation.
 	//
 	// Reboot instance.
 	//
 	// POST /api/v1/instances/{instanceId}/reboot
-	RebootInstance(ctx context.Context, req *GenerationRequest, params RebootInstanceParams) (RebootInstanceRes, error)
+	RebootInstance(ctx context.Context, req *GenerationRequest, params RebootInstanceParams) (*OperationHeaders, error)
 	// ReinstallInstance implements reinstall-instance operation.
 	//
 	// Reinstall instance.
 	//
 	// POST /api/v1/instances/{instanceId}/reinstall
-	ReinstallInstance(ctx context.Context, req *ReinstallRequest, params ReinstallInstanceParams) (ReinstallInstanceRes, error)
+	ReinstallInstance(ctx context.Context, req *ReinstallRequest, params ReinstallInstanceParams) (*OperationHeaders, error)
 	// SetInstancePassword implements set-instance-password operation.
 	//
 	// Set instance password.
 	//
 	// POST /api/v1/instances/{instanceId}/password
-	SetInstancePassword(ctx context.Context, req *PasswordRequest, params SetInstancePasswordParams) (SetInstancePasswordRes, error)
+	SetInstancePassword(ctx context.Context, req *PasswordRequest, params SetInstancePasswordParams) (*OperationHeaders, error)
 	// StartInstance implements start-instance operation.
 	//
 	// Start instance.
 	//
 	// POST /api/v1/instances/{instanceId}/start
-	StartInstance(ctx context.Context, req *GenerationRequest, params StartInstanceParams) (StartInstanceRes, error)
+	StartInstance(ctx context.Context, req *GenerationRequest, params StartInstanceParams) (*OperationHeaders, error)
 	// StopInstance implements stop-instance operation.
 	//
 	// Stop instance.
 	//
 	// POST /api/v1/instances/{instanceId}/stop
-	StopInstance(ctx context.Context, req *GenerationRequest, params StopInstanceParams) (StopInstanceRes, error)
+	StopInstance(ctx context.Context, req *GenerationRequest, params StopInstanceParams) (*OperationHeaders, error)
 	// UpdateInstanceFirewallRule implements update-instance-firewall-rule operation.
 	//
 	// Update instance firewall rule.
 	//
 	// PATCH /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-	UpdateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (UpdateInstanceFirewallRuleRes, error)
+	UpdateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (*OperationHeaders, error)
+	// NewError creates *ErrorStatusCode from error returned by handler.
+	//
+	// Used for common default response.
+	NewError(ctx context.Context, err error) *ErrorStatusCode
 }
 
 // Server implements http server based on OpenAPI v3 specification and

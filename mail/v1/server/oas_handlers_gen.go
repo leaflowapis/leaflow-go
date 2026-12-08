@@ -378,7 +378,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response CreateEnablementRes
+	var response *CreateEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -394,7 +394,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = CreateEnablementRes
+			Response = *CreateEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -770,7 +770,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response DeleteEnablementRes
+	var response *DeleteEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -786,7 +786,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = DeleteEnablementRes
+			Response = *DeleteEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

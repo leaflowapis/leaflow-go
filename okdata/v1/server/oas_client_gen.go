@@ -80,8 +80,10 @@ type Invoker interface {
 	//
 	// Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 	//
+	// Returns 409: An enablement is already pending or active.
+	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error)
 	// CreateWechatChannelsVideoShareLink invokes create-wechat-channels-video-share-link operation.
 	//
 	// A link that opens a Channels video in WeChat (weixin.qq.com/sph/…), made from the video's ID. Each
@@ -100,8 +102,10 @@ type Invoker interface {
 	// Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
 	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 	//
+	// Returns 409: The enablement is not active or has a conflicting operation in progress.
+	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
 	// GetAlibaba1688Product invokes get-alibaba-1688-product operation.
 	//
 	// One 1688 offer by ID: title, price range and tiered wholesale prices, minimum order, units sold this
@@ -4277,13 +4281,15 @@ func (c *Client) sendBatchGetXUsers(ctx context.Context, params BatchGetXUsersPa
 //
 // Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
 //
+// Returns 409: An enablement is already pending or active.
+//
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context) (CreateEnablementRes, error) {
+func (c *Client) CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error) {
 	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context) (res CreateEnablementRes, err error) {
+func (c *Client) sendCreateEnablement(ctx context.Context) (res *CreateEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4559,13 +4565,15 @@ func (c *Client) sendCreateWechatChannelsVideoShareLink(ctx context.Context, req
 // Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting
 // checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 //
+// Returns 409: The enablement is not active or has a conflicting operation in progress.
+//
 // DELETE /api/v1/enablement
-func (c *Client) DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error) {
+func (c *Client) DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error) {
 	res, err := c.sendDeleteEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendDeleteEnablement(ctx context.Context) (res DeleteEnablementRes, err error) {
+func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-enablement"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),

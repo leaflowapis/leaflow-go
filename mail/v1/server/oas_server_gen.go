@@ -24,7 +24,7 @@ type Handler interface {
 	// Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (CreateEnablementRes, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error)
 	// CreateInbox implements create-inbox operation.
 	//
 	// Idempotently provisions an active `@onleaflow.cloud` inbox for an active member of the authenticated
@@ -43,7 +43,7 @@ type Handler interface {
 	// checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (DeleteEnablementRes, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
 	// DeleteMessage implements delete-message operation.
 	//
 	// Removes the message body, raw archive, and attachments from the tenant inbox view. Outbound delivery

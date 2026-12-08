@@ -3,12 +3,17 @@
 package eventbusv1server
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 	"github.com/google/uuid"
 )
+
+func (s *ErrorStatusCode) Error() string {
+	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
+}
 
 type AccessTokenAuth struct {
 	Token string
@@ -59,42 +64,6 @@ func (s *BearerAuth) SetToken(val string) {
 func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
 }
-
-type CreateAccountRealtimeTicketBadRequest Error
-
-func (*CreateAccountRealtimeTicketBadRequest) createAccountRealtimeTicketRes() {}
-
-type CreateAccountRealtimeTicketForbidden Error
-
-func (*CreateAccountRealtimeTicketForbidden) createAccountRealtimeTicketRes() {}
-
-type CreateAccountRealtimeTicketNotFound Error
-
-func (*CreateAccountRealtimeTicketNotFound) createAccountRealtimeTicketRes() {}
-
-type CreateAccountRealtimeTicketServiceUnavailable Error
-
-func (*CreateAccountRealtimeTicketServiceUnavailable) createAccountRealtimeTicketRes() {}
-
-type CreateAccountRealtimeTicketUnauthorized Error
-
-func (*CreateAccountRealtimeTicketUnauthorized) createAccountRealtimeTicketRes() {}
-
-type CreateEventBadRequest Error
-
-func (*CreateEventBadRequest) createEventRes() {}
-
-type CreateEventConflict Error
-
-func (*CreateEventConflict) createEventRes() {}
-
-type CreateEventForbidden Error
-
-func (*CreateEventForbidden) createEventRes() {}
-
-type CreateEventNotFound Error
-
-func (*CreateEventNotFound) createEventRes() {}
 
 // Ref: #/components/schemas/CreateEventRequest
 type CreateEventRequest struct {
@@ -172,50 +141,6 @@ func (s *CreateEventRequestSchema) init() CreateEventRequestSchema {
 	return m
 }
 
-type CreateEventServiceUnavailable Error
-
-func (*CreateEventServiceUnavailable) createEventRes() {}
-
-type CreateEventUnauthorized Error
-
-func (*CreateEventUnauthorized) createEventRes() {}
-
-type CreateEventVersionBadRequest Error
-
-func (*CreateEventVersionBadRequest) createEventVersionRes() {}
-
-type CreateEventVersionConflict Error
-
-func (*CreateEventVersionConflict) createEventVersionRes() {}
-
-type CreateEventVersionForbidden Error
-
-func (*CreateEventVersionForbidden) createEventVersionRes() {}
-
-type CreateEventVersionNotFound Error
-
-func (*CreateEventVersionNotFound) createEventVersionRes() {}
-
-type CreateEventVersionServiceUnavailable Error
-
-func (*CreateEventVersionServiceUnavailable) createEventVersionRes() {}
-
-type CreateEventVersionUnauthorized Error
-
-func (*CreateEventVersionUnauthorized) createEventVersionRes() {}
-
-type CreateNamespaceBadRequest Error
-
-func (*CreateNamespaceBadRequest) createNamespaceRes() {}
-
-type CreateNamespaceConflict Error
-
-func (*CreateNamespaceConflict) createNamespaceRes() {}
-
-type CreateNamespaceForbidden Error
-
-func (*CreateNamespaceForbidden) createNamespaceRes() {}
-
 // Ref: #/components/schemas/CreateNamespaceRequest
 type CreateNamespaceRequest struct {
 	// A single segment of lowercase letters, digits and underscores, starting with a letter.
@@ -242,34 +167,6 @@ func (s *CreateNamespaceRequest) SetName(val string) {
 func (s *CreateNamespaceRequest) SetDescription(val OptString) {
 	s.Description = val
 }
-
-type CreateNamespaceServiceUnavailable Error
-
-func (*CreateNamespaceServiceUnavailable) createNamespaceRes() {}
-
-type CreateNamespaceUnauthorized Error
-
-func (*CreateNamespaceUnauthorized) createNamespaceRes() {}
-
-type CreateRealtimeTicketBadRequest Error
-
-func (*CreateRealtimeTicketBadRequest) createRealtimeTicketRes() {}
-
-type CreateRealtimeTicketForbidden Error
-
-func (*CreateRealtimeTicketForbidden) createRealtimeTicketRes() {}
-
-type CreateRealtimeTicketNotFound Error
-
-func (*CreateRealtimeTicketNotFound) createRealtimeTicketRes() {}
-
-type CreateRealtimeTicketServiceUnavailable Error
-
-func (*CreateRealtimeTicketServiceUnavailable) createRealtimeTicketRes() {}
-
-type CreateRealtimeTicketUnauthorized Error
-
-func (*CreateRealtimeTicketUnauthorized) createRealtimeTicketRes() {}
 
 // Ref: #/components/schemas/CreateVersionRequest
 type CreateVersionRequest struct {
@@ -335,30 +232,8 @@ func (s *CreateVersionRequestSchema) init() CreateVersionRequestSchema {
 	return m
 }
 
-type DeleteNamespaceConflict Error
-
-func (*DeleteNamespaceConflict) deleteNamespaceRes() {}
-
-type DeleteNamespaceForbidden Error
-
-func (*DeleteNamespaceForbidden) deleteNamespaceRes() {}
-
 // DeleteNamespaceNoContent is response for DeleteNamespace operation.
 type DeleteNamespaceNoContent struct{}
-
-func (*DeleteNamespaceNoContent) deleteNamespaceRes() {}
-
-type DeleteNamespaceNotFound Error
-
-func (*DeleteNamespaceNotFound) deleteNamespaceRes() {}
-
-type DeleteNamespaceServiceUnavailable Error
-
-func (*DeleteNamespaceServiceUnavailable) deleteNamespaceRes() {}
-
-type DeleteNamespaceUnauthorized Error
-
-func (*DeleteNamespaceUnauthorized) deleteNamespaceRes() {}
 
 // A failed request. The envelope follows the Google REST error format: `code` is the HTTP status,
 // `status` is its canonical name, and `reason` is the stable machine-readable code that identifies the
@@ -382,7 +257,10 @@ func (s *Error) SetError(val ErrorStatus) {
 type ErrorStatus struct {
 	// The HTTP status code of the response.
 	Code int64 `json:"code"`
-	// The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+	// The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`, `UNKNOWN`,
+	// `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`,
+	// `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`,
+	// `UNAVAILABLE`, `DATA_LOSS`, or `UNAUTHENTICATED`.
 	Status string `json:"status"`
 	// A description of the failure for developers. It is always English and is not meant to be shown to
 	// end users as is.
@@ -482,6 +360,32 @@ func (s *ErrorStatus) SetRetryDelay(val OptString) {
 // SetRequestID sets the value of RequestID.
 func (s *ErrorStatus) SetRequestID(val OptString) {
 	s.RequestID = val
+}
+
+// ErrorStatusCode wraps Error with StatusCode.
+type ErrorStatusCode struct {
+	StatusCode int
+	Response   Error
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ErrorStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *ErrorStatusCode) GetResponse() Error {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ErrorStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ErrorStatusCode) SetResponse(val Error) {
+	s.Response = val
 }
 
 // Values that belong to `reason`, one set per reason. Clients use them to fill in localized text and
@@ -597,8 +501,6 @@ func (s *EventDetail) SetVersions(val []EventVersion) {
 	s.Versions = val
 }
 
-func (*EventDetail) getEventRes() {}
-
 // Ref: #/components/schemas/EventList
 type EventList struct {
 	Items []EventResource `json:"items"`
@@ -647,8 +549,6 @@ func (s *EventList) SetPage(val int64) {
 func (s *EventList) SetPageSize(val int64) {
 	s.PageSize = val
 }
-
-func (*EventList) listEventsRes() {}
 
 // Ref: #/components/schemas/EventResource
 type EventResource struct {
@@ -736,9 +636,6 @@ func (s *EventResource) SetTags(val []string) {
 func (s *EventResource) SetLatestVersion(val OptInt64) {
 	s.LatestVersion = val
 }
-
-func (*EventResource) createEventRes() {}
-func (*EventResource) updateEventRes() {}
 
 // `active` accepts new messages. `archived` keeps existing versions readable but rejects new messages.
 // Ref: #/components/schemas/EventStatus
@@ -847,9 +744,6 @@ func (s *EventVersion) SetSchemaHash(val string) {
 	s.SchemaHash = val
 }
 
-func (*EventVersion) createEventVersionRes() {}
-func (*EventVersion) getEventVersionRes()    {}
-
 // An example payload that satisfies the schema.
 type EventVersionDataExample map[string]jx.Raw
 
@@ -944,78 +838,6 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
-type GetEventForbidden Error
-
-func (*GetEventForbidden) getEventRes() {}
-
-type GetEventNotFound Error
-
-func (*GetEventNotFound) getEventRes() {}
-
-type GetEventServiceUnavailable Error
-
-func (*GetEventServiceUnavailable) getEventRes() {}
-
-type GetEventUnauthorized Error
-
-func (*GetEventUnauthorized) getEventRes() {}
-
-type GetEventVersionForbidden Error
-
-func (*GetEventVersionForbidden) getEventVersionRes() {}
-
-type GetEventVersionNotFound Error
-
-func (*GetEventVersionNotFound) getEventVersionRes() {}
-
-type GetEventVersionServiceUnavailable Error
-
-func (*GetEventVersionServiceUnavailable) getEventVersionRes() {}
-
-type GetEventVersionUnauthorized Error
-
-func (*GetEventVersionUnauthorized) getEventVersionRes() {}
-
-type GetNamespaceNotFound Error
-
-func (*GetNamespaceNotFound) getNamespaceRes() {}
-
-type GetNamespaceServiceUnavailable Error
-
-func (*GetNamespaceServiceUnavailable) getNamespaceRes() {}
-
-type GetNamespaceUnauthorized Error
-
-func (*GetNamespaceUnauthorized) getNamespaceRes() {}
-
-type ListEventsBadRequest Error
-
-func (*ListEventsBadRequest) listEventsRes() {}
-
-type ListEventsForbidden Error
-
-func (*ListEventsForbidden) listEventsRes() {}
-
-type ListEventsServiceUnavailable Error
-
-func (*ListEventsServiceUnavailable) listEventsRes() {}
-
-type ListEventsUnauthorized Error
-
-func (*ListEventsUnauthorized) listEventsRes() {}
-
-type ListNamespacesBadRequest Error
-
-func (*ListNamespacesBadRequest) listNamespacesRes() {}
-
-type ListNamespacesServiceUnavailable Error
-
-func (*ListNamespacesServiceUnavailable) listNamespacesRes() {}
-
-type ListNamespacesUnauthorized Error
-
-func (*ListNamespacesUnauthorized) listNamespacesRes() {}
-
 // Ref: #/components/schemas/NamespaceList
 type NamespaceList struct {
 	Items []NamespaceResource `json:"items"`
@@ -1064,8 +886,6 @@ func (s *NamespaceList) SetPage(val int64) {
 func (s *NamespaceList) SetPageSize(val int64) {
 	s.PageSize = val
 }
-
-func (*NamespaceList) listNamespacesRes() {}
 
 // Ref: #/components/schemas/NamespaceResource
 type NamespaceResource struct {
@@ -1139,10 +959,6 @@ func (s *NamespaceResource) SetCreatedAt(val time.Time) {
 func (s *NamespaceResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
 }
-
-func (*NamespaceResource) createNamespaceRes() {}
-func (*NamespaceResource) getNamespaceRes()    {}
-func (*NamespaceResource) updateNamespaceRes() {}
 
 // `active` admits its events. `archived` keeps them readable but rejects new events, messages and
 // subscriptions.
@@ -1854,30 +1670,6 @@ func (s *PublicationRecipient) SetID(val string) {
 	s.ID = val
 }
 
-type PublishEventsBadRequest Error
-
-func (*PublishEventsBadRequest) publishEventsRes() {}
-
-type PublishEventsConflict Error
-
-func (*PublishEventsConflict) publishEventsRes() {}
-
-type PublishEventsForbidden Error
-
-func (*PublishEventsForbidden) publishEventsRes() {}
-
-type PublishEventsNotFound Error
-
-func (*PublishEventsNotFound) publishEventsRes() {}
-
-type PublishEventsServiceUnavailable Error
-
-func (*PublishEventsServiceUnavailable) publishEventsRes() {}
-
-type PublishEventsUnauthorized Error
-
-func (*PublishEventsUnauthorized) publishEventsRes() {}
-
 // Ref: #/components/schemas/PublishRequest
 type PublishRequest struct {
 	// Any label for the publishing client, such as one per browser tab; it need not be unique.
@@ -1920,8 +1712,6 @@ func (s *PublishResponse) GetMessages() []PublishedMessage {
 func (s *PublishResponse) SetMessages(val []PublishedMessage) {
 	s.Messages = val
 }
-
-func (*PublishResponse) publishEventsRes() {}
 
 // Ref: #/components/schemas/PublishedMessage
 type PublishedMessage struct {
@@ -2015,9 +1805,6 @@ func (s *RealtimeTicket) SetTopics(val []string) {
 	s.Topics = val
 }
 
-func (*RealtimeTicket) createAccountRealtimeTicketRes() {}
-func (*RealtimeTicket) createRealtimeTicketRes()        {}
-
 // Ref: #/components/schemas/RealtimeTicketRequest
 type RealtimeTicketRequest struct {
 	// The events to receive, each named once.
@@ -2033,22 +1820,6 @@ func (s *RealtimeTicketRequest) GetEvents() []string {
 func (s *RealtimeTicketRequest) SetEvents(val []string) {
 	s.Events = val
 }
-
-type UpdateEventBadRequest Error
-
-func (*UpdateEventBadRequest) updateEventRes() {}
-
-type UpdateEventConflict Error
-
-func (*UpdateEventConflict) updateEventRes() {}
-
-type UpdateEventForbidden Error
-
-func (*UpdateEventForbidden) updateEventRes() {}
-
-type UpdateEventNotFound Error
-
-func (*UpdateEventNotFound) updateEventRes() {}
 
 // Ref: #/components/schemas/UpdateEventRequest
 type UpdateEventRequest struct {
@@ -2089,26 +1860,6 @@ func (s *UpdateEventRequest) SetStatus(val OptEventStatus) {
 	s.Status = val
 }
 
-type UpdateEventServiceUnavailable Error
-
-func (*UpdateEventServiceUnavailable) updateEventRes() {}
-
-type UpdateEventUnauthorized Error
-
-func (*UpdateEventUnauthorized) updateEventRes() {}
-
-type UpdateNamespaceBadRequest Error
-
-func (*UpdateNamespaceBadRequest) updateNamespaceRes() {}
-
-type UpdateNamespaceForbidden Error
-
-func (*UpdateNamespaceForbidden) updateNamespaceRes() {}
-
-type UpdateNamespaceNotFound Error
-
-func (*UpdateNamespaceNotFound) updateNamespaceRes() {}
-
 // Ref: #/components/schemas/UpdateNamespaceRequest
 type UpdateNamespaceRequest struct {
 	Description OptString          `json:"description"`
@@ -2134,11 +1885,3 @@ func (s *UpdateNamespaceRequest) SetDescription(val OptString) {
 func (s *UpdateNamespaceRequest) SetStatus(val OptNamespaceStatus) {
 	s.Status = val
 }
-
-type UpdateNamespaceServiceUnavailable Error
-
-func (*UpdateNamespaceServiceUnavailable) updateNamespaceRes() {}
-
-type UpdateNamespaceUnauthorized Error
-
-func (*UpdateNamespaceUnauthorized) updateNamespaceRes() {}

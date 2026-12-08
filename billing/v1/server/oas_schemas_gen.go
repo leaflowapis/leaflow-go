@@ -2946,8 +2946,8 @@ func (s *CancellationPreviewRefundItem) SetAppliedRefundPolicy(val AppliedRefund
 
 // Subscription items to preview canceling immediately together. Refused with 409
 // `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-// (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`),
-// or the item has a paid change waiting to switch (`meta.order_id`).
+// (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason`
+// `reclaim_requested`), or the item has a paid change waiting to switch (`metadata.order_id`).
 // Ref: #/components/schemas/CancellationPreviewRequest
 type CancellationPreviewRequest struct {
 	// The items to cancel together, all of one service, including every item released with a resource.
@@ -3602,9 +3602,6 @@ func (s *CheckoutSession) SetOrderID(val NilUUID) {
 func (s *CheckoutSession) SetSubscriptions(val []CheckoutSessionSubscription) {
 	s.Subscriptions = val
 }
-
-func (*CheckoutSession) createCheckoutSessionRes() {}
-func (*CheckoutSession) expireCheckoutSessionRes() {}
 
 // When a change takes effect, as on the order it creates; `none` for anything that is not a change.
 type CheckoutSessionChangeEffective string
@@ -5139,8 +5136,6 @@ func (s *CheckoutSessionResult) SetCheckoutSession(val CheckoutSession) {
 func (s *CheckoutSessionResult) SetOrder(val Order) {
 	s.Order = val
 }
-
-func (*CheckoutSessionResult) confirmCheckoutSessionRes() {}
 
 // "`open`: waiting for you to complete checkout; nothing is ordered, invoiced or reserved. `complete`:
 // the order and its issued invoice exist; read the order for payment and delivery. `expired`: ended
@@ -7555,14 +7550,6 @@ func (s *DownloadCreditNotePdfOKHeaders) SetResponse(val DownloadCreditNotePdfOK
 	s.Response = val
 }
 
-type DownloadExportConflict Error
-
-func (*DownloadExportConflict) downloadExportRes() {}
-
-type DownloadExportGone Error
-
-func (*DownloadExportGone) downloadExportRes() {}
-
 type DownloadExportOK struct {
 	Data io.Reader
 }
@@ -7602,8 +7589,6 @@ func (s *DownloadExportOKHeaders) SetContentDisposition(val OptString) {
 func (s *DownloadExportOKHeaders) SetResponse(val DownloadExportOK) {
 	s.Response = val
 }
-
-func (*DownloadExportOKHeaders) downloadExportRes() {}
 
 type DownloadInvoicePdfOK struct {
 	Data io.Reader
@@ -7836,18 +7821,14 @@ func (s *Error) SetError(val ErrorStatus) {
 	s.Error = val
 }
 
-func (*Error) cancelOrderRes()            {}
-func (*Error) cancelTopUpRes()            {}
-func (*Error) confirmCheckoutSessionRes() {}
-func (*Error) createCheckoutSessionRes()  {}
-func (*Error) expireCheckoutSessionRes()  {}
-func (*Error) renewSubscriptionRes()      {}
-
 // Ref: #/components/schemas/ErrorStatus
 type ErrorStatus struct {
 	// The HTTP status code of the response.
 	Code int64 `json:"code"`
-	// The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+	// The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`, `UNKNOWN`,
+	// `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`,
+	// `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`,
+	// `UNAVAILABLE`, `DATA_LOSS`, or `UNAUTHENTICATED`.
 	Status string `json:"status"`
 	// A description of the failure for developers. It is always English and is not meant to be shown to
 	// end users as is.
@@ -15362,8 +15343,6 @@ func (s *Order) SetItems(val []OrderItem) {
 	s.Items = val
 }
 
-func (*Order) cancelOrderRes() {}
-
 // Ref: #/components/schemas/OrderCancel
 type OrderCancel struct {
 	// Omit to select all still-pending items. Explicit selections name one or more items of this order;
@@ -17462,8 +17441,6 @@ func (s *PaymentResult) SetOrderID(val OptNilUUID) {
 func (s *PaymentResult) SetFailureReason(val OptString) {
 	s.FailureReason = val
 }
-
-func (*PaymentResult) renewSubscriptionRes() {}
 
 // `succeeded`: paid. `processing`: confirmation is pending; poll the invoice or order instead of
 // paying again. `requires_action`: the customer must complete the returned action. `failed`: the
@@ -19882,7 +19859,7 @@ type RenewRequest struct {
 	// not affect. Naming a term that differs from the current one is a fresh choice, so every item is
 	// bought at today's price for that term, with its own early cancellation policy or, without one, the
 	// only price of that term. Naming the current term changes nothing. A term an item does not sell is
-	// refused with 409 `BILLING_RENEWAL_PRICE_UNAVAILABLE` and `meta.subscription_item_id`; prices the
+	// refused with 409 `BILLING_RENEWAL_PRICE_UNAVAILABLE` and `metadata.subscription_item_id`; prices the
 	// rule cannot choose between, with 409 `BILLING_RENEWAL_OPTION_AMBIGUOUS` unless
 	// `early_cancellation_policy` is given.
 	//
@@ -22932,8 +22909,6 @@ func (s *TopUp) SetCreatedAt(val time.Time) {
 func (s *TopUp) SetSettledAt(val OptNilDateTime) {
 	s.SettledAt = val
 }
-
-func (*TopUp) cancelTopUpRes() {}
 
 // Ref: #/components/schemas/TopUpCreate
 type TopUpCreate struct {

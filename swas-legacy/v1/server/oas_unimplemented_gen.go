@@ -27,7 +27,7 @@ func (UnimplementedHandler) CreateInstanceConsole(ctx context.Context, req *Gene
 // Create instance firewall rule.
 //
 // POST /api/v1/instances/{instanceId}/firewall-rules
-func (UnimplementedHandler) CreateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (r CreateInstanceFirewallRuleRes, _ error) {
+func (UnimplementedHandler) CreateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params CreateInstanceFirewallRuleParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -36,7 +36,7 @@ func (UnimplementedHandler) CreateInstanceFirewallRule(ctx context.Context, req 
 // Delete instance firewall rule.
 //
 // DELETE /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-func (UnimplementedHandler) DeleteInstanceFirewallRule(ctx context.Context, req *GenerationRequest, params DeleteInstanceFirewallRuleParams) (r DeleteInstanceFirewallRuleRes, _ error) {
+func (UnimplementedHandler) DeleteInstanceFirewallRule(ctx context.Context, req *GenerationRequest, params DeleteInstanceFirewallRuleParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -45,7 +45,7 @@ func (UnimplementedHandler) DeleteInstanceFirewallRule(ctx context.Context, req 
 // Get instance.
 //
 // GET /api/v1/instances/{instanceId}
-func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceParams) (r GetInstanceRes, _ error) {
+func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceParams) (r *InstanceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -54,7 +54,7 @@ func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceP
 // Get instance traffic.
 //
 // GET /api/v1/instances/{instanceId}/traffic
-func (UnimplementedHandler) GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (r GetInstanceTrafficRes, _ error) {
+func (UnimplementedHandler) GetInstanceTraffic(ctx context.Context, params GetInstanceTrafficParams) (r *TrafficHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -63,7 +63,7 @@ func (UnimplementedHandler) GetInstanceTraffic(ctx context.Context, params GetIn
 // List instance firewall rules.
 //
 // GET /api/v1/instances/{instanceId}/firewall-rules
-func (UnimplementedHandler) ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (r ListInstanceFirewallRulesRes, _ error) {
+func (UnimplementedHandler) ListInstanceFirewallRules(ctx context.Context, params ListInstanceFirewallRulesParams) (r *FirewallRuleListHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -72,7 +72,7 @@ func (UnimplementedHandler) ListInstanceFirewallRules(ctx context.Context, param
 // List instance metrics.
 //
 // GET /api/v1/instances/{instanceId}/metrics
-func (UnimplementedHandler) ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (r ListInstanceMetricsRes, _ error) {
+func (UnimplementedHandler) ListInstanceMetrics(ctx context.Context, params ListInstanceMetricsParams) (r *MetricsHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -81,7 +81,7 @@ func (UnimplementedHandler) ListInstanceMetrics(ctx context.Context, params List
 // List instance operations.
 //
 // GET /api/v1/instances/{instanceId}/operation-logs
-func (UnimplementedHandler) ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (r ListInstanceOperationsRes, _ error) {
+func (UnimplementedHandler) ListInstanceOperations(ctx context.Context, params ListInstanceOperationsParams) (r *OperationLogListHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -90,7 +90,7 @@ func (UnimplementedHandler) ListInstanceOperations(ctx context.Context, params L
 // List instance reinstall images.
 //
 // GET /api/v1/instances/{instanceId}/reinstall-images
-func (UnimplementedHandler) ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (r ListInstanceReinstallImagesRes, _ error) {
+func (UnimplementedHandler) ListInstanceReinstallImages(ctx context.Context, params ListInstanceReinstallImagesParams) (r *ImageListHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -99,7 +99,7 @@ func (UnimplementedHandler) ListInstanceReinstallImages(ctx context.Context, par
 // List instances.
 //
 // GET /api/v1/instances
-func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstancesParams) (r ListInstancesRes, _ error) {
+func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstancesParams) (r *InstanceListHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -108,7 +108,7 @@ func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstan
 // Reboot instance.
 //
 // POST /api/v1/instances/{instanceId}/reboot
-func (UnimplementedHandler) RebootInstance(ctx context.Context, req *GenerationRequest, params RebootInstanceParams) (r RebootInstanceRes, _ error) {
+func (UnimplementedHandler) RebootInstance(ctx context.Context, req *GenerationRequest, params RebootInstanceParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -117,7 +117,7 @@ func (UnimplementedHandler) RebootInstance(ctx context.Context, req *GenerationR
 // Reinstall instance.
 //
 // POST /api/v1/instances/{instanceId}/reinstall
-func (UnimplementedHandler) ReinstallInstance(ctx context.Context, req *ReinstallRequest, params ReinstallInstanceParams) (r ReinstallInstanceRes, _ error) {
+func (UnimplementedHandler) ReinstallInstance(ctx context.Context, req *ReinstallRequest, params ReinstallInstanceParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -126,7 +126,7 @@ func (UnimplementedHandler) ReinstallInstance(ctx context.Context, req *Reinstal
 // Set instance password.
 //
 // POST /api/v1/instances/{instanceId}/password
-func (UnimplementedHandler) SetInstancePassword(ctx context.Context, req *PasswordRequest, params SetInstancePasswordParams) (r SetInstancePasswordRes, _ error) {
+func (UnimplementedHandler) SetInstancePassword(ctx context.Context, req *PasswordRequest, params SetInstancePasswordParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -135,7 +135,7 @@ func (UnimplementedHandler) SetInstancePassword(ctx context.Context, req *Passwo
 // Start instance.
 //
 // POST /api/v1/instances/{instanceId}/start
-func (UnimplementedHandler) StartInstance(ctx context.Context, req *GenerationRequest, params StartInstanceParams) (r StartInstanceRes, _ error) {
+func (UnimplementedHandler) StartInstance(ctx context.Context, req *GenerationRequest, params StartInstanceParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -144,7 +144,7 @@ func (UnimplementedHandler) StartInstance(ctx context.Context, req *GenerationRe
 // Stop instance.
 //
 // POST /api/v1/instances/{instanceId}/stop
-func (UnimplementedHandler) StopInstance(ctx context.Context, req *GenerationRequest, params StopInstanceParams) (r StopInstanceRes, _ error) {
+func (UnimplementedHandler) StopInstance(ctx context.Context, req *GenerationRequest, params StopInstanceParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -153,6 +153,14 @@ func (UnimplementedHandler) StopInstance(ctx context.Context, req *GenerationReq
 // Update instance firewall rule.
 //
 // PATCH /api/v1/instances/{instanceId}/firewall-rules/{ruleId}
-func (UnimplementedHandler) UpdateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (r UpdateInstanceFirewallRuleRes, _ error) {
+func (UnimplementedHandler) UpdateInstanceFirewallRule(ctx context.Context, req *FirewallWriteRequest, params UpdateInstanceFirewallRuleParams) (r *OperationHeaders, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// NewError creates *ErrorStatusCode from error returned by handler.
+//
+// Used for common default response.
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ErrorStatusCode) {
+	r = new(ErrorStatusCode)
+	return r
 }

@@ -3,12 +3,17 @@
 package swaslegacyv1server
 
 import (
+	"fmt"
 	"net/url"
 	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/google/uuid"
 )
+
+func (s *ErrorStatusCode) Error() string {
+	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
+}
 
 // Ref: #/components/schemas/Capabilities
 type Capabilities struct {
@@ -114,79 +119,7 @@ func (s *ConsoleHeaders) SetResponse(val Console) {
 
 func (*ConsoleHeaders) createInstanceConsoleRes() {}
 
-type CreateInstanceConsoleBadRequest Error
-
-func (*CreateInstanceConsoleBadRequest) createInstanceConsoleRes() {}
-
-type CreateInstanceConsoleConflict Error
-
-func (*CreateInstanceConsoleConflict) createInstanceConsoleRes() {}
-
-type CreateInstanceConsoleForbidden Error
-
-func (*CreateInstanceConsoleForbidden) createInstanceConsoleRes() {}
-
-type CreateInstanceConsoleNotFound Error
-
-func (*CreateInstanceConsoleNotFound) createInstanceConsoleRes() {}
-
-type CreateInstanceConsoleServiceUnavailable Error
-
-func (*CreateInstanceConsoleServiceUnavailable) createInstanceConsoleRes() {}
-
-type CreateInstanceConsoleUnauthorized Error
-
-func (*CreateInstanceConsoleUnauthorized) createInstanceConsoleRes() {}
-
-type CreateInstanceFirewallRuleBadRequest Error
-
-func (*CreateInstanceFirewallRuleBadRequest) createInstanceFirewallRuleRes() {}
-
-type CreateInstanceFirewallRuleConflict Error
-
-func (*CreateInstanceFirewallRuleConflict) createInstanceFirewallRuleRes() {}
-
-type CreateInstanceFirewallRuleForbidden Error
-
-func (*CreateInstanceFirewallRuleForbidden) createInstanceFirewallRuleRes() {}
-
-type CreateInstanceFirewallRuleNotFound Error
-
-func (*CreateInstanceFirewallRuleNotFound) createInstanceFirewallRuleRes() {}
-
-type CreateInstanceFirewallRuleServiceUnavailable Error
-
-func (*CreateInstanceFirewallRuleServiceUnavailable) createInstanceFirewallRuleRes() {}
-
-type CreateInstanceFirewallRuleUnauthorized Error
-
-func (*CreateInstanceFirewallRuleUnauthorized) createInstanceFirewallRuleRes() {}
-
 type Decimal string
-
-type DeleteInstanceFirewallRuleBadRequest Error
-
-func (*DeleteInstanceFirewallRuleBadRequest) deleteInstanceFirewallRuleRes() {}
-
-type DeleteInstanceFirewallRuleConflict Error
-
-func (*DeleteInstanceFirewallRuleConflict) deleteInstanceFirewallRuleRes() {}
-
-type DeleteInstanceFirewallRuleForbidden Error
-
-func (*DeleteInstanceFirewallRuleForbidden) deleteInstanceFirewallRuleRes() {}
-
-type DeleteInstanceFirewallRuleNotFound Error
-
-func (*DeleteInstanceFirewallRuleNotFound) deleteInstanceFirewallRuleRes() {}
-
-type DeleteInstanceFirewallRuleServiceUnavailable Error
-
-func (*DeleteInstanceFirewallRuleServiceUnavailable) deleteInstanceFirewallRuleRes() {}
-
-type DeleteInstanceFirewallRuleUnauthorized Error
-
-func (*DeleteInstanceFirewallRuleUnauthorized) deleteInstanceFirewallRuleRes() {}
 
 // Ref: #/components/schemas/Error
 type Error struct {
@@ -281,6 +214,32 @@ func (s *ErrorCode) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// ErrorStatusCode wraps Error with StatusCode.
+type ErrorStatusCode struct {
+	StatusCode int
+	Response   Error
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ErrorStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *ErrorStatusCode) GetResponse() Error {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ErrorStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ErrorStatusCode) SetResponse(val Error) {
+	s.Response = val
 }
 
 // Ref: #/components/schemas/FirewallRule
@@ -393,8 +352,6 @@ func (s *FirewallRuleListHeaders) SetCacheControl(val OptString) {
 func (s *FirewallRuleListHeaders) SetResponse(val FirewallRuleList) {
 	s.Response = val
 }
-
-func (*FirewallRuleListHeaders) listInstanceFirewallRulesRes() {}
 
 type FirewallRuleProtocol string
 
@@ -580,54 +537,6 @@ func (s *GenerationRequest) SetExpectedGeneration(val int64) {
 	s.ExpectedGeneration = val
 }
 
-type GetInstanceBadRequest Error
-
-func (*GetInstanceBadRequest) getInstanceRes() {}
-
-type GetInstanceConflict Error
-
-func (*GetInstanceConflict) getInstanceRes() {}
-
-type GetInstanceForbidden Error
-
-func (*GetInstanceForbidden) getInstanceRes() {}
-
-type GetInstanceNotFound Error
-
-func (*GetInstanceNotFound) getInstanceRes() {}
-
-type GetInstanceServiceUnavailable Error
-
-func (*GetInstanceServiceUnavailable) getInstanceRes() {}
-
-type GetInstanceTrafficBadRequest Error
-
-func (*GetInstanceTrafficBadRequest) getInstanceTrafficRes() {}
-
-type GetInstanceTrafficConflict Error
-
-func (*GetInstanceTrafficConflict) getInstanceTrafficRes() {}
-
-type GetInstanceTrafficForbidden Error
-
-func (*GetInstanceTrafficForbidden) getInstanceTrafficRes() {}
-
-type GetInstanceTrafficNotFound Error
-
-func (*GetInstanceTrafficNotFound) getInstanceTrafficRes() {}
-
-type GetInstanceTrafficServiceUnavailable Error
-
-func (*GetInstanceTrafficServiceUnavailable) getInstanceTrafficRes() {}
-
-type GetInstanceTrafficUnauthorized Error
-
-func (*GetInstanceTrafficUnauthorized) getInstanceTrafficRes() {}
-
-type GetInstanceUnauthorized Error
-
-func (*GetInstanceUnauthorized) getInstanceRes() {}
-
 // Ref: #/components/schemas/Image
 type Image struct {
 	ID         string `json:"id"`
@@ -738,8 +647,6 @@ func (s *ImageListHeaders) SetCacheControl(val OptString) {
 func (s *ImageListHeaders) SetResponse(val ImageList) {
 	s.Response = val
 }
-
-func (*ImageListHeaders) listInstanceReinstallImagesRes() {}
 
 // Id is this API's resource UUID, not a supplier instance number. A collection entry is a registry
 // view; retrieving it observes supplier state. observed_expires_at is informational and never triggers
@@ -928,8 +835,6 @@ func (s *InstanceHeaders) SetResponse(val Instance) {
 	s.Response = val
 }
 
-func (*InstanceHeaders) getInstanceRes() {}
-
 // Ref: #/components/schemas/InstanceList
 type InstanceList struct {
 	Items      []Instance `json:"items"`
@@ -981,8 +886,6 @@ func (s *InstanceListHeaders) SetCacheControl(val OptString) {
 func (s *InstanceListHeaders) SetResponse(val InstanceList) {
 	s.Response = val
 }
-
-func (*InstanceListHeaders) listInstancesRes() {}
 
 type InstancePowerState string
 
@@ -1284,126 +1187,6 @@ func (s *LastOperationType) UnmarshalText(data []byte) error {
 	}
 }
 
-type ListInstanceFirewallRulesBadRequest Error
-
-func (*ListInstanceFirewallRulesBadRequest) listInstanceFirewallRulesRes() {}
-
-type ListInstanceFirewallRulesConflict Error
-
-func (*ListInstanceFirewallRulesConflict) listInstanceFirewallRulesRes() {}
-
-type ListInstanceFirewallRulesForbidden Error
-
-func (*ListInstanceFirewallRulesForbidden) listInstanceFirewallRulesRes() {}
-
-type ListInstanceFirewallRulesNotFound Error
-
-func (*ListInstanceFirewallRulesNotFound) listInstanceFirewallRulesRes() {}
-
-type ListInstanceFirewallRulesServiceUnavailable Error
-
-func (*ListInstanceFirewallRulesServiceUnavailable) listInstanceFirewallRulesRes() {}
-
-type ListInstanceFirewallRulesUnauthorized Error
-
-func (*ListInstanceFirewallRulesUnauthorized) listInstanceFirewallRulesRes() {}
-
-type ListInstanceMetricsBadRequest Error
-
-func (*ListInstanceMetricsBadRequest) listInstanceMetricsRes() {}
-
-type ListInstanceMetricsConflict Error
-
-func (*ListInstanceMetricsConflict) listInstanceMetricsRes() {}
-
-type ListInstanceMetricsForbidden Error
-
-func (*ListInstanceMetricsForbidden) listInstanceMetricsRes() {}
-
-type ListInstanceMetricsNotFound Error
-
-func (*ListInstanceMetricsNotFound) listInstanceMetricsRes() {}
-
-type ListInstanceMetricsServiceUnavailable Error
-
-func (*ListInstanceMetricsServiceUnavailable) listInstanceMetricsRes() {}
-
-type ListInstanceMetricsUnauthorized Error
-
-func (*ListInstanceMetricsUnauthorized) listInstanceMetricsRes() {}
-
-type ListInstanceOperationsBadRequest Error
-
-func (*ListInstanceOperationsBadRequest) listInstanceOperationsRes() {}
-
-type ListInstanceOperationsConflict Error
-
-func (*ListInstanceOperationsConflict) listInstanceOperationsRes() {}
-
-type ListInstanceOperationsForbidden Error
-
-func (*ListInstanceOperationsForbidden) listInstanceOperationsRes() {}
-
-type ListInstanceOperationsNotFound Error
-
-func (*ListInstanceOperationsNotFound) listInstanceOperationsRes() {}
-
-type ListInstanceOperationsServiceUnavailable Error
-
-func (*ListInstanceOperationsServiceUnavailable) listInstanceOperationsRes() {}
-
-type ListInstanceOperationsUnauthorized Error
-
-func (*ListInstanceOperationsUnauthorized) listInstanceOperationsRes() {}
-
-type ListInstanceReinstallImagesBadRequest Error
-
-func (*ListInstanceReinstallImagesBadRequest) listInstanceReinstallImagesRes() {}
-
-type ListInstanceReinstallImagesConflict Error
-
-func (*ListInstanceReinstallImagesConflict) listInstanceReinstallImagesRes() {}
-
-type ListInstanceReinstallImagesForbidden Error
-
-func (*ListInstanceReinstallImagesForbidden) listInstanceReinstallImagesRes() {}
-
-type ListInstanceReinstallImagesNotFound Error
-
-func (*ListInstanceReinstallImagesNotFound) listInstanceReinstallImagesRes() {}
-
-type ListInstanceReinstallImagesServiceUnavailable Error
-
-func (*ListInstanceReinstallImagesServiceUnavailable) listInstanceReinstallImagesRes() {}
-
-type ListInstanceReinstallImagesUnauthorized Error
-
-func (*ListInstanceReinstallImagesUnauthorized) listInstanceReinstallImagesRes() {}
-
-type ListInstancesBadRequest Error
-
-func (*ListInstancesBadRequest) listInstancesRes() {}
-
-type ListInstancesConflict Error
-
-func (*ListInstancesConflict) listInstancesRes() {}
-
-type ListInstancesForbidden Error
-
-func (*ListInstancesForbidden) listInstancesRes() {}
-
-type ListInstancesNotFound Error
-
-func (*ListInstancesNotFound) listInstancesRes() {}
-
-type ListInstancesServiceUnavailable Error
-
-func (*ListInstancesServiceUnavailable) listInstancesRes() {}
-
-type ListInstancesUnauthorized Error
-
-func (*ListInstancesUnauthorized) listInstancesRes() {}
-
 // Ref: #/components/schemas/MetricPoint
 type MetricPoint struct {
 	At    time.Time  `json:"at"`
@@ -1651,8 +1434,6 @@ func (s *MetricsHeaders) SetCacheControl(val OptString) {
 func (s *MetricsHeaders) SetResponse(val Metrics) {
 	s.Response = val
 }
-
-func (*MetricsHeaders) listInstanceMetricsRes() {}
 
 type MetricsPeriod string
 
@@ -2066,15 +1847,7 @@ func (s *OperationHeaders) SetResponse(val Operation) {
 	s.Response = val
 }
 
-func (*OperationHeaders) createInstanceConsoleRes()      {}
-func (*OperationHeaders) createInstanceFirewallRuleRes() {}
-func (*OperationHeaders) deleteInstanceFirewallRuleRes() {}
-func (*OperationHeaders) rebootInstanceRes()             {}
-func (*OperationHeaders) reinstallInstanceRes()          {}
-func (*OperationHeaders) setInstancePasswordRes()        {}
-func (*OperationHeaders) startInstanceRes()              {}
-func (*OperationHeaders) stopInstanceRes()               {}
-func (*OperationHeaders) updateInstanceFirewallRuleRes() {}
+func (*OperationHeaders) createInstanceConsoleRes() {}
 
 // Operations in chronological order inside the latest one-thousand-entry window. pagination.total
 // counts that window, not all historical operations.
@@ -2129,8 +1902,6 @@ func (s *OperationLogListHeaders) SetCacheControl(val OptString) {
 func (s *OperationLogListHeaders) SetResponse(val OperationLogList) {
 	s.Response = val
 }
-
-func (*OperationLogListHeaders) listInstanceOperationsRes() {}
 
 type OperationState string
 
@@ -2546,54 +2317,6 @@ func (s *Period) UnmarshalText(data []byte) error {
 	}
 }
 
-type RebootInstanceBadRequest Error
-
-func (*RebootInstanceBadRequest) rebootInstanceRes() {}
-
-type RebootInstanceConflict Error
-
-func (*RebootInstanceConflict) rebootInstanceRes() {}
-
-type RebootInstanceForbidden Error
-
-func (*RebootInstanceForbidden) rebootInstanceRes() {}
-
-type RebootInstanceNotFound Error
-
-func (*RebootInstanceNotFound) rebootInstanceRes() {}
-
-type RebootInstanceServiceUnavailable Error
-
-func (*RebootInstanceServiceUnavailable) rebootInstanceRes() {}
-
-type RebootInstanceUnauthorized Error
-
-func (*RebootInstanceUnauthorized) rebootInstanceRes() {}
-
-type ReinstallInstanceBadRequest Error
-
-func (*ReinstallInstanceBadRequest) reinstallInstanceRes() {}
-
-type ReinstallInstanceConflict Error
-
-func (*ReinstallInstanceConflict) reinstallInstanceRes() {}
-
-type ReinstallInstanceForbidden Error
-
-func (*ReinstallInstanceForbidden) reinstallInstanceRes() {}
-
-type ReinstallInstanceNotFound Error
-
-func (*ReinstallInstanceNotFound) reinstallInstanceRes() {}
-
-type ReinstallInstanceServiceUnavailable Error
-
-func (*ReinstallInstanceServiceUnavailable) reinstallInstanceRes() {}
-
-type ReinstallInstanceUnauthorized Error
-
-func (*ReinstallInstanceUnauthorized) reinstallInstanceRes() {}
-
 // Ref: #/components/schemas/ReinstallRequest
 type ReinstallRequest struct {
 	ExpectedGeneration int64  `json:"expected_generation"`
@@ -2655,78 +2378,6 @@ func (s *ScopedToken) SetToken(val string) {
 func (s *ScopedToken) SetRoles(val []string) {
 	s.Roles = val
 }
-
-type SetInstancePasswordBadRequest Error
-
-func (*SetInstancePasswordBadRequest) setInstancePasswordRes() {}
-
-type SetInstancePasswordConflict Error
-
-func (*SetInstancePasswordConflict) setInstancePasswordRes() {}
-
-type SetInstancePasswordForbidden Error
-
-func (*SetInstancePasswordForbidden) setInstancePasswordRes() {}
-
-type SetInstancePasswordNotFound Error
-
-func (*SetInstancePasswordNotFound) setInstancePasswordRes() {}
-
-type SetInstancePasswordServiceUnavailable Error
-
-func (*SetInstancePasswordServiceUnavailable) setInstancePasswordRes() {}
-
-type SetInstancePasswordUnauthorized Error
-
-func (*SetInstancePasswordUnauthorized) setInstancePasswordRes() {}
-
-type StartInstanceBadRequest Error
-
-func (*StartInstanceBadRequest) startInstanceRes() {}
-
-type StartInstanceConflict Error
-
-func (*StartInstanceConflict) startInstanceRes() {}
-
-type StartInstanceForbidden Error
-
-func (*StartInstanceForbidden) startInstanceRes() {}
-
-type StartInstanceNotFound Error
-
-func (*StartInstanceNotFound) startInstanceRes() {}
-
-type StartInstanceServiceUnavailable Error
-
-func (*StartInstanceServiceUnavailable) startInstanceRes() {}
-
-type StartInstanceUnauthorized Error
-
-func (*StartInstanceUnauthorized) startInstanceRes() {}
-
-type StopInstanceBadRequest Error
-
-func (*StopInstanceBadRequest) stopInstanceRes() {}
-
-type StopInstanceConflict Error
-
-func (*StopInstanceConflict) stopInstanceRes() {}
-
-type StopInstanceForbidden Error
-
-func (*StopInstanceForbidden) stopInstanceRes() {}
-
-type StopInstanceNotFound Error
-
-func (*StopInstanceNotFound) stopInstanceRes() {}
-
-type StopInstanceServiceUnavailable Error
-
-func (*StopInstanceServiceUnavailable) stopInstanceRes() {}
-
-type StopInstanceUnauthorized Error
-
-func (*StopInstanceUnauthorized) stopInstanceRes() {}
 
 // Reference traffic observations. Unknown periods and missing values remain null; these values are not
 // a billing measurement.
@@ -2866,29 +2517,3 @@ func (s *TrafficHeaders) SetCacheControl(val OptString) {
 func (s *TrafficHeaders) SetResponse(val Traffic) {
 	s.Response = val
 }
-
-func (*TrafficHeaders) getInstanceTrafficRes() {}
-
-type UpdateInstanceFirewallRuleBadRequest Error
-
-func (*UpdateInstanceFirewallRuleBadRequest) updateInstanceFirewallRuleRes() {}
-
-type UpdateInstanceFirewallRuleConflict Error
-
-func (*UpdateInstanceFirewallRuleConflict) updateInstanceFirewallRuleRes() {}
-
-type UpdateInstanceFirewallRuleForbidden Error
-
-func (*UpdateInstanceFirewallRuleForbidden) updateInstanceFirewallRuleRes() {}
-
-type UpdateInstanceFirewallRuleNotFound Error
-
-func (*UpdateInstanceFirewallRuleNotFound) updateInstanceFirewallRuleRes() {}
-
-type UpdateInstanceFirewallRuleServiceUnavailable Error
-
-func (*UpdateInstanceFirewallRuleServiceUnavailable) updateInstanceFirewallRuleRes() {}
-
-type UpdateInstanceFirewallRuleUnauthorized Error
-
-func (*UpdateInstanceFirewallRuleUnauthorized) updateInstanceFirewallRuleRes() {}

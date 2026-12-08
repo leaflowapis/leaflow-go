@@ -32,7 +32,7 @@ func (UnimplementedHandler) BatchUpdateMessages(ctx context.Context, req *BatchU
 // Refused with 409 `MAIL_SERVICE_ALREADY_ENABLED` while an enablement is `pending` or `active`.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r CreateEnablementRes, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -57,7 +57,7 @@ func (UnimplementedHandler) CreateInbox(ctx context.Context, req *CreateInboxReq
 // checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
 //
 // DELETE /api/v1/enablement
-func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r DeleteEnablementRes, _ error) {
+func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

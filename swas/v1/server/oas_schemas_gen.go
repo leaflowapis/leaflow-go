@@ -3,11 +3,16 @@
 package swasv1server
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/google/uuid"
 )
+
+func (s *ErrorStatusCode) Error() string {
+	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
+}
 
 // Lifecycle state of a cancellation (and each of its items):
 //
@@ -104,32 +109,6 @@ func (s *Catalog) SetComplete(val bool) {
 	s.Complete = val
 }
 
-func (*Catalog) listPlansRes() {}
-
-type CreatePurchaseBadRequest Error
-
-func (*CreatePurchaseBadRequest) createPurchaseRes() {}
-
-type CreatePurchaseConflict Error
-
-func (*CreatePurchaseConflict) createPurchaseRes() {}
-
-type CreatePurchaseForbidden Error
-
-func (*CreatePurchaseForbidden) createPurchaseRes() {}
-
-type CreatePurchaseNotFound Error
-
-func (*CreatePurchaseNotFound) createPurchaseRes() {}
-
-type CreatePurchaseServiceUnavailable Error
-
-func (*CreatePurchaseServiceUnavailable) createPurchaseRes() {}
-
-type CreatePurchaseUnauthorized Error
-
-func (*CreatePurchaseUnauthorized) createPurchaseRes() {}
-
 // Ref: #/components/schemas/CustomerRefundProgress
 type CustomerRefundProgress struct {
 	State    string   `json:"state"`
@@ -202,7 +181,10 @@ func (s *Error) SetError(val ErrorStatus) {
 type ErrorStatus struct {
 	// The HTTP status code of the response.
 	Code int64 `json:"code"`
-	// The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+	// The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`, `UNKNOWN`,
+	// `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`,
+	// `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`,
+	// `UNAVAILABLE`, `DATA_LOSS`, or `UNAUTHENTICATED`.
 	Status string `json:"status"`
 	// A description of the failure for developers. It is always English and is not meant to be shown to
 	// end users as is.
@@ -304,6 +286,32 @@ func (s *ErrorStatus) SetRequestID(val OptString) {
 	s.RequestID = val
 }
 
+// ErrorStatusCode wraps Error with StatusCode.
+type ErrorStatusCode struct {
+	StatusCode int
+	Response   Error
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ErrorStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *ErrorStatusCode) GetResponse() Error {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ErrorStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ErrorStatusCode) SetResponse(val Error) {
+	s.Response = val
+}
+
 // Values that belong to `reason`, one set per reason. Clients use them to fill in localized text and
 // never parse `message` to obtain them. Keys are documented per reason; a key that has appeared once
 // keeps appearing.
@@ -345,102 +353,6 @@ func (s *FieldViolation) SetField(val string) {
 func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
-
-type GetCancellationRefundProgressBadRequest Error
-
-func (*GetCancellationRefundProgressBadRequest) getCancellationRefundProgressRes() {}
-
-type GetCancellationRefundProgressConflict Error
-
-func (*GetCancellationRefundProgressConflict) getCancellationRefundProgressRes() {}
-
-type GetCancellationRefundProgressForbidden Error
-
-func (*GetCancellationRefundProgressForbidden) getCancellationRefundProgressRes() {}
-
-type GetCancellationRefundProgressNotFound Error
-
-func (*GetCancellationRefundProgressNotFound) getCancellationRefundProgressRes() {}
-
-type GetCancellationRefundProgressServiceUnavailable Error
-
-func (*GetCancellationRefundProgressServiceUnavailable) getCancellationRefundProgressRes() {}
-
-type GetCancellationRefundProgressUnauthorized Error
-
-func (*GetCancellationRefundProgressUnauthorized) getCancellationRefundProgressRes() {}
-
-type GetInstanceBadRequest Error
-
-func (*GetInstanceBadRequest) getInstanceRes() {}
-
-type GetInstanceConflict Error
-
-func (*GetInstanceConflict) getInstanceRes() {}
-
-type GetInstanceForbidden Error
-
-func (*GetInstanceForbidden) getInstanceRes() {}
-
-type GetInstanceNotFound Error
-
-func (*GetInstanceNotFound) getInstanceRes() {}
-
-type GetInstanceOperationBadRequest Error
-
-func (*GetInstanceOperationBadRequest) getInstanceOperationRes() {}
-
-type GetInstanceOperationConflict Error
-
-func (*GetInstanceOperationConflict) getInstanceOperationRes() {}
-
-type GetInstanceOperationForbidden Error
-
-func (*GetInstanceOperationForbidden) getInstanceOperationRes() {}
-
-type GetInstanceOperationNotFound Error
-
-func (*GetInstanceOperationNotFound) getInstanceOperationRes() {}
-
-type GetInstanceOperationServiceUnavailable Error
-
-func (*GetInstanceOperationServiceUnavailable) getInstanceOperationRes() {}
-
-type GetInstanceOperationUnauthorized Error
-
-func (*GetInstanceOperationUnauthorized) getInstanceOperationRes() {}
-
-type GetInstanceServiceUnavailable Error
-
-func (*GetInstanceServiceUnavailable) getInstanceRes() {}
-
-type GetInstanceUnauthorized Error
-
-func (*GetInstanceUnauthorized) getInstanceRes() {}
-
-type GetPurchaseBadRequest Error
-
-func (*GetPurchaseBadRequest) getPurchaseRes() {}
-
-type GetPurchaseConflict Error
-
-func (*GetPurchaseConflict) getPurchaseRes() {}
-
-type GetPurchaseForbidden Error
-
-func (*GetPurchaseForbidden) getPurchaseRes() {}
-
-type GetPurchaseNotFound Error
-
-func (*GetPurchaseNotFound) getPurchaseRes() {}
-
-type GetPurchaseServiceUnavailable Error
-
-func (*GetPurchaseServiceUnavailable) getPurchaseRes() {}
-
-type GetPurchaseUnauthorized Error
-
-func (*GetPurchaseUnauthorized) getPurchaseRes() {}
 
 // Ref: #/components/schemas/Instance
 type Instance struct {
@@ -612,8 +524,6 @@ func (s *Instance) SetCapabilities(val InstanceCapabilities) {
 	s.Capabilities = val
 }
 
-func (*Instance) getInstanceRes() {}
-
 type InstanceBusinessStatus string
 
 const (
@@ -742,8 +652,6 @@ func (s *InstanceList) SetItems(val []Instance) {
 func (s *InstanceList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
-
-func (*InstanceList) listInstancesRes() {}
 
 type InstanceObservation string
 
@@ -937,54 +845,6 @@ func (s *InstanceStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type ListInstancesBadRequest Error
-
-func (*ListInstancesBadRequest) listInstancesRes() {}
-
-type ListInstancesConflict Error
-
-func (*ListInstancesConflict) listInstancesRes() {}
-
-type ListInstancesForbidden Error
-
-func (*ListInstancesForbidden) listInstancesRes() {}
-
-type ListInstancesNotFound Error
-
-func (*ListInstancesNotFound) listInstancesRes() {}
-
-type ListInstancesServiceUnavailable Error
-
-func (*ListInstancesServiceUnavailable) listInstancesRes() {}
-
-type ListInstancesUnauthorized Error
-
-func (*ListInstancesUnauthorized) listInstancesRes() {}
-
-type ListPlansBadRequest Error
-
-func (*ListPlansBadRequest) listPlansRes() {}
-
-type ListPlansConflict Error
-
-func (*ListPlansConflict) listPlansRes() {}
-
-type ListPlansForbidden Error
-
-func (*ListPlansForbidden) listPlansRes() {}
-
-type ListPlansNotFound Error
-
-func (*ListPlansNotFound) listPlansRes() {}
-
-type ListPlansServiceUnavailable Error
-
-func (*ListPlansServiceUnavailable) listPlansRes() {}
-
-type ListPlansUnauthorized Error
-
-func (*ListPlansUnauthorized) listPlansRes() {}
-
 // Read state to follow the operation. For a reboot, reboot_cycle records a Starting observation
 // followed by a later Running observation. A missing cycle or null running time does not confirm
 // completion.
@@ -1081,11 +941,6 @@ func (s *ManagementOperation) SetUpdatedAt(val time.Time) {
 func (s *ManagementOperation) SetRebootCycle(val OptRebootCycle) {
 	s.RebootCycle = val
 }
-
-func (*ManagementOperation) getInstanceOperationRes() {}
-func (*ManagementOperation) rebootInstanceRes()       {}
-func (*ManagementOperation) startInstanceRes()        {}
-func (*ManagementOperation) stopInstanceRes()         {}
 
 type ManagementOperationAction string
 
@@ -2052,9 +1907,6 @@ func (s *Purchase) SetBillingSettled(val bool) {
 	s.BillingSettled = val
 }
 
-func (*Purchase) createPurchaseRes() {}
-func (*Purchase) getPurchaseRes()    {}
-
 // Ref: #/components/schemas/PurchaseCreate
 type PurchaseCreate struct {
 	CatalogRevision int    `json:"catalog_revision"`
@@ -2285,30 +2137,6 @@ func (s *RebootCycle) SetRunningObservedAt(val NilDateTime) {
 // Ref: #/components/schemas/RebootInstance
 type RebootInstance struct{}
 
-type RebootInstanceBadRequest Error
-
-func (*RebootInstanceBadRequest) rebootInstanceRes() {}
-
-type RebootInstanceConflict Error
-
-func (*RebootInstanceConflict) rebootInstanceRes() {}
-
-type RebootInstanceForbidden Error
-
-func (*RebootInstanceForbidden) rebootInstanceRes() {}
-
-type RebootInstanceNotFound Error
-
-func (*RebootInstanceNotFound) rebootInstanceRes() {}
-
-type RebootInstanceServiceUnavailable Error
-
-func (*RebootInstanceServiceUnavailable) rebootInstanceRes() {}
-
-type RebootInstanceUnauthorized Error
-
-func (*RebootInstanceUnauthorized) rebootInstanceRes() {}
-
 // Cancellation and refund progress are independent. Unknown money amounts and currencies are null;
 // cancellation completion does not confirm cash settlement.
 // Ref: #/components/schemas/RefundProgress
@@ -2382,8 +2210,6 @@ func (s *RefundProgress) SetObservedAt(val time.Time) {
 	s.ObservedAt = val
 }
 
-func (*RefundProgress) getCancellationRefundProgressRes() {}
-
 type ScopedToken struct {
 	Token string
 	Roles []string
@@ -2412,56 +2238,8 @@ func (s *ScopedToken) SetRoles(val []string) {
 // Ref: #/components/schemas/StartInstance
 type StartInstance struct{}
 
-type StartInstanceBadRequest Error
-
-func (*StartInstanceBadRequest) startInstanceRes() {}
-
-type StartInstanceConflict Error
-
-func (*StartInstanceConflict) startInstanceRes() {}
-
-type StartInstanceForbidden Error
-
-func (*StartInstanceForbidden) startInstanceRes() {}
-
-type StartInstanceNotFound Error
-
-func (*StartInstanceNotFound) startInstanceRes() {}
-
-type StartInstanceServiceUnavailable Error
-
-func (*StartInstanceServiceUnavailable) startInstanceRes() {}
-
-type StartInstanceUnauthorized Error
-
-func (*StartInstanceUnauthorized) startInstanceRes() {}
-
 // Ref: #/components/schemas/StopInstance
 type StopInstance struct{}
-
-type StopInstanceBadRequest Error
-
-func (*StopInstanceBadRequest) stopInstanceRes() {}
-
-type StopInstanceConflict Error
-
-func (*StopInstanceConflict) stopInstanceRes() {}
-
-type StopInstanceForbidden Error
-
-func (*StopInstanceForbidden) stopInstanceRes() {}
-
-type StopInstanceNotFound Error
-
-func (*StopInstanceNotFound) stopInstanceRes() {}
-
-type StopInstanceServiceUnavailable Error
-
-func (*StopInstanceServiceUnavailable) stopInstanceRes() {}
-
-type StopInstanceUnauthorized Error
-
-func (*StopInstanceUnauthorized) stopInstanceRes() {}
 
 // Ref: #/components/schemas/SupplierRefundProgress
 type SupplierRefundProgress struct {

@@ -757,7 +757,10 @@ func (s *Error) SetError(val ErrorStatus) {
 type ErrorStatus struct {
 	// The HTTP status code of the response.
 	Code int64 `json:"code"`
-	// The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+	// The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`, `UNKNOWN`,
+	// `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`,
+	// `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`,
+	// `UNAVAILABLE`, `DATA_LOSS`, or `UNAUTHENTICATED`.
 	Status string `json:"status"`
 	// A description of the failure for developers. It is always English and is not meant to be shown to
 	// end users as is.

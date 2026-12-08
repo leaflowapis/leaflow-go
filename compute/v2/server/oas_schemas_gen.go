@@ -247,8 +247,6 @@ func (s *AssociateIpv6CidrBlockResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*AssociateIpv6CidrBlockResponseBody) associateVirtualPrivateCloudIpv6CidrBlockRes() {}
-
 // Ref: #/components/schemas/AttachNetworkInterfaceRequestBody
 type AttachNetworkInterfaceRequestBody struct {
 	NetworkInterfaceID NetworkInterfaceId `json:"network_interface_id"`
@@ -1349,8 +1347,6 @@ func (s *CreateElasticIpResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*CreateElasticIpResponseBody) createElasticIPRes() {}
-
 // Every part a launch template can describe may come from `launch_template` instead: a part given here
 // overrides the template's, and `data_volumes`, when given, replaces the template's list. After that
 // the instance type, the boot volume and the network interface are required, each refused with 422
@@ -1584,8 +1580,6 @@ func (s *CreateInstanceResponseBody) SetPassword(val NilString) {
 	s.Password = val
 }
 
-func (*CreateInstanceResponseBody) createInstanceRes() {}
-
 // Ref: #/components/schemas/CreateLaunchTemplateRequestBody
 type CreateLaunchTemplateRequestBody struct {
 	RegionID    RegionId                 `json:"region_id"`
@@ -1796,8 +1790,6 @@ func (s *CreatePrivateImageResponseBody) SetCheckoutSessionID(val uuid.UUID) {
 func (s *CreatePrivateImageResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
-
-func (*CreatePrivateImageResponseBody) createPrivateImageRes() {}
 
 // Ref: #/components/schemas/CreateSecurityGroupRequestBody
 type CreateSecurityGroupRequestBody struct {
@@ -2185,8 +2177,6 @@ func (s *CreateVolumeBackupResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*CreateVolumeBackupResponseBody) createVolumeBackupRes() {}
-
 // Ref: #/components/schemas/CreateVolumeRequestBody
 type CreateVolumeRequestBody struct {
 	// A volume type currently on sale; the volume is created in its availability zone, and only an
@@ -2324,8 +2314,6 @@ func (s *CreateVolumeResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*CreateVolumeResponseBody) createVolumeRes() {}
-
 // Creation configuration for this resource. Compute project quotas and Billing authorization are
 // checked independently.
 // Ref: #/components/schemas/CreateVolumeSnapshotRequestBody
@@ -2395,8 +2383,6 @@ func (s *CreateVolumeSnapshotResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*CreateVolumeSnapshotResponseBody) createVolumeSnapshotRes() {}
-
 // The elastic IP as it is when the release is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeleteElasticIpResponseBody
@@ -2427,8 +2413,6 @@ func (s *DeleteElasticIpResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
 
-func (*DeleteElasticIpResponseBody) deleteElasticIPRes() {}
-
 // The instance as it is when the deletion is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeleteInstanceResponseBody
@@ -2458,8 +2442,6 @@ func (s *DeleteInstanceResponseBody) SetInstance(val Instance) {
 func (s *DeleteInstanceResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
-
-func (*DeleteInstanceResponseBody) deleteInstanceRes() {}
 
 // DeleteLaunchTemplateNoContent is response for DeleteLaunchTemplate operation.
 type DeleteLaunchTemplateNoContent struct{}
@@ -2496,8 +2478,6 @@ func (s *DeletePrivateImageResponseBody) SetPrivateImage(val PrivateImageResourc
 func (s *DeletePrivateImageResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
-
-func (*DeletePrivateImageResponseBody) deletePrivateImageRes() {}
 
 // DeleteSecurityGroupNoContent is response for DeleteSecurityGroup operation.
 type DeleteSecurityGroupNoContent struct{}
@@ -2541,8 +2521,6 @@ func (s *DeleteVolumeBackupResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
 
-func (*DeleteVolumeBackupResponseBody) deleteVolumeBackupRes() {}
-
 // The volume as it is when the deletion is accepted, and the Billing cancellation ID when subscription
 // items pay for it.
 // Ref: #/components/schemas/DeleteVolumeResponseBody
@@ -2573,8 +2551,6 @@ func (s *DeleteVolumeResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
 
-func (*DeleteVolumeResponseBody) deleteVolumeRes() {}
-
 // The snapshot as it is when the deletion is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeleteVolumeSnapshotResponseBody
@@ -2604,8 +2580,6 @@ func (s *DeleteVolumeSnapshotResponseBody) SetVolumeSnapshot(val VolumeSnapshotR
 func (s *DeleteVolumeSnapshotResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
-
-func (*DeleteVolumeSnapshotResponseBody) deleteVolumeSnapshotRes() {}
 
 // Ref: #/components/schemas/DisassociateIpv6CidrBlockRequestBody
 type DisassociateIpv6CidrBlockRequestBody struct {
@@ -2910,10 +2884,6 @@ func (s *ElasticIp) SetActiveAttack(val NilActiveAttackSummary) {
 	s.ActiveAttack = val
 }
 
-func (*ElasticIp) associateElasticIPRes()        {}
-func (*ElasticIp) changeElasticIPChargeTypeRes() {}
-func (*ElasticIp) disassociateElasticIPRes()     {}
-
 type ElasticIpAccessState string
 
 const (
@@ -3171,8 +3141,6 @@ func (s *ElasticIpChangeResponseBody) SetCheckoutSessionID(val NilUUID) {
 func (s *ElasticIpChangeResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
-
-func (*ElasticIpChangeResponseBody) changeElasticIPBandwidthRes() {}
 
 // Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
 // completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
@@ -3475,51 +3443,14 @@ func (s *Error) SetError(val ErrorStatus) {
 	s.Error = val
 }
 
-func (*Error) acceptVirtualPrivateCloudPeeringRes()             {}
-func (*Error) associateElasticIPRes()                           {}
-func (*Error) associateVirtualPrivateCloudIpv6CidrBlockRes()    {}
-func (*Error) attachInstanceNetworkInterfaceRes()               {}
-func (*Error) attachInstanceVolumeRes()                         {}
-func (*Error) changeElasticIPBandwidthRes()                     {}
-func (*Error) changeElasticIPChargeTypeRes()                    {}
-func (*Error) createElasticIPRes()                              {}
-func (*Error) createInstanceRes()                               {}
-func (*Error) createPrivateImageRes()                           {}
-func (*Error) createVolumeBackupRes()                           {}
-func (*Error) createVolumeRes()                                 {}
-func (*Error) createVolumeSnapshotRes()                         {}
-func (*Error) deleteElasticIPRes()                              {}
-func (*Error) deleteInstanceRes()                               {}
-func (*Error) deleteNetworkInterfaceRes()                       {}
-func (*Error) deletePrivateImageRes()                           {}
-func (*Error) deleteVirtualPrivateCloudPeeringRes()             {}
-func (*Error) deleteVirtualPrivateCloudRes()                    {}
-func (*Error) deleteVolumeBackupRes()                           {}
-func (*Error) deleteVolumeRes()                                 {}
-func (*Error) deleteVolumeSnapshotRes()                         {}
-func (*Error) detachInstanceNetworkInterfaceRes()               {}
-func (*Error) detachInstanceVolumeRes()                         {}
-func (*Error) disassociateElasticIPRes()                        {}
-func (*Error) disassociateVirtualPrivateCloudIpv6CidrBlockRes() {}
-func (*Error) rebootInstanceRes()                               {}
-func (*Error) rebuildInstanceRes()                              {}
-func (*Error) rejectVirtualPrivateCloudPeeringRes()             {}
-func (*Error) replaceNetworkInterfaceSecurityGroupsRes()        {}
-func (*Error) rescueInstanceRes()                               {}
-func (*Error) resetInstancePasswordRes()                        {}
-func (*Error) resizeInstanceRes()                               {}
-func (*Error) resizeVolumeRes()                                 {}
-func (*Error) retypeVolumeRes()                                 {}
-func (*Error) revertVolumeRes()                                 {}
-func (*Error) startInstanceRes()                                {}
-func (*Error) stopInstanceRes()                                 {}
-func (*Error) unrescueInstanceRes()                             {}
-
 // Ref: #/components/schemas/ErrorStatus
 type ErrorStatus struct {
 	// The HTTP status code of the response.
 	Code int64 `json:"code"`
-	// The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+	// The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`, `UNKNOWN`,
+	// `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`,
+	// `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`,
+	// `UNAVAILABLE`, `DATA_LOSS`, or `UNAUTHENTICATED`.
 	Status string `json:"status"`
 	// A description of the failure for developers. It is always English and is not meant to be shown to
 	// end users as is.
@@ -4407,11 +4338,6 @@ func (s *Instance) SetSupportsFleet(val bool) {
 func (s *Instance) SetFleetMachineID(val NilUUID) {
 	s.FleetMachineID = val
 }
-
-func (*Instance) rebootInstanceRes()   {}
-func (*Instance) startInstanceRes()    {}
-func (*Instance) stopInstanceRes()     {}
-func (*Instance) unrescueInstanceRes() {}
 
 type InstanceAccessState string
 
@@ -6834,11 +6760,6 @@ func (s *NetworkInterface) SetStatus(val NetworkInterfaceStatus) {
 func (s *NetworkInterface) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
 }
-
-func (*NetworkInterface) attachInstanceNetworkInterfaceRes()        {}
-func (*NetworkInterface) deleteNetworkInterfaceRes()                {}
-func (*NetworkInterface) detachInstanceNetworkInterfaceRes()        {}
-func (*NetworkInterface) replaceNetworkInterfaceSecurityGroupsRes() {}
 
 // An IPv4 or IPv6 address assigned to a network interface. Address roles are defined separately for
 // each IP version.
@@ -12875,8 +12796,6 @@ func (s *RebuildInstanceResponseBody) SetPassword(val NilString) {
 	s.Password = val
 }
 
-func (*RebuildInstanceResponseBody) rebuildInstanceRes() {}
-
 type RegionId string
 
 // Ref: #/components/schemas/RegionListResponseBody
@@ -13286,8 +13205,6 @@ func (s *RescueInstanceResponseBody) SetInstance(val Instance) {
 	s.Instance = val
 }
 
-func (*RescueInstanceResponseBody) rescueInstanceRes() {}
-
 // Ref: #/components/schemas/ResetInstancePasswordResponseBody
 type ResetInstancePasswordResponseBody struct {
 	// The password the platform generated, returned only in this response; null when the password was
@@ -13304,8 +13221,6 @@ func (s *ResetInstancePasswordResponseBody) GetPassword() NilString {
 func (s *ResetInstancePasswordResponseBody) SetPassword(val NilString) {
 	s.Password = val
 }
-
-func (*ResetInstancePasswordResponseBody) resetInstancePasswordRes() {}
 
 // Ref: #/components/schemas/ResizeInstanceRequestBody
 type ResizeInstanceRequestBody struct {
@@ -13367,8 +13282,6 @@ func (s *ResizeInstanceResponseBody) SetCheckoutSessionID(val uuid.UUID) {
 func (s *ResizeInstanceResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
-
-func (*ResizeInstanceResponseBody) resizeInstanceRes() {}
 
 // Ref: #/components/schemas/ResizeVolumeRequestBody
 type ResizeVolumeRequestBody struct {
@@ -14332,9 +14245,6 @@ func (s *VirtualPrivateCloud) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
 }
 
-func (*VirtualPrivateCloud) deleteVirtualPrivateCloudRes()                    {}
-func (*VirtualPrivateCloud) disassociateVirtualPrivateCloudIpv6CidrBlockRes() {}
-
 type VirtualPrivateCloudId string
 
 type VirtualPrivateCloudIdOrWildcard string
@@ -14881,10 +14791,6 @@ func (s *VirtualPrivateCloudPeeringResource) SetFailureReason(val NilString) {
 func (s *VirtualPrivateCloudPeeringResource) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
 }
-
-func (*VirtualPrivateCloudPeeringResource) acceptVirtualPrivateCloudPeeringRes() {}
-func (*VirtualPrivateCloudPeeringResource) deleteVirtualPrivateCloudPeeringRes() {}
-func (*VirtualPrivateCloudPeeringResource) rejectVirtualPrivateCloudPeeringRes() {}
 
 // The accepter project's decision. `pending` until it decides; `accept-virtual-private-cloud-peering`
 // and `reject-virtual-private-cloud-peering` make it `accepted` or `rejected`. A rejected peering is
@@ -16168,9 +16074,6 @@ func (s *VolumeChangeResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-func (*VolumeChangeResponseBody) resizeVolumeRes() {}
-func (*VolumeChangeResponseBody) retypeVolumeRes() {}
-
 type VolumeId string
 
 // Ref: #/components/schemas/VolumeListResponseBody
@@ -16535,10 +16438,6 @@ func (s *VolumeResource) SetAttachment(val NilVolumeAttachment) {
 func (s *VolumeResource) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
 }
-
-func (*VolumeResource) attachInstanceVolumeRes() {}
-func (*VolumeResource) detachInstanceVolumeRes() {}
-func (*VolumeResource) revertVolumeRes()         {}
 
 type VolumeResourceAccessState string
 
