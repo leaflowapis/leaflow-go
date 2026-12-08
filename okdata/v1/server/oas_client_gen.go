@@ -41,8 +41,8 @@ type Invoker interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per
 	// request.
 	//
-	// GET /api/v1/douyin/users:batchGetHistory
-	BatchGetDouyinUsersHistory(ctx context.Context, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error)
+	// QUERY /api/v1/douyin/users:batchGetHistory
+	BatchGetDouyinUsersHistory(ctx context.Context, request *BatchGetDouyinUsersHistoryRequest, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error)
 	// BatchGetDouyinXingtuCreators invokes batch-get-douyin-xingtu-creators operation.
 	//
 	// A Douyin creator's profile on Xingtu by Xingtu creator ID: name, avatar, location, gender, followers
@@ -55,8 +55,8 @@ type Invoker interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per
 	// request.
 	//
-	// GET /api/v1/douyin/xingtu/creators:batchGet
-	BatchGetDouyinXingtuCreators(ctx context.Context, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error)
+	// QUERY /api/v1/douyin/xingtu/creators:batchGet
+	BatchGetDouyinXingtuCreators(ctx context.Context, request *BatchGetDouyinXingtuCreatorsRequest, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error)
 	// BatchGetXUsers invokes batch-get-x-users operation.
 	//
 	// An account by handle or numeric ID, or up to 100 accounts by ID in one call: followers, following,
@@ -68,8 +68,8 @@ type Invoker interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per
 	// returned item with per-request minimum and cap rules.
 	//
-	// GET /api/v1/x/users:batchGet
-	BatchGetXUsers(ctx context.Context, params BatchGetXUsersParams) (*AccountBatchResponse, error)
+	// QUERY /api/v1/x/users:batchGet
+	BatchGetXUsers(ctx context.Context, request *BatchGetXUsersRequest, params BatchGetXUsersParams) (*AccountBatchResponse, error)
 	// CreateEnablement invokes create-enablement operation.
 	//
 	// Enables OKData for the current project. Start in the Console. Queries are billed under the resulting
@@ -258,19 +258,6 @@ type Invoker interface {
 	//
 	// GET /api/v1/douyin/index/keywords/{keyword}/audience
 	GetDouyinIndexKeywordAudience(ctx context.Context, params GetDouyinIndexKeywordAudienceParams) (*KeywordAudienceResponse, error)
-	// GetDouyinIndexKeywordsHistory invokes get-douyin-index-keywords-history operation.
-	//
-	// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
-	// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
-	// one before and a year earlier in ext (view=full; null where the index has no figures for that
-	// period). Days the index has not published yet (usually the last one or two) are null. An index is
-	// the platform’s score, not a count. One item per keyword the index covers; others are left out.
-	// Give keywords or keyword.
-	//
-	// Requires an active OKData enablement. Metered per request.
-	//
-	// QUERY /api/v1/douyin/index/keywords/history
-	GetDouyinIndexKeywordsHistory(ctx context.Context, request GetDouyinIndexKeywordsHistoryRequest, params GetDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error)
 	// GetDouyinLiveRoom invokes get-douyin-live-room operation.
 	//
 	// A Douyin live room right now, by its room number or live.douyin.com link: whether it is live, title,
@@ -3057,6 +3044,19 @@ type Invoker interface {
 	//
 	// GET /api/v1/zhihu/questions/answers:lookup
 	LookupZhihuQuestionAnswers(ctx context.Context, params LookupZhihuQuestionAnswersParams) (*PostPageResponse, error)
+	// QueryDouyinIndexKeywordsHistory invokes query-douyin-index-keywords-history operation.
+	//
+	// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
+	// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
+	// one before and a year earlier in ext (view=full; null where the index has no figures for that
+	// period). Days the index has not published yet (usually the last one or two) are null. An index is
+	// the platform’s score, not a count. One item per keyword the index covers; others are left out.
+	// Give keywords or keyword.
+	//
+	// Requires an active OKData enablement. Metered per request.
+	//
+	// QUERY /api/v1/douyin/index/keywords/history
+	QueryDouyinIndexKeywordsHistory(ctx context.Context, request QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error)
 	// SearchAlibaba1688Products invokes search-alibaba-1688-products operation.
 	//
 	// Search 1688, China's wholesale marketplace, by keyword: title, wholesale price, minimum order, units
@@ -3634,16 +3634,25 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/users:batchGetHistory
-func (c *Client) BatchGetDouyinUsersHistory(ctx context.Context, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error) {
-	res, err := c.sendBatchGetDouyinUsersHistory(ctx, params)
+// QUERY /api/v1/douyin/users:batchGetHistory
+func (c *Client) BatchGetDouyinUsersHistory(ctx context.Context, request *BatchGetDouyinUsersHistoryRequest, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error) {
+	res, err := c.sendBatchGetDouyinUsersHistory(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBatchGetDouyinUsersHistory(ctx context.Context, params BatchGetDouyinUsersHistoryParams) (res *AccountHistoryBatchResponse, err error) {
+func (c *Client) sendBatchGetDouyinUsersHistory(ctx context.Context, request *BatchGetDouyinUsersHistoryRequest, params BatchGetDouyinUsersHistoryParams) (res *AccountHistoryBatchResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-douyin-users-history"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/douyin/users:batchGetHistory"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -3681,100 +3690,13 @@ func (c *Client) sendBatchGetDouyinUsersHistory(ctx context.Context, params Batc
 	pathParts[0] = "/api/v1/douyin/users:batchGetHistory"
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "ids" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeArray(func(e uri.Encoder) error {
-				for i, item := range params.Ids {
-					if err := func() error {
-						return e.EncodeValue(conv.StringToString(item))
-					}(); err != nil {
-						return errors.Wrapf(err, "[%d]", i)
-					}
-				}
-				return nil
-			})
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "window" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "window",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Window.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "view" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.View.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "fields" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if unwrapped := []string(params.Fields); true {
-				if unwrapped != nil {
-					return e.EncodeArray(func(e uri.Encoder) error {
-						for i, item := range unwrapped {
-							if err := func() error {
-								return e.EncodeValue(conv.StringToString(item))
-							}(); err != nil {
-								return errors.Wrapf(err, "[%d]", i)
-							}
-						}
-						return nil
-					})
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBatchGetDouyinUsersHistoryRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	stage = "EncodeHeaderParams"
@@ -3862,16 +3784,25 @@ func (c *Client) sendBatchGetDouyinUsersHistory(ctx context.Context, params Batc
 // Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/xingtu/creators:batchGet
-func (c *Client) BatchGetDouyinXingtuCreators(ctx context.Context, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error) {
-	res, err := c.sendBatchGetDouyinXingtuCreators(ctx, params)
+// QUERY /api/v1/douyin/xingtu/creators:batchGet
+func (c *Client) BatchGetDouyinXingtuCreators(ctx context.Context, request *BatchGetDouyinXingtuCreatorsRequest, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error) {
+	res, err := c.sendBatchGetDouyinXingtuCreators(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBatchGetDouyinXingtuCreators(ctx context.Context, params BatchGetDouyinXingtuCreatorsParams) (res *CreatorBatchResponse, err error) {
+func (c *Client) sendBatchGetDouyinXingtuCreators(ctx context.Context, request *BatchGetDouyinXingtuCreatorsRequest, params BatchGetDouyinXingtuCreatorsParams) (res *CreatorBatchResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-douyin-xingtu-creators"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/douyin/xingtu/creators:batchGet"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -3909,83 +3840,13 @@ func (c *Client) sendBatchGetDouyinXingtuCreators(ctx context.Context, params Ba
 	pathParts[0] = "/api/v1/douyin/xingtu/creators:batchGet"
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "ids" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeArray(func(e uri.Encoder) error {
-				for i, item := range params.Ids {
-					if err := func() error {
-						return e.EncodeValue(conv.StringToString(item))
-					}(); err != nil {
-						return errors.Wrapf(err, "[%d]", i)
-					}
-				}
-				return nil
-			})
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "view" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.View.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "fields" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if unwrapped := []string(params.Fields); true {
-				if unwrapped != nil {
-					return e.EncodeArray(func(e uri.Encoder) error {
-						for i, item := range unwrapped {
-							if err := func() error {
-								return e.EncodeValue(conv.StringToString(item))
-							}(); err != nil {
-								return errors.Wrapf(err, "[%d]", i)
-							}
-						}
-						return nil
-					})
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBatchGetDouyinXingtuCreatorsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	stage = "EncodeHeaderParams"
@@ -4072,16 +3933,25 @@ func (c *Client) sendBatchGetDouyinXingtuCreators(ctx context.Context, params Ba
 // Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per
 // returned item with per-request minimum and cap rules.
 //
-// GET /api/v1/x/users:batchGet
-func (c *Client) BatchGetXUsers(ctx context.Context, params BatchGetXUsersParams) (*AccountBatchResponse, error) {
-	res, err := c.sendBatchGetXUsers(ctx, params)
+// QUERY /api/v1/x/users:batchGet
+func (c *Client) BatchGetXUsers(ctx context.Context, request *BatchGetXUsersRequest, params BatchGetXUsersParams) (*AccountBatchResponse, error) {
+	res, err := c.sendBatchGetXUsers(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBatchGetXUsers(ctx context.Context, params BatchGetXUsersParams) (res *AccountBatchResponse, err error) {
+func (c *Client) sendBatchGetXUsers(ctx context.Context, request *BatchGetXUsersRequest, params BatchGetXUsersParams) (res *AccountBatchResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-x-users"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/x/users:batchGet"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -4119,83 +3989,13 @@ func (c *Client) sendBatchGetXUsers(ctx context.Context, params BatchGetXUsersPa
 	pathParts[0] = "/api/v1/x/users:batchGet"
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "ids" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeArray(func(e uri.Encoder) error {
-				for i, item := range params.Ids {
-					if err := func() error {
-						return e.EncodeValue(conv.StringToString(item))
-					}(); err != nil {
-						return errors.Wrapf(err, "[%d]", i)
-					}
-				}
-				return nil
-			})
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "view" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.View.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "fields" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if unwrapped := []string(params.Fields); true {
-				if unwrapped != nil {
-					return e.EncodeArray(func(e uri.Encoder) error {
-						for i, item := range unwrapped {
-							if err := func() error {
-								return e.EncodeValue(conv.StringToString(item))
-							}(); err != nil {
-								return errors.Wrapf(err, "[%d]", i)
-							}
-						}
-						return nil
-					})
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBatchGetXUsersRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	stage = "EncodeHeaderParams"
@@ -7966,155 +7766,6 @@ func (c *Client) sendGetDouyinIndexKeywordAudience(ctx context.Context, params G
 
 	stage = "DecodeResponse"
 	result, err := decodeGetDouyinIndexKeywordAudienceResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// GetDouyinIndexKeywordsHistory invokes get-douyin-index-keywords-history operation.
-//
-// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
-// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
-// one before and a year earlier in ext (view=full; null where the index has no figures for that
-// period). Days the index has not published yet (usually the last one or two) are null. An index is
-// the platform’s score, not a count. One item per keyword the index covers; others are left out.
-// Give keywords or keyword.
-//
-// Requires an active OKData enablement. Metered per request.
-//
-// QUERY /api/v1/douyin/index/keywords/history
-func (c *Client) GetDouyinIndexKeywordsHistory(ctx context.Context, request GetDouyinIndexKeywordsHistoryRequest, params GetDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error) {
-	res, err := c.sendGetDouyinIndexKeywordsHistory(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendGetDouyinIndexKeywordsHistory(ctx context.Context, request GetDouyinIndexKeywordsHistoryRequest, params GetDouyinIndexKeywordsHistoryParams) (res *KeywordHistoryListResponse, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-douyin-index-keywords-history"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/api/v1/douyin/index/keywords/history"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetDouyinIndexKeywordsHistoryOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/douyin/index/keywords/history"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "QUERY", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeGetDouyinIndexKeywordsHistoryRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IdempotencyKey.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetDouyinIndexKeywordsHistoryOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeGetDouyinIndexKeywordsHistoryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -65759,6 +65410,155 @@ func (c *Client) sendLookupZhihuQuestionAnswers(ctx context.Context, params Look
 
 	stage = "DecodeResponse"
 	result, err := decodeLookupZhihuQuestionAnswersResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// QueryDouyinIndexKeywordsHistory invokes query-douyin-index-keywords-history operation.
+//
+// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
+// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
+// one before and a year earlier in ext (view=full; null where the index has no figures for that
+// period). Days the index has not published yet (usually the last one or two) are null. An index is
+// the platform’s score, not a count. One item per keyword the index covers; others are left out.
+// Give keywords or keyword.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/douyin/index/keywords/history
+func (c *Client) QueryDouyinIndexKeywordsHistory(ctx context.Context, request QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error) {
+	res, err := c.sendQueryDouyinIndexKeywordsHistory(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendQueryDouyinIndexKeywordsHistory(ctx context.Context, request QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (res *KeywordHistoryListResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-douyin-index-keywords-history"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/douyin/index/keywords/history"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryDouyinIndexKeywordsHistoryOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/douyin/index/keywords/history"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeQueryDouyinIndexKeywordsHistoryRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, QueryDouyinIndexKeywordsHistoryOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeQueryDouyinIndexKeywordsHistoryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -42,7 +42,7 @@ type Invoker interface {
 	// that do not resolve at all. Match the response against the request by id; the order is not
 	// significant.
 	//
-	// POST /api/v1/members:batchGet
+	// QUERY /api/v1/members:batchGet
 	BatchGetMembers(ctx context.Context, request *BatchGetMembersRequestBody) (*BatchGetMembersResponseBody, error)
 	// CreateApplication invokes create-application operation.
 	//
@@ -463,7 +463,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // that do not resolve at all. Match the response against the request by id; the order is not
 // significant.
 //
-// POST /api/v1/members:batchGet
+// QUERY /api/v1/members:batchGet
 func (c *Client) BatchGetMembers(ctx context.Context, request *BatchGetMembersRequestBody) (*BatchGetMembersResponseBody, error) {
 	res, err := c.sendBatchGetMembers(ctx, request)
 	return res, err
@@ -481,7 +481,7 @@ func (c *Client) sendBatchGetMembers(ctx context.Context, request *BatchGetMembe
 	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-members"),
-		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/members:batchGet"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -520,7 +520,7 @@ func (c *Client) sendBatchGetMembers(ctx context.Context, request *BatchGetMembe
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}

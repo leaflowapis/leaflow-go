@@ -47,7 +47,7 @@ var (
 		"PUT": "Authorization,Content-Type",
 	}
 	rn1AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
+		"QUERY": "Authorization,Content-Type",
 	}
 	rn27AllowedHeaders = map[string]string{
 		"GET": "Authorization",
@@ -512,13 +512,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch r.Method {
-						case "POST":
+						case "QUERY":
 							s.handleBatchGetMembersRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "POST",
+								allowedMethods: "QUERY",
 								allowedHeaders: rn1AllowedHeaders,
-								acceptPost:     "application/json",
+								acceptPost:     "",
 								acceptPatch:    "",
 							})
 						}
@@ -1608,7 +1608,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch method {
-						case "POST":
+						case "QUERY":
 							r.name = BatchGetMembersOperation
 							r.summary = "Resolve members by id, including those who have left"
 							r.operationID = "batch-get-members"

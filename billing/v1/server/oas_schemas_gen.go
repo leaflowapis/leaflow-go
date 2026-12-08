@@ -3249,23 +3249,18 @@ func (s *CheckoutOptionsMode) UnmarshalText(data []byte) error {
 
 // A purchase, a change of subscriptions or their renewal, waiting for checkout to be completed, and
 // what completing it invoices. Completing it applies the choices saved on it and creates the order
-// with its invoice issued; the order carries the session's ID. A preview returns the same object
-// without saving it.
+// with its invoice issued; the order carries the session's ID.
 //
 // Amounts are what completing an open session would invoice at the time it is read, and for a complete
 // session those of its order's invoice. An expired session has no amounts; they are null.
 // Ref: #/components/schemas/CheckoutSession
 type CheckoutSession struct {
-	// Null in a preview.
-	ID NilUUID `json:"id"`
+	ID uuid.UUID `json:"id"`
 	// The service the purchase is for.
-	ProductID ProductId `json:"product_id"`
-	// Null in a preview without an account.
-	BillingAccountID NilInt64 `json:"billing_account_id"`
-	// Null in a preview without an account.
-	Account NilAccountIdentity `json:"account"`
-	// The project the purchase is for. Null for an account-level purchase, such as a membership, and in a
-	// preview.
+	ProductID        ProductId       `json:"product_id"`
+	BillingAccountID int64           `json:"billing_account_id"`
+	Account          AccountIdentity `json:"account"`
+	// The project the purchase is for. Null for an account-level purchase, such as a membership.
 	ProjectID NilUUID `json:"project_id"`
 	// The project and its current name. Null when `project_id` is, or when the project cannot be read;
 	// `project_id` still identifies it.
@@ -3275,8 +3270,7 @@ type CheckoutSession struct {
 	Type CheckoutSessionType `json:"type"`
 	// When a change takes effect, as on the order it creates; `none` for anything that is not a change.
 	ChangeEffective CheckoutSessionChangeEffective `json:"change_effective"`
-	// `open` in a preview.
-	Status CheckoutSessionStatus `json:"status"`
+	Status          CheckoutSessionStatus          `json:"status"`
 	// Incremented on every persisted session change and used for optimistic concurrency.
 	Revision int64  `json:"revision"`
 	Currency string `json:"currency"`
@@ -3297,24 +3291,22 @@ type CheckoutSession struct {
 	// Subtotal minus discount_amount plus tax_amount, before credit grants and balance. Confirm an open
 	// session with it as `expected_amount`.
 	Total NilMoney `json:"total"`
-	// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
-	// preview without an account. `requires_location_inputs`: a preview without an account or `address`,
-	// which leaves out tax that would be added; tax already contained in a price is included.".
+	// "`complete`: tax is calculated for the billing account's invoice contact.
+	// `requires_location_inputs`: leaves out tax that would be added; tax already contained in a price is
+	// included.".
 	TaxStatus CheckoutSessionTaxStatus `json:"tax_status"`
 	// Immediate changes and items added to an existing subscription of an open session only; null
 	// otherwise. The instant they are priced from; confirm the session with it so it is priced from the
 	// same instant.
 	ProrationDate NilDateTime `json:"proration_date"`
-	// Account funds for completing an open session; null for other sessions and without an account.
+	// Account funds for completing an open session; null for other sessions.
 	Funds NilFunds `json:"funds"`
 	// The free trial grants of the account that the session can use now, soonest to expire first. Empty
-	// for a session that is not open, without an account, and for changes and renewals.
+	// for a session that is not open, and for changes and renewals.
 	TrialGrants []TrialGrant `json:"trial_grants"`
-	// When an open session expires; null in a preview. The order a complete session created has its own
-	// payment deadline.
-	ExpiresAt NilDateTime `json:"expires_at"`
-	// Null in a preview.
-	CreatedAt   NilDateTime `json:"created_at"`
+	// When an open session expires. The order a complete session created has its own payment deadline.
+	ExpiresAt   time.Time   `json:"expires_at"`
+	CreatedAt   time.Time   `json:"created_at"`
 	CompletedAt NilDateTime `json:"completed_at"`
 	ExpiredAt   NilDateTime `json:"expired_at"`
 	// The order created when the session completed. Null otherwise.
@@ -3324,7 +3316,7 @@ type CheckoutSession struct {
 }
 
 // GetID returns the value of ID.
-func (s *CheckoutSession) GetID() NilUUID {
+func (s *CheckoutSession) GetID() uuid.UUID {
 	return s.ID
 }
 
@@ -3334,12 +3326,12 @@ func (s *CheckoutSession) GetProductID() ProductId {
 }
 
 // GetBillingAccountID returns the value of BillingAccountID.
-func (s *CheckoutSession) GetBillingAccountID() NilInt64 {
+func (s *CheckoutSession) GetBillingAccountID() int64 {
 	return s.BillingAccountID
 }
 
 // GetAccount returns the value of Account.
-func (s *CheckoutSession) GetAccount() NilAccountIdentity {
+func (s *CheckoutSession) GetAccount() AccountIdentity {
 	return s.Account
 }
 
@@ -3434,12 +3426,12 @@ func (s *CheckoutSession) GetTrialGrants() []TrialGrant {
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
-func (s *CheckoutSession) GetExpiresAt() NilDateTime {
+func (s *CheckoutSession) GetExpiresAt() time.Time {
 	return s.ExpiresAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
-func (s *CheckoutSession) GetCreatedAt() NilDateTime {
+func (s *CheckoutSession) GetCreatedAt() time.Time {
 	return s.CreatedAt
 }
 
@@ -3464,7 +3456,7 @@ func (s *CheckoutSession) GetSubscriptions() []CheckoutSessionSubscription {
 }
 
 // SetID sets the value of ID.
-func (s *CheckoutSession) SetID(val NilUUID) {
+func (s *CheckoutSession) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
@@ -3474,12 +3466,12 @@ func (s *CheckoutSession) SetProductID(val ProductId) {
 }
 
 // SetBillingAccountID sets the value of BillingAccountID.
-func (s *CheckoutSession) SetBillingAccountID(val NilInt64) {
+func (s *CheckoutSession) SetBillingAccountID(val int64) {
 	s.BillingAccountID = val
 }
 
 // SetAccount sets the value of Account.
-func (s *CheckoutSession) SetAccount(val NilAccountIdentity) {
+func (s *CheckoutSession) SetAccount(val AccountIdentity) {
 	s.Account = val
 }
 
@@ -3574,12 +3566,12 @@ func (s *CheckoutSession) SetTrialGrants(val []TrialGrant) {
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
-func (s *CheckoutSession) SetExpiresAt(val NilDateTime) {
+func (s *CheckoutSession) SetExpiresAt(val time.Time) {
 	s.ExpiresAt = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
-func (s *CheckoutSession) SetCreatedAt(val NilDateTime) {
+func (s *CheckoutSession) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
 }
 
@@ -3886,8 +3878,8 @@ type CheckoutSessionDiscount struct {
 	Frequency CheckoutSessionDiscountFrequency `json:"frequency"`
 	// For `recurring`, the periods the discount lasts; null otherwise.
 	FrequencyDuration NilInt `json:"frequency_duration"`
-	// "`confirmed`: every condition of the discount holds for the billing account. `unverified`: a preview
-	// without an account, where conditions that depend on the account, such as a first purchase or a
+	// "`confirmed`: every condition of the discount holds for the billing account. `unverified`: a visitor
+	// quote without an account, where conditions that depend on the account, such as a first purchase or a
 	// per-account limit, are checked only when a session is completed.".
 	Eligibility CheckoutSessionDiscountEligibility `json:"eligibility"`
 }
@@ -3952,8 +3944,8 @@ func (s *CheckoutSessionDiscount) SetEligibility(val CheckoutSessionDiscountElig
 	s.Eligibility = val
 }
 
-// "`confirmed`: every condition of the discount holds for the billing account. `unverified`: a preview
-// without an account, where conditions that depend on the account, such as a first purchase or a
+// "`confirmed`: every condition of the discount holds for the billing account. `unverified`: a visitor
+// quote without an account, where conditions that depend on the account, such as a first purchase or a
 // per-account limit, are checked only when a session is completed.".
 type CheckoutSessionDiscountEligibility string
 
@@ -4454,240 +4446,6 @@ func (s *CheckoutSessionItemDowngradeRefund) SetForfeitedAmount(val Money) {
 	s.ForfeitedAmount = val
 }
 
-// Identify a price, or select one for a plan; give each resource's ID or lookup key, never both, and
-// product_id with lookup keys. A change names its `subscription_item_id`; without a price or billing
-// terms the plan's price with the item's price type, usage type, interval, interval count and early
-// cancellation policy is selected, and omitted dimensions keep the item's. A metered item includes
-// only any setup charge; its usage is estimated with `estimate-usage`.
-// Ref: #/components/schemas/CheckoutSessionItemInput
-type CheckoutSessionItemInput struct {
-	// For `modify` only. The subscription item changed.
-	SubscriptionItemID OptUUID      `json:"subscription_item_id"`
-	PriceLookupKey     OptString    `json:"price_lookup_key"`
-	PlanLookupKey      OptString    `json:"plan_lookup_key"`
-	PriceID            OptUUID      `json:"price_id"`
-	ProductID          OptProductId `json:"product_id"`
-	PlanID             OptUUID      `json:"plan_id"`
-	// Narrows the selection when a plan offers more than one price type.
-	PriceType OptPriceType `json:"price_type"`
-	// Narrows the selection when a plan offers more than one usage type.
-	UsageType     OptUsageType                        `json:"usage_type"`
-	Interval      OptCheckoutSessionItemInputInterval `json:"interval"`
-	IntervalCount OptInt                              `json:"interval_count"`
-	// Selects among licensed prices with otherwise identical billing terms. Ambiguous terms are refused
-	// instead of choosing a price arbitrarily.
-	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
-	// The quantity bought, or after a change.
-	Quantity string `json:"quantity"`
-	// The dimension values of what is bought, such as region and instance type, or after a change, given
-	// in full. Required whenever the price uses a rate card; prices with their own amounts ignore them.
-	// Every key the meter declares must be given. A combination no rate covers is refused with
-	// `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency
-	// may not offer some combinations at all, for example in a region it does not sell to.
-	Dimensions OptCheckoutSessionItemInputDimensions `json:"dimensions"`
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *CheckoutSessionItemInput) GetSubscriptionItemID() OptUUID {
-	return s.SubscriptionItemID
-}
-
-// GetPriceLookupKey returns the value of PriceLookupKey.
-func (s *CheckoutSessionItemInput) GetPriceLookupKey() OptString {
-	return s.PriceLookupKey
-}
-
-// GetPlanLookupKey returns the value of PlanLookupKey.
-func (s *CheckoutSessionItemInput) GetPlanLookupKey() OptString {
-	return s.PlanLookupKey
-}
-
-// GetPriceID returns the value of PriceID.
-func (s *CheckoutSessionItemInput) GetPriceID() OptUUID {
-	return s.PriceID
-}
-
-// GetProductID returns the value of ProductID.
-func (s *CheckoutSessionItemInput) GetProductID() OptProductId {
-	return s.ProductID
-}
-
-// GetPlanID returns the value of PlanID.
-func (s *CheckoutSessionItemInput) GetPlanID() OptUUID {
-	return s.PlanID
-}
-
-// GetPriceType returns the value of PriceType.
-func (s *CheckoutSessionItemInput) GetPriceType() OptPriceType {
-	return s.PriceType
-}
-
-// GetUsageType returns the value of UsageType.
-func (s *CheckoutSessionItemInput) GetUsageType() OptUsageType {
-	return s.UsageType
-}
-
-// GetInterval returns the value of Interval.
-func (s *CheckoutSessionItemInput) GetInterval() OptCheckoutSessionItemInputInterval {
-	return s.Interval
-}
-
-// GetIntervalCount returns the value of IntervalCount.
-func (s *CheckoutSessionItemInput) GetIntervalCount() OptInt {
-	return s.IntervalCount
-}
-
-// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
-func (s *CheckoutSessionItemInput) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
-	return s.EarlyCancellationPolicy
-}
-
-// GetQuantity returns the value of Quantity.
-func (s *CheckoutSessionItemInput) GetQuantity() string {
-	return s.Quantity
-}
-
-// GetDimensions returns the value of Dimensions.
-func (s *CheckoutSessionItemInput) GetDimensions() OptCheckoutSessionItemInputDimensions {
-	return s.Dimensions
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *CheckoutSessionItemInput) SetSubscriptionItemID(val OptUUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetPriceLookupKey sets the value of PriceLookupKey.
-func (s *CheckoutSessionItemInput) SetPriceLookupKey(val OptString) {
-	s.PriceLookupKey = val
-}
-
-// SetPlanLookupKey sets the value of PlanLookupKey.
-func (s *CheckoutSessionItemInput) SetPlanLookupKey(val OptString) {
-	s.PlanLookupKey = val
-}
-
-// SetPriceID sets the value of PriceID.
-func (s *CheckoutSessionItemInput) SetPriceID(val OptUUID) {
-	s.PriceID = val
-}
-
-// SetProductID sets the value of ProductID.
-func (s *CheckoutSessionItemInput) SetProductID(val OptProductId) {
-	s.ProductID = val
-}
-
-// SetPlanID sets the value of PlanID.
-func (s *CheckoutSessionItemInput) SetPlanID(val OptUUID) {
-	s.PlanID = val
-}
-
-// SetPriceType sets the value of PriceType.
-func (s *CheckoutSessionItemInput) SetPriceType(val OptPriceType) {
-	s.PriceType = val
-}
-
-// SetUsageType sets the value of UsageType.
-func (s *CheckoutSessionItemInput) SetUsageType(val OptUsageType) {
-	s.UsageType = val
-}
-
-// SetInterval sets the value of Interval.
-func (s *CheckoutSessionItemInput) SetInterval(val OptCheckoutSessionItemInputInterval) {
-	s.Interval = val
-}
-
-// SetIntervalCount sets the value of IntervalCount.
-func (s *CheckoutSessionItemInput) SetIntervalCount(val OptInt) {
-	s.IntervalCount = val
-}
-
-// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
-func (s *CheckoutSessionItemInput) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
-	s.EarlyCancellationPolicy = val
-}
-
-// SetQuantity sets the value of Quantity.
-func (s *CheckoutSessionItemInput) SetQuantity(val string) {
-	s.Quantity = val
-}
-
-// SetDimensions sets the value of Dimensions.
-func (s *CheckoutSessionItemInput) SetDimensions(val OptCheckoutSessionItemInputDimensions) {
-	s.Dimensions = val
-}
-
-// The dimension values of what is bought, such as region and instance type, or after a change, given
-// in full. Required whenever the price uses a rate card; prices with their own amounts ignore them.
-// Every key the meter declares must be given. A combination no rate covers is refused with
-// `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency
-// may not offer some combinations at all, for example in a region it does not sell to.
-type CheckoutSessionItemInputDimensions map[string]string
-
-func (s *CheckoutSessionItemInputDimensions) init() CheckoutSessionItemInputDimensions {
-	m := *s
-	if m == nil {
-		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
-type CheckoutSessionItemInputInterval string
-
-const (
-	CheckoutSessionItemInputIntervalNone  CheckoutSessionItemInputInterval = "none"
-	CheckoutSessionItemInputIntervalDay   CheckoutSessionItemInputInterval = "day"
-	CheckoutSessionItemInputIntervalMonth CheckoutSessionItemInputInterval = "month"
-	CheckoutSessionItemInputIntervalYear  CheckoutSessionItemInputInterval = "year"
-)
-
-// AllValues returns all CheckoutSessionItemInputInterval values.
-func (CheckoutSessionItemInputInterval) AllValues() []CheckoutSessionItemInputInterval {
-	return []CheckoutSessionItemInputInterval{
-		CheckoutSessionItemInputIntervalNone,
-		CheckoutSessionItemInputIntervalDay,
-		CheckoutSessionItemInputIntervalMonth,
-		CheckoutSessionItemInputIntervalYear,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutSessionItemInputInterval) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutSessionItemInputIntervalNone:
-		return []byte(s), nil
-	case CheckoutSessionItemInputIntervalDay:
-		return []byte(s), nil
-	case CheckoutSessionItemInputIntervalMonth:
-		return []byte(s), nil
-	case CheckoutSessionItemInputIntervalYear:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutSessionItemInputInterval) UnmarshalText(data []byte) error {
-	switch CheckoutSessionItemInputInterval(data) {
-	case CheckoutSessionItemInputIntervalNone:
-		*s = CheckoutSessionItemInputIntervalNone
-		return nil
-	case CheckoutSessionItemInputIntervalDay:
-		*s = CheckoutSessionItemInputIntervalDay
-		return nil
-	case CheckoutSessionItemInputIntervalMonth:
-		*s = CheckoutSessionItemInputIntervalMonth
-		return nil
-	case CheckoutSessionItemInputIntervalYear:
-		*s = CheckoutSessionItemInputIntervalYear
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The billing period of a recurring licensed price; `none` otherwise, and when `price_id` is null.
 type CheckoutSessionItemInterval string
 
@@ -4768,346 +4526,6 @@ func (s *CheckoutSessionList) SetItems(val []CheckoutSession) {
 // SetPagination sets the value of Pagination.
 func (s *CheckoutSessionList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
-}
-
-// The session to preview, as it would be created. Give exactly one of `billing_account_id` and
-// `currency`; changes, renewals, items added to an existing subscription and trial grants need the
-// account. A request that does not fit `type` fails with `BILLING_PURCHASE_INVALID` and the field.
-// Ref: #/components/schemas/CheckoutSessionPreviewRequest
-type CheckoutSessionPreviewRequest struct {
-	// `new` previews a purchase, `modify` a change of subscription items, `renew` a renewal.
-	Type CheckoutSessionPreviewRequestType `json:"type"`
-	// The billing account to price for; it must be yours or currently pay for a project you are a member
-	// of, and an access token is required. Subscriptions changed or renewed must currently be paid by it.
-	BillingAccountID OptInt64 `json:"billing_account_id"`
-	// For `new` only. The ISO 4217 currency to price in without an account.
-	Currency OptString `json:"currency"`
-	// Only with `currency`. Where the customer is, to include the tax that would be added there for a
-	// customer who is not tax exempt; `tax_status` is then `complete`. Refused with `billing_account_id`,
-	// whose invoice contact decides tax.
-	Address OptCustomerAddress `json:"address"`
-	// For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
-	// `proration_date`, charging an upgrade the difference and showing what a downgrade refunds.
-	// `period_end` prices the first period at the new terms, which replaces the renewal when the paid
-	// period ends.
-	ChangeEffective OptCheckoutSessionPreviewRequestChangeEffective `json:"change_effective"`
-	// At most 100 items in all for `new` and `modify`, and each subscription at most once for `renew`.
-	Subscriptions []CheckoutSessionPreviewSubscription `json:"subscriptions"`
-	// For `renew` only, as in creating a renewal Checkout Session.
-	Periods OptInt `json:"periods"`
-	// For `renew` only, as in creating a renewal Checkout Session.
-	IntervalCount OptInt `json:"interval_count"`
-	// For `renew` only, as in creating a renewal Checkout Session.
-	Interval OptCheckoutSessionPreviewRequestInterval `json:"interval"`
-	// For `renew` only, as in creating a renewal Checkout Session.
-	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
-	// For `new` and `modify`. Evaluated without being applied.
-	PromotionCode OptString `json:"promotion_code"`
-	// For `new` with `billing_account_id`. A free trial grant of the account to preview the purchase with.
-	TrialGrantID OptUUID `json:"trial_grant_id"`
-}
-
-// GetType returns the value of Type.
-func (s *CheckoutSessionPreviewRequest) GetType() CheckoutSessionPreviewRequestType {
-	return s.Type
-}
-
-// GetBillingAccountID returns the value of BillingAccountID.
-func (s *CheckoutSessionPreviewRequest) GetBillingAccountID() OptInt64 {
-	return s.BillingAccountID
-}
-
-// GetCurrency returns the value of Currency.
-func (s *CheckoutSessionPreviewRequest) GetCurrency() OptString {
-	return s.Currency
-}
-
-// GetAddress returns the value of Address.
-func (s *CheckoutSessionPreviewRequest) GetAddress() OptCustomerAddress {
-	return s.Address
-}
-
-// GetChangeEffective returns the value of ChangeEffective.
-func (s *CheckoutSessionPreviewRequest) GetChangeEffective() OptCheckoutSessionPreviewRequestChangeEffective {
-	return s.ChangeEffective
-}
-
-// GetSubscriptions returns the value of Subscriptions.
-func (s *CheckoutSessionPreviewRequest) GetSubscriptions() []CheckoutSessionPreviewSubscription {
-	return s.Subscriptions
-}
-
-// GetPeriods returns the value of Periods.
-func (s *CheckoutSessionPreviewRequest) GetPeriods() OptInt {
-	return s.Periods
-}
-
-// GetIntervalCount returns the value of IntervalCount.
-func (s *CheckoutSessionPreviewRequest) GetIntervalCount() OptInt {
-	return s.IntervalCount
-}
-
-// GetInterval returns the value of Interval.
-func (s *CheckoutSessionPreviewRequest) GetInterval() OptCheckoutSessionPreviewRequestInterval {
-	return s.Interval
-}
-
-// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
-func (s *CheckoutSessionPreviewRequest) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
-	return s.EarlyCancellationPolicy
-}
-
-// GetPromotionCode returns the value of PromotionCode.
-func (s *CheckoutSessionPreviewRequest) GetPromotionCode() OptString {
-	return s.PromotionCode
-}
-
-// GetTrialGrantID returns the value of TrialGrantID.
-func (s *CheckoutSessionPreviewRequest) GetTrialGrantID() OptUUID {
-	return s.TrialGrantID
-}
-
-// SetType sets the value of Type.
-func (s *CheckoutSessionPreviewRequest) SetType(val CheckoutSessionPreviewRequestType) {
-	s.Type = val
-}
-
-// SetBillingAccountID sets the value of BillingAccountID.
-func (s *CheckoutSessionPreviewRequest) SetBillingAccountID(val OptInt64) {
-	s.BillingAccountID = val
-}
-
-// SetCurrency sets the value of Currency.
-func (s *CheckoutSessionPreviewRequest) SetCurrency(val OptString) {
-	s.Currency = val
-}
-
-// SetAddress sets the value of Address.
-func (s *CheckoutSessionPreviewRequest) SetAddress(val OptCustomerAddress) {
-	s.Address = val
-}
-
-// SetChangeEffective sets the value of ChangeEffective.
-func (s *CheckoutSessionPreviewRequest) SetChangeEffective(val OptCheckoutSessionPreviewRequestChangeEffective) {
-	s.ChangeEffective = val
-}
-
-// SetSubscriptions sets the value of Subscriptions.
-func (s *CheckoutSessionPreviewRequest) SetSubscriptions(val []CheckoutSessionPreviewSubscription) {
-	s.Subscriptions = val
-}
-
-// SetPeriods sets the value of Periods.
-func (s *CheckoutSessionPreviewRequest) SetPeriods(val OptInt) {
-	s.Periods = val
-}
-
-// SetIntervalCount sets the value of IntervalCount.
-func (s *CheckoutSessionPreviewRequest) SetIntervalCount(val OptInt) {
-	s.IntervalCount = val
-}
-
-// SetInterval sets the value of Interval.
-func (s *CheckoutSessionPreviewRequest) SetInterval(val OptCheckoutSessionPreviewRequestInterval) {
-	s.Interval = val
-}
-
-// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
-func (s *CheckoutSessionPreviewRequest) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
-	s.EarlyCancellationPolicy = val
-}
-
-// SetPromotionCode sets the value of PromotionCode.
-func (s *CheckoutSessionPreviewRequest) SetPromotionCode(val OptString) {
-	s.PromotionCode = val
-}
-
-// SetTrialGrantID sets the value of TrialGrantID.
-func (s *CheckoutSessionPreviewRequest) SetTrialGrantID(val OptUUID) {
-	s.TrialGrantID = val
-}
-
-// For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
-// `proration_date`, charging an upgrade the difference and showing what a downgrade refunds.
-// `period_end` prices the first period at the new terms, which replaces the renewal when the paid
-// period ends.
-type CheckoutSessionPreviewRequestChangeEffective string
-
-const (
-	CheckoutSessionPreviewRequestChangeEffectiveImmediate CheckoutSessionPreviewRequestChangeEffective = "immediate"
-	CheckoutSessionPreviewRequestChangeEffectivePeriodEnd CheckoutSessionPreviewRequestChangeEffective = "period_end"
-)
-
-// AllValues returns all CheckoutSessionPreviewRequestChangeEffective values.
-func (CheckoutSessionPreviewRequestChangeEffective) AllValues() []CheckoutSessionPreviewRequestChangeEffective {
-	return []CheckoutSessionPreviewRequestChangeEffective{
-		CheckoutSessionPreviewRequestChangeEffectiveImmediate,
-		CheckoutSessionPreviewRequestChangeEffectivePeriodEnd,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutSessionPreviewRequestChangeEffective) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutSessionPreviewRequestChangeEffectiveImmediate:
-		return []byte(s), nil
-	case CheckoutSessionPreviewRequestChangeEffectivePeriodEnd:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutSessionPreviewRequestChangeEffective) UnmarshalText(data []byte) error {
-	switch CheckoutSessionPreviewRequestChangeEffective(data) {
-	case CheckoutSessionPreviewRequestChangeEffectiveImmediate:
-		*s = CheckoutSessionPreviewRequestChangeEffectiveImmediate
-		return nil
-	case CheckoutSessionPreviewRequestChangeEffectivePeriodEnd:
-		*s = CheckoutSessionPreviewRequestChangeEffectivePeriodEnd
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// For `renew` only, as in creating a renewal Checkout Session.
-type CheckoutSessionPreviewRequestInterval string
-
-const (
-	CheckoutSessionPreviewRequestIntervalDay   CheckoutSessionPreviewRequestInterval = "day"
-	CheckoutSessionPreviewRequestIntervalMonth CheckoutSessionPreviewRequestInterval = "month"
-	CheckoutSessionPreviewRequestIntervalYear  CheckoutSessionPreviewRequestInterval = "year"
-)
-
-// AllValues returns all CheckoutSessionPreviewRequestInterval values.
-func (CheckoutSessionPreviewRequestInterval) AllValues() []CheckoutSessionPreviewRequestInterval {
-	return []CheckoutSessionPreviewRequestInterval{
-		CheckoutSessionPreviewRequestIntervalDay,
-		CheckoutSessionPreviewRequestIntervalMonth,
-		CheckoutSessionPreviewRequestIntervalYear,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutSessionPreviewRequestInterval) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutSessionPreviewRequestIntervalDay:
-		return []byte(s), nil
-	case CheckoutSessionPreviewRequestIntervalMonth:
-		return []byte(s), nil
-	case CheckoutSessionPreviewRequestIntervalYear:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutSessionPreviewRequestInterval) UnmarshalText(data []byte) error {
-	switch CheckoutSessionPreviewRequestInterval(data) {
-	case CheckoutSessionPreviewRequestIntervalDay:
-		*s = CheckoutSessionPreviewRequestIntervalDay
-		return nil
-	case CheckoutSessionPreviewRequestIntervalMonth:
-		*s = CheckoutSessionPreviewRequestIntervalMonth
-		return nil
-	case CheckoutSessionPreviewRequestIntervalYear:
-		*s = CheckoutSessionPreviewRequestIntervalYear
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `new` previews a purchase, `modify` a change of subscription items, `renew` a renewal.
-type CheckoutSessionPreviewRequestType string
-
-const (
-	CheckoutSessionPreviewRequestTypeNew    CheckoutSessionPreviewRequestType = "new"
-	CheckoutSessionPreviewRequestTypeRenew  CheckoutSessionPreviewRequestType = "renew"
-	CheckoutSessionPreviewRequestTypeModify CheckoutSessionPreviewRequestType = "modify"
-)
-
-// AllValues returns all CheckoutSessionPreviewRequestType values.
-func (CheckoutSessionPreviewRequestType) AllValues() []CheckoutSessionPreviewRequestType {
-	return []CheckoutSessionPreviewRequestType{
-		CheckoutSessionPreviewRequestTypeNew,
-		CheckoutSessionPreviewRequestTypeRenew,
-		CheckoutSessionPreviewRequestTypeModify,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CheckoutSessionPreviewRequestType) MarshalText() ([]byte, error) {
-	switch s {
-	case CheckoutSessionPreviewRequestTypeNew:
-		return []byte(s), nil
-	case CheckoutSessionPreviewRequestTypeRenew:
-		return []byte(s), nil
-	case CheckoutSessionPreviewRequestTypeModify:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CheckoutSessionPreviewRequestType) UnmarshalText(data []byte) error {
-	switch CheckoutSessionPreviewRequestType(data) {
-	case CheckoutSessionPreviewRequestTypeNew:
-		*s = CheckoutSessionPreviewRequestTypeNew
-		return nil
-	case CheckoutSessionPreviewRequestTypeRenew:
-		*s = CheckoutSessionPreviewRequestTypeRenew
-		return nil
-	case CheckoutSessionPreviewRequestTypeModify:
-		*s = CheckoutSessionPreviewRequestTypeModify
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// One subscription of the previewed session. For `new`, give its items, with `subscription_id` to add
-// them to that existing subscription and otherwise optionally `subscription_data`; for `modify`, the
-// subscription and the items changed; for `renew`, only the subscription.
-// Ref: #/components/schemas/CheckoutSessionPreviewSubscription
-type CheckoutSessionPreviewSubscription struct {
-	SubscriptionID   OptUUID                    `json:"subscription_id"`
-	Items            []CheckoutSessionItemInput `json:"items"`
-	SubscriptionData OptSubscriptionDataInput   `json:"subscription_data"`
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *CheckoutSessionPreviewSubscription) GetSubscriptionID() OptUUID {
-	return s.SubscriptionID
-}
-
-// GetItems returns the value of Items.
-func (s *CheckoutSessionPreviewSubscription) GetItems() []CheckoutSessionItemInput {
-	return s.Items
-}
-
-// GetSubscriptionData returns the value of SubscriptionData.
-func (s *CheckoutSessionPreviewSubscription) GetSubscriptionData() OptSubscriptionDataInput {
-	return s.SubscriptionData
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *CheckoutSessionPreviewSubscription) SetSubscriptionID(val OptUUID) {
-	s.SubscriptionID = val
-}
-
-// SetItems sets the value of Items.
-func (s *CheckoutSessionPreviewSubscription) SetItems(val []CheckoutSessionItemInput) {
-	s.Items = val
-}
-
-// SetSubscriptionData sets the value of SubscriptionData.
-func (s *CheckoutSessionPreviewSubscription) SetSubscriptionData(val OptSubscriptionDataInput) {
-	s.SubscriptionData = val
 }
 
 // The complete session and the order it created.
@@ -5425,9 +4843,9 @@ func (s *CheckoutSessionSubscriptionInterval) UnmarshalText(data []byte) error {
 	}
 }
 
-// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
-// preview without an account. `requires_location_inputs`: a preview without an account or `address`,
-// which leaves out tax that would be added; tax already contained in a price is included.".
+// "`complete`: tax is calculated for the billing account's invoice contact.
+// `requires_location_inputs`: leaves out tax that would be added; tax already contained in a price is
+// included.".
 type CheckoutSessionTaxStatus string
 
 const (
@@ -11829,190 +11247,6 @@ func (o OptCheckoutSessionCreateInterval) Or(d CheckoutSessionCreateInterval) Ch
 	return d
 }
 
-// NewOptCheckoutSessionItemInputDimensions returns new OptCheckoutSessionItemInputDimensions with value set to v.
-func NewOptCheckoutSessionItemInputDimensions(v CheckoutSessionItemInputDimensions) OptCheckoutSessionItemInputDimensions {
-	return OptCheckoutSessionItemInputDimensions{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutSessionItemInputDimensions is optional CheckoutSessionItemInputDimensions.
-type OptCheckoutSessionItemInputDimensions struct {
-	Value CheckoutSessionItemInputDimensions
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutSessionItemInputDimensions was set.
-func (o OptCheckoutSessionItemInputDimensions) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutSessionItemInputDimensions) Reset() {
-	var v CheckoutSessionItemInputDimensions
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutSessionItemInputDimensions) SetTo(v CheckoutSessionItemInputDimensions) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutSessionItemInputDimensions) Get() (v CheckoutSessionItemInputDimensions, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutSessionItemInputDimensions) Or(d CheckoutSessionItemInputDimensions) CheckoutSessionItemInputDimensions {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCheckoutSessionItemInputInterval returns new OptCheckoutSessionItemInputInterval with value set to v.
-func NewOptCheckoutSessionItemInputInterval(v CheckoutSessionItemInputInterval) OptCheckoutSessionItemInputInterval {
-	return OptCheckoutSessionItemInputInterval{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutSessionItemInputInterval is optional CheckoutSessionItemInputInterval.
-type OptCheckoutSessionItemInputInterval struct {
-	Value CheckoutSessionItemInputInterval
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutSessionItemInputInterval was set.
-func (o OptCheckoutSessionItemInputInterval) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutSessionItemInputInterval) Reset() {
-	var v CheckoutSessionItemInputInterval
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutSessionItemInputInterval) SetTo(v CheckoutSessionItemInputInterval) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutSessionItemInputInterval) Get() (v CheckoutSessionItemInputInterval, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutSessionItemInputInterval) Or(d CheckoutSessionItemInputInterval) CheckoutSessionItemInputInterval {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCheckoutSessionPreviewRequestChangeEffective returns new OptCheckoutSessionPreviewRequestChangeEffective with value set to v.
-func NewOptCheckoutSessionPreviewRequestChangeEffective(v CheckoutSessionPreviewRequestChangeEffective) OptCheckoutSessionPreviewRequestChangeEffective {
-	return OptCheckoutSessionPreviewRequestChangeEffective{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutSessionPreviewRequestChangeEffective is optional CheckoutSessionPreviewRequestChangeEffective.
-type OptCheckoutSessionPreviewRequestChangeEffective struct {
-	Value CheckoutSessionPreviewRequestChangeEffective
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutSessionPreviewRequestChangeEffective was set.
-func (o OptCheckoutSessionPreviewRequestChangeEffective) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutSessionPreviewRequestChangeEffective) Reset() {
-	var v CheckoutSessionPreviewRequestChangeEffective
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutSessionPreviewRequestChangeEffective) SetTo(v CheckoutSessionPreviewRequestChangeEffective) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutSessionPreviewRequestChangeEffective) Get() (v CheckoutSessionPreviewRequestChangeEffective, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutSessionPreviewRequestChangeEffective) Or(d CheckoutSessionPreviewRequestChangeEffective) CheckoutSessionPreviewRequestChangeEffective {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCheckoutSessionPreviewRequestInterval returns new OptCheckoutSessionPreviewRequestInterval with value set to v.
-func NewOptCheckoutSessionPreviewRequestInterval(v CheckoutSessionPreviewRequestInterval) OptCheckoutSessionPreviewRequestInterval {
-	return OptCheckoutSessionPreviewRequestInterval{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCheckoutSessionPreviewRequestInterval is optional CheckoutSessionPreviewRequestInterval.
-type OptCheckoutSessionPreviewRequestInterval struct {
-	Value CheckoutSessionPreviewRequestInterval
-	Set   bool
-}
-
-// IsSet returns true if OptCheckoutSessionPreviewRequestInterval was set.
-func (o OptCheckoutSessionPreviewRequestInterval) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCheckoutSessionPreviewRequestInterval) Reset() {
-	var v CheckoutSessionPreviewRequestInterval
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCheckoutSessionPreviewRequestInterval) SetTo(v CheckoutSessionPreviewRequestInterval) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCheckoutSessionPreviewRequestInterval) Get() (v CheckoutSessionPreviewRequestInterval, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCheckoutSessionPreviewRequestInterval) Or(d CheckoutSessionPreviewRequestInterval) CheckoutSessionPreviewRequestInterval {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptCoolingOffScope returns new OptCoolingOffScope with value set to v.
 func NewOptCoolingOffScope(v CoolingOffScope) OptCoolingOffScope {
 	return OptCoolingOffScope{
@@ -14165,6 +13399,236 @@ func (o OptProductId) Or(d ProductId) ProductId {
 	return d
 }
 
+// NewOptQuote returns new OptQuote with value set to v.
+func NewOptQuote(v Quote) OptQuote {
+	return OptQuote{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQuote is optional Quote.
+type OptQuote struct {
+	Value Quote
+	Set   bool
+}
+
+// IsSet returns true if OptQuote was set.
+func (o OptQuote) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQuote) Reset() {
+	var v Quote
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQuote) SetTo(v Quote) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQuote) Get() (v Quote, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQuote) Or(d Quote) Quote {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptQuoteInputChangeEffective returns new OptQuoteInputChangeEffective with value set to v.
+func NewOptQuoteInputChangeEffective(v QuoteInputChangeEffective) OptQuoteInputChangeEffective {
+	return OptQuoteInputChangeEffective{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQuoteInputChangeEffective is optional QuoteInputChangeEffective.
+type OptQuoteInputChangeEffective struct {
+	Value QuoteInputChangeEffective
+	Set   bool
+}
+
+// IsSet returns true if OptQuoteInputChangeEffective was set.
+func (o OptQuoteInputChangeEffective) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQuoteInputChangeEffective) Reset() {
+	var v QuoteInputChangeEffective
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQuoteInputChangeEffective) SetTo(v QuoteInputChangeEffective) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQuoteInputChangeEffective) Get() (v QuoteInputChangeEffective, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQuoteInputChangeEffective) Or(d QuoteInputChangeEffective) QuoteInputChangeEffective {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptQuoteInputInterval returns new OptQuoteInputInterval with value set to v.
+func NewOptQuoteInputInterval(v QuoteInputInterval) OptQuoteInputInterval {
+	return OptQuoteInputInterval{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQuoteInputInterval is optional QuoteInputInterval.
+type OptQuoteInputInterval struct {
+	Value QuoteInputInterval
+	Set   bool
+}
+
+// IsSet returns true if OptQuoteInputInterval was set.
+func (o OptQuoteInputInterval) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQuoteInputInterval) Reset() {
+	var v QuoteInputInterval
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQuoteInputInterval) SetTo(v QuoteInputInterval) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQuoteInputInterval) Get() (v QuoteInputInterval, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQuoteInputInterval) Or(d QuoteInputInterval) QuoteInputInterval {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptQuoteItemInputDimensions returns new OptQuoteItemInputDimensions with value set to v.
+func NewOptQuoteItemInputDimensions(v QuoteItemInputDimensions) OptQuoteItemInputDimensions {
+	return OptQuoteItemInputDimensions{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQuoteItemInputDimensions is optional QuoteItemInputDimensions.
+type OptQuoteItemInputDimensions struct {
+	Value QuoteItemInputDimensions
+	Set   bool
+}
+
+// IsSet returns true if OptQuoteItemInputDimensions was set.
+func (o OptQuoteItemInputDimensions) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQuoteItemInputDimensions) Reset() {
+	var v QuoteItemInputDimensions
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQuoteItemInputDimensions) SetTo(v QuoteItemInputDimensions) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQuoteItemInputDimensions) Get() (v QuoteItemInputDimensions, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQuoteItemInputDimensions) Or(d QuoteItemInputDimensions) QuoteItemInputDimensions {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptQuoteItemInputInterval returns new OptQuoteItemInputInterval with value set to v.
+func NewOptQuoteItemInputInterval(v QuoteItemInputInterval) OptQuoteItemInputInterval {
+	return OptQuoteItemInputInterval{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQuoteItemInputInterval is optional QuoteItemInputInterval.
+type OptQuoteItemInputInterval struct {
+	Value QuoteItemInputInterval
+	Set   bool
+}
+
+// IsSet returns true if OptQuoteItemInputInterval was set.
+func (o OptQuoteItemInputInterval) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQuoteItemInputInterval) Reset() {
+	var v QuoteItemInputInterval
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQuoteItemInputInterval) SetTo(v QuoteItemInputInterval) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQuoteItemInputInterval) Get() (v QuoteItemInputInterval, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQuoteItemInputInterval) Or(d QuoteItemInputInterval) QuoteItemInputInterval {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptRefundPolicy returns new OptRefundPolicy with value set to v.
 func NewOptRefundPolicy(v RefundPolicy) OptRefundPolicy {
 	return OptRefundPolicy{
@@ -16238,6 +15702,23 @@ func (s *OrderRefundPreview) SetCurrency(val string) {
 	s.Currency = val
 }
 
+// Items of the order to preview refunding. Send an empty object to preview refunding the whole order.
+// Ref: #/components/schemas/OrderRefundPreviewRequest
+type OrderRefundPreviewRequest struct {
+	// Only these items of the order. Omit for the whole order.
+	OrderItemIds []uuid.UUID `json:"order_item_ids"`
+}
+
+// GetOrderItemIds returns the value of OrderItemIds.
+func (s *OrderRefundPreviewRequest) GetOrderItemIds() []uuid.UUID {
+	return s.OrderItemIds
+}
+
+// SetOrderItemIds sets the value of OrderItemIds.
+func (s *OrderRefundPreviewRequest) SetOrderItemIds(val []uuid.UUID) {
+	s.OrderItemIds = val
+}
+
 // Follows the items. `pending`: not yet accepted, paid or unpaid; its invoice shows whether payment is
 // needed, and it can expire or be canceled. `accepted`: items are being set up. `completed`: every
 // item was set up. `partially_completed`: some items were set up and the others failed or were
@@ -16510,6 +15991,34 @@ func (s *PayInvoiceRequest) SetUseCredits(val OptBool) {
 // SetReturnURL sets the value of ReturnURL.
 func (s *PayInvoiceRequest) SetReturnURL(val OptString) {
 	s.ReturnURL = val
+}
+
+// Name at least one invoice or order to preview paying together. All must belong to one account in its
+// currency.
+// Ref: #/components/schemas/PayTogetherPreviewRequest
+type PayTogetherPreviewRequest struct {
+	InvoiceIds []uuid.UUID `json:"invoice_ids"`
+	OrderIds   []uuid.UUID `json:"order_ids"`
+}
+
+// GetInvoiceIds returns the value of InvoiceIds.
+func (s *PayTogetherPreviewRequest) GetInvoiceIds() []uuid.UUID {
+	return s.InvoiceIds
+}
+
+// GetOrderIds returns the value of OrderIds.
+func (s *PayTogetherPreviewRequest) GetOrderIds() []uuid.UUID {
+	return s.OrderIds
+}
+
+// SetInvoiceIds sets the value of InvoiceIds.
+func (s *PayTogetherPreviewRequest) SetInvoiceIds(val []uuid.UUID) {
+	s.InvoiceIds = val
+}
+
+// SetOrderIds sets the value of OrderIds.
+func (s *PayTogetherPreviewRequest) SetOrderIds(val []uuid.UUID) {
+	s.OrderIds = val
 }
 
 // Name at least one invoice or order. All must belong to one account in its currency.
@@ -19019,6 +18528,1708 @@ func (s *PurchaseOperation) UnmarshalText(data []byte) error {
 		return nil
 	case PurchaseOperationModify:
 		*s = PurchaseOperationModify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Stateless quote of what completing a purchase, subscription change or renewal now would invoice,
+// together with account funding and metered admission requirements. Nothing is saved, ordered,
+// reserved or redeemed.
+// Ref: #/components/schemas/Quote
+type Quote struct {
+	// The service the quote is for.
+	ProductID ProductId `json:"product_id"`
+	// `new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or
+	// billing terms.
+	Type QuoteType `json:"type"`
+	// When a change takes effect; `none` for anything that is not a change.
+	ChangeEffective QuoteChangeEffective `json:"change_effective"`
+	Currency        string               `json:"currency"`
+	// The promotion code evaluated for this quote; null without one.
+	PromotionCode NilString `json:"promotion_code"`
+	// The discount the quote gets, from its promotion code or otherwise the best applicable account
+	// discount. Null when there is none.
+	Discount NilCheckoutSessionDiscount `json:"discount"`
+	// Sum before discounts, excluding tax already included in the item amounts.
+	Subtotal Money `json:"subtotal"`
+	// Total item discounts.
+	DiscountAmount Money `json:"discount_amount"`
+	// Total tax on the discounted amounts.
+	TaxAmount Money `json:"tax_amount"`
+	// Subtotal minus discount_amount plus tax_amount, before credit grants and balance.
+	Total Money `json:"total"`
+	// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
+	// visitor quote without an account. `requires_location_inputs`: a visitor quote without an account or
+	// `address`, which leaves out tax that would be added; tax already contained in a price is included.".
+	TaxStatus QuoteTaxStatus `json:"tax_status"`
+	// Immediate changes and items added to an existing subscription only; null otherwise. The instant they
+	// are priced from.
+	ProrationDate NilDateTime `json:"proration_date"`
+	// Account funding and metered admission evaluation; null without an account.
+	Funds NilFunds `json:"funds"`
+	// The free trial grants of the account that this quote can use now, soonest to expire first. Empty
+	// without an account, and for changes and renewals.
+	TrialGrants []TrialGrant `json:"trial_grants"`
+	// The subscriptions quoted, in order, each with its items.
+	Subscriptions []QuoteSubscription `json:"subscriptions"`
+}
+
+// GetProductID returns the value of ProductID.
+func (s *Quote) GetProductID() ProductId {
+	return s.ProductID
+}
+
+// GetType returns the value of Type.
+func (s *Quote) GetType() QuoteType {
+	return s.Type
+}
+
+// GetChangeEffective returns the value of ChangeEffective.
+func (s *Quote) GetChangeEffective() QuoteChangeEffective {
+	return s.ChangeEffective
+}
+
+// GetCurrency returns the value of Currency.
+func (s *Quote) GetCurrency() string {
+	return s.Currency
+}
+
+// GetPromotionCode returns the value of PromotionCode.
+func (s *Quote) GetPromotionCode() NilString {
+	return s.PromotionCode
+}
+
+// GetDiscount returns the value of Discount.
+func (s *Quote) GetDiscount() NilCheckoutSessionDiscount {
+	return s.Discount
+}
+
+// GetSubtotal returns the value of Subtotal.
+func (s *Quote) GetSubtotal() Money {
+	return s.Subtotal
+}
+
+// GetDiscountAmount returns the value of DiscountAmount.
+func (s *Quote) GetDiscountAmount() Money {
+	return s.DiscountAmount
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *Quote) GetTaxAmount() Money {
+	return s.TaxAmount
+}
+
+// GetTotal returns the value of Total.
+func (s *Quote) GetTotal() Money {
+	return s.Total
+}
+
+// GetTaxStatus returns the value of TaxStatus.
+func (s *Quote) GetTaxStatus() QuoteTaxStatus {
+	return s.TaxStatus
+}
+
+// GetProrationDate returns the value of ProrationDate.
+func (s *Quote) GetProrationDate() NilDateTime {
+	return s.ProrationDate
+}
+
+// GetFunds returns the value of Funds.
+func (s *Quote) GetFunds() NilFunds {
+	return s.Funds
+}
+
+// GetTrialGrants returns the value of TrialGrants.
+func (s *Quote) GetTrialGrants() []TrialGrant {
+	return s.TrialGrants
+}
+
+// GetSubscriptions returns the value of Subscriptions.
+func (s *Quote) GetSubscriptions() []QuoteSubscription {
+	return s.Subscriptions
+}
+
+// SetProductID sets the value of ProductID.
+func (s *Quote) SetProductID(val ProductId) {
+	s.ProductID = val
+}
+
+// SetType sets the value of Type.
+func (s *Quote) SetType(val QuoteType) {
+	s.Type = val
+}
+
+// SetChangeEffective sets the value of ChangeEffective.
+func (s *Quote) SetChangeEffective(val QuoteChangeEffective) {
+	s.ChangeEffective = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *Quote) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetPromotionCode sets the value of PromotionCode.
+func (s *Quote) SetPromotionCode(val NilString) {
+	s.PromotionCode = val
+}
+
+// SetDiscount sets the value of Discount.
+func (s *Quote) SetDiscount(val NilCheckoutSessionDiscount) {
+	s.Discount = val
+}
+
+// SetSubtotal sets the value of Subtotal.
+func (s *Quote) SetSubtotal(val Money) {
+	s.Subtotal = val
+}
+
+// SetDiscountAmount sets the value of DiscountAmount.
+func (s *Quote) SetDiscountAmount(val Money) {
+	s.DiscountAmount = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *Quote) SetTaxAmount(val Money) {
+	s.TaxAmount = val
+}
+
+// SetTotal sets the value of Total.
+func (s *Quote) SetTotal(val Money) {
+	s.Total = val
+}
+
+// SetTaxStatus sets the value of TaxStatus.
+func (s *Quote) SetTaxStatus(val QuoteTaxStatus) {
+	s.TaxStatus = val
+}
+
+// SetProrationDate sets the value of ProrationDate.
+func (s *Quote) SetProrationDate(val NilDateTime) {
+	s.ProrationDate = val
+}
+
+// SetFunds sets the value of Funds.
+func (s *Quote) SetFunds(val NilFunds) {
+	s.Funds = val
+}
+
+// SetTrialGrants sets the value of TrialGrants.
+func (s *Quote) SetTrialGrants(val []TrialGrant) {
+	s.TrialGrants = val
+}
+
+// SetSubscriptions sets the value of Subscriptions.
+func (s *Quote) SetSubscriptions(val []QuoteSubscription) {
+	s.Subscriptions = val
+}
+
+// Shared pricing context and one quote outcome per entry in `quotes`, in request order.
+// Ref: #/components/schemas/QuoteBatch
+type QuoteBatch struct {
+	// Null for a visitor quote without an account.
+	BillingAccountID NilInt64 `json:"billing_account_id"`
+	// Null for a visitor quote without an account.
+	Account  NilAccountIdentity `json:"account"`
+	Currency string             `json:"currency"`
+	// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
+	// visitor quote without an account. `requires_location_inputs`: a visitor quote without an account or
+	// `address`, which leaves out tax that would be added; tax already contained in a price is included.".
+	TaxStatus QuoteBatchTaxStatus `json:"tax_status"`
+	// One entry per request in `quotes`, in request order, including per-entry errors.
+	Items []QuoteBatchEntry `json:"items"`
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *QuoteBatch) GetBillingAccountID() NilInt64 {
+	return s.BillingAccountID
+}
+
+// GetAccount returns the value of Account.
+func (s *QuoteBatch) GetAccount() NilAccountIdentity {
+	return s.Account
+}
+
+// GetCurrency returns the value of Currency.
+func (s *QuoteBatch) GetCurrency() string {
+	return s.Currency
+}
+
+// GetTaxStatus returns the value of TaxStatus.
+func (s *QuoteBatch) GetTaxStatus() QuoteBatchTaxStatus {
+	return s.TaxStatus
+}
+
+// GetItems returns the value of Items.
+func (s *QuoteBatch) GetItems() []QuoteBatchEntry {
+	return s.Items
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *QuoteBatch) SetBillingAccountID(val NilInt64) {
+	s.BillingAccountID = val
+}
+
+// SetAccount sets the value of Account.
+func (s *QuoteBatch) SetAccount(val NilAccountIdentity) {
+	s.Account = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *QuoteBatch) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetTaxStatus sets the value of TaxStatus.
+func (s *QuoteBatch) SetTaxStatus(val QuoteBatchTaxStatus) {
+	s.TaxStatus = val
+}
+
+// SetItems sets the value of Items.
+func (s *QuoteBatch) SetItems(val []QuoteBatchEntry) {
+	s.Items = val
+}
+
+// Outcome for the corresponding entry in `quotes`, in request order. Exactly one of `quote` or `error`
+// is present.
+// Ref: #/components/schemas/QuoteBatchEntry
+type QuoteBatchEntry struct {
+	// Zero-based index into `quotes`.
+	Index int      `json:"index"`
+	Quote OptQuote `json:"quote"`
+	Error OptError `json:"error"`
+}
+
+// GetIndex returns the value of Index.
+func (s *QuoteBatchEntry) GetIndex() int {
+	return s.Index
+}
+
+// GetQuote returns the value of Quote.
+func (s *QuoteBatchEntry) GetQuote() OptQuote {
+	return s.Quote
+}
+
+// GetError returns the value of Error.
+func (s *QuoteBatchEntry) GetError() OptError {
+	return s.Error
+}
+
+// SetIndex sets the value of Index.
+func (s *QuoteBatchEntry) SetIndex(val int) {
+	s.Index = val
+}
+
+// SetQuote sets the value of Quote.
+func (s *QuoteBatchEntry) SetQuote(val OptQuote) {
+	s.Quote = val
+}
+
+// SetError sets the value of Error.
+func (s *QuoteBatchEntry) SetError(val OptError) {
+	s.Error = val
+}
+
+// One or more quotes evaluated in a single consistent snapshot. Give exactly one of
+// `billing_account_id` and `currency`; changes, renewals, items added to an existing subscription and
+// trial grants need the account. At most 20 quotes and at most 200 total items across the batch.
+// Ref: #/components/schemas/QuoteBatchRequest
+type QuoteBatchRequest struct {
+	// The billing account to price for; it must be yours or currently pay for a project you are a member
+	// of, and an access token is required. Subscriptions changed or renewed must currently be paid by it.
+	BillingAccountID OptInt64 `json:"billing_account_id"`
+	// For `new` quotes only. The ISO 4217 currency to price in without an account.
+	Currency OptString `json:"currency"`
+	// Only with `currency`. Where the customer is, to include the tax that would be added there for a
+	// customer who is not tax exempt; `tax_status` is then `complete`. Refused with `billing_account_id`,
+	// whose invoice contact decides tax.
+	Address OptCustomerAddress `json:"address"`
+	// Quotes to evaluate independently in the same snapshot.
+	Quotes []QuoteInput `json:"quotes"`
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *QuoteBatchRequest) GetBillingAccountID() OptInt64 {
+	return s.BillingAccountID
+}
+
+// GetCurrency returns the value of Currency.
+func (s *QuoteBatchRequest) GetCurrency() OptString {
+	return s.Currency
+}
+
+// GetAddress returns the value of Address.
+func (s *QuoteBatchRequest) GetAddress() OptCustomerAddress {
+	return s.Address
+}
+
+// GetQuotes returns the value of Quotes.
+func (s *QuoteBatchRequest) GetQuotes() []QuoteInput {
+	return s.Quotes
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *QuoteBatchRequest) SetBillingAccountID(val OptInt64) {
+	s.BillingAccountID = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *QuoteBatchRequest) SetCurrency(val OptString) {
+	s.Currency = val
+}
+
+// SetAddress sets the value of Address.
+func (s *QuoteBatchRequest) SetAddress(val OptCustomerAddress) {
+	s.Address = val
+}
+
+// SetQuotes sets the value of Quotes.
+func (s *QuoteBatchRequest) SetQuotes(val []QuoteInput) {
+	s.Quotes = val
+}
+
+// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
+// visitor quote without an account. `requires_location_inputs`: a visitor quote without an account or
+// `address`, which leaves out tax that would be added; tax already contained in a price is included.".
+type QuoteBatchTaxStatus string
+
+const (
+	QuoteBatchTaxStatusComplete               QuoteBatchTaxStatus = "complete"
+	QuoteBatchTaxStatusRequiresLocationInputs QuoteBatchTaxStatus = "requires_location_inputs"
+)
+
+// AllValues returns all QuoteBatchTaxStatus values.
+func (QuoteBatchTaxStatus) AllValues() []QuoteBatchTaxStatus {
+	return []QuoteBatchTaxStatus{
+		QuoteBatchTaxStatusComplete,
+		QuoteBatchTaxStatusRequiresLocationInputs,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteBatchTaxStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteBatchTaxStatusComplete:
+		return []byte(s), nil
+	case QuoteBatchTaxStatusRequiresLocationInputs:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteBatchTaxStatus) UnmarshalText(data []byte) error {
+	switch QuoteBatchTaxStatus(data) {
+	case QuoteBatchTaxStatusComplete:
+		*s = QuoteBatchTaxStatusComplete
+		return nil
+	case QuoteBatchTaxStatusRequiresLocationInputs:
+		*s = QuoteBatchTaxStatusRequiresLocationInputs
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// When a change takes effect; `none` for anything that is not a change.
+type QuoteChangeEffective string
+
+const (
+	QuoteChangeEffectiveNone      QuoteChangeEffective = "none"
+	QuoteChangeEffectiveImmediate QuoteChangeEffective = "immediate"
+	QuoteChangeEffectivePeriodEnd QuoteChangeEffective = "period_end"
+)
+
+// AllValues returns all QuoteChangeEffective values.
+func (QuoteChangeEffective) AllValues() []QuoteChangeEffective {
+	return []QuoteChangeEffective{
+		QuoteChangeEffectiveNone,
+		QuoteChangeEffectiveImmediate,
+		QuoteChangeEffectivePeriodEnd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteChangeEffective) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteChangeEffectiveNone:
+		return []byte(s), nil
+	case QuoteChangeEffectiveImmediate:
+		return []byte(s), nil
+	case QuoteChangeEffectivePeriodEnd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteChangeEffective) UnmarshalText(data []byte) error {
+	switch QuoteChangeEffective(data) {
+	case QuoteChangeEffectiveNone:
+		*s = QuoteChangeEffectiveNone
+		return nil
+	case QuoteChangeEffectiveImmediate:
+		*s = QuoteChangeEffectiveImmediate
+		return nil
+	case QuoteChangeEffectivePeriodEnd:
+		*s = QuoteChangeEffectivePeriodEnd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One proposed purchase, subscription change or renewal to quote. A quote that does not fit `type`
+// fails that entry with `BILLING_PURCHASE_INVALID` and the field.
+// Ref: #/components/schemas/QuoteInput
+type QuoteInput struct {
+	// `new` quotes a purchase, `modify` a change of subscription items, `renew` a renewal.
+	Type QuoteInputType `json:"type"`
+	// For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
+	// `proration_date`, charging an upgrade the difference and showing what a downgrade refunds.
+	// `period_end` prices the first period at the new terms, which replaces the renewal when the paid
+	// period ends.
+	ChangeEffective OptQuoteInputChangeEffective `json:"change_effective"`
+	// At most 100 items in all for `new` and `modify`, and each subscription at most once for `renew`.
+	Subscriptions []QuoteSubscriptionInput `json:"subscriptions"`
+	// For `renew` only, as in creating a renewal Checkout Session.
+	Periods OptInt `json:"periods"`
+	// For `renew` only, as in creating a renewal Checkout Session.
+	IntervalCount OptInt `json:"interval_count"`
+	// For `renew` only, as in creating a renewal Checkout Session.
+	Interval OptQuoteInputInterval `json:"interval"`
+	// For `renew` only, as in creating a renewal Checkout Session.
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	// For `new` and `modify`. Evaluated without being applied.
+	PromotionCode OptString `json:"promotion_code"`
+	// For `new` with `billing_account_id`. A free trial grant of the account to quote the purchase with.
+	TrialGrantID OptUUID `json:"trial_grant_id"`
+}
+
+// GetType returns the value of Type.
+func (s *QuoteInput) GetType() QuoteInputType {
+	return s.Type
+}
+
+// GetChangeEffective returns the value of ChangeEffective.
+func (s *QuoteInput) GetChangeEffective() OptQuoteInputChangeEffective {
+	return s.ChangeEffective
+}
+
+// GetSubscriptions returns the value of Subscriptions.
+func (s *QuoteInput) GetSubscriptions() []QuoteSubscriptionInput {
+	return s.Subscriptions
+}
+
+// GetPeriods returns the value of Periods.
+func (s *QuoteInput) GetPeriods() OptInt {
+	return s.Periods
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *QuoteInput) GetIntervalCount() OptInt {
+	return s.IntervalCount
+}
+
+// GetInterval returns the value of Interval.
+func (s *QuoteInput) GetInterval() OptQuoteInputInterval {
+	return s.Interval
+}
+
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *QuoteInput) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
+}
+
+// GetPromotionCode returns the value of PromotionCode.
+func (s *QuoteInput) GetPromotionCode() OptString {
+	return s.PromotionCode
+}
+
+// GetTrialGrantID returns the value of TrialGrantID.
+func (s *QuoteInput) GetTrialGrantID() OptUUID {
+	return s.TrialGrantID
+}
+
+// SetType sets the value of Type.
+func (s *QuoteInput) SetType(val QuoteInputType) {
+	s.Type = val
+}
+
+// SetChangeEffective sets the value of ChangeEffective.
+func (s *QuoteInput) SetChangeEffective(val OptQuoteInputChangeEffective) {
+	s.ChangeEffective = val
+}
+
+// SetSubscriptions sets the value of Subscriptions.
+func (s *QuoteInput) SetSubscriptions(val []QuoteSubscriptionInput) {
+	s.Subscriptions = val
+}
+
+// SetPeriods sets the value of Periods.
+func (s *QuoteInput) SetPeriods(val OptInt) {
+	s.Periods = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *QuoteInput) SetIntervalCount(val OptInt) {
+	s.IntervalCount = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *QuoteInput) SetInterval(val OptQuoteInputInterval) {
+	s.Interval = val
+}
+
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *QuoteInput) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
+}
+
+// SetPromotionCode sets the value of PromotionCode.
+func (s *QuoteInput) SetPromotionCode(val OptString) {
+	s.PromotionCode = val
+}
+
+// SetTrialGrantID sets the value of TrialGrantID.
+func (s *QuoteInput) SetTrialGrantID(val OptUUID) {
+	s.TrialGrantID = val
+}
+
+// For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
+// `proration_date`, charging an upgrade the difference and showing what a downgrade refunds.
+// `period_end` prices the first period at the new terms, which replaces the renewal when the paid
+// period ends.
+type QuoteInputChangeEffective string
+
+const (
+	QuoteInputChangeEffectiveImmediate QuoteInputChangeEffective = "immediate"
+	QuoteInputChangeEffectivePeriodEnd QuoteInputChangeEffective = "period_end"
+)
+
+// AllValues returns all QuoteInputChangeEffective values.
+func (QuoteInputChangeEffective) AllValues() []QuoteInputChangeEffective {
+	return []QuoteInputChangeEffective{
+		QuoteInputChangeEffectiveImmediate,
+		QuoteInputChangeEffectivePeriodEnd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteInputChangeEffective) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteInputChangeEffectiveImmediate:
+		return []byte(s), nil
+	case QuoteInputChangeEffectivePeriodEnd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteInputChangeEffective) UnmarshalText(data []byte) error {
+	switch QuoteInputChangeEffective(data) {
+	case QuoteInputChangeEffectiveImmediate:
+		*s = QuoteInputChangeEffectiveImmediate
+		return nil
+	case QuoteInputChangeEffectivePeriodEnd:
+		*s = QuoteInputChangeEffectivePeriodEnd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// For `renew` only, as in creating a renewal Checkout Session.
+type QuoteInputInterval string
+
+const (
+	QuoteInputIntervalDay   QuoteInputInterval = "day"
+	QuoteInputIntervalMonth QuoteInputInterval = "month"
+	QuoteInputIntervalYear  QuoteInputInterval = "year"
+)
+
+// AllValues returns all QuoteInputInterval values.
+func (QuoteInputInterval) AllValues() []QuoteInputInterval {
+	return []QuoteInputInterval{
+		QuoteInputIntervalDay,
+		QuoteInputIntervalMonth,
+		QuoteInputIntervalYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteInputInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteInputIntervalDay:
+		return []byte(s), nil
+	case QuoteInputIntervalMonth:
+		return []byte(s), nil
+	case QuoteInputIntervalYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteInputInterval) UnmarshalText(data []byte) error {
+	switch QuoteInputInterval(data) {
+	case QuoteInputIntervalDay:
+		*s = QuoteInputIntervalDay
+		return nil
+	case QuoteInputIntervalMonth:
+		*s = QuoteInputIntervalMonth
+		return nil
+	case QuoteInputIntervalYear:
+		*s = QuoteInputIntervalYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// `new` quotes a purchase, `modify` a change of subscription items, `renew` a renewal.
+type QuoteInputType string
+
+const (
+	QuoteInputTypeNew    QuoteInputType = "new"
+	QuoteInputTypeRenew  QuoteInputType = "renew"
+	QuoteInputTypeModify QuoteInputType = "modify"
+)
+
+// AllValues returns all QuoteInputType values.
+func (QuoteInputType) AllValues() []QuoteInputType {
+	return []QuoteInputType{
+		QuoteInputTypeNew,
+		QuoteInputTypeRenew,
+		QuoteInputTypeModify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteInputTypeNew:
+		return []byte(s), nil
+	case QuoteInputTypeRenew:
+		return []byte(s), nil
+	case QuoteInputTypeModify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteInputType) UnmarshalText(data []byte) error {
+	switch QuoteInputType(data) {
+	case QuoteInputTypeNew:
+		*s = QuoteInputTypeNew
+		return nil
+	case QuoteInputTypeRenew:
+		*s = QuoteInputTypeRenew
+		return nil
+	case QuoteInputTypeModify:
+		*s = QuoteInputTypeModify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One quoted line item with its selected price, immediate checkout amounts, renewal amount and metered
+// admission threshold.
+// Ref: #/components/schemas/QuoteItem
+type QuoteItem struct {
+	// Counted across the quote's subscriptions in order, starting from zero.
+	Position int `json:"position"`
+	// The subscription item changed or renewed. Null for an item the purchase adds.
+	SubscriptionItemID NilUUID   `json:"subscription_item_id"`
+	ProductID          ProductId `json:"product_id"`
+	PlanID             uuid.UUID `json:"plan_id"`
+	PlanName           string    `json:"plan_name"`
+	// The price the item is charged under.
+	PriceID   uuid.UUID `json:"price_id"`
+	Type      PriceType `json:"type"`
+	UsageType UsageType `json:"usage_type"`
+	// The billing period of a recurring licensed price; `none` otherwise.
+	Interval QuoteItemInterval `json:"interval"`
+	// Periods per billing cycle of a recurring licensed price; null otherwise.
+	IntervalCount NilInt `json:"interval_count"`
+	Quantity      string `json:"quantity"`
+	// The plan's unit label, which a licensed line's quantity counts, such as GiB or Mbps. Absent for a
+	// metered line and when the plan has none.
+	UnitLabel OptString `json:"unit_label"`
+	// The dimension values of what is bought, such as region and instance type.
+	Dimensions QuoteItemDimensions `json:"dimensions"`
+	// Renewals only; null otherwise. How many consecutive periods are renewed.
+	Periods NilInt `json:"periods"`
+	// Unit price before discounts. Null when no single unit price applies, such as tiered, metered or
+	// multiple-rate pricing.
+	UnitAmount NilMoney `json:"unit_amount"`
+	// The setup charge already included in `amount`; null when none applies.
+	SetupAmount NilMoney `json:"setup_amount"`
+	// Recurring licensed items only; null otherwise. What each later period renews at, before discounts
+	// and tax, which differs from `amount` when the first period is priced differently, such as in a free
+	// trial. The quote's `discount` says whether its discount continues on renewals.
+	RecurringAmount NilMoney `json:"recurring_amount"`
+	// New metered-only subscription lines with `billing_account_id` only; null otherwise. Effective
+	// minimum available funds (balance plus applicable credits) required to open this metered line, after
+	// applying the price's `minimum_funds` override (or currency `minimum_top_up`) and active allowance
+	// waivers (`0` when waived).
+	MinimumFunds NilMoney `json:"minimum_funds"`
+	// Amount before discounts, including any setup charge. Zero for a metered line without a setup charge.
+	Amount Money `json:"amount"`
+	// Total reduction on this item, including any continuing renewal discount.
+	DiscountAmount Money `json:"discount_amount"`
+	// The coupon behind `discount_amount`, so the discount can be named: the one this quote applies, or on
+	// a renewal the one continuing from the purchase that first used it. Null when the item has no coupon
+	// discount.
+	Coupon NilObjectIdentity `json:"coupon"`
+	// Tax on the discounted amount, including any tax already contained in that amount.
+	TaxAmount Money `json:"tax_amount"`
+	// The part of `tax_amount` already contained in `amount` minus `discount_amount`.
+	TaxIncludedAmount Money `json:"tax_included_amount"`
+	// Amount minus discount_amount plus tax_amount minus tax_included_amount.
+	Total Money `json:"total"`
+	// Immediate changes only; null otherwise. Before tax, the new terms for the time from `proration_date`
+	// to the end of the paid period. An upgrade invoices `remaining_amount` minus `unused_amount`.
+	RemainingAmount NilMoney `json:"remaining_amount"`
+	// Immediate changes only; null otherwise. Before tax, for an upgrade or an unchanged period price, the
+	// amount paid for that time, up to the new terms' value for the same time; for a downgrade, the
+	// remaining value of what was paid, under the refund terms of each paid period.
+	UnusedAmount NilMoney `json:"unused_amount"`
+	// Immediate downgrades only, when `unused_amount` exceeds `remaining_amount`; null otherwise.
+	DowngradeRefund NilCheckoutSessionItemDowngradeRefund `json:"downgrade_refund"`
+}
+
+// GetPosition returns the value of Position.
+func (s *QuoteItem) GetPosition() int {
+	return s.Position
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *QuoteItem) GetSubscriptionItemID() NilUUID {
+	return s.SubscriptionItemID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *QuoteItem) GetProductID() ProductId {
+	return s.ProductID
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *QuoteItem) GetPlanID() uuid.UUID {
+	return s.PlanID
+}
+
+// GetPlanName returns the value of PlanName.
+func (s *QuoteItem) GetPlanName() string {
+	return s.PlanName
+}
+
+// GetPriceID returns the value of PriceID.
+func (s *QuoteItem) GetPriceID() uuid.UUID {
+	return s.PriceID
+}
+
+// GetType returns the value of Type.
+func (s *QuoteItem) GetType() PriceType {
+	return s.Type
+}
+
+// GetUsageType returns the value of UsageType.
+func (s *QuoteItem) GetUsageType() UsageType {
+	return s.UsageType
+}
+
+// GetInterval returns the value of Interval.
+func (s *QuoteItem) GetInterval() QuoteItemInterval {
+	return s.Interval
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *QuoteItem) GetIntervalCount() NilInt {
+	return s.IntervalCount
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *QuoteItem) GetQuantity() string {
+	return s.Quantity
+}
+
+// GetUnitLabel returns the value of UnitLabel.
+func (s *QuoteItem) GetUnitLabel() OptString {
+	return s.UnitLabel
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *QuoteItem) GetDimensions() QuoteItemDimensions {
+	return s.Dimensions
+}
+
+// GetPeriods returns the value of Periods.
+func (s *QuoteItem) GetPeriods() NilInt {
+	return s.Periods
+}
+
+// GetUnitAmount returns the value of UnitAmount.
+func (s *QuoteItem) GetUnitAmount() NilMoney {
+	return s.UnitAmount
+}
+
+// GetSetupAmount returns the value of SetupAmount.
+func (s *QuoteItem) GetSetupAmount() NilMoney {
+	return s.SetupAmount
+}
+
+// GetRecurringAmount returns the value of RecurringAmount.
+func (s *QuoteItem) GetRecurringAmount() NilMoney {
+	return s.RecurringAmount
+}
+
+// GetMinimumFunds returns the value of MinimumFunds.
+func (s *QuoteItem) GetMinimumFunds() NilMoney {
+	return s.MinimumFunds
+}
+
+// GetAmount returns the value of Amount.
+func (s *QuoteItem) GetAmount() Money {
+	return s.Amount
+}
+
+// GetDiscountAmount returns the value of DiscountAmount.
+func (s *QuoteItem) GetDiscountAmount() Money {
+	return s.DiscountAmount
+}
+
+// GetCoupon returns the value of Coupon.
+func (s *QuoteItem) GetCoupon() NilObjectIdentity {
+	return s.Coupon
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *QuoteItem) GetTaxAmount() Money {
+	return s.TaxAmount
+}
+
+// GetTaxIncludedAmount returns the value of TaxIncludedAmount.
+func (s *QuoteItem) GetTaxIncludedAmount() Money {
+	return s.TaxIncludedAmount
+}
+
+// GetTotal returns the value of Total.
+func (s *QuoteItem) GetTotal() Money {
+	return s.Total
+}
+
+// GetRemainingAmount returns the value of RemainingAmount.
+func (s *QuoteItem) GetRemainingAmount() NilMoney {
+	return s.RemainingAmount
+}
+
+// GetUnusedAmount returns the value of UnusedAmount.
+func (s *QuoteItem) GetUnusedAmount() NilMoney {
+	return s.UnusedAmount
+}
+
+// GetDowngradeRefund returns the value of DowngradeRefund.
+func (s *QuoteItem) GetDowngradeRefund() NilCheckoutSessionItemDowngradeRefund {
+	return s.DowngradeRefund
+}
+
+// SetPosition sets the value of Position.
+func (s *QuoteItem) SetPosition(val int) {
+	s.Position = val
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *QuoteItem) SetSubscriptionItemID(val NilUUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *QuoteItem) SetProductID(val ProductId) {
+	s.ProductID = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *QuoteItem) SetPlanID(val uuid.UUID) {
+	s.PlanID = val
+}
+
+// SetPlanName sets the value of PlanName.
+func (s *QuoteItem) SetPlanName(val string) {
+	s.PlanName = val
+}
+
+// SetPriceID sets the value of PriceID.
+func (s *QuoteItem) SetPriceID(val uuid.UUID) {
+	s.PriceID = val
+}
+
+// SetType sets the value of Type.
+func (s *QuoteItem) SetType(val PriceType) {
+	s.Type = val
+}
+
+// SetUsageType sets the value of UsageType.
+func (s *QuoteItem) SetUsageType(val UsageType) {
+	s.UsageType = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *QuoteItem) SetInterval(val QuoteItemInterval) {
+	s.Interval = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *QuoteItem) SetIntervalCount(val NilInt) {
+	s.IntervalCount = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *QuoteItem) SetQuantity(val string) {
+	s.Quantity = val
+}
+
+// SetUnitLabel sets the value of UnitLabel.
+func (s *QuoteItem) SetUnitLabel(val OptString) {
+	s.UnitLabel = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *QuoteItem) SetDimensions(val QuoteItemDimensions) {
+	s.Dimensions = val
+}
+
+// SetPeriods sets the value of Periods.
+func (s *QuoteItem) SetPeriods(val NilInt) {
+	s.Periods = val
+}
+
+// SetUnitAmount sets the value of UnitAmount.
+func (s *QuoteItem) SetUnitAmount(val NilMoney) {
+	s.UnitAmount = val
+}
+
+// SetSetupAmount sets the value of SetupAmount.
+func (s *QuoteItem) SetSetupAmount(val NilMoney) {
+	s.SetupAmount = val
+}
+
+// SetRecurringAmount sets the value of RecurringAmount.
+func (s *QuoteItem) SetRecurringAmount(val NilMoney) {
+	s.RecurringAmount = val
+}
+
+// SetMinimumFunds sets the value of MinimumFunds.
+func (s *QuoteItem) SetMinimumFunds(val NilMoney) {
+	s.MinimumFunds = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *QuoteItem) SetAmount(val Money) {
+	s.Amount = val
+}
+
+// SetDiscountAmount sets the value of DiscountAmount.
+func (s *QuoteItem) SetDiscountAmount(val Money) {
+	s.DiscountAmount = val
+}
+
+// SetCoupon sets the value of Coupon.
+func (s *QuoteItem) SetCoupon(val NilObjectIdentity) {
+	s.Coupon = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *QuoteItem) SetTaxAmount(val Money) {
+	s.TaxAmount = val
+}
+
+// SetTaxIncludedAmount sets the value of TaxIncludedAmount.
+func (s *QuoteItem) SetTaxIncludedAmount(val Money) {
+	s.TaxIncludedAmount = val
+}
+
+// SetTotal sets the value of Total.
+func (s *QuoteItem) SetTotal(val Money) {
+	s.Total = val
+}
+
+// SetRemainingAmount sets the value of RemainingAmount.
+func (s *QuoteItem) SetRemainingAmount(val NilMoney) {
+	s.RemainingAmount = val
+}
+
+// SetUnusedAmount sets the value of UnusedAmount.
+func (s *QuoteItem) SetUnusedAmount(val NilMoney) {
+	s.UnusedAmount = val
+}
+
+// SetDowngradeRefund sets the value of DowngradeRefund.
+func (s *QuoteItem) SetDowngradeRefund(val NilCheckoutSessionItemDowngradeRefund) {
+	s.DowngradeRefund = val
+}
+
+// The dimension values of what is bought, such as region and instance type.
+type QuoteItemDimensions map[string]string
+
+func (s *QuoteItemDimensions) init() QuoteItemDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// Identify a price, or select one for a plan; give each resource's ID or lookup key, never both, and
+// product_id with lookup keys. A change names its `subscription_item_id`; without a price or billing
+// terms the plan's price with the item's price type, usage type, interval, interval count and early
+// cancellation policy is selected, and omitted dimensions keep the item's. A metered item includes
+// only any setup charge in immediate checkout amounts and reports its effective admission threshold in
+// `minimum_funds`; its future usage is estimated with `estimate-usage`.
+// Ref: #/components/schemas/QuoteItemInput
+type QuoteItemInput struct {
+	// For `modify` only. The subscription item changed.
+	SubscriptionItemID OptUUID      `json:"subscription_item_id"`
+	PriceLookupKey     OptString    `json:"price_lookup_key"`
+	PlanLookupKey      OptString    `json:"plan_lookup_key"`
+	PriceID            OptUUID      `json:"price_id"`
+	ProductID          OptProductId `json:"product_id"`
+	PlanID             OptUUID      `json:"plan_id"`
+	// Narrows the selection when a plan offers more than one price type.
+	PriceType OptPriceType `json:"price_type"`
+	// Narrows the selection when a plan offers more than one usage type.
+	UsageType     OptUsageType              `json:"usage_type"`
+	Interval      OptQuoteItemInputInterval `json:"interval"`
+	IntervalCount OptInt                    `json:"interval_count"`
+	// Selects among licensed prices with otherwise identical billing terms. Ambiguous terms are refused
+	// instead of choosing a price arbitrarily.
+	EarlyCancellationPolicy OptEarlyCancellationPolicy `json:"early_cancellation_policy"`
+	// The quantity bought, or after a change.
+	Quantity string `json:"quantity"`
+	// The dimension values of what is bought, such as region and instance type, or after a change, given
+	// in full. Required whenever the price uses a rate card; prices with their own amounts ignore them.
+	// Every key the meter declares must be given. A combination no rate covers is refused with
+	// `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency
+	// may not offer some combinations at all, for example in a region it does not sell to.
+	Dimensions OptQuoteItemInputDimensions `json:"dimensions"`
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *QuoteItemInput) GetSubscriptionItemID() OptUUID {
+	return s.SubscriptionItemID
+}
+
+// GetPriceLookupKey returns the value of PriceLookupKey.
+func (s *QuoteItemInput) GetPriceLookupKey() OptString {
+	return s.PriceLookupKey
+}
+
+// GetPlanLookupKey returns the value of PlanLookupKey.
+func (s *QuoteItemInput) GetPlanLookupKey() OptString {
+	return s.PlanLookupKey
+}
+
+// GetPriceID returns the value of PriceID.
+func (s *QuoteItemInput) GetPriceID() OptUUID {
+	return s.PriceID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *QuoteItemInput) GetProductID() OptProductId {
+	return s.ProductID
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *QuoteItemInput) GetPlanID() OptUUID {
+	return s.PlanID
+}
+
+// GetPriceType returns the value of PriceType.
+func (s *QuoteItemInput) GetPriceType() OptPriceType {
+	return s.PriceType
+}
+
+// GetUsageType returns the value of UsageType.
+func (s *QuoteItemInput) GetUsageType() OptUsageType {
+	return s.UsageType
+}
+
+// GetInterval returns the value of Interval.
+func (s *QuoteItemInput) GetInterval() OptQuoteItemInputInterval {
+	return s.Interval
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *QuoteItemInput) GetIntervalCount() OptInt {
+	return s.IntervalCount
+}
+
+// GetEarlyCancellationPolicy returns the value of EarlyCancellationPolicy.
+func (s *QuoteItemInput) GetEarlyCancellationPolicy() OptEarlyCancellationPolicy {
+	return s.EarlyCancellationPolicy
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *QuoteItemInput) GetQuantity() string {
+	return s.Quantity
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *QuoteItemInput) GetDimensions() OptQuoteItemInputDimensions {
+	return s.Dimensions
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *QuoteItemInput) SetSubscriptionItemID(val OptUUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetPriceLookupKey sets the value of PriceLookupKey.
+func (s *QuoteItemInput) SetPriceLookupKey(val OptString) {
+	s.PriceLookupKey = val
+}
+
+// SetPlanLookupKey sets the value of PlanLookupKey.
+func (s *QuoteItemInput) SetPlanLookupKey(val OptString) {
+	s.PlanLookupKey = val
+}
+
+// SetPriceID sets the value of PriceID.
+func (s *QuoteItemInput) SetPriceID(val OptUUID) {
+	s.PriceID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *QuoteItemInput) SetProductID(val OptProductId) {
+	s.ProductID = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *QuoteItemInput) SetPlanID(val OptUUID) {
+	s.PlanID = val
+}
+
+// SetPriceType sets the value of PriceType.
+func (s *QuoteItemInput) SetPriceType(val OptPriceType) {
+	s.PriceType = val
+}
+
+// SetUsageType sets the value of UsageType.
+func (s *QuoteItemInput) SetUsageType(val OptUsageType) {
+	s.UsageType = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *QuoteItemInput) SetInterval(val OptQuoteItemInputInterval) {
+	s.Interval = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *QuoteItemInput) SetIntervalCount(val OptInt) {
+	s.IntervalCount = val
+}
+
+// SetEarlyCancellationPolicy sets the value of EarlyCancellationPolicy.
+func (s *QuoteItemInput) SetEarlyCancellationPolicy(val OptEarlyCancellationPolicy) {
+	s.EarlyCancellationPolicy = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *QuoteItemInput) SetQuantity(val string) {
+	s.Quantity = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *QuoteItemInput) SetDimensions(val OptQuoteItemInputDimensions) {
+	s.Dimensions = val
+}
+
+// The dimension values of what is bought, such as region and instance type, or after a change, given
+// in full. Required whenever the price uses a rate card; prices with their own amounts ignore them.
+// Every key the meter declares must be given. A combination no rate covers is refused with
+// `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency
+// may not offer some combinations at all, for example in a region it does not sell to.
+type QuoteItemInputDimensions map[string]string
+
+func (s *QuoteItemInputDimensions) init() QuoteItemInputDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+type QuoteItemInputInterval string
+
+const (
+	QuoteItemInputIntervalNone  QuoteItemInputInterval = "none"
+	QuoteItemInputIntervalDay   QuoteItemInputInterval = "day"
+	QuoteItemInputIntervalMonth QuoteItemInputInterval = "month"
+	QuoteItemInputIntervalYear  QuoteItemInputInterval = "year"
+)
+
+// AllValues returns all QuoteItemInputInterval values.
+func (QuoteItemInputInterval) AllValues() []QuoteItemInputInterval {
+	return []QuoteItemInputInterval{
+		QuoteItemInputIntervalNone,
+		QuoteItemInputIntervalDay,
+		QuoteItemInputIntervalMonth,
+		QuoteItemInputIntervalYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteItemInputInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteItemInputIntervalNone:
+		return []byte(s), nil
+	case QuoteItemInputIntervalDay:
+		return []byte(s), nil
+	case QuoteItemInputIntervalMonth:
+		return []byte(s), nil
+	case QuoteItemInputIntervalYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteItemInputInterval) UnmarshalText(data []byte) error {
+	switch QuoteItemInputInterval(data) {
+	case QuoteItemInputIntervalNone:
+		*s = QuoteItemInputIntervalNone
+		return nil
+	case QuoteItemInputIntervalDay:
+		*s = QuoteItemInputIntervalDay
+		return nil
+	case QuoteItemInputIntervalMonth:
+		*s = QuoteItemInputIntervalMonth
+		return nil
+	case QuoteItemInputIntervalYear:
+		*s = QuoteItemInputIntervalYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The billing period of a recurring licensed price; `none` otherwise.
+type QuoteItemInterval string
+
+const (
+	QuoteItemIntervalNone  QuoteItemInterval = "none"
+	QuoteItemIntervalDay   QuoteItemInterval = "day"
+	QuoteItemIntervalMonth QuoteItemInterval = "month"
+	QuoteItemIntervalYear  QuoteItemInterval = "year"
+)
+
+// AllValues returns all QuoteItemInterval values.
+func (QuoteItemInterval) AllValues() []QuoteItemInterval {
+	return []QuoteItemInterval{
+		QuoteItemIntervalNone,
+		QuoteItemIntervalDay,
+		QuoteItemIntervalMonth,
+		QuoteItemIntervalYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteItemInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteItemIntervalNone:
+		return []byte(s), nil
+	case QuoteItemIntervalDay:
+		return []byte(s), nil
+	case QuoteItemIntervalMonth:
+		return []byte(s), nil
+	case QuoteItemIntervalYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteItemInterval) UnmarshalText(data []byte) error {
+	switch QuoteItemInterval(data) {
+	case QuoteItemIntervalNone:
+		*s = QuoteItemIntervalNone
+		return nil
+	case QuoteItemIntervalDay:
+		*s = QuoteItemIntervalDay
+		return nil
+	case QuoteItemIntervalMonth:
+		*s = QuoteItemIntervalMonth
+		return nil
+	case QuoteItemIntervalYear:
+		*s = QuoteItemIntervalYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One subscription of a quote and its items, with its share of the quote's amounts.
+// Ref: #/components/schemas/QuoteSubscription
+type QuoteSubscription struct {
+	// The existing subscription renewed or changed, or that new items are added to. Null for a
+	// subscription the purchase opens.
+	SubscriptionID NilUUID `json:"subscription_id"`
+	// The settings given to a subscription the purchase opens; null without any.
+	SubscriptionData NilSubscriptionData `json:"subscription_data"`
+	// The free trial grant this subscription uses in the quote; null otherwise.
+	TrialGrantID NilUUID `json:"trial_grant_id"`
+	// The free trial the subscription opens with, from `subscription_data` or the trial grant. Null
+	// without one.
+	Trial NilCheckoutSessionTrial `json:"trial"`
+	// The term every item of the subscription renews for, for renewals; `none` otherwise.
+	Interval QuoteSubscriptionInterval `json:"interval"`
+	// Renewals only; null otherwise.
+	IntervalCount NilInt `json:"interval_count"`
+	// Renewals only; null otherwise. How many consecutive terms are renewed.
+	Periods NilInt `json:"periods"`
+	// The items' amounts before discounts, including any setup charge.
+	Amount         Money `json:"amount"`
+	DiscountAmount Money `json:"discount_amount"`
+	// Tax on the discounted amount, including any tax already contained in it.
+	TaxAmount Money `json:"tax_amount"`
+	// The part of `tax_amount` already contained in `amount` minus `discount_amount`.
+	TaxIncludedAmount Money `json:"tax_included_amount"`
+	// Amount minus discount_amount plus tax_amount minus tax_included_amount; this subscription's share of
+	// the quote's `total`.
+	Total Money `json:"total"`
+	// The subscription's items, in order.
+	Items []QuoteItem `json:"items"`
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *QuoteSubscription) GetSubscriptionID() NilUUID {
+	return s.SubscriptionID
+}
+
+// GetSubscriptionData returns the value of SubscriptionData.
+func (s *QuoteSubscription) GetSubscriptionData() NilSubscriptionData {
+	return s.SubscriptionData
+}
+
+// GetTrialGrantID returns the value of TrialGrantID.
+func (s *QuoteSubscription) GetTrialGrantID() NilUUID {
+	return s.TrialGrantID
+}
+
+// GetTrial returns the value of Trial.
+func (s *QuoteSubscription) GetTrial() NilCheckoutSessionTrial {
+	return s.Trial
+}
+
+// GetInterval returns the value of Interval.
+func (s *QuoteSubscription) GetInterval() QuoteSubscriptionInterval {
+	return s.Interval
+}
+
+// GetIntervalCount returns the value of IntervalCount.
+func (s *QuoteSubscription) GetIntervalCount() NilInt {
+	return s.IntervalCount
+}
+
+// GetPeriods returns the value of Periods.
+func (s *QuoteSubscription) GetPeriods() NilInt {
+	return s.Periods
+}
+
+// GetAmount returns the value of Amount.
+func (s *QuoteSubscription) GetAmount() Money {
+	return s.Amount
+}
+
+// GetDiscountAmount returns the value of DiscountAmount.
+func (s *QuoteSubscription) GetDiscountAmount() Money {
+	return s.DiscountAmount
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *QuoteSubscription) GetTaxAmount() Money {
+	return s.TaxAmount
+}
+
+// GetTaxIncludedAmount returns the value of TaxIncludedAmount.
+func (s *QuoteSubscription) GetTaxIncludedAmount() Money {
+	return s.TaxIncludedAmount
+}
+
+// GetTotal returns the value of Total.
+func (s *QuoteSubscription) GetTotal() Money {
+	return s.Total
+}
+
+// GetItems returns the value of Items.
+func (s *QuoteSubscription) GetItems() []QuoteItem {
+	return s.Items
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *QuoteSubscription) SetSubscriptionID(val NilUUID) {
+	s.SubscriptionID = val
+}
+
+// SetSubscriptionData sets the value of SubscriptionData.
+func (s *QuoteSubscription) SetSubscriptionData(val NilSubscriptionData) {
+	s.SubscriptionData = val
+}
+
+// SetTrialGrantID sets the value of TrialGrantID.
+func (s *QuoteSubscription) SetTrialGrantID(val NilUUID) {
+	s.TrialGrantID = val
+}
+
+// SetTrial sets the value of Trial.
+func (s *QuoteSubscription) SetTrial(val NilCheckoutSessionTrial) {
+	s.Trial = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *QuoteSubscription) SetInterval(val QuoteSubscriptionInterval) {
+	s.Interval = val
+}
+
+// SetIntervalCount sets the value of IntervalCount.
+func (s *QuoteSubscription) SetIntervalCount(val NilInt) {
+	s.IntervalCount = val
+}
+
+// SetPeriods sets the value of Periods.
+func (s *QuoteSubscription) SetPeriods(val NilInt) {
+	s.Periods = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *QuoteSubscription) SetAmount(val Money) {
+	s.Amount = val
+}
+
+// SetDiscountAmount sets the value of DiscountAmount.
+func (s *QuoteSubscription) SetDiscountAmount(val Money) {
+	s.DiscountAmount = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *QuoteSubscription) SetTaxAmount(val Money) {
+	s.TaxAmount = val
+}
+
+// SetTaxIncludedAmount sets the value of TaxIncludedAmount.
+func (s *QuoteSubscription) SetTaxIncludedAmount(val Money) {
+	s.TaxIncludedAmount = val
+}
+
+// SetTotal sets the value of Total.
+func (s *QuoteSubscription) SetTotal(val Money) {
+	s.Total = val
+}
+
+// SetItems sets the value of Items.
+func (s *QuoteSubscription) SetItems(val []QuoteItem) {
+	s.Items = val
+}
+
+// One subscription of a quoted purchase, change or renewal. For `new`, give its items, with
+// `subscription_id` to add them to that existing subscription and otherwise optionally
+// `subscription_data`; for `modify`, the subscription and the items changed; for `renew`, only the
+// subscription.
+// Ref: #/components/schemas/QuoteSubscriptionInput
+type QuoteSubscriptionInput struct {
+	SubscriptionID   OptUUID                  `json:"subscription_id"`
+	Items            []QuoteItemInput         `json:"items"`
+	SubscriptionData OptSubscriptionDataInput `json:"subscription_data"`
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *QuoteSubscriptionInput) GetSubscriptionID() OptUUID {
+	return s.SubscriptionID
+}
+
+// GetItems returns the value of Items.
+func (s *QuoteSubscriptionInput) GetItems() []QuoteItemInput {
+	return s.Items
+}
+
+// GetSubscriptionData returns the value of SubscriptionData.
+func (s *QuoteSubscriptionInput) GetSubscriptionData() OptSubscriptionDataInput {
+	return s.SubscriptionData
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *QuoteSubscriptionInput) SetSubscriptionID(val OptUUID) {
+	s.SubscriptionID = val
+}
+
+// SetItems sets the value of Items.
+func (s *QuoteSubscriptionInput) SetItems(val []QuoteItemInput) {
+	s.Items = val
+}
+
+// SetSubscriptionData sets the value of SubscriptionData.
+func (s *QuoteSubscriptionInput) SetSubscriptionData(val OptSubscriptionDataInput) {
+	s.SubscriptionData = val
+}
+
+// The term every item of the subscription renews for, for renewals; `none` otherwise.
+type QuoteSubscriptionInterval string
+
+const (
+	QuoteSubscriptionIntervalNone  QuoteSubscriptionInterval = "none"
+	QuoteSubscriptionIntervalDay   QuoteSubscriptionInterval = "day"
+	QuoteSubscriptionIntervalMonth QuoteSubscriptionInterval = "month"
+	QuoteSubscriptionIntervalYear  QuoteSubscriptionInterval = "year"
+)
+
+// AllValues returns all QuoteSubscriptionInterval values.
+func (QuoteSubscriptionInterval) AllValues() []QuoteSubscriptionInterval {
+	return []QuoteSubscriptionInterval{
+		QuoteSubscriptionIntervalNone,
+		QuoteSubscriptionIntervalDay,
+		QuoteSubscriptionIntervalMonth,
+		QuoteSubscriptionIntervalYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteSubscriptionInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteSubscriptionIntervalNone:
+		return []byte(s), nil
+	case QuoteSubscriptionIntervalDay:
+		return []byte(s), nil
+	case QuoteSubscriptionIntervalMonth:
+		return []byte(s), nil
+	case QuoteSubscriptionIntervalYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteSubscriptionInterval) UnmarshalText(data []byte) error {
+	switch QuoteSubscriptionInterval(data) {
+	case QuoteSubscriptionIntervalNone:
+		*s = QuoteSubscriptionIntervalNone
+		return nil
+	case QuoteSubscriptionIntervalDay:
+		*s = QuoteSubscriptionIntervalDay
+		return nil
+	case QuoteSubscriptionIntervalMonth:
+		*s = QuoteSubscriptionIntervalMonth
+		return nil
+	case QuoteSubscriptionIntervalYear:
+		*s = QuoteSubscriptionIntervalYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// "`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a
+// visitor quote without an account. `requires_location_inputs`: a visitor quote without an account or
+// `address`, which leaves out tax that would be added; tax already contained in a price is included.".
+type QuoteTaxStatus string
+
+const (
+	QuoteTaxStatusComplete               QuoteTaxStatus = "complete"
+	QuoteTaxStatusRequiresLocationInputs QuoteTaxStatus = "requires_location_inputs"
+)
+
+// AllValues returns all QuoteTaxStatus values.
+func (QuoteTaxStatus) AllValues() []QuoteTaxStatus {
+	return []QuoteTaxStatus{
+		QuoteTaxStatusComplete,
+		QuoteTaxStatusRequiresLocationInputs,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteTaxStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteTaxStatusComplete:
+		return []byte(s), nil
+	case QuoteTaxStatusRequiresLocationInputs:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteTaxStatus) UnmarshalText(data []byte) error {
+	switch QuoteTaxStatus(data) {
+	case QuoteTaxStatusComplete:
+		*s = QuoteTaxStatusComplete
+		return nil
+	case QuoteTaxStatusRequiresLocationInputs:
+		*s = QuoteTaxStatusRequiresLocationInputs
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// `new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or
+// billing terms.
+type QuoteType string
+
+const (
+	QuoteTypeNew    QuoteType = "new"
+	QuoteTypeRenew  QuoteType = "renew"
+	QuoteTypeModify QuoteType = "modify"
+)
+
+// AllValues returns all QuoteType values.
+func (QuoteType) AllValues() []QuoteType {
+	return []QuoteType{
+		QuoteTypeNew,
+		QuoteTypeRenew,
+		QuoteTypeModify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QuoteType) MarshalText() ([]byte, error) {
+	switch s {
+	case QuoteTypeNew:
+		return []byte(s), nil
+	case QuoteTypeRenew:
+		return []byte(s), nil
+	case QuoteTypeModify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QuoteType) UnmarshalText(data []byte) error {
+	switch QuoteType(data) {
+	case QuoteTypeNew:
+		*s = QuoteTypeNew
+		return nil
+	case QuoteTypeRenew:
+		*s = QuoteTypeRenew
+		return nil
+	case QuoteTypeModify:
+		*s = QuoteTypeModify
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21646,7 +22857,7 @@ func (s *SubscriptionData) SetTrialSettings(val NilTrialSettings) {
 	s.TrialSettings = val
 }
 
-// Settings of a subscription a previewed purchase opens, as the owning service would give them.
+// Settings of a subscription a quoted purchase opens, as the owning service would give them.
 // Ref: #/components/schemas/SubscriptionDataInput
 type SubscriptionDataInput struct {
 	// Give this or `trial_end`, not both.
@@ -26203,32 +27414,6 @@ func (s *WithdrawalPreviewItem) SetRefundAmount(val string) {
 // SetSource sets the value of Source.
 func (s *WithdrawalPreviewItem) SetSource(val WithdrawalSource) {
 	s.Source = val
-}
-
-// Ref: #/components/schemas/WithdrawalPreviewRequest
-type WithdrawalPreviewRequest struct {
-	BillingAccountID int64     `json:"billing_account_id"`
-	Amount           OptString `json:"amount"`
-}
-
-// GetBillingAccountID returns the value of BillingAccountID.
-func (s *WithdrawalPreviewRequest) GetBillingAccountID() int64 {
-	return s.BillingAccountID
-}
-
-// GetAmount returns the value of Amount.
-func (s *WithdrawalPreviewRequest) GetAmount() OptString {
-	return s.Amount
-}
-
-// SetBillingAccountID sets the value of BillingAccountID.
-func (s *WithdrawalPreviewRequest) SetBillingAccountID(val int64) {
-	s.BillingAccountID = val
-}
-
-// SetAmount sets the value of Amount.
-func (s *WithdrawalPreviewRequest) SetAmount(val OptString) {
-	s.Amount = val
 }
 
 // The original top-up and where its refund goes. Card details are included when the original payment

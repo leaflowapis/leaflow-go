@@ -14,7 +14,7 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func (s *Server) decodeBatchGetUsageChargeBreakdownsRequest(r *http.Request) (
+func (s *Server) decodeBatchBreakdownUsageChargesRequest(r *http.Request) (
 	req *BatchUsageChargeBreakdownRequest,
 	rawBody []byte,
 	close func() error,
@@ -63,6 +63,85 @@ func (s *Server) decodeBatchGetUsageChargeBreakdownsRequest(r *http.Request) (
 		d := jx.DecodeBytes(buf)
 
 		var request BatchUsageChargeBreakdownRequest
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeBreakdownUsageChargesRequest(r *http.Request) (
+	req *UsageChargeBreakdownRequest,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request UsageChargeBreakdownRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -894,85 +973,6 @@ func (s *Server) decodeEstimateUsageRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeGetUsageChargeBreakdownRequest(r *http.Request) (
-	req *UsageChargeBreakdownRequest,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request UsageChargeBreakdownRequest
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
 func (s *Server) decodePayInvoiceRequest(r *http.Request) (
 	req OptPayInvoiceRequest,
 	rawBody []byte,
@@ -1221,8 +1221,8 @@ func (s *Server) decodePreviewCancellationRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodePreviewCheckoutSessionRequest(r *http.Request) (
-	req *CheckoutSessionPreviewRequest,
+func (s *Server) decodePreviewOrderRefundRequest(r *http.Request) (
+	req *OrderRefundPreviewRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1269,7 +1269,7 @@ func (s *Server) decodePreviewCheckoutSessionRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CheckoutSessionPreviewRequest
+		var request OrderRefundPreviewRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1301,7 +1301,7 @@ func (s *Server) decodePreviewCheckoutSessionRequest(r *http.Request) (
 }
 
 func (s *Server) decodePreviewPayTogetherRequest(r *http.Request) (
-	req *PayTogetherRequest,
+	req *PayTogetherPreviewRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1348,7 +1348,7 @@ func (s *Server) decodePreviewPayTogetherRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request PayTogetherRequest
+		var request PayTogetherPreviewRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1379,8 +1379,8 @@ func (s *Server) decodePreviewPayTogetherRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodePreviewWithdrawalRequest(r *http.Request) (
-	req *WithdrawalPreviewRequest,
+func (s *Server) decodeQueryQuotesRequest(r *http.Request) (
+	req *QuoteBatchRequest,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1427,7 +1427,7 @@ func (s *Server) decodePreviewWithdrawalRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request WithdrawalPreviewRequest
+		var request QuoteBatchRequest
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

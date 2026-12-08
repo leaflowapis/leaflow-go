@@ -851,10 +851,10 @@ func (s *BillingChoice) SetPriceID(val uuid.UUID) {
 
 // How one order line of a catalog item is sold in Billing. Read its prices with Billing's
 // `search-prices` by `plan_id`, giving `dimensions` to narrow each price's `rates` to this line.
-// Preview a purchase with Billing's `preview-checkout-session`, giving the line `plan_id`,
-// `dimensions` unchanged, and the quantity `quantity` names for the usage type chosen; estimate a
-// metered line with `estimate-usage`, giving each of `meters` the same dimensions and the quantity it
-// names. Prices and amounts are Billing's alone.
+// Preview a purchase with Billing's `query-quotes`, giving the line `plan_id`, `dimensions` unchanged,
+// and the quantity `quantity` names for the usage type chosen; estimate a metered line with
+// `estimate-usage`, giving each of `meters` the same dimensions and the quantity it names. Prices and
+// amounts are Billing's alone.
 // Ref: #/components/schemas/BillingComponent
 type BillingComponent struct {
 	// The Billing Plan the line is sold under.

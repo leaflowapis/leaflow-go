@@ -13,18 +13,44 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// BatchGetUsageChargeBreakdowns implements batch-get-usage-charge-breakdowns operation.
+// BatchBreakdownUsageCharges implements batch-breakdown-usage-charges operation.
 //
 // Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
 // total) in a single read-only snapshot, returning one outcome per request in request order, including
 // per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-// discount, tax, and funding rules as `get-usage-charge-breakdown` and is authorized independently.
+// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
 //
 // Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
 // exceeds 100 entries, or contains more than 1000 total measured items across the batch.
 //
 // QUERY /api/v1/usage-charges:batchBreakdown
-func (UnimplementedHandler) BatchGetUsageChargeBreakdowns(ctx context.Context, req *BatchUsageChargeBreakdownRequest) (r *BatchUsageChargeBreakdownResponse, _ error) {
+func (UnimplementedHandler) BatchBreakdownUsageCharges(ctx context.Context, req *BatchUsageChargeBreakdownRequest) (r *BatchUsageChargeBreakdownResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BreakdownUsageCharges implements breakdown-usage-charges operation.
+//
+// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
+// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
+// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
+// source splits once paid; items not yet settled are evaluated against the historical rate and account
+// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
+// `unpriced` with null amounts rather than zero.
+//
+// Open to the owner of the billing account that covers `occurred_at` and to members of the
+// subscription's project with the project permission `billing:finance.manage` when that project is
+// currently assigned to the same account.
+//
+// Refused with:
+//
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+//     subscription item is not metered, `occurred_at` is outside the item's active service period or
+//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+//     `duration_seconds` is given for a non-duration meter;
+//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+//
+// QUERY /api/v1/usage-charges:breakdown
+func (UnimplementedHandler) BreakdownUsageCharges(ctx context.Context, req *UsageChargeBreakdownRequest) (r *UsageChargeBreakdown, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -504,32 +530,6 @@ func (UnimplementedHandler) GetTrialGrant(ctx context.Context, params GetTrialGr
 	return r, ht.ErrNotImplemented
 }
 
-// GetUsageChargeBreakdown implements get-usage-charge-breakdown operation.
-//
-// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-// source splits once paid; items not yet settled are evaluated against the historical rate and account
-// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-// `unpriced` with null amounts rather than zero.
-//
-// Open to the owner of the billing account that covers `occurred_at` and to members of the
-// subscription's project with the project permission `billing:finance.manage` when that project is
-// currently assigned to the same account.
-//
-// Refused with:
-//
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-//     subscription item is not metered, `occurred_at` is outside the item's active service period or
-//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-//     `duration_seconds` is given for a non-duration meter;
-//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-//
-// QUERY /api/v1/usage-charges:breakdown
-func (UnimplementedHandler) GetUsageChargeBreakdown(ctx context.Context, req *UsageChargeBreakdownRequest) (r *UsageChargeBreakdown, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetWithdrawal implements get-withdrawal operation.
 //
 // A withdrawal with its accepted amounts and overall outcome; list its items for each refund result.
@@ -1004,31 +1004,6 @@ func (UnimplementedHandler) PreviewCancellation(ctx context.Context, req *Cancel
 	return r, ht.ErrNotImplemented
 }
 
-// PreviewCheckoutSession implements preview-checkout-session operation.
-//
-// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
-// invoice if it were completed now, returned as a session that is not saved: it has no `id`, and
-// nothing is ordered, reserved or redeemed. Use it to show prices before buying; the service that
-// sells a resource creates the session for its purchase or change, and you create renewal sessions
-// here.
-//
-// With `billing_account_id` the preview is for that billing account: its currency, account discounts,
-// tax, funds and free trial grants apply, changes and renewals use the account currently paying for
-// each subscription, and an access token is required. The account must be yours or currently pay for a
-// project you are a member of. Without it, a purchase is priced in `currency` for anyone, signed in or
-// not: no account discount, funds or trial grant apply, and tax that would be added is included only
-// for `address`.
-//
-// A promotion code is evaluated without being applied; conditions that depend on the account, such as
-// a first purchase, are checked only with an account and otherwise reported as `unverified`. An
-// invalid or inapplicable code or trial grant fails the request. Future usage of metered prices is
-// estimated with `estimate-usage`.
-//
-// QUERY /api/v1/checkout-sessions:preview
-func (UnimplementedHandler) PreviewCheckoutSession(ctx context.Context, req *CheckoutSessionPreviewRequest) (r *CheckoutSession, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // PreviewInvoicePayment implements preview-invoice-payment operation.
 //
 // What paying this invoice now would take from credit grants, from the balance and, for the rest, from
@@ -1050,8 +1025,8 @@ func (UnimplementedHandler) PreviewInvoicePayment(ctx context.Context, params Pr
 // Nothing is canceled or refunded. Open to the owner of the order's billing account and to members of
 // its project.
 //
-// GET /api/v1/orders/{orderId}:previewRefund
-func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, params PreviewOrderRefundParams) (r *OrderRefundPreview, _ error) {
+// QUERY /api/v1/orders/{orderId}:previewRefund
+func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, req *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (r *OrderRefundPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1063,7 +1038,7 @@ func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, params Previ
 // `gateway_amount` above zero instead of an error.
 //
 // QUERY /api/v1/payments:preview
-func (UnimplementedHandler) PreviewPayTogether(ctx context.Context, req *PayTogetherRequest) (r *PaymentPreview, _ error) {
+func (UnimplementedHandler) PreviewPayTogether(ctx context.Context, req *PayTogetherPreviewRequest) (r *PaymentPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1073,8 +1048,35 @@ func (UnimplementedHandler) PreviewPayTogether(ctx context.Context, req *PayToge
 // available balance. Nothing is created or reserved. Fails when a selected source has no refund route
 // or its original processing cost is not yet known.
 //
-// QUERY /api/v1/withdrawals:preview
-func (UnimplementedHandler) PreviewWithdrawal(ctx context.Context, req *WithdrawalPreviewRequest) (r *WithdrawalPreview, _ error) {
+// GET /api/v1/withdrawals:preview
+func (UnimplementedHandler) PreviewWithdrawal(ctx context.Context, params PreviewWithdrawalParams) (r *WithdrawalPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryQuotes implements query-quotes operation.
+//
+// Calculates one or more stateless quotes in a single consistent snapshot for proposed purchases,
+// changes of your subscriptions or their renewal, including immediate checkout amounts, renewal
+// amounts, account funding and metered admission thresholds. Nothing is saved, ordered, reserved or
+// redeemed.
+//
+// Provide either `billing_account_id` or `currency`. With `billing_account_id` the quotes are for that
+// billing account: its currency, account discounts, tax, funds, allowance-waived metered admission and
+// free trial grants apply, changes and renewals use the account currently paying for each
+// subscription, and an access token is required. The account must be yours or currently pay for a
+// project you are a member of. Without it, purchases are priced in `currency` for anyone, signed in or
+// not: no account discount, funds, metered admission threshold or trial grant apply, and tax that
+// would be added is included only for `address`.
+//
+// Each entry in `quotes` is evaluated independently at the same instant, and returned in `items` in
+// request order. Per-quote business errors (such as an invalid promotion code, inapplicable trial
+// grant or unavailable price) are returned on that entry's `error` field without failing valid sibling
+// quotes. Promotion code conditions that depend on the account, such as a first purchase, are checked
+// only with an account and otherwise reported as `unverified`. Future usage of metered prices is
+// estimated with `estimate-usage`.
+//
+// QUERY /api/v1/quotes
+func (UnimplementedHandler) QueryQuotes(ctx context.Context, req *QuoteBatchRequest) (r *QuoteBatch, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -17375,21 +17375,10 @@ func decodePreviewInvoicePaymentParams(args [1]string, argsEscaped bool, r *http
 
 // PreviewOrderRefundParams is parameters of preview-order-refund operation.
 type PreviewOrderRefundParams struct {
-	// Only these items of the order. Omit for the whole order.
-	OrderItemIds []uuid.UUID `json:",omitempty"`
-	OrderId      uuid.UUID
+	OrderId uuid.UUID
 }
 
 func unpackPreviewOrderRefundParams(packed middleware.Parameters) (params PreviewOrderRefundParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "order_item_ids",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.OrderItemIds = v.([]uuid.UUID)
-		}
-	}
 	{
 		key := middleware.ParameterKey{
 			Name: "orderId",
@@ -17401,70 +17390,6 @@ func unpackPreviewOrderRefundParams(packed middleware.Parameters) (params Previe
 }
 
 func decodePreviewOrderRefundParams(args [1]string, argsEscaped bool, r *http.Request) (params PreviewOrderRefundParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: order_item_ids.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "order_item_ids",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.OrderItemIds = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotOrderItemIdsVal uuid.UUID
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToUUID(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotOrderItemIdsVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.OrderItemIds = append(params.OrderItemIds, paramsDotOrderItemIdsVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if params.OrderItemIds == nil {
-					return nil // optional
-				}
-				if err := (validate.Array{
-					MinLength:    1,
-					MinLengthSet: true,
-					MaxLength:    100,
-					MaxLengthSet: true,
-				}).ValidateLength(len(params.OrderItemIds)); err != nil {
-					return errors.Wrap(err, "array")
-				}
-				if err := validate.UniqueItems(params.OrderItemIds); err != nil {
-					return errors.Wrap(err, "array")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "order_item_ids",
-			In:   "query",
-			Err:  err,
-		}
-	}
 	// Decode path: orderId.
 	if err := func() error {
 		param := args[0]
@@ -17507,6 +17432,142 @@ func decodePreviewOrderRefundParams(args [1]string, argsEscaped bool, r *http.Re
 		return params, &ogenerrors.DecodeParamError{
 			Name: "orderId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PreviewWithdrawalParams is parameters of preview-withdrawal operation.
+type PreviewWithdrawalParams struct {
+	BillingAccountID int64
+	// Balance amount to withdraw; omit to preview all available balance.
+	Amount OptString `json:",omitempty,omitzero"`
+}
+
+func unpackPreviewWithdrawalParams(packed middleware.Parameters) (params PreviewWithdrawalParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "billing_account_id",
+			In:   "query",
+		}
+		params.BillingAccountID = packed[key].(int64)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "amount",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Amount = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodePreviewWithdrawalParams(args [0]string, argsEscaped bool, r *http.Request) (params PreviewWithdrawalParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: billing_account_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "billing_account_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToInt64(val)
+				if err != nil {
+					return err
+				}
+
+				params.BillingAccountID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "billing_account_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: amount.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "amount",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAmountVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotAmountVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Amount.SetTo(paramsDotAmountVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Amount.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     0,
+							MinLengthSet:  false,
+							MaxLength:     0,
+							MaxLengthSet:  false,
+							Email:         false,
+							Hostname:      false,
+							Regex:         regexMap["^[0-9]{1,15}([.][0-9]{1,10})?$"],
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "amount",
+			In:   "query",
 			Err:  err,
 		}
 	}

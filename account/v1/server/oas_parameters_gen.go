@@ -295,91 +295,6 @@ func decodeGetProjectParams(args [1]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// GetProjectBySlugParams is parameters of get-project-by-slug operation.
-type GetProjectBySlugParams struct {
-	Slug string
-}
-
-func unpackGetProjectBySlugParams(packed middleware.Parameters) (params GetProjectBySlugParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "slug",
-			In:   "path",
-		}
-		params.Slug = packed[key].(string)
-	}
-	return params
-}
-
-func decodeGetProjectBySlugParams(args [1]string, argsEscaped bool, r *http.Request) (params GetProjectBySlugParams, _ error) {
-	// Decode path: slug.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "slug",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.Slug = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     1,
-					MinLengthSet:  true,
-					MaxLength:     63,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(params.Slug)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "slug",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // GetProjectSlugAvailabilityParams is parameters of get-project-slug-availability operation.
 type GetProjectSlugAvailabilityParams struct {
 	Slug string
@@ -884,318 +799,6 @@ func decodeListMyInvitationsParams(args [0]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// ListProjectsParams is parameters of list-projects operation.
-type ListProjectsParams struct {
-	// Items returned in this page. Defaults to 50; at most 200.
-	Limit OptInt64 `json:",omitempty,omitzero"`
-	// Items to skip. Defaults to 0; at most 10000.
-	Offset OptInt64 `json:",omitempty,omitzero"`
-	// Matches against name, slug or description, and against the id when it is a complete project id.
-	Keyword        OptString `json:",omitempty,omitzero"`
-	IncludeDeleted OptBool   `json:",omitempty,omitzero"`
-}
-
-func unpackListProjectsParams(packed middleware.Parameters) (params ListProjectsParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "limit",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt64)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "offset",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Offset = v.(OptInt64)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "keyword",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Keyword = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "include_deleted",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.IncludeDeleted = v.(OptBool)
-		}
-	}
-	return params
-}
-
-func decodeListProjectsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListProjectsParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
-	// Set default value for query: limit.
-	{
-		val := int64(50)
-		params.Limit.SetTo(val)
-	}
-	// Decode query: limit.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotLimitVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Limit.SetTo(paramsDotLimitVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
-					if err := func() error {
-						if err := (validate.Int{
-							MinSet:        true,
-							Min:           1,
-							MaxSet:        true,
-							Max:           200,
-							MinExclusive:  false,
-							MaxExclusive:  false,
-							MultipleOfSet: false,
-							MultipleOf:    0,
-							Pattern:       nil,
-						}).Validate(int64(value)); err != nil {
-							return errors.Wrap(err, "int")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: offset.
-	{
-		val := int64(0)
-		params.Offset.SetTo(val)
-	}
-	// Decode query: offset.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "offset",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotOffsetVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotOffsetVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Offset.SetTo(paramsDotOffsetVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Offset.Get(); ok {
-					if err := func() error {
-						if err := (validate.Int{
-							MinSet:        true,
-							Min:           0,
-							MaxSet:        true,
-							Max:           10000,
-							MinExclusive:  false,
-							MaxExclusive:  false,
-							MultipleOfSet: false,
-							MultipleOf:    0,
-							Pattern:       nil,
-						}).Validate(int64(value)); err != nil {
-							return errors.Wrap(err, "int")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "offset",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: keyword.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "keyword",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotKeywordVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotKeywordVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Keyword.SetTo(paramsDotKeywordVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Keyword.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     0,
-							MinLengthSet:  false,
-							MaxLength:     128,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "keyword",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: include_deleted.
-	{
-		val := bool(false)
-		params.IncludeDeleted.SetTo(val)
-	}
-	// Decode query: include_deleted.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "include_deleted",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIncludeDeletedVal bool
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToBool(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIncludeDeletedVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IncludeDeleted.SetTo(paramsDotIncludeDeletedVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "include_deleted",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ListSSHKeysParams is parameters of list-ssh-keys operation.
 type ListSSHKeysParams struct {
 	// Items returned in this page. Defaults to 50; at most 200.
@@ -1440,31 +1043,31 @@ func decodeListSSHKeysParams(args [0]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// PreviewInvitationByTokenParams is parameters of preview-invitation-by-token operation.
-type PreviewInvitationByTokenParams struct {
-	// The token carried by the invitation link.
-	Token string
+// LookupProjectParams is parameters of lookup-project operation.
+type LookupProjectParams struct {
+	// Custom project slug or project ID label.
+	Slug string
 }
 
-func unpackPreviewInvitationByTokenParams(packed middleware.Parameters) (params PreviewInvitationByTokenParams) {
+func unpackLookupProjectParams(packed middleware.Parameters) (params LookupProjectParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "token",
+			Name: "slug",
 			In:   "query",
 		}
-		params.Token = packed[key].(string)
+		params.Slug = packed[key].(string)
 	}
 	return params
 }
 
-func decodePreviewInvitationByTokenParams(args [0]string, argsEscaped bool, r *http.Request) (params PreviewInvitationByTokenParams, _ error) {
+func decodeLookupProjectParams(args [0]string, argsEscaped bool, r *http.Request) (params LookupProjectParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: token.
+	// Decode query: slug.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "token",
+			Name:    "slug",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
@@ -1479,7 +1082,7 @@ func decodePreviewInvitationByTokenParams(args [0]string, argsEscaped bool, r *h
 					return err
 				}
 
-				params.Token = c
+				params.Slug = c
 				return nil
 			}); err != nil {
 				return err
@@ -1488,7 +1091,7 @@ func decodePreviewInvitationByTokenParams(args [0]string, argsEscaped bool, r *h
 				if err := (validate.String{
 					MinLength:     1,
 					MinLengthSet:  true,
-					MaxLength:     128,
+					MaxLength:     63,
 					MaxLengthSet:  true,
 					Email:         false,
 					Hostname:      false,
@@ -1497,7 +1100,7 @@ func decodePreviewInvitationByTokenParams(args [0]string, argsEscaped bool, r *h
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Token)); err != nil {
+				}).Validate(string(params.Slug)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -1510,7 +1113,7 @@ func decodePreviewInvitationByTokenParams(args [0]string, argsEscaped bool, r *h
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "token",
+			Name: "slug",
 			In:   "query",
 			Err:  err,
 		}

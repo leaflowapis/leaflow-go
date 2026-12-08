@@ -55,25 +55,7 @@ func (UnimplementedHandler) ApprovePrivilegeRequest(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
-// CallMcpTool implements call-mcp-tool operation.
-//
-// Calls one tool of one of the caller's servers on the machine and returns its MCP `CallToolResult`. A
-// tool that reports an error, with `isError`, is a successful request. A tool whose name cannot appear
-// in a path is called with `send-mcp-request`. Neither the arguments nor the result is hidden from the
-// platform. Requires `fleet:machines.login` on the machine.
-//
-// Fails as sending a request does, and with `MCP_REQUEST_FAILED` when the server answers with a
-// JSON-RPC error, such as for a tool it does not offer or arguments it does not accept, with the
-// error's `metadata.code` and `metadata.message`.
-//
-// Deprecated: schema marks this operation as deprecated.
-//
-// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call
-func (UnimplementedHandler) CallMcpTool(ctx context.Context, req *CallMcpToolRequest, params CallMcpToolParams) (r *CallMcpToolResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CallTool implements callTool operation.
+// CallTool implements call-tool operation.
 //
 // Uses the same current permissions, directory account and graphical session as list-tools. Listing is
 // not a precondition: callers may use a previously discovered tool name, and this operation never
@@ -1062,7 +1044,7 @@ func (UnimplementedHandler) ListTools(ctx context.Context, params ListToolsParam
 	return r, ht.ErrNotImplemented
 }
 
-// PollToolActivities implements pollToolActivities operation.
+// PollToolActivities implements poll-tool-activities operation.
 //
 // Checks current session viewing permission for each request and again before returning events.
 // Subscribes only while this request is pending, returning on the first batch or after at most 20 idle

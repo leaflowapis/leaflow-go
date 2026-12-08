@@ -29,18 +29,41 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// BatchGetUsageChargeBreakdowns invokes batch-get-usage-charge-breakdowns operation.
+	// BatchBreakdownUsageCharges invokes batch-breakdown-usage-charges operation.
 	//
 	// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
 	// total) in a single read-only snapshot, returning one outcome per request in request order, including
 	// per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-	// discount, tax, and funding rules as `get-usage-charge-breakdown` and is authorized independently.
+	// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
 	//
 	// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
 	// exceeds 100 entries, or contains more than 1000 total measured items across the batch.
 	//
 	// QUERY /api/v1/usage-charges:batchBreakdown
-	BatchGetUsageChargeBreakdowns(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (*BatchUsageChargeBreakdownResponse, error)
+	BatchBreakdownUsageCharges(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (*BatchUsageChargeBreakdownResponse, error)
+	// BreakdownUsageCharges invokes breakdown-usage-charges operation.
+	//
+	// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
+	// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
+	// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
+	// source splits once paid; items not yet settled are evaluated against the historical rate and account
+	// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
+	// `unpriced` with null amounts rather than zero.
+	//
+	// Open to the owner of the billing account that covers `occurred_at` and to members of the
+	// subscription's project with the project permission `billing:finance.manage` when that project is
+	// currently assigned to the same account.
+	//
+	// Refused with:
+	//
+	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+	//    subscription item is not metered, `occurred_at` is outside the item's active service period or
+	//    project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+	//    `duration_seconds` is given for a non-duration meter;
+	//  - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+	//
+	// QUERY /api/v1/usage-charges:breakdown
+	BreakdownUsageCharges(ctx context.Context, request *UsageChargeBreakdownRequest) (*UsageChargeBreakdown, error)
 	// CancelOrder invokes cancel-order operation.
 	//
 	// Cancels the selected undelivered items of an order that has not been accepted, without recording a
@@ -400,29 +423,6 @@ type Invoker interface {
 	//
 	// GET /api/v1/trial-grants/{trialGrantId}
 	GetTrialGrant(ctx context.Context, params GetTrialGrantParams) (*TrialGrant, error)
-	// GetUsageChargeBreakdown invokes get-usage-charge-breakdown operation.
-	//
-	// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-	// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-	// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-	// source splits once paid; items not yet settled are evaluated against the historical rate and account
-	// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-	// `unpriced` with null amounts rather than zero.
-	//
-	// Open to the owner of the billing account that covers `occurred_at` and to members of the
-	// subscription's project with the project permission `billing:finance.manage` when that project is
-	// currently assigned to the same account.
-	//
-	// Refused with:
-	//
-	//  - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-	//    subscription item is not metered, `occurred_at` is outside the item's active service period or
-	//    project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-	//    `duration_seconds` is given for a non-duration meter;
-	//  - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-	//
-	// QUERY /api/v1/usage-charges:breakdown
-	GetUsageChargeBreakdown(ctx context.Context, request *UsageChargeBreakdownRequest) (*UsageChargeBreakdown, error)
 	// GetWithdrawal invokes get-withdrawal operation.
 	//
 	// A withdrawal with its accepted amounts and overall outcome; list its items for each refund result.
@@ -774,28 +774,6 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/cancellations:preview
 	PreviewCancellation(ctx context.Context, request *CancellationPreviewRequest) (*CancellationPreview, error)
-	// PreviewCheckoutSession invokes preview-checkout-session operation.
-	//
-	// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
-	// invoice if it were completed now, returned as a session that is not saved: it has no `id`, and
-	// nothing is ordered, reserved or redeemed. Use it to show prices before buying; the service that
-	// sells a resource creates the session for its purchase or change, and you create renewal sessions
-	// here.
-	//
-	// With `billing_account_id` the preview is for that billing account: its currency, account discounts,
-	// tax, funds and free trial grants apply, changes and renewals use the account currently paying for
-	// each subscription, and an access token is required. The account must be yours or currently pay for a
-	// project you are a member of. Without it, a purchase is priced in `currency` for anyone, signed in or
-	// not: no account discount, funds or trial grant apply, and tax that would be added is included only
-	// for `address`.
-	//
-	// A promotion code is evaluated without being applied; conditions that depend on the account, such as
-	// a first purchase, are checked only with an account and otherwise reported as `unverified`. An
-	// invalid or inapplicable code or trial grant fails the request. Future usage of metered prices is
-	// estimated with `estimate-usage`.
-	//
-	// QUERY /api/v1/checkout-sessions:preview
-	PreviewCheckoutSession(ctx context.Context, request *CheckoutSessionPreviewRequest) (*CheckoutSession, error)
 	// PreviewInvoicePayment invokes preview-invoice-payment operation.
 	//
 	// What paying this invoice now would take from credit grants, from the balance and, for the rest, from
@@ -814,8 +792,8 @@ type Invoker interface {
 	// Nothing is canceled or refunded. Open to the owner of the order's billing account and to members of
 	// its project.
 	//
-	// GET /api/v1/orders/{orderId}:previewRefund
-	PreviewOrderRefund(ctx context.Context, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
+	// QUERY /api/v1/orders/{orderId}:previewRefund
+	PreviewOrderRefund(ctx context.Context, request *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
 	// PreviewPayTogether invokes preview-pay-together operation.
 	//
 	// What paying these invoices together now would take from credit grants and from the balance, per
@@ -824,15 +802,39 @@ type Invoker interface {
 	// `gateway_amount` above zero instead of an error.
 	//
 	// QUERY /api/v1/payments:preview
-	PreviewPayTogether(ctx context.Context, request *PayTogetherRequest) (*PaymentPreview, error)
+	PreviewPayTogether(ctx context.Context, request *PayTogetherPreviewRequest) (*PaymentPreview, error)
 	// PreviewWithdrawal invokes preview-withdrawal operation.
 	//
 	// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
 	// available balance. Nothing is created or reserved. Fails when a selected source has no refund route
 	// or its original processing cost is not yet known.
 	//
-	// QUERY /api/v1/withdrawals:preview
-	PreviewWithdrawal(ctx context.Context, request *WithdrawalPreviewRequest) (*WithdrawalPreview, error)
+	// GET /api/v1/withdrawals:preview
+	PreviewWithdrawal(ctx context.Context, params PreviewWithdrawalParams) (*WithdrawalPreview, error)
+	// QueryQuotes invokes query-quotes operation.
+	//
+	// Calculates one or more stateless quotes in a single consistent snapshot for proposed purchases,
+	// changes of your subscriptions or their renewal, including immediate checkout amounts, renewal
+	// amounts, account funding and metered admission thresholds. Nothing is saved, ordered, reserved or
+	// redeemed.
+	//
+	// Provide either `billing_account_id` or `currency`. With `billing_account_id` the quotes are for that
+	// billing account: its currency, account discounts, tax, funds, allowance-waived metered admission and
+	// free trial grants apply, changes and renewals use the account currently paying for each
+	// subscription, and an access token is required. The account must be yours or currently pay for a
+	// project you are a member of. Without it, purchases are priced in `currency` for anyone, signed in or
+	// not: no account discount, funds, metered admission threshold or trial grant apply, and tax that
+	// would be added is included only for `address`.
+	//
+	// Each entry in `quotes` is evaluated independently at the same instant, and returned in `items` in
+	// request order. Per-quote business errors (such as an invalid promotion code, inapplicable trial
+	// grant or unavailable price) are returned on that entry's `error` field without failing valid sibling
+	// quotes. Promotion code conditions that depend on the account, such as a first purchase, are checked
+	// only with an account and otherwise reported as `unverified`. Future usage of metered prices is
+	// estimated with `estimate-usage`.
+	//
+	// QUERY /api/v1/quotes
+	QueryQuotes(ctx context.Context, request *QuoteBatchRequest) (*QuoteBatch, error)
 	// RenewSubscription invokes renew-subscription operation.
 	//
 	// Buys further periods for the whole subscription from current_term_end and pays for them at once:
@@ -1021,23 +1023,23 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
-// BatchGetUsageChargeBreakdowns invokes batch-get-usage-charge-breakdowns operation.
+// BatchBreakdownUsageCharges invokes batch-breakdown-usage-charges operation.
 //
 // Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
 // total) in a single read-only snapshot, returning one outcome per request in request order, including
 // per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-// discount, tax, and funding rules as `get-usage-charge-breakdown` and is authorized independently.
+// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
 //
 // Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
 // exceeds 100 entries, or contains more than 1000 total measured items across the batch.
 //
 // QUERY /api/v1/usage-charges:batchBreakdown
-func (c *Client) BatchGetUsageChargeBreakdowns(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (*BatchUsageChargeBreakdownResponse, error) {
-	res, err := c.sendBatchGetUsageChargeBreakdowns(ctx, request)
+func (c *Client) BatchBreakdownUsageCharges(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (*BatchUsageChargeBreakdownResponse, error) {
+	res, err := c.sendBatchBreakdownUsageCharges(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (res *BatchUsageChargeBreakdownResponse, err error) {
+func (c *Client) sendBatchBreakdownUsageCharges(ctx context.Context, request *BatchUsageChargeBreakdownRequest) (res *BatchUsageChargeBreakdownResponse, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -1048,7 +1050,7 @@ func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request 
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-get-usage-charge-breakdowns"),
+		otelogen.OperationID("batch-breakdown-usage-charges"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/usage-charges:batchBreakdown"),
 	}
@@ -1066,7 +1068,7 @@ func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request 
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BatchGetUsageChargeBreakdownsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, BatchBreakdownUsageChargesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -1092,7 +1094,7 @@ func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request 
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeBatchGetUsageChargeBreakdownsRequest(request, r); err != nil {
+	if err := encodeBatchBreakdownUsageChargesRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -1101,7 +1103,7 @@ func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request 
 		var satisfied bitset
 		{
 			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, BatchGetUsageChargeBreakdownsOperation, r); {
+			switch err := c.securityAccessTokenAuth(ctx, BatchBreakdownUsageChargesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -1144,7 +1146,149 @@ func (c *Client) sendBatchGetUsageChargeBreakdowns(ctx context.Context, request 
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeBatchGetUsageChargeBreakdownsResponse(resp)
+	result, err := decodeBatchBreakdownUsageChargesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// BreakdownUsageCharges invokes breakdown-usage-charges operation.
+//
+// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
+// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
+// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
+// source splits once paid; items not yet settled are evaluated against the historical rate and account
+// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
+// `unpriced` with null amounts rather than zero.
+//
+// Open to the owner of the billing account that covers `occurred_at` and to members of the
+// subscription's project with the project permission `billing:finance.manage` when that project is
+// currently assigned to the same account.
+//
+// Refused with:
+//
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+//     subscription item is not metered, `occurred_at` is outside the item's active service period or
+//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+//     `duration_seconds` is given for a non-duration meter;
+//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+//
+// QUERY /api/v1/usage-charges:breakdown
+func (c *Client) BreakdownUsageCharges(ctx context.Context, request *UsageChargeBreakdownRequest) (*UsageChargeBreakdown, error) {
+	res, err := c.sendBreakdownUsageCharges(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendBreakdownUsageCharges(ctx context.Context, request *UsageChargeBreakdownRequest) (res *UsageChargeBreakdown, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("breakdown-usage-charges"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/usage-charges:breakdown"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BreakdownUsageChargesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/usage-charges:breakdown"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBreakdownUsageChargesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, BreakdownUsageChargesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBreakdownUsageChargesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6572,148 +6716,6 @@ func (c *Client) sendGetTrialGrant(ctx context.Context, params GetTrialGrantPara
 
 	stage = "DecodeResponse"
 	result, err := decodeGetTrialGrantResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// GetUsageChargeBreakdown invokes get-usage-charge-breakdown operation.
-//
-// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-// source splits once paid; items not yet settled are evaluated against the historical rate and account
-// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-// `unpriced` with null amounts rather than zero.
-//
-// Open to the owner of the billing account that covers `occurred_at` and to members of the
-// subscription's project with the project permission `billing:finance.manage` when that project is
-// currently assigned to the same account.
-//
-// Refused with:
-//
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-//     subscription item is not metered, `occurred_at` is outside the item's active service period or
-//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-//     `duration_seconds` is given for a non-duration meter;
-//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-//
-// QUERY /api/v1/usage-charges:breakdown
-func (c *Client) GetUsageChargeBreakdown(ctx context.Context, request *UsageChargeBreakdownRequest) (*UsageChargeBreakdown, error) {
-	res, err := c.sendGetUsageChargeBreakdown(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendGetUsageChargeBreakdown(ctx context.Context, request *UsageChargeBreakdownRequest) (res *UsageChargeBreakdown, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-usage-charge-breakdown"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/api/v1/usage-charges:breakdown"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetUsageChargeBreakdownOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/usage-charges:breakdown"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "QUERY", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeGetUsageChargeBreakdownRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, GetUsageChargeBreakdownOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeGetUsageChargeBreakdownResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15051,148 +15053,6 @@ func (c *Client) sendPreviewCancellation(ctx context.Context, request *Cancellat
 	return result, nil
 }
 
-// PreviewCheckoutSession invokes preview-checkout-session operation.
-//
-// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
-// invoice if it were completed now, returned as a session that is not saved: it has no `id`, and
-// nothing is ordered, reserved or redeemed. Use it to show prices before buying; the service that
-// sells a resource creates the session for its purchase or change, and you create renewal sessions
-// here.
-//
-// With `billing_account_id` the preview is for that billing account: its currency, account discounts,
-// tax, funds and free trial grants apply, changes and renewals use the account currently paying for
-// each subscription, and an access token is required. The account must be yours or currently pay for a
-// project you are a member of. Without it, a purchase is priced in `currency` for anyone, signed in or
-// not: no account discount, funds or trial grant apply, and tax that would be added is included only
-// for `address`.
-//
-// A promotion code is evaluated without being applied; conditions that depend on the account, such as
-// a first purchase, are checked only with an account and otherwise reported as `unverified`. An
-// invalid or inapplicable code or trial grant fails the request. Future usage of metered prices is
-// estimated with `estimate-usage`.
-//
-// QUERY /api/v1/checkout-sessions:preview
-func (c *Client) PreviewCheckoutSession(ctx context.Context, request *CheckoutSessionPreviewRequest) (*CheckoutSession, error) {
-	res, err := c.sendPreviewCheckoutSession(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendPreviewCheckoutSession(ctx context.Context, request *CheckoutSessionPreviewRequest) (res *CheckoutSession, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("preview-checkout-session"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/api/v1/checkout-sessions:preview"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, PreviewCheckoutSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/checkout-sessions:preview"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "QUERY", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodePreviewCheckoutSessionRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:AccessTokenAuth"
-			switch err := c.securityAccessTokenAuth(ctx, PreviewCheckoutSessionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{},
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodePreviewCheckoutSessionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // PreviewInvoicePayment invokes preview-invoice-payment operation.
 //
 // What paying this invoice now would take from credit grants, from the balance and, for the rest, from
@@ -15375,16 +15235,25 @@ func (c *Client) sendPreviewInvoicePayment(ctx context.Context, params PreviewIn
 // Nothing is canceled or refunded. Open to the owner of the order's billing account and to members of
 // its project.
 //
-// GET /api/v1/orders/{orderId}:previewRefund
-func (c *Client) PreviewOrderRefund(ctx context.Context, params PreviewOrderRefundParams) (*OrderRefundPreview, error) {
-	res, err := c.sendPreviewOrderRefund(ctx, params)
+// QUERY /api/v1/orders/{orderId}:previewRefund
+func (c *Client) PreviewOrderRefund(ctx context.Context, request *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error) {
+	res, err := c.sendPreviewOrderRefund(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendPreviewOrderRefund(ctx context.Context, params PreviewOrderRefundParams) (res *OrderRefundPreview, err error) {
+func (c *Client) sendPreviewOrderRefund(ctx context.Context, request *OrderRefundPreviewRequest, params PreviewOrderRefundParams) (res *OrderRefundPreview, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("preview-order-refund"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.URLTemplateKey.String("/api/v1/orders/{orderId}:previewRefund"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -15441,40 +15310,13 @@ func (c *Client) sendPreviewOrderRefund(ctx context.Context, params PreviewOrder
 	pathParts[2] = ":previewRefund"
 	uri.AddPathParts(u, pathParts[:]...)
 
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "order_item_ids" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "order_item_ids",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.OrderItemIds != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.OrderItemIds {
-						if err := func() error {
-							return e.EncodeValue(conv.UUIDToString(item))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
+	r, err := ht.NewRequest(ctx, "QUERY", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePreviewOrderRefundRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -15541,12 +15383,12 @@ func (c *Client) sendPreviewOrderRefund(ctx context.Context, params PreviewOrder
 // `gateway_amount` above zero instead of an error.
 //
 // QUERY /api/v1/payments:preview
-func (c *Client) PreviewPayTogether(ctx context.Context, request *PayTogetherRequest) (*PaymentPreview, error) {
+func (c *Client) PreviewPayTogether(ctx context.Context, request *PayTogetherPreviewRequest) (*PaymentPreview, error) {
 	res, err := c.sendPreviewPayTogether(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendPreviewPayTogether(ctx context.Context, request *PayTogetherRequest) (res *PaymentPreview, err error) {
+func (c *Client) sendPreviewPayTogether(ctx context.Context, request *PayTogetherPreviewRequest) (res *PaymentPreview, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -15667,25 +15509,16 @@ func (c *Client) sendPreviewPayTogether(ctx context.Context, request *PayTogethe
 // available balance. Nothing is created or reserved. Fails when a selected source has no refund route
 // or its original processing cost is not yet known.
 //
-// QUERY /api/v1/withdrawals:preview
-func (c *Client) PreviewWithdrawal(ctx context.Context, request *WithdrawalPreviewRequest) (*WithdrawalPreview, error) {
-	res, err := c.sendPreviewWithdrawal(ctx, request)
+// GET /api/v1/withdrawals:preview
+func (c *Client) PreviewWithdrawal(ctx context.Context, params PreviewWithdrawalParams) (*WithdrawalPreview, error) {
+	res, err := c.sendPreviewWithdrawal(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendPreviewWithdrawal(ctx context.Context, request *WithdrawalPreviewRequest) (res *WithdrawalPreview, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
+func (c *Client) sendPreviewWithdrawal(ctx context.Context, params PreviewWithdrawalParams) (res *WithdrawalPreview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("preview-withdrawal"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/api/v1/withdrawals:preview"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -15723,13 +15556,45 @@ func (c *Client) sendPreviewWithdrawal(ctx context.Context, request *WithdrawalP
 	pathParts[0] = "/api/v1/withdrawals:preview"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "billing_account_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "billing_account_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.Int64ToString(params.BillingAccountID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "amount" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "amount",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Amount.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "QUERY", u)
+	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodePreviewWithdrawalRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -15781,6 +15646,150 @@ func (c *Client) sendPreviewWithdrawal(ctx context.Context, request *WithdrawalP
 
 	stage = "DecodeResponse"
 	result, err := decodePreviewWithdrawalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// QueryQuotes invokes query-quotes operation.
+//
+// Calculates one or more stateless quotes in a single consistent snapshot for proposed purchases,
+// changes of your subscriptions or their renewal, including immediate checkout amounts, renewal
+// amounts, account funding and metered admission thresholds. Nothing is saved, ordered, reserved or
+// redeemed.
+//
+// Provide either `billing_account_id` or `currency`. With `billing_account_id` the quotes are for that
+// billing account: its currency, account discounts, tax, funds, allowance-waived metered admission and
+// free trial grants apply, changes and renewals use the account currently paying for each
+// subscription, and an access token is required. The account must be yours or currently pay for a
+// project you are a member of. Without it, purchases are priced in `currency` for anyone, signed in or
+// not: no account discount, funds, metered admission threshold or trial grant apply, and tax that
+// would be added is included only for `address`.
+//
+// Each entry in `quotes` is evaluated independently at the same instant, and returned in `items` in
+// request order. Per-quote business errors (such as an invalid promotion code, inapplicable trial
+// grant or unavailable price) are returned on that entry's `error` field without failing valid sibling
+// quotes. Promotion code conditions that depend on the account, such as a first purchase, are checked
+// only with an account and otherwise reported as `unverified`. Future usage of metered prices is
+// estimated with `estimate-usage`.
+//
+// QUERY /api/v1/quotes
+func (c *Client) QueryQuotes(ctx context.Context, request *QuoteBatchRequest) (*QuoteBatch, error) {
+	res, err := c.sendQueryQuotes(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendQueryQuotes(ctx context.Context, request *QuoteBatchRequest) (res *QuoteBatch, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-quotes"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/quotes"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryQuotesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/quotes"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeQueryQuotesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, QueryQuotesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{},
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeQueryQuotesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

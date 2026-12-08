@@ -14,6 +14,9 @@ var (
 	rn19AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
+	rn30AllowedHeaders = map[string]string{
+		"QUERY": "Content-Type",
+	}
 	rn8AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
@@ -23,7 +26,7 @@ var (
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn34AllowedHeaders = map[string]string{
+	rn33AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 	}
 	rn17AllowedHeaders = map[string]string{
@@ -46,7 +49,7 @@ var (
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn29AllowedHeaders = map[string]string{
+	rn27AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
@@ -57,22 +60,21 @@ var (
 	rn16AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn27AllowedHeaders = map[string]string{
+	rn25AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn11AllowedHeaders = map[string]string{
-		"GET":   "Authorization",
 		"POST":  "Authorization,Content-Type",
 		"QUERY": "Authorization,Content-Type",
-	}
-	rn23AllowedHeaders = map[string]string{
-		"GET": "Authorization",
 	}
 	rn14AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn15AllowedHeaders = map[string]string{
 		"POST": "Authorization",
+	}
+	rn31AllowedHeaders = map[string]string{
+		"GET": "Authorization",
 	}
 )
 
@@ -163,9 +165,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 
-			case 'i': // Prefix: "invitations/by-token"
+			case 'i': // Prefix: "invitations:lookup"
 
-				if l := len("invitations/by-token"); len(elem) >= l && elem[0:l] == "invitations/by-token" {
+				if l := len("invitations:lookup"); len(elem) >= l && elem[0:l] == "invitations:lookup" {
 					elem = elem[l:]
 				} else {
 					break
@@ -174,12 +176,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				if len(elem) == 0 {
 					// Leaf node.
 					switch r.Method {
-					case "GET":
-						s.handlePreviewInvitationByTokenRequest([0]string{}, elemIsEscaped, w, r)
+					case "QUERY":
+						s.handleLookupInvitationRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET",
-							allowedHeaders: nil,
+							allowedMethods: "QUERY",
+							allowedHeaders: rn30AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -306,7 +308,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE",
-										allowedHeaders: rn34AllowedHeaders,
+										allowedHeaders: rn33AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -545,7 +547,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,GET,PATCH",
-										allowedHeaders: rn29AllowedHeaders,
+										allowedHeaders: rn27AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "application/json",
 									})
@@ -661,7 +663,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn27AllowedHeaders,
+									allowedHeaders: rn25AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -682,15 +684,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					if len(elem) == 0 {
 						switch r.Method {
-						case "GET":
-							s.handleListProjectsRequest([0]string{}, elemIsEscaped, w, r)
 						case "POST":
 							s.handleCreateProjectRequest([0]string{}, elemIsEscaped, w, r)
 						case "QUERY":
 							s.handleSearchProjectsRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET,POST,QUERY",
+								allowedMethods: "POST,QUERY",
 								allowedHeaders: rn11AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
@@ -708,48 +708,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'b': // Prefix: "by-slug/"
-							origElem := elem
-							if l := len("by-slug/"); len(elem) >= l && elem[0:l] == "by-slug/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "slug"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[0] = elem
-							elem = ""
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleGetProjectBySlugRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn23AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-							elem = origElem
-						}
 						// Param: "projectId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
@@ -804,6 +762,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupProjectRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn31AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
 						}
 
 					}
@@ -969,9 +952,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					}
 				}
 
-			case 'i': // Prefix: "invitations/by-token"
+			case 'i': // Prefix: "invitations:lookup"
 
-				if l := len("invitations/by-token"); len(elem) >= l && elem[0:l] == "invitations/by-token" {
+				if l := len("invitations:lookup"); len(elem) >= l && elem[0:l] == "invitations:lookup" {
 					elem = elem[l:]
 				} else {
 					break
@@ -980,12 +963,12 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				if len(elem) == 0 {
 					// Leaf node.
 					switch method {
-					case "GET":
-						r.name = PreviewInvitationByTokenOperation
-						r.summary = "Preview an invitation by its token"
-						r.operationID = "preview-invitation-by-token"
+					case "QUERY":
+						r.name = LookupInvitationOperation
+						r.summary = "Look up an invitation by its token"
+						r.operationID = "lookup-invitation"
 						r.operationGroup = ""
-						r.pathPattern = "/account/v1/invitations/by-token"
+						r.pathPattern = "/account/v1/invitations:lookup"
 						r.args = args
 						r.count = 0
 						return r, true
@@ -1525,15 +1508,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					if len(elem) == 0 {
 						switch method {
-						case "GET":
-							r.name = ListProjectsOperation
-							r.summary = "List the projects the caller belongs to"
-							r.operationID = "list-projects"
-							r.operationGroup = ""
-							r.pathPattern = "/account/v1/projects"
-							r.args = args
-							r.count = 0
-							return r, true
 						case "POST":
 							r.name = CreateProjectOperation
 							r.summary = "Create a project"
@@ -1565,46 +1539,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'b': // Prefix: "by-slug/"
-							origElem := elem
-							if l := len("by-slug/"); len(elem) >= l && elem[0:l] == "by-slug/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "slug"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[0] = elem
-							elem = ""
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = GetProjectBySlugOperation
-									r.summary = "Get a project by its slug"
-									r.operationID = "get-project-by-slug"
-									r.operationGroup = ""
-									r.pathPattern = "/account/v1/projects/by-slug/{slug}"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-							elem = origElem
-						}
 						// Param: "projectId"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
@@ -1655,6 +1589,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								}
 							}
 
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupProjectOperation
+								r.summary = "Look up a project by its slug"
+								r.operationID = "lookup-project"
+								r.operationGroup = ""
+								r.pathPattern = "/account/v1/projects:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
 						}
 
 					}

@@ -20,8 +20,8 @@ type Handler interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per
 	// request.
 	//
-	// GET /api/v1/douyin/users:batchGetHistory
-	BatchGetDouyinUsersHistory(ctx context.Context, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error)
+	// QUERY /api/v1/douyin/users:batchGetHistory
+	BatchGetDouyinUsersHistory(ctx context.Context, req *BatchGetDouyinUsersHistoryRequest, params BatchGetDouyinUsersHistoryParams) (*AccountHistoryBatchResponse, error)
 	// BatchGetDouyinXingtuCreators implements batch-get-douyin-xingtu-creators operation.
 	//
 	// A Douyin creator's profile on Xingtu by Xingtu creator ID: name, avatar, location, gender, followers
@@ -34,8 +34,8 @@ type Handler interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per
 	// request.
 	//
-	// GET /api/v1/douyin/xingtu/creators:batchGet
-	BatchGetDouyinXingtuCreators(ctx context.Context, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error)
+	// QUERY /api/v1/douyin/xingtu/creators:batchGet
+	BatchGetDouyinXingtuCreators(ctx context.Context, req *BatchGetDouyinXingtuCreatorsRequest, params BatchGetDouyinXingtuCreatorsParams) (*CreatorBatchResponse, error)
 	// BatchGetXUsers implements batch-get-x-users operation.
 	//
 	// An account by handle or numeric ID, or up to 100 accounts by ID in one call: followers, following,
@@ -47,8 +47,8 @@ type Handler interface {
 	// Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per
 	// returned item with per-request minimum and cap rules.
 	//
-	// GET /api/v1/x/users:batchGet
-	BatchGetXUsers(ctx context.Context, params BatchGetXUsersParams) (*AccountBatchResponse, error)
+	// QUERY /api/v1/x/users:batchGet
+	BatchGetXUsers(ctx context.Context, req *BatchGetXUsersRequest, params BatchGetXUsersParams) (*AccountBatchResponse, error)
 	// CreateEnablement implements create-enablement operation.
 	//
 	// Enables OKData for the current project. Start in the Console. Queries are billed under the resulting
@@ -237,19 +237,6 @@ type Handler interface {
 	//
 	// GET /api/v1/douyin/index/keywords/{keyword}/audience
 	GetDouyinIndexKeywordAudience(ctx context.Context, params GetDouyinIndexKeywordAudienceParams) (*KeywordAudienceResponse, error)
-	// GetDouyinIndexKeywordsHistory implements get-douyin-index-keywords-history operation.
-	//
-	// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
-	// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
-	// one before and a year earlier in ext (view=full; null where the index has no figures for that
-	// period). Days the index has not published yet (usually the last one or two) are null. An index is
-	// the platform’s score, not a count. One item per keyword the index covers; others are left out.
-	// Give keywords or keyword.
-	//
-	// Requires an active OKData enablement. Metered per request.
-	//
-	// QUERY /api/v1/douyin/index/keywords/history
-	GetDouyinIndexKeywordsHistory(ctx context.Context, req GetDouyinIndexKeywordsHistoryRequest, params GetDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error)
 	// GetDouyinLiveRoom implements get-douyin-live-room operation.
 	//
 	// A Douyin live room right now, by its room number or live.douyin.com link: whether it is live, title,
@@ -3036,6 +3023,19 @@ type Handler interface {
 	//
 	// GET /api/v1/zhihu/questions/answers:lookup
 	LookupZhihuQuestionAnswers(ctx context.Context, params LookupZhihuQuestionAnswersParams) (*PostPageResponse, error)
+	// QueryDouyinIndexKeywordsHistory implements query-douyin-index-keywords-history operation.
+	//
+	// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
+	// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
+	// one before and a year earlier in ext (view=full; null where the index has no figures for that
+	// period). Days the index has not published yet (usually the last one or two) are null. An index is
+	// the platform’s score, not a count. One item per keyword the index covers; others are left out.
+	// Give keywords or keyword.
+	//
+	// Requires an active OKData enablement. Metered per request.
+	//
+	// QUERY /api/v1/douyin/index/keywords/history
+	QueryDouyinIndexKeywordsHistory(ctx context.Context, req QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (*KeywordHistoryListResponse, error)
 	// SearchAlibaba1688Products implements search-alibaba-1688-products operation.
 	//
 	// Search 1688, China's wholesale marketplace, by keyword: title, wholesale price, minimum order, units

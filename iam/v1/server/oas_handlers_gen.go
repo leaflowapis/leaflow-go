@@ -46,13 +46,13 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 // that do not resolve at all. Match the response against the request by id; the order is not
 // significant.
 //
-// POST /api/v1/members:batchGet
+// QUERY /api/v1/members:batchGet
 func (s *Server) handleBatchGetMembersRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-members"),
-		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/members:batchGet"),
 	}
 	// Add attributes from config.

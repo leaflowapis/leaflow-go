@@ -174,6 +174,37 @@ func (UnimplementedHandler) GetNodeRegistration(ctx context.Context, params GetN
 	return r, ht.ErrNotImplemented
 }
 
+// GetObservationBreakdown implements get-observation-breakdown operation.
+//
+// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
+//
+// GET /api/v1/observations/breakdown
+func (UnimplementedHandler) GetObservationBreakdown(ctx context.Context, params GetObservationBreakdownParams) (r *ObservationBreakdownResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetObservationMap implements get-observation-map operation.
+//
+// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+// global and regional probe maps can slice historical latency and availability by ASN without
+// additional requests.
+//
+// GET /api/v1/observations/map
+func (UnimplementedHandler) GetObservationMap(ctx context.Context, params GetObservationMapParams) (r *ObservationMapResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetObservationTimeseries implements get-observation-timeseries operation.
+//
+// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`), packet loss
+// rate (`0..1`), and success rate (`0..1`) across retained probe runs and scheduled monitors in the
+// current project.
+//
+// GET /api/v1/observations/timeseries
+func (UnimplementedHandler) GetObservationTimeseries(ctx context.Context, params GetObservationTimeseriesParams) (r *ObservationTimeseriesResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetProbeRun implements get-probe-run operation.
 //
 // Returns full run metadata, point-in-time node snapshots, recorded samples, and IP metadata.
@@ -258,37 +289,6 @@ func (UnimplementedHandler) PauseMonitor(ctx context.Context, params PauseMonito
 //
 // POST /api/v1/dispatches:preflight
 func (UnimplementedHandler) PreflightDispatch(ctx context.Context, req *CreateDispatchRequest) (r *PreflightDispatchResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// QueryObservationBreakdown implements query-observation-breakdown operation.
-//
-// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
-//
-// GET /api/v1/observations/breakdown
-func (UnimplementedHandler) QueryObservationBreakdown(ctx context.Context, params QueryObservationBreakdownParams) (r *ObservationBreakdownResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// QueryObservationMap implements query-observation-map operation.
-//
-// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
-// global and regional probe maps can slice historical latency and availability by ASN without
-// additional requests.
-//
-// GET /api/v1/observations/map
-func (UnimplementedHandler) QueryObservationMap(ctx context.Context, params QueryObservationMapParams) (r *ObservationMapResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// QueryObservationTimeseries implements query-observation-timeseries operation.
-//
-// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`), packet loss
-// rate (`0..1`), and success rate (`0..1`) across retained probe runs and scheduled monitors in the
-// current project.
-//
-// GET /api/v1/observations/timeseries
-func (UnimplementedHandler) QueryObservationTimeseries(ctx context.Context, params QueryObservationTimeseriesParams) (r *ObservationTimeseriesResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

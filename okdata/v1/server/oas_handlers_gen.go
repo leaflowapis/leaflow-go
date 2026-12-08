@@ -45,13 +45,13 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 // Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/users:batchGetHistory
+// QUERY /api/v1/douyin/users:batchGetHistory
 func (s *Server) handleBatchGetDouyinUsersHistoryRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-douyin-users-history"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/douyin/users:batchGetHistory"),
 	}
 	// Add attributes from config.
@@ -175,6 +175,21 @@ func (s *Server) handleBatchGetDouyinUsersHistoryRequest(args [0]string, argsEsc
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodeBatchGetDouyinUsersHistoryRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
 	var response *AccountHistoryBatchResponse
 	if m := s.cfg.Middleware; m != nil {
@@ -183,35 +198,19 @@ func (s *Server) handleBatchGetDouyinUsersHistoryRequest(args [0]string, argsEsc
 			OperationName:    BatchGetDouyinUsersHistoryOperation,
 			OperationSummary: "Douyin account growth (batch)",
 			OperationID:      "batch-get-douyin-users-history",
-			Body:             nil,
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
 					Name: "Idempotency-Key",
 					In:   "header",
 				}: params.IdempotencyKey,
-				{
-					Name: "ids",
-					In:   "query",
-				}: params.Ids,
-				{
-					Name: "window",
-					In:   "query",
-				}: params.Window,
-				{
-					Name: "view",
-					In:   "query",
-				}: params.View,
-				{
-					Name: "fields",
-					In:   "query",
-				}: params.Fields,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = struct{}
+			Request  = *BatchGetDouyinUsersHistoryRequest
 			Params   = BatchGetDouyinUsersHistoryParams
 			Response = *AccountHistoryBatchResponse
 		)
@@ -224,12 +223,12 @@ func (s *Server) handleBatchGetDouyinUsersHistoryRequest(args [0]string, argsEsc
 			mreq,
 			unpackBatchGetDouyinUsersHistoryParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchGetDouyinUsersHistory(ctx, params)
+				response, err = s.h.BatchGetDouyinUsersHistory(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchGetDouyinUsersHistory(ctx, params)
+		response, err = s.h.BatchGetDouyinUsersHistory(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -269,13 +268,13 @@ func (s *Server) handleBatchGetDouyinUsersHistoryRequest(args [0]string, argsEsc
 // Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/xingtu/creators:batchGet
+// QUERY /api/v1/douyin/xingtu/creators:batchGet
 func (s *Server) handleBatchGetDouyinXingtuCreatorsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-douyin-xingtu-creators"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/douyin/xingtu/creators:batchGet"),
 	}
 	// Add attributes from config.
@@ -399,6 +398,21 @@ func (s *Server) handleBatchGetDouyinXingtuCreatorsRequest(args [0]string, argsE
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodeBatchGetDouyinXingtuCreatorsRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
 	var response *CreatorBatchResponse
 	if m := s.cfg.Middleware; m != nil {
@@ -407,31 +421,19 @@ func (s *Server) handleBatchGetDouyinXingtuCreatorsRequest(args [0]string, argsE
 			OperationName:    BatchGetDouyinXingtuCreatorsOperation,
 			OperationSummary: "Douyin Xingtu creator profile (batch)",
 			OperationID:      "batch-get-douyin-xingtu-creators",
-			Body:             nil,
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
 					Name: "Idempotency-Key",
 					In:   "header",
 				}: params.IdempotencyKey,
-				{
-					Name: "ids",
-					In:   "query",
-				}: params.Ids,
-				{
-					Name: "view",
-					In:   "query",
-				}: params.View,
-				{
-					Name: "fields",
-					In:   "query",
-				}: params.Fields,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = struct{}
+			Request  = *BatchGetDouyinXingtuCreatorsRequest
 			Params   = BatchGetDouyinXingtuCreatorsParams
 			Response = *CreatorBatchResponse
 		)
@@ -444,12 +446,12 @@ func (s *Server) handleBatchGetDouyinXingtuCreatorsRequest(args [0]string, argsE
 			mreq,
 			unpackBatchGetDouyinXingtuCreatorsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchGetDouyinXingtuCreators(ctx, params)
+				response, err = s.h.BatchGetDouyinXingtuCreators(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchGetDouyinXingtuCreators(ctx, params)
+		response, err = s.h.BatchGetDouyinXingtuCreators(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -488,13 +490,13 @@ func (s *Server) handleBatchGetDouyinXingtuCreatorsRequest(args [0]string, argsE
 // Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per
 // returned item with per-request minimum and cap rules.
 //
-// GET /api/v1/x/users:batchGet
+// QUERY /api/v1/x/users:batchGet
 func (s *Server) handleBatchGetXUsersRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("batch-get-x-users"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/x/users:batchGet"),
 	}
 	// Add attributes from config.
@@ -618,6 +620,21 @@ func (s *Server) handleBatchGetXUsersRequest(args [0]string, argsEscaped bool, w
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodeBatchGetXUsersRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
 	var response *AccountBatchResponse
 	if m := s.cfg.Middleware; m != nil {
@@ -626,31 +643,19 @@ func (s *Server) handleBatchGetXUsersRequest(args [0]string, argsEscaped bool, w
 			OperationName:    BatchGetXUsersOperation,
 			OperationSummary: "X account profile (batch)",
 			OperationID:      "batch-get-x-users",
-			Body:             nil,
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
 					Name: "Idempotency-Key",
 					In:   "header",
 				}: params.IdempotencyKey,
-				{
-					Name: "ids",
-					In:   "query",
-				}: params.Ids,
-				{
-					Name: "view",
-					In:   "query",
-				}: params.View,
-				{
-					Name: "fields",
-					In:   "query",
-				}: params.Fields,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = struct{}
+			Request  = *BatchGetXUsersRequest
 			Params   = BatchGetXUsersParams
 			Response = *AccountBatchResponse
 		)
@@ -663,12 +668,12 @@ func (s *Server) handleBatchGetXUsersRequest(args [0]string, argsEscaped bool, w
 			mreq,
 			unpackBatchGetXUsersParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchGetXUsers(ctx, params)
+				response, err = s.h.BatchGetXUsers(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchGetXUsers(ctx, params)
+		response, err = s.h.BatchGetXUsers(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -4767,228 +4772,6 @@ func (s *Server) handleGetDouyinIndexKeywordAudienceRequest(args [1]string, args
 	}
 
 	if err := encodeGetDouyinIndexKeywordAudienceResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleGetDouyinIndexKeywordsHistoryRequest handles get-douyin-index-keywords-history operation.
-//
-// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
-// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
-// one before and a year earlier in ext (view=full; null where the index has no figures for that
-// period). Days the index has not published yet (usually the last one or two) are null. An index is
-// the platform’s score, not a count. One item per keyword the index covers; others are left out.
-// Give keywords or keyword.
-//
-// Requires an active OKData enablement. Metered per request.
-//
-// QUERY /api/v1/douyin/index/keywords/history
-func (s *Server) handleGetDouyinIndexKeywordsHistoryRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-douyin-index-keywords-history"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/douyin/index/keywords/history"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetDouyinIndexKeywordsHistoryOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: GetDouyinIndexKeywordsHistoryOperation,
-			ID:   "get-douyin-index-keywords-history",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetDouyinIndexKeywordsHistoryOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeGetDouyinIndexKeywordsHistoryParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeGetDouyinIndexKeywordsHistoryRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *KeywordHistoryListResponse
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    GetDouyinIndexKeywordsHistoryOperation,
-			OperationSummary: "Douyin index: keyword trends",
-			OperationID:      "get-douyin-index-keywords-history",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = GetDouyinIndexKeywordsHistoryRequest
-			Params   = GetDouyinIndexKeywordsHistoryParams
-			Response = *KeywordHistoryListResponse
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackGetDouyinIndexKeywordsHistoryParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetDouyinIndexKeywordsHistory(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.GetDouyinIndexKeywordsHistory(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeGetDouyinIndexKeywordsHistoryResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -64148,6 +63931,228 @@ func (s *Server) handleLookupZhihuQuestionAnswersRequest(args [0]string, argsEsc
 	}
 
 	if err := encodeLookupZhihuQuestionAnswersResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleQueryDouyinIndexKeywordsHistoryRequest handles query-douyin-index-keywords-history operation.
+//
+// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
+// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
+// one before and a year earlier in ext (view=full; null where the index has no figures for that
+// period). Days the index has not published yet (usually the last one or two) are null. An index is
+// the platform’s score, not a count. One item per keyword the index covers; others are left out.
+// Give keywords or keyword.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/douyin/index/keywords/history
+func (s *Server) handleQueryDouyinIndexKeywordsHistoryRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-douyin-index-keywords-history"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRouteKey.String("/api/v1/douyin/index/keywords/history"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), QueryDouyinIndexKeywordsHistoryOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: QueryDouyinIndexKeywordsHistoryOperation,
+			ID:   "query-douyin-index-keywords-history",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, QueryDouyinIndexKeywordsHistoryOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeQueryDouyinIndexKeywordsHistoryParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeQueryDouyinIndexKeywordsHistoryRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *KeywordHistoryListResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    QueryDouyinIndexKeywordsHistoryOperation,
+			OperationSummary: "Douyin index: keyword trends",
+			OperationID:      "query-douyin-index-keywords-history",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = QueryDouyinIndexKeywordsHistoryRequest
+			Params   = QueryDouyinIndexKeywordsHistoryParams
+			Response = *KeywordHistoryListResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackQueryDouyinIndexKeywordsHistoryParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.QueryDouyinIndexKeywordsHistory(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.QueryDouyinIndexKeywordsHistory(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeQueryDouyinIndexKeywordsHistoryResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

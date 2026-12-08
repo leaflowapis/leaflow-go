@@ -678,239 +678,7 @@ func (s *Server) handleApprovePrivilegeRequestRequest(args [1]string, argsEscape
 	}
 }
 
-// handleCallMcpToolRequest handles call-mcp-tool operation.
-//
-// Calls one tool of one of the caller's servers on the machine and returns its MCP `CallToolResult`. A
-// tool that reports an error, with `isError`, is a successful request. A tool whose name cannot appear
-// in a path is called with `send-mcp-request`. Neither the arguments nor the result is hidden from the
-// platform. Requires `fleet:machines.login` on the machine.
-//
-// Fails as sending a request does, and with `MCP_REQUEST_FAILED` when the server answers with a
-// JSON-RPC error, such as for a tool it does not offer or arguments it does not accept, with the
-// error's `metadata.code` and `metadata.message`.
-//
-// Deprecated: schema marks this operation as deprecated.
-//
-// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call
-func (s *Server) handleCallMcpToolRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("call-mcp-tool"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), CallMcpToolOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: CallMcpToolOperation,
-			ID:   "call-mcp-tool",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, CallMcpToolOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeCallMcpToolParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeCallMcpToolRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *CallMcpToolResponse
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    CallMcpToolOperation,
-			OperationSummary: "Call an MCP tool",
-			OperationID:      "call-mcp-tool",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "machineId",
-					In:   "path",
-				}: params.MachineId,
-				{
-					Name: "serverName",
-					In:   "path",
-				}: params.ServerName,
-				{
-					Name: "toolName",
-					In:   "path",
-				}: params.ToolName,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = *CallMcpToolRequest
-			Params   = CallMcpToolParams
-			Response = *CallMcpToolResponse
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackCallMcpToolParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CallMcpTool(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.CallMcpTool(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeCallMcpToolResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleCallToolRequest handles callTool operation.
+// handleCallToolRequest handles call-tool operation.
 //
 // Uses the same current permissions, directory account and graphical session as list-tools. Listing is
 // not a precondition: callers may use a previously discovered tool name, and this operation never
@@ -930,7 +698,7 @@ func (s *Server) handleCallToolRequest(args [1]string, argsEscaped bool, w http.
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("callTool"),
+		otelogen.OperationID("call-tool"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.HTTPRouteKey.String("/api/v1/machines/{machineId}/tools:call"),
 	}
@@ -994,7 +762,7 @@ func (s *Server) handleCallToolRequest(args [1]string, argsEscaped bool, w http.
 		err          error
 		opErrContext = ogenerrors.OperationContext{
 			Name: CallToolOperation,
-			ID:   "callTool",
+			ID:   "call-tool",
 		}
 	)
 	{
@@ -1077,7 +845,7 @@ func (s *Server) handleCallToolRequest(args [1]string, argsEscaped bool, w http.
 			Context:          ctx,
 			OperationName:    CallToolOperation,
 			OperationSummary: "Call a live builtin or external MCP tool",
-			OperationID:      "callTool",
+			OperationID:      "call-tool",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -16258,7 +16026,7 @@ func (s *Server) handleListToolsRequest(args [1]string, argsEscaped bool, w http
 	}
 }
 
-// handlePollToolActivitiesRequest handles pollToolActivities operation.
+// handlePollToolActivitiesRequest handles poll-tool-activities operation.
 //
 // Checks current session viewing permission for each request and again before returning events.
 // Subscribes only while this request is pending, returning on the first batch or after at most 20 idle
@@ -16272,7 +16040,7 @@ func (s *Server) handlePollToolActivitiesRequest(args [1]string, argsEscaped boo
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("pollToolActivities"),
+		otelogen.OperationID("poll-tool-activities"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.HTTPRouteKey.String("/api/v1/sessions/{sessionId}/tool-activities"),
 	}
@@ -16336,7 +16104,7 @@ func (s *Server) handlePollToolActivitiesRequest(args [1]string, argsEscaped boo
 		err          error
 		opErrContext = ogenerrors.OperationContext{
 			Name: PollToolActivitiesOperation,
-			ID:   "pollToolActivities",
+			ID:   "poll-tool-activities",
 		}
 	)
 	{
@@ -16404,7 +16172,7 @@ func (s *Server) handlePollToolActivitiesRequest(args [1]string, argsEscaped boo
 			Context:          ctx,
 			OperationName:    PollToolActivitiesOperation,
 			OperationSummary: "Receive live tool activity for an authorized session",
-			OperationID:      "pollToolActivities",
+			OperationID:      "poll-tool-activities",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{

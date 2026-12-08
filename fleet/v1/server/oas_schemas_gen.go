@@ -340,74 +340,6 @@ func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
-// Ref: #/components/schemas/CallMcpToolRequest
-type CallMcpToolRequest struct {
-	// The tool's arguments, as its `input_schema` describes them.
-	Arguments OptCallMcpToolRequestArguments `json:"arguments"`
-	// How long to wait for the result.
-	TimeoutSeconds OptInt64 `json:"timeout_seconds"`
-}
-
-// GetArguments returns the value of Arguments.
-func (s *CallMcpToolRequest) GetArguments() OptCallMcpToolRequestArguments {
-	return s.Arguments
-}
-
-// GetTimeoutSeconds returns the value of TimeoutSeconds.
-func (s *CallMcpToolRequest) GetTimeoutSeconds() OptInt64 {
-	return s.TimeoutSeconds
-}
-
-// SetArguments sets the value of Arguments.
-func (s *CallMcpToolRequest) SetArguments(val OptCallMcpToolRequestArguments) {
-	s.Arguments = val
-}
-
-// SetTimeoutSeconds sets the value of TimeoutSeconds.
-func (s *CallMcpToolRequest) SetTimeoutSeconds(val OptInt64) {
-	s.TimeoutSeconds = val
-}
-
-// The tool's arguments, as its `input_schema` describes them.
-type CallMcpToolRequestArguments map[string]jx.Raw
-
-func (s *CallMcpToolRequestArguments) init() CallMcpToolRequestArguments {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/CallMcpToolResponse
-type CallMcpToolResponse struct {
-	// The tool's MCP `CallToolResult`, with `content`, `structuredContent` and `isError`.
-	Result CallMcpToolResponseResult `json:"result"`
-}
-
-// GetResult returns the value of Result.
-func (s *CallMcpToolResponse) GetResult() CallMcpToolResponseResult {
-	return s.Result
-}
-
-// SetResult sets the value of Result.
-func (s *CallMcpToolResponse) SetResult(val CallMcpToolResponseResult) {
-	s.Result = val
-}
-
-// The tool's MCP `CallToolResult`, with `content`, `structuredContent` and `isError`.
-type CallMcpToolResponseResult map[string]jx.Raw
-
-func (s *CallMcpToolResponseResult) init() CallMcpToolResponseResult {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
 // Ref: #/components/schemas/CallToolRequest
 type CallToolRequest struct {
 	ClientInstanceID uuid.UUID `json:"client_instance_id"`
@@ -6884,52 +6816,6 @@ func (o OptBool) Get() (v bool, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBool) Or(d bool) bool {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCallMcpToolRequestArguments returns new OptCallMcpToolRequestArguments with value set to v.
-func NewOptCallMcpToolRequestArguments(v CallMcpToolRequestArguments) OptCallMcpToolRequestArguments {
-	return OptCallMcpToolRequestArguments{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCallMcpToolRequestArguments is optional CallMcpToolRequestArguments.
-type OptCallMcpToolRequestArguments struct {
-	Value CallMcpToolRequestArguments
-	Set   bool
-}
-
-// IsSet returns true if OptCallMcpToolRequestArguments was set.
-func (o OptCallMcpToolRequestArguments) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCallMcpToolRequestArguments) Reset() {
-	var v CallMcpToolRequestArguments
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCallMcpToolRequestArguments) SetTo(v CallMcpToolRequestArguments) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCallMcpToolRequestArguments) Get() (v CallMcpToolRequestArguments, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCallMcpToolRequestArguments) Or(d CallMcpToolRequestArguments) CallMcpToolRequestArguments {
 	if v, ok := o.Get(); ok {
 		return v
 	}

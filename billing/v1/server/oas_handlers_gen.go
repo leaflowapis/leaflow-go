@@ -33,22 +33,22 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 	return c.ResponseWriter
 }
 
-// handleBatchGetUsageChargeBreakdownsRequest handles batch-get-usage-charge-breakdowns operation.
+// handleBatchBreakdownUsageChargesRequest handles batch-breakdown-usage-charges operation.
 //
 // Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in
 // total) in a single read-only snapshot, returning one outcome per request in request order, including
 // per-entry errors. Nothing is stored or charged. Each entry follows the same pricing, allowance,
-// discount, tax, and funding rules as `get-usage-charge-breakdown` and is authorized independently.
+// discount, tax, and funding rules as `breakdown-usage-charges` and is authorized independently.
 //
 // Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty,
 // exceeds 100 entries, or contains more than 1000 total measured items across the batch.
 //
 // QUERY /api/v1/usage-charges:batchBreakdown
-func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleBatchBreakdownUsageChargesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-get-usage-charge-breakdowns"),
+		otelogen.OperationID("batch-breakdown-usage-charges"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/usage-charges:batchBreakdown"),
 	}
@@ -56,7 +56,7 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchGetUsageChargeBreakdownsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchBreakdownUsageChargesOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -111,15 +111,15 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: BatchGetUsageChargeBreakdownsOperation,
-			ID:   "batch-get-usage-charge-breakdowns",
+			Name: BatchBreakdownUsageChargesOperation,
+			ID:   "batch-breakdown-usage-charges",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, BatchGetUsageChargeBreakdownsOperation, r)
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, BatchBreakdownUsageChargesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -163,7 +163,7 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeBatchGetUsageChargeBreakdownsRequest(r)
+	request, rawBody, close, err := s.decodeBatchBreakdownUsageChargesRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -183,9 +183,9 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    BatchGetUsageChargeBreakdownsOperation,
+			OperationName:    BatchBreakdownUsageChargesOperation,
 			OperationSummary: "Batch break down usage charges",
-			OperationID:      "batch-get-usage-charge-breakdowns",
+			OperationID:      "batch-breakdown-usage-charges",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -206,12 +206,12 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchGetUsageChargeBreakdowns(ctx, request)
+				response, err = s.h.BatchBreakdownUsageCharges(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchGetUsageChargeBreakdowns(ctx, request)
+		response, err = s.h.BatchBreakdownUsageCharges(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -230,7 +230,224 @@ func (s *Server) handleBatchGetUsageChargeBreakdownsRequest(args [0]string, args
 		return
 	}
 
-	if err := encodeBatchGetUsageChargeBreakdownsResponse(response, w, span); err != nil {
+	if err := encodeBatchBreakdownUsageChargesResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleBreakdownUsageChargesRequest handles breakdown-usage-charges operation.
+//
+// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
+// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
+// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
+// source splits once paid; items not yet settled are evaluated against the historical rate and account
+// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
+// `unpriced` with null amounts rather than zero.
+//
+// Open to the owner of the billing account that covers `occurred_at` and to members of the
+// subscription's project with the project permission `billing:finance.manage` when that project is
+// currently assigned to the same account.
+//
+// Refused with:
+//
+//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
+//     subscription item is not metered, `occurred_at` is outside the item's active service period or
+//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
+//     `duration_seconds` is given for a non-duration meter;
+//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+//
+// QUERY /api/v1/usage-charges:breakdown
+func (s *Server) handleBreakdownUsageChargesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("breakdown-usage-charges"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRouteKey.String("/api/v1/usage-charges:breakdown"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), BreakdownUsageChargesOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: BreakdownUsageChargesOperation,
+			ID:   "breakdown-usage-charges",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, BreakdownUsageChargesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "AccessTokenAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:AccessTokenAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeBreakdownUsageChargesRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *UsageChargeBreakdown
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    BreakdownUsageChargesOperation,
+			OperationSummary: "Break down usage charges",
+			OperationID:      "breakdown-usage-charges",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			Raw:              r,
+		}
+
+		type (
+			Request  = *UsageChargeBreakdownRequest
+			Params   = struct{}
+			Response = *UsageChargeBreakdown
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.BreakdownUsageCharges(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.BreakdownUsageCharges(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeBreakdownUsageChargesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8074,223 +8291,6 @@ func (s *Server) handleGetTrialGrantRequest(args [1]string, argsEscaped bool, w 
 	}
 
 	if err := encodeGetTrialGrantResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleGetUsageChargeBreakdownRequest handles get-usage-charge-breakdown operation.
-//
-// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per
-// item and in total. Nothing is stored or charged. Settled items return the recorded window's unit
-// rate and allowance coverage; invoiced items also include finalized discounts, tax, and net payment
-// source splits once paid; items not yet settled are evaluated against the historical rate and account
-// discounts effective at `occurred_at`. Items that had no effective rate at `occurred_at` return
-// `unpriced` with null amounts rather than zero.
-//
-// Open to the owner of the billing account that covers `occurred_at` and to members of the
-// subscription's project with the project permission `billing:finance.manage` when that project is
-// currently assigned to the same account.
-//
-// Refused with:
-//
-//   - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the
-//     subscription item is not metered, `occurred_at` is outside the item's active service period or
-//     project assignment, a duration exceeds 31 days or crosses a rate-rule or discount boundary, or
-//     `duration_seconds` is given for a non-duration meter;
-//   - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-//
-// QUERY /api/v1/usage-charges:breakdown
-func (s *Server) handleGetUsageChargeBreakdownRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-usage-charge-breakdown"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/usage-charges:breakdown"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetUsageChargeBreakdownOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: GetUsageChargeBreakdownOperation,
-			ID:   "get-usage-charge-breakdown",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, GetUsageChargeBreakdownOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeGetUsageChargeBreakdownRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *UsageChargeBreakdown
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    GetUsageChargeBreakdownOperation,
-			OperationSummary: "Break down usage charges",
-			OperationID:      "get-usage-charge-breakdown",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *UsageChargeBreakdownRequest
-			Params   = struct{}
-			Response = *UsageChargeBreakdown
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetUsageChargeBreakdown(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.GetUsageChargeBreakdown(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeGetUsageChargeBreakdownResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -16997,223 +16997,6 @@ func (s *Server) handlePreviewCancellationRequest(args [0]string, argsEscaped bo
 	}
 }
 
-// handlePreviewCheckoutSessionRequest handles preview-checkout-session operation.
-//
-// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would
-// invoice if it were completed now, returned as a session that is not saved: it has no `id`, and
-// nothing is ordered, reserved or redeemed. Use it to show prices before buying; the service that
-// sells a resource creates the session for its purchase or change, and you create renewal sessions
-// here.
-//
-// With `billing_account_id` the preview is for that billing account: its currency, account discounts,
-// tax, funds and free trial grants apply, changes and renewals use the account currently paying for
-// each subscription, and an access token is required. The account must be yours or currently pay for a
-// project you are a member of. Without it, a purchase is priced in `currency` for anyone, signed in or
-// not: no account discount, funds or trial grant apply, and tax that would be added is included only
-// for `address`.
-//
-// A promotion code is evaluated without being applied; conditions that depend on the account, such as
-// a first purchase, are checked only with an account and otherwise reported as `unverified`. An
-// invalid or inapplicable code or trial grant fails the request. Future usage of metered prices is
-// estimated with `estimate-usage`.
-//
-// QUERY /api/v1/checkout-sessions:preview
-func (s *Server) handlePreviewCheckoutSessionRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("preview-checkout-session"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/checkout-sessions:preview"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), PreviewCheckoutSessionOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: PreviewCheckoutSessionOperation,
-			ID:   "preview-checkout-session",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAccessTokenAuth(ctx, PreviewCheckoutSessionOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "AccessTokenAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:AccessTokenAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{},
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodePreviewCheckoutSessionRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *CheckoutSession
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    PreviewCheckoutSessionOperation,
-			OperationSummary: "Preview a Checkout Session",
-			OperationID:      "preview-checkout-session",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *CheckoutSessionPreviewRequest
-			Params   = struct{}
-			Response = *CheckoutSession
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PreviewCheckoutSession(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.PreviewCheckoutSession(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodePreviewCheckoutSessionResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handlePreviewInvoicePaymentRequest handles preview-invoice-payment operation.
 //
 // What paying this invoice now would take from credit grants, from the balance and, for the rest, from
@@ -17434,13 +17217,13 @@ func (s *Server) handlePreviewInvoicePaymentRequest(args [1]string, argsEscaped 
 // Nothing is canceled or refunded. Open to the owner of the order's billing account and to members of
 // its project.
 //
-// GET /api/v1/orders/{orderId}:previewRefund
+// QUERY /api/v1/orders/{orderId}:previewRefund
 func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("preview-order-refund"),
-		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
 		semconv.HTTPRouteKey.String("/api/v1/orders/{orderId}:previewRefund"),
 	}
 	// Add attributes from config.
@@ -17564,6 +17347,21 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodePreviewOrderRefundRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
 	var response *OrderRefundPreview
 	if m := s.cfg.Middleware; m != nil {
@@ -17572,13 +17370,9 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 			OperationName:    PreviewOrderRefundOperation,
 			OperationSummary: "Preview an order refund",
 			OperationID:      "preview-order-refund",
-			Body:             nil,
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
-				{
-					Name: "order_item_ids",
-					In:   "query",
-				}: params.OrderItemIds,
 				{
 					Name: "orderId",
 					In:   "path",
@@ -17588,7 +17382,7 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 		}
 
 		type (
-			Request  = struct{}
+			Request  = *OrderRefundPreviewRequest
 			Params   = PreviewOrderRefundParams
 			Response = *OrderRefundPreview
 		)
@@ -17601,12 +17395,12 @@ func (s *Server) handlePreviewOrderRefundRequest(args [1]string, argsEscaped boo
 			mreq,
 			unpackPreviewOrderRefundParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PreviewOrderRefund(ctx, params)
+				response, err = s.h.PreviewOrderRefund(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.PreviewOrderRefund(ctx, params)
+		response, err = s.h.PreviewOrderRefund(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -17791,7 +17585,7 @@ func (s *Server) handlePreviewPayTogetherRequest(args [0]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *PayTogetherRequest
+			Request  = *PayTogetherPreviewRequest
 			Params   = struct{}
 			Response = *PaymentPreview
 		)
@@ -17843,13 +17637,13 @@ func (s *Server) handlePreviewPayTogetherRequest(args [0]string, argsEscaped boo
 // available balance. Nothing is created or reserved. Fails when a selected source has no refund route
 // or its original processing cost is not yet known.
 //
-// QUERY /api/v1/withdrawals:preview
+// GET /api/v1/withdrawals:preview
 func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("preview-withdrawal"),
-		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.HTTPRouteKey.String("/api/v1/withdrawals:preview"),
 	}
 	// Add attributes from config.
@@ -17961,23 +17755,18 @@ func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool
 			return
 		}
 	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodePreviewWithdrawalRequest(r)
+	params, err := decodePreviewWithdrawalParams(args, argsEscaped, r)
 	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
+		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
+		defer recordError("DecodeParams", err)
 		s.cfg.ErrorHandler(ctx, w, r, err)
 		return
 	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
+
+	var rawBody []byte
 
 	var response *WithdrawalPreview
 	if m := s.cfg.Middleware; m != nil {
@@ -17986,15 +17775,24 @@ func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool
 			OperationName:    PreviewWithdrawalOperation,
 			OperationSummary: "Preview withdrawal",
 			OperationID:      "preview-withdrawal",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "billing_account_id",
+					In:   "query",
+				}: params.BillingAccountID,
+				{
+					Name: "amount",
+					In:   "query",
+				}: params.Amount,
+			},
+			Raw: r,
 		}
 
 		type (
-			Request  = *WithdrawalPreviewRequest
-			Params   = struct{}
+			Request  = struct{}
+			Params   = PreviewWithdrawalParams
 			Response = *WithdrawalPreview
 		)
 		response, err = middleware.HookMiddleware[
@@ -18004,14 +17802,14 @@ func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool
 		](
 			m,
 			mreq,
-			nil,
+			unpackPreviewWithdrawalParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PreviewWithdrawal(ctx, request)
+				response, err = s.h.PreviewWithdrawal(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.PreviewWithdrawal(ctx, request)
+		response, err = s.h.PreviewWithdrawal(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -18031,6 +17829,225 @@ func (s *Server) handlePreviewWithdrawalRequest(args [0]string, argsEscaped bool
 	}
 
 	if err := encodePreviewWithdrawalResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleQueryQuotesRequest handles query-quotes operation.
+//
+// Calculates one or more stateless quotes in a single consistent snapshot for proposed purchases,
+// changes of your subscriptions or their renewal, including immediate checkout amounts, renewal
+// amounts, account funding and metered admission thresholds. Nothing is saved, ordered, reserved or
+// redeemed.
+//
+// Provide either `billing_account_id` or `currency`. With `billing_account_id` the quotes are for that
+// billing account: its currency, account discounts, tax, funds, allowance-waived metered admission and
+// free trial grants apply, changes and renewals use the account currently paying for each
+// subscription, and an access token is required. The account must be yours or currently pay for a
+// project you are a member of. Without it, purchases are priced in `currency` for anyone, signed in or
+// not: no account discount, funds, metered admission threshold or trial grant apply, and tax that
+// would be added is included only for `address`.
+//
+// Each entry in `quotes` is evaluated independently at the same instant, and returned in `items` in
+// request order. Per-quote business errors (such as an invalid promotion code, inapplicable trial
+// grant or unavailable price) are returned on that entry's `error` field without failing valid sibling
+// quotes. Promotion code conditions that depend on the account, such as a first purchase, are checked
+// only with an account and otherwise reported as `unverified`. Future usage of metered prices is
+// estimated with `estimate-usage`.
+//
+// QUERY /api/v1/quotes
+func (s *Server) handleQueryQuotesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-quotes"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.HTTPRouteKey.String("/api/v1/quotes"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), QueryQuotesOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: QueryQuotesOperation,
+			ID:   "query-quotes",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAccessTokenAuth(ctx, QueryQuotesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "AccessTokenAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:AccessTokenAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{},
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeQueryQuotesRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *QuoteBatch
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    QueryQuotesOperation,
+			OperationSummary: "Query checkout quotes",
+			OperationID:      "query-quotes",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			Raw:              r,
+		}
+
+		type (
+			Request  = *QuoteBatchRequest
+			Params   = struct{}
+			Response = *QuoteBatch
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.QueryQuotes(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.QueryQuotes(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeQueryQuotesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

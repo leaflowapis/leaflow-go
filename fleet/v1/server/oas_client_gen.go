@@ -62,22 +62,7 @@ type Invoker interface {
 	//
 	// POST /api/v1/privilege-requests/{requestId}:approve
 	ApprovePrivilegeRequest(ctx context.Context, params ApprovePrivilegeRequestParams) (*PrivilegeRequestResource, error)
-	// CallMcpTool invokes call-mcp-tool operation.
-	//
-	// Calls one tool of one of the caller's servers on the machine and returns its MCP `CallToolResult`. A
-	// tool that reports an error, with `isError`, is a successful request. A tool whose name cannot appear
-	// in a path is called with `send-mcp-request`. Neither the arguments nor the result is hidden from the
-	// platform. Requires `fleet:machines.login` on the machine.
-	//
-	// Fails as sending a request does, and with `MCP_REQUEST_FAILED` when the server answers with a
-	// JSON-RPC error, such as for a tool it does not offer or arguments it does not accept, with the
-	// error's `metadata.code` and `metadata.message`.
-	//
-	// Deprecated: schema marks this operation as deprecated.
-	//
-	// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call
-	CallMcpTool(ctx context.Context, request *CallMcpToolRequest, params CallMcpToolParams) (*CallMcpToolResponse, error)
-	// CallTool invokes callTool operation.
+	// CallTool invokes call-tool operation.
 	//
 	// Uses the same current permissions, directory account and graphical session as list-tools. Listing is
 	// not a precondition: callers may use a previously discovered tool name, and this operation never
@@ -844,7 +829,7 @@ type Invoker interface {
 	//
 	// GET /api/v1/machines/{machineId}/tools
 	ListTools(ctx context.Context, params ListToolsParams) (*ToolList, error)
-	// PollToolActivities invokes pollToolActivities operation.
+	// PollToolActivities invokes poll-tool-activities operation.
 	//
 	// Checks current session viewing permission for each request and again before returning events.
 	// Subscribes only while this request is pending, returning on the first batch or after at most 20 idle
@@ -1667,198 +1652,7 @@ func (c *Client) sendApprovePrivilegeRequest(ctx context.Context, params Approve
 	return result, nil
 }
 
-// CallMcpTool invokes call-mcp-tool operation.
-//
-// Calls one tool of one of the caller's servers on the machine and returns its MCP `CallToolResult`. A
-// tool that reports an error, with `isError`, is a successful request. A tool whose name cannot appear
-// in a path is called with `send-mcp-request`. Neither the arguments nor the result is hidden from the
-// platform. Requires `fleet:machines.login` on the machine.
-//
-// Fails as sending a request does, and with `MCP_REQUEST_FAILED` when the server answers with a
-// JSON-RPC error, such as for a tool it does not offer or arguments it does not accept, with the
-// error's `metadata.code` and `metadata.message`.
-//
-// Deprecated: schema marks this operation as deprecated.
-//
-// POST /api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call
-func (c *Client) CallMcpTool(ctx context.Context, request *CallMcpToolRequest, params CallMcpToolParams) (*CallMcpToolResponse, error) {
-	res, err := c.sendCallMcpTool(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendCallMcpTool(ctx context.Context, request *CallMcpToolRequest, params CallMcpToolParams) (res *CallMcpToolResponse, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("call-mcp-tool"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, CallMcpToolOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [7]string
-	pathParts[0] = "/api/v1/machines/"
-	{
-		// Encode "machineId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "machineId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.MachineId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/mcp-servers/"
-	{
-		// Encode "serverName" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "serverName",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ServerName))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/tools/"
-	{
-		// Encode "toolName" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "toolName",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ToolName))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	pathParts[6] = ":call"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCallMcpToolRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, CallMcpToolOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeCallMcpToolResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// CallTool invokes callTool operation.
+// CallTool invokes call-tool operation.
 //
 // Uses the same current permissions, directory account and graphical session as list-tools. Listing is
 // not a precondition: callers may use a previously discovered tool name, and this operation never
@@ -1890,7 +1684,7 @@ func (c *Client) sendCallTool(ctx context.Context, request *CallToolRequest, par
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("callTool"),
+		otelogen.OperationID("call-tool"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/api/v1/machines/{machineId}/tools:call"),
 	}
@@ -13129,7 +12923,7 @@ func (c *Client) sendListTools(ctx context.Context, params ListToolsParams) (res
 	return result, nil
 }
 
-// PollToolActivities invokes pollToolActivities operation.
+// PollToolActivities invokes poll-tool-activities operation.
 //
 // Checks current session viewing permission for each request and again before returning events.
 // Subscribes only while this request is pending, returning on the first batch or after at most 20 idle
@@ -13146,7 +12940,7 @@ func (c *Client) PollToolActivities(ctx context.Context, params PollToolActiviti
 
 func (c *Client) sendPollToolActivities(ctx context.Context, params PollToolActivitiesParams) (res *ToolActivityList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("pollToolActivities"),
+		otelogen.OperationID("poll-tool-activities"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/api/v1/sessions/{sessionId}/tool-activities"),
 	}

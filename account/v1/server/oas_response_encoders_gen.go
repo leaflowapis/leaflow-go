@@ -181,19 +181,6 @@ func encodeGetProjectResponse(response *ProjectAccessResource, w http.ResponseWr
 	return nil
 }
 
-func encodeGetProjectBySlugResponse(response *ProjectAccessResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetProjectSlugAvailabilityResponse(response *ProjectSlugAvailabilityResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -272,19 +259,6 @@ func encodeListMyInvitationsResponse(response *LengthAwarePageInvitationResource
 	return nil
 }
 
-func encodeListProjectsResponse(response *LengthAwarePageProjectAccessResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListSSHKeysResponse(response *LengthAwarePageSSHKeyResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -298,7 +272,20 @@ func encodeListSSHKeysResponse(response *LengthAwarePageSSHKeyResource, w http.R
 	return nil
 }
 
-func encodePreviewInvitationByTokenResponse(response *InvitationPreviewResource, w http.ResponseWriter, span trace.Span) error {
+func encodeLookupInvitationResponse(response *InvitationPreviewResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeLookupProjectResponse(response *ProjectAccessResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

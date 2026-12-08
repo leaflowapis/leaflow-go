@@ -47,7 +47,6 @@ var operationRolesBearerAuth = map[string][]string{
 	AddMachineGroupMemberOperation:          []string{},
 	ApproveEnrollmentOperation:              []string{},
 	ApprovePrivilegeRequestOperation:        []string{},
-	CallMcpToolOperation:                    []string{},
 	CallToolOperation:                       []string{},
 	CancelSubscriptionChangeOperation:       []string{},
 	ChangeSubscriptionOperation:             []string{},

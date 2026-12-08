@@ -15,7 +15,20 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeBatchGetUsageChargeBreakdownsResponse(response *BatchUsageChargeBreakdownResponse, w http.ResponseWriter, span trace.Span) error {
+func encodeBatchBreakdownUsageChargesResponse(response *BatchUsageChargeBreakdownResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBreakdownUsageChargesResponse(response *UsageChargeBreakdown, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -683,19 +696,6 @@ func encodeGetTopUpResponse(response *TopUp, w http.ResponseWriter, span trace.S
 }
 
 func encodeGetTrialGrantResponse(response *TrialGrant, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeGetUsageChargeBreakdownResponse(response *UsageChargeBreakdown, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1425,19 +1425,6 @@ func encodePreviewCancellationResponse(response *CancellationPreview, w http.Res
 	return nil
 }
 
-func encodePreviewCheckoutSessionResponse(response *CheckoutSession, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodePreviewInvoicePaymentResponse(response *PaymentPreview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1478,6 +1465,19 @@ func encodePreviewPayTogetherResponse(response *PaymentPreview, w http.ResponseW
 }
 
 func encodePreviewWithdrawalResponse(response *WithdrawalPreview, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeQueryQuotesResponse(response *QuoteBatch, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

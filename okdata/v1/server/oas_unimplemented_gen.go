@@ -25,8 +25,8 @@ var _ Handler = UnimplementedHandler{}
 // Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/users:batchGetHistory
-func (UnimplementedHandler) BatchGetDouyinUsersHistory(ctx context.Context, params BatchGetDouyinUsersHistoryParams) (r *AccountHistoryBatchResponse, _ error) {
+// QUERY /api/v1/douyin/users:batchGetHistory
+func (UnimplementedHandler) BatchGetDouyinUsersHistory(ctx context.Context, req *BatchGetDouyinUsersHistoryRequest, params BatchGetDouyinUsersHistoryParams) (r *AccountHistoryBatchResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -42,8 +42,8 @@ func (UnimplementedHandler) BatchGetDouyinUsersHistory(ctx context.Context, para
 // Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per
 // request.
 //
-// GET /api/v1/douyin/xingtu/creators:batchGet
-func (UnimplementedHandler) BatchGetDouyinXingtuCreators(ctx context.Context, params BatchGetDouyinXingtuCreatorsParams) (r *CreatorBatchResponse, _ error) {
+// QUERY /api/v1/douyin/xingtu/creators:batchGet
+func (UnimplementedHandler) BatchGetDouyinXingtuCreators(ctx context.Context, req *BatchGetDouyinXingtuCreatorsRequest, params BatchGetDouyinXingtuCreatorsParams) (r *CreatorBatchResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -58,8 +58,8 @@ func (UnimplementedHandler) BatchGetDouyinXingtuCreators(ctx context.Context, pa
 // Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per
 // returned item with per-request minimum and cap rules.
 //
-// GET /api/v1/x/users:batchGet
-func (UnimplementedHandler) BatchGetXUsers(ctx context.Context, params BatchGetXUsersParams) (r *AccountBatchResponse, _ error) {
+// QUERY /api/v1/x/users:batchGet
+func (UnimplementedHandler) BatchGetXUsers(ctx context.Context, req *BatchGetXUsersRequest, params BatchGetXUsersParams) (r *AccountBatchResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -305,22 +305,6 @@ func (UnimplementedHandler) GetDouyinIndexCreatorMetrics(ctx context.Context, pa
 //
 // GET /api/v1/douyin/index/keywords/{keyword}/audience
 func (UnimplementedHandler) GetDouyinIndexKeywordAudience(ctx context.Context, params GetDouyinIndexKeywordAudienceParams) (r *KeywordAudienceResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetDouyinIndexKeywordsHistory implements get-douyin-index-keywords-history operation.
-//
-// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
-// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
-// one before and a year earlier in ext (view=full; null where the index has no figures for that
-// period). Days the index has not published yet (usually the last one or two) are null. An index is
-// the platform’s score, not a count. One item per keyword the index covers; others are left out.
-// Give keywords or keyword.
-//
-// Requires an active OKData enablement. Metered per request.
-//
-// QUERY /api/v1/douyin/index/keywords/history
-func (UnimplementedHandler) GetDouyinIndexKeywordsHistory(ctx context.Context, req GetDouyinIndexKeywordsHistoryRequest, params GetDouyinIndexKeywordsHistoryParams) (r *KeywordHistoryListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3917,6 +3901,22 @@ func (UnimplementedHandler) LookupZhihuQuestion(ctx context.Context, params Look
 //
 // GET /api/v1/zhihu/questions/answers:lookup
 func (UnimplementedHandler) LookupZhihuQuestionAnswers(ctx context.Context, params LookupZhihuQuestionAnswersParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryDouyinIndexKeywordsHistory implements query-douyin-index-keywords-history operation.
+//
+// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
+// over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the
+// one before and a year earlier in ext (view=full; null where the index has no figures for that
+// period). Days the index has not published yet (usually the last one or two) are null. An index is
+// the platform’s score, not a count. One item per keyword the index covers; others are left out.
+// Give keywords or keyword.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/douyin/index/keywords/history
+func (UnimplementedHandler) QueryDouyinIndexKeywordsHistory(ctx context.Context, req QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (r *KeywordHistoryListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

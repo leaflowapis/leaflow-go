@@ -298,19 +298,6 @@ func encodeGetDouyinIndexKeywordAudienceResponse(response *KeywordAudienceRespon
 	return nil
 }
 
-func encodeGetDouyinIndexKeywordsHistoryResponse(response *KeywordHistoryListResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetDouyinLiveRoomResponse(response *LiveRoomResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -3809,6 +3796,19 @@ func encodeLookupZhihuQuestionResponse(response *PostResponse, w http.ResponseWr
 }
 
 func encodeLookupZhihuQuestionAnswersResponse(response *PostPageResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeQueryDouyinIndexKeywordsHistoryResponse(response *KeywordHistoryListResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

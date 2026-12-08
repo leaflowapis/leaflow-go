@@ -10,6 +10,48 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeBatchGetDouyinUsersHistoryRequest(
+	req *BatchGetDouyinUsersHistoryRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBatchGetDouyinXingtuCreatorsRequest(
+	req *BatchGetDouyinXingtuCreatorsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBatchGetXUsersRequest(
+	req *BatchGetXUsersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateWechatChannelsVideoShareLinkRequest(
 	req *CreateWechatChannelsVideoShareLinkRequest,
 	r *http.Request,
@@ -24,8 +66,8 @@ func encodeCreateWechatChannelsVideoShareLinkRequest(
 	return nil
 }
 
-func encodeGetDouyinIndexKeywordsHistoryRequest(
-	req GetDouyinIndexKeywordsHistoryRequest,
+func encodeQueryDouyinIndexKeywordsHistoryRequest(
+	req QueryDouyinIndexKeywordsHistoryRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

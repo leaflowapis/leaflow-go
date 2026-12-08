@@ -121,6 +121,28 @@ type Handler interface {
 	//
 	// GET /api/v1/node-registrations/{registrationId}
 	GetNodeRegistration(ctx context.Context, params GetNodeRegistrationParams) (*NodeRegistrationResource, error)
+	// GetObservationBreakdown implements get-observation-breakdown operation.
+	//
+	// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
+	//
+	// GET /api/v1/observations/breakdown
+	GetObservationBreakdown(ctx context.Context, params GetObservationBreakdownParams) (*ObservationBreakdownResponse, error)
+	// GetObservationMap implements get-observation-map operation.
+	//
+	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
+	// global and regional probe maps can slice historical latency and availability by ASN without
+	// additional requests.
+	//
+	// GET /api/v1/observations/map
+	GetObservationMap(ctx context.Context, params GetObservationMapParams) (*ObservationMapResponse, error)
+	// GetObservationTimeseries implements get-observation-timeseries operation.
+	//
+	// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`), packet loss
+	// rate (`0..1`), and success rate (`0..1`) across retained probe runs and scheduled monitors in the
+	// current project.
+	//
+	// GET /api/v1/observations/timeseries
+	GetObservationTimeseries(ctx context.Context, params GetObservationTimeseriesParams) (*ObservationTimeseriesResponse, error)
 	// GetProbeRun implements get-probe-run operation.
 	//
 	// Returns full run metadata, point-in-time node snapshots, recorded samples, and IP metadata.
@@ -181,28 +203,6 @@ type Handler interface {
 	//
 	// POST /api/v1/dispatches:preflight
 	PreflightDispatch(ctx context.Context, req *CreateDispatchRequest) (*PreflightDispatchResponse, error)
-	// QueryObservationBreakdown implements query-observation-breakdown operation.
-	//
-	// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
-	//
-	// GET /api/v1/observations/breakdown
-	QueryObservationBreakdown(ctx context.Context, params QueryObservationBreakdownParams) (*ObservationBreakdownResponse, error)
-	// QueryObservationMap implements query-observation-map operation.
-	//
-	// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code, asn)` so
-	// global and regional probe maps can slice historical latency and availability by ASN without
-	// additional requests.
-	//
-	// GET /api/v1/observations/map
-	QueryObservationMap(ctx context.Context, params QueryObservationMapParams) (*ObservationMapResponse, error)
-	// QueryObservationTimeseries implements query-observation-timeseries operation.
-	//
-	// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`), packet loss
-	// rate (`0..1`), and success rate (`0..1`) across retained probe runs and scheduled monitors in the
-	// current project.
-	//
-	// GET /api/v1/observations/timeseries
-	QueryObservationTimeseries(ctx context.Context, params QueryObservationTimeseriesParams) (*ObservationTimeseriesResponse, error)
 	// ResumeMonitor implements resume-monitor operation.
 	//
 	// Re-enables scheduled executions for a paused monitor. Requires `ping:monitor.write`.

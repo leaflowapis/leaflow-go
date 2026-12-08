@@ -3,6 +3,34 @@
 package okdatav1server
 
 // setDefaults set default value of fields.
+func (s *BatchGetDouyinUsersHistoryRequest) setDefaults() {
+	{
+		val := BatchGetDouyinUsersHistoryRequestWindow("7d")
+		s.Window.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *BatchGetDouyinXingtuCreatorsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *BatchGetXUsersRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CreateWechatChannelsVideoShareLinkRequest) setDefaults() {
 	{
 		val := View("standard")
@@ -11,7 +39,7 @@ func (s *CreateWechatChannelsVideoShareLinkRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) setDefaults() {
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -19,7 +47,7 @@ func (s *GetDouyinIndexKeywordsHistoryRequest0) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) setDefaults() {
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)

@@ -1791,28 +1791,79 @@ func (s *Band) SetMax(val OptNilFloat64) {
 	s.Max = val
 }
 
+// Ref: #/components/schemas/BatchGetDouyinUsersHistoryRequest
+type BatchGetDouyinUsersHistoryRequest struct {
+	// Up to five numeric Douyin IDs (uid). If one is unknown the whole batch fails; ask one at a time to
+	// find which.
+	Ids []string `json:"ids"`
+	// How many recent days to sum: 7 (the default) or 30.
+	Window OptBatchGetDouyinUsersHistoryRequestWindow `json:"window"`
+	View   OptView                                    `json:"view"`
+	Fields Fields                                     `json:"fields"`
+}
+
+// GetIds returns the value of Ids.
+func (s *BatchGetDouyinUsersHistoryRequest) GetIds() []string {
+	return s.Ids
+}
+
+// GetWindow returns the value of Window.
+func (s *BatchGetDouyinUsersHistoryRequest) GetWindow() OptBatchGetDouyinUsersHistoryRequestWindow {
+	return s.Window
+}
+
+// GetView returns the value of View.
+func (s *BatchGetDouyinUsersHistoryRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *BatchGetDouyinUsersHistoryRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetIds sets the value of Ids.
+func (s *BatchGetDouyinUsersHistoryRequest) SetIds(val []string) {
+	s.Ids = val
+}
+
+// SetWindow sets the value of Window.
+func (s *BatchGetDouyinUsersHistoryRequest) SetWindow(val OptBatchGetDouyinUsersHistoryRequestWindow) {
+	s.Window = val
+}
+
+// SetView sets the value of View.
+func (s *BatchGetDouyinUsersHistoryRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *BatchGetDouyinUsersHistoryRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // How many recent days to sum: 7 (the default) or 30.
-type BatchGetDouyinUsersHistoryWindow string
+type BatchGetDouyinUsersHistoryRequestWindow string
 
 const (
-	BatchGetDouyinUsersHistoryWindow7d  BatchGetDouyinUsersHistoryWindow = "7d"
-	BatchGetDouyinUsersHistoryWindow30d BatchGetDouyinUsersHistoryWindow = "30d"
+	BatchGetDouyinUsersHistoryRequestWindow7d  BatchGetDouyinUsersHistoryRequestWindow = "7d"
+	BatchGetDouyinUsersHistoryRequestWindow30d BatchGetDouyinUsersHistoryRequestWindow = "30d"
 )
 
-// AllValues returns all BatchGetDouyinUsersHistoryWindow values.
-func (BatchGetDouyinUsersHistoryWindow) AllValues() []BatchGetDouyinUsersHistoryWindow {
-	return []BatchGetDouyinUsersHistoryWindow{
-		BatchGetDouyinUsersHistoryWindow7d,
-		BatchGetDouyinUsersHistoryWindow30d,
+// AllValues returns all BatchGetDouyinUsersHistoryRequestWindow values.
+func (BatchGetDouyinUsersHistoryRequestWindow) AllValues() []BatchGetDouyinUsersHistoryRequestWindow {
+	return []BatchGetDouyinUsersHistoryRequestWindow{
+		BatchGetDouyinUsersHistoryRequestWindow7d,
+		BatchGetDouyinUsersHistoryRequestWindow30d,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s BatchGetDouyinUsersHistoryWindow) MarshalText() ([]byte, error) {
+func (s BatchGetDouyinUsersHistoryRequestWindow) MarshalText() ([]byte, error) {
 	switch s {
-	case BatchGetDouyinUsersHistoryWindow7d:
+	case BatchGetDouyinUsersHistoryRequestWindow7d:
 		return []byte(s), nil
-	case BatchGetDouyinUsersHistoryWindow30d:
+	case BatchGetDouyinUsersHistoryRequestWindow30d:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1820,17 +1871,93 @@ func (s BatchGetDouyinUsersHistoryWindow) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *BatchGetDouyinUsersHistoryWindow) UnmarshalText(data []byte) error {
-	switch BatchGetDouyinUsersHistoryWindow(data) {
-	case BatchGetDouyinUsersHistoryWindow7d:
-		*s = BatchGetDouyinUsersHistoryWindow7d
+func (s *BatchGetDouyinUsersHistoryRequestWindow) UnmarshalText(data []byte) error {
+	switch BatchGetDouyinUsersHistoryRequestWindow(data) {
+	case BatchGetDouyinUsersHistoryRequestWindow7d:
+		*s = BatchGetDouyinUsersHistoryRequestWindow7d
 		return nil
-	case BatchGetDouyinUsersHistoryWindow30d:
-		*s = BatchGetDouyinUsersHistoryWindow30d
+	case BatchGetDouyinUsersHistoryRequestWindow30d:
+		*s = BatchGetDouyinUsersHistoryRequestWindow30d
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/BatchGetDouyinXingtuCreatorsRequest
+type BatchGetDouyinXingtuCreatorsRequest struct {
+	// Up to 50 Xingtu creator IDs.
+	Ids    []string `json:"ids"`
+	View   OptView  `json:"view"`
+	Fields Fields   `json:"fields"`
+}
+
+// GetIds returns the value of Ids.
+func (s *BatchGetDouyinXingtuCreatorsRequest) GetIds() []string {
+	return s.Ids
+}
+
+// GetView returns the value of View.
+func (s *BatchGetDouyinXingtuCreatorsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *BatchGetDouyinXingtuCreatorsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetIds sets the value of Ids.
+func (s *BatchGetDouyinXingtuCreatorsRequest) SetIds(val []string) {
+	s.Ids = val
+}
+
+// SetView sets the value of View.
+func (s *BatchGetDouyinXingtuCreatorsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *BatchGetDouyinXingtuCreatorsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/BatchGetXUsersRequest
+type BatchGetXUsersRequest struct {
+	// Up to 100 numeric account IDs.
+	Ids    []string `json:"ids"`
+	View   OptView  `json:"view"`
+	Fields Fields   `json:"fields"`
+}
+
+// GetIds returns the value of Ids.
+func (s *BatchGetXUsersRequest) GetIds() []string {
+	return s.Ids
+}
+
+// GetView returns the value of View.
+func (s *BatchGetXUsersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *BatchGetXUsersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetIds sets the value of Ids.
+func (s *BatchGetXUsersRequest) SetIds(val []string) {
+	s.Ids = val
+}
+
+// SetView sets the value of View.
+func (s *BatchGetXUsersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *BatchGetXUsersRequest) SetFields(val Fields) {
+	s.Fields = val
 }
 
 type BearerAuth struct {
@@ -5083,202 +5210,6 @@ func (s *GetAmazonProductCountry) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Ref: #/components/schemas/GetDouyinIndexKeywordsHistoryRequest
-// GetDouyinIndexKeywordsHistoryRequest represents sum type.
-type GetDouyinIndexKeywordsHistoryRequest struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                                  GetDouyinIndexKeywordsHistoryRequestType
-	GetDouyinIndexKeywordsHistoryRequest0 GetDouyinIndexKeywordsHistoryRequest0
-	GetDouyinIndexKeywordsHistoryRequest1 GetDouyinIndexKeywordsHistoryRequest1
-}
-
-// GetDouyinIndexKeywordsHistoryRequestType is oneOf type of GetDouyinIndexKeywordsHistoryRequest.
-type GetDouyinIndexKeywordsHistoryRequestType string
-
-// Possible values for GetDouyinIndexKeywordsHistoryRequestType.
-const (
-	GetDouyinIndexKeywordsHistoryRequest0GetDouyinIndexKeywordsHistoryRequest GetDouyinIndexKeywordsHistoryRequestType = "GetDouyinIndexKeywordsHistoryRequest0"
-	GetDouyinIndexKeywordsHistoryRequest1GetDouyinIndexKeywordsHistoryRequest GetDouyinIndexKeywordsHistoryRequestType = "GetDouyinIndexKeywordsHistoryRequest1"
-)
-
-// IsGetDouyinIndexKeywordsHistoryRequest0 reports whether GetDouyinIndexKeywordsHistoryRequest is GetDouyinIndexKeywordsHistoryRequest0.
-func (s GetDouyinIndexKeywordsHistoryRequest) IsGetDouyinIndexKeywordsHistoryRequest0() bool {
-	return s.Type == GetDouyinIndexKeywordsHistoryRequest0GetDouyinIndexKeywordsHistoryRequest
-}
-
-// IsGetDouyinIndexKeywordsHistoryRequest1 reports whether GetDouyinIndexKeywordsHistoryRequest is GetDouyinIndexKeywordsHistoryRequest1.
-func (s GetDouyinIndexKeywordsHistoryRequest) IsGetDouyinIndexKeywordsHistoryRequest1() bool {
-	return s.Type == GetDouyinIndexKeywordsHistoryRequest1GetDouyinIndexKeywordsHistoryRequest
-}
-
-// SetGetDouyinIndexKeywordsHistoryRequest0 sets GetDouyinIndexKeywordsHistoryRequest to GetDouyinIndexKeywordsHistoryRequest0.
-func (s *GetDouyinIndexKeywordsHistoryRequest) SetGetDouyinIndexKeywordsHistoryRequest0(v GetDouyinIndexKeywordsHistoryRequest0) {
-	s.Type = GetDouyinIndexKeywordsHistoryRequest0GetDouyinIndexKeywordsHistoryRequest
-	s.GetDouyinIndexKeywordsHistoryRequest0 = v
-}
-
-// GetGetDouyinIndexKeywordsHistoryRequest0 returns GetDouyinIndexKeywordsHistoryRequest0 and true boolean if GetDouyinIndexKeywordsHistoryRequest is GetDouyinIndexKeywordsHistoryRequest0.
-func (s GetDouyinIndexKeywordsHistoryRequest) GetGetDouyinIndexKeywordsHistoryRequest0() (v GetDouyinIndexKeywordsHistoryRequest0, ok bool) {
-	if !s.IsGetDouyinIndexKeywordsHistoryRequest0() {
-		return v, false
-	}
-	return s.GetDouyinIndexKeywordsHistoryRequest0, true
-}
-
-// NewGetDouyinIndexKeywordsHistoryRequest0GetDouyinIndexKeywordsHistoryRequest returns new GetDouyinIndexKeywordsHistoryRequest from GetDouyinIndexKeywordsHistoryRequest0.
-func NewGetDouyinIndexKeywordsHistoryRequest0GetDouyinIndexKeywordsHistoryRequest(v GetDouyinIndexKeywordsHistoryRequest0) GetDouyinIndexKeywordsHistoryRequest {
-	var s GetDouyinIndexKeywordsHistoryRequest
-	s.SetGetDouyinIndexKeywordsHistoryRequest0(v)
-	return s
-}
-
-// SetGetDouyinIndexKeywordsHistoryRequest1 sets GetDouyinIndexKeywordsHistoryRequest to GetDouyinIndexKeywordsHistoryRequest1.
-func (s *GetDouyinIndexKeywordsHistoryRequest) SetGetDouyinIndexKeywordsHistoryRequest1(v GetDouyinIndexKeywordsHistoryRequest1) {
-	s.Type = GetDouyinIndexKeywordsHistoryRequest1GetDouyinIndexKeywordsHistoryRequest
-	s.GetDouyinIndexKeywordsHistoryRequest1 = v
-}
-
-// GetGetDouyinIndexKeywordsHistoryRequest1 returns GetDouyinIndexKeywordsHistoryRequest1 and true boolean if GetDouyinIndexKeywordsHistoryRequest is GetDouyinIndexKeywordsHistoryRequest1.
-func (s GetDouyinIndexKeywordsHistoryRequest) GetGetDouyinIndexKeywordsHistoryRequest1() (v GetDouyinIndexKeywordsHistoryRequest1, ok bool) {
-	if !s.IsGetDouyinIndexKeywordsHistoryRequest1() {
-		return v, false
-	}
-	return s.GetDouyinIndexKeywordsHistoryRequest1, true
-}
-
-// NewGetDouyinIndexKeywordsHistoryRequest1GetDouyinIndexKeywordsHistoryRequest returns new GetDouyinIndexKeywordsHistoryRequest from GetDouyinIndexKeywordsHistoryRequest1.
-func NewGetDouyinIndexKeywordsHistoryRequest1GetDouyinIndexKeywordsHistoryRequest(v GetDouyinIndexKeywordsHistoryRequest1) GetDouyinIndexKeywordsHistoryRequest {
-	var s GetDouyinIndexKeywordsHistoryRequest
-	s.SetGetDouyinIndexKeywordsHistoryRequest1(v)
-	return s
-}
-
-// Provide exactly one of `keywords` or `keyword`.
-type GetDouyinIndexKeywordsHistoryRequest0 struct {
-	// One to five keywords, each without a comma. Give keyword or keywords.
-	Keywords []string `json:"keywords"`
-	// The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
-	Since string `json:"since"`
-	// The last day wanted, read the same way. The index publishes a day or two late, so the latest days
-	// may be missing or have a null index.
-	Until  string  `json:"until"`
-	View   OptView `json:"view"`
-	Fields Fields  `json:"fields"`
-}
-
-// GetKeywords returns the value of Keywords.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) GetKeywords() []string {
-	return s.Keywords
-}
-
-// GetSince returns the value of Since.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) GetSince() string {
-	return s.Since
-}
-
-// GetUntil returns the value of Until.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) GetUntil() string {
-	return s.Until
-}
-
-// GetView returns the value of View.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) GetView() OptView {
-	return s.View
-}
-
-// GetFields returns the value of Fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) GetFields() Fields {
-	return s.Fields
-}
-
-// SetKeywords sets the value of Keywords.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) SetKeywords(val []string) {
-	s.Keywords = val
-}
-
-// SetSince sets the value of Since.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) SetSince(val string) {
-	s.Since = val
-}
-
-// SetUntil sets the value of Until.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) SetUntil(val string) {
-	s.Until = val
-}
-
-// SetView sets the value of View.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) SetView(val OptView) {
-	s.View = val
-}
-
-// SetFields sets the value of Fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest0) SetFields(val Fields) {
-	s.Fields = val
-}
-
-// Provide exactly one of `keywords` or `keyword`.
-type GetDouyinIndexKeywordsHistoryRequest1 struct {
-	// One keyword (no comma). Give keyword or keywords.
-	Keyword string `json:"keyword"`
-	// The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
-	Since string `json:"since"`
-	// The last day wanted, read the same way. The index publishes a day or two late, so the latest days
-	// may be missing or have a null index.
-	Until  string  `json:"until"`
-	View   OptView `json:"view"`
-	Fields Fields  `json:"fields"`
-}
-
-// GetKeyword returns the value of Keyword.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) GetKeyword() string {
-	return s.Keyword
-}
-
-// GetSince returns the value of Since.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) GetSince() string {
-	return s.Since
-}
-
-// GetUntil returns the value of Until.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) GetUntil() string {
-	return s.Until
-}
-
-// GetView returns the value of View.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) GetView() OptView {
-	return s.View
-}
-
-// GetFields returns the value of Fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) GetFields() Fields {
-	return s.Fields
-}
-
-// SetKeyword sets the value of Keyword.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) SetKeyword(val string) {
-	s.Keyword = val
-}
-
-// SetSince sets the value of Since.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) SetSince(val string) {
-	s.Since = val
-}
-
-// SetUntil sets the value of Until.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) SetUntil(val string) {
-	s.Until = val
-}
-
-// SetView sets the value of View.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) SetView(val OptView) {
-	s.View = val
-}
-
-// SetFields sets the value of Fields.
-func (s *GetDouyinIndexKeywordsHistoryRequest1) SetFields(val Fields) {
-	s.Fields = val
 }
 
 // Which sessions: all of them (the default), live selling, gaming or the rest.
@@ -12642,38 +12573,38 @@ func (o OptAudienceExt) Or(d AudienceExt) AudienceExt {
 	return d
 }
 
-// NewOptBatchGetDouyinUsersHistoryWindow returns new OptBatchGetDouyinUsersHistoryWindow with value set to v.
-func NewOptBatchGetDouyinUsersHistoryWindow(v BatchGetDouyinUsersHistoryWindow) OptBatchGetDouyinUsersHistoryWindow {
-	return OptBatchGetDouyinUsersHistoryWindow{
+// NewOptBatchGetDouyinUsersHistoryRequestWindow returns new OptBatchGetDouyinUsersHistoryRequestWindow with value set to v.
+func NewOptBatchGetDouyinUsersHistoryRequestWindow(v BatchGetDouyinUsersHistoryRequestWindow) OptBatchGetDouyinUsersHistoryRequestWindow {
+	return OptBatchGetDouyinUsersHistoryRequestWindow{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptBatchGetDouyinUsersHistoryWindow is optional BatchGetDouyinUsersHistoryWindow.
-type OptBatchGetDouyinUsersHistoryWindow struct {
-	Value BatchGetDouyinUsersHistoryWindow
+// OptBatchGetDouyinUsersHistoryRequestWindow is optional BatchGetDouyinUsersHistoryRequestWindow.
+type OptBatchGetDouyinUsersHistoryRequestWindow struct {
+	Value BatchGetDouyinUsersHistoryRequestWindow
 	Set   bool
 }
 
-// IsSet returns true if OptBatchGetDouyinUsersHistoryWindow was set.
-func (o OptBatchGetDouyinUsersHistoryWindow) IsSet() bool { return o.Set }
+// IsSet returns true if OptBatchGetDouyinUsersHistoryRequestWindow was set.
+func (o OptBatchGetDouyinUsersHistoryRequestWindow) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptBatchGetDouyinUsersHistoryWindow) Reset() {
-	var v BatchGetDouyinUsersHistoryWindow
+func (o *OptBatchGetDouyinUsersHistoryRequestWindow) Reset() {
+	var v BatchGetDouyinUsersHistoryRequestWindow
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptBatchGetDouyinUsersHistoryWindow) SetTo(v BatchGetDouyinUsersHistoryWindow) {
+func (o *OptBatchGetDouyinUsersHistoryRequestWindow) SetTo(v BatchGetDouyinUsersHistoryRequestWindow) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptBatchGetDouyinUsersHistoryWindow) Get() (v BatchGetDouyinUsersHistoryWindow, ok bool) {
+func (o OptBatchGetDouyinUsersHistoryRequestWindow) Get() (v BatchGetDouyinUsersHistoryRequestWindow, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -12681,7 +12612,7 @@ func (o OptBatchGetDouyinUsersHistoryWindow) Get() (v BatchGetDouyinUsersHistory
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptBatchGetDouyinUsersHistoryWindow) Or(d BatchGetDouyinUsersHistoryWindow) BatchGetDouyinUsersHistoryWindow {
+func (o OptBatchGetDouyinUsersHistoryRequestWindow) Or(d BatchGetDouyinUsersHistoryRequestWindow) BatchGetDouyinUsersHistoryRequestWindow {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -26505,6 +26436,202 @@ func (s *ProductResponse) SetItem(val NilProduct) {
 // SetMeta sets the value of Meta.
 func (s *ProductResponse) SetMeta(val ResultMetadata) {
 	s.Meta = val
+}
+
+// Ref: #/components/schemas/QueryDouyinIndexKeywordsHistoryRequest
+// QueryDouyinIndexKeywordsHistoryRequest represents sum type.
+type QueryDouyinIndexKeywordsHistoryRequest struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                    QueryDouyinIndexKeywordsHistoryRequestType
+	QueryDouyinIndexKeywordsHistoryRequest0 QueryDouyinIndexKeywordsHistoryRequest0
+	QueryDouyinIndexKeywordsHistoryRequest1 QueryDouyinIndexKeywordsHistoryRequest1
+}
+
+// QueryDouyinIndexKeywordsHistoryRequestType is oneOf type of QueryDouyinIndexKeywordsHistoryRequest.
+type QueryDouyinIndexKeywordsHistoryRequestType string
+
+// Possible values for QueryDouyinIndexKeywordsHistoryRequestType.
+const (
+	QueryDouyinIndexKeywordsHistoryRequest0QueryDouyinIndexKeywordsHistoryRequest QueryDouyinIndexKeywordsHistoryRequestType = "QueryDouyinIndexKeywordsHistoryRequest0"
+	QueryDouyinIndexKeywordsHistoryRequest1QueryDouyinIndexKeywordsHistoryRequest QueryDouyinIndexKeywordsHistoryRequestType = "QueryDouyinIndexKeywordsHistoryRequest1"
+)
+
+// IsQueryDouyinIndexKeywordsHistoryRequest0 reports whether QueryDouyinIndexKeywordsHistoryRequest is QueryDouyinIndexKeywordsHistoryRequest0.
+func (s QueryDouyinIndexKeywordsHistoryRequest) IsQueryDouyinIndexKeywordsHistoryRequest0() bool {
+	return s.Type == QueryDouyinIndexKeywordsHistoryRequest0QueryDouyinIndexKeywordsHistoryRequest
+}
+
+// IsQueryDouyinIndexKeywordsHistoryRequest1 reports whether QueryDouyinIndexKeywordsHistoryRequest is QueryDouyinIndexKeywordsHistoryRequest1.
+func (s QueryDouyinIndexKeywordsHistoryRequest) IsQueryDouyinIndexKeywordsHistoryRequest1() bool {
+	return s.Type == QueryDouyinIndexKeywordsHistoryRequest1QueryDouyinIndexKeywordsHistoryRequest
+}
+
+// SetQueryDouyinIndexKeywordsHistoryRequest0 sets QueryDouyinIndexKeywordsHistoryRequest to QueryDouyinIndexKeywordsHistoryRequest0.
+func (s *QueryDouyinIndexKeywordsHistoryRequest) SetQueryDouyinIndexKeywordsHistoryRequest0(v QueryDouyinIndexKeywordsHistoryRequest0) {
+	s.Type = QueryDouyinIndexKeywordsHistoryRequest0QueryDouyinIndexKeywordsHistoryRequest
+	s.QueryDouyinIndexKeywordsHistoryRequest0 = v
+}
+
+// GetQueryDouyinIndexKeywordsHistoryRequest0 returns QueryDouyinIndexKeywordsHistoryRequest0 and true boolean if QueryDouyinIndexKeywordsHistoryRequest is QueryDouyinIndexKeywordsHistoryRequest0.
+func (s QueryDouyinIndexKeywordsHistoryRequest) GetQueryDouyinIndexKeywordsHistoryRequest0() (v QueryDouyinIndexKeywordsHistoryRequest0, ok bool) {
+	if !s.IsQueryDouyinIndexKeywordsHistoryRequest0() {
+		return v, false
+	}
+	return s.QueryDouyinIndexKeywordsHistoryRequest0, true
+}
+
+// NewQueryDouyinIndexKeywordsHistoryRequest0QueryDouyinIndexKeywordsHistoryRequest returns new QueryDouyinIndexKeywordsHistoryRequest from QueryDouyinIndexKeywordsHistoryRequest0.
+func NewQueryDouyinIndexKeywordsHistoryRequest0QueryDouyinIndexKeywordsHistoryRequest(v QueryDouyinIndexKeywordsHistoryRequest0) QueryDouyinIndexKeywordsHistoryRequest {
+	var s QueryDouyinIndexKeywordsHistoryRequest
+	s.SetQueryDouyinIndexKeywordsHistoryRequest0(v)
+	return s
+}
+
+// SetQueryDouyinIndexKeywordsHistoryRequest1 sets QueryDouyinIndexKeywordsHistoryRequest to QueryDouyinIndexKeywordsHistoryRequest1.
+func (s *QueryDouyinIndexKeywordsHistoryRequest) SetQueryDouyinIndexKeywordsHistoryRequest1(v QueryDouyinIndexKeywordsHistoryRequest1) {
+	s.Type = QueryDouyinIndexKeywordsHistoryRequest1QueryDouyinIndexKeywordsHistoryRequest
+	s.QueryDouyinIndexKeywordsHistoryRequest1 = v
+}
+
+// GetQueryDouyinIndexKeywordsHistoryRequest1 returns QueryDouyinIndexKeywordsHistoryRequest1 and true boolean if QueryDouyinIndexKeywordsHistoryRequest is QueryDouyinIndexKeywordsHistoryRequest1.
+func (s QueryDouyinIndexKeywordsHistoryRequest) GetQueryDouyinIndexKeywordsHistoryRequest1() (v QueryDouyinIndexKeywordsHistoryRequest1, ok bool) {
+	if !s.IsQueryDouyinIndexKeywordsHistoryRequest1() {
+		return v, false
+	}
+	return s.QueryDouyinIndexKeywordsHistoryRequest1, true
+}
+
+// NewQueryDouyinIndexKeywordsHistoryRequest1QueryDouyinIndexKeywordsHistoryRequest returns new QueryDouyinIndexKeywordsHistoryRequest from QueryDouyinIndexKeywordsHistoryRequest1.
+func NewQueryDouyinIndexKeywordsHistoryRequest1QueryDouyinIndexKeywordsHistoryRequest(v QueryDouyinIndexKeywordsHistoryRequest1) QueryDouyinIndexKeywordsHistoryRequest {
+	var s QueryDouyinIndexKeywordsHistoryRequest
+	s.SetQueryDouyinIndexKeywordsHistoryRequest1(v)
+	return s
+}
+
+// Provide exactly one of `keywords` or `keyword`.
+type QueryDouyinIndexKeywordsHistoryRequest0 struct {
+	// One to five keywords, each without a comma. Give keyword or keywords.
+	Keywords []string `json:"keywords"`
+	// The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
+	Since string `json:"since"`
+	// The last day wanted, read the same way. The index publishes a day or two late, so the latest days
+	// may be missing or have a null index.
+	Until  string  `json:"until"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetKeywords returns the value of Keywords.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) GetKeywords() []string {
+	return s.Keywords
+}
+
+// GetSince returns the value of Since.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) GetSince() string {
+	return s.Since
+}
+
+// GetUntil returns the value of Until.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) GetUntil() string {
+	return s.Until
+}
+
+// GetView returns the value of View.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) GetFields() Fields {
+	return s.Fields
+}
+
+// SetKeywords sets the value of Keywords.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) SetKeywords(val []string) {
+	s.Keywords = val
+}
+
+// SetSince sets the value of Since.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) SetSince(val string) {
+	s.Since = val
+}
+
+// SetUntil sets the value of Until.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) SetUntil(val string) {
+	s.Until = val
+}
+
+// SetView sets the value of View.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryDouyinIndexKeywordsHistoryRequest0) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Provide exactly one of `keywords` or `keyword`.
+type QueryDouyinIndexKeywordsHistoryRequest1 struct {
+	// One keyword (no comma). Give keyword or keywords.
+	Keyword string `json:"keyword"`
+	// The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
+	Since string `json:"since"`
+	// The last day wanted, read the same way. The index publishes a day or two late, so the latest days
+	// may be missing or have a null index.
+	Until  string  `json:"until"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetKeyword returns the value of Keyword.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) GetKeyword() string {
+	return s.Keyword
+}
+
+// GetSince returns the value of Since.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) GetSince() string {
+	return s.Since
+}
+
+// GetUntil returns the value of Until.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) GetUntil() string {
+	return s.Until
+}
+
+// GetView returns the value of View.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) GetFields() Fields {
+	return s.Fields
+}
+
+// SetKeyword sets the value of Keyword.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetKeyword(val string) {
+	s.Keyword = val
+}
+
+// SetSince sets the value of Since.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetSince(val string) {
+	s.Since = val
+}
+
+// SetUntil sets the value of Until.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetUntil(val string) {
+	s.Until = val
+}
+
+// SetView sets the value of View.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetFields(val Fields) {
+	s.Fields = val
 }
 
 // Ref: #/components/schemas/Rate

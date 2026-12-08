@@ -21,7 +21,7 @@ type Handler interface {
 	// that do not resolve at all. Match the response against the request by id; the order is not
 	// significant.
 	//
-	// POST /api/v1/members:batchGet
+	// QUERY /api/v1/members:batchGet
 	BatchGetMembers(ctx context.Context, req *BatchGetMembersRequestBody) (*BatchGetMembersResponseBody, error)
 	// CreateApplication implements create-application operation.
 	//

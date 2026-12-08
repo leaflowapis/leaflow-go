@@ -26,7 +26,7 @@ var _ Handler = UnimplementedHandler{}
 // that do not resolve at all. Match the response against the request by id; the order is not
 // significant.
 //
-// POST /api/v1/members:batchGet
+// QUERY /api/v1/members:batchGet
 func (UnimplementedHandler) BatchGetMembers(ctx context.Context, req *BatchGetMembersRequestBody) (r *BatchGetMembersResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }

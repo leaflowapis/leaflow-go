@@ -3,14 +3,6 @@
 package fleetv1server
 
 // setDefaults set default value of fields.
-func (s *CallMcpToolRequest) setDefaults() {
-	{
-		val := int64(60)
-		s.TimeoutSeconds.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
 func (s *CallToolRequest) setDefaults() {
 	{
 		val := bool(false)

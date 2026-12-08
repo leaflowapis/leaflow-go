@@ -27,11 +27,7 @@ type BatchGetDouyinUsersHistoryParams struct {
 	// IDEMPOTENCY_CONFLICT; an in-flight request returns 409 QUERY_IN_PROGRESS.
 	//
 	// After 24 hours, the same key starts a new metered query.
-	IdempotencyKey OptString                           `json:",omitempty,omitzero"`
-	Ids            []string                            `json:",omitempty"`
-	Window         OptBatchGetDouyinUsersHistoryWindow `json:",omitempty,omitzero"`
-	View           OptView                             `json:",omitempty,omitzero"`
-	Fields         Fields
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 func unpackBatchGetDouyinUsersHistoryParams(packed middleware.Parameters) (params BatchGetDouyinUsersHistoryParams) {
@@ -44,45 +40,10 @@ func unpackBatchGetDouyinUsersHistoryParams(packed middleware.Parameters) (param
 			params.IdempotencyKey = v.(OptString)
 		}
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "ids",
-			In:   "query",
-		}
-		params.Ids = packed[key].([]string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "window",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Window = v.(OptBatchGetDouyinUsersHistoryWindow)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "view",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.View = v.(OptView)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "fields",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Fields = v.(Fields)
-		}
-	}
 	return params
 }
 
 func decodeBatchGetDouyinUsersHistoryParams(args [0]string, argsEscaped bool, r *http.Request) (params BatchGetDouyinUsersHistoryParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {
@@ -147,278 +108,6 @@ func decodeBatchGetDouyinUsersHistoryParams(args [0]string, argsEscaped bool, r 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
 			In:   "header",
-			Err:  err,
-		}
-	}
-	// Decode query: ids.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.Ids = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotIdsVal string
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotIdsVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.Ids = append(params.Ids, paramsDotIdsVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if params.Ids == nil {
-					return errors.New("nil is invalid value")
-				}
-				if err := (validate.Array{
-					MinLength:    1,
-					MinLengthSet: true,
-					MaxLength:    5,
-					MaxLengthSet: true,
-				}).ValidateLength(len(params.Ids)); err != nil {
-					return errors.Wrap(err, "array")
-				}
-				var failures []validate.FieldError
-				for i, elem := range params.Ids {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     256,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(elem)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
-					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ids",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: window.
-	{
-		val := BatchGetDouyinUsersHistoryWindow("7d")
-		params.Window.SetTo(val)
-	}
-	// Decode query: window.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "window",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotWindowVal BatchGetDouyinUsersHistoryWindow
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWindowVal = BatchGetDouyinUsersHistoryWindow(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Window.SetTo(paramsDotWindowVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Window.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "window",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: view.
-	{
-		val := View("standard")
-		params.View.SetTo(val)
-	}
-	// Decode query: view.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotViewVal View
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotViewVal = View(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.View.SetTo(paramsDotViewVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.View.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "view",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: fields.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotFieldsVal []string
-				if err := func() error {
-					paramsDotFieldsVal = nil
-					return d.DecodeArray(func(d uri.Decoder) error {
-						var paramsDotFieldsValVal string
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							paramsDotFieldsValVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						paramsDotFieldsVal = append(paramsDotFieldsVal, paramsDotFieldsValVal)
-						return nil
-					})
-				}(); err != nil {
-					return err
-				}
-				params.Fields = Fields(paramsDotFieldsVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Fields.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "fields",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -436,9 +125,6 @@ type BatchGetDouyinXingtuCreatorsParams struct {
 	//
 	// After 24 hours, the same key starts a new metered query.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	Ids            []string  `json:",omitempty"`
-	View           OptView   `json:",omitempty,omitzero"`
-	Fields         Fields
 }
 
 func unpackBatchGetDouyinXingtuCreatorsParams(packed middleware.Parameters) (params BatchGetDouyinXingtuCreatorsParams) {
@@ -451,36 +137,10 @@ func unpackBatchGetDouyinXingtuCreatorsParams(packed middleware.Parameters) (par
 			params.IdempotencyKey = v.(OptString)
 		}
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "ids",
-			In:   "query",
-		}
-		params.Ids = packed[key].([]string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "view",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.View = v.(OptView)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "fields",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Fields = v.(Fields)
-		}
-	}
 	return params
 }
 
 func decodeBatchGetDouyinXingtuCreatorsParams(args [0]string, argsEscaped bool, r *http.Request) (params BatchGetDouyinXingtuCreatorsParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {
@@ -545,217 +205,6 @@ func decodeBatchGetDouyinXingtuCreatorsParams(args [0]string, argsEscaped bool, 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
 			In:   "header",
-			Err:  err,
-		}
-	}
-	// Decode query: ids.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.Ids = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotIdsVal string
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotIdsVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.Ids = append(params.Ids, paramsDotIdsVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if params.Ids == nil {
-					return errors.New("nil is invalid value")
-				}
-				if err := (validate.Array{
-					MinLength:    1,
-					MinLengthSet: true,
-					MaxLength:    50,
-					MaxLengthSet: true,
-				}).ValidateLength(len(params.Ids)); err != nil {
-					return errors.Wrap(err, "array")
-				}
-				var failures []validate.FieldError
-				for i, elem := range params.Ids {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     256,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(elem)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
-					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ids",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: view.
-	{
-		val := View("standard")
-		params.View.SetTo(val)
-	}
-	// Decode query: view.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotViewVal View
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotViewVal = View(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.View.SetTo(paramsDotViewVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.View.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "view",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: fields.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotFieldsVal []string
-				if err := func() error {
-					paramsDotFieldsVal = nil
-					return d.DecodeArray(func(d uri.Decoder) error {
-						var paramsDotFieldsValVal string
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							paramsDotFieldsValVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						paramsDotFieldsVal = append(paramsDotFieldsVal, paramsDotFieldsValVal)
-						return nil
-					})
-				}(); err != nil {
-					return err
-				}
-				params.Fields = Fields(paramsDotFieldsVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Fields.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "fields",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -773,9 +222,6 @@ type BatchGetXUsersParams struct {
 	//
 	// After 24 hours, the same key starts a new metered query.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	Ids            []string  `json:",omitempty"`
-	View           OptView   `json:",omitempty,omitzero"`
-	Fields         Fields
 }
 
 func unpackBatchGetXUsersParams(packed middleware.Parameters) (params BatchGetXUsersParams) {
@@ -788,36 +234,10 @@ func unpackBatchGetXUsersParams(packed middleware.Parameters) (params BatchGetXU
 			params.IdempotencyKey = v.(OptString)
 		}
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "ids",
-			In:   "query",
-		}
-		params.Ids = packed[key].([]string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "view",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.View = v.(OptView)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "fields",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Fields = v.(Fields)
-		}
-	}
 	return params
 }
 
 func decodeBatchGetXUsersParams(args [0]string, argsEscaped bool, r *http.Request) (params BatchGetXUsersParams, _ error) {
-	q := uri.NewQueryDecoder(r.URL.Query())
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {
@@ -882,217 +302,6 @@ func decodeBatchGetXUsersParams(args [0]string, argsEscaped bool, r *http.Reques
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
 			In:   "header",
-			Err:  err,
-		}
-	}
-	// Decode query: ids.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "ids",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.Ids = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotIdsVal string
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotIdsVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.Ids = append(params.Ids, paramsDotIdsVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if params.Ids == nil {
-					return errors.New("nil is invalid value")
-				}
-				if err := (validate.Array{
-					MinLength:    1,
-					MinLengthSet: true,
-					MaxLength:    100,
-					MaxLengthSet: true,
-				}).ValidateLength(len(params.Ids)); err != nil {
-					return errors.Wrap(err, "array")
-				}
-				var failures []validate.FieldError
-				for i, elem := range params.Ids {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     256,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(elem)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
-					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "ids",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: view.
-	{
-		val := View("standard")
-		params.View.SetTo(val)
-	}
-	// Decode query: view.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "view",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotViewVal View
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotViewVal = View(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.View.SetTo(paramsDotViewVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.View.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "view",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: fields.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "fields",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotFieldsVal []string
-				if err := func() error {
-					paramsDotFieldsVal = nil
-					return d.DecodeArray(func(d uri.Decoder) error {
-						var paramsDotFieldsValVal string
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							paramsDotFieldsValVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						paramsDotFieldsVal = append(paramsDotFieldsVal, paramsDotFieldsValVal)
-						return nil
-					})
-				}(); err != nil {
-					return err
-				}
-				params.Fields = Fields(paramsDotFieldsVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Fields.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "fields",
-			In:   "query",
 			Err:  err,
 		}
 	}
@@ -6630,103 +5839,6 @@ func decodeGetDouyinIndexKeywordAudienceParams(args [1]string, argsEscaped bool,
 		return params, &ogenerrors.DecodeParamError{
 			Name: "fields",
 			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// GetDouyinIndexKeywordsHistoryParams is parameters of get-douyin-index-keywords-history operation.
-type GetDouyinIndexKeywordsHistoryParams struct {
-	// Optional caller-supplied idempotency key for 24-hour retry replay (scoped to the project).
-	//
-	// Omit this header for one-off queries. Supply a unique key per query or page when you want safe
-	// retries: retrying with the same key and request parameters replays the completed result at no extra
-	// charge (meta.replayed is true). Reusing a key with a different request returns 409
-	// IDEMPOTENCY_CONFLICT; an in-flight request returns 409 QUERY_IN_PROGRESS.
-	//
-	// After 24 hours, the same key starts a new metered query.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
-func unpackGetDouyinIndexKeywordsHistoryParams(packed middleware.Parameters) (params GetDouyinIndexKeywordsHistoryParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Idempotency-Key",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.IdempotencyKey = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeGetDouyinIndexKeywordsHistoryParams(args [0]string, argsEscaped bool, r *http.Request) (params GetDouyinIndexKeywordsHistoryParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Idempotency-Key.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIdempotencyKeyVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIdempotencyKeyVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.IdempotencyKey.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     255,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         regexMap["^[!-~]+$"],
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Idempotency-Key",
-			In:   "header",
 			Err:  err,
 		}
 	}
@@ -104451,6 +103563,103 @@ func decodeLookupZhihuQuestionAnswersParams(args [0]string, argsEscaped bool, r 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "fields",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// QueryDouyinIndexKeywordsHistoryParams is parameters of query-douyin-index-keywords-history operation.
+type QueryDouyinIndexKeywordsHistoryParams struct {
+	// Optional caller-supplied idempotency key for 24-hour retry replay (scoped to the project).
+	//
+	// Omit this header for one-off queries. Supply a unique key per query or page when you want safe
+	// retries: retrying with the same key and request parameters replays the completed result at no extra
+	// charge (meta.replayed is true). Reusing a key with a different request returns 409
+	// IDEMPOTENCY_CONFLICT; an in-flight request returns 409 QUERY_IN_PROGRESS.
+	//
+	// After 24 hours, the same key starts a new metered query.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+func unpackQueryDouyinIndexKeywordsHistoryParams(packed middleware.Parameters) (params QueryDouyinIndexKeywordsHistoryParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeQueryDouyinIndexKeywordsHistoryParams(args [0]string, argsEscaped bool, r *http.Request) (params QueryDouyinIndexKeywordsHistoryParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         regexMap["^[!-~]+$"],
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
 			Err:  err,
 		}
 	}

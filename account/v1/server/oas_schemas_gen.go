@@ -1445,58 +1445,6 @@ func (s *LengthAwarePageInvitationResource) SetTotal(val int64) {
 	s.Total = val
 }
 
-// Ref: #/components/schemas/LengthAwarePageProjectAccessResource
-type LengthAwarePageProjectAccessResource struct {
-	// The items in this page.
-	Items []ProjectAccessResource `json:"items"`
-	// Maximum number of items in this page, echoing the request.
-	Limit int64 `json:"limit"`
-	// Number of items skipped, echoing the request.
-	Offset int64 `json:"offset"`
-	// Total number of matches, not only this page.
-	Total int64 `json:"total"`
-}
-
-// GetItems returns the value of Items.
-func (s *LengthAwarePageProjectAccessResource) GetItems() []ProjectAccessResource {
-	return s.Items
-}
-
-// GetLimit returns the value of Limit.
-func (s *LengthAwarePageProjectAccessResource) GetLimit() int64 {
-	return s.Limit
-}
-
-// GetOffset returns the value of Offset.
-func (s *LengthAwarePageProjectAccessResource) GetOffset() int64 {
-	return s.Offset
-}
-
-// GetTotal returns the value of Total.
-func (s *LengthAwarePageProjectAccessResource) GetTotal() int64 {
-	return s.Total
-}
-
-// SetItems sets the value of Items.
-func (s *LengthAwarePageProjectAccessResource) SetItems(val []ProjectAccessResource) {
-	s.Items = val
-}
-
-// SetLimit sets the value of Limit.
-func (s *LengthAwarePageProjectAccessResource) SetLimit(val int64) {
-	s.Limit = val
-}
-
-// SetOffset sets the value of Offset.
-func (s *LengthAwarePageProjectAccessResource) SetOffset(val int64) {
-	s.Offset = val
-}
-
-// SetTotal sets the value of Total.
-func (s *LengthAwarePageProjectAccessResource) SetTotal(val int64) {
-	s.Total = val
-}
-
 // Ref: #/components/schemas/LengthAwarePageSSHKeyResource
 type LengthAwarePageSSHKeyResource struct {
 	// The items in this page.
@@ -1668,6 +1616,22 @@ func (s *LocaleOptionsResource) SetLanguages(val []LanguageOption) {
 	s.Languages = val
 }
 
+// Ref: #/components/schemas/LookupInvitationRequestBody
+type LookupInvitationRequestBody struct {
+	// The token carried by the invitation link.
+	Token string `json:"token"`
+}
+
+// GetToken returns the value of Token.
+func (s *LookupInvitationRequestBody) GetToken() string {
+	return s.Token
+}
+
+// SetToken sets the value of Token.
+func (s *LookupInvitationRequestBody) SetToken(val string) {
+	s.Token = val
+}
+
 // NewNilDateTime returns new NilDateTime with value set to v.
 func NewNilDateTime(v time.Time) NilDateTime {
 	return NilDateTime{
@@ -1802,52 +1766,6 @@ func (s *OffsetPagination) SetPageSize(val int64) {
 // SetTotalCount sets the value of TotalCount.
 func (s *OffsetPagination) SetTotalCount(val OptInt64) {
 	s.TotalCount = val
-}
-
-// NewOptBool returns new OptBool with value set to v.
-func NewOptBool(v bool) OptBool {
-	return OptBool{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptBool is optional bool.
-type OptBool struct {
-	Value bool
-	Set   bool
-}
-
-// IsSet returns true if OptBool was set.
-func (o OptBool) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptBool) Reset() {
-	var v bool
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptBool) SetTo(v bool) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptBool) Get() (v bool, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptBool) Or(d bool) bool {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
 }
 
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.

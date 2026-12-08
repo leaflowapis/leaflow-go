@@ -9,7 +9,6 @@ const (
 	AddMachineGroupMemberOperation          OperationName = "AddMachineGroupMember"
 	ApproveEnrollmentOperation              OperationName = "ApproveEnrollment"
 	ApprovePrivilegeRequestOperation        OperationName = "ApprovePrivilegeRequest"
-	CallMcpToolOperation                    OperationName = "CallMcpTool"
 	CallToolOperation                       OperationName = "CallTool"
 	CancelSubscriptionChangeOperation       OperationName = "CancelSubscriptionChange"
 	ChangeSubscriptionOperation             OperationName = "ChangeSubscription"

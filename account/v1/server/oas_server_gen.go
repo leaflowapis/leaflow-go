@@ -160,22 +160,6 @@ type Handler interface {
 	//
 	// GET /account/v1/projects/{projectId}
 	GetProject(ctx context.Context, params GetProjectParams) (*ProjectAccessResource, error)
-	// GetProjectBySlug implements get-project-by-slug operation.
-	//
-	// Returns a project the caller belongs to, found by an address label: a custom slug is compared
-	// exactly, and a label in the form of a project id finds the project with that id, whether or not it
-	// has since chosen a custom slug.
-	//
-	// A deleted project is returned, answering that it is gone. Fails with:
-	//
-	//  - 400 `PROJECT_SLUG_INVALID` when the value cannot be a slug;
-	//  - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
-	//  - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
-	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-	//    operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
-	//
-	// GET /account/v1/projects/by-slug/{slug}
-	GetProjectBySlug(ctx context.Context, params GetProjectBySlugParams) (*ProjectAccessResource, error)
 	// GetProjectSlugAvailability implements get-project-slug-availability operation.
 	//
 	// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed
@@ -186,7 +170,7 @@ type Handler interface {
 	//
 	//  - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
 	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
-	//    operation shares its limit with `GET /account/v1/projects/by-slug/{slug}`.
+	//    operation shares its limit with `GET /account/v1/projects:lookup`.
 	//
 	// GET /account/v1/project-slugs/{slug}/availability
 	GetProjectSlugAvailability(ctx context.Context, params GetProjectSlugAvailabilityParams) (*ProjectSlugAvailabilityResource, error)
@@ -237,34 +221,41 @@ type Handler interface {
 	//
 	// GET /account/v1/me/invitations
 	ListMyInvitations(ctx context.Context, params ListMyInvitationsParams) (*LengthAwarePageInvitationResource, error)
-	// ListProjects implements list-projects operation.
-	//
-	// Superseded by `QUERY /account/v1/projects`, which filters by status and pages by page number.
-	// Projects whose deletion has finished are excluded unless `include_deleted` is true; projects being
-	// deleted are included.
-	//
-	// Deprecated: schema marks this operation as deprecated.
-	//
-	// GET /account/v1/projects
-	ListProjects(ctx context.Context, params ListProjectsParams) (*LengthAwarePageProjectAccessResource, error)
 	// ListSSHKeys implements list-ssh-keys operation.
 	//
 	// Most recent first.
 	//
 	// GET /account/v1/me/ssh-keys
 	ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error)
-	// PreviewInvitationByToken implements preview-invitation-by-token operation.
+	// LookupInvitation implements lookup-invitation operation.
 	//
-	// No token required: whoever follows the link in an invitation email has usually not signed in, and
-	// may hold no account at all.
+	// No access token required: whoever follows the link in an invitation email has usually not signed in,
+	// and may hold no account at all. The invitation token is passed in the JSON request body so it is
+	// never recorded in URL logs.
 	//
 	// The recipient address is masked (`t***@example.com`).
 	//
 	// A token that does not exist, one already redeemed, one revoked and one expired all answer the same
 	// 404.
 	//
-	// GET /account/v1/invitations/by-token
-	PreviewInvitationByToken(ctx context.Context, params PreviewInvitationByTokenParams) (*InvitationPreviewResource, error)
+	// QUERY /account/v1/invitations:lookup
+	LookupInvitation(ctx context.Context, req *LookupInvitationRequestBody) (*InvitationPreviewResource, error)
+	// LookupProject implements lookup-project operation.
+	//
+	// Returns a project the caller belongs to, found by an address label: a custom slug is compared
+	// exactly, and a label in the form of a project id finds the project with that id, whether or not it
+	// has since chosen a custom slug.
+	//
+	// A deleted project is returned, answering that it is gone. Fails with:
+	//
+	//  - 400 `PROJECT_SLUG_INVALID` when the value cannot be a slug;
+	//  - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
+	//  - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
+	//  - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This
+	//    operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+	//
+	// GET /account/v1/projects:lookup
+	LookupProject(ctx context.Context, params LookupProjectParams) (*ProjectAccessResource, error)
 	// RenameSSHKey implements rename-ssh-key operation.
 	//
 	// Only the name can change. The key, its type and its fingerprint are three statements about one

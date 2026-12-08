@@ -10,8 +10,22 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeBatchGetUsageChargeBreakdownsRequest(
+func encodeBatchBreakdownUsageChargesRequest(
 	req *BatchUsageChargeBreakdownRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBreakdownUsageChargesRequest(
+	req *UsageChargeBreakdownRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -170,20 +184,6 @@ func encodeEstimateUsageRequest(
 	return nil
 }
 
-func encodeGetUsageChargeBreakdownRequest(
-	req *UsageChargeBreakdownRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodePayInvoiceRequest(
 	req OptPayInvoiceRequest,
 	r *http.Request,
@@ -232,8 +232,8 @@ func encodePreviewCancellationRequest(
 	return nil
 }
 
-func encodePreviewCheckoutSessionRequest(
-	req *CheckoutSessionPreviewRequest,
+func encodePreviewOrderRefundRequest(
+	req *OrderRefundPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -247,7 +247,7 @@ func encodePreviewCheckoutSessionRequest(
 }
 
 func encodePreviewPayTogetherRequest(
-	req *PayTogetherRequest,
+	req *PayTogetherPreviewRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -260,8 +260,8 @@ func encodePreviewPayTogetherRequest(
 	return nil
 }
 
-func encodePreviewWithdrawalRequest(
-	req *WithdrawalPreviewRequest,
+func encodeQueryQuotesRequest(
+	req *QuoteBatchRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
