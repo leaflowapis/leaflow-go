@@ -39228,11 +39228,11 @@ func (s *UsageCharge) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("window_start")
-		json.EncodeDateTime(e, s.WindowStart)
+		json.EncodeTimeFormat(e, s.WindowStart, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 	{
 		e.FieldStart("window_end")
-		json.EncodeDateTime(e, s.WindowEnd)
+		json.EncodeTimeFormat(e, s.WindowEnd, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 	{
 		if s.GrossQuantity.Set {
@@ -39433,7 +39433,7 @@ func (s *UsageCharge) Decode(d *jx.Decoder) error {
 		case "window_start":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.WindowStart = v
 				if err != nil {
 					return err
@@ -39445,7 +39445,7 @@ func (s *UsageCharge) Decode(d *jx.Decoder) error {
 		case "window_end":
 			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.WindowEnd = v
 				if err != nil {
 					return err
@@ -39639,7 +39639,7 @@ func (s *UsageChargeBreakdown) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("occurred_at")
-		json.EncodeDateTime(e, s.OccurredAt)
+		json.EncodeTimeFormat(e, s.OccurredAt, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 	{
 		e.FieldStart("currency")
@@ -39732,7 +39732,7 @@ func (s *UsageChargeBreakdown) Decode(d *jx.Decoder) error {
 		case "occurred_at":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.OccurredAt = v
 				if err != nil {
 					return err
@@ -40054,11 +40054,11 @@ func (s *UsageChargeBreakdownCharge) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("window_start")
-		json.EncodeDateTime(e, s.WindowStart)
+		json.EncodeTimeFormat(e, s.WindowStart, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 	{
 		e.FieldStart("window_end")
-		json.EncodeDateTime(e, s.WindowEnd)
+		json.EncodeTimeFormat(e, s.WindowEnd, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 }
 
@@ -40092,7 +40092,7 @@ func (s *UsageChargeBreakdownCharge) Decode(d *jx.Decoder) error {
 		case "window_start":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.WindowStart = v
 				if err != nil {
 					return err
@@ -40104,7 +40104,7 @@ func (s *UsageChargeBreakdownCharge) Decode(d *jx.Decoder) error {
 		case "window_end":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.WindowEnd = v
 				if err != nil {
 					return err
@@ -41657,7 +41657,7 @@ func (s *UsageChargeBreakdownRequest) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("occurred_at")
-		json.EncodeDateTime(e, s.OccurredAt)
+		json.EncodeTimeFormat(e, s.OccurredAt, "2006-01-02T15:04:05.999999999Z07:00")
 	}
 	{
 		e.FieldStart("items")
@@ -41699,7 +41699,7 @@ func (s *UsageChargeBreakdownRequest) Decode(d *jx.Decoder) error {
 		case "occurred_at":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
+				v, err := json.DecodeTimeFormat(d, "2006-01-02T15:04:05.999999999Z07:00")
 				s.OccurredAt = v
 				if err != nil {
 					return err

@@ -8865,7 +8865,7 @@ type RequestBilling struct {
 	ProductID          string    `json:"product_id"`
 	SubscriptionID     uuid.UUID `json:"subscription_id"`
 	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
-	// UTC timestamp reported to Billing for this request.
+	// UTC timestamp reported to Billing for this request. Preserves subsecond precision.
 	OccurredAt time.Time `json:"occurred_at"`
 	// When Billing accepted the reported usage. Null while pending or rejected.
 	MeteredAt NilDateTime `json:"metered_at"`

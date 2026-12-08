@@ -25012,7 +25012,7 @@ func (s *UsageChargeBreakdownQuantity) SetProrated(val bool) {
 // Ref: #/components/schemas/UsageChargeBreakdownRequest
 type UsageChargeBreakdownRequest struct {
 	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
-	// UTC timestamp at which the usage occurred.
+	// UTC timestamp at which the usage occurred. Preserves subsecond precision.
 	OccurredAt time.Time                   `json:"occurred_at"`
 	Items      []UsageChargeBreakdownInput `json:"items"`
 }
