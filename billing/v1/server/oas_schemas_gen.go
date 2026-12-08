@@ -3591,7 +3591,8 @@ type CheckoutSessionConfirm struct {
 	// Immediate changes and items added to an existing subscription only. The session's `proration_date`
 	// as read; it must be a whole second, not in the future and at most 10 minutes old, otherwise the
 	// request is refused with `BILLING_CHANGE_INVALID`. Defaults to the time of the request.
-	ProrationDate OptDateTime `json:"proration_date"`
+	ProrationDate   OptDateTime                              `json:"proration_date"`
+	PaymentBehavior OptCheckoutSessionConfirmPaymentBehavior `json:"payment_behavior"`
 }
 
 // GetExpectedRevision returns the value of ExpectedRevision.
@@ -3609,6 +3610,11 @@ func (s *CheckoutSessionConfirm) GetProrationDate() OptDateTime {
 	return s.ProrationDate
 }
 
+// GetPaymentBehavior returns the value of PaymentBehavior.
+func (s *CheckoutSessionConfirm) GetPaymentBehavior() OptCheckoutSessionConfirmPaymentBehavior {
+	return s.PaymentBehavior
+}
+
 // SetExpectedRevision sets the value of ExpectedRevision.
 func (s *CheckoutSessionConfirm) SetExpectedRevision(val OptInt64) {
 	s.ExpectedRevision = val
@@ -3622,6 +3628,53 @@ func (s *CheckoutSessionConfirm) SetExpectedAmount(val string) {
 // SetProrationDate sets the value of ProrationDate.
 func (s *CheckoutSessionConfirm) SetProrationDate(val OptDateTime) {
 	s.ProrationDate = val
+}
+
+// SetPaymentBehavior sets the value of PaymentBehavior.
+func (s *CheckoutSessionConfirm) SetPaymentBehavior(val OptCheckoutSessionConfirmPaymentBehavior) {
+	s.PaymentBehavior = val
+}
+
+// Merged schema.
+type CheckoutSessionConfirmPaymentBehavior string
+
+const (
+	CheckoutSessionConfirmPaymentBehaviorDefaultIncomplete CheckoutSessionConfirmPaymentBehavior = "default_incomplete"
+	CheckoutSessionConfirmPaymentBehaviorErrorIfIncomplete CheckoutSessionConfirmPaymentBehavior = "error_if_incomplete"
+)
+
+// AllValues returns all CheckoutSessionConfirmPaymentBehavior values.
+func (CheckoutSessionConfirmPaymentBehavior) AllValues() []CheckoutSessionConfirmPaymentBehavior {
+	return []CheckoutSessionConfirmPaymentBehavior{
+		CheckoutSessionConfirmPaymentBehaviorDefaultIncomplete,
+		CheckoutSessionConfirmPaymentBehaviorErrorIfIncomplete,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CheckoutSessionConfirmPaymentBehavior) MarshalText() ([]byte, error) {
+	switch s {
+	case CheckoutSessionConfirmPaymentBehaviorDefaultIncomplete:
+		return []byte(s), nil
+	case CheckoutSessionConfirmPaymentBehaviorErrorIfIncomplete:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CheckoutSessionConfirmPaymentBehavior) UnmarshalText(data []byte) error {
+	switch CheckoutSessionConfirmPaymentBehavior(data) {
+	case CheckoutSessionConfirmPaymentBehaviorDefaultIncomplete:
+		*s = CheckoutSessionConfirmPaymentBehaviorDefaultIncomplete
+		return nil
+	case CheckoutSessionConfirmPaymentBehaviorErrorIfIncomplete:
+		*s = CheckoutSessionConfirmPaymentBehaviorErrorIfIncomplete
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The subscriptions to renew together, and the periods and price chosen as in renewing, applied to
@@ -11534,6 +11587,52 @@ func (o OptCheckoutOptionsMode) Get() (v CheckoutOptionsMode, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCheckoutOptionsMode) Or(d CheckoutOptionsMode) CheckoutOptionsMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCheckoutSessionConfirmPaymentBehavior returns new OptCheckoutSessionConfirmPaymentBehavior with value set to v.
+func NewOptCheckoutSessionConfirmPaymentBehavior(v CheckoutSessionConfirmPaymentBehavior) OptCheckoutSessionConfirmPaymentBehavior {
+	return OptCheckoutSessionConfirmPaymentBehavior{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCheckoutSessionConfirmPaymentBehavior is optional CheckoutSessionConfirmPaymentBehavior.
+type OptCheckoutSessionConfirmPaymentBehavior struct {
+	Value CheckoutSessionConfirmPaymentBehavior
+	Set   bool
+}
+
+// IsSet returns true if OptCheckoutSessionConfirmPaymentBehavior was set.
+func (o OptCheckoutSessionConfirmPaymentBehavior) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCheckoutSessionConfirmPaymentBehavior) Reset() {
+	var v CheckoutSessionConfirmPaymentBehavior
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCheckoutSessionConfirmPaymentBehavior) SetTo(v CheckoutSessionConfirmPaymentBehavior) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCheckoutSessionConfirmPaymentBehavior) Get() (v CheckoutSessionConfirmPaymentBehavior, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCheckoutSessionConfirmPaymentBehavior) Or(d CheckoutSessionConfirmPaymentBehavior) CheckoutSessionConfirmPaymentBehavior {
 	if v, ok := o.Get(); ok {
 		return v
 	}

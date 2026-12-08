@@ -15,6 +15,14 @@ func (s *CheckoutOptions) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *CheckoutSessionConfirm) setDefaults() {
+	{
+		val := CheckoutSessionConfirmPaymentBehavior("default_incomplete")
+		s.PaymentBehavior.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CheckoutSessionCreate) setDefaults() {
 	{
 		val := int(1)
