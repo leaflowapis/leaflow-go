@@ -156,6 +156,20 @@ func encodeEstimateUsageRequest(
 	return nil
 }
 
+func encodeGetUsageChargeBreakdownRequest(
+	req *UsageChargeBreakdownRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePayInvoiceRequest(
 	req OptPayInvoiceRequest,
 	r *http.Request,

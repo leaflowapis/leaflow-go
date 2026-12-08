@@ -45,6 +45,7 @@ const (
 	GetSubscriptionOperation             OperationName = "GetSubscription"
 	GetTopUpOperation                    OperationName = "GetTopUp"
 	GetTrialGrantOperation               OperationName = "GetTrialGrant"
+	GetUsageChargeBreakdownOperation     OperationName = "GetUsageChargeBreakdown"
 	GetWithdrawalOperation               OperationName = "GetWithdrawal"
 	ListAccountDiscountsOperation        OperationName = "ListAccountDiscounts"
 	ListActiveResourcesOperation         OperationName = "ListActiveResources"

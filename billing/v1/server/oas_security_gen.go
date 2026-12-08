@@ -72,6 +72,7 @@ var operationRolesAccessTokenAuth = map[string][]string{
 	GetSubscriptionOperation:             []string{},
 	GetTopUpOperation:                    []string{},
 	GetTrialGrantOperation:               []string{},
+	GetUsageChargeBreakdownOperation:     []string{},
 	GetWithdrawalOperation:               []string{},
 	ListAccountDiscountsOperation:        []string{},
 	ListActiveResourcesOperation:         []string{},

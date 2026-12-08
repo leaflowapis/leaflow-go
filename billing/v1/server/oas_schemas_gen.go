@@ -11130,6 +11130,96 @@ func (o NilUUID) Or(d uuid.UUID) uuid.UUID {
 	return d
 }
 
+// NewNilUsageChargeBreakdownFunding returns new NilUsageChargeBreakdownFunding with value set to v.
+func NewNilUsageChargeBreakdownFunding(v UsageChargeBreakdownFunding) NilUsageChargeBreakdownFunding {
+	return NilUsageChargeBreakdownFunding{
+		Value: v,
+	}
+}
+
+// NilUsageChargeBreakdownFunding is nullable UsageChargeBreakdownFunding.
+type NilUsageChargeBreakdownFunding struct {
+	Value UsageChargeBreakdownFunding
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilUsageChargeBreakdownFunding) SetTo(v UsageChargeBreakdownFunding) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilUsageChargeBreakdownFunding) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilUsageChargeBreakdownFunding) SetToNull() {
+	o.Null = true
+	var v UsageChargeBreakdownFunding
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilUsageChargeBreakdownFunding) Get() (v UsageChargeBreakdownFunding, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilUsageChargeBreakdownFunding) Or(d UsageChargeBreakdownFunding) UsageChargeBreakdownFunding {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilUsageChargeBreakdownPricing returns new NilUsageChargeBreakdownPricing with value set to v.
+func NewNilUsageChargeBreakdownPricing(v UsageChargeBreakdownPricing) NilUsageChargeBreakdownPricing {
+	return NilUsageChargeBreakdownPricing{
+		Value: v,
+	}
+}
+
+// NilUsageChargeBreakdownPricing is nullable UsageChargeBreakdownPricing.
+type NilUsageChargeBreakdownPricing struct {
+	Value UsageChargeBreakdownPricing
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilUsageChargeBreakdownPricing) SetTo(v UsageChargeBreakdownPricing) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilUsageChargeBreakdownPricing) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilUsageChargeBreakdownPricing) SetToNull() {
+	o.Null = true
+	var v UsageChargeBreakdownPricing
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilUsageChargeBreakdownPricing) Get() (v UsageChargeBreakdownPricing, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilUsageChargeBreakdownPricing) Or(d UsageChargeBreakdownPricing) UsageChargeBreakdownPricing {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilUsageType returns new NilUsageType with value set to v.
 func NewNilUsageType(v UsageType) NilUsageType {
 	return NilUsageType{
@@ -14659,6 +14749,52 @@ func (o OptUUID) Get() (v uuid.UUID, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUsageChargeBreakdownInputDimensions returns new OptUsageChargeBreakdownInputDimensions with value set to v.
+func NewOptUsageChargeBreakdownInputDimensions(v UsageChargeBreakdownInputDimensions) OptUsageChargeBreakdownInputDimensions {
+	return OptUsageChargeBreakdownInputDimensions{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUsageChargeBreakdownInputDimensions is optional UsageChargeBreakdownInputDimensions.
+type OptUsageChargeBreakdownInputDimensions struct {
+	Value UsageChargeBreakdownInputDimensions
+	Set   bool
+}
+
+// IsSet returns true if OptUsageChargeBreakdownInputDimensions was set.
+func (o OptUsageChargeBreakdownInputDimensions) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUsageChargeBreakdownInputDimensions) Reset() {
+	var v UsageChargeBreakdownInputDimensions
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUsageChargeBreakdownInputDimensions) SetTo(v UsageChargeBreakdownInputDimensions) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUsageChargeBreakdownInputDimensions) Get() (v UsageChargeBreakdownInputDimensions, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUsageChargeBreakdownInputDimensions) Or(d UsageChargeBreakdownInputDimensions) UsageChargeBreakdownInputDimensions {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -23946,6 +24082,928 @@ func (s *UsageCharge) SetInvoiceItemID(val OptNilUUID) {
 // SetStatementID sets the value of StatementID.
 func (s *UsageCharge) SetStatementID(val OptUUID) {
 	s.StatementID = val
+}
+
+// Cost breakdown for the requested metered usage slice, per item and in total.
+// Ref: #/components/schemas/UsageChargeBreakdown
+type UsageChargeBreakdown struct {
+	BillingAccountID   int64                      `json:"billing_account_id"`
+	SubscriptionID     uuid.UUID                  `json:"subscription_id"`
+	SubscriptionItemID uuid.UUID                  `json:"subscription_item_id"`
+	OccurredAt         time.Time                  `json:"occurred_at"`
+	Currency           string                     `json:"currency"`
+	Status             UsageChargeBreakdownStatus `json:"status"`
+	// True when any item's pricing, allowance coverage, or payment source attribution was allocated
+	// proportionally.
+	Prorated bool                           `json:"prorated"`
+	Amounts  UsageChargeBreakdownAmounts    `json:"amounts"`
+	Funding  NilUsageChargeBreakdownFunding `json:"funding"`
+	// One per request item, in request order.
+	Items []UsageChargeBreakdownItem `json:"items"`
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *UsageChargeBreakdown) GetBillingAccountID() int64 {
+	return s.BillingAccountID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *UsageChargeBreakdown) GetSubscriptionID() uuid.UUID {
+	return s.SubscriptionID
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *UsageChargeBreakdown) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *UsageChargeBreakdown) GetOccurredAt() time.Time {
+	return s.OccurredAt
+}
+
+// GetCurrency returns the value of Currency.
+func (s *UsageChargeBreakdown) GetCurrency() string {
+	return s.Currency
+}
+
+// GetStatus returns the value of Status.
+func (s *UsageChargeBreakdown) GetStatus() UsageChargeBreakdownStatus {
+	return s.Status
+}
+
+// GetProrated returns the value of Prorated.
+func (s *UsageChargeBreakdown) GetProrated() bool {
+	return s.Prorated
+}
+
+// GetAmounts returns the value of Amounts.
+func (s *UsageChargeBreakdown) GetAmounts() UsageChargeBreakdownAmounts {
+	return s.Amounts
+}
+
+// GetFunding returns the value of Funding.
+func (s *UsageChargeBreakdown) GetFunding() NilUsageChargeBreakdownFunding {
+	return s.Funding
+}
+
+// GetItems returns the value of Items.
+func (s *UsageChargeBreakdown) GetItems() []UsageChargeBreakdownItem {
+	return s.Items
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *UsageChargeBreakdown) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *UsageChargeBreakdown) SetSubscriptionID(val uuid.UUID) {
+	s.SubscriptionID = val
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *UsageChargeBreakdown) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *UsageChargeBreakdown) SetOccurredAt(val time.Time) {
+	s.OccurredAt = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *UsageChargeBreakdown) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UsageChargeBreakdown) SetStatus(val UsageChargeBreakdownStatus) {
+	s.Status = val
+}
+
+// SetProrated sets the value of Prorated.
+func (s *UsageChargeBreakdown) SetProrated(val bool) {
+	s.Prorated = val
+}
+
+// SetAmounts sets the value of Amounts.
+func (s *UsageChargeBreakdown) SetAmounts(val UsageChargeBreakdownAmounts) {
+	s.Amounts = val
+}
+
+// SetFunding sets the value of Funding.
+func (s *UsageChargeBreakdown) SetFunding(val NilUsageChargeBreakdownFunding) {
+	s.Funding = val
+}
+
+// SetItems sets the value of Items.
+func (s *UsageChargeBreakdown) SetItems(val []UsageChargeBreakdownItem) {
+	s.Items = val
+}
+
+// Monetary waterfall for the usage slice. Fields are null when unpriced or while allowance coverage is
+// pending settlement.
+// Ref: #/components/schemas/UsageChargeBreakdownAmounts
+type UsageChargeBreakdownAmounts struct {
+	// Gross catalog amount for `gross` quantity before allowances, discounts, and tax.
+	ListAmount NilMoney `json:"list_amount"`
+	// Amount offset by usage allowances (`list_amount` minus `subtotal`).
+	AllowanceAmount NilMoney `json:"allowance_amount"`
+	// Rated amount after allowances, before discounts and tax.
+	Subtotal NilMoney `json:"subtotal"`
+	// Discount reduction applied before tax.
+	DiscountAmount NilMoney `json:"discount_amount"`
+	// Tax attributed to this usage; zero until invoiced or when untaxed.
+	TaxAmount NilMoney `json:"tax_amount"`
+	// `subtotal` minus `discount_amount` plus `tax_amount`.
+	Total NilMoney `json:"total"`
+}
+
+// GetListAmount returns the value of ListAmount.
+func (s *UsageChargeBreakdownAmounts) GetListAmount() NilMoney {
+	return s.ListAmount
+}
+
+// GetAllowanceAmount returns the value of AllowanceAmount.
+func (s *UsageChargeBreakdownAmounts) GetAllowanceAmount() NilMoney {
+	return s.AllowanceAmount
+}
+
+// GetSubtotal returns the value of Subtotal.
+func (s *UsageChargeBreakdownAmounts) GetSubtotal() NilMoney {
+	return s.Subtotal
+}
+
+// GetDiscountAmount returns the value of DiscountAmount.
+func (s *UsageChargeBreakdownAmounts) GetDiscountAmount() NilMoney {
+	return s.DiscountAmount
+}
+
+// GetTaxAmount returns the value of TaxAmount.
+func (s *UsageChargeBreakdownAmounts) GetTaxAmount() NilMoney {
+	return s.TaxAmount
+}
+
+// GetTotal returns the value of Total.
+func (s *UsageChargeBreakdownAmounts) GetTotal() NilMoney {
+	return s.Total
+}
+
+// SetListAmount sets the value of ListAmount.
+func (s *UsageChargeBreakdownAmounts) SetListAmount(val NilMoney) {
+	s.ListAmount = val
+}
+
+// SetAllowanceAmount sets the value of AllowanceAmount.
+func (s *UsageChargeBreakdownAmounts) SetAllowanceAmount(val NilMoney) {
+	s.AllowanceAmount = val
+}
+
+// SetSubtotal sets the value of Subtotal.
+func (s *UsageChargeBreakdownAmounts) SetSubtotal(val NilMoney) {
+	s.Subtotal = val
+}
+
+// SetDiscountAmount sets the value of DiscountAmount.
+func (s *UsageChargeBreakdownAmounts) SetDiscountAmount(val NilMoney) {
+	s.DiscountAmount = val
+}
+
+// SetTaxAmount sets the value of TaxAmount.
+func (s *UsageChargeBreakdownAmounts) SetTaxAmount(val NilMoney) {
+	s.TaxAmount = val
+}
+
+// SetTotal sets the value of Total.
+func (s *UsageChargeBreakdownAmounts) SetTotal(val NilMoney) {
+	s.Total = val
+}
+
+// Settled usage charge covering `occurred_at`.
+// Ref: #/components/schemas/UsageChargeBreakdownCharge
+type UsageChargeBreakdownCharge struct {
+	ID          uuid.UUID `json:"id"`
+	WindowStart time.Time `json:"window_start"`
+	// Exclusive.
+	WindowEnd time.Time `json:"window_end"`
+}
+
+// GetID returns the value of ID.
+func (s *UsageChargeBreakdownCharge) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetWindowStart returns the value of WindowStart.
+func (s *UsageChargeBreakdownCharge) GetWindowStart() time.Time {
+	return s.WindowStart
+}
+
+// GetWindowEnd returns the value of WindowEnd.
+func (s *UsageChargeBreakdownCharge) GetWindowEnd() time.Time {
+	return s.WindowEnd
+}
+
+// SetID sets the value of ID.
+func (s *UsageChargeBreakdownCharge) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetWindowStart sets the value of WindowStart.
+func (s *UsageChargeBreakdownCharge) SetWindowStart(val time.Time) {
+	s.WindowStart = val
+}
+
+// SetWindowEnd sets the value of WindowEnd.
+func (s *UsageChargeBreakdownCharge) SetWindowEnd(val time.Time) {
+	s.WindowEnd = val
+}
+
+// Account discount applied to the item.
+// Ref: #/components/schemas/UsageChargeBreakdownDiscount
+type UsageChargeBreakdownDiscount struct {
+	ID       uuid.UUID `json:"id"`
+	CouponID uuid.UUID `json:"coupon_id"`
+	// Percentage discount when known.
+	PercentOff NilString `json:"percent_off"`
+	Amount     Money     `json:"amount"`
+}
+
+// GetID returns the value of ID.
+func (s *UsageChargeBreakdownDiscount) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetCouponID returns the value of CouponID.
+func (s *UsageChargeBreakdownDiscount) GetCouponID() uuid.UUID {
+	return s.CouponID
+}
+
+// GetPercentOff returns the value of PercentOff.
+func (s *UsageChargeBreakdownDiscount) GetPercentOff() NilString {
+	return s.PercentOff
+}
+
+// GetAmount returns the value of Amount.
+func (s *UsageChargeBreakdownDiscount) GetAmount() Money {
+	return s.Amount
+}
+
+// SetID sets the value of ID.
+func (s *UsageChargeBreakdownDiscount) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetCouponID sets the value of CouponID.
+func (s *UsageChargeBreakdownDiscount) SetCouponID(val uuid.UUID) {
+	s.CouponID = val
+}
+
+// SetPercentOff sets the value of PercentOff.
+func (s *UsageChargeBreakdownDiscount) SetPercentOff(val NilString) {
+	s.PercentOff = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *UsageChargeBreakdownDiscount) SetAmount(val Money) {
+	s.Amount = val
+}
+
+// Payment source attribution once invoiced and paid. Null until invoice payment settles.
+// Ref: #/components/schemas/UsageChargeBreakdownFunding
+type UsageChargeBreakdownFunding struct {
+	// Portion settled by credit grants.
+	CreditApplied Money `json:"credit_applied"`
+	// Portion settled from account balance.
+	BalanceApplied Money `json:"balance_applied"`
+	// Portion collected via a payment gateway.
+	GatewayAmount Money `json:"gateway_amount"`
+	// True when payment sources were allocated proportionally across a mixed-funding invoice line.
+	Prorated bool `json:"prorated"`
+}
+
+// GetCreditApplied returns the value of CreditApplied.
+func (s *UsageChargeBreakdownFunding) GetCreditApplied() Money {
+	return s.CreditApplied
+}
+
+// GetBalanceApplied returns the value of BalanceApplied.
+func (s *UsageChargeBreakdownFunding) GetBalanceApplied() Money {
+	return s.BalanceApplied
+}
+
+// GetGatewayAmount returns the value of GatewayAmount.
+func (s *UsageChargeBreakdownFunding) GetGatewayAmount() Money {
+	return s.GatewayAmount
+}
+
+// GetProrated returns the value of Prorated.
+func (s *UsageChargeBreakdownFunding) GetProrated() bool {
+	return s.Prorated
+}
+
+// SetCreditApplied sets the value of CreditApplied.
+func (s *UsageChargeBreakdownFunding) SetCreditApplied(val Money) {
+	s.CreditApplied = val
+}
+
+// SetBalanceApplied sets the value of BalanceApplied.
+func (s *UsageChargeBreakdownFunding) SetBalanceApplied(val Money) {
+	s.BalanceApplied = val
+}
+
+// SetGatewayAmount sets the value of GatewayAmount.
+func (s *UsageChargeBreakdownFunding) SetGatewayAmount(val Money) {
+	s.GatewayAmount = val
+}
+
+// SetProrated sets the value of Prorated.
+func (s *UsageChargeBreakdownFunding) SetProrated(val bool) {
+	s.Prorated = val
+}
+
+// One measured usage entry on the subscription item. Give either `meter_id` or `meter_lookup_key`,
+// never both.
+// Ref: #/components/schemas/UsageChargeBreakdownInput
+type UsageChargeBreakdownInput struct {
+	MeterID        OptUUID   `json:"meter_id"`
+	MeterLookupKey OptString `json:"meter_lookup_key"`
+	// Dimension values matching every key declared on the meter.
+	Dimensions OptUsageChargeBreakdownInputDimensions `json:"dimensions"`
+	// Optional resource identifier for resource-scoped metered usage. Omit or leave empty when unscoped.
+	ResourceID OptString `json:"resource_id"`
+	// Decimal string. Positive.
+	Quantity string `json:"quantity"`
+	// For a duration meter, how long the quantity was held (at most 31 days); the measured quantity is
+	// `quantity` times this duration.
+	DurationSeconds OptInt64 `json:"duration_seconds"`
+}
+
+// GetMeterID returns the value of MeterID.
+func (s *UsageChargeBreakdownInput) GetMeterID() OptUUID {
+	return s.MeterID
+}
+
+// GetMeterLookupKey returns the value of MeterLookupKey.
+func (s *UsageChargeBreakdownInput) GetMeterLookupKey() OptString {
+	return s.MeterLookupKey
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *UsageChargeBreakdownInput) GetDimensions() OptUsageChargeBreakdownInputDimensions {
+	return s.Dimensions
+}
+
+// GetResourceID returns the value of ResourceID.
+func (s *UsageChargeBreakdownInput) GetResourceID() OptString {
+	return s.ResourceID
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *UsageChargeBreakdownInput) GetQuantity() string {
+	return s.Quantity
+}
+
+// GetDurationSeconds returns the value of DurationSeconds.
+func (s *UsageChargeBreakdownInput) GetDurationSeconds() OptInt64 {
+	return s.DurationSeconds
+}
+
+// SetMeterID sets the value of MeterID.
+func (s *UsageChargeBreakdownInput) SetMeterID(val OptUUID) {
+	s.MeterID = val
+}
+
+// SetMeterLookupKey sets the value of MeterLookupKey.
+func (s *UsageChargeBreakdownInput) SetMeterLookupKey(val OptString) {
+	s.MeterLookupKey = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *UsageChargeBreakdownInput) SetDimensions(val OptUsageChargeBreakdownInputDimensions) {
+	s.Dimensions = val
+}
+
+// SetResourceID sets the value of ResourceID.
+func (s *UsageChargeBreakdownInput) SetResourceID(val OptString) {
+	s.ResourceID = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *UsageChargeBreakdownInput) SetQuantity(val string) {
+	s.Quantity = val
+}
+
+// SetDurationSeconds sets the value of DurationSeconds.
+func (s *UsageChargeBreakdownInput) SetDurationSeconds(val OptInt64) {
+	s.DurationSeconds = val
+}
+
+// Dimension values matching every key declared on the meter.
+type UsageChargeBreakdownInputDimensions map[string]string
+
+func (s *UsageChargeBreakdownInputDimensions) init() UsageChargeBreakdownInputDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// Invoice containing the billed usage line items.
+// Ref: #/components/schemas/UsageChargeBreakdownInvoice
+type UsageChargeBreakdownInvoice struct {
+	ID     uuid.UUID                         `json:"id"`
+	Number string                            `json:"number"`
+	Status InvoiceStatus                     `json:"status"`
+	Items  []UsageChargeBreakdownInvoiceItem `json:"items"`
+}
+
+// GetID returns the value of ID.
+func (s *UsageChargeBreakdownInvoice) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetNumber returns the value of Number.
+func (s *UsageChargeBreakdownInvoice) GetNumber() string {
+	return s.Number
+}
+
+// GetStatus returns the value of Status.
+func (s *UsageChargeBreakdownInvoice) GetStatus() InvoiceStatus {
+	return s.Status
+}
+
+// GetItems returns the value of Items.
+func (s *UsageChargeBreakdownInvoice) GetItems() []UsageChargeBreakdownInvoiceItem {
+	return s.Items
+}
+
+// SetID sets the value of ID.
+func (s *UsageChargeBreakdownInvoice) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetNumber sets the value of Number.
+func (s *UsageChargeBreakdownInvoice) SetNumber(val string) {
+	s.Number = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UsageChargeBreakdownInvoice) SetStatus(val InvoiceStatus) {
+	s.Status = val
+}
+
+// SetItems sets the value of Items.
+func (s *UsageChargeBreakdownInvoice) SetItems(val []UsageChargeBreakdownInvoiceItem) {
+	s.Items = val
+}
+
+// Invoice line into which the usage charge was billed.
+// Ref: #/components/schemas/UsageChargeBreakdownInvoiceItem
+type UsageChargeBreakdownInvoiceItem struct {
+	ID uuid.UUID `json:"id"`
+}
+
+// GetID returns the value of ID.
+func (s *UsageChargeBreakdownInvoiceItem) GetID() uuid.UUID {
+	return s.ID
+}
+
+// SetID sets the value of ID.
+func (s *UsageChargeBreakdownInvoiceItem) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// Cost breakdown for one item of the request.
+// Ref: #/components/schemas/UsageChargeBreakdownItem
+type UsageChargeBreakdownItem struct {
+	// Zero-based request item index.
+	Index      int                                `json:"index"`
+	Meter      ObjectIdentity                     `json:"meter"`
+	Unit       string                             `json:"unit"`
+	Dimensions UsageChargeBreakdownItemDimensions `json:"dimensions"`
+	// Resource identifier when resource-scoped; omitted when unscoped.
+	ResourceID   OptString                       `json:"resource_id"`
+	Status       UsageChargeBreakdownStatus      `json:"status"`
+	Pricing      NilUsageChargeBreakdownPricing  `json:"pricing"`
+	Quantity     UsageChargeBreakdownQuantity    `json:"quantity"`
+	Amounts      UsageChargeBreakdownAmounts     `json:"amounts"`
+	Discounts    []UsageChargeBreakdownDiscount  `json:"discounts"`
+	Funding      NilUsageChargeBreakdownFunding  `json:"funding"`
+	UsageCharges []UsageChargeBreakdownCharge    `json:"usage_charges"`
+	Statements   []UsageChargeBreakdownStatement `json:"statements"`
+	Invoices     []UsageChargeBreakdownInvoice   `json:"invoices"`
+}
+
+// GetIndex returns the value of Index.
+func (s *UsageChargeBreakdownItem) GetIndex() int {
+	return s.Index
+}
+
+// GetMeter returns the value of Meter.
+func (s *UsageChargeBreakdownItem) GetMeter() ObjectIdentity {
+	return s.Meter
+}
+
+// GetUnit returns the value of Unit.
+func (s *UsageChargeBreakdownItem) GetUnit() string {
+	return s.Unit
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *UsageChargeBreakdownItem) GetDimensions() UsageChargeBreakdownItemDimensions {
+	return s.Dimensions
+}
+
+// GetResourceID returns the value of ResourceID.
+func (s *UsageChargeBreakdownItem) GetResourceID() OptString {
+	return s.ResourceID
+}
+
+// GetStatus returns the value of Status.
+func (s *UsageChargeBreakdownItem) GetStatus() UsageChargeBreakdownStatus {
+	return s.Status
+}
+
+// GetPricing returns the value of Pricing.
+func (s *UsageChargeBreakdownItem) GetPricing() NilUsageChargeBreakdownPricing {
+	return s.Pricing
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *UsageChargeBreakdownItem) GetQuantity() UsageChargeBreakdownQuantity {
+	return s.Quantity
+}
+
+// GetAmounts returns the value of Amounts.
+func (s *UsageChargeBreakdownItem) GetAmounts() UsageChargeBreakdownAmounts {
+	return s.Amounts
+}
+
+// GetDiscounts returns the value of Discounts.
+func (s *UsageChargeBreakdownItem) GetDiscounts() []UsageChargeBreakdownDiscount {
+	return s.Discounts
+}
+
+// GetFunding returns the value of Funding.
+func (s *UsageChargeBreakdownItem) GetFunding() NilUsageChargeBreakdownFunding {
+	return s.Funding
+}
+
+// GetUsageCharges returns the value of UsageCharges.
+func (s *UsageChargeBreakdownItem) GetUsageCharges() []UsageChargeBreakdownCharge {
+	return s.UsageCharges
+}
+
+// GetStatements returns the value of Statements.
+func (s *UsageChargeBreakdownItem) GetStatements() []UsageChargeBreakdownStatement {
+	return s.Statements
+}
+
+// GetInvoices returns the value of Invoices.
+func (s *UsageChargeBreakdownItem) GetInvoices() []UsageChargeBreakdownInvoice {
+	return s.Invoices
+}
+
+// SetIndex sets the value of Index.
+func (s *UsageChargeBreakdownItem) SetIndex(val int) {
+	s.Index = val
+}
+
+// SetMeter sets the value of Meter.
+func (s *UsageChargeBreakdownItem) SetMeter(val ObjectIdentity) {
+	s.Meter = val
+}
+
+// SetUnit sets the value of Unit.
+func (s *UsageChargeBreakdownItem) SetUnit(val string) {
+	s.Unit = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *UsageChargeBreakdownItem) SetDimensions(val UsageChargeBreakdownItemDimensions) {
+	s.Dimensions = val
+}
+
+// SetResourceID sets the value of ResourceID.
+func (s *UsageChargeBreakdownItem) SetResourceID(val OptString) {
+	s.ResourceID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UsageChargeBreakdownItem) SetStatus(val UsageChargeBreakdownStatus) {
+	s.Status = val
+}
+
+// SetPricing sets the value of Pricing.
+func (s *UsageChargeBreakdownItem) SetPricing(val NilUsageChargeBreakdownPricing) {
+	s.Pricing = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *UsageChargeBreakdownItem) SetQuantity(val UsageChargeBreakdownQuantity) {
+	s.Quantity = val
+}
+
+// SetAmounts sets the value of Amounts.
+func (s *UsageChargeBreakdownItem) SetAmounts(val UsageChargeBreakdownAmounts) {
+	s.Amounts = val
+}
+
+// SetDiscounts sets the value of Discounts.
+func (s *UsageChargeBreakdownItem) SetDiscounts(val []UsageChargeBreakdownDiscount) {
+	s.Discounts = val
+}
+
+// SetFunding sets the value of Funding.
+func (s *UsageChargeBreakdownItem) SetFunding(val NilUsageChargeBreakdownFunding) {
+	s.Funding = val
+}
+
+// SetUsageCharges sets the value of UsageCharges.
+func (s *UsageChargeBreakdownItem) SetUsageCharges(val []UsageChargeBreakdownCharge) {
+	s.UsageCharges = val
+}
+
+// SetStatements sets the value of Statements.
+func (s *UsageChargeBreakdownItem) SetStatements(val []UsageChargeBreakdownStatement) {
+	s.Statements = val
+}
+
+// SetInvoices sets the value of Invoices.
+func (s *UsageChargeBreakdownItem) SetInvoices(val []UsageChargeBreakdownInvoice) {
+	s.Invoices = val
+}
+
+type UsageChargeBreakdownItemDimensions map[string]string
+
+func (s *UsageChargeBreakdownItemDimensions) init() UsageChargeBreakdownItemDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// Pricing terms matched for the item at `occurred_at`. Null when `status` is `unpriced`.
+// Ref: #/components/schemas/UsageChargeBreakdownPricing
+type UsageChargeBreakdownPricing struct {
+	PriceID       uuid.UUID     `json:"price_id"`
+	BillingScheme BillingScheme `json:"billing_scheme"`
+	// Single unit price when one `per_unit` rate applies across the slice; null for tiered pricing or when
+	// multiple rates apply.
+	UnitAmount NilMoney `json:"unit_amount"`
+	// Quantity that `unit_amount` prices; null with `unit_amount`.
+	UnitQuantity NilString `json:"unit_quantity"`
+	// True when pricing was derived proportionally from tiered windows, standalone tiered evaluation, or
+	// multiple rates.
+	Prorated bool `json:"prorated"`
+}
+
+// GetPriceID returns the value of PriceID.
+func (s *UsageChargeBreakdownPricing) GetPriceID() uuid.UUID {
+	return s.PriceID
+}
+
+// GetBillingScheme returns the value of BillingScheme.
+func (s *UsageChargeBreakdownPricing) GetBillingScheme() BillingScheme {
+	return s.BillingScheme
+}
+
+// GetUnitAmount returns the value of UnitAmount.
+func (s *UsageChargeBreakdownPricing) GetUnitAmount() NilMoney {
+	return s.UnitAmount
+}
+
+// GetUnitQuantity returns the value of UnitQuantity.
+func (s *UsageChargeBreakdownPricing) GetUnitQuantity() NilString {
+	return s.UnitQuantity
+}
+
+// GetProrated returns the value of Prorated.
+func (s *UsageChargeBreakdownPricing) GetProrated() bool {
+	return s.Prorated
+}
+
+// SetPriceID sets the value of PriceID.
+func (s *UsageChargeBreakdownPricing) SetPriceID(val uuid.UUID) {
+	s.PriceID = val
+}
+
+// SetBillingScheme sets the value of BillingScheme.
+func (s *UsageChargeBreakdownPricing) SetBillingScheme(val BillingScheme) {
+	s.BillingScheme = val
+}
+
+// SetUnitAmount sets the value of UnitAmount.
+func (s *UsageChargeBreakdownPricing) SetUnitAmount(val NilMoney) {
+	s.UnitAmount = val
+}
+
+// SetUnitQuantity sets the value of UnitQuantity.
+func (s *UsageChargeBreakdownPricing) SetUnitQuantity(val NilString) {
+	s.UnitQuantity = val
+}
+
+// SetProrated sets the value of Prorated.
+func (s *UsageChargeBreakdownPricing) SetProrated(val bool) {
+	s.Prorated = val
+}
+
+// Measured, allowance-covered, and billable quantities for the item.
+// Ref: #/components/schemas/UsageChargeBreakdownQuantity
+type UsageChargeBreakdownQuantity struct {
+	// Measured quantity before allowances.
+	Gross string `json:"gross"`
+	// Quantity covered by allowances; null while unsettled with matching active allowances.
+	Deducted NilString `json:"deducted"`
+	// Quantity charged (`gross` minus `deducted`); null when `deducted` is null.
+	Billable NilString `json:"billable"`
+	// True when allowance coverage was allocated proportionally across a partially covered settlement
+	// window.
+	Prorated bool `json:"prorated"`
+}
+
+// GetGross returns the value of Gross.
+func (s *UsageChargeBreakdownQuantity) GetGross() string {
+	return s.Gross
+}
+
+// GetDeducted returns the value of Deducted.
+func (s *UsageChargeBreakdownQuantity) GetDeducted() NilString {
+	return s.Deducted
+}
+
+// GetBillable returns the value of Billable.
+func (s *UsageChargeBreakdownQuantity) GetBillable() NilString {
+	return s.Billable
+}
+
+// GetProrated returns the value of Prorated.
+func (s *UsageChargeBreakdownQuantity) GetProrated() bool {
+	return s.Prorated
+}
+
+// SetGross sets the value of Gross.
+func (s *UsageChargeBreakdownQuantity) SetGross(val string) {
+	s.Gross = val
+}
+
+// SetDeducted sets the value of Deducted.
+func (s *UsageChargeBreakdownQuantity) SetDeducted(val NilString) {
+	s.Deducted = val
+}
+
+// SetBillable sets the value of Billable.
+func (s *UsageChargeBreakdownQuantity) SetBillable(val NilString) {
+	s.Billable = val
+}
+
+// SetProrated sets the value of Prorated.
+func (s *UsageChargeBreakdownQuantity) SetProrated(val bool) {
+	s.Prorated = val
+}
+
+// One metered subscription item, the instant the usage occurred, and the measured quantities to break
+// down.
+// Ref: #/components/schemas/UsageChargeBreakdownRequest
+type UsageChargeBreakdownRequest struct {
+	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
+	// UTC timestamp at which the usage occurred.
+	OccurredAt time.Time                   `json:"occurred_at"`
+	Items      []UsageChargeBreakdownInput `json:"items"`
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *UsageChargeBreakdownRequest) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *UsageChargeBreakdownRequest) GetOccurredAt() time.Time {
+	return s.OccurredAt
+}
+
+// GetItems returns the value of Items.
+func (s *UsageChargeBreakdownRequest) GetItems() []UsageChargeBreakdownInput {
+	return s.Items
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *UsageChargeBreakdownRequest) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *UsageChargeBreakdownRequest) SetOccurredAt(val time.Time) {
+	s.OccurredAt = val
+}
+
+// SetItems sets the value of Items.
+func (s *UsageChargeBreakdownRequest) SetItems(val []UsageChargeBreakdownInput) {
+	s.Items = val
+}
+
+// Statement into which the settled usage charge was collected.
+// Ref: #/components/schemas/UsageChargeBreakdownStatement
+type UsageChargeBreakdownStatement struct {
+	ID     uuid.UUID       `json:"id"`
+	Status StatementStatus `json:"status"`
+	Type   StatementType   `json:"type"`
+}
+
+// GetID returns the value of ID.
+func (s *UsageChargeBreakdownStatement) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *UsageChargeBreakdownStatement) GetStatus() StatementStatus {
+	return s.Status
+}
+
+// GetType returns the value of Type.
+func (s *UsageChargeBreakdownStatement) GetType() StatementType {
+	return s.Type
+}
+
+// SetID sets the value of ID.
+func (s *UsageChargeBreakdownStatement) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UsageChargeBreakdownStatement) SetStatus(val StatementStatus) {
+	s.Status = val
+}
+
+// SetType sets the value of Type.
+func (s *UsageChargeBreakdownStatement) SetType(val StatementType) {
+	s.Type = val
+}
+
+// Settlement state of the usage slice: `unsettled` while awaiting settlement, `settled` once rated
+// into a usage charge, `invoiced` once included on a finalized invoice, and `unpriced` when no rate
+// was effective at `occurred_at`. At the response level, priced items aggregate in precedence order
+// `unsettled`, then `settled`, then `invoiced`, ignoring `unpriced` items unless every item is
+// `unpriced`.
+// Ref: #/components/schemas/UsageChargeBreakdownStatus
+type UsageChargeBreakdownStatus string
+
+const (
+	UsageChargeBreakdownStatusUnsettled UsageChargeBreakdownStatus = "unsettled"
+	UsageChargeBreakdownStatusSettled   UsageChargeBreakdownStatus = "settled"
+	UsageChargeBreakdownStatusInvoiced  UsageChargeBreakdownStatus = "invoiced"
+	UsageChargeBreakdownStatusUnpriced  UsageChargeBreakdownStatus = "unpriced"
+)
+
+// AllValues returns all UsageChargeBreakdownStatus values.
+func (UsageChargeBreakdownStatus) AllValues() []UsageChargeBreakdownStatus {
+	return []UsageChargeBreakdownStatus{
+		UsageChargeBreakdownStatusUnsettled,
+		UsageChargeBreakdownStatusSettled,
+		UsageChargeBreakdownStatusInvoiced,
+		UsageChargeBreakdownStatusUnpriced,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UsageChargeBreakdownStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case UsageChargeBreakdownStatusUnsettled:
+		return []byte(s), nil
+	case UsageChargeBreakdownStatusSettled:
+		return []byte(s), nil
+	case UsageChargeBreakdownStatusInvoiced:
+		return []byte(s), nil
+	case UsageChargeBreakdownStatusUnpriced:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UsageChargeBreakdownStatus) UnmarshalText(data []byte) error {
+	switch UsageChargeBreakdownStatus(data) {
+	case UsageChargeBreakdownStatusUnsettled:
+		*s = UsageChargeBreakdownStatusUnsettled
+		return nil
+	case UsageChargeBreakdownStatusSettled:
+		*s = UsageChargeBreakdownStatusSettled
+		return nil
+	case UsageChargeBreakdownStatusInvoiced:
+		*s = UsageChargeBreakdownStatusInvoiced
+		return nil
+	case UsageChargeBreakdownStatusUnpriced:
+		*s = UsageChargeBreakdownStatusUnpriced
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The dimension values the rate was matched by, such as region and machine type.

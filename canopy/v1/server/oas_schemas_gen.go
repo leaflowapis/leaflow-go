@@ -7712,6 +7712,74 @@ func (o OptNilModelParameterArray) Or(d []ModelParameter) []ModelParameter {
 	return d
 }
 
+// NewOptNilRequestBilling returns new OptNilRequestBilling with value set to v.
+func NewOptNilRequestBilling(v RequestBilling) OptNilRequestBilling {
+	return OptNilRequestBilling{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilRequestBilling is optional nullable RequestBilling.
+type OptNilRequestBilling struct {
+	Value RequestBilling
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilRequestBilling was set.
+func (o OptNilRequestBilling) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilRequestBilling) Reset() {
+	var v RequestBilling
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilRequestBilling) SetTo(v RequestBilling) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilRequestBilling) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilRequestBilling) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v RequestBilling
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilRequestBilling) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilRequestBilling) Get() (v RequestBilling, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilRequestBilling) Or(d RequestBilling) RequestBilling {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilString returns new OptNilString with value set to v.
 func NewOptNilString(v string) OptNilString {
 	return OptNilString{
@@ -8790,6 +8858,291 @@ func (s *ReasoningDiagnosticsRequested) init() ReasoningDiagnosticsRequested {
 	return m
 }
 
+// Billing metering coordinates for a billed request. Carries no monetary amounts; pass
+// `subscription_item_id`, `occurred_at`, and `items` to Billing's usage charge breakdown endpoint.
+// Ref: #/components/schemas/RequestBilling
+type RequestBilling struct {
+	ProductID          string    `json:"product_id"`
+	SubscriptionID     uuid.UUID `json:"subscription_id"`
+	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
+	// UTC timestamp reported to Billing for this request.
+	OccurredAt time.Time `json:"occurred_at"`
+	// When Billing accepted the reported usage. Null while pending or rejected.
+	MeteredAt NilDateTime `json:"metered_at"`
+	// Final Billing rejection reason when the usage was rejected; null otherwise.
+	Rejection NilString            `json:"rejection"`
+	Items     []RequestBillingItem `json:"items"`
+}
+
+// GetProductID returns the value of ProductID.
+func (s *RequestBilling) GetProductID() string {
+	return s.ProductID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *RequestBilling) GetSubscriptionID() uuid.UUID {
+	return s.SubscriptionID
+}
+
+// GetSubscriptionItemID returns the value of SubscriptionItemID.
+func (s *RequestBilling) GetSubscriptionItemID() uuid.UUID {
+	return s.SubscriptionItemID
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *RequestBilling) GetOccurredAt() time.Time {
+	return s.OccurredAt
+}
+
+// GetMeteredAt returns the value of MeteredAt.
+func (s *RequestBilling) GetMeteredAt() NilDateTime {
+	return s.MeteredAt
+}
+
+// GetRejection returns the value of Rejection.
+func (s *RequestBilling) GetRejection() NilString {
+	return s.Rejection
+}
+
+// GetItems returns the value of Items.
+func (s *RequestBilling) GetItems() []RequestBillingItem {
+	return s.Items
+}
+
+// SetProductID sets the value of ProductID.
+func (s *RequestBilling) SetProductID(val string) {
+	s.ProductID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *RequestBilling) SetSubscriptionID(val uuid.UUID) {
+	s.SubscriptionID = val
+}
+
+// SetSubscriptionItemID sets the value of SubscriptionItemID.
+func (s *RequestBilling) SetSubscriptionItemID(val uuid.UUID) {
+	s.SubscriptionItemID = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *RequestBilling) SetOccurredAt(val time.Time) {
+	s.OccurredAt = val
+}
+
+// SetMeteredAt sets the value of MeteredAt.
+func (s *RequestBilling) SetMeteredAt(val NilDateTime) {
+	s.MeteredAt = val
+}
+
+// SetRejection sets the value of Rejection.
+func (s *RequestBilling) SetRejection(val NilString) {
+	s.Rejection = val
+}
+
+// SetItems sets the value of Items.
+func (s *RequestBilling) SetItems(val []RequestBillingItem) {
+	s.Items = val
+}
+
+// One metered usage entry emitted to Billing for this request.
+// Ref: #/components/schemas/RequestBillingItem
+type RequestBillingItem struct {
+	// Billable usage kind within Canopy, matching the meter definitions on models.
+	Kind           RequestBillingItemKind       `json:"kind"`
+	MeterLookupKey string                       `json:"meter_lookup_key"`
+	Unit           string                       `json:"unit"`
+	Dimensions     RequestBillingItemDimensions `json:"dimensions"`
+	// Positive decimal string reported to Billing.
+	Quantity string `json:"quantity"`
+}
+
+// GetKind returns the value of Kind.
+func (s *RequestBillingItem) GetKind() RequestBillingItemKind {
+	return s.Kind
+}
+
+// GetMeterLookupKey returns the value of MeterLookupKey.
+func (s *RequestBillingItem) GetMeterLookupKey() string {
+	return s.MeterLookupKey
+}
+
+// GetUnit returns the value of Unit.
+func (s *RequestBillingItem) GetUnit() string {
+	return s.Unit
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *RequestBillingItem) GetDimensions() RequestBillingItemDimensions {
+	return s.Dimensions
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *RequestBillingItem) GetQuantity() string {
+	return s.Quantity
+}
+
+// SetKind sets the value of Kind.
+func (s *RequestBillingItem) SetKind(val RequestBillingItemKind) {
+	s.Kind = val
+}
+
+// SetMeterLookupKey sets the value of MeterLookupKey.
+func (s *RequestBillingItem) SetMeterLookupKey(val string) {
+	s.MeterLookupKey = val
+}
+
+// SetUnit sets the value of Unit.
+func (s *RequestBillingItem) SetUnit(val string) {
+	s.Unit = val
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *RequestBillingItem) SetDimensions(val RequestBillingItemDimensions) {
+	s.Dimensions = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *RequestBillingItem) SetQuantity(val string) {
+	s.Quantity = val
+}
+
+type RequestBillingItemDimensions map[string]string
+
+func (s *RequestBillingItemDimensions) init() RequestBillingItemDimensions {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// Billable usage kind within Canopy, matching the meter definitions on models.
+type RequestBillingItemKind string
+
+const (
+	RequestBillingItemKindInput           RequestBillingItemKind = "input"
+	RequestBillingItemKindOutput          RequestBillingItemKind = "output"
+	RequestBillingItemKindCacheRead       RequestBillingItemKind = "cache_read"
+	RequestBillingItemKindCacheWrite      RequestBillingItemKind = "cache_write"
+	RequestBillingItemKindReasoning       RequestBillingItemKind = "reasoning"
+	RequestBillingItemKindAudioInput      RequestBillingItemKind = "audio_input"
+	RequestBillingItemKindAudioOutput     RequestBillingItemKind = "audio_output"
+	RequestBillingItemKindAudioCacheRead  RequestBillingItemKind = "audio_cache_read"
+	RequestBillingItemKindImages          RequestBillingItemKind = "images"
+	RequestBillingItemKindInputImages     RequestBillingItemKind = "input_images"
+	RequestBillingItemKindAudioCharacters RequestBillingItemKind = "audio_characters"
+	RequestBillingItemKindAudioSeconds    RequestBillingItemKind = "audio_seconds"
+	RequestBillingItemKindVideoSeconds    RequestBillingItemKind = "video_seconds"
+	RequestBillingItemKindRerankUnits     RequestBillingItemKind = "rerank_units"
+)
+
+// AllValues returns all RequestBillingItemKind values.
+func (RequestBillingItemKind) AllValues() []RequestBillingItemKind {
+	return []RequestBillingItemKind{
+		RequestBillingItemKindInput,
+		RequestBillingItemKindOutput,
+		RequestBillingItemKindCacheRead,
+		RequestBillingItemKindCacheWrite,
+		RequestBillingItemKindReasoning,
+		RequestBillingItemKindAudioInput,
+		RequestBillingItemKindAudioOutput,
+		RequestBillingItemKindAudioCacheRead,
+		RequestBillingItemKindImages,
+		RequestBillingItemKindInputImages,
+		RequestBillingItemKindAudioCharacters,
+		RequestBillingItemKindAudioSeconds,
+		RequestBillingItemKindVideoSeconds,
+		RequestBillingItemKindRerankUnits,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RequestBillingItemKind) MarshalText() ([]byte, error) {
+	switch s {
+	case RequestBillingItemKindInput:
+		return []byte(s), nil
+	case RequestBillingItemKindOutput:
+		return []byte(s), nil
+	case RequestBillingItemKindCacheRead:
+		return []byte(s), nil
+	case RequestBillingItemKindCacheWrite:
+		return []byte(s), nil
+	case RequestBillingItemKindReasoning:
+		return []byte(s), nil
+	case RequestBillingItemKindAudioInput:
+		return []byte(s), nil
+	case RequestBillingItemKindAudioOutput:
+		return []byte(s), nil
+	case RequestBillingItemKindAudioCacheRead:
+		return []byte(s), nil
+	case RequestBillingItemKindImages:
+		return []byte(s), nil
+	case RequestBillingItemKindInputImages:
+		return []byte(s), nil
+	case RequestBillingItemKindAudioCharacters:
+		return []byte(s), nil
+	case RequestBillingItemKindAudioSeconds:
+		return []byte(s), nil
+	case RequestBillingItemKindVideoSeconds:
+		return []byte(s), nil
+	case RequestBillingItemKindRerankUnits:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RequestBillingItemKind) UnmarshalText(data []byte) error {
+	switch RequestBillingItemKind(data) {
+	case RequestBillingItemKindInput:
+		*s = RequestBillingItemKindInput
+		return nil
+	case RequestBillingItemKindOutput:
+		*s = RequestBillingItemKindOutput
+		return nil
+	case RequestBillingItemKindCacheRead:
+		*s = RequestBillingItemKindCacheRead
+		return nil
+	case RequestBillingItemKindCacheWrite:
+		*s = RequestBillingItemKindCacheWrite
+		return nil
+	case RequestBillingItemKindReasoning:
+		*s = RequestBillingItemKindReasoning
+		return nil
+	case RequestBillingItemKindAudioInput:
+		*s = RequestBillingItemKindAudioInput
+		return nil
+	case RequestBillingItemKindAudioOutput:
+		*s = RequestBillingItemKindAudioOutput
+		return nil
+	case RequestBillingItemKindAudioCacheRead:
+		*s = RequestBillingItemKindAudioCacheRead
+		return nil
+	case RequestBillingItemKindImages:
+		*s = RequestBillingItemKindImages
+		return nil
+	case RequestBillingItemKindInputImages:
+		*s = RequestBillingItemKindInputImages
+		return nil
+	case RequestBillingItemKindAudioCharacters:
+		*s = RequestBillingItemKindAudioCharacters
+		return nil
+	case RequestBillingItemKindAudioSeconds:
+		*s = RequestBillingItemKindAudioSeconds
+		return nil
+	case RequestBillingItemKindVideoSeconds:
+		*s = RequestBillingItemKindVideoSeconds
+		return nil
+	case RequestBillingItemKindRerankUnits:
+		*s = RequestBillingItemKindRerankUnits
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/RequestList
 type RequestList struct {
 	// The items on this page.
@@ -8889,6 +9242,10 @@ type RequestResource struct {
 	// Media quantities and their rate dimensions. Null for a token-only request.
 	Media        OptNilMediaUsage     `json:"media"`
 	MediaDetails OptMediaUsageDetails `json:"media_details"`
+	// Billing metering coordinates reported for this request so clients can query Billing for its cost
+	// breakdown. Null when the request is not billed (such as keyless free traffic, requests in flight, or
+	// when billing is disabled).
+	Billing OptNilRequestBilling `json:"billing"`
 }
 
 // GetAPIKeyID returns the value of APIKeyID.
@@ -9046,6 +9403,11 @@ func (s *RequestResource) GetMediaDetails() OptMediaUsageDetails {
 	return s.MediaDetails
 }
 
+// GetBilling returns the value of Billing.
+func (s *RequestResource) GetBilling() OptNilRequestBilling {
+	return s.Billing
+}
+
 // SetAPIKeyID sets the value of APIKeyID.
 func (s *RequestResource) SetAPIKeyID(val NilUUID) {
 	s.APIKeyID = val
@@ -9199,6 +9561,11 @@ func (s *RequestResource) SetMedia(val OptNilMediaUsage) {
 // SetMediaDetails sets the value of MediaDetails.
 func (s *RequestResource) SetMediaDetails(val OptMediaUsageDetails) {
 	s.MediaDetails = val
+}
+
+// SetBilling sets the value of Billing.
+func (s *RequestResource) SetBilling(val OptNilRequestBilling) {
+	s.Billing = val
 }
 
 func (*RequestResource) getRequestRes() {}
