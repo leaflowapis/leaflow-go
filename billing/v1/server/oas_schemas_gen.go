@@ -8372,6 +8372,8 @@ type Invoice struct {
 	Source                    OptInvoiceSource `json:"source"`
 	FinalizedAt               OptNilDateTime   `json:"finalized_at"`
 	PaidAt                    OptNilDateTime   `json:"paid_at"`
+	// When the invoice was marked uncollectible. Preserved if later paid.
+	UncollectibleAt OptNilDateTime `json:"uncollectible_at"`
 }
 
 // GetVoidRequestedAt returns the value of VoidRequestedAt.
@@ -8589,6 +8591,11 @@ func (s *Invoice) GetPaidAt() OptNilDateTime {
 	return s.PaidAt
 }
 
+// GetUncollectibleAt returns the value of UncollectibleAt.
+func (s *Invoice) GetUncollectibleAt() OptNilDateTime {
+	return s.UncollectibleAt
+}
+
 // SetVoidRequestedAt sets the value of VoidRequestedAt.
 func (s *Invoice) SetVoidRequestedAt(val OptDateTime) {
 	s.VoidRequestedAt = val
@@ -8802,6 +8809,11 @@ func (s *Invoice) SetFinalizedAt(val OptNilDateTime) {
 // SetPaidAt sets the value of PaidAt.
 func (s *Invoice) SetPaidAt(val OptNilDateTime) {
 	s.PaidAt = val
+}
+
+// SetUncollectibleAt sets the value of UncollectibleAt.
+func (s *Invoice) SetUncollectibleAt(val OptNilDateTime) {
+	s.UncollectibleAt = val
 }
 
 // Ref: #/components/schemas/InvoiceCollection
@@ -9398,15 +9410,17 @@ func (s *InvoiceSource) UnmarshalText(data []byte) error {
 
 // `open`: issued and not yet settled; a zero-total invoice is paid at once. `paid` stays paid after a
 // refund, with the refunded part in amount_refunded. `void`: collection has stopped and any funds
-// received have been returned. Usage remains in the open Statement until the normal month-end closing
-// and is not on an invoice before then.
+// received have been returned. `uncollectible`: marked as bad debt after prolonged non-payment; can
+// still be paid to recover to `paid`. Usage remains in the open Statement until the normal month-end
+// closing and is not on an invoice before then.
 // Ref: #/components/schemas/InvoiceStatus
 type InvoiceStatus string
 
 const (
-	InvoiceStatusOpen InvoiceStatus = "open"
-	InvoiceStatusPaid InvoiceStatus = "paid"
-	InvoiceStatusVoid InvoiceStatus = "void"
+	InvoiceStatusOpen          InvoiceStatus = "open"
+	InvoiceStatusPaid          InvoiceStatus = "paid"
+	InvoiceStatusVoid          InvoiceStatus = "void"
+	InvoiceStatusUncollectible InvoiceStatus = "uncollectible"
 )
 
 // AllValues returns all InvoiceStatus values.
@@ -9415,6 +9429,7 @@ func (InvoiceStatus) AllValues() []InvoiceStatus {
 		InvoiceStatusOpen,
 		InvoiceStatusPaid,
 		InvoiceStatusVoid,
+		InvoiceStatusUncollectible,
 	}
 }
 
@@ -9426,6 +9441,8 @@ func (s InvoiceStatus) MarshalText() ([]byte, error) {
 	case InvoiceStatusPaid:
 		return []byte(s), nil
 	case InvoiceStatusVoid:
+		return []byte(s), nil
+	case InvoiceStatusUncollectible:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -9443,6 +9460,9 @@ func (s *InvoiceStatus) UnmarshalText(data []byte) error {
 		return nil
 	case InvoiceStatusVoid:
 		*s = InvoiceStatusVoid
+		return nil
+	case InvoiceStatusUncollectible:
+		*s = InvoiceStatusUncollectible
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

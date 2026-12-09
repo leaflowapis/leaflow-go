@@ -15561,9 +15561,15 @@ func (s *Invoice) encodeFields(e *jx.Encoder) {
 			s.PaidAt.Encode(e, json.EncodeDateTime)
 		}
 	}
+	{
+		if s.UncollectibleAt.Set {
+			e.FieldStart("uncollectible_at")
+			s.UncollectibleAt.Encode(e, json.EncodeDateTime)
+		}
+	}
 }
 
-var jsonFieldsNameOfInvoice = [43]string{
+var jsonFieldsNameOfInvoice = [44]string{
 	0:  "void_requested_at",
 	1:  "due_at",
 	2:  "amount_refunded",
@@ -15607,6 +15613,7 @@ var jsonFieldsNameOfInvoice = [43]string{
 	40: "source",
 	41: "finalized_at",
 	42: "paid_at",
+	43: "uncollectible_at",
 }
 
 // Decode decodes Invoice from json.
@@ -16063,6 +16070,16 @@ func (s *Invoice) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"paid_at\"")
+			}
+		case "uncollectible_at":
+			if err := func() error {
+				s.UncollectibleAt.Reset()
+				if err := s.UncollectibleAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"uncollectible_at\"")
 			}
 		default:
 			return d.Skip()
@@ -17351,6 +17368,8 @@ func (s *InvoiceStatus) Decode(d *jx.Decoder) error {
 		*s = InvoiceStatusPaid
 	case InvoiceStatusVoid:
 		*s = InvoiceStatusVoid
+	case InvoiceStatusUncollectible:
+		*s = InvoiceStatusUncollectible
 	default:
 		*s = InvoiceStatus(v)
 	}

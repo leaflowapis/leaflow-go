@@ -8920,7 +8920,7 @@ func decodeListInvoicesParams(args [0]string, argsEscaped bool, r *http.Request)
 				if err := (validate.Array{
 					MinLength:    1,
 					MinLengthSet: true,
-					MaxLength:    3,
+					MaxLength:    4,
 					MaxLengthSet: true,
 				}).ValidateLength(len(params.Status)); err != nil {
 					return errors.Wrap(err, "array")
