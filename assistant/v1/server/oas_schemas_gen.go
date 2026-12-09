@@ -16,1078 +16,58 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// Provenance of who created this resident project agent and how. When created via a member's personal
-// companion AI (`type: companion`), `accessible` is true only for that member; private conversation
-// coordinates remain null for other project members.
-// Ref: #/components/schemas/AgentCreatorResource
-type AgentCreatorResource struct {
-	UserId      NilString                 `json:"userId"`
-	Type        AgentCreatorResourceType  `json:"type"`
-	Accessible  bool                      `json:"accessible"`
-	ThreadId    NilString                 `json:"threadId"`
-	TurnId      NilString                 `json:"turnId"`
-	TurnNumber  NilInt64                  `json:"turnNumber"`
-	ItemId      NilString                 `json:"itemId"`
-	ItemOrdinal NilInt64                  `json:"itemOrdinal"`
-	ToolCall    NilOriginToolCallResource `json:"toolCall"`
+type AccessTokenAuth struct {
+	Token string
+	Roles []string
 }
 
-// GetUserId returns the value of UserId.
-func (s *AgentCreatorResource) GetUserId() NilString {
-	return s.UserId
+// GetToken returns the value of Token.
+func (s *AccessTokenAuth) GetToken() string {
+	return s.Token
 }
 
-// GetType returns the value of Type.
-func (s *AgentCreatorResource) GetType() AgentCreatorResourceType {
-	return s.Type
+// GetRoles returns the value of Roles.
+func (s *AccessTokenAuth) GetRoles() []string {
+	return s.Roles
 }
 
-// GetAccessible returns the value of Accessible.
-func (s *AgentCreatorResource) GetAccessible() bool {
-	return s.Accessible
+// SetToken sets the value of Token.
+func (s *AccessTokenAuth) SetToken(val string) {
+	s.Token = val
 }
 
-// GetThreadId returns the value of ThreadId.
-func (s *AgentCreatorResource) GetThreadId() NilString {
-	return s.ThreadId
+// SetRoles sets the value of Roles.
+func (s *AccessTokenAuth) SetRoles(val []string) {
+	s.Roles = val
 }
 
-// GetTurnId returns the value of TurnId.
-func (s *AgentCreatorResource) GetTurnId() NilString {
-	return s.TurnId
-}
-
-// GetTurnNumber returns the value of TurnNumber.
-func (s *AgentCreatorResource) GetTurnNumber() NilInt64 {
-	return s.TurnNumber
-}
-
-// GetItemId returns the value of ItemId.
-func (s *AgentCreatorResource) GetItemId() NilString {
-	return s.ItemId
-}
-
-// GetItemOrdinal returns the value of ItemOrdinal.
-func (s *AgentCreatorResource) GetItemOrdinal() NilInt64 {
-	return s.ItemOrdinal
-}
-
-// GetToolCall returns the value of ToolCall.
-func (s *AgentCreatorResource) GetToolCall() NilOriginToolCallResource {
-	return s.ToolCall
-}
-
-// SetUserId sets the value of UserId.
-func (s *AgentCreatorResource) SetUserId(val NilString) {
-	s.UserId = val
-}
-
-// SetType sets the value of Type.
-func (s *AgentCreatorResource) SetType(val AgentCreatorResourceType) {
-	s.Type = val
-}
-
-// SetAccessible sets the value of Accessible.
-func (s *AgentCreatorResource) SetAccessible(val bool) {
-	s.Accessible = val
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *AgentCreatorResource) SetThreadId(val NilString) {
-	s.ThreadId = val
-}
-
-// SetTurnId sets the value of TurnId.
-func (s *AgentCreatorResource) SetTurnId(val NilString) {
-	s.TurnId = val
-}
-
-// SetTurnNumber sets the value of TurnNumber.
-func (s *AgentCreatorResource) SetTurnNumber(val NilInt64) {
-	s.TurnNumber = val
-}
-
-// SetItemId sets the value of ItemId.
-func (s *AgentCreatorResource) SetItemId(val NilString) {
-	s.ItemId = val
-}
-
-// SetItemOrdinal sets the value of ItemOrdinal.
-func (s *AgentCreatorResource) SetItemOrdinal(val NilInt64) {
-	s.ItemOrdinal = val
-}
-
-// SetToolCall sets the value of ToolCall.
-func (s *AgentCreatorResource) SetToolCall(val NilOriginToolCallResource) {
-	s.ToolCall = val
-}
-
-type AgentCreatorResourceType string
-
-const (
-	AgentCreatorResourceTypeConsole   AgentCreatorResourceType = "console"
-	AgentCreatorResourceTypeCompanion AgentCreatorResourceType = "companion"
-	AgentCreatorResourceTypePlan      AgentCreatorResourceType = "plan"
-)
-
-// AllValues returns all AgentCreatorResourceType values.
-func (AgentCreatorResourceType) AllValues() []AgentCreatorResourceType {
-	return []AgentCreatorResourceType{
-		AgentCreatorResourceTypeConsole,
-		AgentCreatorResourceTypeCompanion,
-		AgentCreatorResourceTypePlan,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AgentCreatorResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case AgentCreatorResourceTypeConsole:
-		return []byte(s), nil
-	case AgentCreatorResourceTypeCompanion:
-		return []byte(s), nil
-	case AgentCreatorResourceTypePlan:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AgentCreatorResourceType) UnmarshalText(data []byte) error {
-	switch AgentCreatorResourceType(data) {
-	case AgentCreatorResourceTypeConsole:
-		*s = AgentCreatorResourceTypeConsole
-		return nil
-	case AgentCreatorResourceTypeCompanion:
-		*s = AgentCreatorResourceTypeCompanion
-		return nil
-	case AgentCreatorResourceTypePlan:
-		*s = AgentCreatorResourceTypePlan
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/AgentListResponseBody
-type AgentListResponseBody struct {
-	Agents []AgentResource `json:"agents"`
-}
-
-// GetAgents returns the value of Agents.
-func (s *AgentListResponseBody) GetAgents() []AgentResource {
-	return s.Agents
-}
-
-// SetAgents sets the value of Agents.
-func (s *AgentListResponseBody) SetAgents(val []AgentResource) {
-	s.Agents = val
-}
-
-// A resident project agent with a dedicated service account, rotatable webhook and single living main
-// thread.
-// Ref: #/components/schemas/AgentResource
-type AgentResource struct {
-	ID string `json:"id"`
-	// Optional project group id this agent belongs to. Null when ungrouped.
-	GroupId NilString `json:"groupId"`
-	// Unique handle within the project, used in `@slug` mentions.
-	Slug         string       `json:"slug"`
-	Name         string       `json:"name"`
-	Description  string       `json:"description"`
-	Instructions string       `json:"instructions"`
-	Runtime      AgentRuntime `json:"runtime"`
-	// The IAM service account user id this agent acts as.
-	ServiceAccountId string `json:"serviceAccountId"`
-	// The single conversation thread belonging to this agent.
-	ThreadId        string             `json:"threadId"`
-	ModelId         string             `json:"modelId"`
-	ReasoningEffort NilReasoningEffort `json:"reasoningEffort"`
-	Mode            CollaborationMode  `json:"mode"`
-	ApprovalMode    ApprovalMode       `json:"approvalMode"`
-	// Optional built-in toolsets disabled for this agent (`[]` when all built-in toolsets are enabled).
-	DisabledToolsets []AgentToolset            `json:"disabledToolsets"`
-	Status           ThreadStatus              `json:"status"`
-	Activity         NilString                 `json:"activity"`
-	RecentMessage    NilString                 `json:"recentMessage"`
-	Unread           bool                      `json:"unread"`
-	TaskSummary      ThreadTaskSummaryResource `json:"taskSummary"`
-	PendingAction    NilPendingActionResource  `json:"pendingAction"`
-	Subagents        SubagentCountResource     `json:"subagents"`
-	LastTurn         NilLastTurnResource       `json:"lastTurn"`
-	Webhook          AgentWebhookResource      `json:"webhook"`
-	// Who created this agent and via which channel (`console`, `companion`, or `plan`). Null when unknown.
-	Creator   NilAgentCreatorResource `json:"creator"`
-	CreatedAt time.Time               `json:"createdAt"`
-	UpdatedAt time.Time               `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *AgentResource) GetID() string {
-	return s.ID
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *AgentResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *AgentResource) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *AgentResource) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *AgentResource) GetDescription() string {
-	return s.Description
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *AgentResource) GetInstructions() string {
-	return s.Instructions
-}
-
-// GetRuntime returns the value of Runtime.
-func (s *AgentResource) GetRuntime() AgentRuntime {
-	return s.Runtime
-}
-
-// GetServiceAccountId returns the value of ServiceAccountId.
-func (s *AgentResource) GetServiceAccountId() string {
-	return s.ServiceAccountId
-}
-
-// GetThreadId returns the value of ThreadId.
-func (s *AgentResource) GetThreadId() string {
-	return s.ThreadId
+// A model permitted for Assistant conversations and its allowed reasoning effort levels.
+// Ref: #/components/schemas/AllowedModelPolicy
+type AllowedModelPolicy struct {
+	ModelId string `json:"modelId"`
+	// Permitted reasoning efforts for this model. Omitted or empty allows all efforts supported by the
+	// model.
+	AllowedReasoningEfforts []ReasoningEffort `json:"allowedReasoningEfforts"`
 }
 
 // GetModelId returns the value of ModelId.
-func (s *AgentResource) GetModelId() string {
+func (s *AllowedModelPolicy) GetModelId() string {
 	return s.ModelId
 }
 
-// GetReasoningEffort returns the value of ReasoningEffort.
-func (s *AgentResource) GetReasoningEffort() NilReasoningEffort {
-	return s.ReasoningEffort
-}
-
-// GetMode returns the value of Mode.
-func (s *AgentResource) GetMode() CollaborationMode {
-	return s.Mode
-}
-
-// GetApprovalMode returns the value of ApprovalMode.
-func (s *AgentResource) GetApprovalMode() ApprovalMode {
-	return s.ApprovalMode
-}
-
-// GetDisabledToolsets returns the value of DisabledToolsets.
-func (s *AgentResource) GetDisabledToolsets() []AgentToolset {
-	return s.DisabledToolsets
-}
-
-// GetStatus returns the value of Status.
-func (s *AgentResource) GetStatus() ThreadStatus {
-	return s.Status
-}
-
-// GetActivity returns the value of Activity.
-func (s *AgentResource) GetActivity() NilString {
-	return s.Activity
-}
-
-// GetRecentMessage returns the value of RecentMessage.
-func (s *AgentResource) GetRecentMessage() NilString {
-	return s.RecentMessage
-}
-
-// GetUnread returns the value of Unread.
-func (s *AgentResource) GetUnread() bool {
-	return s.Unread
-}
-
-// GetTaskSummary returns the value of TaskSummary.
-func (s *AgentResource) GetTaskSummary() ThreadTaskSummaryResource {
-	return s.TaskSummary
-}
-
-// GetPendingAction returns the value of PendingAction.
-func (s *AgentResource) GetPendingAction() NilPendingActionResource {
-	return s.PendingAction
-}
-
-// GetSubagents returns the value of Subagents.
-func (s *AgentResource) GetSubagents() SubagentCountResource {
-	return s.Subagents
-}
-
-// GetLastTurn returns the value of LastTurn.
-func (s *AgentResource) GetLastTurn() NilLastTurnResource {
-	return s.LastTurn
-}
-
-// GetWebhook returns the value of Webhook.
-func (s *AgentResource) GetWebhook() AgentWebhookResource {
-	return s.Webhook
-}
-
-// GetCreator returns the value of Creator.
-func (s *AgentResource) GetCreator() NilAgentCreatorResource {
-	return s.Creator
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *AgentResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *AgentResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *AgentResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *AgentResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *AgentResource) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *AgentResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *AgentResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *AgentResource) SetInstructions(val string) {
-	s.Instructions = val
-}
-
-// SetRuntime sets the value of Runtime.
-func (s *AgentResource) SetRuntime(val AgentRuntime) {
-	s.Runtime = val
-}
-
-// SetServiceAccountId sets the value of ServiceAccountId.
-func (s *AgentResource) SetServiceAccountId(val string) {
-	s.ServiceAccountId = val
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *AgentResource) SetThreadId(val string) {
-	s.ThreadId = val
+// GetAllowedReasoningEfforts returns the value of AllowedReasoningEfforts.
+func (s *AllowedModelPolicy) GetAllowedReasoningEfforts() []ReasoningEffort {
+	return s.AllowedReasoningEfforts
 }
 
 // SetModelId sets the value of ModelId.
-func (s *AgentResource) SetModelId(val string) {
+func (s *AllowedModelPolicy) SetModelId(val string) {
 	s.ModelId = val
 }
 
-// SetReasoningEffort sets the value of ReasoningEffort.
-func (s *AgentResource) SetReasoningEffort(val NilReasoningEffort) {
-	s.ReasoningEffort = val
-}
-
-// SetMode sets the value of Mode.
-func (s *AgentResource) SetMode(val CollaborationMode) {
-	s.Mode = val
-}
-
-// SetApprovalMode sets the value of ApprovalMode.
-func (s *AgentResource) SetApprovalMode(val ApprovalMode) {
-	s.ApprovalMode = val
-}
-
-// SetDisabledToolsets sets the value of DisabledToolsets.
-func (s *AgentResource) SetDisabledToolsets(val []AgentToolset) {
-	s.DisabledToolsets = val
-}
-
-// SetStatus sets the value of Status.
-func (s *AgentResource) SetStatus(val ThreadStatus) {
-	s.Status = val
-}
-
-// SetActivity sets the value of Activity.
-func (s *AgentResource) SetActivity(val NilString) {
-	s.Activity = val
-}
-
-// SetRecentMessage sets the value of RecentMessage.
-func (s *AgentResource) SetRecentMessage(val NilString) {
-	s.RecentMessage = val
-}
-
-// SetUnread sets the value of Unread.
-func (s *AgentResource) SetUnread(val bool) {
-	s.Unread = val
-}
-
-// SetTaskSummary sets the value of TaskSummary.
-func (s *AgentResource) SetTaskSummary(val ThreadTaskSummaryResource) {
-	s.TaskSummary = val
-}
-
-// SetPendingAction sets the value of PendingAction.
-func (s *AgentResource) SetPendingAction(val NilPendingActionResource) {
-	s.PendingAction = val
-}
-
-// SetSubagents sets the value of Subagents.
-func (s *AgentResource) SetSubagents(val SubagentCountResource) {
-	s.Subagents = val
-}
-
-// SetLastTurn sets the value of LastTurn.
-func (s *AgentResource) SetLastTurn(val NilLastTurnResource) {
-	s.LastTurn = val
-}
-
-// SetWebhook sets the value of Webhook.
-func (s *AgentResource) SetWebhook(val AgentWebhookResource) {
-	s.Webhook = val
-}
-
-// SetCreator sets the value of Creator.
-func (s *AgentResource) SetCreator(val NilAgentCreatorResource) {
-	s.Creator = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *AgentResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *AgentResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// How the agent executes turns: `hosted` runs on the platform's built-in model runtime; `external`
-// reserves integration with external or local agent runtimes such as A2A endpoints.
-// Ref: #/components/schemas/AgentRuntime
-type AgentRuntime string
-
-const (
-	AgentRuntimeHosted   AgentRuntime = "hosted"
-	AgentRuntimeExternal AgentRuntime = "external"
-)
-
-// AllValues returns all AgentRuntime values.
-func (AgentRuntime) AllValues() []AgentRuntime {
-	return []AgentRuntime{
-		AgentRuntimeHosted,
-		AgentRuntimeExternal,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AgentRuntime) MarshalText() ([]byte, error) {
-	switch s {
-	case AgentRuntimeHosted:
-		return []byte(s), nil
-	case AgentRuntimeExternal:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AgentRuntime) UnmarshalText(data []byte) error {
-	switch AgentRuntime(data) {
-	case AgentRuntimeHosted:
-		*s = AgentRuntimeHosted
-		return nil
-	case AgentRuntimeExternal:
-		*s = AgentRuntimeExternal
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Optional built-in capability packs that may be disabled per agent or group lead while keeping core
-// collaboration, governance, memory, files, and subagent tools active: `leaflow` (`leaflow__*`
-// user-facing console API), `web` (`web__search`, `web__fetch`), `fleet` (`machine__*` and Fleet host
-// tools), `compute` (`instance__*`), and `media` (`images__*`, `audio__*`).
-// Ref: #/components/schemas/AgentToolset
-type AgentToolset string
-
-const (
-	AgentToolsetLeaflow AgentToolset = "leaflow"
-	AgentToolsetWeb     AgentToolset = "web"
-	AgentToolsetFleet   AgentToolset = "fleet"
-	AgentToolsetCompute AgentToolset = "compute"
-	AgentToolsetMedia   AgentToolset = "media"
-)
-
-// AllValues returns all AgentToolset values.
-func (AgentToolset) AllValues() []AgentToolset {
-	return []AgentToolset{
-		AgentToolsetLeaflow,
-		AgentToolsetWeb,
-		AgentToolsetFleet,
-		AgentToolsetCompute,
-		AgentToolsetMedia,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AgentToolset) MarshalText() ([]byte, error) {
-	switch s {
-	case AgentToolsetLeaflow:
-		return []byte(s), nil
-	case AgentToolsetWeb:
-		return []byte(s), nil
-	case AgentToolsetFleet:
-		return []byte(s), nil
-	case AgentToolsetCompute:
-		return []byte(s), nil
-	case AgentToolsetMedia:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AgentToolset) UnmarshalText(data []byte) error {
-	switch AgentToolset(data) {
-	case AgentToolsetLeaflow:
-		*s = AgentToolsetLeaflow
-		return nil
-	case AgentToolsetWeb:
-		*s = AgentToolsetWeb
-		return nil
-	case AgentToolsetFleet:
-		*s = AgentToolsetFleet
-		return nil
-	case AgentToolsetCompute:
-		*s = AgentToolsetCompute
-		return nil
-	case AgentToolsetMedia:
-		*s = AgentToolsetMedia
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Inbound debounced HTTP webhook configuration for an agent or group lead.
-// Ref: #/components/schemas/AgentWebhookResource
-type AgentWebhookResource struct {
-	Enabled bool `json:"enabled"`
-	// Relative path (`/webhook/agents/{token}`) on the public webhook ingress when provisioned.
-	WebhookPath NilString `json:"webhookPath"`
-	// Full public webhook URL when `IM_BRIDGE_WEBHOOK_PUBLIC_BASE_URL` is configured, else null.
-	WebhookUrl NilString `json:"webhookUrl"`
-	// Quiet window in seconds used to coalesce rapid webhook bursts into a single turn message.
-	DebounceSeconds int64 `json:"debounceSeconds"`
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *AgentWebhookResource) GetEnabled() bool {
-	return s.Enabled
-}
-
-// GetWebhookPath returns the value of WebhookPath.
-func (s *AgentWebhookResource) GetWebhookPath() NilString {
-	return s.WebhookPath
-}
-
-// GetWebhookUrl returns the value of WebhookUrl.
-func (s *AgentWebhookResource) GetWebhookUrl() NilString {
-	return s.WebhookUrl
-}
-
-// GetDebounceSeconds returns the value of DebounceSeconds.
-func (s *AgentWebhookResource) GetDebounceSeconds() int64 {
-	return s.DebounceSeconds
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *AgentWebhookResource) SetEnabled(val bool) {
-	s.Enabled = val
-}
-
-// SetWebhookPath sets the value of WebhookPath.
-func (s *AgentWebhookResource) SetWebhookPath(val NilString) {
-	s.WebhookPath = val
-}
-
-// SetWebhookUrl sets the value of WebhookUrl.
-func (s *AgentWebhookResource) SetWebhookUrl(val NilString) {
-	s.WebhookUrl = val
-}
-
-// SetDebounceSeconds sets the value of DebounceSeconds.
-func (s *AgentWebhookResource) SetDebounceSeconds(val int64) {
-	s.DebounceSeconds = val
-}
-
-// Ref: #/components/schemas/AnnotationCountsResource
-type AnnotationCountsResource struct {
-	Total        int64 `json:"total"`
-	Open         int64 `json:"open"`
-	Resolved     int64 `json:"resolved"`
-	OpenBlockers int64 `json:"openBlockers"`
-}
-
-// GetTotal returns the value of Total.
-func (s *AnnotationCountsResource) GetTotal() int64 {
-	return s.Total
-}
-
-// GetOpen returns the value of Open.
-func (s *AnnotationCountsResource) GetOpen() int64 {
-	return s.Open
-}
-
-// GetResolved returns the value of Resolved.
-func (s *AnnotationCountsResource) GetResolved() int64 {
-	return s.Resolved
-}
-
-// GetOpenBlockers returns the value of OpenBlockers.
-func (s *AnnotationCountsResource) GetOpenBlockers() int64 {
-	return s.OpenBlockers
-}
-
-// SetTotal sets the value of Total.
-func (s *AnnotationCountsResource) SetTotal(val int64) {
-	s.Total = val
-}
-
-// SetOpen sets the value of Open.
-func (s *AnnotationCountsResource) SetOpen(val int64) {
-	s.Open = val
-}
-
-// SetResolved sets the value of Resolved.
-func (s *AnnotationCountsResource) SetResolved(val int64) {
-	s.Resolved = val
-}
-
-// SetOpenBlockers sets the value of OpenBlockers.
-func (s *AnnotationCountsResource) SetOpenBlockers(val int64) {
-	s.OpenBlockers = val
-}
-
-// Ref: #/components/schemas/AnnotationListResponseBody
-type AnnotationListResponseBody struct {
-	Annotations []AnnotationResource     `json:"annotations"`
-	Counts      AnnotationCountsResource `json:"counts"`
-}
-
-// GetAnnotations returns the value of Annotations.
-func (s *AnnotationListResponseBody) GetAnnotations() []AnnotationResource {
-	return s.Annotations
-}
-
-// GetCounts returns the value of Counts.
-func (s *AnnotationListResponseBody) GetCounts() AnnotationCountsResource {
-	return s.Counts
-}
-
-// SetAnnotations sets the value of Annotations.
-func (s *AnnotationListResponseBody) SetAnnotations(val []AnnotationResource) {
-	s.Annotations = val
-}
-
-// SetCounts sets the value of Counts.
-func (s *AnnotationListResponseBody) SetCounts(val AnnotationCountsResource) {
-	s.Counts = val
-}
-
-// Ref: #/components/schemas/AnnotationReplyResource
-type AnnotationReplyResource struct {
-	ID   string `json:"id"`
-	Body string `json:"body"`
-	// IAM user id (personal account, external SA, or agent/group service account).
-	AuthorId        string    `json:"authorId"`
-	AuthorAgentSlug NilString `json:"authorAgentSlug"`
-	AuthorAgentName NilString `json:"authorAgentName"`
-	CreatedAt       time.Time `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *AnnotationReplyResource) GetID() string {
-	return s.ID
-}
-
-// GetBody returns the value of Body.
-func (s *AnnotationReplyResource) GetBody() string {
-	return s.Body
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *AnnotationReplyResource) GetAuthorId() string {
-	return s.AuthorId
-}
-
-// GetAuthorAgentSlug returns the value of AuthorAgentSlug.
-func (s *AnnotationReplyResource) GetAuthorAgentSlug() NilString {
-	return s.AuthorAgentSlug
-}
-
-// GetAuthorAgentName returns the value of AuthorAgentName.
-func (s *AnnotationReplyResource) GetAuthorAgentName() NilString {
-	return s.AuthorAgentName
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *AnnotationReplyResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *AnnotationReplyResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetBody sets the value of Body.
-func (s *AnnotationReplyResource) SetBody(val string) {
-	s.Body = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *AnnotationReplyResource) SetAuthorId(val string) {
-	s.AuthorId = val
-}
-
-// SetAuthorAgentSlug sets the value of AuthorAgentSlug.
-func (s *AnnotationReplyResource) SetAuthorAgentSlug(val NilString) {
-	s.AuthorAgentSlug = val
-}
-
-// SetAuthorAgentName sets the value of AuthorAgentName.
-func (s *AnnotationReplyResource) SetAuthorAgentName(val NilString) {
-	s.AuthorAgentName = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *AnnotationReplyResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// Ref: #/components/schemas/AnnotationResource
-type AnnotationResource struct {
-	ID            string           `json:"id"`
-	PlanId        string           `json:"planId"`
-	PlanRevision  int64            `json:"planRevision"`
-	Type          AnnotationType   `json:"type"`
-	Status        AnnotationStatus `json:"status"`
-	Quote         string           `json:"quote"`
-	Prefix        string           `json:"prefix"`
-	Suffix        string           `json:"suffix"`
-	AnchorHeading string           `json:"anchorHeading"`
-	Body          string           `json:"body"`
-	// IAM user id (personal account, external SA, or agent/group service account).
-	AuthorId        string    `json:"authorId"`
-	AuthorAgentSlug NilString `json:"authorAgentSlug"`
-	AuthorAgentName NilString `json:"authorAgentName"`
-	// IAM user id that resolved this annotation, or null while open.
-	ResolvedBy     NilString                 `json:"resolvedBy"`
-	ResolutionNote NilString                 `json:"resolutionNote"`
-	ResolvedAt     NilDateTime               `json:"resolvedAt"`
-	Replies        []AnnotationReplyResource `json:"replies"`
-	CreatedAt      time.Time                 `json:"createdAt"`
-	UpdatedAt      time.Time                 `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *AnnotationResource) GetID() string {
-	return s.ID
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *AnnotationResource) GetPlanId() string {
-	return s.PlanId
-}
-
-// GetPlanRevision returns the value of PlanRevision.
-func (s *AnnotationResource) GetPlanRevision() int64 {
-	return s.PlanRevision
-}
-
-// GetType returns the value of Type.
-func (s *AnnotationResource) GetType() AnnotationType {
-	return s.Type
-}
-
-// GetStatus returns the value of Status.
-func (s *AnnotationResource) GetStatus() AnnotationStatus {
-	return s.Status
-}
-
-// GetQuote returns the value of Quote.
-func (s *AnnotationResource) GetQuote() string {
-	return s.Quote
-}
-
-// GetPrefix returns the value of Prefix.
-func (s *AnnotationResource) GetPrefix() string {
-	return s.Prefix
-}
-
-// GetSuffix returns the value of Suffix.
-func (s *AnnotationResource) GetSuffix() string {
-	return s.Suffix
-}
-
-// GetAnchorHeading returns the value of AnchorHeading.
-func (s *AnnotationResource) GetAnchorHeading() string {
-	return s.AnchorHeading
-}
-
-// GetBody returns the value of Body.
-func (s *AnnotationResource) GetBody() string {
-	return s.Body
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *AnnotationResource) GetAuthorId() string {
-	return s.AuthorId
-}
-
-// GetAuthorAgentSlug returns the value of AuthorAgentSlug.
-func (s *AnnotationResource) GetAuthorAgentSlug() NilString {
-	return s.AuthorAgentSlug
-}
-
-// GetAuthorAgentName returns the value of AuthorAgentName.
-func (s *AnnotationResource) GetAuthorAgentName() NilString {
-	return s.AuthorAgentName
-}
-
-// GetResolvedBy returns the value of ResolvedBy.
-func (s *AnnotationResource) GetResolvedBy() NilString {
-	return s.ResolvedBy
-}
-
-// GetResolutionNote returns the value of ResolutionNote.
-func (s *AnnotationResource) GetResolutionNote() NilString {
-	return s.ResolutionNote
-}
-
-// GetResolvedAt returns the value of ResolvedAt.
-func (s *AnnotationResource) GetResolvedAt() NilDateTime {
-	return s.ResolvedAt
-}
-
-// GetReplies returns the value of Replies.
-func (s *AnnotationResource) GetReplies() []AnnotationReplyResource {
-	return s.Replies
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *AnnotationResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *AnnotationResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *AnnotationResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *AnnotationResource) SetPlanId(val string) {
-	s.PlanId = val
-}
-
-// SetPlanRevision sets the value of PlanRevision.
-func (s *AnnotationResource) SetPlanRevision(val int64) {
-	s.PlanRevision = val
-}
-
-// SetType sets the value of Type.
-func (s *AnnotationResource) SetType(val AnnotationType) {
-	s.Type = val
-}
-
-// SetStatus sets the value of Status.
-func (s *AnnotationResource) SetStatus(val AnnotationStatus) {
-	s.Status = val
-}
-
-// SetQuote sets the value of Quote.
-func (s *AnnotationResource) SetQuote(val string) {
-	s.Quote = val
-}
-
-// SetPrefix sets the value of Prefix.
-func (s *AnnotationResource) SetPrefix(val string) {
-	s.Prefix = val
-}
-
-// SetSuffix sets the value of Suffix.
-func (s *AnnotationResource) SetSuffix(val string) {
-	s.Suffix = val
-}
-
-// SetAnchorHeading sets the value of AnchorHeading.
-func (s *AnnotationResource) SetAnchorHeading(val string) {
-	s.AnchorHeading = val
-}
-
-// SetBody sets the value of Body.
-func (s *AnnotationResource) SetBody(val string) {
-	s.Body = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *AnnotationResource) SetAuthorId(val string) {
-	s.AuthorId = val
-}
-
-// SetAuthorAgentSlug sets the value of AuthorAgentSlug.
-func (s *AnnotationResource) SetAuthorAgentSlug(val NilString) {
-	s.AuthorAgentSlug = val
-}
-
-// SetAuthorAgentName sets the value of AuthorAgentName.
-func (s *AnnotationResource) SetAuthorAgentName(val NilString) {
-	s.AuthorAgentName = val
-}
-
-// SetResolvedBy sets the value of ResolvedBy.
-func (s *AnnotationResource) SetResolvedBy(val NilString) {
-	s.ResolvedBy = val
-}
-
-// SetResolutionNote sets the value of ResolutionNote.
-func (s *AnnotationResource) SetResolutionNote(val NilString) {
-	s.ResolutionNote = val
-}
-
-// SetResolvedAt sets the value of ResolvedAt.
-func (s *AnnotationResource) SetResolvedAt(val NilDateTime) {
-	s.ResolvedAt = val
-}
-
-// SetReplies sets the value of Replies.
-func (s *AnnotationResource) SetReplies(val []AnnotationReplyResource) {
-	s.Replies = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *AnnotationResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *AnnotationResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/AnnotationStatus
-type AnnotationStatus string
-
-const (
-	AnnotationStatusOpen     AnnotationStatus = "open"
-	AnnotationStatusResolved AnnotationStatus = "resolved"
-)
-
-// AllValues returns all AnnotationStatus values.
-func (AnnotationStatus) AllValues() []AnnotationStatus {
-	return []AnnotationStatus{
-		AnnotationStatusOpen,
-		AnnotationStatusResolved,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AnnotationStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case AnnotationStatusOpen:
-		return []byte(s), nil
-	case AnnotationStatusResolved:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AnnotationStatus) UnmarshalText(data []byte) error {
-	switch AnnotationStatus(data) {
-	case AnnotationStatusOpen:
-		*s = AnnotationStatusOpen
-		return nil
-	case AnnotationStatusResolved:
-		*s = AnnotationStatusResolved
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/AnnotationType
-type AnnotationType string
-
-const (
-	AnnotationTypeComment AnnotationType = "comment"
-	AnnotationTypeBlocker AnnotationType = "blocker"
-)
-
-// AllValues returns all AnnotationType values.
-func (AnnotationType) AllValues() []AnnotationType {
-	return []AnnotationType{
-		AnnotationTypeComment,
-		AnnotationTypeBlocker,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AnnotationType) MarshalText() ([]byte, error) {
-	switch s {
-	case AnnotationTypeComment:
-		return []byte(s), nil
-	case AnnotationTypeBlocker:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AnnotationType) UnmarshalText(data []byte) error {
-	switch AnnotationType(data) {
-	case AnnotationTypeComment:
-		*s = AnnotationTypeComment
-		return nil
-	case AnnotationTypeBlocker:
-		*s = AnnotationTypeBlocker
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// SetAllowedReasoningEfforts sets the value of AllowedReasoningEfforts.
+func (s *AllowedModelPolicy) SetAllowedReasoningEfforts(val []ReasoningEffort) {
+	s.AllowedReasoningEfforts = val
 }
 
 // AnswerQuestionNoContent is response for AnswerQuestion operation.
@@ -1174,12 +154,14 @@ func (s *ApprovalMode) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/AutomationAction
 type AutomationAction struct {
-	Type           AutomationActionType `json:"type"`
-	Prompt         OptNilString         `json:"prompt"`
-	InstanceId     OptNilString         `json:"instanceId"`
-	MachineId      OptNilString         `json:"machineId"`
-	Command        OptNilString         `json:"command"`
-	TimeoutSeconds OptInt64             `json:"timeoutSeconds"`
+	Type   AutomationActionType `json:"type"`
+	Prompt OptNilString         `json:"prompt"`
+	// Optional project owning the target instance or Fleet machine for `command` actions.
+	ProjectId      OptNilString `json:"projectId"`
+	InstanceId     OptNilString `json:"instanceId"`
+	MachineId      OptNilString `json:"machineId"`
+	Command        OptNilString `json:"command"`
+	TimeoutSeconds OptInt64     `json:"timeoutSeconds"`
 }
 
 // GetType returns the value of Type.
@@ -1190,6 +172,11 @@ func (s *AutomationAction) GetType() AutomationActionType {
 // GetPrompt returns the value of Prompt.
 func (s *AutomationAction) GetPrompt() OptNilString {
 	return s.Prompt
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *AutomationAction) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetInstanceId returns the value of InstanceId.
@@ -1220,6 +207,11 @@ func (s *AutomationAction) SetType(val AutomationActionType) {
 // SetPrompt sets the value of Prompt.
 func (s *AutomationAction) SetPrompt(val OptNilString) {
 	s.Prompt = val
+}
+
+// SetProjectId sets the value of ProjectId.
+func (s *AutomationAction) SetProjectId(val OptNilString) {
+	s.ProjectId = val
 }
 
 // SetInstanceId sets the value of InstanceId.
@@ -1285,95 +277,6 @@ func (s *AutomationActionType) UnmarshalText(data []byte) error {
 
 // BackgroundToolCallNoContent is response for BackgroundToolCall operation.
 type BackgroundToolCallNoContent struct{}
-
-// Ref: #/components/schemas/BatchCreateTasksRequestBody
-type BatchCreateTasksRequestBody struct {
-	ThreadId OptString `json:"threadId"`
-	PlanId   OptString `json:"planId"`
-	// Default assignee IAM user id, `@slug`, agent id, or group id for tasks in the batch.
-	AssigneeId OptString               `json:"assigneeId"`
-	Tasks      []CreateTaskRequestBody `json:"tasks"`
-}
-
-// GetThreadId returns the value of ThreadId.
-func (s *BatchCreateTasksRequestBody) GetThreadId() OptString {
-	return s.ThreadId
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *BatchCreateTasksRequestBody) GetPlanId() OptString {
-	return s.PlanId
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *BatchCreateTasksRequestBody) GetAssigneeId() OptString {
-	return s.AssigneeId
-}
-
-// GetTasks returns the value of Tasks.
-func (s *BatchCreateTasksRequestBody) GetTasks() []CreateTaskRequestBody {
-	return s.Tasks
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *BatchCreateTasksRequestBody) SetThreadId(val OptString) {
-	s.ThreadId = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *BatchCreateTasksRequestBody) SetPlanId(val OptString) {
-	s.PlanId = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *BatchCreateTasksRequestBody) SetAssigneeId(val OptString) {
-	s.AssigneeId = val
-}
-
-// SetTasks sets the value of Tasks.
-func (s *BatchCreateTasksRequestBody) SetTasks(val []CreateTaskRequestBody) {
-	s.Tasks = val
-}
-
-// Ref: #/components/schemas/BatchCreateTasksResponseBody
-type BatchCreateTasksResponseBody struct {
-	Tasks []TaskResource `json:"tasks"`
-}
-
-// GetTasks returns the value of Tasks.
-func (s *BatchCreateTasksResponseBody) GetTasks() []TaskResource {
-	return s.Tasks
-}
-
-// SetTasks sets the value of Tasks.
-func (s *BatchCreateTasksResponseBody) SetTasks(val []TaskResource) {
-	s.Tasks = val
-}
-
-type BearerAuth struct {
-	Token string
-	Roles []string
-}
-
-// GetToken returns the value of Token.
-func (s *BearerAuth) GetToken() string {
-	return s.Token
-}
-
-// GetRoles returns the value of Roles.
-func (s *BearerAuth) GetRoles() []string {
-	return s.Roles
-}
-
-// SetToken sets the value of Token.
-func (s *BearerAuth) SetToken(val string) {
-	s.Token = val
-}
-
-// SetRoles sets the value of Roles.
-func (s *BearerAuth) SetRoles(val []string) {
-	s.Roles = val
-}
 
 // Ref: #/components/schemas/BindingCodeResponseBody
 type BindingCodeResponseBody struct {
@@ -1599,82 +502,9 @@ func (s *BindingResourceStatus) UnmarshalText(data []byte) error {
 // CancelUploadOK is response for CancelUpload operation.
 type CancelUploadOK struct{}
 
-// Ref: #/components/schemas/CancelWorkflowRunMode
-type CancelWorkflowRunMode string
-
-const (
-	CancelWorkflowRunModeWithdraw CancelWorkflowRunMode = "withdraw"
-	CancelWorkflowRunModeHalt     CancelWorkflowRunMode = "halt"
-)
-
-// AllValues returns all CancelWorkflowRunMode values.
-func (CancelWorkflowRunMode) AllValues() []CancelWorkflowRunMode {
-	return []CancelWorkflowRunMode{
-		CancelWorkflowRunModeWithdraw,
-		CancelWorkflowRunModeHalt,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CancelWorkflowRunMode) MarshalText() ([]byte, error) {
-	switch s {
-	case CancelWorkflowRunModeWithdraw:
-		return []byte(s), nil
-	case CancelWorkflowRunModeHalt:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CancelWorkflowRunMode) UnmarshalText(data []byte) error {
-	switch CancelWorkflowRunMode(data) {
-	case CancelWorkflowRunModeWithdraw:
-		*s = CancelWorkflowRunModeWithdraw
-		return nil
-	case CancelWorkflowRunModeHalt:
-		*s = CancelWorkflowRunModeHalt
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/CancelWorkflowRunRequestBody
-type CancelWorkflowRunRequestBody struct {
-	Mode CancelWorkflowRunMode `json:"mode"`
-	Note OptNilString          `json:"note"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CancelWorkflowRunRequestBody) GetMode() CancelWorkflowRunMode {
-	return s.Mode
-}
-
-// GetNote returns the value of Note.
-func (s *CancelWorkflowRunRequestBody) GetNote() OptNilString {
-	return s.Note
-}
-
-// SetMode sets the value of Mode.
-func (s *CancelWorkflowRunRequestBody) SetMode(val CancelWorkflowRunMode) {
-	s.Mode = val
-}
-
-// SetNote sets the value of Note.
-func (s *CancelWorkflowRunRequestBody) SetNote(val OptNilString) {
-	s.Note = val
-}
-
 // Ref: #/components/schemas/ChannelResource
 type ChannelResource struct {
-	AllowFrom     []string          `json:"allowFrom"`
-	TargetType    ChannelTargetType `json:"targetType"`
-	TargetAgentId NilString         `json:"targetAgentId"`
-	TargetGroupId NilString         `json:"targetGroupId"`
-	TargetSlug    NilString         `json:"targetSlug"`
-	TargetName    NilString         `json:"targetName"`
+	AllowFrom []string `json:"allowFrom"`
 	// How far this channel is from working. Only `online` receives messages and can issue binding codes.
 	ConnectionStatus ChannelResourceConnectionStatus `json:"connectionStatus"`
 	CreatedAt        time.Time                       `json:"createdAt"`
@@ -1696,31 +526,6 @@ type ChannelResource struct {
 // GetAllowFrom returns the value of AllowFrom.
 func (s *ChannelResource) GetAllowFrom() []string {
 	return s.AllowFrom
-}
-
-// GetTargetType returns the value of TargetType.
-func (s *ChannelResource) GetTargetType() ChannelTargetType {
-	return s.TargetType
-}
-
-// GetTargetAgentId returns the value of TargetAgentId.
-func (s *ChannelResource) GetTargetAgentId() NilString {
-	return s.TargetAgentId
-}
-
-// GetTargetGroupId returns the value of TargetGroupId.
-func (s *ChannelResource) GetTargetGroupId() NilString {
-	return s.TargetGroupId
-}
-
-// GetTargetSlug returns the value of TargetSlug.
-func (s *ChannelResource) GetTargetSlug() NilString {
-	return s.TargetSlug
-}
-
-// GetTargetName returns the value of TargetName.
-func (s *ChannelResource) GetTargetName() NilString {
-	return s.TargetName
 }
 
 // GetConnectionStatus returns the value of ConnectionStatus.
@@ -1781,31 +586,6 @@ func (s *ChannelResource) GetWebhookUrl() NilString {
 // SetAllowFrom sets the value of AllowFrom.
 func (s *ChannelResource) SetAllowFrom(val []string) {
 	s.AllowFrom = val
-}
-
-// SetTargetType sets the value of TargetType.
-func (s *ChannelResource) SetTargetType(val ChannelTargetType) {
-	s.TargetType = val
-}
-
-// SetTargetAgentId sets the value of TargetAgentId.
-func (s *ChannelResource) SetTargetAgentId(val NilString) {
-	s.TargetAgentId = val
-}
-
-// SetTargetGroupId sets the value of TargetGroupId.
-func (s *ChannelResource) SetTargetGroupId(val NilString) {
-	s.TargetGroupId = val
-}
-
-// SetTargetSlug sets the value of TargetSlug.
-func (s *ChannelResource) SetTargetSlug(val NilString) {
-	s.TargetSlug = val
-}
-
-// SetTargetName sets the value of TargetName.
-func (s *ChannelResource) SetTargetName(val NilString) {
-	s.TargetName = val
 }
 
 // SetConnectionStatus sets the value of ConnectionStatus.
@@ -2050,66 +830,9 @@ func (s *ChannelResourceStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// `companion` binds the personal Companion AI (the only target allowed for `weixin`); `agent` or
-// `group` connects a bot platform (`feishu`, `wecom`, `telegram`) directly to a persistent project
-// agent or group lead for group chats and direct messages.
-// Ref: #/components/schemas/ChannelTargetType
-type ChannelTargetType string
-
-const (
-	ChannelTargetTypeCompanion ChannelTargetType = "companion"
-	ChannelTargetTypeAgent     ChannelTargetType = "agent"
-	ChannelTargetTypeGroup     ChannelTargetType = "group"
-)
-
-// AllValues returns all ChannelTargetType values.
-func (ChannelTargetType) AllValues() []ChannelTargetType {
-	return []ChannelTargetType{
-		ChannelTargetTypeCompanion,
-		ChannelTargetTypeAgent,
-		ChannelTargetTypeGroup,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ChannelTargetType) MarshalText() ([]byte, error) {
-	switch s {
-	case ChannelTargetTypeCompanion:
-		return []byte(s), nil
-	case ChannelTargetTypeAgent:
-		return []byte(s), nil
-	case ChannelTargetTypeGroup:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ChannelTargetType) UnmarshalText(data []byte) error {
-	switch ChannelTargetType(data) {
-	case ChannelTargetTypeCompanion:
-		*s = ChannelTargetTypeCompanion
-		return nil
-	case ChannelTargetTypeAgent:
-		*s = ChannelTargetTypeAgent
-		return nil
-	case ChannelTargetTypeGroup:
-		*s = ChannelTargetTypeGroup
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/ChannelWithSecretResponseBody
 type ChannelWithSecretResponseBody struct {
-	AllowFrom     []string          `json:"allowFrom"`
-	TargetType    ChannelTargetType `json:"targetType"`
-	TargetAgentId NilString         `json:"targetAgentId"`
-	TargetGroupId NilString         `json:"targetGroupId"`
-	TargetSlug    NilString         `json:"targetSlug"`
-	TargetName    NilString         `json:"targetName"`
+	AllowFrom []string `json:"allowFrom"`
 	// How far this channel is from working. Only `online` receives messages and can issue binding codes.
 	ConnectionStatus ChannelWithSecretResponseBodyConnectionStatus `json:"connectionStatus"`
 	CreatedAt        time.Time                                     `json:"createdAt"`
@@ -2135,31 +858,6 @@ type ChannelWithSecretResponseBody struct {
 // GetAllowFrom returns the value of AllowFrom.
 func (s *ChannelWithSecretResponseBody) GetAllowFrom() []string {
 	return s.AllowFrom
-}
-
-// GetTargetType returns the value of TargetType.
-func (s *ChannelWithSecretResponseBody) GetTargetType() ChannelTargetType {
-	return s.TargetType
-}
-
-// GetTargetAgentId returns the value of TargetAgentId.
-func (s *ChannelWithSecretResponseBody) GetTargetAgentId() NilString {
-	return s.TargetAgentId
-}
-
-// GetTargetGroupId returns the value of TargetGroupId.
-func (s *ChannelWithSecretResponseBody) GetTargetGroupId() NilString {
-	return s.TargetGroupId
-}
-
-// GetTargetSlug returns the value of TargetSlug.
-func (s *ChannelWithSecretResponseBody) GetTargetSlug() NilString {
-	return s.TargetSlug
-}
-
-// GetTargetName returns the value of TargetName.
-func (s *ChannelWithSecretResponseBody) GetTargetName() NilString {
-	return s.TargetName
 }
 
 // GetConnectionStatus returns the value of ConnectionStatus.
@@ -2225,31 +923,6 @@ func (s *ChannelWithSecretResponseBody) GetWebhookUrl() NilString {
 // SetAllowFrom sets the value of AllowFrom.
 func (s *ChannelWithSecretResponseBody) SetAllowFrom(val []string) {
 	s.AllowFrom = val
-}
-
-// SetTargetType sets the value of TargetType.
-func (s *ChannelWithSecretResponseBody) SetTargetType(val ChannelTargetType) {
-	s.TargetType = val
-}
-
-// SetTargetAgentId sets the value of TargetAgentId.
-func (s *ChannelWithSecretResponseBody) SetTargetAgentId(val NilString) {
-	s.TargetAgentId = val
-}
-
-// SetTargetGroupId sets the value of TargetGroupId.
-func (s *ChannelWithSecretResponseBody) SetTargetGroupId(val NilString) {
-	s.TargetGroupId = val
-}
-
-// SetTargetSlug sets the value of TargetSlug.
-func (s *ChannelWithSecretResponseBody) SetTargetSlug(val NilString) {
-	s.TargetSlug = val
-}
-
-// SetTargetName sets the value of TargetName.
-func (s *ChannelWithSecretResponseBody) SetTargetName(val NilString) {
-	s.TargetName = val
 }
 
 // SetConnectionStatus sets the value of ConnectionStatus.
@@ -2767,50 +1440,6 @@ func (s *ClientFunctionRequestParameters) init() ClientFunctionRequestParameters
 	return m
 }
 
-// `default` allows full execution; `plan` restricts the assistant to read-only exploration, asking
-// structured questions, and authoring or editing plans.
-// Ref: #/components/schemas/CollaborationMode
-type CollaborationMode string
-
-const (
-	CollaborationModeDefault CollaborationMode = "default"
-	CollaborationModePlan    CollaborationMode = "plan"
-)
-
-// AllValues returns all CollaborationMode values.
-func (CollaborationMode) AllValues() []CollaborationMode {
-	return []CollaborationMode{
-		CollaborationModeDefault,
-		CollaborationModePlan,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CollaborationMode) MarshalText() ([]byte, error) {
-	switch s {
-	case CollaborationModeDefault:
-		return []byte(s), nil
-	case CollaborationModePlan:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CollaborationMode) UnmarshalText(data []byte) error {
-	switch CollaborationMode(data) {
-	case CollaborationModeDefault:
-		*s = CollaborationModeDefault
-		return nil
-	case CollaborationModePlan:
-		*s = CollaborationModePlan
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/CompleteUploadRequestBody
 type CompleteUploadRequestBody struct {
 	PolicyId string `json:"policyId"`
@@ -2855,237 +1484,14 @@ func (s *ContextUsageResource) SetWindowTokens(val NilInt64) {
 	s.WindowTokens = val
 }
 
-// Ref: #/components/schemas/CreateAgentRequestBody
-type CreateAgentRequestBody struct {
-	// Optional group id or slug to place this agent into.
-	GroupId                OptNilString       `json:"groupId"`
-	Slug                   string             `json:"slug"`
-	Name                   string             `json:"name"`
-	Description            OptString          `json:"description"`
-	Instructions           OptString          `json:"instructions"`
-	Runtime                OptAgentRuntime    `json:"runtime"`
-	ModelId                OptString          `json:"modelId"`
-	ReasoningEffort        OptReasoningEffort `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
-	WebhookEnabled         OptBool            `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
-	// Optional built-in toolsets to disable for this agent (`leaflow`, `web`, `fleet`, `compute`,
-	// `media`).
-	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *CreateAgentRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreateAgentRequestBody) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *CreateAgentRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateAgentRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *CreateAgentRequestBody) GetInstructions() OptString {
-	return s.Instructions
-}
-
-// GetRuntime returns the value of Runtime.
-func (s *CreateAgentRequestBody) GetRuntime() OptAgentRuntime {
-	return s.Runtime
-}
-
-// GetModelId returns the value of ModelId.
-func (s *CreateAgentRequestBody) GetModelId() OptString {
-	return s.ModelId
-}
-
-// GetReasoningEffort returns the value of ReasoningEffort.
-func (s *CreateAgentRequestBody) GetReasoningEffort() OptReasoningEffort {
-	return s.ReasoningEffort
-}
-
-// GetApprovalMode returns the value of ApprovalMode.
-func (s *CreateAgentRequestBody) GetApprovalMode() OptApprovalMode {
-	return s.ApprovalMode
-}
-
-// GetWebhookEnabled returns the value of WebhookEnabled.
-func (s *CreateAgentRequestBody) GetWebhookEnabled() OptBool {
-	return s.WebhookEnabled
-}
-
-// GetWebhookDebounceSeconds returns the value of WebhookDebounceSeconds.
-func (s *CreateAgentRequestBody) GetWebhookDebounceSeconds() OptInt64 {
-	return s.WebhookDebounceSeconds
-}
-
-// GetDisabledToolsets returns the value of DisabledToolsets.
-func (s *CreateAgentRequestBody) GetDisabledToolsets() []AgentToolset {
-	return s.DisabledToolsets
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *CreateAgentRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreateAgentRequestBody) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateAgentRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateAgentRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *CreateAgentRequestBody) SetInstructions(val OptString) {
-	s.Instructions = val
-}
-
-// SetRuntime sets the value of Runtime.
-func (s *CreateAgentRequestBody) SetRuntime(val OptAgentRuntime) {
-	s.Runtime = val
-}
-
-// SetModelId sets the value of ModelId.
-func (s *CreateAgentRequestBody) SetModelId(val OptString) {
-	s.ModelId = val
-}
-
-// SetReasoningEffort sets the value of ReasoningEffort.
-func (s *CreateAgentRequestBody) SetReasoningEffort(val OptReasoningEffort) {
-	s.ReasoningEffort = val
-}
-
-// SetApprovalMode sets the value of ApprovalMode.
-func (s *CreateAgentRequestBody) SetApprovalMode(val OptApprovalMode) {
-	s.ApprovalMode = val
-}
-
-// SetWebhookEnabled sets the value of WebhookEnabled.
-func (s *CreateAgentRequestBody) SetWebhookEnabled(val OptBool) {
-	s.WebhookEnabled = val
-}
-
-// SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
-func (s *CreateAgentRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
-	s.WebhookDebounceSeconds = val
-}
-
-// SetDisabledToolsets sets the value of DisabledToolsets.
-func (s *CreateAgentRequestBody) SetDisabledToolsets(val []AgentToolset) {
-	s.DisabledToolsets = val
-}
-
-// Ref: #/components/schemas/CreateAnnotationRequestBody
-type CreateAnnotationRequestBody struct {
-	PlanId        string            `json:"planId"`
-	Type          OptAnnotationType `json:"type"`
-	Quote         OptString         `json:"quote"`
-	Prefix        OptString         `json:"prefix"`
-	Suffix        OptString         `json:"suffix"`
-	AnchorHeading OptString         `json:"anchorHeading"`
-	Body          string            `json:"body"`
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *CreateAnnotationRequestBody) GetPlanId() string {
-	return s.PlanId
-}
-
-// GetType returns the value of Type.
-func (s *CreateAnnotationRequestBody) GetType() OptAnnotationType {
-	return s.Type
-}
-
-// GetQuote returns the value of Quote.
-func (s *CreateAnnotationRequestBody) GetQuote() OptString {
-	return s.Quote
-}
-
-// GetPrefix returns the value of Prefix.
-func (s *CreateAnnotationRequestBody) GetPrefix() OptString {
-	return s.Prefix
-}
-
-// GetSuffix returns the value of Suffix.
-func (s *CreateAnnotationRequestBody) GetSuffix() OptString {
-	return s.Suffix
-}
-
-// GetAnchorHeading returns the value of AnchorHeading.
-func (s *CreateAnnotationRequestBody) GetAnchorHeading() OptString {
-	return s.AnchorHeading
-}
-
-// GetBody returns the value of Body.
-func (s *CreateAnnotationRequestBody) GetBody() string {
-	return s.Body
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *CreateAnnotationRequestBody) SetPlanId(val string) {
-	s.PlanId = val
-}
-
-// SetType sets the value of Type.
-func (s *CreateAnnotationRequestBody) SetType(val OptAnnotationType) {
-	s.Type = val
-}
-
-// SetQuote sets the value of Quote.
-func (s *CreateAnnotationRequestBody) SetQuote(val OptString) {
-	s.Quote = val
-}
-
-// SetPrefix sets the value of Prefix.
-func (s *CreateAnnotationRequestBody) SetPrefix(val OptString) {
-	s.Prefix = val
-}
-
-// SetSuffix sets the value of Suffix.
-func (s *CreateAnnotationRequestBody) SetSuffix(val OptString) {
-	s.Suffix = val
-}
-
-// SetAnchorHeading sets the value of AnchorHeading.
-func (s *CreateAnnotationRequestBody) SetAnchorHeading(val OptString) {
-	s.AnchorHeading = val
-}
-
-// SetBody sets the value of Body.
-func (s *CreateAnnotationRequestBody) SetBody(val string) {
-	s.Body = val
-}
-
 // Ref: #/components/schemas/CreateChannelRequestBody
 type CreateChannelRequestBody struct {
 	AllowFrom OptNilStringArray `json:"allowFrom"`
 	// Credentials for that platform. Write-only: they cannot be read back after creation.
-	Credentials   OptCreateChannelRequestBodyCredentials  `json:"credentials"`
-	Name          string                                  `json:"name"`
-	Platform      string                                  `json:"platform"`
-	SenderPolicy  OptCreateChannelRequestBodySenderPolicy `json:"senderPolicy"`
-	TargetType    OptChannelTargetType                    `json:"targetType"`
-	TargetAgentId OptNilString                            `json:"targetAgentId"`
-	TargetGroupId OptNilString                            `json:"targetGroupId"`
+	Credentials  OptCreateChannelRequestBodyCredentials  `json:"credentials"`
+	Name         string                                  `json:"name"`
+	Platform     string                                  `json:"platform"`
+	SenderPolicy OptCreateChannelRequestBodySenderPolicy `json:"senderPolicy"`
 	// Required for platforms that generate the secret themselves (secretSource=supplied). Must be absent
 	// for `generated` ones, where the secret we make is returned once in webhookSecret on this response.
 	WebhookSecret OptString `json:"webhookSecret"`
@@ -3116,21 +1522,6 @@ func (s *CreateChannelRequestBody) GetSenderPolicy() OptCreateChannelRequestBody
 	return s.SenderPolicy
 }
 
-// GetTargetType returns the value of TargetType.
-func (s *CreateChannelRequestBody) GetTargetType() OptChannelTargetType {
-	return s.TargetType
-}
-
-// GetTargetAgentId returns the value of TargetAgentId.
-func (s *CreateChannelRequestBody) GetTargetAgentId() OptNilString {
-	return s.TargetAgentId
-}
-
-// GetTargetGroupId returns the value of TargetGroupId.
-func (s *CreateChannelRequestBody) GetTargetGroupId() OptNilString {
-	return s.TargetGroupId
-}
-
 // GetWebhookSecret returns the value of WebhookSecret.
 func (s *CreateChannelRequestBody) GetWebhookSecret() OptString {
 	return s.WebhookSecret
@@ -3159,21 +1550,6 @@ func (s *CreateChannelRequestBody) SetPlatform(val string) {
 // SetSenderPolicy sets the value of SenderPolicy.
 func (s *CreateChannelRequestBody) SetSenderPolicy(val OptCreateChannelRequestBodySenderPolicy) {
 	s.SenderPolicy = val
-}
-
-// SetTargetType sets the value of TargetType.
-func (s *CreateChannelRequestBody) SetTargetType(val OptChannelTargetType) {
-	s.TargetType = val
-}
-
-// SetTargetAgentId sets the value of TargetAgentId.
-func (s *CreateChannelRequestBody) SetTargetAgentId(val OptNilString) {
-	s.TargetAgentId = val
-}
-
-// SetTargetGroupId sets the value of TargetGroupId.
-func (s *CreateChannelRequestBody) SetTargetGroupId(val OptNilString) {
-	s.TargetGroupId = val
 }
 
 // SetWebhookSecret sets the value of WebhookSecret.
@@ -3234,353 +1610,6 @@ func (s *CreateChannelRequestBodySenderPolicy) UnmarshalText(data []byte) error 
 	}
 }
 
-// Ref: #/components/schemas/CreateFormRequestBody
-type CreateFormRequestBody struct {
-	Slug        OptNilString      `json:"slug"`
-	Title       string            `json:"title"`
-	Description OptString         `json:"description"`
-	IsTemplate  OptBool           `json:"isTemplate"`
-	PublishNow  OptBool           `json:"publishNow"`
-	Visibility  OptFormVisibility `json:"visibility"`
-	Schema      FormSchema        `json:"schema"`
-	// Target IAM user ids, `@slug`s, or `@all-groups` (resolved to canonical IAM user ids).
-	TargetUserIds  []string       `json:"targetUserIds"`
-	AllowAnyMember OptBool        `json:"allowAnyMember"`
-	NotifyThreadId OptNilString   `json:"notifyThreadId"`
-	DueAt          OptNilDateTime `json:"dueAt"`
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreateFormRequestBody) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *CreateFormRequestBody) GetTitle() string {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateFormRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetIsTemplate returns the value of IsTemplate.
-func (s *CreateFormRequestBody) GetIsTemplate() OptBool {
-	return s.IsTemplate
-}
-
-// GetPublishNow returns the value of PublishNow.
-func (s *CreateFormRequestBody) GetPublishNow() OptBool {
-	return s.PublishNow
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *CreateFormRequestBody) GetVisibility() OptFormVisibility {
-	return s.Visibility
-}
-
-// GetSchema returns the value of Schema.
-func (s *CreateFormRequestBody) GetSchema() FormSchema {
-	return s.Schema
-}
-
-// GetTargetUserIds returns the value of TargetUserIds.
-func (s *CreateFormRequestBody) GetTargetUserIds() []string {
-	return s.TargetUserIds
-}
-
-// GetAllowAnyMember returns the value of AllowAnyMember.
-func (s *CreateFormRequestBody) GetAllowAnyMember() OptBool {
-	return s.AllowAnyMember
-}
-
-// GetNotifyThreadId returns the value of NotifyThreadId.
-func (s *CreateFormRequestBody) GetNotifyThreadId() OptNilString {
-	return s.NotifyThreadId
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *CreateFormRequestBody) GetDueAt() OptNilDateTime {
-	return s.DueAt
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreateFormRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *CreateFormRequestBody) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateFormRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetIsTemplate sets the value of IsTemplate.
-func (s *CreateFormRequestBody) SetIsTemplate(val OptBool) {
-	s.IsTemplate = val
-}
-
-// SetPublishNow sets the value of PublishNow.
-func (s *CreateFormRequestBody) SetPublishNow(val OptBool) {
-	s.PublishNow = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *CreateFormRequestBody) SetVisibility(val OptFormVisibility) {
-	s.Visibility = val
-}
-
-// SetSchema sets the value of Schema.
-func (s *CreateFormRequestBody) SetSchema(val FormSchema) {
-	s.Schema = val
-}
-
-// SetTargetUserIds sets the value of TargetUserIds.
-func (s *CreateFormRequestBody) SetTargetUserIds(val []string) {
-	s.TargetUserIds = val
-}
-
-// SetAllowAnyMember sets the value of AllowAnyMember.
-func (s *CreateFormRequestBody) SetAllowAnyMember(val OptBool) {
-	s.AllowAnyMember = val
-}
-
-// SetNotifyThreadId sets the value of NotifyThreadId.
-func (s *CreateFormRequestBody) SetNotifyThreadId(val OptNilString) {
-	s.NotifyThreadId = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *CreateFormRequestBody) SetDueAt(val OptNilDateTime) {
-	s.DueAt = val
-}
-
-// Ref: #/components/schemas/CreateGroupRequestBody
-type CreateGroupRequestBody struct {
-	Slug                   string             `json:"slug"`
-	Name                   string             `json:"name"`
-	Description            OptString          `json:"description"`
-	Instructions           OptString          `json:"instructions"`
-	Runtime                OptAgentRuntime    `json:"runtime"`
-	ModelId                OptString          `json:"modelId"`
-	ReasoningEffort        OptReasoningEffort `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode    `json:"approvalMode"`
-	WebhookEnabled         OptBool            `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64           `json:"webhookDebounceSeconds"`
-	// Optional built-in toolsets to disable for this group's 1:1 lead agent (`leaflow`, `web`, `fleet`,
-	// `compute`, `media`).
-	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreateGroupRequestBody) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *CreateGroupRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateGroupRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *CreateGroupRequestBody) GetInstructions() OptString {
-	return s.Instructions
-}
-
-// GetRuntime returns the value of Runtime.
-func (s *CreateGroupRequestBody) GetRuntime() OptAgentRuntime {
-	return s.Runtime
-}
-
-// GetModelId returns the value of ModelId.
-func (s *CreateGroupRequestBody) GetModelId() OptString {
-	return s.ModelId
-}
-
-// GetReasoningEffort returns the value of ReasoningEffort.
-func (s *CreateGroupRequestBody) GetReasoningEffort() OptReasoningEffort {
-	return s.ReasoningEffort
-}
-
-// GetApprovalMode returns the value of ApprovalMode.
-func (s *CreateGroupRequestBody) GetApprovalMode() OptApprovalMode {
-	return s.ApprovalMode
-}
-
-// GetWebhookEnabled returns the value of WebhookEnabled.
-func (s *CreateGroupRequestBody) GetWebhookEnabled() OptBool {
-	return s.WebhookEnabled
-}
-
-// GetWebhookDebounceSeconds returns the value of WebhookDebounceSeconds.
-func (s *CreateGroupRequestBody) GetWebhookDebounceSeconds() OptInt64 {
-	return s.WebhookDebounceSeconds
-}
-
-// GetDisabledToolsets returns the value of DisabledToolsets.
-func (s *CreateGroupRequestBody) GetDisabledToolsets() []AgentToolset {
-	return s.DisabledToolsets
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreateGroupRequestBody) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateGroupRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateGroupRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *CreateGroupRequestBody) SetInstructions(val OptString) {
-	s.Instructions = val
-}
-
-// SetRuntime sets the value of Runtime.
-func (s *CreateGroupRequestBody) SetRuntime(val OptAgentRuntime) {
-	s.Runtime = val
-}
-
-// SetModelId sets the value of ModelId.
-func (s *CreateGroupRequestBody) SetModelId(val OptString) {
-	s.ModelId = val
-}
-
-// SetReasoningEffort sets the value of ReasoningEffort.
-func (s *CreateGroupRequestBody) SetReasoningEffort(val OptReasoningEffort) {
-	s.ReasoningEffort = val
-}
-
-// SetApprovalMode sets the value of ApprovalMode.
-func (s *CreateGroupRequestBody) SetApprovalMode(val OptApprovalMode) {
-	s.ApprovalMode = val
-}
-
-// SetWebhookEnabled sets the value of WebhookEnabled.
-func (s *CreateGroupRequestBody) SetWebhookEnabled(val OptBool) {
-	s.WebhookEnabled = val
-}
-
-// SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
-func (s *CreateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
-	s.WebhookDebounceSeconds = val
-}
-
-// SetDisabledToolsets sets the value of DisabledToolsets.
-func (s *CreateGroupRequestBody) SetDisabledToolsets(val []AgentToolset) {
-	s.DisabledToolsets = val
-}
-
-// Ref: #/components/schemas/CreatePlanRequestBody
-type CreatePlanRequestBody struct {
-	// Optional group id or slug to isolate this plan to a specific agent group. Omit or pass null for
-	// project-wide access.
-	GroupId        OptNilString `json:"groupId"`
-	Slug           OptNilString `json:"slug"`
-	Title          string       `json:"title"`
-	Summary        OptString    `json:"summary"`
-	Content        OptString    `json:"content"`
-	Tags           []string     `json:"tags"`
-	Pinned         OptBool      `json:"pinned"`
-	SourceThreadId OptString    `json:"sourceThreadId"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *CreatePlanRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreatePlanRequestBody) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *CreatePlanRequestBody) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *CreatePlanRequestBody) GetSummary() OptString {
-	return s.Summary
-}
-
-// GetContent returns the value of Content.
-func (s *CreatePlanRequestBody) GetContent() OptString {
-	return s.Content
-}
-
-// GetTags returns the value of Tags.
-func (s *CreatePlanRequestBody) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *CreatePlanRequestBody) GetPinned() OptBool {
-	return s.Pinned
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *CreatePlanRequestBody) GetSourceThreadId() OptString {
-	return s.SourceThreadId
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *CreatePlanRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreatePlanRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *CreatePlanRequestBody) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *CreatePlanRequestBody) SetSummary(val OptString) {
-	s.Summary = val
-}
-
-// SetContent sets the value of Content.
-func (s *CreatePlanRequestBody) SetContent(val OptString) {
-	s.Content = val
-}
-
-// SetTags sets the value of Tags.
-func (s *CreatePlanRequestBody) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *CreatePlanRequestBody) SetPinned(val OptBool) {
-	s.Pinned = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *CreatePlanRequestBody) SetSourceThreadId(val OptString) {
-	s.SourceThreadId = val
-}
-
 // Ref: #/components/schemas/CreateScheduleRequestBody
 type CreateScheduleRequestBody struct {
 	ThreadId string           `json:"threadId"`
@@ -3629,130 +1658,42 @@ func (s *CreateScheduleRequestBody) SetAction(val AutomationAction) {
 	s.Action = val
 }
 
-// Ref: #/components/schemas/CreateTaskRequestBody
-type CreateTaskRequestBody struct {
-	Title       string          `json:"title"`
-	Description OptString       `json:"description"`
-	Status      OptTaskStatus   `json:"status"`
-	Priority    OptTaskPriority `json:"priority"`
-	Ordinal     OptInt64        `json:"ordinal"`
-	ParentId    OptString       `json:"parentId"`
-	PlanId      OptString       `json:"planId"`
-	ThreadId    OptString       `json:"threadId"`
-	// Assignee IAM user id, `@slug`, agent id, or group id.
-	AssigneeId OptString   `json:"assigneeId"`
-	DueAt      OptDateTime `json:"dueAt"`
+// Ref: #/components/schemas/CreateSpaceRequestBody
+type CreateSpaceRequestBody struct {
+	Name        string              `json:"name"`
+	MemoryScope OptSpaceMemoryScope `json:"memoryScope"`
 }
 
-// GetTitle returns the value of Title.
-func (s *CreateTaskRequestBody) GetTitle() string {
-	return s.Title
+// GetName returns the value of Name.
+func (s *CreateSpaceRequestBody) GetName() string {
+	return s.Name
 }
 
-// GetDescription returns the value of Description.
-func (s *CreateTaskRequestBody) GetDescription() OptString {
-	return s.Description
+// GetMemoryScope returns the value of MemoryScope.
+func (s *CreateSpaceRequestBody) GetMemoryScope() OptSpaceMemoryScope {
+	return s.MemoryScope
 }
 
-// GetStatus returns the value of Status.
-func (s *CreateTaskRequestBody) GetStatus() OptTaskStatus {
-	return s.Status
+// SetName sets the value of Name.
+func (s *CreateSpaceRequestBody) SetName(val string) {
+	s.Name = val
 }
 
-// GetPriority returns the value of Priority.
-func (s *CreateTaskRequestBody) GetPriority() OptTaskPriority {
-	return s.Priority
-}
-
-// GetOrdinal returns the value of Ordinal.
-func (s *CreateTaskRequestBody) GetOrdinal() OptInt64 {
-	return s.Ordinal
-}
-
-// GetParentId returns the value of ParentId.
-func (s *CreateTaskRequestBody) GetParentId() OptString {
-	return s.ParentId
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *CreateTaskRequestBody) GetPlanId() OptString {
-	return s.PlanId
-}
-
-// GetThreadId returns the value of ThreadId.
-func (s *CreateTaskRequestBody) GetThreadId() OptString {
-	return s.ThreadId
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *CreateTaskRequestBody) GetAssigneeId() OptString {
-	return s.AssigneeId
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *CreateTaskRequestBody) GetDueAt() OptDateTime {
-	return s.DueAt
-}
-
-// SetTitle sets the value of Title.
-func (s *CreateTaskRequestBody) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateTaskRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetStatus sets the value of Status.
-func (s *CreateTaskRequestBody) SetStatus(val OptTaskStatus) {
-	s.Status = val
-}
-
-// SetPriority sets the value of Priority.
-func (s *CreateTaskRequestBody) SetPriority(val OptTaskPriority) {
-	s.Priority = val
-}
-
-// SetOrdinal sets the value of Ordinal.
-func (s *CreateTaskRequestBody) SetOrdinal(val OptInt64) {
-	s.Ordinal = val
-}
-
-// SetParentId sets the value of ParentId.
-func (s *CreateTaskRequestBody) SetParentId(val OptString) {
-	s.ParentId = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *CreateTaskRequestBody) SetPlanId(val OptString) {
-	s.PlanId = val
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *CreateTaskRequestBody) SetThreadId(val OptString) {
-	s.ThreadId = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *CreateTaskRequestBody) SetAssigneeId(val OptString) {
-	s.AssigneeId = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *CreateTaskRequestBody) SetDueAt(val OptDateTime) {
-	s.DueAt = val
+// SetMemoryScope sets the value of MemoryScope.
+func (s *CreateSpaceRequestBody) SetMemoryScope(val OptSpaceMemoryScope) {
+	s.MemoryScope = val
 }
 
 // Ref: #/components/schemas/CreateThreadRequestBody
 type CreateThreadRequestBody struct {
 	Title OptString `json:"title"`
+	// The space to file it in. Omit for the inbox.
+	SpaceId OptString `json:"spaceId"`
 	// Omit to use the caller's default model.
 	ModelId OptString `json:"modelId"`
 	// Omit to use the caller's default effort, or medium.
-	ReasoningEffort OptReasoningEffort   `json:"reasoningEffort"`
-	Mode            OptCollaborationMode `json:"mode"`
-	ApprovalMode    OptApprovalMode      `json:"approvalMode"`
+	ReasoningEffort OptReasoningEffort `json:"reasoningEffort"`
+	ApprovalMode    OptApprovalMode    `json:"approvalMode"`
 	// The first message. Sending it here starts the first turn immediately.
 	Message OptSendMessageRequestBody `json:"message"`
 }
@@ -3760,6 +1701,11 @@ type CreateThreadRequestBody struct {
 // GetTitle returns the value of Title.
 func (s *CreateThreadRequestBody) GetTitle() OptString {
 	return s.Title
+}
+
+// GetSpaceId returns the value of SpaceId.
+func (s *CreateThreadRequestBody) GetSpaceId() OptString {
+	return s.SpaceId
 }
 
 // GetModelId returns the value of ModelId.
@@ -3770,11 +1716,6 @@ func (s *CreateThreadRequestBody) GetModelId() OptString {
 // GetReasoningEffort returns the value of ReasoningEffort.
 func (s *CreateThreadRequestBody) GetReasoningEffort() OptReasoningEffort {
 	return s.ReasoningEffort
-}
-
-// GetMode returns the value of Mode.
-func (s *CreateThreadRequestBody) GetMode() OptCollaborationMode {
-	return s.Mode
 }
 
 // GetApprovalMode returns the value of ApprovalMode.
@@ -3792,6 +1733,11 @@ func (s *CreateThreadRequestBody) SetTitle(val OptString) {
 	s.Title = val
 }
 
+// SetSpaceId sets the value of SpaceId.
+func (s *CreateThreadRequestBody) SetSpaceId(val OptString) {
+	s.SpaceId = val
+}
+
 // SetModelId sets the value of ModelId.
 func (s *CreateThreadRequestBody) SetModelId(val OptString) {
 	s.ModelId = val
@@ -3800,11 +1746,6 @@ func (s *CreateThreadRequestBody) SetModelId(val OptString) {
 // SetReasoningEffort sets the value of ReasoningEffort.
 func (s *CreateThreadRequestBody) SetReasoningEffort(val OptReasoningEffort) {
 	s.ReasoningEffort = val
-}
-
-// SetMode sets the value of Mode.
-func (s *CreateThreadRequestBody) SetMode(val OptCollaborationMode) {
-	s.Mode = val
 }
 
 // SetApprovalMode sets the value of ApprovalMode.
@@ -3846,13 +1787,17 @@ func (s *CreateThreadResponseBody) SetTurnId(val NilString) {
 
 // Ref: #/components/schemas/CreateTriggerRequestBody
 type CreateTriggerRequestBody struct {
-	ThreadId string `json:"threadId"`
-	Name     string `json:"name"`
-	// Optional shorthand (`*` or a task id) that subscribes to `leaflow.assistant.task.updated` (matching
-	// the task itself and its subtasks).
-	TaskId OptString        `json:"taskId"`
-	Filter OptTriggerFilter `json:"filter"`
-	Action AutomationAction `json:"action"`
+	// Project whose EventBus to watch. Omit or pass null to watch account-level events.
+	ProjectId OptNilString     `json:"projectId"`
+	ThreadId  string           `json:"threadId"`
+	Name      string           `json:"name"`
+	Filter    OptTriggerFilter `json:"filter"`
+	Action    AutomationAction `json:"action"`
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *CreateTriggerRequestBody) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -3865,11 +1810,6 @@ func (s *CreateTriggerRequestBody) GetName() string {
 	return s.Name
 }
 
-// GetTaskId returns the value of TaskId.
-func (s *CreateTriggerRequestBody) GetTaskId() OptString {
-	return s.TaskId
-}
-
 // GetFilter returns the value of Filter.
 func (s *CreateTriggerRequestBody) GetFilter() OptTriggerFilter {
 	return s.Filter
@@ -3880,6 +1820,11 @@ func (s *CreateTriggerRequestBody) GetAction() AutomationAction {
 	return s.Action
 }
 
+// SetProjectId sets the value of ProjectId.
+func (s *CreateTriggerRequestBody) SetProjectId(val OptNilString) {
+	s.ProjectId = val
+}
+
 // SetThreadId sets the value of ThreadId.
 func (s *CreateTriggerRequestBody) SetThreadId(val string) {
 	s.ThreadId = val
@@ -3888,11 +1833,6 @@ func (s *CreateTriggerRequestBody) SetThreadId(val string) {
 // SetName sets the value of Name.
 func (s *CreateTriggerRequestBody) SetName(val string) {
 	s.Name = val
-}
-
-// SetTaskId sets the value of TaskId.
-func (s *CreateTriggerRequestBody) SetTaskId(val OptString) {
-	s.TaskId = val
 }
 
 // SetFilter sets the value of Filter.
@@ -3973,98 +1913,6 @@ func (s *CreateUploadRequestBody) SetMaxFileBytes(val int64) {
 // SetPartSizeBytes sets the value of PartSizeBytes.
 func (s *CreateUploadRequestBody) SetPartSizeBytes(val int64) {
 	s.PartSizeBytes = val
-}
-
-// Ref: #/components/schemas/CreateWorkflowRequestBody
-type CreateWorkflowRequestBody struct {
-	Slug             string                `json:"slug"`
-	Name             string                `json:"name"`
-	Description      OptString             `json:"description"`
-	WhenToUse        OptString             `json:"whenToUse"`
-	EligibilityRules OptString             `json:"eligibilityRules"`
-	Visibility       OptWorkflowVisibility `json:"visibility"`
-	InputSchema      FormSchema            `json:"inputSchema"`
-	Nodes            []WorkflowNode        `json:"nodes"`
-}
-
-// GetSlug returns the value of Slug.
-func (s *CreateWorkflowRequestBody) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *CreateWorkflowRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateWorkflowRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetWhenToUse returns the value of WhenToUse.
-func (s *CreateWorkflowRequestBody) GetWhenToUse() OptString {
-	return s.WhenToUse
-}
-
-// GetEligibilityRules returns the value of EligibilityRules.
-func (s *CreateWorkflowRequestBody) GetEligibilityRules() OptString {
-	return s.EligibilityRules
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *CreateWorkflowRequestBody) GetVisibility() OptWorkflowVisibility {
-	return s.Visibility
-}
-
-// GetInputSchema returns the value of InputSchema.
-func (s *CreateWorkflowRequestBody) GetInputSchema() FormSchema {
-	return s.InputSchema
-}
-
-// GetNodes returns the value of Nodes.
-func (s *CreateWorkflowRequestBody) GetNodes() []WorkflowNode {
-	return s.Nodes
-}
-
-// SetSlug sets the value of Slug.
-func (s *CreateWorkflowRequestBody) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateWorkflowRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateWorkflowRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetWhenToUse sets the value of WhenToUse.
-func (s *CreateWorkflowRequestBody) SetWhenToUse(val OptString) {
-	s.WhenToUse = val
-}
-
-// SetEligibilityRules sets the value of EligibilityRules.
-func (s *CreateWorkflowRequestBody) SetEligibilityRules(val OptString) {
-	s.EligibilityRules = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *CreateWorkflowRequestBody) SetVisibility(val OptWorkflowVisibility) {
-	s.Visibility = val
-}
-
-// SetInputSchema sets the value of InputSchema.
-func (s *CreateWorkflowRequestBody) SetInputSchema(val FormSchema) {
-	s.InputSchema = val
-}
-
-// SetNodes sets the value of Nodes.
-func (s *CreateWorkflowRequestBody) SetNodes(val []WorkflowNode) {
-	s.Nodes = val
 }
 
 // Ref: #/components/schemas/CredentialFieldResource
@@ -4168,118 +2016,14 @@ func (s *DecideToolCallsRequestBody) SetReason(val OptString) {
 	s.Reason = val
 }
 
-// Ref: #/components/schemas/DecideWorkflowRunRequestBody
-type DecideWorkflowRunRequestBody struct {
-	Action       WorkflowDecisionAction `json:"action"`
-	StepRunId    OptNilString           `json:"stepRunId"`
-	AssignmentId OptNilString           `json:"assignmentId"`
-	// Optional upstream node id to return to; null returns to the initiator for input revision.
-	ReturnToNodeId OptNilString                              `json:"returnToNodeId"`
-	AddSignPhase   OptWorkflowAssignmentPhase                `json:"addSignPhase"`
-	TargetAssignee OptNilWorkflowAssignee                    `json:"targetAssignee"`
-	Outputs        OptNilDecideWorkflowRunRequestBodyOutputs `json:"outputs"`
-	Note           OptNilString                              `json:"note"`
-}
-
-// GetAction returns the value of Action.
-func (s *DecideWorkflowRunRequestBody) GetAction() WorkflowDecisionAction {
-	return s.Action
-}
-
-// GetStepRunId returns the value of StepRunId.
-func (s *DecideWorkflowRunRequestBody) GetStepRunId() OptNilString {
-	return s.StepRunId
-}
-
-// GetAssignmentId returns the value of AssignmentId.
-func (s *DecideWorkflowRunRequestBody) GetAssignmentId() OptNilString {
-	return s.AssignmentId
-}
-
-// GetReturnToNodeId returns the value of ReturnToNodeId.
-func (s *DecideWorkflowRunRequestBody) GetReturnToNodeId() OptNilString {
-	return s.ReturnToNodeId
-}
-
-// GetAddSignPhase returns the value of AddSignPhase.
-func (s *DecideWorkflowRunRequestBody) GetAddSignPhase() OptWorkflowAssignmentPhase {
-	return s.AddSignPhase
-}
-
-// GetTargetAssignee returns the value of TargetAssignee.
-func (s *DecideWorkflowRunRequestBody) GetTargetAssignee() OptNilWorkflowAssignee {
-	return s.TargetAssignee
-}
-
-// GetOutputs returns the value of Outputs.
-func (s *DecideWorkflowRunRequestBody) GetOutputs() OptNilDecideWorkflowRunRequestBodyOutputs {
-	return s.Outputs
-}
-
-// GetNote returns the value of Note.
-func (s *DecideWorkflowRunRequestBody) GetNote() OptNilString {
-	return s.Note
-}
-
-// SetAction sets the value of Action.
-func (s *DecideWorkflowRunRequestBody) SetAction(val WorkflowDecisionAction) {
-	s.Action = val
-}
-
-// SetStepRunId sets the value of StepRunId.
-func (s *DecideWorkflowRunRequestBody) SetStepRunId(val OptNilString) {
-	s.StepRunId = val
-}
-
-// SetAssignmentId sets the value of AssignmentId.
-func (s *DecideWorkflowRunRequestBody) SetAssignmentId(val OptNilString) {
-	s.AssignmentId = val
-}
-
-// SetReturnToNodeId sets the value of ReturnToNodeId.
-func (s *DecideWorkflowRunRequestBody) SetReturnToNodeId(val OptNilString) {
-	s.ReturnToNodeId = val
-}
-
-// SetAddSignPhase sets the value of AddSignPhase.
-func (s *DecideWorkflowRunRequestBody) SetAddSignPhase(val OptWorkflowAssignmentPhase) {
-	s.AddSignPhase = val
-}
-
-// SetTargetAssignee sets the value of TargetAssignee.
-func (s *DecideWorkflowRunRequestBody) SetTargetAssignee(val OptNilWorkflowAssignee) {
-	s.TargetAssignee = val
-}
-
-// SetOutputs sets the value of Outputs.
-func (s *DecideWorkflowRunRequestBody) SetOutputs(val OptNilDecideWorkflowRunRequestBodyOutputs) {
-	s.Outputs = val
-}
-
-// SetNote sets the value of Note.
-func (s *DecideWorkflowRunRequestBody) SetNote(val OptNilString) {
-	s.Note = val
-}
-
-type DecideWorkflowRunRequestBodyOutputs map[string]jx.Raw
-
-func (s *DecideWorkflowRunRequestBodyOutputs) init() DecideWorkflowRunRequestBodyOutputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
 // The model and effort a new conversation gets when it names none.
 // Ref: #/components/schemas/DefaultModelResource
 type DefaultModelResource struct {
 	// Null when the catalogue has no model that can run an agent.
 	ModelId         NilString          `json:"modelId"`
 	ReasoningEffort NilReasoningEffort `json:"reasoningEffort"`
-	// `user` when it is the caller's choice, `project` for the project override, `platform` for the
-	// platform default, or `catalog` for the catalogue fallback.
+	// `user` when it is the caller's choice, `platform` for the platform default, or `catalog` for the
+	// catalogue fallback.
 	Source DefaultModelResourceSource `json:"source"`
 }
 
@@ -4313,13 +2057,12 @@ func (s *DefaultModelResource) SetSource(val DefaultModelResourceSource) {
 	s.Source = val
 }
 
-// `user` when it is the caller's choice, `project` for the project override, `platform` for the
-// platform default, or `catalog` for the catalogue fallback.
+// `user` when it is the caller's choice, `platform` for the platform default, or `catalog` for the
+// catalogue fallback.
 type DefaultModelResourceSource string
 
 const (
 	DefaultModelResourceSourceUser     DefaultModelResourceSource = "user"
-	DefaultModelResourceSourceProject  DefaultModelResourceSource = "project"
 	DefaultModelResourceSourcePlatform DefaultModelResourceSource = "platform"
 	DefaultModelResourceSourceCatalog  DefaultModelResourceSource = "catalog"
 )
@@ -4328,7 +2071,6 @@ const (
 func (DefaultModelResourceSource) AllValues() []DefaultModelResourceSource {
 	return []DefaultModelResourceSource{
 		DefaultModelResourceSourceUser,
-		DefaultModelResourceSourceProject,
 		DefaultModelResourceSourcePlatform,
 		DefaultModelResourceSourceCatalog,
 	}
@@ -4338,8 +2080,6 @@ func (DefaultModelResourceSource) AllValues() []DefaultModelResourceSource {
 func (s DefaultModelResourceSource) MarshalText() ([]byte, error) {
 	switch s {
 	case DefaultModelResourceSourceUser:
-		return []byte(s), nil
-	case DefaultModelResourceSourceProject:
 		return []byte(s), nil
 	case DefaultModelResourceSourcePlatform:
 		return []byte(s), nil
@@ -4356,9 +2096,6 @@ func (s *DefaultModelResourceSource) UnmarshalText(data []byte) error {
 	case DefaultModelResourceSourceUser:
 		*s = DefaultModelResourceSourceUser
 		return nil
-	case DefaultModelResourceSourceProject:
-		*s = DefaultModelResourceSourceProject
-		return nil
 	case DefaultModelResourceSourcePlatform:
 		*s = DefaultModelResourceSourcePlatform
 		return nil
@@ -4370,12 +2107,6 @@ func (s *DefaultModelResourceSource) UnmarshalText(data []byte) error {
 	}
 }
 
-// DeleteAgentNoContent is response for DeleteAgent operation.
-type DeleteAgentNoContent struct{}
-
-// DeleteAnnotationNoContent is response for DeleteAnnotation operation.
-type DeleteAnnotationNoContent struct{}
-
 // DeleteBindingNoContent is response for DeleteBinding operation.
 type DeleteBindingNoContent struct{}
 
@@ -4385,17 +2116,8 @@ type DeleteChannelNoContent struct{}
 // DeleteFileNoContent is response for DeleteFile operation.
 type DeleteFileNoContent struct{}
 
-// DeleteFormNoContent is response for DeleteForm operation.
-type DeleteFormNoContent struct{}
-
-// DeleteGroupNoContent is response for DeleteGroup operation.
-type DeleteGroupNoContent struct{}
-
 // DeleteMemoryNoContent is response for DeleteMemory operation.
 type DeleteMemoryNoContent struct{}
-
-// DeletePlanNoContent is response for DeletePlan operation.
-type DeletePlanNoContent struct{}
 
 // DeleteScheduleNoContent is response for DeleteSchedule operation.
 type DeleteScheduleNoContent struct{}
@@ -4403,8 +2125,8 @@ type DeleteScheduleNoContent struct{}
 // DeleteSkillNoContent is response for DeleteSkill operation.
 type DeleteSkillNoContent struct{}
 
-// DeleteTaskNoContent is response for DeleteTask operation.
-type DeleteTaskNoContent struct{}
+// DeleteSpaceNoContent is response for DeleteSpace operation.
+type DeleteSpaceNoContent struct{}
 
 // DeleteThreadNoContent is response for DeleteThread operation.
 type DeleteThreadNoContent struct{}
@@ -4414,9 +2136,6 @@ type DeleteTriggerNoContent struct{}
 
 // DeleteUploadOK is response for DeleteUpload operation.
 type DeleteUploadOK struct{}
-
-// DeleteWorkflowNoContent is response for DeleteWorkflow operation.
-type DeleteWorkflowNoContent struct{}
 
 type DownloadFileOK struct {
 	Data io.Reader
@@ -4642,54 +2361,6 @@ func (s *ErrorStatusMetadata) init() ErrorStatusMetadata {
 	m := *s
 	if m == nil {
 		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/ExportFormResponseBody
-type ExportFormResponseBody struct {
-	Columns []string                         `json:"columns"`
-	Rows    []ExportFormResponseBodyRowsItem `json:"rows"`
-	Csv     string                           `json:"csv"`
-}
-
-// GetColumns returns the value of Columns.
-func (s *ExportFormResponseBody) GetColumns() []string {
-	return s.Columns
-}
-
-// GetRows returns the value of Rows.
-func (s *ExportFormResponseBody) GetRows() []ExportFormResponseBodyRowsItem {
-	return s.Rows
-}
-
-// GetCsv returns the value of Csv.
-func (s *ExportFormResponseBody) GetCsv() string {
-	return s.Csv
-}
-
-// SetColumns sets the value of Columns.
-func (s *ExportFormResponseBody) SetColumns(val []string) {
-	s.Columns = val
-}
-
-// SetRows sets the value of Rows.
-func (s *ExportFormResponseBody) SetRows(val []ExportFormResponseBodyRowsItem) {
-	s.Rows = val
-}
-
-// SetCsv sets the value of Csv.
-func (s *ExportFormResponseBody) SetCsv(val string) {
-	s.Csv = val
-}
-
-type ExportFormResponseBodyRowsItem map[string]jx.Raw
-
-func (s *ExportFormResponseBodyRowsItem) init() ExportFormResponseBodyRowsItem {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
 		*s = m
 	}
 	return m
@@ -4922,14 +2593,11 @@ type FileResource struct {
 	Width NilInt64 `json:"width"`
 	// Null unless type is image.
 	Height NilInt64 `json:"height"`
-	// When this upload is cleared if no message ever references it. Null once a message, actionable plan,
-	// or tool call uses it; such a file is kept until `expiresAt`.
+	// When this upload is cleared if no message ever references it. Null once a message or tool call uses
+	// it; referenced files are retained until the account is deleted.
 	DraftExpiresAt NilDateTime `json:"draftExpiresAt"`
 	// How the file entered storage (`upload`, `generated`, or `fleet_cache`).
 	Source FileResourceSource `json:"source"`
-	// When the physical bytes in object storage expire and are automatically purged. Null when retained
-	// indefinitely.
-	ExpiresAt NilDateTime `json:"expiresAt"`
 	// Non-null once the physical object bytes have been reclaimed from S3 while metadata stays preserved.
 	PurgedAt  NilDateTime `json:"purgedAt"`
 	CreatedAt time.Time   `json:"createdAt"`
@@ -4979,11 +2647,6 @@ func (s *FileResource) GetDraftExpiresAt() NilDateTime {
 // GetSource returns the value of Source.
 func (s *FileResource) GetSource() FileResourceSource {
 	return s.Source
-}
-
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *FileResource) GetExpiresAt() NilDateTime {
-	return s.ExpiresAt
 }
 
 // GetPurgedAt returns the value of PurgedAt.
@@ -5044,11 +2707,6 @@ func (s *FileResource) SetDraftExpiresAt(val NilDateTime) {
 // SetSource sets the value of Source.
 func (s *FileResource) SetSource(val FileResourceSource) {
 	s.Source = val
-}
-
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *FileResource) SetExpiresAt(val NilDateTime) {
-	s.ExpiresAt = val
 }
 
 // SetPurgedAt sets the value of PurgedAt.
@@ -5170,1438 +2828,18 @@ func (s *FileResourceType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/FormColumn
-type FormColumn struct {
-	Key         string             `json:"key"`
-	Label       string             `json:"label"`
-	Description OptString          `json:"description"`
-	Type        FormColumnType     `json:"type"`
-	Required    OptBool            `json:"required"`
-	MinLength   OptNilInt64        `json:"minLength"`
-	MaxLength   OptNilInt64        `json:"maxLength"`
-	Pattern     OptNilString       `json:"pattern"`
-	Minimum     OptNilString       `json:"minimum"`
-	Maximum     OptNilString       `json:"maximum"`
-	Scale       OptNilInt64        `json:"scale"`
-	Currency    OptNilString       `json:"currency"`
-	Unit        OptNilString       `json:"unit"`
-	Options     []FormSelectOption `json:"options"`
-	Scheme      OptNilString       `json:"scheme"`
-}
-
-// GetKey returns the value of Key.
-func (s *FormColumn) GetKey() string {
-	return s.Key
-}
-
-// GetLabel returns the value of Label.
-func (s *FormColumn) GetLabel() string {
-	return s.Label
-}
-
-// GetDescription returns the value of Description.
-func (s *FormColumn) GetDescription() OptString {
-	return s.Description
-}
-
-// GetType returns the value of Type.
-func (s *FormColumn) GetType() FormColumnType {
-	return s.Type
-}
-
-// GetRequired returns the value of Required.
-func (s *FormColumn) GetRequired() OptBool {
-	return s.Required
-}
-
-// GetMinLength returns the value of MinLength.
-func (s *FormColumn) GetMinLength() OptNilInt64 {
-	return s.MinLength
-}
-
-// GetMaxLength returns the value of MaxLength.
-func (s *FormColumn) GetMaxLength() OptNilInt64 {
-	return s.MaxLength
-}
-
-// GetPattern returns the value of Pattern.
-func (s *FormColumn) GetPattern() OptNilString {
-	return s.Pattern
-}
-
-// GetMinimum returns the value of Minimum.
-func (s *FormColumn) GetMinimum() OptNilString {
-	return s.Minimum
-}
-
-// GetMaximum returns the value of Maximum.
-func (s *FormColumn) GetMaximum() OptNilString {
-	return s.Maximum
-}
-
-// GetScale returns the value of Scale.
-func (s *FormColumn) GetScale() OptNilInt64 {
-	return s.Scale
-}
-
-// GetCurrency returns the value of Currency.
-func (s *FormColumn) GetCurrency() OptNilString {
-	return s.Currency
-}
-
-// GetUnit returns the value of Unit.
-func (s *FormColumn) GetUnit() OptNilString {
-	return s.Unit
-}
-
-// GetOptions returns the value of Options.
-func (s *FormColumn) GetOptions() []FormSelectOption {
-	return s.Options
-}
-
-// GetScheme returns the value of Scheme.
-func (s *FormColumn) GetScheme() OptNilString {
-	return s.Scheme
-}
-
-// SetKey sets the value of Key.
-func (s *FormColumn) SetKey(val string) {
-	s.Key = val
-}
-
-// SetLabel sets the value of Label.
-func (s *FormColumn) SetLabel(val string) {
-	s.Label = val
-}
-
-// SetDescription sets the value of Description.
-func (s *FormColumn) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetType sets the value of Type.
-func (s *FormColumn) SetType(val FormColumnType) {
-	s.Type = val
-}
-
-// SetRequired sets the value of Required.
-func (s *FormColumn) SetRequired(val OptBool) {
-	s.Required = val
-}
-
-// SetMinLength sets the value of MinLength.
-func (s *FormColumn) SetMinLength(val OptNilInt64) {
-	s.MinLength = val
-}
-
-// SetMaxLength sets the value of MaxLength.
-func (s *FormColumn) SetMaxLength(val OptNilInt64) {
-	s.MaxLength = val
-}
-
-// SetPattern sets the value of Pattern.
-func (s *FormColumn) SetPattern(val OptNilString) {
-	s.Pattern = val
-}
-
-// SetMinimum sets the value of Minimum.
-func (s *FormColumn) SetMinimum(val OptNilString) {
-	s.Minimum = val
-}
-
-// SetMaximum sets the value of Maximum.
-func (s *FormColumn) SetMaximum(val OptNilString) {
-	s.Maximum = val
-}
-
-// SetScale sets the value of Scale.
-func (s *FormColumn) SetScale(val OptNilInt64) {
-	s.Scale = val
-}
-
-// SetCurrency sets the value of Currency.
-func (s *FormColumn) SetCurrency(val OptNilString) {
-	s.Currency = val
-}
-
-// SetUnit sets the value of Unit.
-func (s *FormColumn) SetUnit(val OptNilString) {
-	s.Unit = val
-}
-
-// SetOptions sets the value of Options.
-func (s *FormColumn) SetOptions(val []FormSelectOption) {
-	s.Options = val
-}
-
-// SetScheme sets the value of Scheme.
-func (s *FormColumn) SetScheme(val OptNilString) {
-	s.Scheme = val
-}
-
-// Ref: #/components/schemas/FormColumnType
-type FormColumnType string
-
-const (
-	FormColumnTypeText        FormColumnType = "text"
-	FormColumnTypeInteger     FormColumnType = "integer"
-	FormColumnTypeDecimal     FormColumnType = "decimal"
-	FormColumnTypeBoolean     FormColumnType = "boolean"
-	FormColumnTypeSelect      FormColumnType = "select"
-	FormColumnTypeDate        FormColumnType = "date"
-	FormColumnTypeDatetime    FormColumnType = "datetime"
-	FormColumnTypeFileList    FormColumnType = "file_list"
-	FormColumnTypeUserRef     FormColumnType = "user_ref"
-	FormColumnTypeResourceRef FormColumnType = "resource_ref"
-)
-
-// AllValues returns all FormColumnType values.
-func (FormColumnType) AllValues() []FormColumnType {
-	return []FormColumnType{
-		FormColumnTypeText,
-		FormColumnTypeInteger,
-		FormColumnTypeDecimal,
-		FormColumnTypeBoolean,
-		FormColumnTypeSelect,
-		FormColumnTypeDate,
-		FormColumnTypeDatetime,
-		FormColumnTypeFileList,
-		FormColumnTypeUserRef,
-		FormColumnTypeResourceRef,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FormColumnType) MarshalText() ([]byte, error) {
-	switch s {
-	case FormColumnTypeText:
-		return []byte(s), nil
-	case FormColumnTypeInteger:
-		return []byte(s), nil
-	case FormColumnTypeDecimal:
-		return []byte(s), nil
-	case FormColumnTypeBoolean:
-		return []byte(s), nil
-	case FormColumnTypeSelect:
-		return []byte(s), nil
-	case FormColumnTypeDate:
-		return []byte(s), nil
-	case FormColumnTypeDatetime:
-		return []byte(s), nil
-	case FormColumnTypeFileList:
-		return []byte(s), nil
-	case FormColumnTypeUserRef:
-		return []byte(s), nil
-	case FormColumnTypeResourceRef:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FormColumnType) UnmarshalText(data []byte) error {
-	switch FormColumnType(data) {
-	case FormColumnTypeText:
-		*s = FormColumnTypeText
-		return nil
-	case FormColumnTypeInteger:
-		*s = FormColumnTypeInteger
-		return nil
-	case FormColumnTypeDecimal:
-		*s = FormColumnTypeDecimal
-		return nil
-	case FormColumnTypeBoolean:
-		*s = FormColumnTypeBoolean
-		return nil
-	case FormColumnTypeSelect:
-		*s = FormColumnTypeSelect
-		return nil
-	case FormColumnTypeDate:
-		*s = FormColumnTypeDate
-		return nil
-	case FormColumnTypeDatetime:
-		*s = FormColumnTypeDatetime
-		return nil
-	case FormColumnTypeFileList:
-		*s = FormColumnTypeFileList
-		return nil
-	case FormColumnTypeUserRef:
-		*s = FormColumnTypeUserRef
-		return nil
-	case FormColumnTypeResourceRef:
-		*s = FormColumnTypeResourceRef
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/FormField
-type FormField struct {
-	Key              string                      `json:"key"`
-	Label            string                      `json:"label"`
-	Description      OptString                   `json:"description"`
-	Placeholder      OptString                   `json:"placeholder"`
-	Type             FormFieldType               `json:"type"`
-	Required         OptBool                     `json:"required"`
-	MinLength        OptNilInt64                 `json:"minLength"`
-	MaxLength        OptNilInt64                 `json:"maxLength"`
-	Pattern          OptNilString                `json:"pattern"`
-	Minimum          OptNilString                `json:"minimum"`
-	Maximum          OptNilString                `json:"maximum"`
-	Scale            OptNilInt64                 `json:"scale"`
-	Currency         OptNilString                `json:"currency"`
-	Unit             OptNilString                `json:"unit"`
-	MinItems         OptNilInt64                 `json:"minItems"`
-	MaxItems         OptNilInt64                 `json:"maxItems"`
-	AcceptMediaTypes []string                    `json:"acceptMediaTypes"`
-	Options          []FormSelectOption          `json:"options"`
-	Scheme           OptNilString                `json:"scheme"`
-	Columns          []FormColumn                `json:"columns"`
-	RequiredWhen     OptNilFormFieldRequiredWhen `json:"requiredWhen"`
-	VisibleWhen      OptNilFormFieldVisibleWhen  `json:"visibleWhen"`
-}
-
-// GetKey returns the value of Key.
-func (s *FormField) GetKey() string {
-	return s.Key
-}
-
-// GetLabel returns the value of Label.
-func (s *FormField) GetLabel() string {
-	return s.Label
-}
-
-// GetDescription returns the value of Description.
-func (s *FormField) GetDescription() OptString {
-	return s.Description
-}
-
-// GetPlaceholder returns the value of Placeholder.
-func (s *FormField) GetPlaceholder() OptString {
-	return s.Placeholder
-}
-
-// GetType returns the value of Type.
-func (s *FormField) GetType() FormFieldType {
-	return s.Type
-}
-
-// GetRequired returns the value of Required.
-func (s *FormField) GetRequired() OptBool {
-	return s.Required
-}
-
-// GetMinLength returns the value of MinLength.
-func (s *FormField) GetMinLength() OptNilInt64 {
-	return s.MinLength
-}
-
-// GetMaxLength returns the value of MaxLength.
-func (s *FormField) GetMaxLength() OptNilInt64 {
-	return s.MaxLength
-}
-
-// GetPattern returns the value of Pattern.
-func (s *FormField) GetPattern() OptNilString {
-	return s.Pattern
-}
-
-// GetMinimum returns the value of Minimum.
-func (s *FormField) GetMinimum() OptNilString {
-	return s.Minimum
-}
-
-// GetMaximum returns the value of Maximum.
-func (s *FormField) GetMaximum() OptNilString {
-	return s.Maximum
-}
-
-// GetScale returns the value of Scale.
-func (s *FormField) GetScale() OptNilInt64 {
-	return s.Scale
-}
-
-// GetCurrency returns the value of Currency.
-func (s *FormField) GetCurrency() OptNilString {
-	return s.Currency
-}
-
-// GetUnit returns the value of Unit.
-func (s *FormField) GetUnit() OptNilString {
-	return s.Unit
-}
-
-// GetMinItems returns the value of MinItems.
-func (s *FormField) GetMinItems() OptNilInt64 {
-	return s.MinItems
-}
-
-// GetMaxItems returns the value of MaxItems.
-func (s *FormField) GetMaxItems() OptNilInt64 {
-	return s.MaxItems
-}
-
-// GetAcceptMediaTypes returns the value of AcceptMediaTypes.
-func (s *FormField) GetAcceptMediaTypes() []string {
-	return s.AcceptMediaTypes
-}
-
-// GetOptions returns the value of Options.
-func (s *FormField) GetOptions() []FormSelectOption {
-	return s.Options
-}
-
-// GetScheme returns the value of Scheme.
-func (s *FormField) GetScheme() OptNilString {
-	return s.Scheme
-}
-
-// GetColumns returns the value of Columns.
-func (s *FormField) GetColumns() []FormColumn {
-	return s.Columns
-}
-
-// GetRequiredWhen returns the value of RequiredWhen.
-func (s *FormField) GetRequiredWhen() OptNilFormFieldRequiredWhen {
-	return s.RequiredWhen
-}
-
-// GetVisibleWhen returns the value of VisibleWhen.
-func (s *FormField) GetVisibleWhen() OptNilFormFieldVisibleWhen {
-	return s.VisibleWhen
-}
-
-// SetKey sets the value of Key.
-func (s *FormField) SetKey(val string) {
-	s.Key = val
-}
-
-// SetLabel sets the value of Label.
-func (s *FormField) SetLabel(val string) {
-	s.Label = val
-}
-
-// SetDescription sets the value of Description.
-func (s *FormField) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetPlaceholder sets the value of Placeholder.
-func (s *FormField) SetPlaceholder(val OptString) {
-	s.Placeholder = val
-}
-
-// SetType sets the value of Type.
-func (s *FormField) SetType(val FormFieldType) {
-	s.Type = val
-}
-
-// SetRequired sets the value of Required.
-func (s *FormField) SetRequired(val OptBool) {
-	s.Required = val
-}
-
-// SetMinLength sets the value of MinLength.
-func (s *FormField) SetMinLength(val OptNilInt64) {
-	s.MinLength = val
-}
-
-// SetMaxLength sets the value of MaxLength.
-func (s *FormField) SetMaxLength(val OptNilInt64) {
-	s.MaxLength = val
-}
-
-// SetPattern sets the value of Pattern.
-func (s *FormField) SetPattern(val OptNilString) {
-	s.Pattern = val
-}
-
-// SetMinimum sets the value of Minimum.
-func (s *FormField) SetMinimum(val OptNilString) {
-	s.Minimum = val
-}
-
-// SetMaximum sets the value of Maximum.
-func (s *FormField) SetMaximum(val OptNilString) {
-	s.Maximum = val
-}
-
-// SetScale sets the value of Scale.
-func (s *FormField) SetScale(val OptNilInt64) {
-	s.Scale = val
-}
-
-// SetCurrency sets the value of Currency.
-func (s *FormField) SetCurrency(val OptNilString) {
-	s.Currency = val
-}
-
-// SetUnit sets the value of Unit.
-func (s *FormField) SetUnit(val OptNilString) {
-	s.Unit = val
-}
-
-// SetMinItems sets the value of MinItems.
-func (s *FormField) SetMinItems(val OptNilInt64) {
-	s.MinItems = val
-}
-
-// SetMaxItems sets the value of MaxItems.
-func (s *FormField) SetMaxItems(val OptNilInt64) {
-	s.MaxItems = val
-}
-
-// SetAcceptMediaTypes sets the value of AcceptMediaTypes.
-func (s *FormField) SetAcceptMediaTypes(val []string) {
-	s.AcceptMediaTypes = val
-}
-
-// SetOptions sets the value of Options.
-func (s *FormField) SetOptions(val []FormSelectOption) {
-	s.Options = val
-}
-
-// SetScheme sets the value of Scheme.
-func (s *FormField) SetScheme(val OptNilString) {
-	s.Scheme = val
-}
-
-// SetColumns sets the value of Columns.
-func (s *FormField) SetColumns(val []FormColumn) {
-	s.Columns = val
-}
-
-// SetRequiredWhen sets the value of RequiredWhen.
-func (s *FormField) SetRequiredWhen(val OptNilFormFieldRequiredWhen) {
-	s.RequiredWhen = val
-}
-
-// SetVisibleWhen sets the value of VisibleWhen.
-func (s *FormField) SetVisibleWhen(val OptNilFormFieldVisibleWhen) {
-	s.VisibleWhen = val
-}
-
-type FormFieldRequiredWhen map[string]jx.Raw
-
-func (s *FormFieldRequiredWhen) init() FormFieldRequiredWhen {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/FormFieldType
-type FormFieldType string
-
-const (
-	FormFieldTypeText        FormFieldType = "text"
-	FormFieldTypeTextarea    FormFieldType = "textarea"
-	FormFieldTypeInteger     FormFieldType = "integer"
-	FormFieldTypeDecimal     FormFieldType = "decimal"
-	FormFieldTypeBoolean     FormFieldType = "boolean"
-	FormFieldTypeSelect      FormFieldType = "select"
-	FormFieldTypeMultiSelect FormFieldType = "multi_select"
-	FormFieldTypeDate        FormFieldType = "date"
-	FormFieldTypeDatetime    FormFieldType = "datetime"
-	FormFieldTypeFileList    FormFieldType = "file_list"
-	FormFieldTypeUserRef     FormFieldType = "user_ref"
-	FormFieldTypeResourceRef FormFieldType = "resource_ref"
-	FormFieldTypeTable       FormFieldType = "table"
-)
-
-// AllValues returns all FormFieldType values.
-func (FormFieldType) AllValues() []FormFieldType {
-	return []FormFieldType{
-		FormFieldTypeText,
-		FormFieldTypeTextarea,
-		FormFieldTypeInteger,
-		FormFieldTypeDecimal,
-		FormFieldTypeBoolean,
-		FormFieldTypeSelect,
-		FormFieldTypeMultiSelect,
-		FormFieldTypeDate,
-		FormFieldTypeDatetime,
-		FormFieldTypeFileList,
-		FormFieldTypeUserRef,
-		FormFieldTypeResourceRef,
-		FormFieldTypeTable,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FormFieldType) MarshalText() ([]byte, error) {
-	switch s {
-	case FormFieldTypeText:
-		return []byte(s), nil
-	case FormFieldTypeTextarea:
-		return []byte(s), nil
-	case FormFieldTypeInteger:
-		return []byte(s), nil
-	case FormFieldTypeDecimal:
-		return []byte(s), nil
-	case FormFieldTypeBoolean:
-		return []byte(s), nil
-	case FormFieldTypeSelect:
-		return []byte(s), nil
-	case FormFieldTypeMultiSelect:
-		return []byte(s), nil
-	case FormFieldTypeDate:
-		return []byte(s), nil
-	case FormFieldTypeDatetime:
-		return []byte(s), nil
-	case FormFieldTypeFileList:
-		return []byte(s), nil
-	case FormFieldTypeUserRef:
-		return []byte(s), nil
-	case FormFieldTypeResourceRef:
-		return []byte(s), nil
-	case FormFieldTypeTable:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FormFieldType) UnmarshalText(data []byte) error {
-	switch FormFieldType(data) {
-	case FormFieldTypeText:
-		*s = FormFieldTypeText
-		return nil
-	case FormFieldTypeTextarea:
-		*s = FormFieldTypeTextarea
-		return nil
-	case FormFieldTypeInteger:
-		*s = FormFieldTypeInteger
-		return nil
-	case FormFieldTypeDecimal:
-		*s = FormFieldTypeDecimal
-		return nil
-	case FormFieldTypeBoolean:
-		*s = FormFieldTypeBoolean
-		return nil
-	case FormFieldTypeSelect:
-		*s = FormFieldTypeSelect
-		return nil
-	case FormFieldTypeMultiSelect:
-		*s = FormFieldTypeMultiSelect
-		return nil
-	case FormFieldTypeDate:
-		*s = FormFieldTypeDate
-		return nil
-	case FormFieldTypeDatetime:
-		*s = FormFieldTypeDatetime
-		return nil
-	case FormFieldTypeFileList:
-		*s = FormFieldTypeFileList
-		return nil
-	case FormFieldTypeUserRef:
-		*s = FormFieldTypeUserRef
-		return nil
-	case FormFieldTypeResourceRef:
-		*s = FormFieldTypeResourceRef
-		return nil
-	case FormFieldTypeTable:
-		*s = FormFieldTypeTable
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type FormFieldVisibleWhen map[string]jx.Raw
-
-func (s *FormFieldVisibleWhen) init() FormFieldVisibleWhen {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/FormListResponseBody
-type FormListResponseBody struct {
-	Forms        []FormResource `json:"forms"`
-	PendingCount int64          `json:"pendingCount"`
-}
-
-// GetForms returns the value of Forms.
-func (s *FormListResponseBody) GetForms() []FormResource {
-	return s.Forms
-}
-
-// GetPendingCount returns the value of PendingCount.
-func (s *FormListResponseBody) GetPendingCount() int64 {
-	return s.PendingCount
-}
-
-// SetForms sets the value of Forms.
-func (s *FormListResponseBody) SetForms(val []FormResource) {
-	s.Forms = val
-}
-
-// SetPendingCount sets the value of PendingCount.
-func (s *FormListResponseBody) SetPendingCount(val int64) {
-	s.PendingCount = val
-}
-
-// Ref: #/components/schemas/FormResource
-type FormResource struct {
-	ID          string         `json:"id"`
-	Slug        NilString      `json:"slug"`
-	Title       string         `json:"title"`
-	Description string         `json:"description"`
-	IsTemplate  bool           `json:"isTemplate"`
-	Status      FormStatus     `json:"status"`
-	Visibility  FormVisibility `json:"visibility"`
-	Schema      FormSchema     `json:"schema"`
-	// Canonical IAM user ids explicitly invited to respond to this form.
-	TargetUserIds []string `json:"targetUserIds"`
-	// When true, any project member or service account may submit a response on demand.
-	AllowAnyMember bool `json:"allowAnyMember"`
-	// IAM user id that created this form.
-	CreatorId      string                    `json:"creatorId"`
-	NotifyThreadId NilString                 `json:"notifyThreadId"`
-	DueAt          NilDateTime               `json:"dueAt"`
-	TotalTargets   int64                     `json:"totalTargets"`
-	SubmittedCount int64                     `json:"submittedCount"`
-	PendingCount   int64                     `json:"pendingCount"`
-	ReturnedCount  int64                     `json:"returnedCount"`
-	CanSubmit      bool                      `json:"canSubmit"`
-	CanManage      bool                      `json:"canManage"`
-	MySubmission   NilFormSubmissionResource `json:"mySubmission"`
-	Submissions    []FormSubmissionResource  `json:"submissions"`
-	CreatedAt      time.Time                 `json:"createdAt"`
-	UpdatedAt      time.Time                 `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *FormResource) GetID() string {
-	return s.ID
-}
-
-// GetSlug returns the value of Slug.
-func (s *FormResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *FormResource) GetTitle() string {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *FormResource) GetDescription() string {
-	return s.Description
-}
-
-// GetIsTemplate returns the value of IsTemplate.
-func (s *FormResource) GetIsTemplate() bool {
-	return s.IsTemplate
-}
-
-// GetStatus returns the value of Status.
-func (s *FormResource) GetStatus() FormStatus {
-	return s.Status
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *FormResource) GetVisibility() FormVisibility {
-	return s.Visibility
-}
-
-// GetSchema returns the value of Schema.
-func (s *FormResource) GetSchema() FormSchema {
-	return s.Schema
-}
-
-// GetTargetUserIds returns the value of TargetUserIds.
-func (s *FormResource) GetTargetUserIds() []string {
-	return s.TargetUserIds
-}
-
-// GetAllowAnyMember returns the value of AllowAnyMember.
-func (s *FormResource) GetAllowAnyMember() bool {
-	return s.AllowAnyMember
-}
-
-// GetCreatorId returns the value of CreatorId.
-func (s *FormResource) GetCreatorId() string {
-	return s.CreatorId
-}
-
-// GetNotifyThreadId returns the value of NotifyThreadId.
-func (s *FormResource) GetNotifyThreadId() NilString {
-	return s.NotifyThreadId
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *FormResource) GetDueAt() NilDateTime {
-	return s.DueAt
-}
-
-// GetTotalTargets returns the value of TotalTargets.
-func (s *FormResource) GetTotalTargets() int64 {
-	return s.TotalTargets
-}
-
-// GetSubmittedCount returns the value of SubmittedCount.
-func (s *FormResource) GetSubmittedCount() int64 {
-	return s.SubmittedCount
-}
-
-// GetPendingCount returns the value of PendingCount.
-func (s *FormResource) GetPendingCount() int64 {
-	return s.PendingCount
-}
-
-// GetReturnedCount returns the value of ReturnedCount.
-func (s *FormResource) GetReturnedCount() int64 {
-	return s.ReturnedCount
-}
-
-// GetCanSubmit returns the value of CanSubmit.
-func (s *FormResource) GetCanSubmit() bool {
-	return s.CanSubmit
-}
-
-// GetCanManage returns the value of CanManage.
-func (s *FormResource) GetCanManage() bool {
-	return s.CanManage
-}
-
-// GetMySubmission returns the value of MySubmission.
-func (s *FormResource) GetMySubmission() NilFormSubmissionResource {
-	return s.MySubmission
-}
-
-// GetSubmissions returns the value of Submissions.
-func (s *FormResource) GetSubmissions() []FormSubmissionResource {
-	return s.Submissions
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *FormResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *FormResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *FormResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *FormResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *FormResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *FormResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetIsTemplate sets the value of IsTemplate.
-func (s *FormResource) SetIsTemplate(val bool) {
-	s.IsTemplate = val
-}
-
-// SetStatus sets the value of Status.
-func (s *FormResource) SetStatus(val FormStatus) {
-	s.Status = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *FormResource) SetVisibility(val FormVisibility) {
-	s.Visibility = val
-}
-
-// SetSchema sets the value of Schema.
-func (s *FormResource) SetSchema(val FormSchema) {
-	s.Schema = val
-}
-
-// SetTargetUserIds sets the value of TargetUserIds.
-func (s *FormResource) SetTargetUserIds(val []string) {
-	s.TargetUserIds = val
-}
-
-// SetAllowAnyMember sets the value of AllowAnyMember.
-func (s *FormResource) SetAllowAnyMember(val bool) {
-	s.AllowAnyMember = val
-}
-
-// SetCreatorId sets the value of CreatorId.
-func (s *FormResource) SetCreatorId(val string) {
-	s.CreatorId = val
-}
-
-// SetNotifyThreadId sets the value of NotifyThreadId.
-func (s *FormResource) SetNotifyThreadId(val NilString) {
-	s.NotifyThreadId = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *FormResource) SetDueAt(val NilDateTime) {
-	s.DueAt = val
-}
-
-// SetTotalTargets sets the value of TotalTargets.
-func (s *FormResource) SetTotalTargets(val int64) {
-	s.TotalTargets = val
-}
-
-// SetSubmittedCount sets the value of SubmittedCount.
-func (s *FormResource) SetSubmittedCount(val int64) {
-	s.SubmittedCount = val
-}
-
-// SetPendingCount sets the value of PendingCount.
-func (s *FormResource) SetPendingCount(val int64) {
-	s.PendingCount = val
-}
-
-// SetReturnedCount sets the value of ReturnedCount.
-func (s *FormResource) SetReturnedCount(val int64) {
-	s.ReturnedCount = val
-}
-
-// SetCanSubmit sets the value of CanSubmit.
-func (s *FormResource) SetCanSubmit(val bool) {
-	s.CanSubmit = val
-}
-
-// SetCanManage sets the value of CanManage.
-func (s *FormResource) SetCanManage(val bool) {
-	s.CanManage = val
-}
-
-// SetMySubmission sets the value of MySubmission.
-func (s *FormResource) SetMySubmission(val NilFormSubmissionResource) {
-	s.MySubmission = val
-}
-
-// SetSubmissions sets the value of Submissions.
-func (s *FormResource) SetSubmissions(val []FormSubmissionResource) {
-	s.Submissions = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *FormResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *FormResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/FormSchema
-type FormSchema struct {
-	Fields []FormField `json:"fields"`
-}
-
-// GetFields returns the value of Fields.
-func (s *FormSchema) GetFields() []FormField {
-	return s.Fields
-}
-
-// SetFields sets the value of Fields.
-func (s *FormSchema) SetFields(val []FormField) {
-	s.Fields = val
-}
-
-// Ref: #/components/schemas/FormSelectOption
-type FormSelectOption struct {
-	Value string `json:"value"`
-	Label string `json:"label"`
-}
-
-// GetValue returns the value of Value.
-func (s *FormSelectOption) GetValue() string {
-	return s.Value
-}
-
-// GetLabel returns the value of Label.
-func (s *FormSelectOption) GetLabel() string {
-	return s.Label
-}
-
-// SetValue sets the value of Value.
-func (s *FormSelectOption) SetValue(val string) {
-	s.Value = val
-}
-
-// SetLabel sets the value of Label.
-func (s *FormSelectOption) SetLabel(val string) {
-	s.Label = val
-}
-
-// Ref: #/components/schemas/FormStatus
-type FormStatus string
-
-const (
-	FormStatusDraft    FormStatus = "draft"
-	FormStatusOpen     FormStatus = "open"
-	FormStatusClosed   FormStatus = "closed"
-	FormStatusArchived FormStatus = "archived"
-)
-
-// AllValues returns all FormStatus values.
-func (FormStatus) AllValues() []FormStatus {
-	return []FormStatus{
-		FormStatusDraft,
-		FormStatusOpen,
-		FormStatusClosed,
-		FormStatusArchived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FormStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case FormStatusDraft:
-		return []byte(s), nil
-	case FormStatusOpen:
-		return []byte(s), nil
-	case FormStatusClosed:
-		return []byte(s), nil
-	case FormStatusArchived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FormStatus) UnmarshalText(data []byte) error {
-	switch FormStatus(data) {
-	case FormStatusDraft:
-		*s = FormStatusDraft
-		return nil
-	case FormStatusOpen:
-		*s = FormStatusOpen
-		return nil
-	case FormStatusClosed:
-		*s = FormStatusClosed
-		return nil
-	case FormStatusArchived:
-		*s = FormStatusArchived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/FormSubmissionResource
-type FormSubmissionResource struct {
-	ID     string `json:"id"`
-	FormId string `json:"formId"`
-	// IAM user id of the respondent (personal user, external SA, specialist agent SA, or group lead SA).
-	RespondentId   string                          `json:"respondentId"`
-	Status         FormSubmissionStatus            `json:"status"`
-	Values         NilFormSubmissionResourceValues `json:"values"`
-	RespondentNote NilString                       `json:"respondentNote"`
-	ReviewNote     NilString                       `json:"reviewNote"`
-	RemindedAt     NilDateTime                     `json:"remindedAt"`
-	// IAM user id that submitted this response.
-	SubmittedBy NilString   `json:"submittedBy"`
-	SubmittedAt NilDateTime `json:"submittedAt"`
-	UpdatedAt   time.Time   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *FormSubmissionResource) GetID() string {
-	return s.ID
-}
-
-// GetFormId returns the value of FormId.
-func (s *FormSubmissionResource) GetFormId() string {
-	return s.FormId
-}
-
-// GetRespondentId returns the value of RespondentId.
-func (s *FormSubmissionResource) GetRespondentId() string {
-	return s.RespondentId
-}
-
-// GetStatus returns the value of Status.
-func (s *FormSubmissionResource) GetStatus() FormSubmissionStatus {
-	return s.Status
-}
-
-// GetValues returns the value of Values.
-func (s *FormSubmissionResource) GetValues() NilFormSubmissionResourceValues {
-	return s.Values
-}
-
-// GetRespondentNote returns the value of RespondentNote.
-func (s *FormSubmissionResource) GetRespondentNote() NilString {
-	return s.RespondentNote
-}
-
-// GetReviewNote returns the value of ReviewNote.
-func (s *FormSubmissionResource) GetReviewNote() NilString {
-	return s.ReviewNote
-}
-
-// GetRemindedAt returns the value of RemindedAt.
-func (s *FormSubmissionResource) GetRemindedAt() NilDateTime {
-	return s.RemindedAt
-}
-
-// GetSubmittedBy returns the value of SubmittedBy.
-func (s *FormSubmissionResource) GetSubmittedBy() NilString {
-	return s.SubmittedBy
-}
-
-// GetSubmittedAt returns the value of SubmittedAt.
-func (s *FormSubmissionResource) GetSubmittedAt() NilDateTime {
-	return s.SubmittedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *FormSubmissionResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *FormSubmissionResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetFormId sets the value of FormId.
-func (s *FormSubmissionResource) SetFormId(val string) {
-	s.FormId = val
-}
-
-// SetRespondentId sets the value of RespondentId.
-func (s *FormSubmissionResource) SetRespondentId(val string) {
-	s.RespondentId = val
-}
-
-// SetStatus sets the value of Status.
-func (s *FormSubmissionResource) SetStatus(val FormSubmissionStatus) {
-	s.Status = val
-}
-
-// SetValues sets the value of Values.
-func (s *FormSubmissionResource) SetValues(val NilFormSubmissionResourceValues) {
-	s.Values = val
-}
-
-// SetRespondentNote sets the value of RespondentNote.
-func (s *FormSubmissionResource) SetRespondentNote(val NilString) {
-	s.RespondentNote = val
-}
-
-// SetReviewNote sets the value of ReviewNote.
-func (s *FormSubmissionResource) SetReviewNote(val NilString) {
-	s.ReviewNote = val
-}
-
-// SetRemindedAt sets the value of RemindedAt.
-func (s *FormSubmissionResource) SetRemindedAt(val NilDateTime) {
-	s.RemindedAt = val
-}
-
-// SetSubmittedBy sets the value of SubmittedBy.
-func (s *FormSubmissionResource) SetSubmittedBy(val NilString) {
-	s.SubmittedBy = val
-}
-
-// SetSubmittedAt sets the value of SubmittedAt.
-func (s *FormSubmissionResource) SetSubmittedAt(val NilDateTime) {
-	s.SubmittedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *FormSubmissionResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type FormSubmissionResourceValues map[string]jx.Raw
-
-func (s *FormSubmissionResourceValues) init() FormSubmissionResourceValues {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/FormSubmissionStatus
-type FormSubmissionStatus string
-
-const (
-	FormSubmissionStatusPending   FormSubmissionStatus = "pending"
-	FormSubmissionStatusSubmitted FormSubmissionStatus = "submitted"
-	FormSubmissionStatusReturned  FormSubmissionStatus = "returned"
-)
-
-// AllValues returns all FormSubmissionStatus values.
-func (FormSubmissionStatus) AllValues() []FormSubmissionStatus {
-	return []FormSubmissionStatus{
-		FormSubmissionStatusPending,
-		FormSubmissionStatusSubmitted,
-		FormSubmissionStatusReturned,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FormSubmissionStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case FormSubmissionStatusPending:
-		return []byte(s), nil
-	case FormSubmissionStatusSubmitted:
-		return []byte(s), nil
-	case FormSubmissionStatusReturned:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FormSubmissionStatus) UnmarshalText(data []byte) error {
-	switch FormSubmissionStatus(data) {
-	case FormSubmissionStatusPending:
-		*s = FormSubmissionStatusPending
-		return nil
-	case FormSubmissionStatusSubmitted:
-		*s = FormSubmissionStatusSubmitted
-		return nil
-	case FormSubmissionStatusReturned:
-		*s = FormSubmissionStatusReturned
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/FormVisibility
-type FormVisibility string
-
-const (
-	FormVisibilityIsolated FormVisibility = "isolated"
-	FormVisibilityShared   FormVisibility = "shared"
-)
-
-// AllValues returns all FormVisibility values.
-func (FormVisibility) AllValues() []FormVisibility {
-	return []FormVisibility{
-		FormVisibilityIsolated,
-		FormVisibilityShared,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s FormVisibility) MarshalText() ([]byte, error) {
-	switch s {
-	case FormVisibilityIsolated:
-		return []byte(s), nil
-	case FormVisibilityShared:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *FormVisibility) UnmarshalText(data []byte) error {
-	switch FormVisibility(data) {
-	case FormVisibilityIsolated:
-		*s = FormVisibilityIsolated
-		return nil
-	case FormVisibilityShared:
-		*s = FormVisibilityShared
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/GroupListResponseBody
-type GroupListResponseBody struct {
-	Groups []GroupResource `json:"groups"`
-}
-
-// GetGroups returns the value of Groups.
-func (s *GroupListResponseBody) GetGroups() []GroupResource {
-	return s.Groups
-}
-
-// SetGroups sets the value of Groups.
-func (s *GroupListResponseBody) SetGroups(val []GroupResource) {
-	s.Groups = val
-}
-
-// A project group (`@slug`) backed 1:1 by its dedicated group-lead `Agent` (`agentId` and hydrated
-// `agent`), which owns its own IAM `serviceAccountId`, single permanent main conversation
-// (`agent.threadId`), dedicated `@agents.onleaflow.cloud` mailbox, and rotatable inbound webhook,
-// while organizing specialist member agents, shared group memories, and group-isolated plans.
-// Ref: #/components/schemas/GroupResource
-type GroupResource struct {
-	ID string `json:"id"`
-	// Dedicated 1:1 group-lead agent id owned by this group.
-	AgentId string `json:"agentId"`
-	// Unique handle within the project (`@slug`), non-overlapping with agent slugs.
-	Slug        string `json:"slug"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	// Count of member specialist agents assigned to this group (`agents.group_id == id`).
-	AgentCount int64 `json:"agentCount"`
-	// Hydrated 1:1 group-lead `AgentResource` (carrying `serviceAccountId`, `threadId`, model settings,
-	// `webhook`, `mailbox` and live turn status).
-	Agent             AgentResource `json:"agent"`
-	CreatedByUserId   NilString     `json:"createdByUserId"`
-	CreatedFromItemId NilString     `json:"createdFromItemId"`
-	CreatedAt         time.Time     `json:"createdAt"`
-	UpdatedAt         time.Time     `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *GroupResource) GetID() string {
-	return s.ID
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *GroupResource) GetAgentId() string {
-	return s.AgentId
-}
-
-// GetSlug returns the value of Slug.
-func (s *GroupResource) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *GroupResource) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *GroupResource) GetDescription() string {
-	return s.Description
-}
-
-// GetAgentCount returns the value of AgentCount.
-func (s *GroupResource) GetAgentCount() int64 {
-	return s.AgentCount
-}
-
-// GetAgent returns the value of Agent.
-func (s *GroupResource) GetAgent() AgentResource {
-	return s.Agent
-}
-
-// GetCreatedByUserId returns the value of CreatedByUserId.
-func (s *GroupResource) GetCreatedByUserId() NilString {
-	return s.CreatedByUserId
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *GroupResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *GroupResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *GroupResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *GroupResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *GroupResource) SetAgentId(val string) {
-	s.AgentId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *GroupResource) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *GroupResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *GroupResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetAgentCount sets the value of AgentCount.
-func (s *GroupResource) SetAgentCount(val int64) {
-	s.AgentCount = val
-}
-
-// SetAgent sets the value of Agent.
-func (s *GroupResource) SetAgent(val AgentResource) {
-	s.Agent = val
-}
-
-// SetCreatedByUserId sets the value of CreatedByUserId.
-func (s *GroupResource) SetCreatedByUserId(val NilString) {
-	s.CreatedByUserId = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *GroupResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *GroupResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *GroupResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
 // InterruptThreadNoContent is response for InterruptThread operation.
 type InterruptThreadNoContent struct{}
 
-// Relational provenance of a cross-delivered item. Private companion conversation coordinates
-// (`threadId`, `turnId`, `itemId`, `itemOrdinal`, `threadTitle`) are populated only when `accessible`
-// is true for the current viewer.
+// Relational provenance of a cross-delivered item. Coordinates (`threadId`, `turnId`, `itemId`,
+// `itemOrdinal`, `threadTitle`) are populated when `accessible` is true for the current viewer.
 // Ref: #/components/schemas/ItemOriginResource
 type ItemOriginResource struct {
 	Type         ItemOriginResourceType `json:"type"`
-	AgentId      NilString              `json:"agentId"`
-	AgentSlug    NilString              `json:"agentSlug"`
-	AgentName    NilString              `json:"agentName"`
 	SubagentName NilString              `json:"subagentName"`
 	UserId       NilString              `json:"userId"`
 	ThreadTitle  NilString              `json:"threadTitle"`
-	// Whether the current viewer is permitted to open the origin conversation (`false` when sent from
-	// another member's private companion AI).
+	// Whether the current viewer is permitted to open the origin conversation.
 	Accessible bool      `json:"accessible"`
 	ThreadId   NilString `json:"threadId"`
 	TurnId     NilString `json:"turnId"`
@@ -6611,32 +2849,14 @@ type ItemOriginResource struct {
 	ItemOrdinal  NilInt64                  `json:"itemOrdinal"`
 	ItemType     NilString                 `json:"itemType"`
 	ToolCall     NilOriginToolCallResource `json:"toolCall"`
-	TaskId       NilString                 `json:"taskId"`
 	ScheduleId   NilString                 `json:"scheduleId"`
 	TriggerId    NilString                 `json:"triggerId"`
-	PlanId       NilString                 `json:"planId"`
-	PlanRevision NilInt64                  `json:"planRevision"`
 	DispatchedAt NilDateTime               `json:"dispatchedAt"`
 }
 
 // GetType returns the value of Type.
 func (s *ItemOriginResource) GetType() ItemOriginResourceType {
 	return s.Type
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *ItemOriginResource) GetAgentId() NilString {
-	return s.AgentId
-}
-
-// GetAgentSlug returns the value of AgentSlug.
-func (s *ItemOriginResource) GetAgentSlug() NilString {
-	return s.AgentSlug
-}
-
-// GetAgentName returns the value of AgentName.
-func (s *ItemOriginResource) GetAgentName() NilString {
-	return s.AgentName
 }
 
 // GetSubagentName returns the value of SubagentName.
@@ -6694,11 +2914,6 @@ func (s *ItemOriginResource) GetToolCall() NilOriginToolCallResource {
 	return s.ToolCall
 }
 
-// GetTaskId returns the value of TaskId.
-func (s *ItemOriginResource) GetTaskId() NilString {
-	return s.TaskId
-}
-
 // GetScheduleId returns the value of ScheduleId.
 func (s *ItemOriginResource) GetScheduleId() NilString {
 	return s.ScheduleId
@@ -6709,16 +2924,6 @@ func (s *ItemOriginResource) GetTriggerId() NilString {
 	return s.TriggerId
 }
 
-// GetPlanId returns the value of PlanId.
-func (s *ItemOriginResource) GetPlanId() NilString {
-	return s.PlanId
-}
-
-// GetPlanRevision returns the value of PlanRevision.
-func (s *ItemOriginResource) GetPlanRevision() NilInt64 {
-	return s.PlanRevision
-}
-
 // GetDispatchedAt returns the value of DispatchedAt.
 func (s *ItemOriginResource) GetDispatchedAt() NilDateTime {
 	return s.DispatchedAt
@@ -6727,21 +2932,6 @@ func (s *ItemOriginResource) GetDispatchedAt() NilDateTime {
 // SetType sets the value of Type.
 func (s *ItemOriginResource) SetType(val ItemOriginResourceType) {
 	s.Type = val
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *ItemOriginResource) SetAgentId(val NilString) {
-	s.AgentId = val
-}
-
-// SetAgentSlug sets the value of AgentSlug.
-func (s *ItemOriginResource) SetAgentSlug(val NilString) {
-	s.AgentSlug = val
-}
-
-// SetAgentName sets the value of AgentName.
-func (s *ItemOriginResource) SetAgentName(val NilString) {
-	s.AgentName = val
 }
 
 // SetSubagentName sets the value of SubagentName.
@@ -6799,11 +2989,6 @@ func (s *ItemOriginResource) SetToolCall(val NilOriginToolCallResource) {
 	s.ToolCall = val
 }
 
-// SetTaskId sets the value of TaskId.
-func (s *ItemOriginResource) SetTaskId(val NilString) {
-	s.TaskId = val
-}
-
 // SetScheduleId sets the value of ScheduleId.
 func (s *ItemOriginResource) SetScheduleId(val NilString) {
 	s.ScheduleId = val
@@ -6814,16 +2999,6 @@ func (s *ItemOriginResource) SetTriggerId(val NilString) {
 	s.TriggerId = val
 }
 
-// SetPlanId sets the value of PlanId.
-func (s *ItemOriginResource) SetPlanId(val NilString) {
-	s.PlanId = val
-}
-
-// SetPlanRevision sets the value of PlanRevision.
-func (s *ItemOriginResource) SetPlanRevision(val NilInt64) {
-	s.PlanRevision = val
-}
-
 // SetDispatchedAt sets the value of DispatchedAt.
 func (s *ItemOriginResource) SetDispatchedAt(val NilDateTime) {
 	s.DispatchedAt = val
@@ -6832,50 +3007,32 @@ func (s *ItemOriginResource) SetDispatchedAt(val NilDateTime) {
 type ItemOriginResourceType string
 
 const (
-	ItemOriginResourceTypeCompanion ItemOriginResourceType = "companion"
-	ItemOriginResourceTypeAgent     ItemOriginResourceType = "agent"
-	ItemOriginResourceTypeSubagent  ItemOriginResourceType = "subagent"
-	ItemOriginResourceTypeTask      ItemOriginResourceType = "task"
-	ItemOriginResourceTypeSchedule  ItemOriginResourceType = "schedule"
-	ItemOriginResourceTypeTrigger   ItemOriginResourceType = "trigger"
-	ItemOriginResourceTypeChannel   ItemOriginResourceType = "channel"
-	ItemOriginResourceTypeMail      ItemOriginResourceType = "mail"
-	ItemOriginResourceTypePlan      ItemOriginResourceType = "plan"
-	ItemOriginResourceTypeGroup     ItemOriginResourceType = "group"
-	ItemOriginResourceTypeWebhook   ItemOriginResourceType = "webhook"
-	ItemOriginResourceTypeWorkflow  ItemOriginResourceType = "workflow"
-	ItemOriginResourceTypeForm      ItemOriginResourceType = "form"
+	ItemOriginResourceTypeThread   ItemOriginResourceType = "thread"
+	ItemOriginResourceTypeSubagent ItemOriginResourceType = "subagent"
+	ItemOriginResourceTypeSchedule ItemOriginResourceType = "schedule"
+	ItemOriginResourceTypeTrigger  ItemOriginResourceType = "trigger"
+	ItemOriginResourceTypeChannel  ItemOriginResourceType = "channel"
+	ItemOriginResourceTypeMail     ItemOriginResourceType = "mail"
 )
 
 // AllValues returns all ItemOriginResourceType values.
 func (ItemOriginResourceType) AllValues() []ItemOriginResourceType {
 	return []ItemOriginResourceType{
-		ItemOriginResourceTypeCompanion,
-		ItemOriginResourceTypeAgent,
+		ItemOriginResourceTypeThread,
 		ItemOriginResourceTypeSubagent,
-		ItemOriginResourceTypeTask,
 		ItemOriginResourceTypeSchedule,
 		ItemOriginResourceTypeTrigger,
 		ItemOriginResourceTypeChannel,
 		ItemOriginResourceTypeMail,
-		ItemOriginResourceTypePlan,
-		ItemOriginResourceTypeGroup,
-		ItemOriginResourceTypeWebhook,
-		ItemOriginResourceTypeWorkflow,
-		ItemOriginResourceTypeForm,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s ItemOriginResourceType) MarshalText() ([]byte, error) {
 	switch s {
-	case ItemOriginResourceTypeCompanion:
-		return []byte(s), nil
-	case ItemOriginResourceTypeAgent:
+	case ItemOriginResourceTypeThread:
 		return []byte(s), nil
 	case ItemOriginResourceTypeSubagent:
-		return []byte(s), nil
-	case ItemOriginResourceTypeTask:
 		return []byte(s), nil
 	case ItemOriginResourceTypeSchedule:
 		return []byte(s), nil
@@ -6885,16 +3042,6 @@ func (s ItemOriginResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ItemOriginResourceTypeMail:
 		return []byte(s), nil
-	case ItemOriginResourceTypePlan:
-		return []byte(s), nil
-	case ItemOriginResourceTypeGroup:
-		return []byte(s), nil
-	case ItemOriginResourceTypeWebhook:
-		return []byte(s), nil
-	case ItemOriginResourceTypeWorkflow:
-		return []byte(s), nil
-	case ItemOriginResourceTypeForm:
-		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
 	}
@@ -6903,17 +3050,11 @@ func (s ItemOriginResourceType) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ItemOriginResourceType) UnmarshalText(data []byte) error {
 	switch ItemOriginResourceType(data) {
-	case ItemOriginResourceTypeCompanion:
-		*s = ItemOriginResourceTypeCompanion
-		return nil
-	case ItemOriginResourceTypeAgent:
-		*s = ItemOriginResourceTypeAgent
+	case ItemOriginResourceTypeThread:
+		*s = ItemOriginResourceTypeThread
 		return nil
 	case ItemOriginResourceTypeSubagent:
 		*s = ItemOriginResourceTypeSubagent
-		return nil
-	case ItemOriginResourceTypeTask:
-		*s = ItemOriginResourceTypeTask
 		return nil
 	case ItemOriginResourceTypeSchedule:
 		*s = ItemOriginResourceTypeSchedule
@@ -6927,21 +3068,6 @@ func (s *ItemOriginResourceType) UnmarshalText(data []byte) error {
 	case ItemOriginResourceTypeMail:
 		*s = ItemOriginResourceTypeMail
 		return nil
-	case ItemOriginResourceTypePlan:
-		*s = ItemOriginResourceTypePlan
-		return nil
-	case ItemOriginResourceTypeGroup:
-		*s = ItemOriginResourceTypeGroup
-		return nil
-	case ItemOriginResourceTypeWebhook:
-		*s = ItemOriginResourceTypeWebhook
-		return nil
-	case ItemOriginResourceTypeWorkflow:
-		*s = ItemOriginResourceTypeWorkflow
-		return nil
-	case ItemOriginResourceTypeForm:
-		*s = ItemOriginResourceTypeForm
-		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -6949,14 +3075,12 @@ func (s *ItemOriginResourceType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ItemSourceResource
 type ItemSourceResource struct {
-	// `subagent` for a subagent or its parent conversation, `thread` for another conversation, `agent` for
-	// a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app, or
-	// `plan` for a plan notification.
+	// `subagent` for a subagent or its parent conversation, `thread` for another conversation, `schedule`
+	// for a schedule, `trigger` for an event trigger, `channel` for a chat app, or `mail` for an email
+	// message.
 	Type ItemSourceResourceType `json:"type"`
-	// The conversation, agent, group, task, channel or plan the message came from.
+	// The conversation, schedule, trigger, channel or mail source the message came from.
 	ID string `json:"id"`
-	// For `agent` sources or agent-owned subagents, the sending agent's slug.
-	Slug OptNilString `json:"slug"`
 }
 
 // GetType returns the value of Type.
@@ -6969,11 +3093,6 @@ func (s *ItemSourceResource) GetID() string {
 	return s.ID
 }
 
-// GetSlug returns the value of Slug.
-func (s *ItemSourceResource) GetSlug() OptNilString {
-	return s.Slug
-}
-
 // SetType sets the value of Type.
 func (s *ItemSourceResource) SetType(val ItemSourceResourceType) {
 	s.Type = val
@@ -6984,30 +3103,18 @@ func (s *ItemSourceResource) SetID(val string) {
 	s.ID = val
 }
 
-// SetSlug sets the value of Slug.
-func (s *ItemSourceResource) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// `subagent` for a subagent or its parent conversation, `thread` for another conversation, `agent` for
-// a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app, or
-// `plan` for a plan notification.
+// `subagent` for a subagent or its parent conversation, `thread` for another conversation, `schedule`
+// for a schedule, `trigger` for an event trigger, `channel` for a chat app, or `mail` for an email
+// message.
 type ItemSourceResourceType string
 
 const (
 	ItemSourceResourceTypeSubagent ItemSourceResourceType = "subagent"
 	ItemSourceResourceTypeThread   ItemSourceResourceType = "thread"
-	ItemSourceResourceTypeAgent    ItemSourceResourceType = "agent"
-	ItemSourceResourceTypeTask     ItemSourceResourceType = "task"
 	ItemSourceResourceTypeSchedule ItemSourceResourceType = "schedule"
 	ItemSourceResourceTypeTrigger  ItemSourceResourceType = "trigger"
 	ItemSourceResourceTypeChannel  ItemSourceResourceType = "channel"
 	ItemSourceResourceTypeMail     ItemSourceResourceType = "mail"
-	ItemSourceResourceTypePlan     ItemSourceResourceType = "plan"
-	ItemSourceResourceTypeGroup    ItemSourceResourceType = "group"
-	ItemSourceResourceTypeWebhook  ItemSourceResourceType = "webhook"
-	ItemSourceResourceTypeWorkflow ItemSourceResourceType = "workflow"
-	ItemSourceResourceTypeForm     ItemSourceResourceType = "form"
 )
 
 // AllValues returns all ItemSourceResourceType values.
@@ -7015,17 +3122,10 @@ func (ItemSourceResourceType) AllValues() []ItemSourceResourceType {
 	return []ItemSourceResourceType{
 		ItemSourceResourceTypeSubagent,
 		ItemSourceResourceTypeThread,
-		ItemSourceResourceTypeAgent,
-		ItemSourceResourceTypeTask,
 		ItemSourceResourceTypeSchedule,
 		ItemSourceResourceTypeTrigger,
 		ItemSourceResourceTypeChannel,
 		ItemSourceResourceTypeMail,
-		ItemSourceResourceTypePlan,
-		ItemSourceResourceTypeGroup,
-		ItemSourceResourceTypeWebhook,
-		ItemSourceResourceTypeWorkflow,
-		ItemSourceResourceTypeForm,
 	}
 }
 
@@ -7036,10 +3136,6 @@ func (s ItemSourceResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ItemSourceResourceTypeThread:
 		return []byte(s), nil
-	case ItemSourceResourceTypeAgent:
-		return []byte(s), nil
-	case ItemSourceResourceTypeTask:
-		return []byte(s), nil
 	case ItemSourceResourceTypeSchedule:
 		return []byte(s), nil
 	case ItemSourceResourceTypeTrigger:
@@ -7047,16 +3143,6 @@ func (s ItemSourceResourceType) MarshalText() ([]byte, error) {
 	case ItemSourceResourceTypeChannel:
 		return []byte(s), nil
 	case ItemSourceResourceTypeMail:
-		return []byte(s), nil
-	case ItemSourceResourceTypePlan:
-		return []byte(s), nil
-	case ItemSourceResourceTypeGroup:
-		return []byte(s), nil
-	case ItemSourceResourceTypeWebhook:
-		return []byte(s), nil
-	case ItemSourceResourceTypeWorkflow:
-		return []byte(s), nil
-	case ItemSourceResourceTypeForm:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7072,12 +3158,6 @@ func (s *ItemSourceResourceType) UnmarshalText(data []byte) error {
 	case ItemSourceResourceTypeThread:
 		*s = ItemSourceResourceTypeThread
 		return nil
-	case ItemSourceResourceTypeAgent:
-		*s = ItemSourceResourceTypeAgent
-		return nil
-	case ItemSourceResourceTypeTask:
-		*s = ItemSourceResourceTypeTask
-		return nil
 	case ItemSourceResourceTypeSchedule:
 		*s = ItemSourceResourceTypeSchedule
 		return nil
@@ -7089,21 +3169,6 @@ func (s *ItemSourceResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case ItemSourceResourceTypeMail:
 		*s = ItemSourceResourceTypeMail
-		return nil
-	case ItemSourceResourceTypePlan:
-		*s = ItemSourceResourceTypePlan
-		return nil
-	case ItemSourceResourceTypeGroup:
-		*s = ItemSourceResourceTypeGroup
-		return nil
-	case ItemSourceResourceTypeWebhook:
-		*s = ItemSourceResourceTypeWebhook
-		return nil
-	case ItemSourceResourceTypeWorkflow:
-		*s = ItemSourceResourceTypeWorkflow
-		return nil
-	case ItemSourceResourceTypeForm:
-		*s = ItemSourceResourceTypeForm
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7274,31 +3339,27 @@ func (s *LengthAwarePageChannelResource) SetTotal(val int64) {
 	s.Total = val
 }
 
-type ListFormsMine string
+type ListMemoriesScope string
 
 const (
-	ListFormsMineAll               ListFormsMine = "all"
-	ListFormsMinePendingSubmission ListFormsMine = "pending_submission"
-	ListFormsMineCreated           ListFormsMine = "created"
+	ListMemoriesScopeAccount ListMemoriesScope = "account"
+	ListMemoriesScopeAll     ListMemoriesScope = "all"
 )
 
-// AllValues returns all ListFormsMine values.
-func (ListFormsMine) AllValues() []ListFormsMine {
-	return []ListFormsMine{
-		ListFormsMineAll,
-		ListFormsMinePendingSubmission,
-		ListFormsMineCreated,
+// AllValues returns all ListMemoriesScope values.
+func (ListMemoriesScope) AllValues() []ListMemoriesScope {
+	return []ListMemoriesScope{
+		ListMemoriesScopeAccount,
+		ListMemoriesScopeAll,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ListFormsMine) MarshalText() ([]byte, error) {
+func (s ListMemoriesScope) MarshalText() ([]byte, error) {
 	switch s {
-	case ListFormsMineAll:
+	case ListMemoriesScopeAccount:
 		return []byte(s), nil
-	case ListFormsMinePendingSubmission:
-		return []byte(s), nil
-	case ListFormsMineCreated:
+	case ListMemoriesScopeAll:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7306,16 +3367,13 @@ func (s ListFormsMine) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListFormsMine) UnmarshalText(data []byte) error {
-	switch ListFormsMine(data) {
-	case ListFormsMineAll:
-		*s = ListFormsMineAll
+func (s *ListMemoriesScope) UnmarshalText(data []byte) error {
+	switch ListMemoriesScope(data) {
+	case ListMemoriesScopeAccount:
+		*s = ListMemoriesScopeAccount
 		return nil
-	case ListFormsMinePendingSubmission:
-		*s = ListFormsMinePendingSubmission
-		return nil
-	case ListFormsMineCreated:
-		*s = ListFormsMineCreated
+	case ListMemoriesScopeAll:
+		*s = ListMemoriesScopeAll
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7357,61 +3415,6 @@ func (s *ListThreadCommandsState) UnmarshalText(data []byte) error {
 		return nil
 	case ListThreadCommandsStateExited:
 		*s = ListThreadCommandsStateExited
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ListWorkflowRunsMine string
-
-const (
-	ListWorkflowRunsMineAll       ListWorkflowRunsMine = "all"
-	ListWorkflowRunsMineInbox     ListWorkflowRunsMine = "inbox"
-	ListWorkflowRunsMineProcessed ListWorkflowRunsMine = "processed"
-	ListWorkflowRunsMineInitiated ListWorkflowRunsMine = "initiated"
-)
-
-// AllValues returns all ListWorkflowRunsMine values.
-func (ListWorkflowRunsMine) AllValues() []ListWorkflowRunsMine {
-	return []ListWorkflowRunsMine{
-		ListWorkflowRunsMineAll,
-		ListWorkflowRunsMineInbox,
-		ListWorkflowRunsMineProcessed,
-		ListWorkflowRunsMineInitiated,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListWorkflowRunsMine) MarshalText() ([]byte, error) {
-	switch s {
-	case ListWorkflowRunsMineAll:
-		return []byte(s), nil
-	case ListWorkflowRunsMineInbox:
-		return []byte(s), nil
-	case ListWorkflowRunsMineProcessed:
-		return []byte(s), nil
-	case ListWorkflowRunsMineInitiated:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListWorkflowRunsMine) UnmarshalText(data []byte) error {
-	switch ListWorkflowRunsMine(data) {
-	case ListWorkflowRunsMineAll:
-		*s = ListWorkflowRunsMineAll
-		return nil
-	case ListWorkflowRunsMineInbox:
-		*s = ListWorkflowRunsMineInbox
-		return nil
-	case ListWorkflowRunsMineProcessed:
-		*s = ListWorkflowRunsMineProcessed
-		return nil
-	case ListWorkflowRunsMineInitiated:
-		*s = ListWorkflowRunsMineInitiated
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7571,10 +3574,6 @@ func (s *MemoryListResponseBody) SetItems(val []MemoryResource) {
 
 // Ref: #/components/schemas/MemoryResource
 type MemoryResource struct {
-	// The project agent this memory belongs to. Null for personal or group memories.
-	AgentId NilString `json:"agentId"`
-	// The agent group this shared memory belongs to. Null for personal or agent-private memories.
-	GroupId NilString `json:"groupId"`
 	// The fact itself.
 	Body      string    `json:"body"`
 	CreatedAt time.Time `json:"createdAt"`
@@ -7584,17 +3583,9 @@ type MemoryResource struct {
 	Name string `json:"name"`
 	// Which conversation the assistant learned it in. That conversation may since have been deleted.
 	SourceThreadId OptString `json:"sourceThreadId"`
-	UpdatedAt      time.Time `json:"updatedAt"`
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *MemoryResource) GetAgentId() NilString {
-	return s.AgentId
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *MemoryResource) GetGroupId() NilString {
-	return s.GroupId
+	// Null for shared account memories; set to the owning space ID for isolated space memories.
+	SpaceId   OptNilString `json:"spaceId"`
+	UpdatedAt time.Time    `json:"updatedAt"`
 }
 
 // GetBody returns the value of Body.
@@ -7622,19 +3613,14 @@ func (s *MemoryResource) GetSourceThreadId() OptString {
 	return s.SourceThreadId
 }
 
+// GetSpaceId returns the value of SpaceId.
+func (s *MemoryResource) GetSpaceId() OptNilString {
+	return s.SpaceId
+}
+
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *MemoryResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *MemoryResource) SetAgentId(val NilString) {
-	s.AgentId = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *MemoryResource) SetGroupId(val NilString) {
-	s.GroupId = val
 }
 
 // SetBody sets the value of Body.
@@ -7662,118 +3648,20 @@ func (s *MemoryResource) SetSourceThreadId(val OptString) {
 	s.SourceThreadId = val
 }
 
+// SetSpaceId sets the value of SpaceId.
+func (s *MemoryResource) SetSpaceId(val OptNilString) {
+	s.SpaceId = val
+}
+
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *MemoryResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/MentionResource
-type MentionResource struct {
-	// `agent` for an individual resident agent or `group` for an agent group.
-	Type    MentionResourceType `json:"type"`
-	AgentId NilString           `json:"agentId"`
-	GroupId NilString           `json:"groupId"`
-	Slug    string              `json:"slug"`
-	Name    string              `json:"name"`
-}
-
-// GetType returns the value of Type.
-func (s *MentionResource) GetType() MentionResourceType {
-	return s.Type
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *MentionResource) GetAgentId() NilString {
-	return s.AgentId
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *MentionResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *MentionResource) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *MentionResource) GetName() string {
-	return s.Name
-}
-
-// SetType sets the value of Type.
-func (s *MentionResource) SetType(val MentionResourceType) {
-	s.Type = val
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *MentionResource) SetAgentId(val NilString) {
-	s.AgentId = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *MentionResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *MentionResource) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *MentionResource) SetName(val string) {
-	s.Name = val
-}
-
-// `agent` for an individual resident agent or `group` for an agent group.
-type MentionResourceType string
-
-const (
-	MentionResourceTypeAgent MentionResourceType = "agent"
-	MentionResourceTypeGroup MentionResourceType = "group"
-)
-
-// AllValues returns all MentionResourceType values.
-func (MentionResourceType) AllValues() []MentionResourceType {
-	return []MentionResourceType{
-		MentionResourceTypeAgent,
-		MentionResourceTypeGroup,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s MentionResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case MentionResourceTypeAgent:
-		return []byte(s), nil
-	case MentionResourceTypeGroup:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *MentionResourceType) UnmarshalText(data []byte) error {
-	switch MentionResourceType(data) {
-	case MentionResourceTypeAgent:
-		*s = MentionResourceTypeAgent
-		return nil
-	case MentionResourceTypeGroup:
-		*s = MentionResourceTypeGroup
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // One piece of a message. `type` says which field carries it:
 //
 //   - `text` — the words, in `text`
 //   - `file` — a file uploaded earlier, by id in `fileId`
-//   - `mention` — a project agent, by `agentId` or `slug`
 //   - `data-<name>` — context from the client, in `data`. The name is shown to the assistant so it
 //     can tell one block from another.
 //
@@ -7782,13 +3670,7 @@ type MessagePart struct {
 	Type string       `json:"type"`
 	Text OptNilString `json:"text"`
 	// The file must have been uploaded and not yet sent with another message.
-	FileId OptNilString `json:"fileId"`
-	// For `mention` parts. Identifies the project agent by id.
-	AgentId OptNilString `json:"agentId"`
-	// For `mention` parts. Identifies the project agent by slug without `@`.
-	Slug OptNilString `json:"slug"`
-	// For `plan` parts. Identifies an actionable project plan by id or slug.
-	PlanId OptNilString          `json:"planId"`
+	FileId OptNilString          `json:"fileId"`
 	Data   OptNilMessagePartData `json:"data"`
 }
 
@@ -7805,21 +3687,6 @@ func (s *MessagePart) GetText() OptNilString {
 // GetFileId returns the value of FileId.
 func (s *MessagePart) GetFileId() OptNilString {
 	return s.FileId
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *MessagePart) GetAgentId() OptNilString {
-	return s.AgentId
-}
-
-// GetSlug returns the value of Slug.
-func (s *MessagePart) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *MessagePart) GetPlanId() OptNilString {
-	return s.PlanId
 }
 
 // GetData returns the value of Data.
@@ -7842,21 +3709,6 @@ func (s *MessagePart) SetFileId(val OptNilString) {
 	s.FileId = val
 }
 
-// SetAgentId sets the value of AgentId.
-func (s *MessagePart) SetAgentId(val OptNilString) {
-	s.AgentId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *MessagePart) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *MessagePart) SetPlanId(val OptNilString) {
-	s.PlanId = val
-}
-
 // SetData sets the value of Data.
 func (s *MessagePart) SetData(val OptNilMessagePartData) {
 	s.Data = val
@@ -7873,49 +3725,30 @@ func (s *MessagePartData) init() MessagePartData {
 	return m
 }
 
-// NewNilAgentCreatorResource returns new NilAgentCreatorResource with value set to v.
-func NewNilAgentCreatorResource(v AgentCreatorResource) NilAgentCreatorResource {
-	return NilAgentCreatorResource{
-		Value: v,
-	}
+// Ref: #/components/schemas/MoveSpaceRequestBody
+type MoveSpaceRequestBody struct {
+	BeforeSpaceId   NilString `json:"beforeSpaceId"`
+	ExpectedVersion int64     `json:"expectedVersion"`
 }
 
-// NilAgentCreatorResource is nullable AgentCreatorResource.
-type NilAgentCreatorResource struct {
-	Value AgentCreatorResource
-	Null  bool
+// GetBeforeSpaceId returns the value of BeforeSpaceId.
+func (s *MoveSpaceRequestBody) GetBeforeSpaceId() NilString {
+	return s.BeforeSpaceId
 }
 
-// SetTo sets value to v.
-func (o *NilAgentCreatorResource) SetTo(v AgentCreatorResource) {
-	o.Null = false
-	o.Value = v
+// GetExpectedVersion returns the value of ExpectedVersion.
+func (s *MoveSpaceRequestBody) GetExpectedVersion() int64 {
+	return s.ExpectedVersion
 }
 
-// IsNull returns true if value is Null.
-func (o NilAgentCreatorResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilAgentCreatorResource) SetToNull() {
-	o.Null = true
-	var v AgentCreatorResource
-	o.Value = v
+// SetBeforeSpaceId sets the value of BeforeSpaceId.
+func (s *MoveSpaceRequestBody) SetBeforeSpaceId(val NilString) {
+	s.BeforeSpaceId = val
 }
 
-// Get returns value and boolean that denotes whether value was set.
-func (o NilAgentCreatorResource) Get() (v AgentCreatorResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilAgentCreatorResource) Or(d AgentCreatorResource) AgentCreatorResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
+// SetExpectedVersion sets the value of ExpectedVersion.
+func (s *MoveSpaceRequestBody) SetExpectedVersion(val int64) {
+	s.ExpectedVersion = val
 }
 
 // NewNilBool returns new NilBool with value set to v.
@@ -8143,96 +3976,6 @@ func (o NilFileResource) Or(d FileResource) FileResource {
 	return d
 }
 
-// NewNilFormSubmissionResource returns new NilFormSubmissionResource with value set to v.
-func NewNilFormSubmissionResource(v FormSubmissionResource) NilFormSubmissionResource {
-	return NilFormSubmissionResource{
-		Value: v,
-	}
-}
-
-// NilFormSubmissionResource is nullable FormSubmissionResource.
-type NilFormSubmissionResource struct {
-	Value FormSubmissionResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilFormSubmissionResource) SetTo(v FormSubmissionResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilFormSubmissionResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilFormSubmissionResource) SetToNull() {
-	o.Null = true
-	var v FormSubmissionResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilFormSubmissionResource) Get() (v FormSubmissionResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilFormSubmissionResource) Or(d FormSubmissionResource) FormSubmissionResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilFormSubmissionResourceValues returns new NilFormSubmissionResourceValues with value set to v.
-func NewNilFormSubmissionResourceValues(v FormSubmissionResourceValues) NilFormSubmissionResourceValues {
-	return NilFormSubmissionResourceValues{
-		Value: v,
-	}
-}
-
-// NilFormSubmissionResourceValues is nullable FormSubmissionResourceValues.
-type NilFormSubmissionResourceValues struct {
-	Value FormSubmissionResourceValues
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilFormSubmissionResourceValues) SetTo(v FormSubmissionResourceValues) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilFormSubmissionResourceValues) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilFormSubmissionResourceValues) SetToNull() {
-	o.Null = true
-	var v FormSubmissionResourceValues
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilFormSubmissionResourceValues) Get() (v FormSubmissionResourceValues, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilFormSubmissionResourceValues) Or(d FormSubmissionResourceValues) FormSubmissionResourceValues {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -8413,51 +4156,6 @@ func (o NilLastTurnResource) Or(d LastTurnResource) LastTurnResource {
 	return d
 }
 
-// NewNilMentionResource returns new NilMentionResource with value set to v.
-func NewNilMentionResource(v MentionResource) NilMentionResource {
-	return NilMentionResource{
-		Value: v,
-	}
-}
-
-// NilMentionResource is nullable MentionResource.
-type NilMentionResource struct {
-	Value MentionResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilMentionResource) SetTo(v MentionResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilMentionResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilMentionResource) SetToNull() {
-	o.Null = true
-	var v MentionResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilMentionResource) Get() (v MentionResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilMentionResource) Or(d MentionResource) MentionResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilOriginToolCallResource returns new NilOriginToolCallResource with value set to v.
 func NewNilOriginToolCallResource(v OriginToolCallResource) NilOriginToolCallResource {
 	return NilOriginToolCallResource{
@@ -8542,96 +4240,6 @@ func (o NilPendingActionResource) Get() (v PendingActionResource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilPendingActionResource) Or(d PendingActionResource) PendingActionResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilPlanRefResource returns new NilPlanRefResource with value set to v.
-func NewNilPlanRefResource(v PlanRefResource) NilPlanRefResource {
-	return NilPlanRefResource{
-		Value: v,
-	}
-}
-
-// NilPlanRefResource is nullable PlanRefResource.
-type NilPlanRefResource struct {
-	Value PlanRefResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilPlanRefResource) SetTo(v PlanRefResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilPlanRefResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilPlanRefResource) SetToNull() {
-	o.Null = true
-	var v PlanRefResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilPlanRefResource) Get() (v PlanRefResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilPlanRefResource) Or(d PlanRefResource) PlanRefResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilPlanResource returns new NilPlanResource with value set to v.
-func NewNilPlanResource(v PlanResource) NilPlanResource {
-	return NilPlanResource{
-		Value: v,
-	}
-}
-
-// NilPlanResource is nullable PlanResource.
-type NilPlanResource struct {
-	Value PlanResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilPlanResource) SetTo(v PlanResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilPlanResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilPlanResource) SetToNull() {
-	o.Null = true
-	var v PlanResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilPlanResource) Get() (v PlanResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilPlanResource) Or(d PlanResource) PlanResource {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -8947,51 +4555,6 @@ func (o NilSubagentSummaryResourcePendingActionType) Get() (v SubagentSummaryRes
 
 // Or returns value if set, or given parameter if does not.
 func (o NilSubagentSummaryResourcePendingActionType) Or(d SubagentSummaryResourcePendingActionType) SubagentSummaryResourcePendingActionType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilTaskCountsResource returns new NilTaskCountsResource with value set to v.
-func NewNilTaskCountsResource(v TaskCountsResource) NilTaskCountsResource {
-	return NilTaskCountsResource{
-		Value: v,
-	}
-}
-
-// NilTaskCountsResource is nullable TaskCountsResource.
-type NilTaskCountsResource struct {
-	Value TaskCountsResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilTaskCountsResource) SetTo(v TaskCountsResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilTaskCountsResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilTaskCountsResource) SetToNull() {
-	o.Null = true
-	var v TaskCountsResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilTaskCountsResource) Get() (v TaskCountsResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilTaskCountsResource) Or(d TaskCountsResource) TaskCountsResource {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9403,325 +4966,6 @@ func (o NilTurnStatus) Or(d TurnStatus) TurnStatus {
 	return d
 }
 
-// NewNilWorkflowEventResourcePayload returns new NilWorkflowEventResourcePayload with value set to v.
-func NewNilWorkflowEventResourcePayload(v WorkflowEventResourcePayload) NilWorkflowEventResourcePayload {
-	return NilWorkflowEventResourcePayload{
-		Value: v,
-	}
-}
-
-// NilWorkflowEventResourcePayload is nullable WorkflowEventResourcePayload.
-type NilWorkflowEventResourcePayload struct {
-	Value WorkflowEventResourcePayload
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilWorkflowEventResourcePayload) SetTo(v WorkflowEventResourcePayload) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilWorkflowEventResourcePayload) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilWorkflowEventResourcePayload) SetToNull() {
-	o.Null = true
-	var v WorkflowEventResourcePayload
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilWorkflowEventResourcePayload) Get() (v WorkflowEventResourcePayload, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilWorkflowEventResourcePayload) Or(d WorkflowEventResourcePayload) WorkflowEventResourcePayload {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilWorkflowRevisionResource returns new NilWorkflowRevisionResource with value set to v.
-func NewNilWorkflowRevisionResource(v WorkflowRevisionResource) NilWorkflowRevisionResource {
-	return NilWorkflowRevisionResource{
-		Value: v,
-	}
-}
-
-// NilWorkflowRevisionResource is nullable WorkflowRevisionResource.
-type NilWorkflowRevisionResource struct {
-	Value WorkflowRevisionResource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilWorkflowRevisionResource) SetTo(v WorkflowRevisionResource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilWorkflowRevisionResource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilWorkflowRevisionResource) SetToNull() {
-	o.Null = true
-	var v WorkflowRevisionResource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilWorkflowRevisionResource) Get() (v WorkflowRevisionResource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilWorkflowRevisionResource) Or(d WorkflowRevisionResource) WorkflowRevisionResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilWorkflowStepRunResourceOutputs returns new NilWorkflowStepRunResourceOutputs with value set to v.
-func NewNilWorkflowStepRunResourceOutputs(v WorkflowStepRunResourceOutputs) NilWorkflowStepRunResourceOutputs {
-	return NilWorkflowStepRunResourceOutputs{
-		Value: v,
-	}
-}
-
-// NilWorkflowStepRunResourceOutputs is nullable WorkflowStepRunResourceOutputs.
-type NilWorkflowStepRunResourceOutputs struct {
-	Value WorkflowStepRunResourceOutputs
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilWorkflowStepRunResourceOutputs) SetTo(v WorkflowStepRunResourceOutputs) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilWorkflowStepRunResourceOutputs) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilWorkflowStepRunResourceOutputs) SetToNull() {
-	o.Null = true
-	var v WorkflowStepRunResourceOutputs
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilWorkflowStepRunResourceOutputs) Get() (v WorkflowStepRunResourceOutputs, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilWorkflowStepRunResourceOutputs) Or(d WorkflowStepRunResourceOutputs) WorkflowStepRunResourceOutputs {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAgentRuntime returns new OptAgentRuntime with value set to v.
-func NewOptAgentRuntime(v AgentRuntime) OptAgentRuntime {
-	return OptAgentRuntime{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAgentRuntime is optional AgentRuntime.
-type OptAgentRuntime struct {
-	Value AgentRuntime
-	Set   bool
-}
-
-// IsSet returns true if OptAgentRuntime was set.
-func (o OptAgentRuntime) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAgentRuntime) Reset() {
-	var v AgentRuntime
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAgentRuntime) SetTo(v AgentRuntime) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAgentRuntime) Get() (v AgentRuntime, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAgentRuntime) Or(d AgentRuntime) AgentRuntime {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAnnotationCountsResource returns new OptAnnotationCountsResource with value set to v.
-func NewOptAnnotationCountsResource(v AnnotationCountsResource) OptAnnotationCountsResource {
-	return OptAnnotationCountsResource{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAnnotationCountsResource is optional AnnotationCountsResource.
-type OptAnnotationCountsResource struct {
-	Value AnnotationCountsResource
-	Set   bool
-}
-
-// IsSet returns true if OptAnnotationCountsResource was set.
-func (o OptAnnotationCountsResource) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAnnotationCountsResource) Reset() {
-	var v AnnotationCountsResource
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAnnotationCountsResource) SetTo(v AnnotationCountsResource) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAnnotationCountsResource) Get() (v AnnotationCountsResource, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAnnotationCountsResource) Or(d AnnotationCountsResource) AnnotationCountsResource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAnnotationStatus returns new OptAnnotationStatus with value set to v.
-func NewOptAnnotationStatus(v AnnotationStatus) OptAnnotationStatus {
-	return OptAnnotationStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAnnotationStatus is optional AnnotationStatus.
-type OptAnnotationStatus struct {
-	Value AnnotationStatus
-	Set   bool
-}
-
-// IsSet returns true if OptAnnotationStatus was set.
-func (o OptAnnotationStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAnnotationStatus) Reset() {
-	var v AnnotationStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAnnotationStatus) SetTo(v AnnotationStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAnnotationStatus) Get() (v AnnotationStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAnnotationStatus) Or(d AnnotationStatus) AnnotationStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAnnotationType returns new OptAnnotationType with value set to v.
-func NewOptAnnotationType(v AnnotationType) OptAnnotationType {
-	return OptAnnotationType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAnnotationType is optional AnnotationType.
-type OptAnnotationType struct {
-	Value AnnotationType
-	Set   bool
-}
-
-// IsSet returns true if OptAnnotationType was set.
-func (o OptAnnotationType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAnnotationType) Reset() {
-	var v AnnotationType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAnnotationType) SetTo(v AnnotationType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAnnotationType) Get() (v AnnotationType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAnnotationType) Or(d AnnotationType) AnnotationType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptApprovalMode returns new OptApprovalMode with value set to v.
 func NewOptApprovalMode(v ApprovalMode) OptApprovalMode {
 	return OptApprovalMode{
@@ -9860,52 +5104,6 @@ func (o OptBool) Or(d bool) bool {
 	return d
 }
 
-// NewOptChannelTargetType returns new OptChannelTargetType with value set to v.
-func NewOptChannelTargetType(v ChannelTargetType) OptChannelTargetType {
-	return OptChannelTargetType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptChannelTargetType is optional ChannelTargetType.
-type OptChannelTargetType struct {
-	Value ChannelTargetType
-	Set   bool
-}
-
-// IsSet returns true if OptChannelTargetType was set.
-func (o OptChannelTargetType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptChannelTargetType) Reset() {
-	var v ChannelTargetType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptChannelTargetType) SetTo(v ChannelTargetType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptChannelTargetType) Get() (v ChannelTargetType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptChannelTargetType) Or(d ChannelTargetType) ChannelTargetType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptClientActionRequestType returns new OptClientActionRequestType with value set to v.
 func NewOptClientActionRequestType(v ClientActionRequestType) OptClientActionRequestType {
 	return OptClientActionRequestType{
@@ -9992,52 +5190,6 @@ func (o OptClientContextRequest) Get() (v ClientContextRequest, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptClientContextRequest) Or(d ClientContextRequest) ClientContextRequest {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCollaborationMode returns new OptCollaborationMode with value set to v.
-func NewOptCollaborationMode(v CollaborationMode) OptCollaborationMode {
-	return OptCollaborationMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCollaborationMode is optional CollaborationMode.
-type OptCollaborationMode struct {
-	Value CollaborationMode
-	Set   bool
-}
-
-// IsSet returns true if OptCollaborationMode was set.
-func (o OptCollaborationMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCollaborationMode) Reset() {
-	var v CollaborationMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCollaborationMode) SetTo(v CollaborationMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCollaborationMode) Get() (v CollaborationMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCollaborationMode) Or(d CollaborationMode) CollaborationMode {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10136,52 +5288,6 @@ func (o OptCreateChannelRequestBodySenderPolicy) Or(d CreateChannelRequestBodySe
 	return d
 }
 
-// NewOptDateTime returns new OptDateTime with value set to v.
-func NewOptDateTime(v time.Time) OptDateTime {
-	return OptDateTime{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptDateTime is optional time.Time.
-type OptDateTime struct {
-	Value time.Time
-	Set   bool
-}
-
-// IsSet returns true if OptDateTime was set.
-func (o OptDateTime) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptDateTime) Reset() {
-	var v time.Time
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptDateTime) SetTo(v time.Time) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptDateTime) Get() (v time.Time, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -10222,144 +5328,6 @@ func (o OptErrorStatusMetadata) Get() (v ErrorStatusMetadata, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptErrorStatusMetadata) Or(d ErrorStatusMetadata) ErrorStatusMetadata {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptFormSchema returns new OptFormSchema with value set to v.
-func NewOptFormSchema(v FormSchema) OptFormSchema {
-	return OptFormSchema{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptFormSchema is optional FormSchema.
-type OptFormSchema struct {
-	Value FormSchema
-	Set   bool
-}
-
-// IsSet returns true if OptFormSchema was set.
-func (o OptFormSchema) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptFormSchema) Reset() {
-	var v FormSchema
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptFormSchema) SetTo(v FormSchema) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptFormSchema) Get() (v FormSchema, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptFormSchema) Or(d FormSchema) FormSchema {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptFormStatus returns new OptFormStatus with value set to v.
-func NewOptFormStatus(v FormStatus) OptFormStatus {
-	return OptFormStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptFormStatus is optional FormStatus.
-type OptFormStatus struct {
-	Value FormStatus
-	Set   bool
-}
-
-// IsSet returns true if OptFormStatus was set.
-func (o OptFormStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptFormStatus) Reset() {
-	var v FormStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptFormStatus) SetTo(v FormStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptFormStatus) Get() (v FormStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptFormStatus) Or(d FormStatus) FormStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptFormVisibility returns new OptFormVisibility with value set to v.
-func NewOptFormVisibility(v FormVisibility) OptFormVisibility {
-	return OptFormVisibility{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptFormVisibility is optional FormVisibility.
-type OptFormVisibility struct {
-	Value FormVisibility
-	Set   bool
-}
-
-// IsSet returns true if OptFormVisibility was set.
-func (o OptFormVisibility) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptFormVisibility) Reset() {
-	var v FormVisibility
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptFormVisibility) SetTo(v FormVisibility) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptFormVisibility) Get() (v FormVisibility, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptFormVisibility) Or(d FormVisibility) FormVisibility {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10458,38 +5426,38 @@ func (o OptInt64) Or(d int64) int64 {
 	return d
 }
 
-// NewOptListFormsMine returns new OptListFormsMine with value set to v.
-func NewOptListFormsMine(v ListFormsMine) OptListFormsMine {
-	return OptListFormsMine{
+// NewOptListMemoriesScope returns new OptListMemoriesScope with value set to v.
+func NewOptListMemoriesScope(v ListMemoriesScope) OptListMemoriesScope {
+	return OptListMemoriesScope{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptListFormsMine is optional ListFormsMine.
-type OptListFormsMine struct {
-	Value ListFormsMine
+// OptListMemoriesScope is optional ListMemoriesScope.
+type OptListMemoriesScope struct {
+	Value ListMemoriesScope
 	Set   bool
 }
 
-// IsSet returns true if OptListFormsMine was set.
-func (o OptListFormsMine) IsSet() bool { return o.Set }
+// IsSet returns true if OptListMemoriesScope was set.
+func (o OptListMemoriesScope) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptListFormsMine) Reset() {
-	var v ListFormsMine
+func (o *OptListMemoriesScope) Reset() {
+	var v ListMemoriesScope
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptListFormsMine) SetTo(v ListFormsMine) {
+func (o *OptListMemoriesScope) SetTo(v ListMemoriesScope) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptListFormsMine) Get() (v ListFormsMine, ok bool) {
+func (o OptListMemoriesScope) Get() (v ListMemoriesScope, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -10497,7 +5465,7 @@ func (o OptListFormsMine) Get() (v ListFormsMine, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptListFormsMine) Or(d ListFormsMine) ListFormsMine {
+func (o OptListMemoriesScope) Or(d ListMemoriesScope) ListMemoriesScope {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10544,52 +5512,6 @@ func (o OptListThreadCommandsState) Get() (v ListThreadCommandsState, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListThreadCommandsState) Or(d ListThreadCommandsState) ListThreadCommandsState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListWorkflowRunsMine returns new OptListWorkflowRunsMine with value set to v.
-func NewOptListWorkflowRunsMine(v ListWorkflowRunsMine) OptListWorkflowRunsMine {
-	return OptListWorkflowRunsMine{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListWorkflowRunsMine is optional ListWorkflowRunsMine.
-type OptListWorkflowRunsMine struct {
-	Value ListWorkflowRunsMine
-	Set   bool
-}
-
-// IsSet returns true if OptListWorkflowRunsMine was set.
-func (o OptListWorkflowRunsMine) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListWorkflowRunsMine) Reset() {
-	var v ListWorkflowRunsMine
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListWorkflowRunsMine) SetTo(v ListWorkflowRunsMine) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListWorkflowRunsMine) Get() (v ListWorkflowRunsMine, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListWorkflowRunsMine) Or(d ListWorkflowRunsMine) ListWorkflowRunsMine {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10862,278 +5784,6 @@ func (o OptNilDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilDecideWorkflowRunRequestBodyOutputs returns new OptNilDecideWorkflowRunRequestBodyOutputs with value set to v.
-func NewOptNilDecideWorkflowRunRequestBodyOutputs(v DecideWorkflowRunRequestBodyOutputs) OptNilDecideWorkflowRunRequestBodyOutputs {
-	return OptNilDecideWorkflowRunRequestBodyOutputs{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilDecideWorkflowRunRequestBodyOutputs is optional nullable DecideWorkflowRunRequestBodyOutputs.
-type OptNilDecideWorkflowRunRequestBodyOutputs struct {
-	Value DecideWorkflowRunRequestBodyOutputs
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilDecideWorkflowRunRequestBodyOutputs was set.
-func (o OptNilDecideWorkflowRunRequestBodyOutputs) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilDecideWorkflowRunRequestBodyOutputs) Reset() {
-	var v DecideWorkflowRunRequestBodyOutputs
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilDecideWorkflowRunRequestBodyOutputs) SetTo(v DecideWorkflowRunRequestBodyOutputs) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilDecideWorkflowRunRequestBodyOutputs) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilDecideWorkflowRunRequestBodyOutputs) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v DecideWorkflowRunRequestBodyOutputs
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilDecideWorkflowRunRequestBodyOutputs) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilDecideWorkflowRunRequestBodyOutputs) Get() (v DecideWorkflowRunRequestBodyOutputs, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilDecideWorkflowRunRequestBodyOutputs) Or(d DecideWorkflowRunRequestBodyOutputs) DecideWorkflowRunRequestBodyOutputs {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilFormFieldRequiredWhen returns new OptNilFormFieldRequiredWhen with value set to v.
-func NewOptNilFormFieldRequiredWhen(v FormFieldRequiredWhen) OptNilFormFieldRequiredWhen {
-	return OptNilFormFieldRequiredWhen{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilFormFieldRequiredWhen is optional nullable FormFieldRequiredWhen.
-type OptNilFormFieldRequiredWhen struct {
-	Value FormFieldRequiredWhen
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilFormFieldRequiredWhen was set.
-func (o OptNilFormFieldRequiredWhen) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilFormFieldRequiredWhen) Reset() {
-	var v FormFieldRequiredWhen
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilFormFieldRequiredWhen) SetTo(v FormFieldRequiredWhen) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilFormFieldRequiredWhen) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilFormFieldRequiredWhen) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v FormFieldRequiredWhen
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilFormFieldRequiredWhen) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilFormFieldRequiredWhen) Get() (v FormFieldRequiredWhen, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilFormFieldRequiredWhen) Or(d FormFieldRequiredWhen) FormFieldRequiredWhen {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilFormFieldVisibleWhen returns new OptNilFormFieldVisibleWhen with value set to v.
-func NewOptNilFormFieldVisibleWhen(v FormFieldVisibleWhen) OptNilFormFieldVisibleWhen {
-	return OptNilFormFieldVisibleWhen{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilFormFieldVisibleWhen is optional nullable FormFieldVisibleWhen.
-type OptNilFormFieldVisibleWhen struct {
-	Value FormFieldVisibleWhen
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilFormFieldVisibleWhen was set.
-func (o OptNilFormFieldVisibleWhen) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilFormFieldVisibleWhen) Reset() {
-	var v FormFieldVisibleWhen
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilFormFieldVisibleWhen) SetTo(v FormFieldVisibleWhen) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilFormFieldVisibleWhen) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilFormFieldVisibleWhen) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v FormFieldVisibleWhen
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilFormFieldVisibleWhen) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilFormFieldVisibleWhen) Get() (v FormFieldVisibleWhen, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilFormFieldVisibleWhen) Or(d FormFieldVisibleWhen) FormFieldVisibleWhen {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilFormSchema returns new OptNilFormSchema with value set to v.
-func NewOptNilFormSchema(v FormSchema) OptNilFormSchema {
-	return OptNilFormSchema{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilFormSchema is optional nullable FormSchema.
-type OptNilFormSchema struct {
-	Value FormSchema
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilFormSchema was set.
-func (o OptNilFormSchema) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilFormSchema) Reset() {
-	var v FormSchema
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilFormSchema) SetTo(v FormSchema) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilFormSchema) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilFormSchema) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v FormSchema
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilFormSchema) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilFormSchema) Get() (v FormSchema, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilFormSchema) Or(d FormSchema) FormSchema {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11684,278 +6334,6 @@ func (o OptNilStringArray) Or(d []string) []string {
 	return d
 }
 
-// NewOptNilWorkflowAssignee returns new OptNilWorkflowAssignee with value set to v.
-func NewOptNilWorkflowAssignee(v WorkflowAssignee) OptNilWorkflowAssignee {
-	return OptNilWorkflowAssignee{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilWorkflowAssignee is optional nullable WorkflowAssignee.
-type OptNilWorkflowAssignee struct {
-	Value WorkflowAssignee
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilWorkflowAssignee was set.
-func (o OptNilWorkflowAssignee) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilWorkflowAssignee) Reset() {
-	var v WorkflowAssignee
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilWorkflowAssignee) SetTo(v WorkflowAssignee) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilWorkflowAssignee) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilWorkflowAssignee) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v WorkflowAssignee
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilWorkflowAssignee) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilWorkflowAssignee) Get() (v WorkflowAssignee, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilWorkflowAssignee) Or(d WorkflowAssignee) WorkflowAssignee {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilWorkflowCompensationSpec returns new OptNilWorkflowCompensationSpec with value set to v.
-func NewOptNilWorkflowCompensationSpec(v WorkflowCompensationSpec) OptNilWorkflowCompensationSpec {
-	return OptNilWorkflowCompensationSpec{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilWorkflowCompensationSpec is optional nullable WorkflowCompensationSpec.
-type OptNilWorkflowCompensationSpec struct {
-	Value WorkflowCompensationSpec
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilWorkflowCompensationSpec was set.
-func (o OptNilWorkflowCompensationSpec) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilWorkflowCompensationSpec) Reset() {
-	var v WorkflowCompensationSpec
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilWorkflowCompensationSpec) SetTo(v WorkflowCompensationSpec) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilWorkflowCompensationSpec) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilWorkflowCompensationSpec) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v WorkflowCompensationSpec
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilWorkflowCompensationSpec) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilWorkflowCompensationSpec) Get() (v WorkflowCompensationSpec, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilWorkflowCompensationSpec) Or(d WorkflowCompensationSpec) WorkflowCompensationSpec {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilWorkflowDynamicSource returns new OptNilWorkflowDynamicSource with value set to v.
-func NewOptNilWorkflowDynamicSource(v WorkflowDynamicSource) OptNilWorkflowDynamicSource {
-	return OptNilWorkflowDynamicSource{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilWorkflowDynamicSource is optional nullable WorkflowDynamicSource.
-type OptNilWorkflowDynamicSource struct {
-	Value WorkflowDynamicSource
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilWorkflowDynamicSource was set.
-func (o OptNilWorkflowDynamicSource) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilWorkflowDynamicSource) Reset() {
-	var v WorkflowDynamicSource
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilWorkflowDynamicSource) SetTo(v WorkflowDynamicSource) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilWorkflowDynamicSource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilWorkflowDynamicSource) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v WorkflowDynamicSource
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilWorkflowDynamicSource) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilWorkflowDynamicSource) Get() (v WorkflowDynamicSource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilWorkflowDynamicSource) Or(d WorkflowDynamicSource) WorkflowDynamicSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilWorkflowNodeCondition returns new OptNilWorkflowNodeCondition with value set to v.
-func NewOptNilWorkflowNodeCondition(v WorkflowNodeCondition) OptNilWorkflowNodeCondition {
-	return OptNilWorkflowNodeCondition{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilWorkflowNodeCondition is optional nullable WorkflowNodeCondition.
-type OptNilWorkflowNodeCondition struct {
-	Value WorkflowNodeCondition
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilWorkflowNodeCondition was set.
-func (o OptNilWorkflowNodeCondition) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilWorkflowNodeCondition) Reset() {
-	var v WorkflowNodeCondition
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilWorkflowNodeCondition) SetTo(v WorkflowNodeCondition) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilWorkflowNodeCondition) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilWorkflowNodeCondition) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v WorkflowNodeCondition
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilWorkflowNodeCondition) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilWorkflowNodeCondition) Get() (v WorkflowNodeCondition, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilWorkflowNodeCondition) Or(d WorkflowNodeCondition) WorkflowNodeCondition {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptReasoningEffort returns new OptReasoningEffort with value set to v.
 func NewOptReasoningEffort(v ReasoningEffort) OptReasoningEffort {
 	return OptReasoningEffort{
@@ -12324,52 +6702,6 @@ func (o OptSearchSchedulesRequestBodyActionType) Or(d SearchSchedulesRequestBody
 	return d
 }
 
-// NewOptSearchTasksRequestBodyScope returns new OptSearchTasksRequestBodyScope with value set to v.
-func NewOptSearchTasksRequestBodyScope(v SearchTasksRequestBodyScope) OptSearchTasksRequestBodyScope {
-	return OptSearchTasksRequestBodyScope{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSearchTasksRequestBodyScope is optional SearchTasksRequestBodyScope.
-type OptSearchTasksRequestBodyScope struct {
-	Value SearchTasksRequestBodyScope
-	Set   bool
-}
-
-// IsSet returns true if OptSearchTasksRequestBodyScope was set.
-func (o OptSearchTasksRequestBodyScope) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSearchTasksRequestBodyScope) Reset() {
-	var v SearchTasksRequestBodyScope
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSearchTasksRequestBodyScope) SetTo(v SearchTasksRequestBodyScope) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSearchTasksRequestBodyScope) Get() (v SearchTasksRequestBodyScope, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSearchTasksRequestBodyScope) Or(d SearchTasksRequestBodyScope) SearchTasksRequestBodyScope {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptSearchThreadsRequestBodyRole returns new OptSearchThreadsRequestBodyRole with value set to v.
 func NewOptSearchThreadsRequestBodyRole(v SearchThreadsRequestBodyRole) OptSearchThreadsRequestBodyRole {
 	return OptSearchThreadsRequestBodyRole{
@@ -12600,6 +6932,52 @@ func (o OptSendMessageRequestBody) Or(d SendMessageRequestBody) SendMessageReque
 	return d
 }
 
+// NewOptSpaceMemoryScope returns new OptSpaceMemoryScope with value set to v.
+func NewOptSpaceMemoryScope(v SpaceMemoryScope) OptSpaceMemoryScope {
+	return OptSpaceMemoryScope{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSpaceMemoryScope is optional SpaceMemoryScope.
+type OptSpaceMemoryScope struct {
+	Value SpaceMemoryScope
+	Set   bool
+}
+
+// IsSet returns true if OptSpaceMemoryScope was set.
+func (o OptSpaceMemoryScope) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSpaceMemoryScope) Reset() {
+	var v SpaceMemoryScope
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSpaceMemoryScope) SetTo(v SpaceMemoryScope) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSpaceMemoryScope) Get() (v SpaceMemoryScope, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSpaceMemoryScope) Or(d SpaceMemoryScope) SpaceMemoryScope {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptStopThreadCommandRequestBody returns new OptStopThreadCommandRequestBody with value set to v.
 func NewOptStopThreadCommandRequestBody(v StopThreadCommandRequestBody) OptStopThreadCommandRequestBody {
 	return OptStopThreadCommandRequestBody{
@@ -12686,98 +7064,6 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptTaskPriority returns new OptTaskPriority with value set to v.
-func NewOptTaskPriority(v TaskPriority) OptTaskPriority {
-	return OptTaskPriority{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTaskPriority is optional TaskPriority.
-type OptTaskPriority struct {
-	Value TaskPriority
-	Set   bool
-}
-
-// IsSet returns true if OptTaskPriority was set.
-func (o OptTaskPriority) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTaskPriority) Reset() {
-	var v TaskPriority
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTaskPriority) SetTo(v TaskPriority) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTaskPriority) Get() (v TaskPriority, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTaskPriority) Or(d TaskPriority) TaskPriority {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptTaskStatus returns new OptTaskStatus with value set to v.
-func NewOptTaskStatus(v TaskStatus) OptTaskStatus {
-	return OptTaskStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTaskStatus is optional TaskStatus.
-type OptTaskStatus struct {
-	Value TaskStatus
-	Set   bool
-}
-
-// IsSet returns true if OptTaskStatus was set.
-func (o OptTaskStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTaskStatus) Reset() {
-	var v TaskStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTaskStatus) SetTo(v TaskStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTaskStatus) Get() (v TaskStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTaskStatus) Or(d TaskStatus) TaskStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13060,328 +7346,6 @@ func (o OptUpdateChannelRequestBodySenderPolicy) Or(d UpdateChannelRequestBodySe
 	return d
 }
 
-// NewOptUpdateWorkflowRequestBodyStatus returns new OptUpdateWorkflowRequestBodyStatus with value set to v.
-func NewOptUpdateWorkflowRequestBodyStatus(v UpdateWorkflowRequestBodyStatus) OptUpdateWorkflowRequestBodyStatus {
-	return OptUpdateWorkflowRequestBodyStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptUpdateWorkflowRequestBodyStatus is optional UpdateWorkflowRequestBodyStatus.
-type OptUpdateWorkflowRequestBodyStatus struct {
-	Value UpdateWorkflowRequestBodyStatus
-	Set   bool
-}
-
-// IsSet returns true if OptUpdateWorkflowRequestBodyStatus was set.
-func (o OptUpdateWorkflowRequestBodyStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptUpdateWorkflowRequestBodyStatus) Reset() {
-	var v UpdateWorkflowRequestBodyStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptUpdateWorkflowRequestBodyStatus) SetTo(v UpdateWorkflowRequestBodyStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptUpdateWorkflowRequestBodyStatus) Get() (v UpdateWorkflowRequestBodyStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptUpdateWorkflowRequestBodyStatus) Or(d UpdateWorkflowRequestBodyStatus) UpdateWorkflowRequestBodyStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowAssignmentPhase returns new OptWorkflowAssignmentPhase with value set to v.
-func NewOptWorkflowAssignmentPhase(v WorkflowAssignmentPhase) OptWorkflowAssignmentPhase {
-	return OptWorkflowAssignmentPhase{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowAssignmentPhase is optional WorkflowAssignmentPhase.
-type OptWorkflowAssignmentPhase struct {
-	Value WorkflowAssignmentPhase
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowAssignmentPhase was set.
-func (o OptWorkflowAssignmentPhase) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowAssignmentPhase) Reset() {
-	var v WorkflowAssignmentPhase
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowAssignmentPhase) SetTo(v WorkflowAssignmentPhase) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowAssignmentPhase) Get() (v WorkflowAssignmentPhase, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowAssignmentPhase) Or(d WorkflowAssignmentPhase) WorkflowAssignmentPhase {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowInFlightPolicy returns new OptWorkflowInFlightPolicy with value set to v.
-func NewOptWorkflowInFlightPolicy(v WorkflowInFlightPolicy) OptWorkflowInFlightPolicy {
-	return OptWorkflowInFlightPolicy{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowInFlightPolicy is optional WorkflowInFlightPolicy.
-type OptWorkflowInFlightPolicy struct {
-	Value WorkflowInFlightPolicy
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowInFlightPolicy was set.
-func (o OptWorkflowInFlightPolicy) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowInFlightPolicy) Reset() {
-	var v WorkflowInFlightPolicy
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowInFlightPolicy) SetTo(v WorkflowInFlightPolicy) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowInFlightPolicy) Get() (v WorkflowInFlightPolicy, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowInFlightPolicy) Or(d WorkflowInFlightPolicy) WorkflowInFlightPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowNotifyPolicy returns new OptWorkflowNotifyPolicy with value set to v.
-func NewOptWorkflowNotifyPolicy(v WorkflowNotifyPolicy) OptWorkflowNotifyPolicy {
-	return OptWorkflowNotifyPolicy{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowNotifyPolicy is optional WorkflowNotifyPolicy.
-type OptWorkflowNotifyPolicy struct {
-	Value WorkflowNotifyPolicy
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowNotifyPolicy was set.
-func (o OptWorkflowNotifyPolicy) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowNotifyPolicy) Reset() {
-	var v WorkflowNotifyPolicy
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowNotifyPolicy) SetTo(v WorkflowNotifyPolicy) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowNotifyPolicy) Get() (v WorkflowNotifyPolicy, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowNotifyPolicy) Or(d WorkflowNotifyPolicy) WorkflowNotifyPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowRunStatus returns new OptWorkflowRunStatus with value set to v.
-func NewOptWorkflowRunStatus(v WorkflowRunStatus) OptWorkflowRunStatus {
-	return OptWorkflowRunStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowRunStatus is optional WorkflowRunStatus.
-type OptWorkflowRunStatus struct {
-	Value WorkflowRunStatus
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowRunStatus was set.
-func (o OptWorkflowRunStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowRunStatus) Reset() {
-	var v WorkflowRunStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowRunStatus) SetTo(v WorkflowRunStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowRunStatus) Get() (v WorkflowRunStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowRunStatus) Or(d WorkflowRunStatus) WorkflowRunStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowStatus returns new OptWorkflowStatus with value set to v.
-func NewOptWorkflowStatus(v WorkflowStatus) OptWorkflowStatus {
-	return OptWorkflowStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowStatus is optional WorkflowStatus.
-type OptWorkflowStatus struct {
-	Value WorkflowStatus
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowStatus was set.
-func (o OptWorkflowStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowStatus) Reset() {
-	var v WorkflowStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowStatus) SetTo(v WorkflowStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowStatus) Get() (v WorkflowStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowStatus) Or(d WorkflowStatus) WorkflowStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptWorkflowVisibility returns new OptWorkflowVisibility with value set to v.
-func NewOptWorkflowVisibility(v WorkflowVisibility) OptWorkflowVisibility {
-	return OptWorkflowVisibility{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptWorkflowVisibility is optional WorkflowVisibility.
-type OptWorkflowVisibility struct {
-	Value WorkflowVisibility
-	Set   bool
-}
-
-// IsSet returns true if OptWorkflowVisibility was set.
-func (o OptWorkflowVisibility) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptWorkflowVisibility) Reset() {
-	var v WorkflowVisibility
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptWorkflowVisibility) SetTo(v WorkflowVisibility) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptWorkflowVisibility) Get() (v WorkflowVisibility, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptWorkflowVisibility) Or(d WorkflowVisibility) WorkflowVisibility {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // Canonical `(namespace, tool)` identifier of the causal tool call item in the origin conversation,
 // resolved directly from that item rather than stored as a mutable display string.
 // Ref: #/components/schemas/OriginToolCallResource
@@ -13420,10 +7384,6 @@ type PartResource struct {
 	Text NilString `json:"text"`
 	// For `file` parts. A file the person attached.
 	File NilFileResource `json:"file"`
-	// For `mention` parts. A project agent referenced inline.
-	Mention NilMentionResource `json:"mention"`
-	// For `plan` parts. An actionable project plan referenced inline.
-	Plan NilPlanRefResource `json:"plan"`
 }
 
 // GetID returns the value of ID.
@@ -13446,16 +7406,6 @@ func (s *PartResource) GetFile() NilFileResource {
 	return s.File
 }
 
-// GetMention returns the value of Mention.
-func (s *PartResource) GetMention() NilMentionResource {
-	return s.Mention
-}
-
-// GetPlan returns the value of Plan.
-func (s *PartResource) GetPlan() NilPlanRefResource {
-	return s.Plan
-}
-
 // SetID sets the value of ID.
 func (s *PartResource) SetID(val string) {
 	s.ID = val
@@ -13476,23 +7426,11 @@ func (s *PartResource) SetFile(val NilFileResource) {
 	s.File = val
 }
 
-// SetMention sets the value of Mention.
-func (s *PartResource) SetMention(val NilMentionResource) {
-	s.Mention = val
-}
-
-// SetPlan sets the value of Plan.
-func (s *PartResource) SetPlan(val NilPlanRefResource) {
-	s.Plan = val
-}
-
 type PartResourceType string
 
 const (
-	PartResourceTypeText    PartResourceType = "text"
-	PartResourceTypeFile    PartResourceType = "file"
-	PartResourceTypeMention PartResourceType = "mention"
-	PartResourceTypePlan    PartResourceType = "plan"
+	PartResourceTypeText PartResourceType = "text"
+	PartResourceTypeFile PartResourceType = "file"
 )
 
 // AllValues returns all PartResourceType values.
@@ -13500,8 +7438,6 @@ func (PartResourceType) AllValues() []PartResourceType {
 	return []PartResourceType{
 		PartResourceTypeText,
 		PartResourceTypeFile,
-		PartResourceTypeMention,
-		PartResourceTypePlan,
 	}
 }
 
@@ -13511,10 +7447,6 @@ func (s PartResourceType) MarshalText() ([]byte, error) {
 	case PartResourceTypeText:
 		return []byte(s), nil
 	case PartResourceTypeFile:
-		return []byte(s), nil
-	case PartResourceTypeMention:
-		return []byte(s), nil
-	case PartResourceTypePlan:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13529,12 +7461,6 @@ func (s *PartResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case PartResourceTypeFile:
 		*s = PartResourceTypeFile
-		return nil
-	case PartResourceTypeMention:
-		*s = PartResourceTypeMention
-		return nil
-	case PartResourceTypePlan:
-		*s = PartResourceTypePlan
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -13622,766 +7548,42 @@ func (s *PendingActionResourceType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/PlanCollabTicketResponseBody
-type PlanCollabTicketResponseBody struct {
-	Room     string `json:"room"`
-	Ticket   string `json:"ticket"`
-	Revision int64  `json:"revision"`
+// Ref: #/components/schemas/PlaceThreadRequestBody
+type PlaceThreadRequestBody struct {
+	BeforeThreadId OptNilString `json:"beforeThreadId"`
+	AfterThreadId  OptNilString `json:"afterThreadId"`
+	// The conversation's `orderVersion`.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
-// GetRoom returns the value of Room.
-func (s *PlanCollabTicketResponseBody) GetRoom() string {
-	return s.Room
+// GetBeforeThreadId returns the value of BeforeThreadId.
+func (s *PlaceThreadRequestBody) GetBeforeThreadId() OptNilString {
+	return s.BeforeThreadId
 }
 
-// GetTicket returns the value of Ticket.
-func (s *PlanCollabTicketResponseBody) GetTicket() string {
-	return s.Ticket
+// GetAfterThreadId returns the value of AfterThreadId.
+func (s *PlaceThreadRequestBody) GetAfterThreadId() OptNilString {
+	return s.AfterThreadId
 }
 
-// GetRevision returns the value of Revision.
-func (s *PlanCollabTicketResponseBody) GetRevision() int64 {
-	return s.Revision
+// GetExpectedVersion returns the value of ExpectedVersion.
+func (s *PlaceThreadRequestBody) GetExpectedVersion() int64 {
+	return s.ExpectedVersion
 }
 
-// SetRoom sets the value of Room.
-func (s *PlanCollabTicketResponseBody) SetRoom(val string) {
-	s.Room = val
+// SetBeforeThreadId sets the value of BeforeThreadId.
+func (s *PlaceThreadRequestBody) SetBeforeThreadId(val OptNilString) {
+	s.BeforeThreadId = val
 }
 
-// SetTicket sets the value of Ticket.
-func (s *PlanCollabTicketResponseBody) SetTicket(val string) {
-	s.Ticket = val
+// SetAfterThreadId sets the value of AfterThreadId.
+func (s *PlaceThreadRequestBody) SetAfterThreadId(val OptNilString) {
+	s.AfterThreadId = val
 }
 
-// SetRevision sets the value of Revision.
-func (s *PlanCollabTicketResponseBody) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// Ref: #/components/schemas/PlanListResponseBody
-type PlanListResponseBody struct {
-	Plans      []PlanSummaryResource `json:"plans"`
-	NextCursor NilString             `json:"nextCursor"`
-}
-
-// GetPlans returns the value of Plans.
-func (s *PlanListResponseBody) GetPlans() []PlanSummaryResource {
-	return s.Plans
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *PlanListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetPlans sets the value of Plans.
-func (s *PlanListResponseBody) SetPlans(val []PlanSummaryResource) {
-	s.Plans = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *PlanListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// Ref: #/components/schemas/PlanRefResource
-type PlanRefResource struct {
-	PlanId   string    `json:"planId"`
-	Slug     NilString `json:"slug"`
-	Title    string    `json:"title"`
-	Revision int64     `json:"revision"`
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *PlanRefResource) GetPlanId() string {
-	return s.PlanId
-}
-
-// GetSlug returns the value of Slug.
-func (s *PlanRefResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *PlanRefResource) GetTitle() string {
-	return s.Title
-}
-
-// GetRevision returns the value of Revision.
-func (s *PlanRefResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *PlanRefResource) SetPlanId(val string) {
-	s.PlanId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *PlanRefResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *PlanRefResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *PlanRefResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// Ref: #/components/schemas/PlanResource
-type PlanResource struct {
-	ID string `json:"id"`
-	// Optional group id isolating this plan to that group's agents; null for project-wide plans.
-	GroupId        NilString `json:"groupId"`
-	Slug           NilString `json:"slug"`
-	Title          string    `json:"title"`
-	Summary        string    `json:"summary"`
-	Content        string    `json:"content"`
-	ContentHash    string    `json:"contentHash"`
-	Tags           []string  `json:"tags"`
-	Pinned         bool      `json:"pinned"`
-	Revision       int64     `json:"revision"`
-	SourceThreadId NilString `json:"sourceThreadId"`
-	// IAM user id (personal account or agent/group service account) that created the plan.
-	CreatedBy NilString `json:"createdBy"`
-	// IAM user id that last updated the plan.
-	UpdatedBy         NilString                   `json:"updatedBy"`
-	CreatedFromItemId NilString                   `json:"createdFromItemId"`
-	TaskCounts        PlanTaskCountsResource      `json:"taskCounts"`
-	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
-	CreatedAt         time.Time                   `json:"createdAt"`
-	UpdatedAt         time.Time                   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *PlanResource) GetID() string {
-	return s.ID
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *PlanResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *PlanResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *PlanResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *PlanResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetContent returns the value of Content.
-func (s *PlanResource) GetContent() string {
-	return s.Content
-}
-
-// GetContentHash returns the value of ContentHash.
-func (s *PlanResource) GetContentHash() string {
-	return s.ContentHash
-}
-
-// GetTags returns the value of Tags.
-func (s *PlanResource) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *PlanResource) GetPinned() bool {
-	return s.Pinned
-}
-
-// GetRevision returns the value of Revision.
-func (s *PlanResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *PlanResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *PlanResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetUpdatedBy returns the value of UpdatedBy.
-func (s *PlanResource) GetUpdatedBy() NilString {
-	return s.UpdatedBy
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *PlanResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetTaskCounts returns the value of TaskCounts.
-func (s *PlanResource) GetTaskCounts() PlanTaskCountsResource {
-	return s.TaskCounts
-}
-
-// GetAnnotationCounts returns the value of AnnotationCounts.
-func (s *PlanResource) GetAnnotationCounts() OptAnnotationCountsResource {
-	return s.AnnotationCounts
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PlanResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PlanResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PlanResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *PlanResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *PlanResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *PlanResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *PlanResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetContent sets the value of Content.
-func (s *PlanResource) SetContent(val string) {
-	s.Content = val
-}
-
-// SetContentHash sets the value of ContentHash.
-func (s *PlanResource) SetContentHash(val string) {
-	s.ContentHash = val
-}
-
-// SetTags sets the value of Tags.
-func (s *PlanResource) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *PlanResource) SetPinned(val bool) {
-	s.Pinned = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *PlanResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *PlanResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *PlanResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetUpdatedBy sets the value of UpdatedBy.
-func (s *PlanResource) SetUpdatedBy(val NilString) {
-	s.UpdatedBy = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *PlanResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetTaskCounts sets the value of TaskCounts.
-func (s *PlanResource) SetTaskCounts(val PlanTaskCountsResource) {
-	s.TaskCounts = val
-}
-
-// SetAnnotationCounts sets the value of AnnotationCounts.
-func (s *PlanResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
-	s.AnnotationCounts = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PlanResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PlanResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/PlanRevisionListResponseBody
-type PlanRevisionListResponseBody struct {
-	Revisions  []PlanRevisionSummaryResource `json:"revisions"`
-	NextCursor NilString                     `json:"nextCursor"`
-}
-
-// GetRevisions returns the value of Revisions.
-func (s *PlanRevisionListResponseBody) GetRevisions() []PlanRevisionSummaryResource {
-	return s.Revisions
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *PlanRevisionListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetRevisions sets the value of Revisions.
-func (s *PlanRevisionListResponseBody) SetRevisions(val []PlanRevisionSummaryResource) {
-	s.Revisions = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *PlanRevisionListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// Ref: #/components/schemas/PlanRevisionResource
-type PlanRevisionResource struct {
-	ID      string `json:"id"`
-	PlanId  string `json:"planId"`
-	Title   string `json:"title"`
-	Summary string `json:"summary"`
-	Content string `json:"content"`
-	// IAM user id (personal account or agent/group service account) of this revision's author.
-	AuthorId  NilString `json:"authorId"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *PlanRevisionResource) GetID() string {
-	return s.ID
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *PlanRevisionResource) GetPlanId() string {
-	return s.PlanId
-}
-
-// GetTitle returns the value of Title.
-func (s *PlanRevisionResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *PlanRevisionResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetContent returns the value of Content.
-func (s *PlanRevisionResource) GetContent() string {
-	return s.Content
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *PlanRevisionResource) GetAuthorId() NilString {
-	return s.AuthorId
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PlanRevisionResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PlanRevisionResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PlanRevisionResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *PlanRevisionResource) SetPlanId(val string) {
-	s.PlanId = val
-}
-
-// SetTitle sets the value of Title.
-func (s *PlanRevisionResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *PlanRevisionResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetContent sets the value of Content.
-func (s *PlanRevisionResource) SetContent(val string) {
-	s.Content = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *PlanRevisionResource) SetAuthorId(val NilString) {
-	s.AuthorId = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PlanRevisionResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PlanRevisionResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/PlanRevisionSummaryResource
-type PlanRevisionSummaryResource struct {
-	ID      string `json:"id"`
-	PlanId  string `json:"planId"`
-	Title   string `json:"title"`
-	Summary string `json:"summary"`
-	// IAM user id (personal account or agent/group service account) of this revision's author.
-	AuthorId  NilString `json:"authorId"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *PlanRevisionSummaryResource) GetID() string {
-	return s.ID
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *PlanRevisionSummaryResource) GetPlanId() string {
-	return s.PlanId
-}
-
-// GetTitle returns the value of Title.
-func (s *PlanRevisionSummaryResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *PlanRevisionSummaryResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetAuthorId returns the value of AuthorId.
-func (s *PlanRevisionSummaryResource) GetAuthorId() NilString {
-	return s.AuthorId
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PlanRevisionSummaryResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PlanRevisionSummaryResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PlanRevisionSummaryResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *PlanRevisionSummaryResource) SetPlanId(val string) {
-	s.PlanId = val
-}
-
-// SetTitle sets the value of Title.
-func (s *PlanRevisionSummaryResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *PlanRevisionSummaryResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetAuthorId sets the value of AuthorId.
-func (s *PlanRevisionSummaryResource) SetAuthorId(val NilString) {
-	s.AuthorId = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PlanRevisionSummaryResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PlanRevisionSummaryResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/PlanSummaryResource
-type PlanSummaryResource struct {
-	ID string `json:"id"`
-	// Optional group id isolating this plan to that group's agents; null for project-wide plans.
-	GroupId NilString `json:"groupId"`
-	Slug    NilString `json:"slug"`
-	Title   string    `json:"title"`
-	Summary string    `json:"summary"`
-	// Optional first inline image URL extracted from the plan body for card cover thumbnails.
-	CoverUrl NilString `json:"coverUrl"`
-	// Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card
-	// previews without returning the full plan body.
-	Preview        string    `json:"preview"`
-	Tags           []string  `json:"tags"`
-	Pinned         bool      `json:"pinned"`
-	Revision       int64     `json:"revision"`
-	SourceThreadId NilString `json:"sourceThreadId"`
-	// IAM user id (personal account or agent/group service account) that created the plan.
-	CreatedBy NilString `json:"createdBy"`
-	// IAM user id that last updated the plan.
-	UpdatedBy         NilString                   `json:"updatedBy"`
-	CreatedFromItemId NilString                   `json:"createdFromItemId"`
-	TaskCounts        PlanTaskCountsResource      `json:"taskCounts"`
-	AnnotationCounts  OptAnnotationCountsResource `json:"annotationCounts"`
-	CreatedAt         time.Time                   `json:"createdAt"`
-	UpdatedAt         time.Time                   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *PlanSummaryResource) GetID() string {
-	return s.ID
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *PlanSummaryResource) GetGroupId() NilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *PlanSummaryResource) GetSlug() NilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *PlanSummaryResource) GetTitle() string {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *PlanSummaryResource) GetSummary() string {
-	return s.Summary
-}
-
-// GetCoverUrl returns the value of CoverUrl.
-func (s *PlanSummaryResource) GetCoverUrl() NilString {
-	return s.CoverUrl
-}
-
-// GetPreview returns the value of Preview.
-func (s *PlanSummaryResource) GetPreview() string {
-	return s.Preview
-}
-
-// GetTags returns the value of Tags.
-func (s *PlanSummaryResource) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *PlanSummaryResource) GetPinned() bool {
-	return s.Pinned
-}
-
-// GetRevision returns the value of Revision.
-func (s *PlanSummaryResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *PlanSummaryResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *PlanSummaryResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetUpdatedBy returns the value of UpdatedBy.
-func (s *PlanSummaryResource) GetUpdatedBy() NilString {
-	return s.UpdatedBy
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *PlanSummaryResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetTaskCounts returns the value of TaskCounts.
-func (s *PlanSummaryResource) GetTaskCounts() PlanTaskCountsResource {
-	return s.TaskCounts
-}
-
-// GetAnnotationCounts returns the value of AnnotationCounts.
-func (s *PlanSummaryResource) GetAnnotationCounts() OptAnnotationCountsResource {
-	return s.AnnotationCounts
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PlanSummaryResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PlanSummaryResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PlanSummaryResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *PlanSummaryResource) SetGroupId(val NilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *PlanSummaryResource) SetSlug(val NilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *PlanSummaryResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *PlanSummaryResource) SetSummary(val string) {
-	s.Summary = val
-}
-
-// SetCoverUrl sets the value of CoverUrl.
-func (s *PlanSummaryResource) SetCoverUrl(val NilString) {
-	s.CoverUrl = val
-}
-
-// SetPreview sets the value of Preview.
-func (s *PlanSummaryResource) SetPreview(val string) {
-	s.Preview = val
-}
-
-// SetTags sets the value of Tags.
-func (s *PlanSummaryResource) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *PlanSummaryResource) SetPinned(val bool) {
-	s.Pinned = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *PlanSummaryResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *PlanSummaryResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *PlanSummaryResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetUpdatedBy sets the value of UpdatedBy.
-func (s *PlanSummaryResource) SetUpdatedBy(val NilString) {
-	s.UpdatedBy = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *PlanSummaryResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetTaskCounts sets the value of TaskCounts.
-func (s *PlanSummaryResource) SetTaskCounts(val PlanTaskCountsResource) {
-	s.TaskCounts = val
-}
-
-// SetAnnotationCounts sets the value of AnnotationCounts.
-func (s *PlanSummaryResource) SetAnnotationCounts(val OptAnnotationCountsResource) {
-	s.AnnotationCounts = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PlanSummaryResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PlanSummaryResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/PlanTaskCountsResource
-type PlanTaskCountsResource struct {
-	Total      int64 `json:"total"`
-	Completed  int64 `json:"completed"`
-	InProgress int64 `json:"inProgress"`
-}
-
-// GetTotal returns the value of Total.
-func (s *PlanTaskCountsResource) GetTotal() int64 {
-	return s.Total
-}
-
-// GetCompleted returns the value of Completed.
-func (s *PlanTaskCountsResource) GetCompleted() int64 {
-	return s.Completed
-}
-
-// GetInProgress returns the value of InProgress.
-func (s *PlanTaskCountsResource) GetInProgress() int64 {
-	return s.InProgress
-}
-
-// SetTotal sets the value of Total.
-func (s *PlanTaskCountsResource) SetTotal(val int64) {
-	s.Total = val
-}
-
-// SetCompleted sets the value of Completed.
-func (s *PlanTaskCountsResource) SetCompleted(val int64) {
-	s.Completed = val
-}
-
-// SetInProgress sets the value of InProgress.
-func (s *PlanTaskCountsResource) SetInProgress(val int64) {
-	s.InProgress = val
+// SetExpectedVersion sets the value of ExpectedVersion.
+func (s *PlaceThreadRequestBody) SetExpectedVersion(val int64) {
+	s.ExpectedVersion = val
 }
 
 // Ref: #/components/schemas/PlatformListResponseBody
@@ -14711,43 +7913,6 @@ func (s *PresentationResourceType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/PublishWorkflowRequestBody
-type PublishWorkflowRequestBody struct {
-	ChangeSummary         string                    `json:"changeSummary"`
-	WakeStakeholderAgents OptBool                   `json:"wakeStakeholderAgents"`
-	InFlightPolicy        OptWorkflowInFlightPolicy `json:"inFlightPolicy"`
-}
-
-// GetChangeSummary returns the value of ChangeSummary.
-func (s *PublishWorkflowRequestBody) GetChangeSummary() string {
-	return s.ChangeSummary
-}
-
-// GetWakeStakeholderAgents returns the value of WakeStakeholderAgents.
-func (s *PublishWorkflowRequestBody) GetWakeStakeholderAgents() OptBool {
-	return s.WakeStakeholderAgents
-}
-
-// GetInFlightPolicy returns the value of InFlightPolicy.
-func (s *PublishWorkflowRequestBody) GetInFlightPolicy() OptWorkflowInFlightPolicy {
-	return s.InFlightPolicy
-}
-
-// SetChangeSummary sets the value of ChangeSummary.
-func (s *PublishWorkflowRequestBody) SetChangeSummary(val string) {
-	s.ChangeSummary = val
-}
-
-// SetWakeStakeholderAgents sets the value of WakeStakeholderAgents.
-func (s *PublishWorkflowRequestBody) SetWakeStakeholderAgents(val OptBool) {
-	s.WakeStakeholderAgents = val
-}
-
-// SetInFlightPolicy sets the value of InFlightPolicy.
-func (s *PublishWorkflowRequestBody) SetInFlightPolicy(val OptWorkflowInFlightPolicy) {
-	s.InFlightPolicy = val
-}
-
 type PutUploadPartReq struct {
 	Data io.Reader
 }
@@ -14958,29 +8123,18 @@ func (s *RejectionResource) SetVerdict(val string) {
 	s.Verdict = val
 }
 
-// Ref: #/components/schemas/RemindFormResponseBody
-type RemindFormResponseBody struct {
-	RemindedCount int64 `json:"remindedCount"`
-}
-
-// GetRemindedCount returns the value of RemindedCount.
-func (s *RemindFormResponseBody) GetRemindedCount() int64 {
-	return s.RemindedCount
-}
-
-// SetRemindedCount sets the value of RemindedCount.
-func (s *RemindFormResponseBody) SetRemindedCount(val int64) {
-	s.RemindedCount = val
-}
-
 // A remote host session associated with a tool call, allowing authorized readers to open or take over
 // it.
 // Ref: #/components/schemas/RemoteSessionResource
 type RemoteSessionResource struct {
 	// Identifier of the remote host running the session.
 	HostId string `json:"hostId"`
+	// Optional project identifier owning the remote host running the session.
+	ProjectId OptNilString `json:"projectId"`
 	// Identifier of the remote session.
 	SessionId string `json:"sessionId"`
+	// Optional delegated or target user identifier the session runs under.
+	User OptNilString `json:"user"`
 }
 
 // GetHostId returns the value of HostId.
@@ -14988,9 +8142,19 @@ func (s *RemoteSessionResource) GetHostId() string {
 	return s.HostId
 }
 
+// GetProjectId returns the value of ProjectId.
+func (s *RemoteSessionResource) GetProjectId() OptNilString {
+	return s.ProjectId
+}
+
 // GetSessionId returns the value of SessionId.
 func (s *RemoteSessionResource) GetSessionId() string {
 	return s.SessionId
+}
+
+// GetUser returns the value of User.
+func (s *RemoteSessionResource) GetUser() OptNilString {
+	return s.User
 }
 
 // SetHostId sets the value of HostId.
@@ -14998,65 +8162,23 @@ func (s *RemoteSessionResource) SetHostId(val string) {
 	s.HostId = val
 }
 
+// SetProjectId sets the value of ProjectId.
+func (s *RemoteSessionResource) SetProjectId(val OptNilString) {
+	s.ProjectId = val
+}
+
 // SetSessionId sets the value of SessionId.
 func (s *RemoteSessionResource) SetSessionId(val string) {
 	s.SessionId = val
 }
 
+// SetUser sets the value of User.
+func (s *RemoteSessionResource) SetUser(val OptNilString) {
+	s.User = val
+}
+
 // RenewThreadPresenceNoContent is response for RenewThreadPresence operation.
 type RenewThreadPresenceNoContent struct{}
-
-// Ref: #/components/schemas/ReplyAnnotationRequestBody
-type ReplyAnnotationRequestBody struct {
-	Body string `json:"body"`
-}
-
-// GetBody returns the value of Body.
-func (s *ReplyAnnotationRequestBody) GetBody() string {
-	return s.Body
-}
-
-// SetBody sets the value of Body.
-func (s *ReplyAnnotationRequestBody) SetBody(val string) {
-	s.Body = val
-}
-
-// Ref: #/components/schemas/ResubmitWorkflowRunRequestBody
-type ResubmitWorkflowRunRequestBody struct {
-	Inputs ResubmitWorkflowRunRequestBodyInputs `json:"inputs"`
-	Note   OptString                            `json:"note"`
-}
-
-// GetInputs returns the value of Inputs.
-func (s *ResubmitWorkflowRunRequestBody) GetInputs() ResubmitWorkflowRunRequestBodyInputs {
-	return s.Inputs
-}
-
-// GetNote returns the value of Note.
-func (s *ResubmitWorkflowRunRequestBody) GetNote() OptString {
-	return s.Note
-}
-
-// SetInputs sets the value of Inputs.
-func (s *ResubmitWorkflowRunRequestBody) SetInputs(val ResubmitWorkflowRunRequestBodyInputs) {
-	s.Inputs = val
-}
-
-// SetNote sets the value of Note.
-func (s *ResubmitWorkflowRunRequestBody) SetNote(val OptString) {
-	s.Note = val
-}
-
-type ResubmitWorkflowRunRequestBodyInputs map[string]jx.Raw
-
-func (s *ResubmitWorkflowRunRequestBodyInputs) init() ResubmitWorkflowRunRequestBodyInputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
 
 // Ref: #/components/schemas/ResumeThreadRequestBody
 type ResumeThreadRequestBody struct {
@@ -15072,21 +8194,6 @@ func (s *ResumeThreadRequestBody) GetMessage() OptString {
 // SetMessage sets the value of Message.
 func (s *ResumeThreadRequestBody) SetMessage(val OptString) {
 	s.Message = val
-}
-
-// Ref: #/components/schemas/ReturnFormSubmissionRequestBody
-type ReturnFormSubmissionRequestBody struct {
-	ReviewNote string `json:"reviewNote"`
-}
-
-// GetReviewNote returns the value of ReviewNote.
-func (s *ReturnFormSubmissionRequestBody) GetReviewNote() string {
-	return s.ReviewNote
-}
-
-// SetReviewNote sets the value of ReviewNote.
-func (s *ReturnFormSubmissionRequestBody) SetReviewNote(val string) {
-	s.ReviewNote = val
 }
 
 // Ref: #/components/schemas/RevertRequestBody
@@ -15156,32 +8263,6 @@ func (s *RevertedCountResponseBody) SetRewoundHosts(val int64) {
 // SetWarnings sets the value of Warnings.
 func (s *RevertedCountResponseBody) SetWarnings(val []string) {
 	s.Warnings = val
-}
-
-// Ref: #/components/schemas/RollbackWorkflowRequestBody
-type RollbackWorkflowRequestBody struct {
-	ChangeSummary  string                    `json:"changeSummary"`
-	InFlightPolicy OptWorkflowInFlightPolicy `json:"inFlightPolicy"`
-}
-
-// GetChangeSummary returns the value of ChangeSummary.
-func (s *RollbackWorkflowRequestBody) GetChangeSummary() string {
-	return s.ChangeSummary
-}
-
-// GetInFlightPolicy returns the value of InFlightPolicy.
-func (s *RollbackWorkflowRequestBody) GetInFlightPolicy() OptWorkflowInFlightPolicy {
-	return s.InFlightPolicy
-}
-
-// SetChangeSummary sets the value of ChangeSummary.
-func (s *RollbackWorkflowRequestBody) SetChangeSummary(val string) {
-	s.ChangeSummary = val
-}
-
-// SetInFlightPolicy sets the value of InFlightPolicy.
-func (s *RollbackWorkflowRequestBody) SetInFlightPolicy(val OptWorkflowInFlightPolicy) {
-	s.InFlightPolicy = val
 }
 
 // Ref: #/components/schemas/RotateSecretRequestBody
@@ -15272,7 +8353,6 @@ func (s *ScheduleOverlapPolicy) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ScheduleResource
 type ScheduleResource struct {
 	ID        string                 `json:"id"`
-	AgentId   NilString              `json:"agentId"`
 	ThreadId  string                 `json:"threadId"`
 	Name      string                 `json:"name"`
 	Status    ScheduleStatus         `json:"status"`
@@ -15287,11 +8367,6 @@ type ScheduleResource struct {
 // GetID returns the value of ID.
 func (s *ScheduleResource) GetID() string {
 	return s.ID
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *ScheduleResource) GetAgentId() NilString {
-	return s.AgentId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -15342,11 +8417,6 @@ func (s *ScheduleResource) GetUpdatedAt() time.Time {
 // SetID sets the value of ID.
 func (s *ScheduleResource) SetID(val string) {
 	s.ID = val
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *ScheduleResource) SetAgentId(val NilString) {
-	s.AgentId = val
 }
 
 // SetThreadId sets the value of ThreadId.
@@ -16013,113 +9083,14 @@ func (s *SearchFilesRequestBodyType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/SearchPlansRequestBody
-type SearchPlansRequestBody struct {
-	Ids            []string  `json:"ids"`
-	SourceThreadId OptString `json:"sourceThreadId"`
-	// Filter by group id (`"none"` returns only project-wide plans with null `groupId`).
-	GroupId    OptString `json:"groupId"`
-	Tag        OptString `json:"tag"`
-	PinnedOnly OptBool   `json:"pinnedOnly"`
-	Q          OptString `json:"q"`
-	Cursor     OptString `json:"cursor"`
-	Limit      OptInt    `json:"limit"`
-}
-
-// GetIds returns the value of Ids.
-func (s *SearchPlansRequestBody) GetIds() []string {
-	return s.Ids
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *SearchPlansRequestBody) GetSourceThreadId() OptString {
-	return s.SourceThreadId
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *SearchPlansRequestBody) GetGroupId() OptString {
-	return s.GroupId
-}
-
-// GetTag returns the value of Tag.
-func (s *SearchPlansRequestBody) GetTag() OptString {
-	return s.Tag
-}
-
-// GetPinnedOnly returns the value of PinnedOnly.
-func (s *SearchPlansRequestBody) GetPinnedOnly() OptBool {
-	return s.PinnedOnly
-}
-
-// GetQ returns the value of Q.
-func (s *SearchPlansRequestBody) GetQ() OptString {
-	return s.Q
-}
-
-// GetCursor returns the value of Cursor.
-func (s *SearchPlansRequestBody) GetCursor() OptString {
-	return s.Cursor
-}
-
-// GetLimit returns the value of Limit.
-func (s *SearchPlansRequestBody) GetLimit() OptInt {
-	return s.Limit
-}
-
-// SetIds sets the value of Ids.
-func (s *SearchPlansRequestBody) SetIds(val []string) {
-	s.Ids = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *SearchPlansRequestBody) SetSourceThreadId(val OptString) {
-	s.SourceThreadId = val
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *SearchPlansRequestBody) SetGroupId(val OptString) {
-	s.GroupId = val
-}
-
-// SetTag sets the value of Tag.
-func (s *SearchPlansRequestBody) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetPinnedOnly sets the value of PinnedOnly.
-func (s *SearchPlansRequestBody) SetPinnedOnly(val OptBool) {
-	s.PinnedOnly = val
-}
-
-// SetQ sets the value of Q.
-func (s *SearchPlansRequestBody) SetQ(val OptString) {
-	s.Q = val
-}
-
-// SetCursor sets the value of Cursor.
-func (s *SearchPlansRequestBody) SetCursor(val OptString) {
-	s.Cursor = val
-}
-
-// SetLimit sets the value of Limit.
-func (s *SearchPlansRequestBody) SetLimit(val OptInt) {
-	s.Limit = val
-}
-
 // Ref: #/components/schemas/SearchSchedulesRequestBody
 type SearchSchedulesRequestBody struct {
-	AgentId    OptString                               `json:"agentId"`
 	ThreadId   OptString                               `json:"threadId"`
 	Status     OptScheduleStatus                       `json:"status"`
 	Type       OptScheduleType                         `json:"type"`
 	ActionType OptSearchSchedulesRequestBodyActionType `json:"actionType"`
 	Cursor     OptString                               `json:"cursor"`
 	Limit      OptInt                                  `json:"limit"`
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *SearchSchedulesRequestBody) GetAgentId() OptString {
-	return s.AgentId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -16150,11 +9121,6 @@ func (s *SearchSchedulesRequestBody) GetCursor() OptString {
 // GetLimit returns the value of Limit.
 func (s *SearchSchedulesRequestBody) GetLimit() OptInt {
 	return s.Limit
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *SearchSchedulesRequestBody) SetAgentId(val OptString) {
-	s.AgentId = val
 }
 
 // SetThreadId sets the value of ThreadId.
@@ -16228,215 +9194,12 @@ func (s *SearchSchedulesRequestBodyActionType) UnmarshalText(data []byte) error 
 	}
 }
 
-// Ref: #/components/schemas/SearchTasksRequestBody
-type SearchTasksRequestBody struct {
-	Ids []string `json:"ids"`
-	// `project` (default) lists all project-shared tasks; `mine` lists tasks assigned to the caller.
-	Scope    OptSearchTasksRequestBodyScope `json:"scope"`
-	ThreadId OptString                      `json:"threadId"`
-	PlanId   OptString                      `json:"planId"`
-	ParentId OptString                      `json:"parentId"`
-	// Filter by assignee IAM user id, `@slug`, agent id, or group id.
-	AssigneeId OptString                           `json:"assigneeId"`
-	Status     OptTaskStatus                       `json:"status"`
-	Q          OptString                           `json:"q"`
-	Cursor     OptString                           `json:"cursor"`
-	Limit      OptInt                              `json:"limit"`
-	Include    []SearchTasksRequestBodyIncludeItem `json:"include"`
-}
-
-// GetIds returns the value of Ids.
-func (s *SearchTasksRequestBody) GetIds() []string {
-	return s.Ids
-}
-
-// GetScope returns the value of Scope.
-func (s *SearchTasksRequestBody) GetScope() OptSearchTasksRequestBodyScope {
-	return s.Scope
-}
-
-// GetThreadId returns the value of ThreadId.
-func (s *SearchTasksRequestBody) GetThreadId() OptString {
-	return s.ThreadId
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *SearchTasksRequestBody) GetPlanId() OptString {
-	return s.PlanId
-}
-
-// GetParentId returns the value of ParentId.
-func (s *SearchTasksRequestBody) GetParentId() OptString {
-	return s.ParentId
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *SearchTasksRequestBody) GetAssigneeId() OptString {
-	return s.AssigneeId
-}
-
-// GetStatus returns the value of Status.
-func (s *SearchTasksRequestBody) GetStatus() OptTaskStatus {
-	return s.Status
-}
-
-// GetQ returns the value of Q.
-func (s *SearchTasksRequestBody) GetQ() OptString {
-	return s.Q
-}
-
-// GetCursor returns the value of Cursor.
-func (s *SearchTasksRequestBody) GetCursor() OptString {
-	return s.Cursor
-}
-
-// GetLimit returns the value of Limit.
-func (s *SearchTasksRequestBody) GetLimit() OptInt {
-	return s.Limit
-}
-
-// GetInclude returns the value of Include.
-func (s *SearchTasksRequestBody) GetInclude() []SearchTasksRequestBodyIncludeItem {
-	return s.Include
-}
-
-// SetIds sets the value of Ids.
-func (s *SearchTasksRequestBody) SetIds(val []string) {
-	s.Ids = val
-}
-
-// SetScope sets the value of Scope.
-func (s *SearchTasksRequestBody) SetScope(val OptSearchTasksRequestBodyScope) {
-	s.Scope = val
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *SearchTasksRequestBody) SetThreadId(val OptString) {
-	s.ThreadId = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *SearchTasksRequestBody) SetPlanId(val OptString) {
-	s.PlanId = val
-}
-
-// SetParentId sets the value of ParentId.
-func (s *SearchTasksRequestBody) SetParentId(val OptString) {
-	s.ParentId = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *SearchTasksRequestBody) SetAssigneeId(val OptString) {
-	s.AssigneeId = val
-}
-
-// SetStatus sets the value of Status.
-func (s *SearchTasksRequestBody) SetStatus(val OptTaskStatus) {
-	s.Status = val
-}
-
-// SetQ sets the value of Q.
-func (s *SearchTasksRequestBody) SetQ(val OptString) {
-	s.Q = val
-}
-
-// SetCursor sets the value of Cursor.
-func (s *SearchTasksRequestBody) SetCursor(val OptString) {
-	s.Cursor = val
-}
-
-// SetLimit sets the value of Limit.
-func (s *SearchTasksRequestBody) SetLimit(val OptInt) {
-	s.Limit = val
-}
-
-// SetInclude sets the value of Include.
-func (s *SearchTasksRequestBody) SetInclude(val []SearchTasksRequestBodyIncludeItem) {
-	s.Include = val
-}
-
-type SearchTasksRequestBodyIncludeItem string
-
-const (
-	SearchTasksRequestBodyIncludeItemCounts SearchTasksRequestBodyIncludeItem = "counts"
-)
-
-// AllValues returns all SearchTasksRequestBodyIncludeItem values.
-func (SearchTasksRequestBodyIncludeItem) AllValues() []SearchTasksRequestBodyIncludeItem {
-	return []SearchTasksRequestBodyIncludeItem{
-		SearchTasksRequestBodyIncludeItemCounts,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SearchTasksRequestBodyIncludeItem) MarshalText() ([]byte, error) {
-	switch s {
-	case SearchTasksRequestBodyIncludeItemCounts:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SearchTasksRequestBodyIncludeItem) UnmarshalText(data []byte) error {
-	switch SearchTasksRequestBodyIncludeItem(data) {
-	case SearchTasksRequestBodyIncludeItemCounts:
-		*s = SearchTasksRequestBodyIncludeItemCounts
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `project` (default) lists all project-shared tasks; `mine` lists tasks assigned to the caller.
-type SearchTasksRequestBodyScope string
-
-const (
-	SearchTasksRequestBodyScopeProject SearchTasksRequestBodyScope = "project"
-	SearchTasksRequestBodyScopeMine    SearchTasksRequestBodyScope = "mine"
-)
-
-// AllValues returns all SearchTasksRequestBodyScope values.
-func (SearchTasksRequestBodyScope) AllValues() []SearchTasksRequestBodyScope {
-	return []SearchTasksRequestBodyScope{
-		SearchTasksRequestBodyScopeProject,
-		SearchTasksRequestBodyScopeMine,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SearchTasksRequestBodyScope) MarshalText() ([]byte, error) {
-	switch s {
-	case SearchTasksRequestBodyScopeProject:
-		return []byte(s), nil
-	case SearchTasksRequestBodyScopeMine:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SearchTasksRequestBodyScope) UnmarshalText(data []byte) error {
-	switch SearchTasksRequestBodyScope(data) {
-	case SearchTasksRequestBodyScopeProject:
-		*s = SearchTasksRequestBodyScopeProject
-		return nil
-	case SearchTasksRequestBodyScopeMine:
-		*s = SearchTasksRequestBodyScopeMine
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/SearchThreadsRequestBody
 type SearchThreadsRequestBody struct {
 	// Read these conversations, including subagents and archived ones. Cannot be combined with cursor.
 	Ids []string `json:"ids"`
-	// Only conversations belonging to this project agent.
-	AgentId OptString `json:"agentId"`
+	// Only conversations in this space.
+	SpaceId OptString `json:"spaceId"`
 	// Only the subagents of this conversation.
 	ParentId OptString `json:"parentId"`
 	// Defaults to main unless parentId is given.
@@ -16449,7 +9212,7 @@ type SearchThreadsRequestBody struct {
 	// Matches titles, case-insensitively.
 	Q OptString `json:"q"`
 	// `attention` puts conversations that need action first, then running ones, then the most recent.
-	// `recent` orders by last activity.
+	// `recent` orders by last activity. `manual` is the order inside a space and requires spaceId.
 	Sort   OptSearchThreadsRequestBodySort `json:"sort"`
 	Cursor OptString                       `json:"cursor"`
 	Limit  OptInt                          `json:"limit"`
@@ -16462,9 +9225,9 @@ func (s *SearchThreadsRequestBody) GetIds() []string {
 	return s.Ids
 }
 
-// GetAgentId returns the value of AgentId.
-func (s *SearchThreadsRequestBody) GetAgentId() OptString {
-	return s.AgentId
+// GetSpaceId returns the value of SpaceId.
+func (s *SearchThreadsRequestBody) GetSpaceId() OptString {
+	return s.SpaceId
 }
 
 // GetParentId returns the value of ParentId.
@@ -16517,9 +9280,9 @@ func (s *SearchThreadsRequestBody) SetIds(val []string) {
 	s.Ids = val
 }
 
-// SetAgentId sets the value of AgentId.
-func (s *SearchThreadsRequestBody) SetAgentId(val OptString) {
-	s.AgentId = val
+// SetSpaceId sets the value of SpaceId.
+func (s *SearchThreadsRequestBody) SetSpaceId(val OptString) {
+	s.SpaceId = val
 }
 
 // SetParentId sets the value of ParentId.
@@ -16644,12 +9407,13 @@ func (s *SearchThreadsRequestBodyRole) UnmarshalText(data []byte) error {
 }
 
 // `attention` puts conversations that need action first, then running ones, then the most recent.
-// `recent` orders by last activity.
+// `recent` orders by last activity. `manual` is the order inside a space and requires spaceId.
 type SearchThreadsRequestBodySort string
 
 const (
 	SearchThreadsRequestBodySortAttention SearchThreadsRequestBodySort = "attention"
 	SearchThreadsRequestBodySortRecent    SearchThreadsRequestBodySort = "recent"
+	SearchThreadsRequestBodySortManual    SearchThreadsRequestBodySort = "manual"
 )
 
 // AllValues returns all SearchThreadsRequestBodySort values.
@@ -16657,6 +9421,7 @@ func (SearchThreadsRequestBodySort) AllValues() []SearchThreadsRequestBodySort {
 	return []SearchThreadsRequestBodySort{
 		SearchThreadsRequestBodySortAttention,
 		SearchThreadsRequestBodySortRecent,
+		SearchThreadsRequestBodySortManual,
 	}
 }
 
@@ -16666,6 +9431,8 @@ func (s SearchThreadsRequestBodySort) MarshalText() ([]byte, error) {
 	case SearchThreadsRequestBodySortAttention:
 		return []byte(s), nil
 	case SearchThreadsRequestBodySortRecent:
+		return []byte(s), nil
+	case SearchThreadsRequestBodySortManual:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -16680,6 +9447,9 @@ func (s *SearchThreadsRequestBodySort) UnmarshalText(data []byte) error {
 		return nil
 	case SearchThreadsRequestBodySortRecent:
 		*s = SearchThreadsRequestBodySortRecent
+		return nil
+	case SearchThreadsRequestBodySortManual:
+		*s = SearchThreadsRequestBodySortManual
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -16738,9 +9508,9 @@ func (s *SearchThreadsRequestBodyState) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/SearchTriggersRequestBody
 type SearchTriggersRequestBody struct {
-	AgentId    OptString                              `json:"agentId"`
+	// Only triggers watching this project's EventBus.
+	ProjectId  OptString                              `json:"projectId"`
 	ThreadId   OptString                              `json:"threadId"`
-	TaskId     OptString                              `json:"taskId"`
 	Event      OptString                              `json:"event"`
 	Status     OptTriggerStatus                       `json:"status"`
 	ActionType OptSearchTriggersRequestBodyActionType `json:"actionType"`
@@ -16748,19 +9518,14 @@ type SearchTriggersRequestBody struct {
 	Limit      OptInt                                 `json:"limit"`
 }
 
-// GetAgentId returns the value of AgentId.
-func (s *SearchTriggersRequestBody) GetAgentId() OptString {
-	return s.AgentId
+// GetProjectId returns the value of ProjectId.
+func (s *SearchTriggersRequestBody) GetProjectId() OptString {
+	return s.ProjectId
 }
 
 // GetThreadId returns the value of ThreadId.
 func (s *SearchTriggersRequestBody) GetThreadId() OptString {
 	return s.ThreadId
-}
-
-// GetTaskId returns the value of TaskId.
-func (s *SearchTriggersRequestBody) GetTaskId() OptString {
-	return s.TaskId
 }
 
 // GetEvent returns the value of Event.
@@ -16788,19 +9553,14 @@ func (s *SearchTriggersRequestBody) GetLimit() OptInt {
 	return s.Limit
 }
 
-// SetAgentId sets the value of AgentId.
-func (s *SearchTriggersRequestBody) SetAgentId(val OptString) {
-	s.AgentId = val
+// SetProjectId sets the value of ProjectId.
+func (s *SearchTriggersRequestBody) SetProjectId(val OptString) {
+	s.ProjectId = val
 }
 
 // SetThreadId sets the value of ThreadId.
 func (s *SearchTriggersRequestBody) SetThreadId(val OptString) {
 	s.ThreadId = val
-}
-
-// SetTaskId sets the value of TaskId.
-func (s *SearchTriggersRequestBody) SetTaskId(val OptString) {
-	s.TaskId = val
 }
 
 // SetEvent sets the value of Event.
@@ -17519,6 +10279,10 @@ type SettingsResource struct {
 	// The approval mode used for a new conversation when none is specified.
 	DefaultApprovalMode ApprovalMode         `json:"defaultApprovalMode"`
 	DefaultModel        DefaultModelResource `json:"defaultModel"`
+	// Models permitted for Assistant conversations, in display order, along with the reasoning efforts
+	// allowed on each model. Omitted or empty means all tool-capable chat models in the catalogue are
+	// open.
+	AllowedModels []AllowedModelPolicy `json:"allowedModels"`
 }
 
 // GetDefaultModelId returns the value of DefaultModelId.
@@ -17541,6 +10305,11 @@ func (s *SettingsResource) GetDefaultModel() DefaultModelResource {
 	return s.DefaultModel
 }
 
+// GetAllowedModels returns the value of AllowedModels.
+func (s *SettingsResource) GetAllowedModels() []AllowedModelPolicy {
+	return s.AllowedModels
+}
+
 // SetDefaultModelId sets the value of DefaultModelId.
 func (s *SettingsResource) SetDefaultModelId(val NilString) {
 	s.DefaultModelId = val
@@ -17561,148 +10330,9 @@ func (s *SettingsResource) SetDefaultModel(val DefaultModelResource) {
 	s.DefaultModel = val
 }
 
-// Ref: #/components/schemas/SimulateWorkflowNodePreview
-type SimulateWorkflowNodePreview struct {
-	NodeId      string           `json:"nodeId"`
-	Name        string           `json:"name"`
-	Type        WorkflowNodeType `json:"type"`
-	WillExecute bool             `json:"willExecute"`
-	SkipReason  NilString        `json:"skipReason"`
-	SlaSeconds  int64            `json:"slaSeconds"`
-}
-
-// GetNodeId returns the value of NodeId.
-func (s *SimulateWorkflowNodePreview) GetNodeId() string {
-	return s.NodeId
-}
-
-// GetName returns the value of Name.
-func (s *SimulateWorkflowNodePreview) GetName() string {
-	return s.Name
-}
-
-// GetType returns the value of Type.
-func (s *SimulateWorkflowNodePreview) GetType() WorkflowNodeType {
-	return s.Type
-}
-
-// GetWillExecute returns the value of WillExecute.
-func (s *SimulateWorkflowNodePreview) GetWillExecute() bool {
-	return s.WillExecute
-}
-
-// GetSkipReason returns the value of SkipReason.
-func (s *SimulateWorkflowNodePreview) GetSkipReason() NilString {
-	return s.SkipReason
-}
-
-// GetSlaSeconds returns the value of SlaSeconds.
-func (s *SimulateWorkflowNodePreview) GetSlaSeconds() int64 {
-	return s.SlaSeconds
-}
-
-// SetNodeId sets the value of NodeId.
-func (s *SimulateWorkflowNodePreview) SetNodeId(val string) {
-	s.NodeId = val
-}
-
-// SetName sets the value of Name.
-func (s *SimulateWorkflowNodePreview) SetName(val string) {
-	s.Name = val
-}
-
-// SetType sets the value of Type.
-func (s *SimulateWorkflowNodePreview) SetType(val WorkflowNodeType) {
-	s.Type = val
-}
-
-// SetWillExecute sets the value of WillExecute.
-func (s *SimulateWorkflowNodePreview) SetWillExecute(val bool) {
-	s.WillExecute = val
-}
-
-// SetSkipReason sets the value of SkipReason.
-func (s *SimulateWorkflowNodePreview) SetSkipReason(val NilString) {
-	s.SkipReason = val
-}
-
-// SetSlaSeconds sets the value of SlaSeconds.
-func (s *SimulateWorkflowNodePreview) SetSlaSeconds(val int64) {
-	s.SlaSeconds = val
-}
-
-// Ref: #/components/schemas/SimulateWorkflowRequestBody
-type SimulateWorkflowRequestBody struct {
-	UseDraft OptBool                           `json:"useDraft"`
-	Inputs   SimulateWorkflowRequestBodyInputs `json:"inputs"`
-}
-
-// GetUseDraft returns the value of UseDraft.
-func (s *SimulateWorkflowRequestBody) GetUseDraft() OptBool {
-	return s.UseDraft
-}
-
-// GetInputs returns the value of Inputs.
-func (s *SimulateWorkflowRequestBody) GetInputs() SimulateWorkflowRequestBodyInputs {
-	return s.Inputs
-}
-
-// SetUseDraft sets the value of UseDraft.
-func (s *SimulateWorkflowRequestBody) SetUseDraft(val OptBool) {
-	s.UseDraft = val
-}
-
-// SetInputs sets the value of Inputs.
-func (s *SimulateWorkflowRequestBody) SetInputs(val SimulateWorkflowRequestBodyInputs) {
-	s.Inputs = val
-}
-
-type SimulateWorkflowRequestBodyInputs map[string]jx.Raw
-
-func (s *SimulateWorkflowRequestBodyInputs) init() SimulateWorkflowRequestBodyInputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/SimulateWorkflowResponseBody
-type SimulateWorkflowResponseBody struct {
-	Revision                 int64                         `json:"revision"`
-	EstimatedDurationSeconds int64                         `json:"estimatedDurationSeconds"`
-	Nodes                    []SimulateWorkflowNodePreview `json:"nodes"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SimulateWorkflowResponseBody) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetEstimatedDurationSeconds returns the value of EstimatedDurationSeconds.
-func (s *SimulateWorkflowResponseBody) GetEstimatedDurationSeconds() int64 {
-	return s.EstimatedDurationSeconds
-}
-
-// GetNodes returns the value of Nodes.
-func (s *SimulateWorkflowResponseBody) GetNodes() []SimulateWorkflowNodePreview {
-	return s.Nodes
-}
-
-// SetRevision sets the value of Revision.
-func (s *SimulateWorkflowResponseBody) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetEstimatedDurationSeconds sets the value of EstimatedDurationSeconds.
-func (s *SimulateWorkflowResponseBody) SetEstimatedDurationSeconds(val int64) {
-	s.EstimatedDurationSeconds = val
-}
-
-// SetNodes sets the value of Nodes.
-func (s *SimulateWorkflowResponseBody) SetNodes(val []SimulateWorkflowNodePreview) {
-	s.Nodes = val
+// SetAllowedModels sets the value of AllowedModels.
+func (s *SettingsResource) SetAllowedModels(val []AllowedModelPolicy) {
+	s.AllowedModels = val
 }
 
 // Ref: #/components/schemas/SkillEnabledRequestBody
@@ -17819,10 +10449,6 @@ func (s *SkillRequestBodyFiles) init() SkillRequestBodyFiles {
 // Ref: #/components/schemas/SkillResource
 type SkillResource struct {
 	// True when the assistant wrote this skill during a conversation rather than a person writing it here.
-	//
-	// Which conversation is deliberately not returned: skills are shared across the project while
-	// conversations belong to one person, so naming one would tell everybody in the project that a
-	// particular colleague had it.
 	AuthoredByAssistant bool `json:"authoredByAssistant"`
 	// Why the assistant would open this skill. It sits in every request, so it is the one field worth
 	// writing carefully.
@@ -17831,8 +10457,8 @@ type SkillResource struct {
 	// Path to contents, `SKILL.md` among them. Only returned by `get-skill`; the list leaves it out.
 	Files OptNilSkillResourceFiles `json:"files"`
 	Name  string                   `json:"name"`
-	// `builtin` — provided by the platform and read-only here. `project` — written for this project
-	// and editable by anyone in it.
+	// `builtin` — provided by the platform and read-only here. `personal` — written for the caller's
+	// personal account and editable by the caller.
 	Origin           SkillResourceOrigin `json:"origin"`
 	ShortDescription NilString           `json:"shortDescription"`
 	// Null for built-in skills, which have no edit history here.
@@ -17931,20 +10557,20 @@ func (s *SkillResourceFiles) init() SkillResourceFiles {
 	return m
 }
 
-// `builtin` — provided by the platform and read-only here. `project` — written for this project
-// and editable by anyone in it.
+// `builtin` — provided by the platform and read-only here. `personal` — written for the caller's
+// personal account and editable by the caller.
 type SkillResourceOrigin string
 
 const (
-	SkillResourceOriginBuiltin SkillResourceOrigin = "builtin"
-	SkillResourceOriginProject SkillResourceOrigin = "project"
+	SkillResourceOriginBuiltin  SkillResourceOrigin = "builtin"
+	SkillResourceOriginPersonal SkillResourceOrigin = "personal"
 )
 
 // AllValues returns all SkillResourceOrigin values.
 func (SkillResourceOrigin) AllValues() []SkillResourceOrigin {
 	return []SkillResourceOrigin{
 		SkillResourceOriginBuiltin,
-		SkillResourceOriginProject,
+		SkillResourceOriginPersonal,
 	}
 }
 
@@ -17953,7 +10579,7 @@ func (s SkillResourceOrigin) MarshalText() ([]byte, error) {
 	switch s {
 	case SkillResourceOriginBuiltin:
 		return []byte(s), nil
-	case SkillResourceOriginProject:
+	case SkillResourceOriginPersonal:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17966,15 +10592,248 @@ func (s *SkillResourceOrigin) UnmarshalText(data []byte) error {
 	case SkillResourceOriginBuiltin:
 		*s = SkillResourceOriginBuiltin
 		return nil
-	case SkillResourceOriginProject:
-		*s = SkillResourceOriginProject
+	case SkillResourceOriginPersonal:
+		*s = SkillResourceOriginPersonal
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Read-only execution step maintained by an agent inside a task or conversation.
+// Unarchived conversations in the space.
+// Ref: #/components/schemas/SpaceCountsResource
+type SpaceCountsResource struct {
+	Total       int64 `json:"total"`
+	NeedsAction int64 `json:"needsAction"`
+	Running     int64 `json:"running"`
+}
+
+// GetTotal returns the value of Total.
+func (s *SpaceCountsResource) GetTotal() int64 {
+	return s.Total
+}
+
+// GetNeedsAction returns the value of NeedsAction.
+func (s *SpaceCountsResource) GetNeedsAction() int64 {
+	return s.NeedsAction
+}
+
+// GetRunning returns the value of Running.
+func (s *SpaceCountsResource) GetRunning() int64 {
+	return s.Running
+}
+
+// SetTotal sets the value of Total.
+func (s *SpaceCountsResource) SetTotal(val int64) {
+	s.Total = val
+}
+
+// SetNeedsAction sets the value of NeedsAction.
+func (s *SpaceCountsResource) SetNeedsAction(val int64) {
+	s.NeedsAction = val
+}
+
+// SetRunning sets the value of Running.
+func (s *SpaceCountsResource) SetRunning(val int64) {
+	s.Running = val
+}
+
+// Ref: #/components/schemas/SpaceListResponseBody
+type SpaceListResponseBody struct {
+	Spaces []SpaceResource `json:"spaces"`
+}
+
+// GetSpaces returns the value of Spaces.
+func (s *SpaceListResponseBody) GetSpaces() []SpaceResource {
+	return s.Spaces
+}
+
+// SetSpaces sets the value of Spaces.
+func (s *SpaceListResponseBody) SetSpaces(val []SpaceResource) {
+	s.Spaces = val
+}
+
+// Controls which memories conversations in this space read and write. `shared` uses account shared
+// memories; `isolated` uses space-local memories without inheriting account memories. The inbox is
+// always `shared`.
+// Ref: #/components/schemas/SpaceMemoryScope
+type SpaceMemoryScope string
+
+const (
+	SpaceMemoryScopeShared   SpaceMemoryScope = "shared"
+	SpaceMemoryScopeIsolated SpaceMemoryScope = "isolated"
+)
+
+// AllValues returns all SpaceMemoryScope values.
+func (SpaceMemoryScope) AllValues() []SpaceMemoryScope {
+	return []SpaceMemoryScope{
+		SpaceMemoryScopeShared,
+		SpaceMemoryScopeIsolated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SpaceMemoryScope) MarshalText() ([]byte, error) {
+	switch s {
+	case SpaceMemoryScopeShared:
+		return []byte(s), nil
+	case SpaceMemoryScopeIsolated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SpaceMemoryScope) UnmarshalText(data []byte) error {
+	switch SpaceMemoryScope(data) {
+	case SpaceMemoryScopeShared:
+		*s = SpaceMemoryScopeShared
+		return nil
+	case SpaceMemoryScopeIsolated:
+		*s = SpaceMemoryScopeIsolated
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SpaceResource
+type SpaceResource struct {
+	ID string `json:"id"`
+	// `inbox` holds the conversations nobody filed. Each account has one.
+	Type         SpaceResourceType   `json:"type"`
+	Name         string              `json:"name"`
+	MemoryScope  SpaceMemoryScope    `json:"memoryScope"`
+	Counts       SpaceCountsResource `json:"counts"`
+	OrderVersion int64               `json:"orderVersion"`
+	CreatedAt    time.Time           `json:"createdAt"`
+	UpdatedAt    time.Time           `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SpaceResource) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SpaceResource) GetType() SpaceResourceType {
+	return s.Type
+}
+
+// GetName returns the value of Name.
+func (s *SpaceResource) GetName() string {
+	return s.Name
+}
+
+// GetMemoryScope returns the value of MemoryScope.
+func (s *SpaceResource) GetMemoryScope() SpaceMemoryScope {
+	return s.MemoryScope
+}
+
+// GetCounts returns the value of Counts.
+func (s *SpaceResource) GetCounts() SpaceCountsResource {
+	return s.Counts
+}
+
+// GetOrderVersion returns the value of OrderVersion.
+func (s *SpaceResource) GetOrderVersion() int64 {
+	return s.OrderVersion
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SpaceResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SpaceResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SpaceResource) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SpaceResource) SetType(val SpaceResourceType) {
+	s.Type = val
+}
+
+// SetName sets the value of Name.
+func (s *SpaceResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetMemoryScope sets the value of MemoryScope.
+func (s *SpaceResource) SetMemoryScope(val SpaceMemoryScope) {
+	s.MemoryScope = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *SpaceResource) SetCounts(val SpaceCountsResource) {
+	s.Counts = val
+}
+
+// SetOrderVersion sets the value of OrderVersion.
+func (s *SpaceResource) SetOrderVersion(val int64) {
+	s.OrderVersion = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SpaceResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SpaceResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// `inbox` holds the conversations nobody filed. Each account has one.
+type SpaceResourceType string
+
+const (
+	SpaceResourceTypeInbox  SpaceResourceType = "inbox"
+	SpaceResourceTypeCustom SpaceResourceType = "custom"
+)
+
+// AllValues returns all SpaceResourceType values.
+func (SpaceResourceType) AllValues() []SpaceResourceType {
+	return []SpaceResourceType{
+		SpaceResourceTypeInbox,
+		SpaceResourceTypeCustom,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SpaceResourceType) MarshalText() ([]byte, error) {
+	switch s {
+	case SpaceResourceTypeInbox:
+		return []byte(s), nil
+	case SpaceResourceTypeCustom:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SpaceResourceType) UnmarshalText(data []byte) error {
+	switch SpaceResourceType(data) {
+	case SpaceResourceTypeInbox:
+		*s = SpaceResourceTypeInbox
+		return nil
+	case SpaceResourceTypeCustom:
+		*s = SpaceResourceTypeCustom
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Read-only execution step maintained by the assistant inside a conversation.
 // Ref: #/components/schemas/StepResource
 type StepResource struct {
 	ID    string `json:"id"`
@@ -18085,12 +10944,24 @@ type StopThreadCommandNoContent struct{}
 
 // Ref: #/components/schemas/StopThreadCommandRequestBody
 type StopThreadCommandRequestBody struct {
+	// Optional project owning the Fleet machine hosting this command.
+	ProjectId OptNilString `json:"projectId"`
 	MachineId OptNilString `json:"machineId"`
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *StopThreadCommandRequestBody) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetMachineId returns the value of MachineId.
 func (s *StopThreadCommandRequestBody) GetMachineId() OptNilString {
 	return s.MachineId
+}
+
+// SetProjectId sets the value of ProjectId.
+func (s *StopThreadCommandRequestBody) SetProjectId(val OptNilString) {
+	s.ProjectId = val
 }
 
 // SetMachineId sets the value of MachineId.
@@ -18281,43 +11152,6 @@ func (s *SubagentSummaryResourcePendingActionType) UnmarshalText(data []byte) er
 	}
 }
 
-// Ref: #/components/schemas/SubmitFormRequestBody
-type SubmitFormRequestBody struct {
-	Values SubmitFormRequestBodyValues `json:"values"`
-	Note   OptNilString                `json:"note"`
-}
-
-// GetValues returns the value of Values.
-func (s *SubmitFormRequestBody) GetValues() SubmitFormRequestBodyValues {
-	return s.Values
-}
-
-// GetNote returns the value of Note.
-func (s *SubmitFormRequestBody) GetNote() OptNilString {
-	return s.Note
-}
-
-// SetValues sets the value of Values.
-func (s *SubmitFormRequestBody) SetValues(val SubmitFormRequestBodyValues) {
-	s.Values = val
-}
-
-// SetNote sets the value of Note.
-func (s *SubmitFormRequestBody) SetNote(val OptNilString) {
-	s.Note = val
-}
-
-type SubmitFormRequestBodyValues map[string]jx.Raw
-
-func (s *SubmitFormRequestBodyValues) init() SubmitFormRequestBodyValues {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
 // Ref: #/components/schemas/SubmitSecretInputRequestBody
 type SubmitSecretInputRequestBody struct {
 	// Set true when the person chooses to skip or decline providing the credential.
@@ -18372,581 +11206,6 @@ func (s *SubmitSecretInputRequestBody) SetFieldKeys(val []string) {
 // SubmitToolResultNoContent is response for SubmitToolResult operation.
 type SubmitToolResultNoContent struct{}
 
-// Ref: #/components/schemas/SubmitWorkflowRunRequestBody
-type SubmitWorkflowRunRequestBody struct {
-	// Workflow id or slug.
-	Workflow         string                             `json:"workflow"`
-	ExpectedRevision int64                              `json:"expectedRevision"`
-	Title            OptString                          `json:"title"`
-	ExternalRef      OptNilString                       `json:"externalRef"`
-	NotifyPolicy     OptWorkflowNotifyPolicy            `json:"notifyPolicy"`
-	SourceThreadId   OptNilString                       `json:"sourceThreadId"`
-	Inputs           SubmitWorkflowRunRequestBodyInputs `json:"inputs"`
-}
-
-// GetWorkflow returns the value of Workflow.
-func (s *SubmitWorkflowRunRequestBody) GetWorkflow() string {
-	return s.Workflow
-}
-
-// GetExpectedRevision returns the value of ExpectedRevision.
-func (s *SubmitWorkflowRunRequestBody) GetExpectedRevision() int64 {
-	return s.ExpectedRevision
-}
-
-// GetTitle returns the value of Title.
-func (s *SubmitWorkflowRunRequestBody) GetTitle() OptString {
-	return s.Title
-}
-
-// GetExternalRef returns the value of ExternalRef.
-func (s *SubmitWorkflowRunRequestBody) GetExternalRef() OptNilString {
-	return s.ExternalRef
-}
-
-// GetNotifyPolicy returns the value of NotifyPolicy.
-func (s *SubmitWorkflowRunRequestBody) GetNotifyPolicy() OptWorkflowNotifyPolicy {
-	return s.NotifyPolicy
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *SubmitWorkflowRunRequestBody) GetSourceThreadId() OptNilString {
-	return s.SourceThreadId
-}
-
-// GetInputs returns the value of Inputs.
-func (s *SubmitWorkflowRunRequestBody) GetInputs() SubmitWorkflowRunRequestBodyInputs {
-	return s.Inputs
-}
-
-// SetWorkflow sets the value of Workflow.
-func (s *SubmitWorkflowRunRequestBody) SetWorkflow(val string) {
-	s.Workflow = val
-}
-
-// SetExpectedRevision sets the value of ExpectedRevision.
-func (s *SubmitWorkflowRunRequestBody) SetExpectedRevision(val int64) {
-	s.ExpectedRevision = val
-}
-
-// SetTitle sets the value of Title.
-func (s *SubmitWorkflowRunRequestBody) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetExternalRef sets the value of ExternalRef.
-func (s *SubmitWorkflowRunRequestBody) SetExternalRef(val OptNilString) {
-	s.ExternalRef = val
-}
-
-// SetNotifyPolicy sets the value of NotifyPolicy.
-func (s *SubmitWorkflowRunRequestBody) SetNotifyPolicy(val OptWorkflowNotifyPolicy) {
-	s.NotifyPolicy = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *SubmitWorkflowRunRequestBody) SetSourceThreadId(val OptNilString) {
-	s.SourceThreadId = val
-}
-
-// SetInputs sets the value of Inputs.
-func (s *SubmitWorkflowRunRequestBody) SetInputs(val SubmitWorkflowRunRequestBodyInputs) {
-	s.Inputs = val
-}
-
-type SubmitWorkflowRunRequestBodyInputs map[string]jx.Raw
-
-func (s *SubmitWorkflowRunRequestBodyInputs) init() SubmitWorkflowRunRequestBodyInputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/TaskCountsResource
-type TaskCountsResource struct {
-	Total      int64 `json:"total"`
-	Pending    int64 `json:"pending"`
-	InProgress int64 `json:"inProgress"`
-	Blocked    int64 `json:"blocked"`
-	Completed  int64 `json:"completed"`
-	Canceled   int64 `json:"canceled"`
-}
-
-// GetTotal returns the value of Total.
-func (s *TaskCountsResource) GetTotal() int64 {
-	return s.Total
-}
-
-// GetPending returns the value of Pending.
-func (s *TaskCountsResource) GetPending() int64 {
-	return s.Pending
-}
-
-// GetInProgress returns the value of InProgress.
-func (s *TaskCountsResource) GetInProgress() int64 {
-	return s.InProgress
-}
-
-// GetBlocked returns the value of Blocked.
-func (s *TaskCountsResource) GetBlocked() int64 {
-	return s.Blocked
-}
-
-// GetCompleted returns the value of Completed.
-func (s *TaskCountsResource) GetCompleted() int64 {
-	return s.Completed
-}
-
-// GetCanceled returns the value of Canceled.
-func (s *TaskCountsResource) GetCanceled() int64 {
-	return s.Canceled
-}
-
-// SetTotal sets the value of Total.
-func (s *TaskCountsResource) SetTotal(val int64) {
-	s.Total = val
-}
-
-// SetPending sets the value of Pending.
-func (s *TaskCountsResource) SetPending(val int64) {
-	s.Pending = val
-}
-
-// SetInProgress sets the value of InProgress.
-func (s *TaskCountsResource) SetInProgress(val int64) {
-	s.InProgress = val
-}
-
-// SetBlocked sets the value of Blocked.
-func (s *TaskCountsResource) SetBlocked(val int64) {
-	s.Blocked = val
-}
-
-// SetCompleted sets the value of Completed.
-func (s *TaskCountsResource) SetCompleted(val int64) {
-	s.Completed = val
-}
-
-// SetCanceled sets the value of Canceled.
-func (s *TaskCountsResource) SetCanceled(val int64) {
-	s.Canceled = val
-}
-
-// Ref: #/components/schemas/TaskListResponseBody
-type TaskListResponseBody struct {
-	Tasks      []TaskResource        `json:"tasks"`
-	NextCursor NilString             `json:"nextCursor"`
-	Counts     NilTaskCountsResource `json:"counts"`
-}
-
-// GetTasks returns the value of Tasks.
-func (s *TaskListResponseBody) GetTasks() []TaskResource {
-	return s.Tasks
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *TaskListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// GetCounts returns the value of Counts.
-func (s *TaskListResponseBody) GetCounts() NilTaskCountsResource {
-	return s.Counts
-}
-
-// SetTasks sets the value of Tasks.
-func (s *TaskListResponseBody) SetTasks(val []TaskResource) {
-	s.Tasks = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *TaskListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// SetCounts sets the value of Counts.
-func (s *TaskListResponseBody) SetCounts(val NilTaskCountsResource) {
-	s.Counts = val
-}
-
-// Ref: #/components/schemas/TaskPriority
-type TaskPriority string
-
-const (
-	TaskPriorityLow    TaskPriority = "low"
-	TaskPriorityMedium TaskPriority = "medium"
-	TaskPriorityHigh   TaskPriority = "high"
-	TaskPriorityUrgent TaskPriority = "urgent"
-)
-
-// AllValues returns all TaskPriority values.
-func (TaskPriority) AllValues() []TaskPriority {
-	return []TaskPriority{
-		TaskPriorityLow,
-		TaskPriorityMedium,
-		TaskPriorityHigh,
-		TaskPriorityUrgent,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TaskPriority) MarshalText() ([]byte, error) {
-	switch s {
-	case TaskPriorityLow:
-		return []byte(s), nil
-	case TaskPriorityMedium:
-		return []byte(s), nil
-	case TaskPriorityHigh:
-		return []byte(s), nil
-	case TaskPriorityUrgent:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TaskPriority) UnmarshalText(data []byte) error {
-	switch TaskPriority(data) {
-	case TaskPriorityLow:
-		*s = TaskPriorityLow
-		return nil
-	case TaskPriorityMedium:
-		*s = TaskPriorityMedium
-		return nil
-	case TaskPriorityHigh:
-		*s = TaskPriorityHigh
-		return nil
-	case TaskPriorityUrgent:
-		*s = TaskPriorityUrgent
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/TaskResource
-type TaskResource struct {
-	ID          string       `json:"id"`
-	Title       string       `json:"title"`
-	Description string       `json:"description"`
-	Status      TaskStatus   `json:"status"`
-	Priority    TaskPriority `json:"priority"`
-	Ordinal     int64        `json:"ordinal"`
-	ParentId    NilString    `json:"parentId"`
-	// Optional linked actionable plan id.
-	PlanId   NilString `json:"planId"`
-	ThreadId NilString `json:"threadId"`
-	// IAM user id responsible for this task (personal account, agent service account, or group lead
-	// service account).
-	AssigneeId NilString `json:"assigneeId"`
-	// IAM user id that created this task.
-	CreatedBy         NilString   `json:"createdBy"`
-	CreatedFromItemId NilString   `json:"createdFromItemId"`
-	DueAt             NilDateTime `json:"dueAt"`
-	// Ordered read-only execution steps maintained by the assigned agent.
-	Steps       []StepResource            `json:"steps"`
-	Subtasks    TaskSubtaskCountsResource `json:"subtasks"`
-	CompletedAt NilDateTime               `json:"completedAt"`
-	CreatedAt   time.Time                 `json:"createdAt"`
-	UpdatedAt   time.Time                 `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *TaskResource) GetID() string {
-	return s.ID
-}
-
-// GetTitle returns the value of Title.
-func (s *TaskResource) GetTitle() string {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *TaskResource) GetDescription() string {
-	return s.Description
-}
-
-// GetStatus returns the value of Status.
-func (s *TaskResource) GetStatus() TaskStatus {
-	return s.Status
-}
-
-// GetPriority returns the value of Priority.
-func (s *TaskResource) GetPriority() TaskPriority {
-	return s.Priority
-}
-
-// GetOrdinal returns the value of Ordinal.
-func (s *TaskResource) GetOrdinal() int64 {
-	return s.Ordinal
-}
-
-// GetParentId returns the value of ParentId.
-func (s *TaskResource) GetParentId() NilString {
-	return s.ParentId
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *TaskResource) GetPlanId() NilString {
-	return s.PlanId
-}
-
-// GetThreadId returns the value of ThreadId.
-func (s *TaskResource) GetThreadId() NilString {
-	return s.ThreadId
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *TaskResource) GetAssigneeId() NilString {
-	return s.AssigneeId
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *TaskResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetCreatedFromItemId returns the value of CreatedFromItemId.
-func (s *TaskResource) GetCreatedFromItemId() NilString {
-	return s.CreatedFromItemId
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *TaskResource) GetDueAt() NilDateTime {
-	return s.DueAt
-}
-
-// GetSteps returns the value of Steps.
-func (s *TaskResource) GetSteps() []StepResource {
-	return s.Steps
-}
-
-// GetSubtasks returns the value of Subtasks.
-func (s *TaskResource) GetSubtasks() TaskSubtaskCountsResource {
-	return s.Subtasks
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *TaskResource) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *TaskResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *TaskResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *TaskResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetTitle sets the value of Title.
-func (s *TaskResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *TaskResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetStatus sets the value of Status.
-func (s *TaskResource) SetStatus(val TaskStatus) {
-	s.Status = val
-}
-
-// SetPriority sets the value of Priority.
-func (s *TaskResource) SetPriority(val TaskPriority) {
-	s.Priority = val
-}
-
-// SetOrdinal sets the value of Ordinal.
-func (s *TaskResource) SetOrdinal(val int64) {
-	s.Ordinal = val
-}
-
-// SetParentId sets the value of ParentId.
-func (s *TaskResource) SetParentId(val NilString) {
-	s.ParentId = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *TaskResource) SetPlanId(val NilString) {
-	s.PlanId = val
-}
-
-// SetThreadId sets the value of ThreadId.
-func (s *TaskResource) SetThreadId(val NilString) {
-	s.ThreadId = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *TaskResource) SetAssigneeId(val NilString) {
-	s.AssigneeId = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *TaskResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetCreatedFromItemId sets the value of CreatedFromItemId.
-func (s *TaskResource) SetCreatedFromItemId(val NilString) {
-	s.CreatedFromItemId = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *TaskResource) SetDueAt(val NilDateTime) {
-	s.DueAt = val
-}
-
-// SetSteps sets the value of Steps.
-func (s *TaskResource) SetSteps(val []StepResource) {
-	s.Steps = val
-}
-
-// SetSubtasks sets the value of Subtasks.
-func (s *TaskResource) SetSubtasks(val TaskSubtaskCountsResource) {
-	s.Subtasks = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *TaskResource) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *TaskResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *TaskResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/TaskStatus
-type TaskStatus string
-
-const (
-	TaskStatusPending    TaskStatus = "pending"
-	TaskStatusInProgress TaskStatus = "in_progress"
-	TaskStatusBlocked    TaskStatus = "blocked"
-	TaskStatusCompleted  TaskStatus = "completed"
-	TaskStatusCanceled   TaskStatus = "canceled"
-)
-
-// AllValues returns all TaskStatus values.
-func (TaskStatus) AllValues() []TaskStatus {
-	return []TaskStatus{
-		TaskStatusPending,
-		TaskStatusInProgress,
-		TaskStatusBlocked,
-		TaskStatusCompleted,
-		TaskStatusCanceled,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TaskStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case TaskStatusPending:
-		return []byte(s), nil
-	case TaskStatusInProgress:
-		return []byte(s), nil
-	case TaskStatusBlocked:
-		return []byte(s), nil
-	case TaskStatusCompleted:
-		return []byte(s), nil
-	case TaskStatusCanceled:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TaskStatus) UnmarshalText(data []byte) error {
-	switch TaskStatus(data) {
-	case TaskStatusPending:
-		*s = TaskStatusPending
-		return nil
-	case TaskStatusInProgress:
-		*s = TaskStatusInProgress
-		return nil
-	case TaskStatusBlocked:
-		*s = TaskStatusBlocked
-		return nil
-	case TaskStatusCompleted:
-		*s = TaskStatusCompleted
-		return nil
-	case TaskStatusCanceled:
-		*s = TaskStatusCanceled
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Rollup counts of direct subtasks (`parentId == task.id`).
-// Ref: #/components/schemas/TaskSubtaskCountsResource
-type TaskSubtaskCountsResource struct {
-	Total      int64 `json:"total"`
-	Completed  int64 `json:"completed"`
-	InProgress int64 `json:"inProgress"`
-	Blocked    int64 `json:"blocked"`
-}
-
-// GetTotal returns the value of Total.
-func (s *TaskSubtaskCountsResource) GetTotal() int64 {
-	return s.Total
-}
-
-// GetCompleted returns the value of Completed.
-func (s *TaskSubtaskCountsResource) GetCompleted() int64 {
-	return s.Completed
-}
-
-// GetInProgress returns the value of InProgress.
-func (s *TaskSubtaskCountsResource) GetInProgress() int64 {
-	return s.InProgress
-}
-
-// GetBlocked returns the value of Blocked.
-func (s *TaskSubtaskCountsResource) GetBlocked() int64 {
-	return s.Blocked
-}
-
-// SetTotal sets the value of Total.
-func (s *TaskSubtaskCountsResource) SetTotal(val int64) {
-	s.Total = val
-}
-
-// SetCompleted sets the value of Completed.
-func (s *TaskSubtaskCountsResource) SetCompleted(val int64) {
-	s.Completed = val
-}
-
-// SetInProgress sets the value of InProgress.
-func (s *TaskSubtaskCountsResource) SetInProgress(val int64) {
-	s.InProgress = val
-}
-
-// SetBlocked sets the value of Blocked.
-func (s *TaskSubtaskCountsResource) SetBlocked(val int64) {
-	s.Blocked = val
-}
-
 // Ref: #/components/schemas/ThreadCommandListResponseBody
 type ThreadCommandListResponseBody struct {
 	Commands []ThreadCommandResource `json:"commands"`
@@ -18964,7 +11223,9 @@ func (s *ThreadCommandListResponseBody) SetCommands(val []ThreadCommandResource)
 
 // Ref: #/components/schemas/ThreadCommandResource
 type ThreadCommandResource struct {
-	CommandId        string                     `json:"commandId"`
+	CommandId string `json:"commandId"`
+	// Project owning the Fleet machine hosting this command, if any.
+	ProjectId        OptNilString               `json:"projectId"`
 	MachineId        string                     `json:"machineId"`
 	ItemId           NilString                  `json:"itemId"`
 	Command          string                     `json:"command"`
@@ -18986,6 +11247,11 @@ type ThreadCommandResource struct {
 // GetCommandId returns the value of CommandId.
 func (s *ThreadCommandResource) GetCommandId() string {
 	return s.CommandId
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *ThreadCommandResource) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetMachineId returns the value of MachineId.
@@ -19061,6 +11327,11 @@ func (s *ThreadCommandResource) GetOutputLines() int64 {
 // SetCommandId sets the value of CommandId.
 func (s *ThreadCommandResource) SetCommandId(val string) {
 	s.CommandId = val
+}
+
+// SetProjectId sets the value of ProjectId.
+func (s *ThreadCommandResource) SetProjectId(val OptNilString) {
+	s.ProjectId = val
 }
 
 // SetMachineId sets the value of MachineId.
@@ -19239,8 +11510,8 @@ type ThreadItemListResponseBody struct {
 	// Messages waiting for the assistant, in the order they were sent. Empty unless the window reaches the
 	// end.
 	Queued []ThreadItemResource `json:"queued"`
-	// Subscribe to the conversation on /api/v1/realtime from this cursor to receive what is written after
-	// this window. Null unless the window reaches the end.
+	// Resume cursor for live EventBus updates (`assistant.thread.frame`) written after this window. Null
+	// unless the window reaches the end.
 	StreamCursor NilString `json:"streamCursor"`
 }
 
@@ -19332,11 +11603,9 @@ type ThreadItemResource struct {
 	// Who wrote an `external_message`. Null for other items.
 	Source NilItemSourceResource `json:"source"`
 	// Structured relational provenance for cross-delivered items (such as messages sent by a parent
-	// conversation, subagent, project agent, personal companion AI, or task notification). Omitted or null
-	// for ordinary in-conversation items.
+	// conversation, subagent, schedule, trigger, channel, or mail). Omitted or null for ordinary
+	// in-conversation items.
 	Origin OptNilItemOriginResource `json:"origin"`
-	// The project member who sent a `user_message`. Null for other items.
-	AuthorUserId NilString `json:"authorUserId"`
 	// The Canopy model that produced this item. Null for messages a person or another source sent.
 	ModelId NilString `json:"modelId"`
 	// How long the reasoning or the tool call took. Null while it runs and for other items.
@@ -19399,11 +11668,6 @@ func (s *ThreadItemResource) GetSource() NilItemSourceResource {
 // GetOrigin returns the value of Origin.
 func (s *ThreadItemResource) GetOrigin() OptNilItemOriginResource {
 	return s.Origin
-}
-
-// GetAuthorUserId returns the value of AuthorUserId.
-func (s *ThreadItemResource) GetAuthorUserId() NilString {
-	return s.AuthorUserId
 }
 
 // GetModelId returns the value of ModelId.
@@ -19484,11 +11748,6 @@ func (s *ThreadItemResource) SetSource(val NilItemSourceResource) {
 // SetOrigin sets the value of Origin.
 func (s *ThreadItemResource) SetOrigin(val OptNilItemOriginResource) {
 	s.Origin = val
-}
-
-// SetAuthorUserId sets the value of AuthorUserId.
-func (s *ThreadItemResource) SetAuthorUserId(val NilString) {
-	s.AuthorUserId = val
 }
 
 // SetModelId sets the value of ModelId.
@@ -19847,17 +12106,12 @@ func (s *ThreadMessageResource) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
 }
 
-// A conversation with an agent. The main conversation and its subagents have the same shape; `role`
-// tells them apart.
+// A conversation with the assistant. The main conversation and its subagents have the same shape;
+// `role` tells them apart.
 // Ref: #/components/schemas/ThreadResource
 type ThreadResource struct {
 	ID string `json:"id"`
-	// True when this is the caller's sole permanent personal companion conversation ("随行助手") in
-	// this project.
-	IsCompanion bool `json:"isCompanion"`
-	// The project agent this conversation belongs to. Null for personal conversations.
-	AgentId NilString `json:"agentId"`
-	// `main` for a conversation with a person, `subagent` for one started by another agent.
+	// `main` for a conversation with a person, `subagent` for one started by another thread.
 	Role ThreadResourceRole `json:"role"`
 	// The conversation that started this subagent. Null for main conversations.
 	ParentId NilString `json:"parentId"`
@@ -19865,18 +12119,21 @@ type ThreadResource struct {
 	SubagentName NilString `json:"subagentName"`
 	// Null until the conversation has a name.
 	Title NilString `json:"title"`
+	// The space that holds this conversation. Null for subagents, which are not filed.
+	SpaceId NilString `json:"spaceId"`
+	// The version of this conversation's place in its space. Pass it as `expectedVersion` when moving it.
+	OrderVersion int64 `json:"orderVersion"`
 	// The Canopy model the next model request uses.
 	ModelId string `json:"modelId"`
 	// Null when the model does not reason.
 	ReasoningEffort NilReasoningEffort `json:"reasoningEffort"`
-	Mode            CollaborationMode  `json:"mode"`
 	ApprovalMode    ApprovalMode       `json:"approvalMode"`
 	Status          ThreadStatus       `json:"status"`
 	// What the assistant is doing right now, for example "Reading nginx.conf". Null when idle.
 	Activity NilString `json:"activity"`
 	// The beginning of the assistant's latest message.
 	RecentMessage NilString `json:"recentMessage"`
-	// Live progress over active execution steps or assigned tasks in this conversation.
+	// Live progress over active execution steps in this conversation.
 	TaskSummary ThreadTaskSummaryResource `json:"taskSummary"`
 	// Ordered read-only execution steps maintained by the assistant for ad-hoc work in this conversation.
 	Steps []StepResource `json:"steps"`
@@ -19903,16 +12160,6 @@ func (s *ThreadResource) GetID() string {
 	return s.ID
 }
 
-// GetIsCompanion returns the value of IsCompanion.
-func (s *ThreadResource) GetIsCompanion() bool {
-	return s.IsCompanion
-}
-
-// GetAgentId returns the value of AgentId.
-func (s *ThreadResource) GetAgentId() NilString {
-	return s.AgentId
-}
-
 // GetRole returns the value of Role.
 func (s *ThreadResource) GetRole() ThreadResourceRole {
 	return s.Role
@@ -19933,6 +12180,16 @@ func (s *ThreadResource) GetTitle() NilString {
 	return s.Title
 }
 
+// GetSpaceId returns the value of SpaceId.
+func (s *ThreadResource) GetSpaceId() NilString {
+	return s.SpaceId
+}
+
+// GetOrderVersion returns the value of OrderVersion.
+func (s *ThreadResource) GetOrderVersion() int64 {
+	return s.OrderVersion
+}
+
 // GetModelId returns the value of ModelId.
 func (s *ThreadResource) GetModelId() string {
 	return s.ModelId
@@ -19941,11 +12198,6 @@ func (s *ThreadResource) GetModelId() string {
 // GetReasoningEffort returns the value of ReasoningEffort.
 func (s *ThreadResource) GetReasoningEffort() NilReasoningEffort {
 	return s.ReasoningEffort
-}
-
-// GetMode returns the value of Mode.
-func (s *ThreadResource) GetMode() CollaborationMode {
-	return s.Mode
 }
 
 // GetApprovalMode returns the value of ApprovalMode.
@@ -20033,16 +12285,6 @@ func (s *ThreadResource) SetID(val string) {
 	s.ID = val
 }
 
-// SetIsCompanion sets the value of IsCompanion.
-func (s *ThreadResource) SetIsCompanion(val bool) {
-	s.IsCompanion = val
-}
-
-// SetAgentId sets the value of AgentId.
-func (s *ThreadResource) SetAgentId(val NilString) {
-	s.AgentId = val
-}
-
 // SetRole sets the value of Role.
 func (s *ThreadResource) SetRole(val ThreadResourceRole) {
 	s.Role = val
@@ -20063,6 +12305,16 @@ func (s *ThreadResource) SetTitle(val NilString) {
 	s.Title = val
 }
 
+// SetSpaceId sets the value of SpaceId.
+func (s *ThreadResource) SetSpaceId(val NilString) {
+	s.SpaceId = val
+}
+
+// SetOrderVersion sets the value of OrderVersion.
+func (s *ThreadResource) SetOrderVersion(val int64) {
+	s.OrderVersion = val
+}
+
 // SetModelId sets the value of ModelId.
 func (s *ThreadResource) SetModelId(val string) {
 	s.ModelId = val
@@ -20071,11 +12323,6 @@ func (s *ThreadResource) SetModelId(val string) {
 // SetReasoningEffort sets the value of ReasoningEffort.
 func (s *ThreadResource) SetReasoningEffort(val NilReasoningEffort) {
 	s.ReasoningEffort = val
-}
-
-// SetMode sets the value of Mode.
-func (s *ThreadResource) SetMode(val CollaborationMode) {
-	s.Mode = val
 }
 
 // SetApprovalMode sets the value of ApprovalMode.
@@ -20158,7 +12405,7 @@ func (s *ThreadResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
 }
 
-// `main` for a conversation with a person, `subagent` for one started by another agent.
+// `main` for a conversation with a person, `subagent` for one started by another thread.
 type ThreadResourceRole string
 
 const (
@@ -20200,8 +12447,8 @@ func (s *ThreadResourceRole) UnmarshalText(data []byte) error {
 	}
 }
 
-// What the thread is doing. `waiting` is waiting for subagents or tasks it started;
-// `awaiting_approval` and `awaiting_input` wait for a person.
+// What the thread is doing. `waiting` is waiting for subagents it started; `awaiting_approval` and
+// `awaiting_input` wait for a person.
 // Ref: #/components/schemas/ThreadStatus
 type ThreadStatus string
 
@@ -20277,8 +12524,8 @@ type ThreadTaskSummaryResource struct {
 	Total      int64 `json:"total"`
 	Completed  int64 `json:"completed"`
 	InProgress int64 `json:"inProgress"`
-	// Present-participle or title of the current `in_progress` step or task in this conversation. Null
-	// when none is active.
+	// Present-participle or title of the current `in_progress` step in this conversation. Null when none
+	// is active.
 	ActiveTitle NilString `json:"activeTitle"`
 }
 
@@ -20365,7 +12612,6 @@ type ThreadTurnResource struct {
 	Preview         NilString          `json:"preview"`
 	ModelId         string             `json:"modelId"`
 	ReasoningEffort NilReasoningEffort `json:"reasoningEffort"`
-	Mode            CollaborationMode  `json:"mode"`
 	ApprovalMode    ApprovalMode       `json:"approvalMode"`
 	// Whether this turn captured remote host file snapshots that can be rolled back during revert.
 	RewindAvailable bool `json:"rewindAvailable"`
@@ -20435,11 +12681,6 @@ func (s *ThreadTurnResource) GetModelId() string {
 // GetReasoningEffort returns the value of ReasoningEffort.
 func (s *ThreadTurnResource) GetReasoningEffort() NilReasoningEffort {
 	return s.ReasoningEffort
-}
-
-// GetMode returns the value of Mode.
-func (s *ThreadTurnResource) GetMode() CollaborationMode {
-	return s.Mode
 }
 
 // GetApprovalMode returns the value of ApprovalMode.
@@ -20540,11 +12781,6 @@ func (s *ThreadTurnResource) SetModelId(val string) {
 // SetReasoningEffort sets the value of ReasoningEffort.
 func (s *ThreadTurnResource) SetReasoningEffort(val NilReasoningEffort) {
 	s.ReasoningEffort = val
-}
-
-// SetMode sets the value of Mode.
-func (s *ThreadTurnResource) SetMode(val CollaborationMode) {
-	s.Mode = val
 }
 
 // SetApprovalMode sets the value of ApprovalMode.
@@ -20699,9 +12935,6 @@ type ToolCallResource struct {
 	// Files produced or returned by this tool call (such as generated images, synthesized speech, or
 	// visual captures).
 	ContentFiles []FileResource `json:"contentFiles"`
-	// Actionable project plan created or updated by this tool call (`plan__create` / `plan__edit` /
-	// `plan__exit`), if any.
-	Plan NilPlanResource `json:"plan"`
 }
 
 // GetNamespace returns the value of Namespace.
@@ -20809,11 +13042,6 @@ func (s *ToolCallResource) GetContentFiles() []FileResource {
 	return s.ContentFiles
 }
 
-// GetPlan returns the value of Plan.
-func (s *ToolCallResource) GetPlan() NilPlanResource {
-	return s.Plan
-}
-
 // SetNamespace sets the value of Namespace.
 func (s *ToolCallResource) SetNamespace(val string) {
 	s.Namespace = val
@@ -20917,11 +13145,6 @@ func (s *ToolCallResource) SetCommandBackgrounded(val NilBool) {
 // SetContentFiles sets the value of ContentFiles.
 func (s *ToolCallResource) SetContentFiles(val []FileResource) {
 	s.ContentFiles = val
-}
-
-// SetPlan sets the value of Plan.
-func (s *ToolCallResource) SetPlan(val NilPlanResource) {
-	s.Plan = val
 }
 
 // The answers given so far, by question id. Null for other calls.
@@ -21230,8 +13453,9 @@ func (s *TriggerListResponseBody) SetNextCursor(val NilString) {
 
 // Ref: #/components/schemas/TriggerResource
 type TriggerResource struct {
-	ID              string                `json:"id"`
-	AgentId         NilString             `json:"agentId"`
+	ID string `json:"id"`
+	// Project whose EventBus this trigger watches. Null for account-level events.
+	ProjectId       OptNilString          `json:"projectId"`
 	ThreadId        string                `json:"threadId"`
 	Name            string                `json:"name"`
 	Status          TriggerStatus         `json:"status"`
@@ -21250,9 +13474,9 @@ func (s *TriggerResource) GetID() string {
 	return s.ID
 }
 
-// GetAgentId returns the value of AgentId.
-func (s *TriggerResource) GetAgentId() NilString {
-	return s.AgentId
+// GetProjectId returns the value of ProjectId.
+func (s *TriggerResource) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetThreadId returns the value of ThreadId.
@@ -21315,9 +13539,9 @@ func (s *TriggerResource) SetID(val string) {
 	s.ID = val
 }
 
-// SetAgentId sets the value of AgentId.
-func (s *TriggerResource) SetAgentId(val NilString) {
-	s.AgentId = val
+// SetProjectId sets the value of ProjectId.
+func (s *TriggerResource) SetProjectId(val OptNilString) {
+	s.ProjectId = val
 }
 
 // SetThreadId sets the value of ThreadId.
@@ -21913,181 +14137,6 @@ func (s *TurnType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/UpdateAgentRequestBody
-type UpdateAgentRequestBody struct {
-	// Move this agent to another group (id or slug), or pass null to ungroup it.
-	GroupId                OptNilString          `json:"groupId"`
-	Slug                   OptString             `json:"slug"`
-	Name                   OptString             `json:"name"`
-	Description            OptString             `json:"description"`
-	Instructions           OptString             `json:"instructions"`
-	Runtime                OptAgentRuntime       `json:"runtime"`
-	ModelId                OptString             `json:"modelId"`
-	ReasoningEffort        OptNilReasoningEffort `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
-	WebhookEnabled         OptBool               `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
-	// Replace disabled built-in toolsets (`[]` re-enables all built-in toolsets).
-	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *UpdateAgentRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *UpdateAgentRequestBody) GetSlug() OptString {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *UpdateAgentRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateAgentRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *UpdateAgentRequestBody) GetInstructions() OptString {
-	return s.Instructions
-}
-
-// GetRuntime returns the value of Runtime.
-func (s *UpdateAgentRequestBody) GetRuntime() OptAgentRuntime {
-	return s.Runtime
-}
-
-// GetModelId returns the value of ModelId.
-func (s *UpdateAgentRequestBody) GetModelId() OptString {
-	return s.ModelId
-}
-
-// GetReasoningEffort returns the value of ReasoningEffort.
-func (s *UpdateAgentRequestBody) GetReasoningEffort() OptNilReasoningEffort {
-	return s.ReasoningEffort
-}
-
-// GetApprovalMode returns the value of ApprovalMode.
-func (s *UpdateAgentRequestBody) GetApprovalMode() OptApprovalMode {
-	return s.ApprovalMode
-}
-
-// GetWebhookEnabled returns the value of WebhookEnabled.
-func (s *UpdateAgentRequestBody) GetWebhookEnabled() OptBool {
-	return s.WebhookEnabled
-}
-
-// GetWebhookDebounceSeconds returns the value of WebhookDebounceSeconds.
-func (s *UpdateAgentRequestBody) GetWebhookDebounceSeconds() OptInt64 {
-	return s.WebhookDebounceSeconds
-}
-
-// GetDisabledToolsets returns the value of DisabledToolsets.
-func (s *UpdateAgentRequestBody) GetDisabledToolsets() []AgentToolset {
-	return s.DisabledToolsets
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *UpdateAgentRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *UpdateAgentRequestBody) SetSlug(val OptString) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateAgentRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateAgentRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *UpdateAgentRequestBody) SetInstructions(val OptString) {
-	s.Instructions = val
-}
-
-// SetRuntime sets the value of Runtime.
-func (s *UpdateAgentRequestBody) SetRuntime(val OptAgentRuntime) {
-	s.Runtime = val
-}
-
-// SetModelId sets the value of ModelId.
-func (s *UpdateAgentRequestBody) SetModelId(val OptString) {
-	s.ModelId = val
-}
-
-// SetReasoningEffort sets the value of ReasoningEffort.
-func (s *UpdateAgentRequestBody) SetReasoningEffort(val OptNilReasoningEffort) {
-	s.ReasoningEffort = val
-}
-
-// SetApprovalMode sets the value of ApprovalMode.
-func (s *UpdateAgentRequestBody) SetApprovalMode(val OptApprovalMode) {
-	s.ApprovalMode = val
-}
-
-// SetWebhookEnabled sets the value of WebhookEnabled.
-func (s *UpdateAgentRequestBody) SetWebhookEnabled(val OptBool) {
-	s.WebhookEnabled = val
-}
-
-// SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
-func (s *UpdateAgentRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
-	s.WebhookDebounceSeconds = val
-}
-
-// SetDisabledToolsets sets the value of DisabledToolsets.
-func (s *UpdateAgentRequestBody) SetDisabledToolsets(val []AgentToolset) {
-	s.DisabledToolsets = val
-}
-
-// Ref: #/components/schemas/UpdateAnnotationRequestBody
-type UpdateAnnotationRequestBody struct {
-	Status         OptAnnotationStatus `json:"status"`
-	ResolutionNote OptString           `json:"resolutionNote"`
-	Body           OptString           `json:"body"`
-}
-
-// GetStatus returns the value of Status.
-func (s *UpdateAnnotationRequestBody) GetStatus() OptAnnotationStatus {
-	return s.Status
-}
-
-// GetResolutionNote returns the value of ResolutionNote.
-func (s *UpdateAnnotationRequestBody) GetResolutionNote() OptString {
-	return s.ResolutionNote
-}
-
-// GetBody returns the value of Body.
-func (s *UpdateAnnotationRequestBody) GetBody() OptString {
-	return s.Body
-}
-
-// SetStatus sets the value of Status.
-func (s *UpdateAnnotationRequestBody) SetStatus(val OptAnnotationStatus) {
-	s.Status = val
-}
-
-// SetResolutionNote sets the value of ResolutionNote.
-func (s *UpdateAnnotationRequestBody) SetResolutionNote(val OptString) {
-	s.ResolutionNote = val
-}
-
-// SetBody sets the value of Body.
-func (s *UpdateAnnotationRequestBody) SetBody(val OptString) {
-	s.Body = val
-}
-
 // Ref: #/components/schemas/UpdateChannelRequestBody
 type UpdateChannelRequestBody struct {
 	// The allow list. Only applied when senderPolicy is sent as well.
@@ -22097,10 +14146,7 @@ type UpdateChannelRequestBody struct {
 	Enabled     OptBool                                `json:"enabled"`
 	Name        OptString                              `json:"name"`
 	// Only when this is sent is allowFrom replaced along with it.
-	SenderPolicy  OptUpdateChannelRequestBodySenderPolicy `json:"senderPolicy"`
-	TargetType    OptChannelTargetType                    `json:"targetType"`
-	TargetAgentId OptNilString                            `json:"targetAgentId"`
-	TargetGroupId OptNilString                            `json:"targetGroupId"`
+	SenderPolicy OptUpdateChannelRequestBodySenderPolicy `json:"senderPolicy"`
 }
 
 // GetAllowFrom returns the value of AllowFrom.
@@ -22128,21 +14174,6 @@ func (s *UpdateChannelRequestBody) GetSenderPolicy() OptUpdateChannelRequestBody
 	return s.SenderPolicy
 }
 
-// GetTargetType returns the value of TargetType.
-func (s *UpdateChannelRequestBody) GetTargetType() OptChannelTargetType {
-	return s.TargetType
-}
-
-// GetTargetAgentId returns the value of TargetAgentId.
-func (s *UpdateChannelRequestBody) GetTargetAgentId() OptNilString {
-	return s.TargetAgentId
-}
-
-// GetTargetGroupId returns the value of TargetGroupId.
-func (s *UpdateChannelRequestBody) GetTargetGroupId() OptNilString {
-	return s.TargetGroupId
-}
-
 // SetAllowFrom sets the value of AllowFrom.
 func (s *UpdateChannelRequestBody) SetAllowFrom(val OptNilStringArray) {
 	s.AllowFrom = val
@@ -22166,21 +14197,6 @@ func (s *UpdateChannelRequestBody) SetName(val OptString) {
 // SetSenderPolicy sets the value of SenderPolicy.
 func (s *UpdateChannelRequestBody) SetSenderPolicy(val OptUpdateChannelRequestBodySenderPolicy) {
 	s.SenderPolicy = val
-}
-
-// SetTargetType sets the value of TargetType.
-func (s *UpdateChannelRequestBody) SetTargetType(val OptChannelTargetType) {
-	s.TargetType = val
-}
-
-// SetTargetAgentId sets the value of TargetAgentId.
-func (s *UpdateChannelRequestBody) SetTargetAgentId(val OptNilString) {
-	s.TargetAgentId = val
-}
-
-// SetTargetGroupId sets the value of TargetGroupId.
-func (s *UpdateChannelRequestBody) SetTargetGroupId(val OptNilString) {
-	s.TargetGroupId = val
 }
 
 // Replaced wholesale rather than merged key by key. Absent means unchanged.
@@ -22252,318 +14268,6 @@ func (s *UpdateFileRequestBody) SetFilename(val string) {
 	s.Filename = val
 }
 
-// Ref: #/components/schemas/UpdateFormRequestBody
-type UpdateFormRequestBody struct {
-	Title          OptString         `json:"title"`
-	Description    OptString         `json:"description"`
-	Status         OptFormStatus     `json:"status"`
-	Visibility     OptFormVisibility `json:"visibility"`
-	Schema         OptFormSchema     `json:"schema"`
-	TargetUserIds  []string          `json:"targetUserIds"`
-	AllowAnyMember OptBool           `json:"allowAnyMember"`
-	DueAt          OptNilDateTime    `json:"dueAt"`
-}
-
-// GetTitle returns the value of Title.
-func (s *UpdateFormRequestBody) GetTitle() OptString {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateFormRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetStatus returns the value of Status.
-func (s *UpdateFormRequestBody) GetStatus() OptFormStatus {
-	return s.Status
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *UpdateFormRequestBody) GetVisibility() OptFormVisibility {
-	return s.Visibility
-}
-
-// GetSchema returns the value of Schema.
-func (s *UpdateFormRequestBody) GetSchema() OptFormSchema {
-	return s.Schema
-}
-
-// GetTargetUserIds returns the value of TargetUserIds.
-func (s *UpdateFormRequestBody) GetTargetUserIds() []string {
-	return s.TargetUserIds
-}
-
-// GetAllowAnyMember returns the value of AllowAnyMember.
-func (s *UpdateFormRequestBody) GetAllowAnyMember() OptBool {
-	return s.AllowAnyMember
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *UpdateFormRequestBody) GetDueAt() OptNilDateTime {
-	return s.DueAt
-}
-
-// SetTitle sets the value of Title.
-func (s *UpdateFormRequestBody) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateFormRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetStatus sets the value of Status.
-func (s *UpdateFormRequestBody) SetStatus(val OptFormStatus) {
-	s.Status = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *UpdateFormRequestBody) SetVisibility(val OptFormVisibility) {
-	s.Visibility = val
-}
-
-// SetSchema sets the value of Schema.
-func (s *UpdateFormRequestBody) SetSchema(val OptFormSchema) {
-	s.Schema = val
-}
-
-// SetTargetUserIds sets the value of TargetUserIds.
-func (s *UpdateFormRequestBody) SetTargetUserIds(val []string) {
-	s.TargetUserIds = val
-}
-
-// SetAllowAnyMember sets the value of AllowAnyMember.
-func (s *UpdateFormRequestBody) SetAllowAnyMember(val OptBool) {
-	s.AllowAnyMember = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *UpdateFormRequestBody) SetDueAt(val OptNilDateTime) {
-	s.DueAt = val
-}
-
-// Ref: #/components/schemas/UpdateGroupRequestBody
-type UpdateGroupRequestBody struct {
-	Slug                   OptString             `json:"slug"`
-	Name                   OptString             `json:"name"`
-	Description            OptString             `json:"description"`
-	Instructions           OptString             `json:"instructions"`
-	Runtime                OptAgentRuntime       `json:"runtime"`
-	ModelId                OptString             `json:"modelId"`
-	ReasoningEffort        OptNilReasoningEffort `json:"reasoningEffort"`
-	ApprovalMode           OptApprovalMode       `json:"approvalMode"`
-	WebhookEnabled         OptBool               `json:"webhookEnabled"`
-	WebhookDebounceSeconds OptInt64              `json:"webhookDebounceSeconds"`
-	// Replace disabled built-in toolsets for this group's lead agent (`[]` re-enables all built-in
-	// toolsets).
-	DisabledToolsets []AgentToolset `json:"disabledToolsets"`
-}
-
-// GetSlug returns the value of Slug.
-func (s *UpdateGroupRequestBody) GetSlug() OptString {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *UpdateGroupRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateGroupRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *UpdateGroupRequestBody) GetInstructions() OptString {
-	return s.Instructions
-}
-
-// GetRuntime returns the value of Runtime.
-func (s *UpdateGroupRequestBody) GetRuntime() OptAgentRuntime {
-	return s.Runtime
-}
-
-// GetModelId returns the value of ModelId.
-func (s *UpdateGroupRequestBody) GetModelId() OptString {
-	return s.ModelId
-}
-
-// GetReasoningEffort returns the value of ReasoningEffort.
-func (s *UpdateGroupRequestBody) GetReasoningEffort() OptNilReasoningEffort {
-	return s.ReasoningEffort
-}
-
-// GetApprovalMode returns the value of ApprovalMode.
-func (s *UpdateGroupRequestBody) GetApprovalMode() OptApprovalMode {
-	return s.ApprovalMode
-}
-
-// GetWebhookEnabled returns the value of WebhookEnabled.
-func (s *UpdateGroupRequestBody) GetWebhookEnabled() OptBool {
-	return s.WebhookEnabled
-}
-
-// GetWebhookDebounceSeconds returns the value of WebhookDebounceSeconds.
-func (s *UpdateGroupRequestBody) GetWebhookDebounceSeconds() OptInt64 {
-	return s.WebhookDebounceSeconds
-}
-
-// GetDisabledToolsets returns the value of DisabledToolsets.
-func (s *UpdateGroupRequestBody) GetDisabledToolsets() []AgentToolset {
-	return s.DisabledToolsets
-}
-
-// SetSlug sets the value of Slug.
-func (s *UpdateGroupRequestBody) SetSlug(val OptString) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateGroupRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateGroupRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *UpdateGroupRequestBody) SetInstructions(val OptString) {
-	s.Instructions = val
-}
-
-// SetRuntime sets the value of Runtime.
-func (s *UpdateGroupRequestBody) SetRuntime(val OptAgentRuntime) {
-	s.Runtime = val
-}
-
-// SetModelId sets the value of ModelId.
-func (s *UpdateGroupRequestBody) SetModelId(val OptString) {
-	s.ModelId = val
-}
-
-// SetReasoningEffort sets the value of ReasoningEffort.
-func (s *UpdateGroupRequestBody) SetReasoningEffort(val OptNilReasoningEffort) {
-	s.ReasoningEffort = val
-}
-
-// SetApprovalMode sets the value of ApprovalMode.
-func (s *UpdateGroupRequestBody) SetApprovalMode(val OptApprovalMode) {
-	s.ApprovalMode = val
-}
-
-// SetWebhookEnabled sets the value of WebhookEnabled.
-func (s *UpdateGroupRequestBody) SetWebhookEnabled(val OptBool) {
-	s.WebhookEnabled = val
-}
-
-// SetWebhookDebounceSeconds sets the value of WebhookDebounceSeconds.
-func (s *UpdateGroupRequestBody) SetWebhookDebounceSeconds(val OptInt64) {
-	s.WebhookDebounceSeconds = val
-}
-
-// SetDisabledToolsets sets the value of DisabledToolsets.
-func (s *UpdateGroupRequestBody) SetDisabledToolsets(val []AgentToolset) {
-	s.DisabledToolsets = val
-}
-
-// Ref: #/components/schemas/UpdatePlanRequestBody
-type UpdatePlanRequestBody struct {
-	// Move this plan into a group (id or slug), or pass null to share across the whole project.
-	GroupId          OptNilString `json:"groupId"`
-	Slug             OptNilString `json:"slug"`
-	Title            OptString    `json:"title"`
-	Summary          OptString    `json:"summary"`
-	Content          OptString    `json:"content"`
-	Tags             []string     `json:"tags"`
-	Pinned           OptBool      `json:"pinned"`
-	ExpectedRevision OptInt64     `json:"expectedRevision"`
-}
-
-// GetGroupId returns the value of GroupId.
-func (s *UpdatePlanRequestBody) GetGroupId() OptNilString {
-	return s.GroupId
-}
-
-// GetSlug returns the value of Slug.
-func (s *UpdatePlanRequestBody) GetSlug() OptNilString {
-	return s.Slug
-}
-
-// GetTitle returns the value of Title.
-func (s *UpdatePlanRequestBody) GetTitle() OptString {
-	return s.Title
-}
-
-// GetSummary returns the value of Summary.
-func (s *UpdatePlanRequestBody) GetSummary() OptString {
-	return s.Summary
-}
-
-// GetContent returns the value of Content.
-func (s *UpdatePlanRequestBody) GetContent() OptString {
-	return s.Content
-}
-
-// GetTags returns the value of Tags.
-func (s *UpdatePlanRequestBody) GetTags() []string {
-	return s.Tags
-}
-
-// GetPinned returns the value of Pinned.
-func (s *UpdatePlanRequestBody) GetPinned() OptBool {
-	return s.Pinned
-}
-
-// GetExpectedRevision returns the value of ExpectedRevision.
-func (s *UpdatePlanRequestBody) GetExpectedRevision() OptInt64 {
-	return s.ExpectedRevision
-}
-
-// SetGroupId sets the value of GroupId.
-func (s *UpdatePlanRequestBody) SetGroupId(val OptNilString) {
-	s.GroupId = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *UpdatePlanRequestBody) SetSlug(val OptNilString) {
-	s.Slug = val
-}
-
-// SetTitle sets the value of Title.
-func (s *UpdatePlanRequestBody) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetSummary sets the value of Summary.
-func (s *UpdatePlanRequestBody) SetSummary(val OptString) {
-	s.Summary = val
-}
-
-// SetContent sets the value of Content.
-func (s *UpdatePlanRequestBody) SetContent(val OptString) {
-	s.Content = val
-}
-
-// SetTags sets the value of Tags.
-func (s *UpdatePlanRequestBody) SetTags(val []string) {
-	s.Tags = val
-}
-
-// SetPinned sets the value of Pinned.
-func (s *UpdatePlanRequestBody) SetPinned(val OptBool) {
-	s.Pinned = val
-}
-
-// SetExpectedRevision sets the value of ExpectedRevision.
-func (s *UpdatePlanRequestBody) SetExpectedRevision(val OptInt64) {
-	s.ExpectedRevision = val
-}
-
 // Ref: #/components/schemas/UpdateScheduleRequestBody
 type UpdateScheduleRequestBody struct {
 	Name   OptString           `json:"name"`
@@ -22627,108 +14331,30 @@ func (s *UpdateSettingsRequestBody) SetDefaultReasoningEffort(val OptNilReasonin
 	s.DefaultReasoningEffort = val
 }
 
-// Ref: #/components/schemas/UpdateTaskRequestBody
-type UpdateTaskRequestBody struct {
-	Title       OptString       `json:"title"`
-	Description OptString       `json:"description"`
-	Status      OptTaskStatus   `json:"status"`
-	Priority    OptTaskPriority `json:"priority"`
-	Ordinal     OptInt64        `json:"ordinal"`
-	ParentId    OptNilString    `json:"parentId"`
-	PlanId      OptNilString    `json:"planId"`
-	// Assignee IAM user id, `@slug`, agent id, or group id (null clears the assignee).
-	AssigneeId OptNilString   `json:"assigneeId"`
-	DueAt      OptNilDateTime `json:"dueAt"`
+// Ref: #/components/schemas/UpdateSpaceRequestBody
+type UpdateSpaceRequestBody struct {
+	Name        OptString           `json:"name"`
+	MemoryScope OptSpaceMemoryScope `json:"memoryScope"`
 }
 
-// GetTitle returns the value of Title.
-func (s *UpdateTaskRequestBody) GetTitle() OptString {
-	return s.Title
+// GetName returns the value of Name.
+func (s *UpdateSpaceRequestBody) GetName() OptString {
+	return s.Name
 }
 
-// GetDescription returns the value of Description.
-func (s *UpdateTaskRequestBody) GetDescription() OptString {
-	return s.Description
+// GetMemoryScope returns the value of MemoryScope.
+func (s *UpdateSpaceRequestBody) GetMemoryScope() OptSpaceMemoryScope {
+	return s.MemoryScope
 }
 
-// GetStatus returns the value of Status.
-func (s *UpdateTaskRequestBody) GetStatus() OptTaskStatus {
-	return s.Status
+// SetName sets the value of Name.
+func (s *UpdateSpaceRequestBody) SetName(val OptString) {
+	s.Name = val
 }
 
-// GetPriority returns the value of Priority.
-func (s *UpdateTaskRequestBody) GetPriority() OptTaskPriority {
-	return s.Priority
-}
-
-// GetOrdinal returns the value of Ordinal.
-func (s *UpdateTaskRequestBody) GetOrdinal() OptInt64 {
-	return s.Ordinal
-}
-
-// GetParentId returns the value of ParentId.
-func (s *UpdateTaskRequestBody) GetParentId() OptNilString {
-	return s.ParentId
-}
-
-// GetPlanId returns the value of PlanId.
-func (s *UpdateTaskRequestBody) GetPlanId() OptNilString {
-	return s.PlanId
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *UpdateTaskRequestBody) GetAssigneeId() OptNilString {
-	return s.AssigneeId
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *UpdateTaskRequestBody) GetDueAt() OptNilDateTime {
-	return s.DueAt
-}
-
-// SetTitle sets the value of Title.
-func (s *UpdateTaskRequestBody) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateTaskRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetStatus sets the value of Status.
-func (s *UpdateTaskRequestBody) SetStatus(val OptTaskStatus) {
-	s.Status = val
-}
-
-// SetPriority sets the value of Priority.
-func (s *UpdateTaskRequestBody) SetPriority(val OptTaskPriority) {
-	s.Priority = val
-}
-
-// SetOrdinal sets the value of Ordinal.
-func (s *UpdateTaskRequestBody) SetOrdinal(val OptInt64) {
-	s.Ordinal = val
-}
-
-// SetParentId sets the value of ParentId.
-func (s *UpdateTaskRequestBody) SetParentId(val OptNilString) {
-	s.ParentId = val
-}
-
-// SetPlanId sets the value of PlanId.
-func (s *UpdateTaskRequestBody) SetPlanId(val OptNilString) {
-	s.PlanId = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *UpdateTaskRequestBody) SetAssigneeId(val OptNilString) {
-	s.AssigneeId = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *UpdateTaskRequestBody) SetDueAt(val OptNilDateTime) {
-	s.DueAt = val
+// SetMemoryScope sets the value of MemoryScope.
+func (s *UpdateSpaceRequestBody) SetMemoryScope(val OptSpaceMemoryScope) {
+	s.MemoryScope = val
 }
 
 // Ref: #/components/schemas/UpdateThreadRequestBody
@@ -22736,7 +14362,6 @@ type UpdateThreadRequestBody struct {
 	Title           OptString             `json:"title"`
 	ModelId         OptString             `json:"modelId"`
 	ReasoningEffort OptNilReasoningEffort `json:"reasoningEffort"`
-	Mode            OptCollaborationMode  `json:"mode"`
 	ApprovalMode    OptApprovalMode       `json:"approvalMode"`
 	Archived        OptBool               `json:"archived"`
 }
@@ -22754,11 +14379,6 @@ func (s *UpdateThreadRequestBody) GetModelId() OptString {
 // GetReasoningEffort returns the value of ReasoningEffort.
 func (s *UpdateThreadRequestBody) GetReasoningEffort() OptNilReasoningEffort {
 	return s.ReasoningEffort
-}
-
-// GetMode returns the value of Mode.
-func (s *UpdateThreadRequestBody) GetMode() OptCollaborationMode {
-	return s.Mode
 }
 
 // GetApprovalMode returns the value of ApprovalMode.
@@ -22786,11 +14406,6 @@ func (s *UpdateThreadRequestBody) SetReasoningEffort(val OptNilReasoningEffort) 
 	s.ReasoningEffort = val
 }
 
-// SetMode sets the value of Mode.
-func (s *UpdateThreadRequestBody) SetMode(val OptCollaborationMode) {
-	s.Mode = val
-}
-
 // SetApprovalMode sets the value of ApprovalMode.
 func (s *UpdateThreadRequestBody) SetApprovalMode(val OptApprovalMode) {
 	s.ApprovalMode = val
@@ -22803,9 +14418,16 @@ func (s *UpdateThreadRequestBody) SetArchived(val OptBool) {
 
 // Ref: #/components/schemas/UpdateTriggerRequestBody
 type UpdateTriggerRequestBody struct {
-	Name   OptString           `json:"name"`
-	Filter OptTriggerFilter    `json:"filter"`
-	Action OptAutomationAction `json:"action"`
+	// Project whose EventBus to watch. Pass null to switch to account-level events.
+	ProjectId OptNilString        `json:"projectId"`
+	Name      OptString           `json:"name"`
+	Filter    OptTriggerFilter    `json:"filter"`
+	Action    OptAutomationAction `json:"action"`
+}
+
+// GetProjectId returns the value of ProjectId.
+func (s *UpdateTriggerRequestBody) GetProjectId() OptNilString {
+	return s.ProjectId
 }
 
 // GetName returns the value of Name.
@@ -22821,6 +14443,11 @@ func (s *UpdateTriggerRequestBody) GetFilter() OptTriggerFilter {
 // GetAction returns the value of Action.
 func (s *UpdateTriggerRequestBody) GetAction() OptAutomationAction {
 	return s.Action
+}
+
+// SetProjectId sets the value of ProjectId.
+func (s *UpdateTriggerRequestBody) SetProjectId(val OptNilString) {
+	s.ProjectId = val
 }
 
 // SetName sets the value of Name.
@@ -22851,146 +14478,6 @@ func (s *UpdateUploadRequestBody) GetFilename() string {
 // SetFilename sets the value of Filename.
 func (s *UpdateUploadRequestBody) SetFilename(val string) {
 	s.Filename = val
-}
-
-// Ref: #/components/schemas/UpdateWorkflowRequestBody
-type UpdateWorkflowRequestBody struct {
-	Name             OptString                          `json:"name"`
-	Description      OptString                          `json:"description"`
-	WhenToUse        OptString                          `json:"whenToUse"`
-	EligibilityRules OptString                          `json:"eligibilityRules"`
-	Status           OptUpdateWorkflowRequestBodyStatus `json:"status"`
-	Visibility       OptWorkflowVisibility              `json:"visibility"`
-	InputSchema      OptFormSchema                      `json:"inputSchema"`
-	Nodes            []WorkflowNode                     `json:"nodes"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateWorkflowRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateWorkflowRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetWhenToUse returns the value of WhenToUse.
-func (s *UpdateWorkflowRequestBody) GetWhenToUse() OptString {
-	return s.WhenToUse
-}
-
-// GetEligibilityRules returns the value of EligibilityRules.
-func (s *UpdateWorkflowRequestBody) GetEligibilityRules() OptString {
-	return s.EligibilityRules
-}
-
-// GetStatus returns the value of Status.
-func (s *UpdateWorkflowRequestBody) GetStatus() OptUpdateWorkflowRequestBodyStatus {
-	return s.Status
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *UpdateWorkflowRequestBody) GetVisibility() OptWorkflowVisibility {
-	return s.Visibility
-}
-
-// GetInputSchema returns the value of InputSchema.
-func (s *UpdateWorkflowRequestBody) GetInputSchema() OptFormSchema {
-	return s.InputSchema
-}
-
-// GetNodes returns the value of Nodes.
-func (s *UpdateWorkflowRequestBody) GetNodes() []WorkflowNode {
-	return s.Nodes
-}
-
-// SetName sets the value of Name.
-func (s *UpdateWorkflowRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateWorkflowRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetWhenToUse sets the value of WhenToUse.
-func (s *UpdateWorkflowRequestBody) SetWhenToUse(val OptString) {
-	s.WhenToUse = val
-}
-
-// SetEligibilityRules sets the value of EligibilityRules.
-func (s *UpdateWorkflowRequestBody) SetEligibilityRules(val OptString) {
-	s.EligibilityRules = val
-}
-
-// SetStatus sets the value of Status.
-func (s *UpdateWorkflowRequestBody) SetStatus(val OptUpdateWorkflowRequestBodyStatus) {
-	s.Status = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *UpdateWorkflowRequestBody) SetVisibility(val OptWorkflowVisibility) {
-	s.Visibility = val
-}
-
-// SetInputSchema sets the value of InputSchema.
-func (s *UpdateWorkflowRequestBody) SetInputSchema(val OptFormSchema) {
-	s.InputSchema = val
-}
-
-// SetNodes sets the value of Nodes.
-func (s *UpdateWorkflowRequestBody) SetNodes(val []WorkflowNode) {
-	s.Nodes = val
-}
-
-type UpdateWorkflowRequestBodyStatus string
-
-const (
-	UpdateWorkflowRequestBodyStatusDisabled UpdateWorkflowRequestBodyStatus = "disabled"
-	UpdateWorkflowRequestBodyStatusActive   UpdateWorkflowRequestBodyStatus = "active"
-	UpdateWorkflowRequestBodyStatusArchived UpdateWorkflowRequestBodyStatus = "archived"
-)
-
-// AllValues returns all UpdateWorkflowRequestBodyStatus values.
-func (UpdateWorkflowRequestBodyStatus) AllValues() []UpdateWorkflowRequestBodyStatus {
-	return []UpdateWorkflowRequestBodyStatus{
-		UpdateWorkflowRequestBodyStatusDisabled,
-		UpdateWorkflowRequestBodyStatusActive,
-		UpdateWorkflowRequestBodyStatusArchived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateWorkflowRequestBodyStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateWorkflowRequestBodyStatusDisabled:
-		return []byte(s), nil
-	case UpdateWorkflowRequestBodyStatusActive:
-		return []byte(s), nil
-	case UpdateWorkflowRequestBodyStatusArchived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateWorkflowRequestBodyStatus) UnmarshalText(data []byte) error {
-	switch UpdateWorkflowRequestBodyStatus(data) {
-	case UpdateWorkflowRequestBodyStatusDisabled:
-		*s = UpdateWorkflowRequestBodyStatusDisabled
-		return nil
-	case UpdateWorkflowRequestBodyStatusActive:
-		*s = UpdateWorkflowRequestBodyStatusActive
-		return nil
-	case UpdateWorkflowRequestBodyStatusArchived:
-		*s = UpdateWorkflowRequestBodyStatusArchived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/UploadConfigurationResource
@@ -23387,2620 +14874,4 @@ func (s *WebhookSecretResponseBody) GetWebhookSecret() string {
 // SetWebhookSecret sets the value of WebhookSecret.
 func (s *WebhookSecretResponseBody) SetWebhookSecret(val string) {
 	s.WebhookSecret = val
-}
-
-// Target assignee specification on a workflow node. `user` targets an IAM `user_id` (personal user,
-// ordinary project service account, specialist agent SA, or group lead SA; `@slug` is resolved to its
-// SA `user_id` on save). `role` targets a project IAM role code. `approver` targets any principal
-// holding `assistant:workflow.approve` on this workflow. `dynamic` resolves at runtime from
-// `initiator_group` or a `user_ref` form field.
-// Ref: #/components/schemas/WorkflowAssignee
-type WorkflowAssignee struct {
-	Type              WorkflowAssigneeType        `json:"type"`
-	UserId            OptNilString                `json:"userId"`
-	RoleCode          OptNilString                `json:"roleCode"`
-	DynamicSource     OptNilWorkflowDynamicSource `json:"dynamicSource"`
-	FieldPath         OptNilString                `json:"fieldPath"`
-	DisallowInitiator OptBool                     `json:"disallowInitiator"`
-}
-
-// GetType returns the value of Type.
-func (s *WorkflowAssignee) GetType() WorkflowAssigneeType {
-	return s.Type
-}
-
-// GetUserId returns the value of UserId.
-func (s *WorkflowAssignee) GetUserId() OptNilString {
-	return s.UserId
-}
-
-// GetRoleCode returns the value of RoleCode.
-func (s *WorkflowAssignee) GetRoleCode() OptNilString {
-	return s.RoleCode
-}
-
-// GetDynamicSource returns the value of DynamicSource.
-func (s *WorkflowAssignee) GetDynamicSource() OptNilWorkflowDynamicSource {
-	return s.DynamicSource
-}
-
-// GetFieldPath returns the value of FieldPath.
-func (s *WorkflowAssignee) GetFieldPath() OptNilString {
-	return s.FieldPath
-}
-
-// GetDisallowInitiator returns the value of DisallowInitiator.
-func (s *WorkflowAssignee) GetDisallowInitiator() OptBool {
-	return s.DisallowInitiator
-}
-
-// SetType sets the value of Type.
-func (s *WorkflowAssignee) SetType(val WorkflowAssigneeType) {
-	s.Type = val
-}
-
-// SetUserId sets the value of UserId.
-func (s *WorkflowAssignee) SetUserId(val OptNilString) {
-	s.UserId = val
-}
-
-// SetRoleCode sets the value of RoleCode.
-func (s *WorkflowAssignee) SetRoleCode(val OptNilString) {
-	s.RoleCode = val
-}
-
-// SetDynamicSource sets the value of DynamicSource.
-func (s *WorkflowAssignee) SetDynamicSource(val OptNilWorkflowDynamicSource) {
-	s.DynamicSource = val
-}
-
-// SetFieldPath sets the value of FieldPath.
-func (s *WorkflowAssignee) SetFieldPath(val OptNilString) {
-	s.FieldPath = val
-}
-
-// SetDisallowInitiator sets the value of DisallowInitiator.
-func (s *WorkflowAssignee) SetDisallowInitiator(val OptBool) {
-	s.DisallowInitiator = val
-}
-
-// Ref: #/components/schemas/WorkflowAssigneeType
-type WorkflowAssigneeType string
-
-const (
-	WorkflowAssigneeTypeUser     WorkflowAssigneeType = "user"
-	WorkflowAssigneeTypeRole     WorkflowAssigneeType = "role"
-	WorkflowAssigneeTypeApprover WorkflowAssigneeType = "approver"
-	WorkflowAssigneeTypeDynamic  WorkflowAssigneeType = "dynamic"
-)
-
-// AllValues returns all WorkflowAssigneeType values.
-func (WorkflowAssigneeType) AllValues() []WorkflowAssigneeType {
-	return []WorkflowAssigneeType{
-		WorkflowAssigneeTypeUser,
-		WorkflowAssigneeTypeRole,
-		WorkflowAssigneeTypeApprover,
-		WorkflowAssigneeTypeDynamic,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowAssigneeType) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowAssigneeTypeUser:
-		return []byte(s), nil
-	case WorkflowAssigneeTypeRole:
-		return []byte(s), nil
-	case WorkflowAssigneeTypeApprover:
-		return []byte(s), nil
-	case WorkflowAssigneeTypeDynamic:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowAssigneeType) UnmarshalText(data []byte) error {
-	switch WorkflowAssigneeType(data) {
-	case WorkflowAssigneeTypeUser:
-		*s = WorkflowAssigneeTypeUser
-		return nil
-	case WorkflowAssigneeTypeRole:
-		*s = WorkflowAssigneeTypeRole
-		return nil
-	case WorkflowAssigneeTypeApprover:
-		*s = WorkflowAssigneeTypeApprover
-		return nil
-	case WorkflowAssigneeTypeDynamic:
-		*s = WorkflowAssigneeTypeDynamic
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowAssignmentPhase
-type WorkflowAssignmentPhase string
-
-const (
-	WorkflowAssignmentPhasePrimary  WorkflowAssignmentPhase = "primary"
-	WorkflowAssignmentPhasePreSign  WorkflowAssignmentPhase = "pre_sign"
-	WorkflowAssignmentPhasePostSign WorkflowAssignmentPhase = "post_sign"
-)
-
-// AllValues returns all WorkflowAssignmentPhase values.
-func (WorkflowAssignmentPhase) AllValues() []WorkflowAssignmentPhase {
-	return []WorkflowAssignmentPhase{
-		WorkflowAssignmentPhasePrimary,
-		WorkflowAssignmentPhasePreSign,
-		WorkflowAssignmentPhasePostSign,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowAssignmentPhase) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowAssignmentPhasePrimary:
-		return []byte(s), nil
-	case WorkflowAssignmentPhasePreSign:
-		return []byte(s), nil
-	case WorkflowAssignmentPhasePostSign:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowAssignmentPhase) UnmarshalText(data []byte) error {
-	switch WorkflowAssignmentPhase(data) {
-	case WorkflowAssignmentPhasePrimary:
-		*s = WorkflowAssignmentPhasePrimary
-		return nil
-	case WorkflowAssignmentPhasePreSign:
-		*s = WorkflowAssignmentPhasePreSign
-		return nil
-	case WorkflowAssignmentPhasePostSign:
-		*s = WorkflowAssignmentPhasePostSign
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowAssignmentResource
-type WorkflowAssignmentResource struct {
-	ID        string                  `json:"id"`
-	StepRunId string                  `json:"stepRunId"`
-	Phase     WorkflowAssignmentPhase `json:"phase"`
-	Assignee  WorkflowAssignee        `json:"assignee"`
-	// Concrete IAM user id when assigned to or resolved to a specific user/SA.
-	AssigneeId NilString `json:"assigneeId"`
-	// Project IAM role code when assigned to a role pool.
-	AssigneeRole NilString                `json:"assigneeRole"`
-	Status       WorkflowAssignmentStatus `json:"status"`
-	// IAM user id that completed or decided this assignment.
-	DecidedBy NilString   `json:"decidedBy"`
-	Note      NilString   `json:"note"`
-	CreatedAt time.Time   `json:"createdAt"`
-	DecidedAt NilDateTime `json:"decidedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowAssignmentResource) GetID() string {
-	return s.ID
-}
-
-// GetStepRunId returns the value of StepRunId.
-func (s *WorkflowAssignmentResource) GetStepRunId() string {
-	return s.StepRunId
-}
-
-// GetPhase returns the value of Phase.
-func (s *WorkflowAssignmentResource) GetPhase() WorkflowAssignmentPhase {
-	return s.Phase
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *WorkflowAssignmentResource) GetAssignee() WorkflowAssignee {
-	return s.Assignee
-}
-
-// GetAssigneeId returns the value of AssigneeId.
-func (s *WorkflowAssignmentResource) GetAssigneeId() NilString {
-	return s.AssigneeId
-}
-
-// GetAssigneeRole returns the value of AssigneeRole.
-func (s *WorkflowAssignmentResource) GetAssigneeRole() NilString {
-	return s.AssigneeRole
-}
-
-// GetStatus returns the value of Status.
-func (s *WorkflowAssignmentResource) GetStatus() WorkflowAssignmentStatus {
-	return s.Status
-}
-
-// GetDecidedBy returns the value of DecidedBy.
-func (s *WorkflowAssignmentResource) GetDecidedBy() NilString {
-	return s.DecidedBy
-}
-
-// GetNote returns the value of Note.
-func (s *WorkflowAssignmentResource) GetNote() NilString {
-	return s.Note
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *WorkflowAssignmentResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetDecidedAt returns the value of DecidedAt.
-func (s *WorkflowAssignmentResource) GetDecidedAt() NilDateTime {
-	return s.DecidedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowAssignmentResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetStepRunId sets the value of StepRunId.
-func (s *WorkflowAssignmentResource) SetStepRunId(val string) {
-	s.StepRunId = val
-}
-
-// SetPhase sets the value of Phase.
-func (s *WorkflowAssignmentResource) SetPhase(val WorkflowAssignmentPhase) {
-	s.Phase = val
-}
-
-// SetAssignee sets the value of Assignee.
-func (s *WorkflowAssignmentResource) SetAssignee(val WorkflowAssignee) {
-	s.Assignee = val
-}
-
-// SetAssigneeId sets the value of AssigneeId.
-func (s *WorkflowAssignmentResource) SetAssigneeId(val NilString) {
-	s.AssigneeId = val
-}
-
-// SetAssigneeRole sets the value of AssigneeRole.
-func (s *WorkflowAssignmentResource) SetAssigneeRole(val NilString) {
-	s.AssigneeRole = val
-}
-
-// SetStatus sets the value of Status.
-func (s *WorkflowAssignmentResource) SetStatus(val WorkflowAssignmentStatus) {
-	s.Status = val
-}
-
-// SetDecidedBy sets the value of DecidedBy.
-func (s *WorkflowAssignmentResource) SetDecidedBy(val NilString) {
-	s.DecidedBy = val
-}
-
-// SetNote sets the value of Note.
-func (s *WorkflowAssignmentResource) SetNote(val NilString) {
-	s.Note = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *WorkflowAssignmentResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetDecidedAt sets the value of DecidedAt.
-func (s *WorkflowAssignmentResource) SetDecidedAt(val NilDateTime) {
-	s.DecidedAt = val
-}
-
-// Ref: #/components/schemas/WorkflowAssignmentStatus
-type WorkflowAssignmentStatus string
-
-const (
-	WorkflowAssignmentStatusPending     WorkflowAssignmentStatus = "pending"
-	WorkflowAssignmentStatusApproved    WorkflowAssignmentStatus = "approved"
-	WorkflowAssignmentStatusRejected    WorkflowAssignmentStatus = "rejected"
-	WorkflowAssignmentStatusReturned    WorkflowAssignmentStatus = "returned"
-	WorkflowAssignmentStatusTransferred WorkflowAssignmentStatus = "transferred"
-	WorkflowAssignmentStatusCompleted   WorkflowAssignmentStatus = "completed"
-	WorkflowAssignmentStatusCanceled    WorkflowAssignmentStatus = "canceled"
-)
-
-// AllValues returns all WorkflowAssignmentStatus values.
-func (WorkflowAssignmentStatus) AllValues() []WorkflowAssignmentStatus {
-	return []WorkflowAssignmentStatus{
-		WorkflowAssignmentStatusPending,
-		WorkflowAssignmentStatusApproved,
-		WorkflowAssignmentStatusRejected,
-		WorkflowAssignmentStatusReturned,
-		WorkflowAssignmentStatusTransferred,
-		WorkflowAssignmentStatusCompleted,
-		WorkflowAssignmentStatusCanceled,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowAssignmentStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowAssignmentStatusPending:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusApproved:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusRejected:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusReturned:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusTransferred:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusCompleted:
-		return []byte(s), nil
-	case WorkflowAssignmentStatusCanceled:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowAssignmentStatus) UnmarshalText(data []byte) error {
-	switch WorkflowAssignmentStatus(data) {
-	case WorkflowAssignmentStatusPending:
-		*s = WorkflowAssignmentStatusPending
-		return nil
-	case WorkflowAssignmentStatusApproved:
-		*s = WorkflowAssignmentStatusApproved
-		return nil
-	case WorkflowAssignmentStatusRejected:
-		*s = WorkflowAssignmentStatusRejected
-		return nil
-	case WorkflowAssignmentStatusReturned:
-		*s = WorkflowAssignmentStatusReturned
-		return nil
-	case WorkflowAssignmentStatusTransferred:
-		*s = WorkflowAssignmentStatusTransferred
-		return nil
-	case WorkflowAssignmentStatusCompleted:
-		*s = WorkflowAssignmentStatusCompleted
-		return nil
-	case WorkflowAssignmentStatusCanceled:
-		*s = WorkflowAssignmentStatusCanceled
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowCompensationSpec
-type WorkflowCompensationSpec struct {
-	Assignees    []WorkflowAssignee `json:"assignees"`
-	Instructions string             `json:"instructions"`
-	SlaSeconds   int64              `json:"slaSeconds"`
-}
-
-// GetAssignees returns the value of Assignees.
-func (s *WorkflowCompensationSpec) GetAssignees() []WorkflowAssignee {
-	return s.Assignees
-}
-
-// GetInstructions returns the value of Instructions.
-func (s *WorkflowCompensationSpec) GetInstructions() string {
-	return s.Instructions
-}
-
-// GetSlaSeconds returns the value of SlaSeconds.
-func (s *WorkflowCompensationSpec) GetSlaSeconds() int64 {
-	return s.SlaSeconds
-}
-
-// SetAssignees sets the value of Assignees.
-func (s *WorkflowCompensationSpec) SetAssignees(val []WorkflowAssignee) {
-	s.Assignees = val
-}
-
-// SetInstructions sets the value of Instructions.
-func (s *WorkflowCompensationSpec) SetInstructions(val string) {
-	s.Instructions = val
-}
-
-// SetSlaSeconds sets the value of SlaSeconds.
-func (s *WorkflowCompensationSpec) SetSlaSeconds(val int64) {
-	s.SlaSeconds = val
-}
-
-// Ref: #/components/schemas/WorkflowDecisionAction
-type WorkflowDecisionAction string
-
-const (
-	WorkflowDecisionActionApprove  WorkflowDecisionAction = "approve"
-	WorkflowDecisionActionReject   WorkflowDecisionAction = "reject"
-	WorkflowDecisionActionReturn   WorkflowDecisionAction = "return"
-	WorkflowDecisionActionAddSign  WorkflowDecisionAction = "add_sign"
-	WorkflowDecisionActionTransfer WorkflowDecisionAction = "transfer"
-	WorkflowDecisionActionComplete WorkflowDecisionAction = "complete"
-	WorkflowDecisionActionFail     WorkflowDecisionAction = "fail"
-)
-
-// AllValues returns all WorkflowDecisionAction values.
-func (WorkflowDecisionAction) AllValues() []WorkflowDecisionAction {
-	return []WorkflowDecisionAction{
-		WorkflowDecisionActionApprove,
-		WorkflowDecisionActionReject,
-		WorkflowDecisionActionReturn,
-		WorkflowDecisionActionAddSign,
-		WorkflowDecisionActionTransfer,
-		WorkflowDecisionActionComplete,
-		WorkflowDecisionActionFail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowDecisionAction) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowDecisionActionApprove:
-		return []byte(s), nil
-	case WorkflowDecisionActionReject:
-		return []byte(s), nil
-	case WorkflowDecisionActionReturn:
-		return []byte(s), nil
-	case WorkflowDecisionActionAddSign:
-		return []byte(s), nil
-	case WorkflowDecisionActionTransfer:
-		return []byte(s), nil
-	case WorkflowDecisionActionComplete:
-		return []byte(s), nil
-	case WorkflowDecisionActionFail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowDecisionAction) UnmarshalText(data []byte) error {
-	switch WorkflowDecisionAction(data) {
-	case WorkflowDecisionActionApprove:
-		*s = WorkflowDecisionActionApprove
-		return nil
-	case WorkflowDecisionActionReject:
-		*s = WorkflowDecisionActionReject
-		return nil
-	case WorkflowDecisionActionReturn:
-		*s = WorkflowDecisionActionReturn
-		return nil
-	case WorkflowDecisionActionAddSign:
-		*s = WorkflowDecisionActionAddSign
-		return nil
-	case WorkflowDecisionActionTransfer:
-		*s = WorkflowDecisionActionTransfer
-		return nil
-	case WorkflowDecisionActionComplete:
-		*s = WorkflowDecisionActionComplete
-		return nil
-	case WorkflowDecisionActionFail:
-		*s = WorkflowDecisionActionFail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowDynamicSource
-type WorkflowDynamicSource string
-
-const (
-	WorkflowDynamicSourceInitiatorGroup WorkflowDynamicSource = "initiator_group"
-	WorkflowDynamicSourceFormField      WorkflowDynamicSource = "form_field"
-)
-
-// AllValues returns all WorkflowDynamicSource values.
-func (WorkflowDynamicSource) AllValues() []WorkflowDynamicSource {
-	return []WorkflowDynamicSource{
-		WorkflowDynamicSourceInitiatorGroup,
-		WorkflowDynamicSourceFormField,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowDynamicSource) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowDynamicSourceInitiatorGroup:
-		return []byte(s), nil
-	case WorkflowDynamicSourceFormField:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowDynamicSource) UnmarshalText(data []byte) error {
-	switch WorkflowDynamicSource(data) {
-	case WorkflowDynamicSourceInitiatorGroup:
-		*s = WorkflowDynamicSourceInitiatorGroup
-		return nil
-	case WorkflowDynamicSourceFormField:
-		*s = WorkflowDynamicSourceFormField
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowEventResource
-type WorkflowEventResource struct {
-	ID        string    `json:"id"`
-	RunId     string    `json:"runId"`
-	StepRunId NilString `json:"stepRunId"`
-	NodeId    NilString `json:"nodeId"`
-	EventType string    `json:"eventType"`
-	// IAM user id of the actor, or null for system events (such as SLA breach detection).
-	ActorId   NilString                       `json:"actorId"`
-	Note      NilString                       `json:"note"`
-	Payload   NilWorkflowEventResourcePayload `json:"payload"`
-	CreatedAt time.Time                       `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowEventResource) GetID() string {
-	return s.ID
-}
-
-// GetRunId returns the value of RunId.
-func (s *WorkflowEventResource) GetRunId() string {
-	return s.RunId
-}
-
-// GetStepRunId returns the value of StepRunId.
-func (s *WorkflowEventResource) GetStepRunId() NilString {
-	return s.StepRunId
-}
-
-// GetNodeId returns the value of NodeId.
-func (s *WorkflowEventResource) GetNodeId() NilString {
-	return s.NodeId
-}
-
-// GetEventType returns the value of EventType.
-func (s *WorkflowEventResource) GetEventType() string {
-	return s.EventType
-}
-
-// GetActorId returns the value of ActorId.
-func (s *WorkflowEventResource) GetActorId() NilString {
-	return s.ActorId
-}
-
-// GetNote returns the value of Note.
-func (s *WorkflowEventResource) GetNote() NilString {
-	return s.Note
-}
-
-// GetPayload returns the value of Payload.
-func (s *WorkflowEventResource) GetPayload() NilWorkflowEventResourcePayload {
-	return s.Payload
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *WorkflowEventResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowEventResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetRunId sets the value of RunId.
-func (s *WorkflowEventResource) SetRunId(val string) {
-	s.RunId = val
-}
-
-// SetStepRunId sets the value of StepRunId.
-func (s *WorkflowEventResource) SetStepRunId(val NilString) {
-	s.StepRunId = val
-}
-
-// SetNodeId sets the value of NodeId.
-func (s *WorkflowEventResource) SetNodeId(val NilString) {
-	s.NodeId = val
-}
-
-// SetEventType sets the value of EventType.
-func (s *WorkflowEventResource) SetEventType(val string) {
-	s.EventType = val
-}
-
-// SetActorId sets the value of ActorId.
-func (s *WorkflowEventResource) SetActorId(val NilString) {
-	s.ActorId = val
-}
-
-// SetNote sets the value of Note.
-func (s *WorkflowEventResource) SetNote(val NilString) {
-	s.Note = val
-}
-
-// SetPayload sets the value of Payload.
-func (s *WorkflowEventResource) SetPayload(val NilWorkflowEventResourcePayload) {
-	s.Payload = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *WorkflowEventResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-type WorkflowEventResourcePayload map[string]jx.Raw
-
-func (s *WorkflowEventResourcePayload) init() WorkflowEventResourcePayload {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Controls how existing in-flight runs on older revisions are handled when publishing or rolling back
-// a workflow revision: `keep_running` lets old runs finish on their pinned revision,
-// `return_in_flight` returns running runs to their initiators so resubmitting upgrades them to the new
-// revision, and `cancel_in_flight` immediately cancels all in-flight runs on older revisions.
-// Ref: #/components/schemas/WorkflowInFlightPolicy
-type WorkflowInFlightPolicy string
-
-const (
-	WorkflowInFlightPolicyKeepRunning    WorkflowInFlightPolicy = "keep_running"
-	WorkflowInFlightPolicyReturnInFlight WorkflowInFlightPolicy = "return_in_flight"
-	WorkflowInFlightPolicyCancelInFlight WorkflowInFlightPolicy = "cancel_in_flight"
-)
-
-// AllValues returns all WorkflowInFlightPolicy values.
-func (WorkflowInFlightPolicy) AllValues() []WorkflowInFlightPolicy {
-	return []WorkflowInFlightPolicy{
-		WorkflowInFlightPolicyKeepRunning,
-		WorkflowInFlightPolicyReturnInFlight,
-		WorkflowInFlightPolicyCancelInFlight,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowInFlightPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowInFlightPolicyKeepRunning:
-		return []byte(s), nil
-	case WorkflowInFlightPolicyReturnInFlight:
-		return []byte(s), nil
-	case WorkflowInFlightPolicyCancelInFlight:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowInFlightPolicy) UnmarshalText(data []byte) error {
-	switch WorkflowInFlightPolicy(data) {
-	case WorkflowInFlightPolicyKeepRunning:
-		*s = WorkflowInFlightPolicyKeepRunning
-		return nil
-	case WorkflowInFlightPolicyReturnInFlight:
-		*s = WorkflowInFlightPolicyReturnInFlight
-		return nil
-	case WorkflowInFlightPolicyCancelInFlight:
-		*s = WorkflowInFlightPolicyCancelInFlight
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowJoinMode
-type WorkflowJoinMode string
-
-const (
-	WorkflowJoinModeAll WorkflowJoinMode = "all"
-	WorkflowJoinModeAny WorkflowJoinMode = "any"
-)
-
-// AllValues returns all WorkflowJoinMode values.
-func (WorkflowJoinMode) AllValues() []WorkflowJoinMode {
-	return []WorkflowJoinMode{
-		WorkflowJoinModeAll,
-		WorkflowJoinModeAny,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowJoinMode) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowJoinModeAll:
-		return []byte(s), nil
-	case WorkflowJoinModeAny:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowJoinMode) UnmarshalText(data []byte) error {
-	switch WorkflowJoinMode(data) {
-	case WorkflowJoinModeAll:
-		*s = WorkflowJoinModeAll
-		return nil
-	case WorkflowJoinModeAny:
-		*s = WorkflowJoinModeAny
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowListResponseBody
-type WorkflowListResponseBody struct {
-	Workflows []WorkflowResource `json:"workflows"`
-}
-
-// GetWorkflows returns the value of Workflows.
-func (s *WorkflowListResponseBody) GetWorkflows() []WorkflowResource {
-	return s.Workflows
-}
-
-// SetWorkflows sets the value of Workflows.
-func (s *WorkflowListResponseBody) SetWorkflows(val []WorkflowResource) {
-	s.Workflows = val
-}
-
-// Ref: #/components/schemas/WorkflowNode
-type WorkflowNode struct {
-	ID           string                         `json:"id"`
-	Name         string                         `json:"name"`
-	Description  string                         `json:"description"`
-	Type         WorkflowNodeType               `json:"type"`
-	DependsOn    []string                       `json:"dependsOn"`
-	JoinMode     WorkflowJoinMode               `json:"joinMode"`
-	Condition    OptNilWorkflowNodeCondition    `json:"condition"`
-	Assignees    []WorkflowAssignee             `json:"assignees"`
-	Quorum       WorkflowQuorum                 `json:"quorum"`
-	SlaSeconds   int64                          `json:"slaSeconds"`
-	OutputSchema OptNilFormSchema               `json:"outputSchema"`
-	Compensation OptNilWorkflowCompensationSpec `json:"compensation"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowNode) GetID() string {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *WorkflowNode) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *WorkflowNode) GetDescription() string {
-	return s.Description
-}
-
-// GetType returns the value of Type.
-func (s *WorkflowNode) GetType() WorkflowNodeType {
-	return s.Type
-}
-
-// GetDependsOn returns the value of DependsOn.
-func (s *WorkflowNode) GetDependsOn() []string {
-	return s.DependsOn
-}
-
-// GetJoinMode returns the value of JoinMode.
-func (s *WorkflowNode) GetJoinMode() WorkflowJoinMode {
-	return s.JoinMode
-}
-
-// GetCondition returns the value of Condition.
-func (s *WorkflowNode) GetCondition() OptNilWorkflowNodeCondition {
-	return s.Condition
-}
-
-// GetAssignees returns the value of Assignees.
-func (s *WorkflowNode) GetAssignees() []WorkflowAssignee {
-	return s.Assignees
-}
-
-// GetQuorum returns the value of Quorum.
-func (s *WorkflowNode) GetQuorum() WorkflowQuorum {
-	return s.Quorum
-}
-
-// GetSlaSeconds returns the value of SlaSeconds.
-func (s *WorkflowNode) GetSlaSeconds() int64 {
-	return s.SlaSeconds
-}
-
-// GetOutputSchema returns the value of OutputSchema.
-func (s *WorkflowNode) GetOutputSchema() OptNilFormSchema {
-	return s.OutputSchema
-}
-
-// GetCompensation returns the value of Compensation.
-func (s *WorkflowNode) GetCompensation() OptNilWorkflowCompensationSpec {
-	return s.Compensation
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowNode) SetID(val string) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *WorkflowNode) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *WorkflowNode) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetType sets the value of Type.
-func (s *WorkflowNode) SetType(val WorkflowNodeType) {
-	s.Type = val
-}
-
-// SetDependsOn sets the value of DependsOn.
-func (s *WorkflowNode) SetDependsOn(val []string) {
-	s.DependsOn = val
-}
-
-// SetJoinMode sets the value of JoinMode.
-func (s *WorkflowNode) SetJoinMode(val WorkflowJoinMode) {
-	s.JoinMode = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *WorkflowNode) SetCondition(val OptNilWorkflowNodeCondition) {
-	s.Condition = val
-}
-
-// SetAssignees sets the value of Assignees.
-func (s *WorkflowNode) SetAssignees(val []WorkflowAssignee) {
-	s.Assignees = val
-}
-
-// SetQuorum sets the value of Quorum.
-func (s *WorkflowNode) SetQuorum(val WorkflowQuorum) {
-	s.Quorum = val
-}
-
-// SetSlaSeconds sets the value of SlaSeconds.
-func (s *WorkflowNode) SetSlaSeconds(val int64) {
-	s.SlaSeconds = val
-}
-
-// SetOutputSchema sets the value of OutputSchema.
-func (s *WorkflowNode) SetOutputSchema(val OptNilFormSchema) {
-	s.OutputSchema = val
-}
-
-// SetCompensation sets the value of Compensation.
-func (s *WorkflowNode) SetCompensation(val OptNilWorkflowCompensationSpec) {
-	s.Compensation = val
-}
-
-type WorkflowNodeCondition map[string]jx.Raw
-
-func (s *WorkflowNodeCondition) init() WorkflowNodeCondition {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/WorkflowNodeType
-type WorkflowNodeType string
-
-const (
-	WorkflowNodeTypeApproval     WorkflowNodeType = "approval"
-	WorkflowNodeTypeExecution    WorkflowNodeType = "execution"
-	WorkflowNodeTypeInput        WorkflowNodeType = "input"
-	WorkflowNodeTypeNotification WorkflowNodeType = "notification"
-)
-
-// AllValues returns all WorkflowNodeType values.
-func (WorkflowNodeType) AllValues() []WorkflowNodeType {
-	return []WorkflowNodeType{
-		WorkflowNodeTypeApproval,
-		WorkflowNodeTypeExecution,
-		WorkflowNodeTypeInput,
-		WorkflowNodeTypeNotification,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowNodeType) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowNodeTypeApproval:
-		return []byte(s), nil
-	case WorkflowNodeTypeExecution:
-		return []byte(s), nil
-	case WorkflowNodeTypeInput:
-		return []byte(s), nil
-	case WorkflowNodeTypeNotification:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowNodeType) UnmarshalText(data []byte) error {
-	switch WorkflowNodeType(data) {
-	case WorkflowNodeTypeApproval:
-		*s = WorkflowNodeTypeApproval
-		return nil
-	case WorkflowNodeTypeExecution:
-		*s = WorkflowNodeTypeExecution
-		return nil
-	case WorkflowNodeTypeInput:
-		*s = WorkflowNodeTypeInput
-		return nil
-	case WorkflowNodeTypeNotification:
-		*s = WorkflowNodeTypeNotification
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowNotifyPolicy
-type WorkflowNotifyPolicy string
-
-const (
-	WorkflowNotifyPolicyTerminalAndSLA WorkflowNotifyPolicy = "terminal_and_sla"
-	WorkflowNotifyPolicyEveryStep      WorkflowNotifyPolicy = "every_step"
-)
-
-// AllValues returns all WorkflowNotifyPolicy values.
-func (WorkflowNotifyPolicy) AllValues() []WorkflowNotifyPolicy {
-	return []WorkflowNotifyPolicy{
-		WorkflowNotifyPolicyTerminalAndSLA,
-		WorkflowNotifyPolicyEveryStep,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowNotifyPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowNotifyPolicyTerminalAndSLA:
-		return []byte(s), nil
-	case WorkflowNotifyPolicyEveryStep:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowNotifyPolicy) UnmarshalText(data []byte) error {
-	switch WorkflowNotifyPolicy(data) {
-	case WorkflowNotifyPolicyTerminalAndSLA:
-		*s = WorkflowNotifyPolicyTerminalAndSLA
-		return nil
-	case WorkflowNotifyPolicyEveryStep:
-		*s = WorkflowNotifyPolicyEveryStep
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowQuorum
-type WorkflowQuorum string
-
-const (
-	WorkflowQuorumAll WorkflowQuorum = "all"
-	WorkflowQuorumAny WorkflowQuorum = "any"
-)
-
-// AllValues returns all WorkflowQuorum values.
-func (WorkflowQuorum) AllValues() []WorkflowQuorum {
-	return []WorkflowQuorum{
-		WorkflowQuorumAll,
-		WorkflowQuorumAny,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowQuorum) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowQuorumAll:
-		return []byte(s), nil
-	case WorkflowQuorumAny:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowQuorum) UnmarshalText(data []byte) error {
-	switch WorkflowQuorum(data) {
-	case WorkflowQuorumAll:
-		*s = WorkflowQuorumAll
-		return nil
-	case WorkflowQuorumAny:
-		*s = WorkflowQuorumAny
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowResource
-type WorkflowResource struct {
-	ID               string             `json:"id"`
-	Slug             string             `json:"slug"`
-	Name             string             `json:"name"`
-	Description      string             `json:"description"`
-	WhenToUse        string             `json:"whenToUse"`
-	EligibilityRules string             `json:"eligibilityRules"`
-	Status           WorkflowStatus     `json:"status"`
-	Visibility       WorkflowVisibility `json:"visibility"`
-	ActiveRevision   int64              `json:"activeRevision"`
-	DraftRevision    NilInt64           `json:"draftRevision"`
-	// Number of currently non-terminal runs on this workflow.
-	InFlightRunCount   int64                       `json:"inFlightRunCount"`
-	MinDurationSeconds int64                       `json:"minDurationSeconds"`
-	MaxDurationSeconds int64                       `json:"maxDurationSeconds"`
-	CanManage          bool                        `json:"canManage"`
-	CanSubmit          bool                        `json:"canSubmit"`
-	CanApprove         bool                        `json:"canApprove"`
-	CanHalt            bool                        `json:"canHalt"`
-	ActiveDefinition   NilWorkflowRevisionResource `json:"activeDefinition"`
-	DraftDefinition    NilWorkflowRevisionResource `json:"draftDefinition"`
-	// IAM user id that created this workflow.
-	CreatedBy NilString `json:"createdBy"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowResource) GetID() string {
-	return s.ID
-}
-
-// GetSlug returns the value of Slug.
-func (s *WorkflowResource) GetSlug() string {
-	return s.Slug
-}
-
-// GetName returns the value of Name.
-func (s *WorkflowResource) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *WorkflowResource) GetDescription() string {
-	return s.Description
-}
-
-// GetWhenToUse returns the value of WhenToUse.
-func (s *WorkflowResource) GetWhenToUse() string {
-	return s.WhenToUse
-}
-
-// GetEligibilityRules returns the value of EligibilityRules.
-func (s *WorkflowResource) GetEligibilityRules() string {
-	return s.EligibilityRules
-}
-
-// GetStatus returns the value of Status.
-func (s *WorkflowResource) GetStatus() WorkflowStatus {
-	return s.Status
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *WorkflowResource) GetVisibility() WorkflowVisibility {
-	return s.Visibility
-}
-
-// GetActiveRevision returns the value of ActiveRevision.
-func (s *WorkflowResource) GetActiveRevision() int64 {
-	return s.ActiveRevision
-}
-
-// GetDraftRevision returns the value of DraftRevision.
-func (s *WorkflowResource) GetDraftRevision() NilInt64 {
-	return s.DraftRevision
-}
-
-// GetInFlightRunCount returns the value of InFlightRunCount.
-func (s *WorkflowResource) GetInFlightRunCount() int64 {
-	return s.InFlightRunCount
-}
-
-// GetMinDurationSeconds returns the value of MinDurationSeconds.
-func (s *WorkflowResource) GetMinDurationSeconds() int64 {
-	return s.MinDurationSeconds
-}
-
-// GetMaxDurationSeconds returns the value of MaxDurationSeconds.
-func (s *WorkflowResource) GetMaxDurationSeconds() int64 {
-	return s.MaxDurationSeconds
-}
-
-// GetCanManage returns the value of CanManage.
-func (s *WorkflowResource) GetCanManage() bool {
-	return s.CanManage
-}
-
-// GetCanSubmit returns the value of CanSubmit.
-func (s *WorkflowResource) GetCanSubmit() bool {
-	return s.CanSubmit
-}
-
-// GetCanApprove returns the value of CanApprove.
-func (s *WorkflowResource) GetCanApprove() bool {
-	return s.CanApprove
-}
-
-// GetCanHalt returns the value of CanHalt.
-func (s *WorkflowResource) GetCanHalt() bool {
-	return s.CanHalt
-}
-
-// GetActiveDefinition returns the value of ActiveDefinition.
-func (s *WorkflowResource) GetActiveDefinition() NilWorkflowRevisionResource {
-	return s.ActiveDefinition
-}
-
-// GetDraftDefinition returns the value of DraftDefinition.
-func (s *WorkflowResource) GetDraftDefinition() NilWorkflowRevisionResource {
-	return s.DraftDefinition
-}
-
-// GetCreatedBy returns the value of CreatedBy.
-func (s *WorkflowResource) GetCreatedBy() NilString {
-	return s.CreatedBy
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *WorkflowResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *WorkflowResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetSlug sets the value of Slug.
-func (s *WorkflowResource) SetSlug(val string) {
-	s.Slug = val
-}
-
-// SetName sets the value of Name.
-func (s *WorkflowResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *WorkflowResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetWhenToUse sets the value of WhenToUse.
-func (s *WorkflowResource) SetWhenToUse(val string) {
-	s.WhenToUse = val
-}
-
-// SetEligibilityRules sets the value of EligibilityRules.
-func (s *WorkflowResource) SetEligibilityRules(val string) {
-	s.EligibilityRules = val
-}
-
-// SetStatus sets the value of Status.
-func (s *WorkflowResource) SetStatus(val WorkflowStatus) {
-	s.Status = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *WorkflowResource) SetVisibility(val WorkflowVisibility) {
-	s.Visibility = val
-}
-
-// SetActiveRevision sets the value of ActiveRevision.
-func (s *WorkflowResource) SetActiveRevision(val int64) {
-	s.ActiveRevision = val
-}
-
-// SetDraftRevision sets the value of DraftRevision.
-func (s *WorkflowResource) SetDraftRevision(val NilInt64) {
-	s.DraftRevision = val
-}
-
-// SetInFlightRunCount sets the value of InFlightRunCount.
-func (s *WorkflowResource) SetInFlightRunCount(val int64) {
-	s.InFlightRunCount = val
-}
-
-// SetMinDurationSeconds sets the value of MinDurationSeconds.
-func (s *WorkflowResource) SetMinDurationSeconds(val int64) {
-	s.MinDurationSeconds = val
-}
-
-// SetMaxDurationSeconds sets the value of MaxDurationSeconds.
-func (s *WorkflowResource) SetMaxDurationSeconds(val int64) {
-	s.MaxDurationSeconds = val
-}
-
-// SetCanManage sets the value of CanManage.
-func (s *WorkflowResource) SetCanManage(val bool) {
-	s.CanManage = val
-}
-
-// SetCanSubmit sets the value of CanSubmit.
-func (s *WorkflowResource) SetCanSubmit(val bool) {
-	s.CanSubmit = val
-}
-
-// SetCanApprove sets the value of CanApprove.
-func (s *WorkflowResource) SetCanApprove(val bool) {
-	s.CanApprove = val
-}
-
-// SetCanHalt sets the value of CanHalt.
-func (s *WorkflowResource) SetCanHalt(val bool) {
-	s.CanHalt = val
-}
-
-// SetActiveDefinition sets the value of ActiveDefinition.
-func (s *WorkflowResource) SetActiveDefinition(val NilWorkflowRevisionResource) {
-	s.ActiveDefinition = val
-}
-
-// SetDraftDefinition sets the value of DraftDefinition.
-func (s *WorkflowResource) SetDraftDefinition(val NilWorkflowRevisionResource) {
-	s.DraftDefinition = val
-}
-
-// SetCreatedBy sets the value of CreatedBy.
-func (s *WorkflowResource) SetCreatedBy(val NilString) {
-	s.CreatedBy = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *WorkflowResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *WorkflowResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/WorkflowRevisionListResponseBody
-type WorkflowRevisionListResponseBody struct {
-	Revisions []WorkflowRevisionResource `json:"revisions"`
-}
-
-// GetRevisions returns the value of Revisions.
-func (s *WorkflowRevisionListResponseBody) GetRevisions() []WorkflowRevisionResource {
-	return s.Revisions
-}
-
-// SetRevisions sets the value of Revisions.
-func (s *WorkflowRevisionListResponseBody) SetRevisions(val []WorkflowRevisionResource) {
-	s.Revisions = val
-}
-
-// Ref: #/components/schemas/WorkflowRevisionResource
-type WorkflowRevisionResource struct {
-	ID                   string                `json:"id"`
-	WorkflowId           string                `json:"workflowId"`
-	Revision             int64                 `json:"revision"`
-	State                WorkflowRevisionState `json:"state"`
-	InputSchema          FormSchema            `json:"inputSchema"`
-	Nodes                []WorkflowNode        `json:"nodes"`
-	MinDurationSeconds   int64                 `json:"minDurationSeconds"`
-	MaxDurationSeconds   int64                 `json:"maxDurationSeconds"`
-	RestoredFromRevision NilInt64              `json:"restoredFromRevision"`
-	ChangeSummary        string                `json:"changeSummary"`
-	// IAM user id that published this revision.
-	PublishedBy NilString   `json:"publishedBy"`
-	PublishedAt NilDateTime `json:"publishedAt"`
-	CreatedAt   time.Time   `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowRevisionResource) GetID() string {
-	return s.ID
-}
-
-// GetWorkflowId returns the value of WorkflowId.
-func (s *WorkflowRevisionResource) GetWorkflowId() string {
-	return s.WorkflowId
-}
-
-// GetRevision returns the value of Revision.
-func (s *WorkflowRevisionResource) GetRevision() int64 {
-	return s.Revision
-}
-
-// GetState returns the value of State.
-func (s *WorkflowRevisionResource) GetState() WorkflowRevisionState {
-	return s.State
-}
-
-// GetInputSchema returns the value of InputSchema.
-func (s *WorkflowRevisionResource) GetInputSchema() FormSchema {
-	return s.InputSchema
-}
-
-// GetNodes returns the value of Nodes.
-func (s *WorkflowRevisionResource) GetNodes() []WorkflowNode {
-	return s.Nodes
-}
-
-// GetMinDurationSeconds returns the value of MinDurationSeconds.
-func (s *WorkflowRevisionResource) GetMinDurationSeconds() int64 {
-	return s.MinDurationSeconds
-}
-
-// GetMaxDurationSeconds returns the value of MaxDurationSeconds.
-func (s *WorkflowRevisionResource) GetMaxDurationSeconds() int64 {
-	return s.MaxDurationSeconds
-}
-
-// GetRestoredFromRevision returns the value of RestoredFromRevision.
-func (s *WorkflowRevisionResource) GetRestoredFromRevision() NilInt64 {
-	return s.RestoredFromRevision
-}
-
-// GetChangeSummary returns the value of ChangeSummary.
-func (s *WorkflowRevisionResource) GetChangeSummary() string {
-	return s.ChangeSummary
-}
-
-// GetPublishedBy returns the value of PublishedBy.
-func (s *WorkflowRevisionResource) GetPublishedBy() NilString {
-	return s.PublishedBy
-}
-
-// GetPublishedAt returns the value of PublishedAt.
-func (s *WorkflowRevisionResource) GetPublishedAt() NilDateTime {
-	return s.PublishedAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *WorkflowRevisionResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowRevisionResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetWorkflowId sets the value of WorkflowId.
-func (s *WorkflowRevisionResource) SetWorkflowId(val string) {
-	s.WorkflowId = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *WorkflowRevisionResource) SetRevision(val int64) {
-	s.Revision = val
-}
-
-// SetState sets the value of State.
-func (s *WorkflowRevisionResource) SetState(val WorkflowRevisionState) {
-	s.State = val
-}
-
-// SetInputSchema sets the value of InputSchema.
-func (s *WorkflowRevisionResource) SetInputSchema(val FormSchema) {
-	s.InputSchema = val
-}
-
-// SetNodes sets the value of Nodes.
-func (s *WorkflowRevisionResource) SetNodes(val []WorkflowNode) {
-	s.Nodes = val
-}
-
-// SetMinDurationSeconds sets the value of MinDurationSeconds.
-func (s *WorkflowRevisionResource) SetMinDurationSeconds(val int64) {
-	s.MinDurationSeconds = val
-}
-
-// SetMaxDurationSeconds sets the value of MaxDurationSeconds.
-func (s *WorkflowRevisionResource) SetMaxDurationSeconds(val int64) {
-	s.MaxDurationSeconds = val
-}
-
-// SetRestoredFromRevision sets the value of RestoredFromRevision.
-func (s *WorkflowRevisionResource) SetRestoredFromRevision(val NilInt64) {
-	s.RestoredFromRevision = val
-}
-
-// SetChangeSummary sets the value of ChangeSummary.
-func (s *WorkflowRevisionResource) SetChangeSummary(val string) {
-	s.ChangeSummary = val
-}
-
-// SetPublishedBy sets the value of PublishedBy.
-func (s *WorkflowRevisionResource) SetPublishedBy(val NilString) {
-	s.PublishedBy = val
-}
-
-// SetPublishedAt sets the value of PublishedAt.
-func (s *WorkflowRevisionResource) SetPublishedAt(val NilDateTime) {
-	s.PublishedAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *WorkflowRevisionResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// Ref: #/components/schemas/WorkflowRevisionState
-type WorkflowRevisionState string
-
-const (
-	WorkflowRevisionStateDraft      WorkflowRevisionState = "draft"
-	WorkflowRevisionStatePublished  WorkflowRevisionState = "published"
-	WorkflowRevisionStateSuperseded WorkflowRevisionState = "superseded"
-)
-
-// AllValues returns all WorkflowRevisionState values.
-func (WorkflowRevisionState) AllValues() []WorkflowRevisionState {
-	return []WorkflowRevisionState{
-		WorkflowRevisionStateDraft,
-		WorkflowRevisionStatePublished,
-		WorkflowRevisionStateSuperseded,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowRevisionState) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowRevisionStateDraft:
-		return []byte(s), nil
-	case WorkflowRevisionStatePublished:
-		return []byte(s), nil
-	case WorkflowRevisionStateSuperseded:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowRevisionState) UnmarshalText(data []byte) error {
-	switch WorkflowRevisionState(data) {
-	case WorkflowRevisionStateDraft:
-		*s = WorkflowRevisionStateDraft
-		return nil
-	case WorkflowRevisionStatePublished:
-		*s = WorkflowRevisionStatePublished
-		return nil
-	case WorkflowRevisionStateSuperseded:
-		*s = WorkflowRevisionStateSuperseded
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowRunListResponseBody
-type WorkflowRunListResponseBody struct {
-	Runs       []WorkflowRunSummaryResource `json:"runs"`
-	InboxCount int64                        `json:"inboxCount"`
-	NextCursor NilString                    `json:"nextCursor"`
-}
-
-// GetRuns returns the value of Runs.
-func (s *WorkflowRunListResponseBody) GetRuns() []WorkflowRunSummaryResource {
-	return s.Runs
-}
-
-// GetInboxCount returns the value of InboxCount.
-func (s *WorkflowRunListResponseBody) GetInboxCount() int64 {
-	return s.InboxCount
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *WorkflowRunListResponseBody) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetRuns sets the value of Runs.
-func (s *WorkflowRunListResponseBody) SetRuns(val []WorkflowRunSummaryResource) {
-	s.Runs = val
-}
-
-// SetInboxCount sets the value of InboxCount.
-func (s *WorkflowRunListResponseBody) SetInboxCount(val int64) {
-	s.InboxCount = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *WorkflowRunListResponseBody) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// Ref: #/components/schemas/WorkflowRunResource
-type WorkflowRunResource struct {
-	ID               string `json:"id"`
-	WorkflowId       string `json:"workflowId"`
-	WorkflowSlug     string `json:"workflowSlug"`
-	WorkflowName     string `json:"workflowName"`
-	WorkflowRevision int64  `json:"workflowRevision"`
-	// Current active published revision of the parent workflow (greater than workflowRevision when the
-	// workflow was updated after this run started).
-	ActiveWorkflowRevision int64             `json:"activeWorkflowRevision"`
-	ExternalRef            NilString         `json:"externalRef"`
-	Title                  string            `json:"title"`
-	Status                 WorkflowRunStatus `json:"status"`
-	// IAM user id (personal account, external SA, or agent/group SA) that submitted this run.
-	InitiatorId              string                      `json:"initiatorId"`
-	SourceThreadId           NilString                   `json:"sourceThreadId"`
-	NotifyPolicy             WorkflowNotifyPolicy        `json:"notifyPolicy"`
-	Inputs                   WorkflowRunResourceInputs   `json:"inputs"`
-	ActiveStepNames          []string                    `json:"activeStepNames"`
-	EstimatedDurationSeconds int64                       `json:"estimatedDurationSeconds"`
-	EstimatedCompletionAt    NilDateTime                 `json:"estimatedCompletionAt"`
-	DueAt                    NilDateTime                 `json:"dueAt"`
-	SlaBreachedAt            NilDateTime                 `json:"slaBreachedAt"`
-	IsSlaBreached            bool                        `json:"isSlaBreached"`
-	OverdueSeconds           int64                       `json:"overdueSeconds"`
-	CanAct                   bool                        `json:"canAct"`
-	CanHalt                  bool                        `json:"canHalt"`
-	CloseReason              NilString                   `json:"closeReason"`
-	Steps                    []WorkflowStepRunResource   `json:"steps"`
-	Events                   []WorkflowEventResource     `json:"events"`
-	Definition               NilWorkflowRevisionResource `json:"definition"`
-	StartedAt                time.Time                   `json:"startedAt"`
-	CompletedAt              NilDateTime                 `json:"completedAt"`
-	UpdatedAt                time.Time                   `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowRunResource) GetID() string {
-	return s.ID
-}
-
-// GetWorkflowId returns the value of WorkflowId.
-func (s *WorkflowRunResource) GetWorkflowId() string {
-	return s.WorkflowId
-}
-
-// GetWorkflowSlug returns the value of WorkflowSlug.
-func (s *WorkflowRunResource) GetWorkflowSlug() string {
-	return s.WorkflowSlug
-}
-
-// GetWorkflowName returns the value of WorkflowName.
-func (s *WorkflowRunResource) GetWorkflowName() string {
-	return s.WorkflowName
-}
-
-// GetWorkflowRevision returns the value of WorkflowRevision.
-func (s *WorkflowRunResource) GetWorkflowRevision() int64 {
-	return s.WorkflowRevision
-}
-
-// GetActiveWorkflowRevision returns the value of ActiveWorkflowRevision.
-func (s *WorkflowRunResource) GetActiveWorkflowRevision() int64 {
-	return s.ActiveWorkflowRevision
-}
-
-// GetExternalRef returns the value of ExternalRef.
-func (s *WorkflowRunResource) GetExternalRef() NilString {
-	return s.ExternalRef
-}
-
-// GetTitle returns the value of Title.
-func (s *WorkflowRunResource) GetTitle() string {
-	return s.Title
-}
-
-// GetStatus returns the value of Status.
-func (s *WorkflowRunResource) GetStatus() WorkflowRunStatus {
-	return s.Status
-}
-
-// GetInitiatorId returns the value of InitiatorId.
-func (s *WorkflowRunResource) GetInitiatorId() string {
-	return s.InitiatorId
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *WorkflowRunResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetNotifyPolicy returns the value of NotifyPolicy.
-func (s *WorkflowRunResource) GetNotifyPolicy() WorkflowNotifyPolicy {
-	return s.NotifyPolicy
-}
-
-// GetInputs returns the value of Inputs.
-func (s *WorkflowRunResource) GetInputs() WorkflowRunResourceInputs {
-	return s.Inputs
-}
-
-// GetActiveStepNames returns the value of ActiveStepNames.
-func (s *WorkflowRunResource) GetActiveStepNames() []string {
-	return s.ActiveStepNames
-}
-
-// GetEstimatedDurationSeconds returns the value of EstimatedDurationSeconds.
-func (s *WorkflowRunResource) GetEstimatedDurationSeconds() int64 {
-	return s.EstimatedDurationSeconds
-}
-
-// GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
-func (s *WorkflowRunResource) GetEstimatedCompletionAt() NilDateTime {
-	return s.EstimatedCompletionAt
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *WorkflowRunResource) GetDueAt() NilDateTime {
-	return s.DueAt
-}
-
-// GetSlaBreachedAt returns the value of SlaBreachedAt.
-func (s *WorkflowRunResource) GetSlaBreachedAt() NilDateTime {
-	return s.SlaBreachedAt
-}
-
-// GetIsSlaBreached returns the value of IsSlaBreached.
-func (s *WorkflowRunResource) GetIsSlaBreached() bool {
-	return s.IsSlaBreached
-}
-
-// GetOverdueSeconds returns the value of OverdueSeconds.
-func (s *WorkflowRunResource) GetOverdueSeconds() int64 {
-	return s.OverdueSeconds
-}
-
-// GetCanAct returns the value of CanAct.
-func (s *WorkflowRunResource) GetCanAct() bool {
-	return s.CanAct
-}
-
-// GetCanHalt returns the value of CanHalt.
-func (s *WorkflowRunResource) GetCanHalt() bool {
-	return s.CanHalt
-}
-
-// GetCloseReason returns the value of CloseReason.
-func (s *WorkflowRunResource) GetCloseReason() NilString {
-	return s.CloseReason
-}
-
-// GetSteps returns the value of Steps.
-func (s *WorkflowRunResource) GetSteps() []WorkflowStepRunResource {
-	return s.Steps
-}
-
-// GetEvents returns the value of Events.
-func (s *WorkflowRunResource) GetEvents() []WorkflowEventResource {
-	return s.Events
-}
-
-// GetDefinition returns the value of Definition.
-func (s *WorkflowRunResource) GetDefinition() NilWorkflowRevisionResource {
-	return s.Definition
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *WorkflowRunResource) GetStartedAt() time.Time {
-	return s.StartedAt
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *WorkflowRunResource) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *WorkflowRunResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowRunResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetWorkflowId sets the value of WorkflowId.
-func (s *WorkflowRunResource) SetWorkflowId(val string) {
-	s.WorkflowId = val
-}
-
-// SetWorkflowSlug sets the value of WorkflowSlug.
-func (s *WorkflowRunResource) SetWorkflowSlug(val string) {
-	s.WorkflowSlug = val
-}
-
-// SetWorkflowName sets the value of WorkflowName.
-func (s *WorkflowRunResource) SetWorkflowName(val string) {
-	s.WorkflowName = val
-}
-
-// SetWorkflowRevision sets the value of WorkflowRevision.
-func (s *WorkflowRunResource) SetWorkflowRevision(val int64) {
-	s.WorkflowRevision = val
-}
-
-// SetActiveWorkflowRevision sets the value of ActiveWorkflowRevision.
-func (s *WorkflowRunResource) SetActiveWorkflowRevision(val int64) {
-	s.ActiveWorkflowRevision = val
-}
-
-// SetExternalRef sets the value of ExternalRef.
-func (s *WorkflowRunResource) SetExternalRef(val NilString) {
-	s.ExternalRef = val
-}
-
-// SetTitle sets the value of Title.
-func (s *WorkflowRunResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetStatus sets the value of Status.
-func (s *WorkflowRunResource) SetStatus(val WorkflowRunStatus) {
-	s.Status = val
-}
-
-// SetInitiatorId sets the value of InitiatorId.
-func (s *WorkflowRunResource) SetInitiatorId(val string) {
-	s.InitiatorId = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *WorkflowRunResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetNotifyPolicy sets the value of NotifyPolicy.
-func (s *WorkflowRunResource) SetNotifyPolicy(val WorkflowNotifyPolicy) {
-	s.NotifyPolicy = val
-}
-
-// SetInputs sets the value of Inputs.
-func (s *WorkflowRunResource) SetInputs(val WorkflowRunResourceInputs) {
-	s.Inputs = val
-}
-
-// SetActiveStepNames sets the value of ActiveStepNames.
-func (s *WorkflowRunResource) SetActiveStepNames(val []string) {
-	s.ActiveStepNames = val
-}
-
-// SetEstimatedDurationSeconds sets the value of EstimatedDurationSeconds.
-func (s *WorkflowRunResource) SetEstimatedDurationSeconds(val int64) {
-	s.EstimatedDurationSeconds = val
-}
-
-// SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
-func (s *WorkflowRunResource) SetEstimatedCompletionAt(val NilDateTime) {
-	s.EstimatedCompletionAt = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *WorkflowRunResource) SetDueAt(val NilDateTime) {
-	s.DueAt = val
-}
-
-// SetSlaBreachedAt sets the value of SlaBreachedAt.
-func (s *WorkflowRunResource) SetSlaBreachedAt(val NilDateTime) {
-	s.SlaBreachedAt = val
-}
-
-// SetIsSlaBreached sets the value of IsSlaBreached.
-func (s *WorkflowRunResource) SetIsSlaBreached(val bool) {
-	s.IsSlaBreached = val
-}
-
-// SetOverdueSeconds sets the value of OverdueSeconds.
-func (s *WorkflowRunResource) SetOverdueSeconds(val int64) {
-	s.OverdueSeconds = val
-}
-
-// SetCanAct sets the value of CanAct.
-func (s *WorkflowRunResource) SetCanAct(val bool) {
-	s.CanAct = val
-}
-
-// SetCanHalt sets the value of CanHalt.
-func (s *WorkflowRunResource) SetCanHalt(val bool) {
-	s.CanHalt = val
-}
-
-// SetCloseReason sets the value of CloseReason.
-func (s *WorkflowRunResource) SetCloseReason(val NilString) {
-	s.CloseReason = val
-}
-
-// SetSteps sets the value of Steps.
-func (s *WorkflowRunResource) SetSteps(val []WorkflowStepRunResource) {
-	s.Steps = val
-}
-
-// SetEvents sets the value of Events.
-func (s *WorkflowRunResource) SetEvents(val []WorkflowEventResource) {
-	s.Events = val
-}
-
-// SetDefinition sets the value of Definition.
-func (s *WorkflowRunResource) SetDefinition(val NilWorkflowRevisionResource) {
-	s.Definition = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *WorkflowRunResource) SetStartedAt(val time.Time) {
-	s.StartedAt = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *WorkflowRunResource) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *WorkflowRunResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type WorkflowRunResourceInputs map[string]jx.Raw
-
-func (s *WorkflowRunResourceInputs) init() WorkflowRunResourceInputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/WorkflowRunStatus
-type WorkflowRunStatus string
-
-const (
-	WorkflowRunStatusRunning      WorkflowRunStatus = "running"
-	WorkflowRunStatusReturned     WorkflowRunStatus = "returned"
-	WorkflowRunStatusEscalated    WorkflowRunStatus = "escalated"
-	WorkflowRunStatusCompensating WorkflowRunStatus = "compensating"
-	WorkflowRunStatusCompleted    WorkflowRunStatus = "completed"
-	WorkflowRunStatusRejected     WorkflowRunStatus = "rejected"
-	WorkflowRunStatusCanceled     WorkflowRunStatus = "canceled"
-	WorkflowRunStatusFailed       WorkflowRunStatus = "failed"
-)
-
-// AllValues returns all WorkflowRunStatus values.
-func (WorkflowRunStatus) AllValues() []WorkflowRunStatus {
-	return []WorkflowRunStatus{
-		WorkflowRunStatusRunning,
-		WorkflowRunStatusReturned,
-		WorkflowRunStatusEscalated,
-		WorkflowRunStatusCompensating,
-		WorkflowRunStatusCompleted,
-		WorkflowRunStatusRejected,
-		WorkflowRunStatusCanceled,
-		WorkflowRunStatusFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowRunStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowRunStatusRunning:
-		return []byte(s), nil
-	case WorkflowRunStatusReturned:
-		return []byte(s), nil
-	case WorkflowRunStatusEscalated:
-		return []byte(s), nil
-	case WorkflowRunStatusCompensating:
-		return []byte(s), nil
-	case WorkflowRunStatusCompleted:
-		return []byte(s), nil
-	case WorkflowRunStatusRejected:
-		return []byte(s), nil
-	case WorkflowRunStatusCanceled:
-		return []byte(s), nil
-	case WorkflowRunStatusFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowRunStatus) UnmarshalText(data []byte) error {
-	switch WorkflowRunStatus(data) {
-	case WorkflowRunStatusRunning:
-		*s = WorkflowRunStatusRunning
-		return nil
-	case WorkflowRunStatusReturned:
-		*s = WorkflowRunStatusReturned
-		return nil
-	case WorkflowRunStatusEscalated:
-		*s = WorkflowRunStatusEscalated
-		return nil
-	case WorkflowRunStatusCompensating:
-		*s = WorkflowRunStatusCompensating
-		return nil
-	case WorkflowRunStatusCompleted:
-		*s = WorkflowRunStatusCompleted
-		return nil
-	case WorkflowRunStatusRejected:
-		*s = WorkflowRunStatusRejected
-		return nil
-	case WorkflowRunStatusCanceled:
-		*s = WorkflowRunStatusCanceled
-		return nil
-	case WorkflowRunStatusFailed:
-		*s = WorkflowRunStatusFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Lightweight workflow run summary returned by list endpoints without joining step or audit tables.
-// Ref: #/components/schemas/WorkflowRunSummaryResource
-type WorkflowRunSummaryResource struct {
-	ID               string `json:"id"`
-	WorkflowId       string `json:"workflowId"`
-	WorkflowSlug     string `json:"workflowSlug"`
-	WorkflowName     string `json:"workflowName"`
-	WorkflowRevision int64  `json:"workflowRevision"`
-	// Current active published revision of the parent workflow (greater than workflowRevision when the
-	// workflow was updated after this run started).
-	ActiveWorkflowRevision int64             `json:"activeWorkflowRevision"`
-	ExternalRef            NilString         `json:"externalRef"`
-	Title                  string            `json:"title"`
-	Status                 WorkflowRunStatus `json:"status"`
-	// IAM user id (personal account, external SA, or agent/group SA) that submitted this run.
-	InitiatorId              string               `json:"initiatorId"`
-	SourceThreadId           NilString            `json:"sourceThreadId"`
-	NotifyPolicy             WorkflowNotifyPolicy `json:"notifyPolicy"`
-	ActiveStepNames          []string             `json:"activeStepNames"`
-	EstimatedDurationSeconds int64                `json:"estimatedDurationSeconds"`
-	EstimatedCompletionAt    NilDateTime          `json:"estimatedCompletionAt"`
-	DueAt                    NilDateTime          `json:"dueAt"`
-	SlaBreachedAt            NilDateTime          `json:"slaBreachedAt"`
-	IsSlaBreached            bool                 `json:"isSlaBreached"`
-	OverdueSeconds           int64                `json:"overdueSeconds"`
-	CanAct                   bool                 `json:"canAct"`
-	CloseReason              NilString            `json:"closeReason"`
-	StartedAt                time.Time            `json:"startedAt"`
-	CompletedAt              NilDateTime          `json:"completedAt"`
-	UpdatedAt                time.Time            `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowRunSummaryResource) GetID() string {
-	return s.ID
-}
-
-// GetWorkflowId returns the value of WorkflowId.
-func (s *WorkflowRunSummaryResource) GetWorkflowId() string {
-	return s.WorkflowId
-}
-
-// GetWorkflowSlug returns the value of WorkflowSlug.
-func (s *WorkflowRunSummaryResource) GetWorkflowSlug() string {
-	return s.WorkflowSlug
-}
-
-// GetWorkflowName returns the value of WorkflowName.
-func (s *WorkflowRunSummaryResource) GetWorkflowName() string {
-	return s.WorkflowName
-}
-
-// GetWorkflowRevision returns the value of WorkflowRevision.
-func (s *WorkflowRunSummaryResource) GetWorkflowRevision() int64 {
-	return s.WorkflowRevision
-}
-
-// GetActiveWorkflowRevision returns the value of ActiveWorkflowRevision.
-func (s *WorkflowRunSummaryResource) GetActiveWorkflowRevision() int64 {
-	return s.ActiveWorkflowRevision
-}
-
-// GetExternalRef returns the value of ExternalRef.
-func (s *WorkflowRunSummaryResource) GetExternalRef() NilString {
-	return s.ExternalRef
-}
-
-// GetTitle returns the value of Title.
-func (s *WorkflowRunSummaryResource) GetTitle() string {
-	return s.Title
-}
-
-// GetStatus returns the value of Status.
-func (s *WorkflowRunSummaryResource) GetStatus() WorkflowRunStatus {
-	return s.Status
-}
-
-// GetInitiatorId returns the value of InitiatorId.
-func (s *WorkflowRunSummaryResource) GetInitiatorId() string {
-	return s.InitiatorId
-}
-
-// GetSourceThreadId returns the value of SourceThreadId.
-func (s *WorkflowRunSummaryResource) GetSourceThreadId() NilString {
-	return s.SourceThreadId
-}
-
-// GetNotifyPolicy returns the value of NotifyPolicy.
-func (s *WorkflowRunSummaryResource) GetNotifyPolicy() WorkflowNotifyPolicy {
-	return s.NotifyPolicy
-}
-
-// GetActiveStepNames returns the value of ActiveStepNames.
-func (s *WorkflowRunSummaryResource) GetActiveStepNames() []string {
-	return s.ActiveStepNames
-}
-
-// GetEstimatedDurationSeconds returns the value of EstimatedDurationSeconds.
-func (s *WorkflowRunSummaryResource) GetEstimatedDurationSeconds() int64 {
-	return s.EstimatedDurationSeconds
-}
-
-// GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
-func (s *WorkflowRunSummaryResource) GetEstimatedCompletionAt() NilDateTime {
-	return s.EstimatedCompletionAt
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *WorkflowRunSummaryResource) GetDueAt() NilDateTime {
-	return s.DueAt
-}
-
-// GetSlaBreachedAt returns the value of SlaBreachedAt.
-func (s *WorkflowRunSummaryResource) GetSlaBreachedAt() NilDateTime {
-	return s.SlaBreachedAt
-}
-
-// GetIsSlaBreached returns the value of IsSlaBreached.
-func (s *WorkflowRunSummaryResource) GetIsSlaBreached() bool {
-	return s.IsSlaBreached
-}
-
-// GetOverdueSeconds returns the value of OverdueSeconds.
-func (s *WorkflowRunSummaryResource) GetOverdueSeconds() int64 {
-	return s.OverdueSeconds
-}
-
-// GetCanAct returns the value of CanAct.
-func (s *WorkflowRunSummaryResource) GetCanAct() bool {
-	return s.CanAct
-}
-
-// GetCloseReason returns the value of CloseReason.
-func (s *WorkflowRunSummaryResource) GetCloseReason() NilString {
-	return s.CloseReason
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *WorkflowRunSummaryResource) GetStartedAt() time.Time {
-	return s.StartedAt
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *WorkflowRunSummaryResource) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *WorkflowRunSummaryResource) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowRunSummaryResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetWorkflowId sets the value of WorkflowId.
-func (s *WorkflowRunSummaryResource) SetWorkflowId(val string) {
-	s.WorkflowId = val
-}
-
-// SetWorkflowSlug sets the value of WorkflowSlug.
-func (s *WorkflowRunSummaryResource) SetWorkflowSlug(val string) {
-	s.WorkflowSlug = val
-}
-
-// SetWorkflowName sets the value of WorkflowName.
-func (s *WorkflowRunSummaryResource) SetWorkflowName(val string) {
-	s.WorkflowName = val
-}
-
-// SetWorkflowRevision sets the value of WorkflowRevision.
-func (s *WorkflowRunSummaryResource) SetWorkflowRevision(val int64) {
-	s.WorkflowRevision = val
-}
-
-// SetActiveWorkflowRevision sets the value of ActiveWorkflowRevision.
-func (s *WorkflowRunSummaryResource) SetActiveWorkflowRevision(val int64) {
-	s.ActiveWorkflowRevision = val
-}
-
-// SetExternalRef sets the value of ExternalRef.
-func (s *WorkflowRunSummaryResource) SetExternalRef(val NilString) {
-	s.ExternalRef = val
-}
-
-// SetTitle sets the value of Title.
-func (s *WorkflowRunSummaryResource) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetStatus sets the value of Status.
-func (s *WorkflowRunSummaryResource) SetStatus(val WorkflowRunStatus) {
-	s.Status = val
-}
-
-// SetInitiatorId sets the value of InitiatorId.
-func (s *WorkflowRunSummaryResource) SetInitiatorId(val string) {
-	s.InitiatorId = val
-}
-
-// SetSourceThreadId sets the value of SourceThreadId.
-func (s *WorkflowRunSummaryResource) SetSourceThreadId(val NilString) {
-	s.SourceThreadId = val
-}
-
-// SetNotifyPolicy sets the value of NotifyPolicy.
-func (s *WorkflowRunSummaryResource) SetNotifyPolicy(val WorkflowNotifyPolicy) {
-	s.NotifyPolicy = val
-}
-
-// SetActiveStepNames sets the value of ActiveStepNames.
-func (s *WorkflowRunSummaryResource) SetActiveStepNames(val []string) {
-	s.ActiveStepNames = val
-}
-
-// SetEstimatedDurationSeconds sets the value of EstimatedDurationSeconds.
-func (s *WorkflowRunSummaryResource) SetEstimatedDurationSeconds(val int64) {
-	s.EstimatedDurationSeconds = val
-}
-
-// SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
-func (s *WorkflowRunSummaryResource) SetEstimatedCompletionAt(val NilDateTime) {
-	s.EstimatedCompletionAt = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *WorkflowRunSummaryResource) SetDueAt(val NilDateTime) {
-	s.DueAt = val
-}
-
-// SetSlaBreachedAt sets the value of SlaBreachedAt.
-func (s *WorkflowRunSummaryResource) SetSlaBreachedAt(val NilDateTime) {
-	s.SlaBreachedAt = val
-}
-
-// SetIsSlaBreached sets the value of IsSlaBreached.
-func (s *WorkflowRunSummaryResource) SetIsSlaBreached(val bool) {
-	s.IsSlaBreached = val
-}
-
-// SetOverdueSeconds sets the value of OverdueSeconds.
-func (s *WorkflowRunSummaryResource) SetOverdueSeconds(val int64) {
-	s.OverdueSeconds = val
-}
-
-// SetCanAct sets the value of CanAct.
-func (s *WorkflowRunSummaryResource) SetCanAct(val bool) {
-	s.CanAct = val
-}
-
-// SetCloseReason sets the value of CloseReason.
-func (s *WorkflowRunSummaryResource) SetCloseReason(val NilString) {
-	s.CloseReason = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *WorkflowRunSummaryResource) SetStartedAt(val time.Time) {
-	s.StartedAt = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *WorkflowRunSummaryResource) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *WorkflowRunSummaryResource) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/WorkflowStatus
-type WorkflowStatus string
-
-const (
-	WorkflowStatusDraft    WorkflowStatus = "draft"
-	WorkflowStatusActive   WorkflowStatus = "active"
-	WorkflowStatusDisabled WorkflowStatus = "disabled"
-	WorkflowStatusArchived WorkflowStatus = "archived"
-)
-
-// AllValues returns all WorkflowStatus values.
-func (WorkflowStatus) AllValues() []WorkflowStatus {
-	return []WorkflowStatus{
-		WorkflowStatusDraft,
-		WorkflowStatusActive,
-		WorkflowStatusDisabled,
-		WorkflowStatusArchived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowStatusDraft:
-		return []byte(s), nil
-	case WorkflowStatusActive:
-		return []byte(s), nil
-	case WorkflowStatusDisabled:
-		return []byte(s), nil
-	case WorkflowStatusArchived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowStatus) UnmarshalText(data []byte) error {
-	switch WorkflowStatus(data) {
-	case WorkflowStatusDraft:
-		*s = WorkflowStatusDraft
-		return nil
-	case WorkflowStatusActive:
-		*s = WorkflowStatusActive
-		return nil
-	case WorkflowStatusDisabled:
-		*s = WorkflowStatusDisabled
-		return nil
-	case WorkflowStatusArchived:
-		*s = WorkflowStatusArchived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowStepRunResource
-type WorkflowStepRunResource struct {
-	ID             string                            `json:"id"`
-	RunId          string                            `json:"runId"`
-	NodeId         string                            `json:"nodeId"`
-	NodeName       string                            `json:"nodeName"`
-	NodeType       WorkflowNodeType                  `json:"nodeType"`
-	IsCompensation bool                              `json:"isCompensation"`
-	Attempt        int64                             `json:"attempt"`
-	Status         WorkflowStepStatus                `json:"status"`
-	Quorum         WorkflowQuorum                    `json:"quorum"`
-	SlaSeconds     int64                             `json:"slaSeconds"`
-	Outputs        NilWorkflowStepRunResourceOutputs `json:"outputs"`
-	Assignments    []WorkflowAssignmentResource      `json:"assignments"`
-	StartedAt      NilDateTime                       `json:"startedAt"`
-	DueAt          NilDateTime                       `json:"dueAt"`
-	SlaBreachedAt  NilDateTime                       `json:"slaBreachedAt"`
-	CompletedAt    NilDateTime                       `json:"completedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *WorkflowStepRunResource) GetID() string {
-	return s.ID
-}
-
-// GetRunId returns the value of RunId.
-func (s *WorkflowStepRunResource) GetRunId() string {
-	return s.RunId
-}
-
-// GetNodeId returns the value of NodeId.
-func (s *WorkflowStepRunResource) GetNodeId() string {
-	return s.NodeId
-}
-
-// GetNodeName returns the value of NodeName.
-func (s *WorkflowStepRunResource) GetNodeName() string {
-	return s.NodeName
-}
-
-// GetNodeType returns the value of NodeType.
-func (s *WorkflowStepRunResource) GetNodeType() WorkflowNodeType {
-	return s.NodeType
-}
-
-// GetIsCompensation returns the value of IsCompensation.
-func (s *WorkflowStepRunResource) GetIsCompensation() bool {
-	return s.IsCompensation
-}
-
-// GetAttempt returns the value of Attempt.
-func (s *WorkflowStepRunResource) GetAttempt() int64 {
-	return s.Attempt
-}
-
-// GetStatus returns the value of Status.
-func (s *WorkflowStepRunResource) GetStatus() WorkflowStepStatus {
-	return s.Status
-}
-
-// GetQuorum returns the value of Quorum.
-func (s *WorkflowStepRunResource) GetQuorum() WorkflowQuorum {
-	return s.Quorum
-}
-
-// GetSlaSeconds returns the value of SlaSeconds.
-func (s *WorkflowStepRunResource) GetSlaSeconds() int64 {
-	return s.SlaSeconds
-}
-
-// GetOutputs returns the value of Outputs.
-func (s *WorkflowStepRunResource) GetOutputs() NilWorkflowStepRunResourceOutputs {
-	return s.Outputs
-}
-
-// GetAssignments returns the value of Assignments.
-func (s *WorkflowStepRunResource) GetAssignments() []WorkflowAssignmentResource {
-	return s.Assignments
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *WorkflowStepRunResource) GetStartedAt() NilDateTime {
-	return s.StartedAt
-}
-
-// GetDueAt returns the value of DueAt.
-func (s *WorkflowStepRunResource) GetDueAt() NilDateTime {
-	return s.DueAt
-}
-
-// GetSlaBreachedAt returns the value of SlaBreachedAt.
-func (s *WorkflowStepRunResource) GetSlaBreachedAt() NilDateTime {
-	return s.SlaBreachedAt
-}
-
-// GetCompletedAt returns the value of CompletedAt.
-func (s *WorkflowStepRunResource) GetCompletedAt() NilDateTime {
-	return s.CompletedAt
-}
-
-// SetID sets the value of ID.
-func (s *WorkflowStepRunResource) SetID(val string) {
-	s.ID = val
-}
-
-// SetRunId sets the value of RunId.
-func (s *WorkflowStepRunResource) SetRunId(val string) {
-	s.RunId = val
-}
-
-// SetNodeId sets the value of NodeId.
-func (s *WorkflowStepRunResource) SetNodeId(val string) {
-	s.NodeId = val
-}
-
-// SetNodeName sets the value of NodeName.
-func (s *WorkflowStepRunResource) SetNodeName(val string) {
-	s.NodeName = val
-}
-
-// SetNodeType sets the value of NodeType.
-func (s *WorkflowStepRunResource) SetNodeType(val WorkflowNodeType) {
-	s.NodeType = val
-}
-
-// SetIsCompensation sets the value of IsCompensation.
-func (s *WorkflowStepRunResource) SetIsCompensation(val bool) {
-	s.IsCompensation = val
-}
-
-// SetAttempt sets the value of Attempt.
-func (s *WorkflowStepRunResource) SetAttempt(val int64) {
-	s.Attempt = val
-}
-
-// SetStatus sets the value of Status.
-func (s *WorkflowStepRunResource) SetStatus(val WorkflowStepStatus) {
-	s.Status = val
-}
-
-// SetQuorum sets the value of Quorum.
-func (s *WorkflowStepRunResource) SetQuorum(val WorkflowQuorum) {
-	s.Quorum = val
-}
-
-// SetSlaSeconds sets the value of SlaSeconds.
-func (s *WorkflowStepRunResource) SetSlaSeconds(val int64) {
-	s.SlaSeconds = val
-}
-
-// SetOutputs sets the value of Outputs.
-func (s *WorkflowStepRunResource) SetOutputs(val NilWorkflowStepRunResourceOutputs) {
-	s.Outputs = val
-}
-
-// SetAssignments sets the value of Assignments.
-func (s *WorkflowStepRunResource) SetAssignments(val []WorkflowAssignmentResource) {
-	s.Assignments = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *WorkflowStepRunResource) SetStartedAt(val NilDateTime) {
-	s.StartedAt = val
-}
-
-// SetDueAt sets the value of DueAt.
-func (s *WorkflowStepRunResource) SetDueAt(val NilDateTime) {
-	s.DueAt = val
-}
-
-// SetSlaBreachedAt sets the value of SlaBreachedAt.
-func (s *WorkflowStepRunResource) SetSlaBreachedAt(val NilDateTime) {
-	s.SlaBreachedAt = val
-}
-
-// SetCompletedAt sets the value of CompletedAt.
-func (s *WorkflowStepRunResource) SetCompletedAt(val NilDateTime) {
-	s.CompletedAt = val
-}
-
-type WorkflowStepRunResourceOutputs map[string]jx.Raw
-
-func (s *WorkflowStepRunResourceOutputs) init() WorkflowStepRunResourceOutputs {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/WorkflowStepStatus
-type WorkflowStepStatus string
-
-const (
-	WorkflowStepStatusPending   WorkflowStepStatus = "pending"
-	WorkflowStepStatusActive    WorkflowStepStatus = "active"
-	WorkflowStepStatusCompleted WorkflowStepStatus = "completed"
-	WorkflowStepStatusRejected  WorkflowStepStatus = "rejected"
-	WorkflowStepStatusReturned  WorkflowStepStatus = "returned"
-	WorkflowStepStatusSkipped   WorkflowStepStatus = "skipped"
-	WorkflowStepStatusCanceled  WorkflowStepStatus = "canceled"
-	WorkflowStepStatusFailed    WorkflowStepStatus = "failed"
-)
-
-// AllValues returns all WorkflowStepStatus values.
-func (WorkflowStepStatus) AllValues() []WorkflowStepStatus {
-	return []WorkflowStepStatus{
-		WorkflowStepStatusPending,
-		WorkflowStepStatusActive,
-		WorkflowStepStatusCompleted,
-		WorkflowStepStatusRejected,
-		WorkflowStepStatusReturned,
-		WorkflowStepStatusSkipped,
-		WorkflowStepStatusCanceled,
-		WorkflowStepStatusFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowStepStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowStepStatusPending:
-		return []byte(s), nil
-	case WorkflowStepStatusActive:
-		return []byte(s), nil
-	case WorkflowStepStatusCompleted:
-		return []byte(s), nil
-	case WorkflowStepStatusRejected:
-		return []byte(s), nil
-	case WorkflowStepStatusReturned:
-		return []byte(s), nil
-	case WorkflowStepStatusSkipped:
-		return []byte(s), nil
-	case WorkflowStepStatusCanceled:
-		return []byte(s), nil
-	case WorkflowStepStatusFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowStepStatus) UnmarshalText(data []byte) error {
-	switch WorkflowStepStatus(data) {
-	case WorkflowStepStatusPending:
-		*s = WorkflowStepStatusPending
-		return nil
-	case WorkflowStepStatusActive:
-		*s = WorkflowStepStatusActive
-		return nil
-	case WorkflowStepStatusCompleted:
-		*s = WorkflowStepStatusCompleted
-		return nil
-	case WorkflowStepStatusRejected:
-		*s = WorkflowStepStatusRejected
-		return nil
-	case WorkflowStepStatusReturned:
-		*s = WorkflowStepStatusReturned
-		return nil
-	case WorkflowStepStatusSkipped:
-		*s = WorkflowStepStatusSkipped
-		return nil
-	case WorkflowStepStatusCanceled:
-		*s = WorkflowStepStatusCanceled
-		return nil
-	case WorkflowStepStatusFailed:
-		*s = WorkflowStepStatusFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/WorkflowVisibility
-type WorkflowVisibility string
-
-const (
-	WorkflowVisibilityParticipants WorkflowVisibility = "participants"
-	WorkflowVisibilityProject      WorkflowVisibility = "project"
-)
-
-// AllValues returns all WorkflowVisibility values.
-func (WorkflowVisibility) AllValues() []WorkflowVisibility {
-	return []WorkflowVisibility{
-		WorkflowVisibilityParticipants,
-		WorkflowVisibilityProject,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s WorkflowVisibility) MarshalText() ([]byte, error) {
-	switch s {
-	case WorkflowVisibilityParticipants:
-		return []byte(s), nil
-	case WorkflowVisibilityProject:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WorkflowVisibility) UnmarshalText(data []byte) error {
-	switch WorkflowVisibility(data) {
-	case WorkflowVisibilityParticipants:
-		*s = WorkflowVisibilityParticipants
-		return nil
-	case WorkflowVisibilityProject:
-		*s = WorkflowVisibilityProject
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }

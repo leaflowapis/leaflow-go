@@ -47,23 +47,7 @@ func (s *SearchFilesRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *SearchPlansRequestBody) setDefaults() {
-	{
-		val := int(50)
-		s.Limit.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
 func (s *SearchSchedulesRequestBody) setDefaults() {
-	{
-		val := int(50)
-		s.Limit.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *SearchTasksRequestBody) setDefaults() {
 	{
 		val := int(50)
 		s.Limit.SetTo(val)

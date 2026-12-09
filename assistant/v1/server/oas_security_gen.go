@@ -13,18 +13,11 @@ import (
 
 // SecurityHandler is handler for security parameters.
 type SecurityHandler interface {
-	// HandleBearerAuth handles bearerAuth security.
-	// A scoped token issued by IAM. Sign in at auth.leaflow.net to obtain an access token, then exchange
-	// it for a scoped token (`POST /api/v1/projects/{projectId}/scoped-tokens`).
+	// HandleAccessTokenAuth handles accessTokenAuth security.
+	// The access token issued by auth.leaflow.net. It states who the caller is and names no project.
 	//
-	// A scoped token states both the current user and the current project. Neither the path nor the
-	// headers carry a `project_id`.
-	//
-	// `TOKEN_MISSING` means no token was sent. `TOKEN_EXPIRED` means the scoped token has expired;
-	// exchange the access token for a new one without signing in again. `TOKEN_INVALID` means the token
-	// did not verify. `NOT_A_MEMBER` means the account is not a member of the project. `USER_SUSPENDED`
-	// and `USER_BANNED` mean the account itself is barred from operating.
-	HandleBearerAuth(ctx context.Context, operationName OperationName, t BearerAuth) (context.Context, error)
+	// Use it to list the projects the caller belongs to and to obtain a scoped token.
+	HandleAccessTokenAuth(ctx context.Context, operationName OperationName, t AccessTokenAuth) (context.Context, error)
 }
 
 func findAuthorization(h http.Header, prefix string) (string, bool) {
@@ -42,166 +35,114 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 	return "", false
 }
 
-// operationRolesBearerAuth is a private map storing roles per operation.
-var operationRolesBearerAuth = map[string][]string{
-	AnswerQuestionOperation:           []string{},
-	BackgroundToolCallOperation:       []string{},
-	BatchCreateTasksOperation:         []string{},
-	BeginWeixinLoginOperation:         []string{},
-	CancelScheduleRunOperation:        []string{},
-	CancelTriggerRunOperation:         []string{},
-	CancelUploadOperation:             []string{},
-	CancelWorkflowRunOperation:        []string{},
-	CheckSenderOperation:              []string{},
-	CloseFormOperation:                []string{},
-	CompactThreadOperation:            []string{},
-	CompleteUploadOperation:           []string{},
-	CreateAgentOperation:              []string{},
-	CreateAnnotationOperation:         []string{},
-	CreateBindingCodeOperation:        []string{},
-	CreateChannelOperation:            []string{},
-	CreateFormOperation:               []string{},
-	CreateGroupOperation:              []string{},
-	CreatePlanOperation:               []string{},
-	CreatePlanCollabTicketOperation:   []string{},
-	CreateScheduleOperation:           []string{},
-	CreateTaskOperation:               []string{},
-	CreateThreadOperation:             []string{},
-	CreateTriggerOperation:            []string{},
-	CreateUploadOperation:             []string{},
-	CreateWorkflowOperation:           []string{},
-	DecideToolCallsOperation:          []string{},
-	DecideWorkflowRunOperation:        []string{},
-	DeleteAgentOperation:              []string{},
-	DeleteAnnotationOperation:         []string{},
-	DeleteBindingOperation:            []string{},
-	DeleteChannelOperation:            []string{},
-	DeleteFileOperation:               []string{},
-	DeleteFormOperation:               []string{},
-	DeleteGroupOperation:              []string{},
-	DeleteMemoryOperation:             []string{},
-	DeletePlanOperation:               []string{},
-	DeleteScheduleOperation:           []string{},
-	DeleteSkillOperation:              []string{},
-	DeleteTaskOperation:               []string{},
-	DeleteThreadOperation:             []string{},
-	DeleteTriggerOperation:            []string{},
-	DeleteUploadOperation:             []string{},
-	DeleteWorkflowOperation:           []string{},
-	DownloadFileOperation:             []string{},
-	ExportFormOperation:               []string{},
-	GetAgentOperation:                 []string{},
-	GetBindingOperation:               []string{},
-	GetChannelOperation:               []string{},
-	GetCompanionThreadOperation:       []string{},
-	GetFileOperation:                  []string{},
-	GetFormOperation:                  []string{},
-	GetGroupOperation:                 []string{},
-	GetPlanOperation:                  []string{},
-	GetPlanRevisionOperation:          []string{},
-	GetScheduleOperation:              []string{},
-	GetScheduleRunOperation:           []string{},
-	GetSettingsOperation:              []string{},
-	GetSkillOperation:                 []string{},
-	GetTaskOperation:                  []string{},
-	GetThreadOperation:                []string{},
-	GetThreadItemOperation:            []string{},
-	GetTriggerOperation:               []string{},
-	GetTriggerRunOperation:            []string{},
-	GetUploadOperation:                []string{},
-	GetUploadConfigurationOperation:   []string{},
-	GetWeixinLoginOperation:           []string{},
-	GetWorkflowOperation:              []string{},
-	GetWorkflowRevisionOperation:      []string{},
-	GetWorkflowRunOperation:           []string{},
-	InterruptThreadOperation:          []string{},
-	ListAgentsOperation:               []string{},
-	ListAnnotationsOperation:          []string{},
-	ListBindingsOperation:             []string{},
-	ListChannelRejectionsOperation:    []string{},
-	ListChannelsOperation:             []string{},
-	ListFormsOperation:                []string{},
-	ListGroupsOperation:               []string{},
-	ListMemoriesOperation:             []string{},
-	ListPlanRevisionsOperation:        []string{},
-	ListPlatformsOperation:            []string{},
-	ListScheduleRunsOperation:         []string{},
-	ListSkillsOperation:               []string{},
-	ListThreadCommandsOperation:       []string{},
-	ListThreadItemsOperation:          []string{},
-	ListThreadMessagesOperation:       []string{},
-	ListThreadTurnsOperation:          []string{},
-	ListTriggerRunsOperation:          []string{},
-	ListUploadsOperation:              []string{},
-	ListWorkflowRevisionsOperation:    []string{},
-	ListWorkflowRunsOperation:         []string{},
-	ListWorkflowsOperation:            []string{},
-	MarkThreadReadOperation:           []string{},
-	PauseScheduleOperation:            []string{},
-	PauseTriggerOperation:             []string{},
-	PublishWorkflowOperation:          []string{},
-	PutSkillOperation:                 []string{},
-	PutUploadPartOperation:            []string{},
-	RemindFormOperation:               []string{},
-	RenewThreadPresenceOperation:      []string{},
-	ReplyAnnotationOperation:          []string{},
-	RestorePlanRevisionOperation:      []string{},
-	ResubmitWorkflowRunOperation:      []string{},
-	ResumeScheduleOperation:           []string{},
-	ResumeThreadOperation:             []string{},
-	ResumeTriggerOperation:            []string{},
-	ReturnFormSubmissionOperation:     []string{},
-	RevertThreadOperation:             []string{},
-	RollbackWorkflowRevisionOperation: []string{},
-	RotateAgentWebhookTokenOperation:  []string{},
-	RotateChannelSecretOperation:      []string{},
-	RotateGroupWebhookTokenOperation:  []string{},
-	RunScheduleOperation:              []string{},
-	RunTriggerOperation:               []string{},
-	SearchFilesOperation:              []string{},
-	SearchPlansOperation:              []string{},
-	SearchSchedulesOperation:          []string{},
-	SearchTasksOperation:              []string{},
-	SearchThreadsOperation:            []string{},
-	SearchTriggersOperation:           []string{},
-	SendMessageOperation:              []string{},
-	SetSkillEnabledOperation:          []string{},
-	SimulateWorkflowOperation:         []string{},
-	StopThreadCommandOperation:        []string{},
-	SubmitFormOperation:               []string{},
-	SubmitSecretInputOperation:        []string{},
-	SubmitToolResultOperation:         []string{},
-	SubmitWeixinVerifyCodeOperation:   []string{},
-	SubmitWorkflowRunOperation:        []string{},
-	UpdateAgentOperation:              []string{},
-	UpdateAnnotationOperation:         []string{},
-	UpdateChannelOperation:            []string{},
-	UpdateFileOperation:               []string{},
-	UpdateFormOperation:               []string{},
-	UpdateGroupOperation:              []string{},
-	UpdatePlanOperation:               []string{},
-	UpdateScheduleOperation:           []string{},
-	UpdateSettingsOperation:           []string{},
-	UpdateTaskOperation:               []string{},
-	UpdateThreadOperation:             []string{},
-	UpdateTriggerOperation:            []string{},
-	UpdateUploadOperation:             []string{},
-	UpdateWorkflowOperation:           []string{},
-	UploadFileOperation:               []string{},
+// operationRolesAccessTokenAuth is a private map storing roles per operation.
+var operationRolesAccessTokenAuth = map[string][]string{
+	AnswerQuestionOperation:         []string{},
+	BackgroundToolCallOperation:     []string{},
+	BeginWeixinLoginOperation:       []string{},
+	CancelScheduleRunOperation:      []string{},
+	CancelTriggerRunOperation:       []string{},
+	CancelUploadOperation:           []string{},
+	CheckSenderOperation:            []string{},
+	CompactThreadOperation:          []string{},
+	CompleteUploadOperation:         []string{},
+	CreateBindingCodeOperation:      []string{},
+	CreateChannelOperation:          []string{},
+	CreateScheduleOperation:         []string{},
+	CreateSpaceOperation:            []string{},
+	CreateThreadOperation:           []string{},
+	CreateTriggerOperation:          []string{},
+	CreateUploadOperation:           []string{},
+	DecideToolCallsOperation:        []string{},
+	DeleteBindingOperation:          []string{},
+	DeleteChannelOperation:          []string{},
+	DeleteFileOperation:             []string{},
+	DeleteMemoryOperation:           []string{},
+	DeleteScheduleOperation:         []string{},
+	DeleteSkillOperation:            []string{},
+	DeleteSpaceOperation:            []string{},
+	DeleteThreadOperation:           []string{},
+	DeleteTriggerOperation:          []string{},
+	DeleteUploadOperation:           []string{},
+	DownloadFileOperation:           []string{},
+	GetBindingOperation:             []string{},
+	GetChannelOperation:             []string{},
+	GetFileOperation:                []string{},
+	GetScheduleOperation:            []string{},
+	GetScheduleRunOperation:         []string{},
+	GetSettingsOperation:            []string{},
+	GetSkillOperation:               []string{},
+	GetSpaceOperation:               []string{},
+	GetThreadOperation:              []string{},
+	GetThreadItemOperation:          []string{},
+	GetTriggerOperation:             []string{},
+	GetTriggerRunOperation:          []string{},
+	GetUploadOperation:              []string{},
+	GetUploadConfigurationOperation: []string{},
+	GetWeixinLoginOperation:         []string{},
+	InterruptThreadOperation:        []string{},
+	ListBindingsOperation:           []string{},
+	ListChannelRejectionsOperation:  []string{},
+	ListChannelsOperation:           []string{},
+	ListMemoriesOperation:           []string{},
+	ListPlatformsOperation:          []string{},
+	ListScheduleRunsOperation:       []string{},
+	ListSkillsOperation:             []string{},
+	ListSpacesOperation:             []string{},
+	ListThreadCommandsOperation:     []string{},
+	ListThreadItemsOperation:        []string{},
+	ListThreadMessagesOperation:     []string{},
+	ListThreadTurnsOperation:        []string{},
+	ListTriggerRunsOperation:        []string{},
+	ListUploadsOperation:            []string{},
+	MarkThreadReadOperation:         []string{},
+	MoveSpaceOperation:              []string{},
+	PauseScheduleOperation:          []string{},
+	PauseTriggerOperation:           []string{},
+	PlaceThreadOperation:            []string{},
+	PutSkillOperation:               []string{},
+	PutUploadPartOperation:          []string{},
+	RenewThreadPresenceOperation:    []string{},
+	ResumeScheduleOperation:         []string{},
+	ResumeThreadOperation:           []string{},
+	ResumeTriggerOperation:          []string{},
+	RevertThreadOperation:           []string{},
+	RotateChannelSecretOperation:    []string{},
+	RunScheduleOperation:            []string{},
+	RunTriggerOperation:             []string{},
+	SearchFilesOperation:            []string{},
+	SearchSchedulesOperation:        []string{},
+	SearchThreadsOperation:          []string{},
+	SearchTriggersOperation:         []string{},
+	SendMessageOperation:            []string{},
+	SetSkillEnabledOperation:        []string{},
+	StopThreadCommandOperation:      []string{},
+	SubmitSecretInputOperation:      []string{},
+	SubmitToolResultOperation:       []string{},
+	SubmitWeixinVerifyCodeOperation: []string{},
+	UpdateChannelOperation:          []string{},
+	UpdateFileOperation:             []string{},
+	UpdateScheduleOperation:         []string{},
+	UpdateSettingsOperation:         []string{},
+	UpdateSpaceOperation:            []string{},
+	UpdateThreadOperation:           []string{},
+	UpdateTriggerOperation:          []string{},
+	UpdateUploadOperation:           []string{},
+	UploadFileOperation:             []string{},
 }
 
-// GetRolesForBearerAuth returns the required roles for the given operation.
+// GetRolesForAccessTokenAuth returns the required roles for the given operation.
 //
 // This is useful for authorization scenarios where you need to know which roles
 // are required for an operation.
 //
 // Example:
 //
-//	requiredRoles := GetRolesForBearerAuth(AddPetOperation)
+//	requiredRoles := GetRolesForAccessTokenAuth(AddPetOperation)
 //
 // Returns nil if the operation has no role requirements or if the operation is unknown.
-func GetRolesForBearerAuth(operation string) []string {
-	roles, ok := operationRolesBearerAuth[operation]
+func GetRolesForAccessTokenAuth(operation string) []string {
+	roles, ok := operationRolesAccessTokenAuth[operation]
 	if !ok {
 		return nil
 	}
@@ -211,15 +152,15 @@ func GetRolesForBearerAuth(operation string) []string {
 	return result
 }
 
-func (s *Server) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
-	var t BearerAuth
+func (s *Server) securityAccessTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
+	var t AccessTokenAuth
 	token, ok := findAuthorization(req.Header, "Bearer")
 	if !ok {
 		return ctx, false, nil
 	}
 	t.Token = token
-	t.Roles = operationRolesBearerAuth[operationName]
-	rctx, err := s.sec.HandleBearerAuth(ctx, operationName, t)
+	t.Roles = operationRolesAccessTokenAuth[operationName]
+	rctx, err := s.sec.HandleAccessTokenAuth(ctx, operationName, t)
 	if errors.Is(err, ogenerrors.ErrSkipServerSecurity) {
 		return nil, false, nil
 	} else if err != nil {
@@ -230,24 +171,17 @@ func (s *Server) securityBearerAuth(ctx context.Context, operationName Operation
 
 // SecuritySource is provider of security values (tokens, passwords, etc.).
 type SecuritySource interface {
-	// BearerAuth provides bearerAuth security value.
-	// A scoped token issued by IAM. Sign in at auth.leaflow.net to obtain an access token, then exchange
-	// it for a scoped token (`POST /api/v1/projects/{projectId}/scoped-tokens`).
+	// AccessTokenAuth provides accessTokenAuth security value.
+	// The access token issued by auth.leaflow.net. It states who the caller is and names no project.
 	//
-	// A scoped token states both the current user and the current project. Neither the path nor the
-	// headers carry a `project_id`.
-	//
-	// `TOKEN_MISSING` means no token was sent. `TOKEN_EXPIRED` means the scoped token has expired;
-	// exchange the access token for a new one without signing in again. `TOKEN_INVALID` means the token
-	// did not verify. `NOT_A_MEMBER` means the account is not a member of the project. `USER_SUSPENDED`
-	// and `USER_BANNED` mean the account itself is barred from operating.
-	BearerAuth(ctx context.Context, operationName OperationName) (BearerAuth, error)
+	// Use it to list the projects the caller belongs to and to obtain a scoped token.
+	AccessTokenAuth(ctx context.Context, operationName OperationName) (AccessTokenAuth, error)
 }
 
-func (s *Client) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
-	t, err := s.sec.BearerAuth(ctx, operationName)
+func (s *Client) securityAccessTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
+	t, err := s.sec.AccessTokenAuth(ctx, operationName)
 	if err != nil {
-		return errors.Wrap(err, "security source \"BearerAuth\"")
+		return errors.Wrap(err, "security source \"AccessTokenAuth\"")
 	}
 	req.Header.Set("Authorization", "Bearer "+t.Token)
 	return nil
