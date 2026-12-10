@@ -157,6 +157,7 @@ type ServerMessage struct {
 	//	*ServerMessage_Resize
 	//	*ServerMessage_Exit
 	//	*ServerMessage_Error
+	//	*ServerMessage_Snapshot
 	Message       isServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -244,6 +245,15 @@ func (x *ServerMessage) GetError() *status.Status {
 	return nil
 }
 
+func (x *ServerMessage) GetSnapshot() *TerminalSnapshot {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Snapshot); ok {
+			return x.Snapshot
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Message interface {
 	isServerMessage_Message()
 }
@@ -276,6 +286,13 @@ type ServerMessage_Error struct {
 	Error *status.Status `protobuf:"bytes,5,opt,name=error,proto3,oneof"`
 }
 
+type ServerMessage_Snapshot struct {
+	// Screen state snapshot sent immediately after TerminalAttached and before
+	// live TerminalOutput when the session restores the current screen state
+	// instead of replaying raw output bytes. Does not advance the stream offset.
+	Snapshot *TerminalSnapshot `protobuf:"bytes,6,opt,name=snapshot,proto3,oneof"`
+}
+
 func (*ServerMessage_Attached) isServerMessage_Message() {}
 
 func (*ServerMessage_Output) isServerMessage_Message() {}
@@ -286,6 +303,8 @@ func (*ServerMessage_Exit) isServerMessage_Message() {}
 
 func (*ServerMessage_Error) isServerMessage_Message() {}
 
+func (*ServerMessage_Snapshot) isServerMessage_Message() {}
+
 // Shows the terminal.
 type TerminalAttach struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -294,8 +313,12 @@ type TerminalAttach struct {
 	// The participant's terminal answers terminal queries in the output, and
 	// the participant sends those answers as TerminalAnswer.
 	AnswersQueries bool `protobuf:"varint,2,opt,name=answers_queries,json=answersQueries,proto3" json:"answers_queries,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The participant understands TerminalSnapshot frames and prefers restoring
+	// from a serialized screen state snapshot when attaching from the beginning
+	// of an alternate screen or from an offset that is no longer kept.
+	AcceptsSnapshot bool `protobuf:"varint,3,opt,name=accepts_snapshot,json=acceptsSnapshot,proto3" json:"accepts_snapshot,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TerminalAttach) Reset() {
@@ -342,21 +365,29 @@ func (x *TerminalAttach) GetAnswersQueries() bool {
 	return false
 }
 
+func (x *TerminalAttach) GetAcceptsSnapshot() bool {
+	if x != nil {
+		return x.AcceptsSnapshot
+	}
+	return false
+}
+
 // Where the output that follows starts.
 type TerminalAttached struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The offset of the first output that follows: the requested one when it
-	// is still kept, otherwise the current end, and nothing is replayed.
+	// The offset of the first TerminalOutput that follows: the requested one when
+	// it is still kept and replayed, otherwise the current end.
 	Offset uint64 `protobuf:"varint,1,opt,name=offset,proto3" json:"offset,omitempty"`
-	// The requested offset is no longer kept. The participant resets its terminal
-	// (ECMA-48 RIS) before applying what follows, and the session makes the
+	// The participant resets its terminal (ECMA-48 RIS) before applying any
+	// TerminalSnapshot frames and TerminalOutput that follow. When the
+	// participant did not set accepts_snapshot, the session also makes the
 	// program redraw by changing the size and back (SIGWINCH).
 	Reset_ bool `protobuf:"varint,2,opt,name=reset,proto3" json:"reset,omitempty"`
 	// The size the terminal has now.
 	Size *TerminalSize `protobuf:"bytes,3,opt,name=size,proto3" json:"size,omitempty"`
 	// The end of the output when the participant attached: the output from
 	// offset up to here is replayed, what follows is new. Equal to offset when
-	// nothing is replayed.
+	// no raw output bytes are replayed.
 	ReplayEnd     uint64 `protobuf:"varint,4,opt,name=replay_end,json=replayEnd,proto3" json:"replay_end,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -558,6 +589,55 @@ func (x *TerminalOutput) GetData() []byte {
 	return nil
 }
 
+// A chunk of serialized terminal screen state (VT/ANSI sequences) sent on
+// attach before live TerminalOutput resumes at TerminalAttached.offset.
+// Does not advance the output stream offset; queries must not be answered
+// while applying it.
+type TerminalSnapshot struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The bytes, at most 64 KiB.
+	Data          []byte `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TerminalSnapshot) Reset() {
+	*x = TerminalSnapshot{}
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TerminalSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TerminalSnapshot) ProtoMessage() {}
+
+func (x *TerminalSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TerminalSnapshot.ProtoReflect.Descriptor instead.
+func (*TerminalSnapshot) Descriptor() ([]byte, []int) {
+	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TerminalSnapshot) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 // The size of a terminal (RFC 4254 §6.7 "window-change"; struct winsize).
 type TerminalSize struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -575,7 +655,7 @@ type TerminalSize struct {
 
 func (x *TerminalSize) Reset() {
 	*x = TerminalSize{}
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[7]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -587,7 +667,7 @@ func (x *TerminalSize) String() string {
 func (*TerminalSize) ProtoMessage() {}
 
 func (x *TerminalSize) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[7]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -600,7 +680,7 @@ func (x *TerminalSize) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalSize.ProtoReflect.Descriptor instead.
 func (*TerminalSize) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{7}
+	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *TerminalSize) GetColumns() uint32 {
@@ -650,7 +730,7 @@ type TerminalExit struct {
 
 func (x *TerminalExit) Reset() {
 	*x = TerminalExit{}
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[8]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -662,7 +742,7 @@ func (x *TerminalExit) String() string {
 func (*TerminalExit) ProtoMessage() {}
 
 func (x *TerminalExit) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[8]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -675,7 +755,7 @@ func (x *TerminalExit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalExit.ProtoReflect.Descriptor instead.
 func (*TerminalExit) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{8}
+	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *TerminalExit) GetStatus() isTerminalExit_Status {
@@ -739,7 +819,7 @@ type TerminalPolicy struct {
 
 func (x *TerminalPolicy) Reset() {
 	*x = TerminalPolicy{}
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[9]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -751,7 +831,7 @@ func (x *TerminalPolicy) String() string {
 func (*TerminalPolicy) ProtoMessage() {}
 
 func (x *TerminalPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[9]
+	mi := &file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -764,7 +844,7 @@ func (x *TerminalPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalPolicy.ProtoReflect.Descriptor instead.
 func (*TerminalPolicy) Descriptor() ([]byte, []int) {
-	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{9}
+	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP(), []int{10}
 }
 
 var File_leaflow_fleet_dataplane_terminal_v1_terminal_proto protoreflect.FileDescriptor
@@ -777,17 +857,19 @@ const file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDesc = "" +
 	"\x05input\x18\x02 \x01(\v22.leaflow.fleet.dataplane.terminal.v1.TerminalInputH\x00R\x05input\x12K\n" +
 	"\x06resize\x18\x03 \x01(\v21.leaflow.fleet.dataplane.terminal.v1.TerminalSizeH\x00R\x06resize\x12M\n" +
 	"\x06answer\x18\x04 \x01(\v23.leaflow.fleet.dataplane.terminal.v1.TerminalAnswerH\x00R\x06answerB\t\n" +
-	"\amessage\"\x80\x03\n" +
+	"\amessage\"\xd5\x03\n" +
 	"\rServerMessage\x12S\n" +
 	"\battached\x18\x01 \x01(\v25.leaflow.fleet.dataplane.terminal.v1.TerminalAttachedH\x00R\battached\x12M\n" +
 	"\x06output\x18\x02 \x01(\v23.leaflow.fleet.dataplane.terminal.v1.TerminalOutputH\x00R\x06output\x12K\n" +
 	"\x06resize\x18\x03 \x01(\v21.leaflow.fleet.dataplane.terminal.v1.TerminalSizeH\x00R\x06resize\x12G\n" +
 	"\x04exit\x18\x04 \x01(\v21.leaflow.fleet.dataplane.terminal.v1.TerminalExitH\x00R\x04exit\x12*\n" +
-	"\x05error\x18\x05 \x01(\v2\x12.google.rpc.StatusH\x00R\x05errorB\t\n" +
-	"\amessage\"Q\n" +
+	"\x05error\x18\x05 \x01(\v2\x12.google.rpc.StatusH\x00R\x05error\x12S\n" +
+	"\bsnapshot\x18\x06 \x01(\v25.leaflow.fleet.dataplane.terminal.v1.TerminalSnapshotH\x00R\bsnapshotB\t\n" +
+	"\amessage\"|\n" +
 	"\x0eTerminalAttach\x12\x16\n" +
 	"\x06offset\x18\x01 \x01(\x04R\x06offset\x12'\n" +
-	"\x0fanswers_queries\x18\x02 \x01(\bR\x0eanswersQueries\"\xa6\x01\n" +
+	"\x0fanswers_queries\x18\x02 \x01(\bR\x0eanswersQueries\x12)\n" +
+	"\x10accepts_snapshot\x18\x03 \x01(\bR\x0facceptsSnapshot\"\xa6\x01\n" +
 	"\x10TerminalAttached\x12\x16\n" +
 	"\x06offset\x18\x01 \x01(\x04R\x06offset\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\x12E\n" +
@@ -799,6 +881,8 @@ const file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDesc = "" +
 	"\x0eTerminalAnswer\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04data\"$\n" +
 	"\x0eTerminalOutput\x12\x12\n" +
+	"\x04data\x18\x01 \x01(\fR\x04data\"&\n" +
+	"\x10TerminalSnapshot\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04data\"t\n" +
 	"\fTerminalSize\x12\x18\n" +
 	"\acolumns\x18\x01 \x01(\rR\acolumns\x12\x12\n" +
@@ -826,7 +910,7 @@ func file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescGZIP() []byt
 	return file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDescData
 }
 
-var file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_goTypes = []any{
 	(*ClientMessage)(nil),    // 0: leaflow.fleet.dataplane.terminal.v1.ClientMessage
 	(*ServerMessage)(nil),    // 1: leaflow.fleet.dataplane.terminal.v1.ServerMessage
@@ -835,27 +919,29 @@ var file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_goTypes = []any{
 	(*TerminalInput)(nil),    // 4: leaflow.fleet.dataplane.terminal.v1.TerminalInput
 	(*TerminalAnswer)(nil),   // 5: leaflow.fleet.dataplane.terminal.v1.TerminalAnswer
 	(*TerminalOutput)(nil),   // 6: leaflow.fleet.dataplane.terminal.v1.TerminalOutput
-	(*TerminalSize)(nil),     // 7: leaflow.fleet.dataplane.terminal.v1.TerminalSize
-	(*TerminalExit)(nil),     // 8: leaflow.fleet.dataplane.terminal.v1.TerminalExit
-	(*TerminalPolicy)(nil),   // 9: leaflow.fleet.dataplane.terminal.v1.TerminalPolicy
-	(*status.Status)(nil),    // 10: google.rpc.Status
+	(*TerminalSnapshot)(nil), // 7: leaflow.fleet.dataplane.terminal.v1.TerminalSnapshot
+	(*TerminalSize)(nil),     // 8: leaflow.fleet.dataplane.terminal.v1.TerminalSize
+	(*TerminalExit)(nil),     // 9: leaflow.fleet.dataplane.terminal.v1.TerminalExit
+	(*TerminalPolicy)(nil),   // 10: leaflow.fleet.dataplane.terminal.v1.TerminalPolicy
+	(*status.Status)(nil),    // 11: google.rpc.Status
 }
 var file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_depIdxs = []int32{
 	2,  // 0: leaflow.fleet.dataplane.terminal.v1.ClientMessage.attach:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalAttach
 	4,  // 1: leaflow.fleet.dataplane.terminal.v1.ClientMessage.input:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalInput
-	7,  // 2: leaflow.fleet.dataplane.terminal.v1.ClientMessage.resize:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
+	8,  // 2: leaflow.fleet.dataplane.terminal.v1.ClientMessage.resize:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
 	5,  // 3: leaflow.fleet.dataplane.terminal.v1.ClientMessage.answer:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalAnswer
 	3,  // 4: leaflow.fleet.dataplane.terminal.v1.ServerMessage.attached:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalAttached
 	6,  // 5: leaflow.fleet.dataplane.terminal.v1.ServerMessage.output:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalOutput
-	7,  // 6: leaflow.fleet.dataplane.terminal.v1.ServerMessage.resize:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
-	8,  // 7: leaflow.fleet.dataplane.terminal.v1.ServerMessage.exit:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalExit
-	10, // 8: leaflow.fleet.dataplane.terminal.v1.ServerMessage.error:type_name -> google.rpc.Status
-	7,  // 9: leaflow.fleet.dataplane.terminal.v1.TerminalAttached.size:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	8,  // 6: leaflow.fleet.dataplane.terminal.v1.ServerMessage.resize:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
+	9,  // 7: leaflow.fleet.dataplane.terminal.v1.ServerMessage.exit:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalExit
+	11, // 8: leaflow.fleet.dataplane.terminal.v1.ServerMessage.error:type_name -> google.rpc.Status
+	7,  // 9: leaflow.fleet.dataplane.terminal.v1.ServerMessage.snapshot:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSnapshot
+	8,  // 10: leaflow.fleet.dataplane.terminal.v1.TerminalAttached.size:type_name -> leaflow.fleet.dataplane.terminal.v1.TerminalSize
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_init() }
@@ -875,8 +961,9 @@ func file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_init() {
 		(*ServerMessage_Resize)(nil),
 		(*ServerMessage_Exit)(nil),
 		(*ServerMessage_Error)(nil),
+		(*ServerMessage_Snapshot)(nil),
 	}
-	file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[8].OneofWrappers = []any{
+	file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_msgTypes[9].OneofWrappers = []any{
 		(*TerminalExit_ExitCode)(nil),
 		(*TerminalExit_SignalName)(nil),
 	}
@@ -886,7 +973,7 @@ func file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDesc), len(file_leaflow_fleet_dataplane_terminal_v1_terminal_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
