@@ -4966,6 +4966,51 @@ func (o NilTurnStatus) Or(d TurnStatus) TurnStatus {
 	return d
 }
 
+// NewNilUUID returns new NilUUID with value set to v.
+func NewNilUUID(v uuid.UUID) NilUUID {
+	return NilUUID{
+		Value: v,
+	}
+}
+
+// NilUUID is nullable uuid.UUID.
+type NilUUID struct {
+	Value uuid.UUID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilUUID) SetTo(v uuid.UUID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilUUID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilUUID) SetToNull() {
+	o.Null = true
+	var v uuid.UUID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilUUID) Get() (v uuid.UUID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptApprovalMode returns new OptApprovalMode with value set to v.
 func NewOptApprovalMode(v ApprovalMode) OptApprovalMode {
 	return OptApprovalMode{
@@ -6328,6 +6373,74 @@ func (o OptNilStringArray) Get() (v []string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilStringArray) Or(d []string) []string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilUUID returns new OptNilUUID with value set to v.
+func NewOptNilUUID(v uuid.UUID) OptNilUUID {
+	return OptNilUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilUUID is optional nullable uuid.UUID.
+type OptNilUUID struct {
+	Value uuid.UUID
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilUUID was set.
+func (o OptNilUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilUUID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilUUID) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v uuid.UUID
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilUUID) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilUUID) Get() (v uuid.UUID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilUUID) Or(d uuid.UUID) uuid.UUID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9756,8 +9869,8 @@ func (s *SecretInputFieldResourceKind) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/SecretInputRequestResource
 type SecretInputRequestResource struct {
-	// Id to store the secret under; the assistant chooses it.
-	SecretId    string                               `json:"secretId"`
+	// Existing Vault secret UUID to update or rotate; null when creating a new secret.
+	SecretId    NilUUID                              `json:"secretId"`
 	Name        string                               `json:"name"`
 	SecretType  SecretInputRequestResourceSecretType `json:"secretType"`
 	Mode        SecretInputRequestResourceMode       `json:"mode"`
@@ -9767,7 +9880,7 @@ type SecretInputRequestResource struct {
 }
 
 // GetSecretId returns the value of SecretId.
-func (s *SecretInputRequestResource) GetSecretId() string {
+func (s *SecretInputRequestResource) GetSecretId() NilUUID {
 	return s.SecretId
 }
 
@@ -9802,7 +9915,7 @@ func (s *SecretInputRequestResource) GetFields() []SecretInputFieldResource {
 }
 
 // SetSecretId sets the value of SecretId.
-func (s *SecretInputRequestResource) SetSecretId(val string) {
+func (s *SecretInputRequestResource) SetSecretId(val NilUUID) {
 	s.SecretId = val
 }
 
@@ -9840,14 +9953,14 @@ type SecretInputRequestResourceMode string
 
 const (
 	SecretInputRequestResourceModeCreate SecretInputRequestResourceMode = "create"
-	SecretInputRequestResourceModeUpsert SecretInputRequestResourceMode = "upsert"
+	SecretInputRequestResourceModeUpdate SecretInputRequestResourceMode = "update"
 )
 
 // AllValues returns all SecretInputRequestResourceMode values.
 func (SecretInputRequestResourceMode) AllValues() []SecretInputRequestResourceMode {
 	return []SecretInputRequestResourceMode{
 		SecretInputRequestResourceModeCreate,
-		SecretInputRequestResourceModeUpsert,
+		SecretInputRequestResourceModeUpdate,
 	}
 }
 
@@ -9856,7 +9969,7 @@ func (s SecretInputRequestResourceMode) MarshalText() ([]byte, error) {
 	switch s {
 	case SecretInputRequestResourceModeCreate:
 		return []byte(s), nil
-	case SecretInputRequestResourceModeUpsert:
+	case SecretInputRequestResourceModeUpdate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -9869,8 +9982,8 @@ func (s *SecretInputRequestResourceMode) UnmarshalText(data []byte) error {
 	case SecretInputRequestResourceModeCreate:
 		*s = SecretInputRequestResourceModeCreate
 		return nil
-	case SecretInputRequestResourceModeUpsert:
-		*s = SecretInputRequestResourceModeUpsert
+	case SecretInputRequestResourceModeUpdate:
+		*s = SecretInputRequestResourceModeUpdate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -9962,12 +10075,14 @@ func (s *SecretInputRequestResourceSecretType) UnmarshalText(data []byte) error 
 
 // Ref: #/components/schemas/SecretInputResultResource
 type SecretInputResultResource struct {
-	Status            SecretInputResultResourceStatus `json:"status"`
-	SecretId          string                          `json:"secretId"`
-	SecretType        string                          `json:"secretType"`
-	FieldKeys         []string                        `json:"fieldKeys"`
-	SubmittedByUserId NilString                       `json:"submittedByUserId"`
-	DecidedAt         NilDateTime                     `json:"decidedAt"`
+	Status SecretInputResultResourceStatus `json:"status"`
+	// Vault secret UUID when stored (or targeted by an update); null when a create request was declined or
+	// superseded.
+	SecretId          NilUUID     `json:"secretId"`
+	SecretType        string      `json:"secretType"`
+	FieldKeys         []string    `json:"fieldKeys"`
+	SubmittedByUserId NilString   `json:"submittedByUserId"`
+	DecidedAt         NilDateTime `json:"decidedAt"`
 }
 
 // GetStatus returns the value of Status.
@@ -9976,7 +10091,7 @@ func (s *SecretInputResultResource) GetStatus() SecretInputResultResourceStatus 
 }
 
 // GetSecretId returns the value of SecretId.
-func (s *SecretInputResultResource) GetSecretId() string {
+func (s *SecretInputResultResource) GetSecretId() NilUUID {
 	return s.SecretId
 }
 
@@ -10006,7 +10121,7 @@ func (s *SecretInputResultResource) SetStatus(val SecretInputResultResourceStatu
 }
 
 // SetSecretId sets the value of SecretId.
-func (s *SecretInputResultResource) SetSecretId(val string) {
+func (s *SecretInputResultResource) SetSecretId(val NilUUID) {
 	s.SecretId = val
 }
 
@@ -11156,8 +11271,8 @@ func (s *SubagentSummaryResourcePendingActionType) UnmarshalText(data []byte) er
 type SubmitSecretInputRequestBody struct {
 	// Set true when the person chooses to skip or decline providing the credential.
 	Declined OptBool `json:"declined"`
-	// Id of the secret, as chosen when it was stored. Required unless declined.
-	SecretId   OptNilString `json:"secretId"`
+	// Secret UUID returned by Vault after storing the credential. Required unless declined.
+	SecretId   OptNilUUID   `json:"secretId"`
 	SecretType OptNilString `json:"secretType"`
 	// Names of the Vault fields populated by the client (no values).
 	FieldKeys []string `json:"fieldKeys"`
@@ -11169,7 +11284,7 @@ func (s *SubmitSecretInputRequestBody) GetDeclined() OptBool {
 }
 
 // GetSecretId returns the value of SecretId.
-func (s *SubmitSecretInputRequestBody) GetSecretId() OptNilString {
+func (s *SubmitSecretInputRequestBody) GetSecretId() OptNilUUID {
 	return s.SecretId
 }
 
@@ -11189,7 +11304,7 @@ func (s *SubmitSecretInputRequestBody) SetDeclined(val OptBool) {
 }
 
 // SetSecretId sets the value of SecretId.
-func (s *SubmitSecretInputRequestBody) SetSecretId(val OptNilString) {
+func (s *SubmitSecretInputRequestBody) SetSecretId(val OptNilUUID) {
 	s.SecretId = val
 }
 

@@ -152,6 +152,12 @@ type Handler interface {
 	//
 	// GET /api/v1/ssh-keys/{secretId}
 	GetSSHKey(ctx context.Context, params GetSSHKeyParams) (*SshKeySecretResource, error)
+	// GetSecret implements get-secret operation.
+	//
+	// Get a secret summary of any type.
+	//
+	// GET /api/v1/secrets/{secretId}
+	GetSecret(ctx context.Context, params GetSecretParams) (*SecretSummaryResource, error)
 	// GetSecureNote implements get-secure-note operation.
 	//
 	// Get a secure note secret.
@@ -218,12 +224,6 @@ type Handler interface {
 	//
 	// GET /api/v1/tls-certificates
 	ListTLSCertificates(ctx context.Context, params ListTLSCertificatesParams) (*TlsCertificateSecretListResponse, error)
-	// LookupSecret implements lookup-secret operation.
-	//
-	// Look up any secret by slug.
-	//
-	// GET /api/v1/secrets:lookup
-	LookupSecret(ctx context.Context, params LookupSecretParams) (*SecretSummaryResource, error)
 	// RevealAPIKey implements reveal-api-key operation.
 	//
 	// Reveal API key material.

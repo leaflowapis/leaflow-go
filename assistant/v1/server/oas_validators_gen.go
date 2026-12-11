@@ -3892,7 +3892,7 @@ func (s SecretInputRequestResourceMode) Validate() error {
 	switch s {
 	case "create":
 		return nil
-	case "upsert":
+	case "update":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -4825,36 +4825,6 @@ func (s *SubmitSecretInputRequestBody) Validate() error {
 	}
 
 	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.SecretId.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretId",
-			Error: err,
-		})
-	}
 	if err := func() error {
 		if value, ok := s.SecretType.Get(); ok {
 			if err := func() error {

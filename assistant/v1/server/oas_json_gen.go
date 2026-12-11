@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
+	"github.com/google/uuid"
 	"github.com/ogen-go/ogen/json"
 	"github.com/ogen-go/ogen/validate"
 )
@@ -8894,6 +8895,52 @@ func (s *NilTurnStatus) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes uuid.UUID as json.
+func (o NilUUID) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	json.EncodeUUID(e, o.Value)
+}
+
+// Decode decodes uuid.UUID from json.
+func (o *NilUUID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilUUID to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v uuid.UUID
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	v, err := json.DecodeUUID(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilUUID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilUUID) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ApprovalMode as json.
 func (o OptApprovalMode) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -9852,6 +9899,57 @@ func (s OptNilStringArray) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilStringArray) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes uuid.UUID as json.
+func (o OptNilUUID) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	json.EncodeUUID(e, o.Value)
+}
+
+// Decode decodes uuid.UUID from json.
+func (o *OptNilUUID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilUUID to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v uuid.UUID
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	v, err := json.DecodeUUID(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilUUID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilUUID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -15286,7 +15384,7 @@ func (s *SecretInputRequestResource) Encode(e *jx.Encoder) {
 func (s *SecretInputRequestResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("secretId")
-		e.Str(s.SecretId)
+		s.SecretId.Encode(e)
 	}
 	{
 		e.FieldStart("name")
@@ -15344,9 +15442,7 @@ func (s *SecretInputRequestResource) Decode(d *jx.Decoder) error {
 		case "secretId":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.SecretId = string(v)
-				if err != nil {
+				if err := s.SecretId.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -15509,8 +15605,8 @@ func (s *SecretInputRequestResourceMode) Decode(d *jx.Decoder) error {
 	switch SecretInputRequestResourceMode(v) {
 	case SecretInputRequestResourceModeCreate:
 		*s = SecretInputRequestResourceModeCreate
-	case SecretInputRequestResourceModeUpsert:
-		*s = SecretInputRequestResourceModeUpsert
+	case SecretInputRequestResourceModeUpdate:
+		*s = SecretInputRequestResourceModeUpdate
 	default:
 		*s = SecretInputRequestResourceMode(v)
 	}
@@ -15598,7 +15694,7 @@ func (s *SecretInputResultResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("secretId")
-		e.Str(s.SecretId)
+		s.SecretId.Encode(e)
 	}
 	{
 		e.FieldStart("secretType")
@@ -15653,9 +15749,7 @@ func (s *SecretInputResultResource) Decode(d *jx.Decoder) error {
 		case "secretId":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.SecretId = string(v)
-				if err != nil {
+				if err := s.SecretId.Decode(d); err != nil {
 					return err
 				}
 				return nil

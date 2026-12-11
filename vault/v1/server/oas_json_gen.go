@@ -180,8 +180,8 @@ func (s *ApiKeySecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *ApiKeySecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -258,7 +258,7 @@ func (s *ApiKeySecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfApiKeySecretResource = [17]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -286,17 +286,17 @@ func (s *ApiKeySecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -721,8 +721,8 @@ func (s *BasicAuthSecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *BasicAuthSecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -787,7 +787,7 @@ func (s *BasicAuthSecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfBasicAuthSecretResource = [15]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -813,17 +813,17 @@ func (s *BasicAuthSecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -1058,10 +1058,6 @@ func (s *CreateApiKeyRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreateApiKeyRequest) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
-	{
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
@@ -1125,18 +1121,17 @@ func (s *CreateApiKeyRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateApiKeyRequest = [11]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "tags",
-	4:  "managed_by",
-	5:  "managed_resource_id",
-	6:  "revealable",
-	7:  "expires_at",
-	8:  "provider",
-	9:  "token",
-	10: "fields",
+var jsonFieldsNameOfCreateApiKeyRequest = [10]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "provider",
+	8: "token",
+	9: "fields",
 }
 
 // Decode decodes CreateApiKeyRequest from json.
@@ -1149,20 +1144,8 @@ func (s *CreateApiKeyRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -1282,7 +1265,7 @@ func (s *CreateApiKeyRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000011,
+		0b00000001,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -1395,10 +1378,6 @@ func (s *CreateBasicAuthRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreateBasicAuthRequest) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
-	{
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
@@ -1452,17 +1431,16 @@ func (s *CreateBasicAuthRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateBasicAuthRequest = [10]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "tags",
-	4: "managed_by",
-	5: "managed_resource_id",
-	6: "revealable",
-	7: "expires_at",
-	8: "username",
-	9: "password",
+var jsonFieldsNameOfCreateBasicAuthRequest = [9]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "username",
+	8: "password",
 }
 
 // Decode decodes CreateBasicAuthRequest from json.
@@ -1475,20 +1453,8 @@ func (s *CreateBasicAuthRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -1569,7 +1535,7 @@ func (s *CreateBasicAuthRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "username":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Username = string(v)
@@ -1581,7 +1547,7 @@ func (s *CreateBasicAuthRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"username\"")
 			}
 		case "password":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Password = string(v)
@@ -1602,8 +1568,8 @@ func (s *CreateBasicAuthRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000011,
+		0b10000001,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1658,10 +1624,6 @@ func (s *CreateDockerRegistryRequest) Encode(e *jx.Encoder) {
 
 // encodeFields encodes fields.
 func (s *CreateDockerRegistryRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
 	{
 		e.FieldStart("name")
 		e.Str(s.Name)
@@ -1726,19 +1688,18 @@ func (s *CreateDockerRegistryRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateDockerRegistryRequest = [12]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "tags",
-	4:  "managed_by",
-	5:  "managed_resource_id",
-	6:  "revealable",
-	7:  "expires_at",
-	8:  "server",
-	9:  "username",
-	10: "password",
-	11: "email",
+var jsonFieldsNameOfCreateDockerRegistryRequest = [11]string{
+	0:  "name",
+	1:  "description",
+	2:  "tags",
+	3:  "managed_by",
+	4:  "managed_resource_id",
+	5:  "revealable",
+	6:  "expires_at",
+	7:  "server",
+	8:  "username",
+	9:  "password",
+	10: "email",
 }
 
 // Decode decodes CreateDockerRegistryRequest from json.
@@ -1751,20 +1712,8 @@ func (s *CreateDockerRegistryRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -1845,7 +1794,7 @@ func (s *CreateDockerRegistryRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "server":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Server = string(v)
@@ -1857,7 +1806,7 @@ func (s *CreateDockerRegistryRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"server\"")
 			}
 		case "username":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Username = string(v)
@@ -1869,7 +1818,7 @@ func (s *CreateDockerRegistryRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"username\"")
 			}
 		case "password":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.Password = string(v)
@@ -1900,8 +1849,8 @@ func (s *CreateDockerRegistryRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
+		0b10000001,
 		0b00000011,
-		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1957,10 +1906,6 @@ func (s *CreateKvSecretRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreateKvSecretRequest) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
-	{
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
@@ -2010,16 +1955,15 @@ func (s *CreateKvSecretRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateKvSecretRequest = [9]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "tags",
-	4: "managed_by",
-	5: "managed_resource_id",
-	6: "revealable",
-	7: "expires_at",
-	8: "data",
+var jsonFieldsNameOfCreateKvSecretRequest = [8]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "data",
 }
 
 // Decode decodes CreateKvSecretRequest from json.
@@ -2027,25 +1971,13 @@ func (s *CreateKvSecretRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode CreateKvSecretRequest to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -2126,7 +2058,7 @@ func (s *CreateKvSecretRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "data":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -2144,9 +2076,8 @@ func (s *CreateKvSecretRequest) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000001,
+	for i, mask := range [1]uint8{
+		0b10000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2269,10 +2200,6 @@ func (s *CreateLoginRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreateLoginRequest) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
-	{
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
@@ -2352,20 +2279,19 @@ func (s *CreateLoginRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateLoginRequest = [13]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "tags",
-	4:  "managed_by",
-	5:  "managed_resource_id",
-	6:  "revealable",
-	7:  "expires_at",
-	8:  "username",
-	9:  "password",
-	10: "totp",
-	11: "uris",
-	12: "fields",
+var jsonFieldsNameOfCreateLoginRequest = [12]string{
+	0:  "name",
+	1:  "description",
+	2:  "tags",
+	3:  "managed_by",
+	4:  "managed_resource_id",
+	5:  "revealable",
+	6:  "expires_at",
+	7:  "username",
+	8:  "password",
+	9:  "totp",
+	10: "uris",
+	11: "fields",
 }
 
 // Decode decodes CreateLoginRequest from json.
@@ -2378,20 +2304,8 @@ func (s *CreateLoginRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -2540,7 +2454,7 @@ func (s *CreateLoginRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000011,
+		0b00000001,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -2653,10 +2567,6 @@ func (s *CreateSecureNoteRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreateSecureNoteRequest) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
-	{
 		e.FieldStart("name")
 		e.Str(s.Name)
 	}
@@ -2706,16 +2616,15 @@ func (s *CreateSecureNoteRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateSecureNoteRequest = [9]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "tags",
-	4: "managed_by",
-	5: "managed_resource_id",
-	6: "revealable",
-	7: "expires_at",
-	8: "content",
+var jsonFieldsNameOfCreateSecureNoteRequest = [8]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "content",
 }
 
 // Decode decodes CreateSecureNoteRequest from json.
@@ -2723,25 +2632,13 @@ func (s *CreateSecureNoteRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode CreateSecureNoteRequest to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -2822,7 +2719,7 @@ func (s *CreateSecureNoteRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "content":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Content = string(v)
@@ -2842,9 +2739,8 @@ func (s *CreateSecureNoteRequest) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000001,
+	for i, mask := range [1]uint8{
+		0b10000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2899,10 +2795,6 @@ func (s *CreateSshKeyRequest) Encode(e *jx.Encoder) {
 
 // encodeFields encodes fields.
 func (s *CreateSshKeyRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
 	{
 		e.FieldStart("name")
 		e.Str(s.Name)
@@ -2959,17 +2851,16 @@ func (s *CreateSshKeyRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateSshKeyRequest = [10]string{
-	0: "slug",
-	1: "name",
-	2: "description",
-	3: "tags",
-	4: "managed_by",
-	5: "managed_resource_id",
-	6: "revealable",
-	7: "expires_at",
-	8: "private_key",
-	9: "passphrase",
+var jsonFieldsNameOfCreateSshKeyRequest = [9]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "private_key",
+	8: "passphrase",
 }
 
 // Decode decodes CreateSshKeyRequest from json.
@@ -2982,20 +2873,8 @@ func (s *CreateSshKeyRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -3076,7 +2955,7 @@ func (s *CreateSshKeyRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "private_key":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.PrivateKey = string(v)
@@ -3107,8 +2986,8 @@ func (s *CreateSshKeyRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000001,
+		0b10000001,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3163,10 +3042,6 @@ func (s *CreateTlsCertificateRequest) Encode(e *jx.Encoder) {
 
 // encodeFields encodes fields.
 func (s *CreateTlsCertificateRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
-	}
 	{
 		e.FieldStart("name")
 		e.Str(s.Name)
@@ -3227,18 +3102,17 @@ func (s *CreateTlsCertificateRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateTlsCertificateRequest = [11]string{
-	0:  "slug",
-	1:  "name",
-	2:  "description",
-	3:  "tags",
-	4:  "managed_by",
-	5:  "managed_resource_id",
-	6:  "revealable",
-	7:  "expires_at",
-	8:  "certificate",
-	9:  "private_key",
-	10: "ca_certificate",
+var jsonFieldsNameOfCreateTlsCertificateRequest = [10]string{
+	0: "name",
+	1: "description",
+	2: "tags",
+	3: "managed_by",
+	4: "managed_resource_id",
+	5: "revealable",
+	6: "expires_at",
+	7: "certificate",
+	8: "private_key",
+	9: "ca_certificate",
 }
 
 // Decode decodes CreateTlsCertificateRequest from json.
@@ -3251,20 +3125,8 @@ func (s *CreateTlsCertificateRequest) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
-			}
 		case "name":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -3345,7 +3207,7 @@ func (s *CreateTlsCertificateRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "certificate":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Certificate = string(v)
@@ -3357,7 +3219,7 @@ func (s *CreateTlsCertificateRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"certificate\"")
 			}
 		case "private_key":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.PrivateKey = string(v)
@@ -3388,8 +3250,8 @@ func (s *CreateTlsCertificateRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000011,
+		0b10000001,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3602,8 +3464,8 @@ func (s *DockerRegistrySecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *DockerRegistrySecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -3676,7 +3538,7 @@ func (s *DockerRegistrySecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfDockerRegistrySecretResource = [17]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -3704,17 +3566,17 @@ func (s *DockerRegistrySecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -4620,8 +4482,8 @@ func (s *KvSecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *KvSecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -4690,7 +4552,7 @@ func (s *KvSecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfKvSecretResource = [15]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -4716,17 +4578,17 @@ func (s *KvSecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -5126,8 +4988,8 @@ func (s *LoginSecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *LoginSecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -5212,7 +5074,7 @@ func (s *LoginSecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfLoginSecretResource = [18]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -5241,17 +5103,17 @@ func (s *LoginSecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -6007,8 +5869,8 @@ func (s *RevealApiKeyResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealApiKeyResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -6029,7 +5891,7 @@ func (s *RevealApiKeyResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealApiKeyResponse = [5]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "provider",
 	3: "token",
@@ -6045,17 +5907,17 @@ func (s *RevealApiKeyResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -6225,8 +6087,8 @@ func (s *RevealBasicAuthResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealBasicAuthResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -6243,7 +6105,7 @@ func (s *RevealBasicAuthResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealBasicAuthResponse = [4]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "username",
 	3: "password",
@@ -6258,17 +6120,17 @@ func (s *RevealBasicAuthResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -6372,8 +6234,8 @@ func (s *RevealDockerRegistryResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealDockerRegistryResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -6402,7 +6264,7 @@ func (s *RevealDockerRegistryResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealDockerRegistryResponse = [7]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "server",
 	3: "username",
@@ -6420,17 +6282,17 @@ func (s *RevealDockerRegistryResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -6570,8 +6432,8 @@ func (s *RevealKvSecretResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealKvSecretResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -6584,7 +6446,7 @@ func (s *RevealKvSecretResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealKvSecretResponse = [3]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "data",
 }
@@ -6598,17 +6460,17 @@ func (s *RevealKvSecretResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -6754,8 +6616,8 @@ func (s *RevealLoginResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealLoginResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -6788,7 +6650,7 @@ func (s *RevealLoginResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealLoginResponse = [7]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "username",
 	3: "password",
@@ -6806,17 +6668,17 @@ func (s *RevealLoginResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -7018,8 +6880,8 @@ func (s *RevealSecureNoteResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealSecureNoteResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -7032,7 +6894,7 @@ func (s *RevealSecureNoteResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealSecureNoteResponse = [3]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "content",
 }
@@ -7046,17 +6908,17 @@ func (s *RevealSecureNoteResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -7148,8 +7010,8 @@ func (s *RevealSshKeyResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealSshKeyResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -7170,7 +7032,7 @@ func (s *RevealSshKeyResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealSshKeyResponse = [5]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "public_key",
 	3: "private_key",
@@ -7186,17 +7048,17 @@ func (s *RevealSshKeyResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -7312,8 +7174,8 @@ func (s *RevealTlsCertificateResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *RevealTlsCertificateResponse) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("version")
@@ -7334,7 +7196,7 @@ func (s *RevealTlsCertificateResponse) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfRevealTlsCertificateResponse = [5]string{
-	0: "slug",
+	0: "id",
 	1: "version",
 	2: "certificate",
 	3: "ca_certificate",
@@ -7350,17 +7212,17 @@ func (s *RevealTlsCertificateResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "version":
 			requiredBitSet[0] |= 1 << 1
@@ -7673,8 +7535,8 @@ func (s *SecretSummaryResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SecretSummaryResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -7751,7 +7613,7 @@ func (s *SecretSummaryResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfSecretSummaryResource = [18]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "type",
@@ -7780,17 +7642,17 @@ func (s *SecretSummaryResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -8267,8 +8129,8 @@ func (s *SecureNoteSecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SecureNoteSecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -8333,7 +8195,7 @@ func (s *SecureNoteSecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfSecureNoteSecretResource = [15]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -8359,17 +8221,17 @@ func (s *SecureNoteSecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -8761,8 +8623,8 @@ func (s *SshKeySecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SshKeySecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -8839,7 +8701,7 @@ func (s *SshKeySecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfSshKeySecretResource = [18]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -8868,17 +8730,17 @@ func (s *SshKeySecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1
@@ -9307,8 +9169,8 @@ func (s *TlsCertificateSecretResource) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *TlsCertificateSecretResource) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("slug")
-		e.Str(s.Slug)
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
 	}
 	{
 		e.FieldStart("name")
@@ -9413,7 +9275,7 @@ func (s *TlsCertificateSecretResource) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfTlsCertificateSecretResource = [24]string{
-	0:  "slug",
+	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "status",
@@ -9448,17 +9310,17 @@ func (s *TlsCertificateSecretResource) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "slug":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Slug = string(v)
+				v, err := json.DecodeUUID(d)
+				s.ID = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"slug\"")
+				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "name":
 			requiredBitSet[0] |= 1 << 1

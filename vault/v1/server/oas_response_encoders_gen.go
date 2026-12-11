@@ -261,6 +261,19 @@ func encodeGetSSHKeyResponse(response *SshKeySecretResource, w http.ResponseWrit
 	return nil
 }
 
+func encodeGetSecretResponse(response *SecretSummaryResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeGetSecureNoteResponse(response *SecureNoteSecretResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -392,19 +405,6 @@ func encodeListSecureNotesResponse(response *SecureNoteSecretListResponse, w htt
 }
 
 func encodeListTLSCertificatesResponse(response *TlsCertificateSecretListResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeLookupSecretResponse(response *SecretSummaryResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

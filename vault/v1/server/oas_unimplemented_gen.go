@@ -229,6 +229,15 @@ func (UnimplementedHandler) GetSSHKey(ctx context.Context, params GetSSHKeyParam
 	return r, ht.ErrNotImplemented
 }
 
+// GetSecret implements get-secret operation.
+//
+// Get a secret summary of any type.
+//
+// GET /api/v1/secrets/{secretId}
+func (UnimplementedHandler) GetSecret(ctx context.Context, params GetSecretParams) (r *SecretSummaryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetSecureNote implements get-secure-note operation.
 //
 // Get a secure note secret.
@@ -325,15 +334,6 @@ func (UnimplementedHandler) ListSecureNotes(ctx context.Context, params ListSecu
 //
 // GET /api/v1/tls-certificates
 func (UnimplementedHandler) ListTLSCertificates(ctx context.Context, params ListTLSCertificatesParams) (r *TlsCertificateSecretListResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// LookupSecret implements lookup-secret operation.
-//
-// Look up any secret by slug.
-//
-// GET /api/v1/secrets:lookup
-func (UnimplementedHandler) LookupSecret(ctx context.Context, params LookupSecretParams) (r *SecretSummaryResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
