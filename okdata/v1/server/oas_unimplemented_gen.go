@@ -158,6 +158,53 @@ func (UnimplementedHandler) GetAppStoreApp(ctx context.Context, params GetAppSto
 	return r, ht.ErrNotImplemented
 }
 
+// GetAutohomeArticle implements get-autohome-article operation.
+//
+// One Autohome (Chejiahao) article by ID: title, summary, author, publish time, views, likes and
+// comments.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/autohome/articles/{article_id}
+func (UnimplementedHandler) GetAutohomeArticle(ctx context.Context, params GetAutohomeArticleParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetAutohomeVideo implements get-autohome-video operation.
+//
+// One Autohome video by ID: title, description, author, topic, publish time, views, likes, comments
+// and the video file.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/autohome/videos/{video_id}
+func (UnimplementedHandler) GetAutohomeVideo(ctx context.Context, params GetAutohomeVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetBaijiahaoUser implements get-baijiahao-user operation.
+//
+// A Baijiahao account by ID (uk): name, avatar, bio, verification, followers, posts and likes.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/baijiahao/users/{user_id}
+func (UnimplementedHandler) GetBaijiahaoUser(ctx context.Context, params GetBaijiahaoUserParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetBaijiahaoVideo implements get-baijiahao-video operation.
+//
+// One Baijiahao video by ID: title, author and followers, publish time, duration, plays, likes,
+// comments and the video file.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/baijiahao/videos/{video_id}
+func (UnimplementedHandler) GetBaijiahaoVideo(ctx context.Context, params GetBaijiahaoVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetBilibiliLiveRoom implements get-bilibili-live-room operation.
 //
 // A Bilibili live room by its number or live.bilibili.com link: whether it is live, title, the host's
@@ -240,6 +287,67 @@ func (UnimplementedHandler) GetBlueskyUser(ctx context.Context, params GetBluesk
 //
 // GET /api/v1/capabilities/{capabilityId}
 func (UnimplementedHandler) GetCapability(ctx context.Context, params GetCapabilityParams) (r *CapabilityResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetCompanyIcp implements get-company-icp operation.
+//
+// A website's ICP filing in China: filing number, site name, the company or person who filed it, owner
+// type and when it was approved.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/company/icp/{domain}
+func (UnimplementedHandler) GetCompanyIcp(ctx context.Context, params GetCompanyIcpParams) (r *IcpRecordResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetCompanyRegistration implements get-company-registration operation.
+//
+// A Chinese company's business registration by name or unified social credit code: credit code,
+// status, type, legal representative, registered capital, founding and approval dates, registering
+// authority, industry, address and business scope.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/company/registration/{company}
+func (UnimplementedHandler) GetCompanyRegistration(ctx context.Context, params GetCompanyRegistrationParams) (r *CompanyResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDongchediPost implements get-dongchedi-post operation.
+//
+// One Dongchedi article or video by ID: title, description, author, publish time, reads, likes,
+// comments and shares.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/dongchedi/posts/{post_id}
+func (UnimplementedHandler) GetDongchediPost(ctx context.Context, params GetDongchediPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDoubanReview implements get-douban-review operation.
+//
+// One Douban long-form review in full by review ID, with stars, time and likes. The reviewer is not
+// named.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/douban/reviews/{review_id}
+func (UnimplementedHandler) GetDoubanReview(ctx context.Context, params GetDoubanReviewParams) (r *ReviewResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetDoubanTitle implements get-douban-title operation.
+//
+// A film or series on Douban by subject ID: rating and its count, year, genres, countries, runtime,
+// directors, cast and plot.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/douban/titles/{title_id}
+func (UnimplementedHandler) GetDoubanTitle(ctx context.Context, params GetDoubanTitleParams) (r *MediaTitleResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -530,6 +638,205 @@ func (UnimplementedHandler) GetEnablement(ctx context.Context) (r *EnablementRes
 	return r, ht.ErrNotImplemented
 }
 
+// GetEtsyShop implements get-etsy-shop operation.
+//
+// An Etsy shop by name: where it is, active listings, the year it opened on Etsy and whether it is a
+// Star Seller.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/etsy/shops/{shop}
+func (UnimplementedHandler) GetEtsyShop(ctx context.Context, params GetEtsyShopParams) (r *ShopResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetFacebookVideoTranscript implements get-facebook-video-transcript operation.
+//
+// What is said in a public Facebook video or reel, by link or video number, with timestamps. Taken
+// from the video's captions when it has them, otherwise transcribed from its sound for videos up to
+// two minutes.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/facebook/videos/{video_id}/transcript
+func (UnimplementedHandler) GetFacebookVideoTranscript(ctx context.Context, params GetFacebookVideoTranscriptParams) (r *TranscriptResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetGooglePlayApp implements get-google-play-app operation.
+//
+// One Android app by package name: name, developer, price, stars and the count of each star rating,
+// reviews, installs, category, content rating, ads and in-app purchases, version, release and update
+// dates, screenshots and the full description.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/google-play/apps/{app_id}
+func (UnimplementedHandler) GetGooglePlayApp(ctx context.Context, params GetGooglePlayAppParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitle implements get-imdb-title operation.
+//
+// A film or series on IMDb by title ID: rating and votes, year, type, genres, countries, runtime,
+// poster, directors, leading cast and plot.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}
+func (UnimplementedHandler) GetImdbTitle(ctx context.Context, params GetImdbTitleParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleAwards implements get-imdb-title-awards operation.
+//
+// An IMDb title's awards record: wins, nominations and the headline award (ext.awards).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/awards
+func (UnimplementedHandler) GetImdbTitleAwards(ctx context.Context, params GetImdbTitleAwardsParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleBase implements get-imdb-title-base operation.
+//
+// The basics of an IMDb title, light and quick: title, type, year, rating and poster.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/base
+func (UnimplementedHandler) GetImdbTitleBase(ctx context.Context, params GetImdbTitleBaseParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleBoxOffice implements get-imdb-title-box-office operation.
+//
+// An IMDb title's reported box office: budget, opening weekend and gross, domestic and worldwide
+// (ext.box_office).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/box-office
+func (UnimplementedHandler) GetImdbTitleBoxOffice(ctx context.Context, params GetImdbTitleBoxOfficeParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleContributionQuestions implements get-imdb-title-contribution-questions operation.
+//
+// The data IMDb asks contributors to add for a title: which facts are missing (ext.questions).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/contribution-questions
+func (UnimplementedHandler) GetImdbTitleContributionQuestions(ctx context.Context, params GetImdbTitleContributionQuestionsParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleCountries implements get-imdb-title-countries operation.
+//
+// Countries of origin of an IMDb title (countries).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/countries
+func (UnimplementedHandler) GetImdbTitleCountries(ctx context.Context, params GetImdbTitleCountriesParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleCredits implements get-imdb-title-credits operation.
+//
+// The principal cast and crew of an IMDb title: directors, writers and leading cast with their
+// characters (ext.credits).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/credits
+func (UnimplementedHandler) GetImdbTitleCredits(ctx context.Context, params GetImdbTitleCreditsParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleCritics implements get-imdb-title-critics operation.
+//
+// How critics received an IMDb title: Metascore and critic review counts (ext.critics).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/critics
+func (UnimplementedHandler) GetImdbTitleCritics(ctx context.Context, params GetImdbTitleCriticsParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleExtended implements get-imdb-title-extended operation.
+//
+// More about an IMDb title than the details: the core fields plus extended metadata (production,
+// certificates, keywords and more) in ext.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/extended
+func (UnimplementedHandler) GetImdbTitleExtended(ctx context.Context, params GetImdbTitleExtendedParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleOverview implements get-imdb-title-overview operation.
+//
+// IMDb's consolidated overview of a title: the core fields with the overview page's extra blocks in
+// ext.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/overview
+func (UnimplementedHandler) GetImdbTitleOverview(ctx context.Context, params GetImdbTitleOverviewParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitlePlot implements get-imdb-title-plot operation.
+//
+// The plot of an IMDb title (summary), with the outlines IMDb has in ext.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/plot
+func (UnimplementedHandler) GetImdbTitlePlot(ctx context.Context, params GetImdbTitlePlotParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleRelease implements get-imdb-title-release operation.
+//
+// Release information for an IMDb title: release date and where, and how anticipated it is
+// (ext.release).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/release
+func (UnimplementedHandler) GetImdbTitleRelease(ctx context.Context, params GetImdbTitleReleaseParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleTrivia implements get-imdb-title-trivia operation.
+//
+// Trivia, goofs and quotes IMDb shows under "Did you know" for a title (ext.did_you_know).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/trivia
+func (UnimplementedHandler) GetImdbTitleTrivia(ctx context.Context, params GetImdbTitleTriviaParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetImdbTitleUserReviews implements get-imdb-title-user-reviews operation.
+//
+// How audiences received an IMDb title: rating, votes, user review count and IMDb's review summary,
+// without reviewers (ext.user_reviews).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/user-reviews
+func (UnimplementedHandler) GetImdbTitleUserReviews(ctx context.Context, params GetImdbTitleUserReviewsParams) (r *MediaTitleResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetInstagramPost implements get-instagram-post operation.
 //
 // One post or reel by shortcode or link: caption, author, likes, comments and plays, images, and the
@@ -563,6 +870,44 @@ func (UnimplementedHandler) GetInstagramPostTranscript(ctx context.Context, para
 //
 // GET /api/v1/instagram/users/{username}
 func (UnimplementedHandler) GetInstagramUser(ctx context.Context, params GetInstagramUserParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetJdProduct implements get-jd-product operation.
+//
+// One JD.com product by ID: title, price and list price, main images, brand, category, item
+// properties, the variants (SKUs) with price and stock, the description images, and the shop. When the
+// full page cannot be read, a shorter one comes back with title, price, images, brand and shop, and
+// empty properties, variants and description images.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/jd/products/{product_id}
+func (UnimplementedHandler) GetJdProduct(ctx context.Context, params GetJdProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetJdProductDescription implements get-jd-product-description operation.
+//
+// The long description of a JD.com product by ID: every description image (the picture story under the
+// main images) and the item's attribute table, in ext. No title or price: jd.products.get has those.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/jd/products/{product_id}/description
+func (UnimplementedHandler) GetJdProductDescription(ctx context.Context, params GetJdProductDescriptionParams) (r *ProductMediaResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetJdProductPrice implements get-jd-product-price operation.
+//
+// The current JD.com price of one product: its ID, link and price in yuan, nothing else. For price
+// tracking.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/jd/products/{product_id}/price
+func (UnimplementedHandler) GetJdProductPrice(ctx context.Context, params GetJdProductPriceParams) (r *ProductListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -603,6 +948,88 @@ func (UnimplementedHandler) GetKuaishouVideo(ctx context.Context, params GetKuai
 	return r, ht.ErrNotImplemented
 }
 
+// GetLemon8Post implements get-lemon8-post operation.
+//
+// One Lemon8 post by ID or link: title, text, all images, publish time, views, likes, saves, comments,
+// shares and region, and the creator with their followers.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/lemon8/posts/{post_id}
+func (UnimplementedHandler) GetLemon8Post(ctx context.Context, params GetLemon8PostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLemon8Topic implements get-lemon8-topic operation.
+//
+// One Lemon8 topic by its ID: name, description, link, total views and followers (in ext).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/lemon8/topics/{topic_id}
+func (UnimplementedHandler) GetLemon8Topic(ctx context.Context, params GetLemon8TopicParams) (r *TopicResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLinkedinAd implements get-linkedin-ad operation.
+//
+// One ad in LinkedIn's Ad Library: advertiser, headline, copy, image or video file, call to action,
+// who paid for it and the targeting LinkedIn publishes (language, location, audience).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/ads/{ad_id}
+func (UnimplementedHandler) GetLinkedinAd(ctx context.Context, params GetLinkedinAdParams) (r *AdResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLinkedinCompany implements get-linkedin-company operation.
+//
+// A company's public LinkedIn page: name, description, industry, size, employees on LinkedIn,
+// followers, headquarters, website and specialties. id is what linkedin.companies.jobs.list takes.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/companies/{company}
+func (UnimplementedHandler) GetLinkedinCompany(ctx context.Context, params GetLinkedinCompanyParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLinkedinJob implements get-linkedin-job operation.
+//
+// One LinkedIn job posting by ID, with the full description.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/jobs/{job_id}
+func (UnimplementedHandler) GetLinkedinJob(ctx context.Context, params GetLinkedinJobParams) (r *JobResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLinkedinPost implements get-linkedin-post operation.
+//
+// One public LinkedIn post or article by link or activity number: text, title, hashtags, links, images
+// or video, publish time, likes and comments, and the author with their followers.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/posts/{post_id}
+func (UnimplementedHandler) GetLinkedinPost(ctx context.Context, params GetLinkedinPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLinkedinPostTranscript implements get-linkedin-post-transcript operation.
+//
+// What is said in the video of a public LinkedIn post, as plain text (no timestamps). Returns 404
+// NOT_FOUND with no charge when the post has no video or speech.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/posts/{post_id}/transcript
+func (UnimplementedHandler) GetLinkedinPostTranscript(ctx context.Context, params GetLinkedinPostTranscriptParams) (r *TranscriptResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetMetaAd implements get-meta-ad operation.
 //
 // One ad of the Meta Ad Library by its library ID or link: advertiser, copy, images and videos,
@@ -612,6 +1039,29 @@ func (UnimplementedHandler) GetKuaishouVideo(ctx context.Context, params GetKuai
 //
 // GET /api/v1/meta/ads/{ad_id}
 func (UnimplementedHandler) GetMetaAd(ctx context.Context, params GetMetaAdParams) (r *AdResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPinterestPin implements get-pinterest-pin operation.
+//
+// One pin by ID or link: title, description, full-size image or video, publish time, saves, shares and
+// reactions, the link it points to, its board, and the account that saved it.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/pinterest/pins/{pin_id}
+func (UnimplementedHandler) GetPinterestPin(ctx context.Context, params GetPinterestPinParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPipixiaPost implements get-pipixia-post operation.
+//
+// One Pipixia post by ID: text, link, time, author, views, likes, comments and shares.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/pipixia/posts/{post_id}
+func (UnimplementedHandler) GetPipixiaPost(ctx context.Context, params GetPipixiaPostParams) (r *PostResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -683,6 +1133,43 @@ func (UnimplementedHandler) GetRequestResult(ctx context.Context, params GetRequ
 	return r, ht.ErrNotImplemented
 }
 
+// GetShopeeShop implements get-shopee-shop operation.
+//
+// A Shopee shop: name, logo, location, followers, rating, response rate, number of products and
+// whether it is an official or preferred shop.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/shopee/shops/{shop}
+func (UnimplementedHandler) GetShopeeShop(ctx context.Context, params GetShopeeShopParams) (r *ShopResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSimilarwebSite implements get-similarweb-site operation.
+//
+// A website's traffic estimate by domain: monthly visits, global, country and category rank, bounce
+// rate, pages per visit, visit length, top countries, traffic sources, top search keywords and similar
+// sites.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/similarweb/sites/{domain}
+func (UnimplementedHandler) GetSimilarwebSite(ctx context.Context, params GetSimilarwebSiteParams) (r *SiteTrafficResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSimilarwebSiteAudience implements get-similarweb-site-audience operation.
+//
+// Who visits a website: the split by gender and age, the other sites, topics and categories they
+// visit, the technologies the site runs, and its organic versus paid search share.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/similarweb/sites/{domain}/audience
+func (UnimplementedHandler) GetSimilarwebSiteAudience(ctx context.Context, params GetSimilarwebSiteAudienceParams) (r *SiteTrafficResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetTaobaoProduct implements get-taobao-product operation.
 //
 // One Taobao or Tmall product by ID: title, price, all main images and the video, item properties, the
@@ -717,6 +1204,18 @@ func (UnimplementedHandler) GetTelegramChannel(ctx context.Context, params GetTe
 //
 // GET /api/v1/telegram/channels/{username}/messages/{message_id}
 func (UnimplementedHandler) GetTelegramMessage(ctx context.Context, params GetTelegramMessageParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetThreadsPost implements get-threads-post operation.
+//
+// One Threads post by ID, short code or link: text, all images, publish time, likes, replies, reposts,
+// quotes and shares, and the author.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/posts/{post_id}
+func (UnimplementedHandler) GetThreadsPost(ctx context.Context, params GetThreadsPostParams) (r *PostResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -828,6 +1327,18 @@ func (UnimplementedHandler) GetToutiaoUser(ctx context.Context, params GetToutia
 //
 // GET /api/v1/toutiao/videos/{video_id}
 func (UnimplementedHandler) GetToutiaoVideo(ctx context.Context, params GetToutiaoVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTrustpilotCompany implements get-trustpilot-company operation.
+//
+// A business on Trustpilot by its website: TrustScore, number of reviews, the share of each star
+// rating, categories, country, and whether it is claimed and replies to bad reviews.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/trustpilot/companies/{company}
+func (UnimplementedHandler) GetTrustpilotCompany(ctx context.Context, params GetTrustpilotCompanyParams) (r *ShopResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1254,6 +1765,51 @@ func (UnimplementedHandler) GetXiguaVideo(ctx context.Context, params GetXiguaVi
 	return r, ht.ErrNotImplemented
 }
 
+// GetYicheArticle implements get-yiche-article operation.
+//
+// One Yiche article by ID: title, full text, author, publish time and comments.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/yiche/articles/{article_id}
+func (UnimplementedHandler) GetYicheArticle(ctx context.Context, params GetYicheArticleParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetYicheVideo implements get-yiche-video operation.
+//
+// One Yiche video by ID: title, description, author, publish time, duration, plays and comments.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/yiche/videos/{video_id}
+func (UnimplementedHandler) GetYicheVideo(ctx context.Context, params GetYicheVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetYoukuUser implements get-youku-user operation.
+//
+// A Youku creator's public account by UID: name, avatar, bio, followers and video count.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/youku/users/{user_id}
+func (UnimplementedHandler) GetYoukuUser(ctx context.Context, params GetYoukuUserParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetYoukuVideo implements get-youku-video operation.
+//
+// One Youku video by ID: title, description, cover, duration, views, likes and comments where shown,
+// uploader and publish time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/youku/videos/{video_id}
+func (UnimplementedHandler) GetYoukuVideo(ctx context.Context, params GetYoukuVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetYoutubeChannel implements get-youtube-channel operation.
 //
 // A channel by ID or handle: name, handle, description, avatar, verification, subscribers and video
@@ -1464,6 +2020,20 @@ func (UnimplementedHandler) ListAppStoreAppReviews(ctx context.Context, params L
 	return r, ht.ErrNotImplemented
 }
 
+// ListAutohomeUserPosts implements list-autohome-user-posts operation.
+//
+// An Autohome original author's posts by author ID, 10 a page, newest first: title, summary, publish
+// time, views, likes and comments.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/autohome/users/{user_id}/posts
+func (UnimplementedHandler) ListAutohomeUserPosts(ctx context.Context, params ListAutohomeUserPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListBaiduTrends implements list-baidu-trends operation.
 //
 // Baidu hot search: the 50 searches rising most across China right now, with rank and heat.
@@ -1593,6 +2163,60 @@ func (UnimplementedHandler) ListBlueskyUserPosts(ctx context.Context, params Lis
 //
 // GET /api/v1/capabilities
 func (UnimplementedHandler) ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (r *CapabilityListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListCapterraProductReviews implements list-capterra-product-reviews operation.
+//
+// User reviews of a software product on Capterra: stars, title, pros and cons, and the date. No
+// reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/capterra/products/{company}/reviews
+func (UnimplementedHandler) ListCapterraProductReviews(ctx context.Context, params ListCapterraProductReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListDongchediUserPosts implements list-dongchedi-user-posts operation.
+//
+// A Dongchedi account's latest posts by account ID, up to 100 in one page: title, type, publish time,
+// reads, likes, comments, saves and shares; the account's name and avatar ride on each post.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/dongchedi/users/{user_id}/posts
+func (UnimplementedHandler) ListDongchediUserPosts(ctx context.Context, params ListDongchediUserPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListDoubanTitleComments implements list-douban-title-comments operation.
+//
+// Short comments on a Douban film or series: text, stars, time and likes, newest first or by the
+// latest ratings. Commenters are not named.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/douban/titles/{title_id}/comments
+func (UnimplementedHandler) ListDoubanTitleComments(ctx context.Context, params ListDoubanTitleCommentsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListDoubanTitleReviews implements list-douban-title-reviews operation.
+//
+// Long-form reviews of a Douban film or series: title and excerpt, stars, time and likes, newest or
+// most popular first. Reviewers are not named.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/douban/titles/{title_id}/reviews
+func (UnimplementedHandler) ListDoubanTitleReviews(ctx context.Context, params ListDoubanTitleReviewsParams) (r *ReviewPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1833,6 +2457,101 @@ func (UnimplementedHandler) ListDouyinXingtuCreatorVideos(ctx context.Context, p
 	return r, ht.ErrNotImplemented
 }
 
+// ListEbayShopProducts implements list-ebay-shop-products operation.
+//
+// What an eBay seller has listed: title, price, shipping and photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/ebay/shops/{seller}/products
+func (UnimplementedHandler) ListEbayShopProducts(ctx context.Context, params ListEbayShopProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListEtsyShopReviews implements list-etsy-shop-reviews operation.
+//
+// Buyers' reviews of an Etsy shop, newest first: stars, text, date and the listing each is about (its
+// title in variant, its ID in product_id). No buyer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/etsy/shops/{shop}/reviews
+func (UnimplementedHandler) ListEtsyShopReviews(ctx context.Context, params ListEtsyShopReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListFacebookGroupPosts implements list-facebook-group-posts operation.
+//
+// Posts in a public Facebook group, a few a page, newest or top first: text, picture or video,
+// reactions by kind, comments, views and time. Who posted is left out: group members are private
+// people.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/facebook/groups/{group_id}/posts
+func (UnimplementedHandler) ListFacebookGroupPosts(ctx context.Context, params ListFacebookGroupPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListFacebookPagePosts implements list-facebook-page-posts operation.
+//
+// A public Facebook page's posts, newest first: text, link, time, reactions, comments and shares.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/facebook/pages/{page_id}/posts
+func (UnimplementedHandler) ListFacebookPagePosts(ctx context.Context, params ListFacebookPagePostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListFacebookPostCommentReplies implements list-facebook-post-comment-replies operation.
+//
+// Replies under one comment of a public Facebook post: text, time and reactions. Repliers are not
+// named.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/facebook/posts/{post_id}/comments/{comment_id}/replies
+func (UnimplementedHandler) ListFacebookPostCommentReplies(ctx context.Context, params ListFacebookPostCommentRepliesParams) (r *CommentListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListFacebookPostComments implements list-facebook-post-comments operation.
+//
+// Comments under a public Facebook post: text, time, reactions and reply count. Commenters are not
+// named. ext.expansion_token is what facebook.comments.replies.list takes.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/facebook/posts/{post_id}/comments
+func (UnimplementedHandler) ListFacebookPostComments(ctx context.Context, params ListFacebookPostCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListGithubUserRepos implements list-github-user-repos operation.
+//
+// The public repositories of a GitHub account or organization: name, description, stars, forks,
+// language, and when each was created and last pushed.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/github/users/{username}/repos
+func (UnimplementedHandler) ListGithubUserRepos(ctx context.Context, params ListGithubUserReposParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListGoogleAdvertiserAds implements list-google-advertiser-ads operation.
 //
 // An advertiser's ads in the Google Ads Transparency Center (Search, YouTube, Display, Shopping, Maps,
@@ -1845,6 +2564,93 @@ func (UnimplementedHandler) ListDouyinXingtuCreatorVideos(ctx context.Context, p
 //
 // GET /api/v1/google/advertisers/{advertiser_id}/ads
 func (UnimplementedHandler) ListGoogleAdvertiserAds(ctx context.Context, params ListGoogleAdvertiserAdsParams) (r *AdPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListGooglePlayAppReviews implements list-google-play-app-reviews operation.
+//
+// Users' reviews of an Android app on Google Play, newest or highest rated first, in one language:
+// stars, text, date and thumbs-up votes. No reviewer names or pictures.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/google-play/apps/{app_id}/reviews
+func (UnimplementedHandler) ListGooglePlayAppReviews(ctx context.Context, params ListGooglePlayAppReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListImdbChartTitles implements list-imdb-chart-titles operation.
+//
+// IMDb's Top 250 films or TV series, ranked: title, year, rating, votes, runtime, genres and poster.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/charts/titles
+func (UnimplementedHandler) ListImdbChartTitles(ctx context.Context, params ListImdbChartTitlesParams) (r *MediaTitleListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListImdbNews implements list-imdb-news operation.
+//
+// Entertainment news on IMDb by section (top, movies, TV, celebrities): headline, text, image, source
+// and time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/news
+func (UnimplementedHandler) ListImdbNews(ctx context.Context, params ListImdbNewsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListImdbStreamingTitles implements list-imdb-streaming-titles operation.
+//
+// Titles IMDb picks on Prime Video right now: title, type, year, rating and poster.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/streaming/titles
+func (UnimplementedHandler) ListImdbStreamingTitles(ctx context.Context, params ListImdbStreamingTitlesParams) (r *MediaTitleListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListImdbTitleSimilar implements list-imdb-title-similar operation.
+//
+// Titles IMDb recommends alongside a title: title, type, year, rating and poster.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/imdb/titles/{title_id}/similar
+func (UnimplementedHandler) ListImdbTitleSimilar(ctx context.Context, params ListImdbTitleSimilarParams) (r *MediaTitleListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListIndeedCompanyReviews implements list-indeed-company-reviews operation.
+//
+// Employees' ratings of a company on Indeed: stars, the review's headline, helpful votes and date. No
+// reviewer names, job titles or locations.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/indeed/companies/{company}/reviews
+func (UnimplementedHandler) ListIndeedCompanyReviews(ctx context.Context, params ListIndeedCompanyReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListIndeedCompanySalaries implements list-indeed-company-salaries operation.
+//
+// Pay at a company by job title, as Indeed aggregates it: average pay, currency and pay period.
+// Aggregates only, no individual reports.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/indeed/companies/{company}/salaries
+func (UnimplementedHandler) ListIndeedCompanySalaries(ctx context.Context, params ListIndeedCompanySalariesParams) (r *JobPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1901,6 +2707,21 @@ func (UnimplementedHandler) ListInstagramPostComments(ctx context.Context, param
 //
 // GET /api/v1/instagram/users/{username}/posts
 func (UnimplementedHandler) ListInstagramUserPosts(ctx context.Context, params ListInstagramUserPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListJdShopProducts implements list-jd-shop-products operation.
+//
+// The products a JD.com shop sells, 24 a page: each product's ID, title and link, plus the shop's
+// name. Prices are omitted; look up individual product IDs with jd.products.prices.get or
+// jd.products.get.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/jd/shops/{shop_id}/products
+func (UnimplementedHandler) ListJdShopProducts(ctx context.Context, params ListJdShopProductsParams) (r *ProductPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1988,6 +2809,124 @@ func (UnimplementedHandler) ListKuaishouVideoComments(ctx context.Context, param
 	return r, ht.ErrNotImplemented
 }
 
+// ListLemon8PostComments implements list-lemon8-post-comments operation.
+//
+// The comments on a Lemon8 post, 20 a page: text, time posted, likes and replies. No commenter.
+// Optionally pass author_id (ext.author_id from the post) to skip the extra post lookup; metering is
+// unchanged.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/lemon8/posts/{post_id}/comments
+func (UnimplementedHandler) ListLemon8PostComments(ctx context.Context, params ListLemon8PostCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLemon8Trends implements list-lemon8-trends operation.
+//
+// Lemon8's hot search terms right now, about 10, in rank order. No heat number is shown.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/lemon8/trends
+func (UnimplementedHandler) ListLemon8Trends(ctx context.Context, params ListLemon8TrendsParams) (r *TrendListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLinkedinCompanyJobs implements list-linkedin-company-jobs operation.
+//
+// The jobs a company has open on LinkedIn, optionally by keyword and place: the same fields as job
+// search.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/linkedin/companies/{company}/jobs
+func (UnimplementedHandler) ListLinkedinCompanyJobs(ctx context.Context, params ListLinkedinCompanyJobsParams) (r *JobPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLinkedinCompanyPosts implements list-linkedin-company-posts operation.
+//
+// A company page's posts, 10 a page, newest first or top: text, images or video cover, publish time,
+// likes, comments and shares, and the company with its followers.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/linkedin/companies/{company}/posts
+func (UnimplementedHandler) ListLinkedinCompanyPosts(ctx context.Context, params ListLinkedinCompanyPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLinkedinPostComments implements list-linkedin-post-comments operation.
+//
+// Comments under a public LinkedIn post, 10 a page, most relevant or newest first: text, time,
+// reactions (total and by kind) and reply count. Commenters are not named.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/linkedin/posts/{post_id}/comments
+func (UnimplementedHandler) ListLinkedinPostComments(ctx context.Context, params ListLinkedinPostCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLinkedinUserPosts implements list-linkedin-user-posts operation.
+//
+// A LinkedIn member's public posts, newest first, 20 a page: text, images, video or document,
+// reactions, comments and reposts, and time posted. Posts only: no profile, work history or contacts.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/linkedin/users/{username}/posts
+func (UnimplementedHandler) ListLinkedinUserPosts(ctx context.Context, params ListLinkedinUserPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListMediumPublicationPosts implements list-medium-publication-posts operation.
+//
+// The latest articles of a Medium publication: title, subtitle, author, date, cover image, tags and
+// whether it is for members only.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/medium/publications/{publication}/posts
+func (UnimplementedHandler) ListMediumPublicationPosts(ctx context.Context, params ListMediumPublicationPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListMediumTagPosts implements list-medium-tag-posts operation.
+//
+// The latest Medium articles under a tag: title, subtitle, author, date, cover image, tags and whether
+// it is for members only.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/medium/tags/{tag}/posts
+func (UnimplementedHandler) ListMediumTagPosts(ctx context.Context, params ListMediumTagPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListMediumUserPosts implements list-medium-user-posts operation.
+//
+// The latest articles of a Medium author: title, subtitle, date, cover image, tags and whether it is
+// for members only.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/medium/users/{username}/posts
+func (UnimplementedHandler) ListMediumUserPosts(ctx context.Context, params ListMediumUserPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListMetaAdvertiserAds implements list-meta-advertiser-ads operation.
 //
 // The ads one advertiser (a Facebook page) runs in the Meta Ad Library, by the page ID or the brand's
@@ -2000,6 +2939,61 @@ func (UnimplementedHandler) ListKuaishouVideoComments(ctx context.Context, param
 //
 // GET /api/v1/meta/advertisers/{advertiser_id}/ads
 func (UnimplementedHandler) ListMetaAdvertiserAds(ctx context.Context, params ListMetaAdvertiserAdsParams) (r *AdPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListNeteaseMusicCharts implements list-netease-music-charts operation.
+//
+// The top 20 of the NetEase Cloud Music rising chart: song, artists, album, length, cover and link,
+// with the chart's plays and followers in ext.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/netease-music/charts
+func (UnimplementedHandler) ListNeteaseMusicCharts(ctx context.Context, params ListNeteaseMusicChartsParams) (r *MusicListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListNewsArticles implements list-news-articles operation.
+//
+// The latest Chinese news in a category — top stories, domestic, world, society, entertainment,
+// sports, military, tech, finance, games, auto, health, AI, internet or travel: headline, source,
+// publish time, link and picture, newest first.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/news/articles
+func (UnimplementedHandler) ListNewsArticles(ctx context.Context, params ListNewsArticlesParams) (r *NewsArticlePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListNewsLocalArticles implements list-news-local-articles operation.
+//
+// A province's or city's latest local news from regional outlets, optionally matching a keyword:
+// headline, source, publish time and link.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/news/local-articles/{region}
+func (UnimplementedHandler) ListNewsLocalArticles(ctx context.Context, params ListNewsLocalArticlesParams) (r *NewsArticlePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListPipixiaPostComments implements list-pipixia-post-comments operation.
+//
+// The comments under a Pipixia post (its famous "god comments" first), with likes, reply counts and
+// time.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/pipixia/posts/{post_id}/comments
+func (UnimplementedHandler) ListPipixiaPostComments(ctx context.Context, params ListPipixiaPostCommentsParams) (r *CommentPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2097,6 +3091,42 @@ func (UnimplementedHandler) ListRequests(ctx context.Context, params ListRequest
 	return r, ht.ErrNotImplemented
 }
 
+// ListShopeeShopProducts implements list-shopee-shop-products operation.
+//
+// The products a Shopee shop sells: title, price, units sold, rating and photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/shopee/shops/{shop}/products
+func (UnimplementedHandler) ListShopeeShopProducts(ctx context.Context, params ListShopeeShopProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListShopeeTrends implements list-shopee-trends operation.
+//
+// What shoppers search for on Shopee Singapore right now, in Shopee's own order.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/shopee/trends
+func (UnimplementedHandler) ListShopeeTrends(ctx context.Context, params ListShopeeTrendsParams) (r *TrendListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListSimilarwebSiteCompetitors implements list-similarweb-site-competitors operation.
+//
+// Websites similar to a domain, as competitors: each with its category, category rank and how close it
+// is.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/similarweb/sites/{domain}/competitors
+func (UnimplementedHandler) ListSimilarwebSiteCompetitors(ctx context.Context, params ListSimilarwebSiteCompetitorsParams) (r *SiteTrafficListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListTaobaoProductReviews implements list-taobao-product-reviews operation.
 //
 // Buyers' reviews of a Taobao or Tmall product: text, date, the variant bought, photos and likes,
@@ -2138,6 +3168,57 @@ func (UnimplementedHandler) ListTaobaoShopProducts(ctx context.Context, params L
 //
 // GET /api/v1/telegram/channels/{username}/messages
 func (UnimplementedHandler) ListTelegramChannelMessages(ctx context.Context, params ListTelegramChannelMessagesParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListThreadsPostComments implements list-threads-post-comments operation.
+//
+// The replies under a Threads post, in one answer: text, time posted, likes and their own reply
+// counts. No replier.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/posts/{post_id}/comments
+func (UnimplementedHandler) ListThreadsPostComments(ctx context.Context, params ListThreadsPostCommentsParams) (r *CommentListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListThreadsTopicPosts implements list-threads-topic-posts operation.
+//
+// The posts in a Threads topic (tag or community), 10 a page, top or newest: text, likes, replies,
+// reposts, quotes, publish time and the author with their badge; ext has the topic and its member
+// count.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/threads/topics/{name}/posts
+func (UnimplementedHandler) ListThreadsTopicPosts(ctx context.Context, params ListThreadsTopicPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListThreadsTrends implements list-threads-trends operation.
+//
+// What is trending on Threads now, about 15 in rank order: the headline, and as heat the post count;
+// ext has the keyword, a one-line summary and a picture.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/trends
+func (UnimplementedHandler) ListThreadsTrends(ctx context.Context, params ListThreadsTrendsParams) (r *TrendListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListThreadsUserPosts implements list-threads-user-posts operation.
+//
+// An account's latest posts, about 25, in one answer, by account ID or handle: text, images, publish
+// time, likes, replies, reposts and shares. A handle is looked up once and remembered.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/users/{user_id}/posts
+func (UnimplementedHandler) ListThreadsUserPosts(ctx context.Context, params ListThreadsUserPostsParams) (r *PostListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2294,6 +3375,82 @@ func (UnimplementedHandler) ListToutiaoPostComments(ctx context.Context, params 
 //
 // GET /api/v1/toutiao/trends
 func (UnimplementedHandler) ListToutiaoTrends(ctx context.Context, params ListToutiaoTrendsParams) (r *TrendListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrendingDoubanMovies implements list-trending-douban-movies operation.
+//
+// Films on Douban's recent-hot list: title, rating, rating count, year, country, genres, director and
+// leading cast.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/douban/movies
+func (UnimplementedHandler) ListTrendingDoubanMovies(ctx context.Context, params ListTrendingDoubanMoviesParams) (r *MediaTitlePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrendingDoubanTv implements list-trending-douban-tv operation.
+//
+// Series on Douban's recent-hot list: title, rating, rating count, year, country, genres and cast.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/douban/tv
+func (UnimplementedHandler) ListTrendingDoubanTv(ctx context.Context, params ListTrendingDoubanTvParams) (r *MediaTitlePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrendingGithubRepos implements list-trending-github-repos operation.
+//
+// Today's trending repositories on GitHub, in order: name, description, language, total stars and
+// stars gained today.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/github/repos
+func (UnimplementedHandler) ListTrendingGithubRepos(ctx context.Context, params ListTrendingGithubReposParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrendingPipixiaPosts implements list-trending-pipixia-posts operation.
+//
+// Pipixia's hot boards: the 20 posts on the god-comment board or the video board right now, with their
+// figures.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/pipixia/posts
+func (UnimplementedHandler) ListTrendingPipixiaPosts(ctx context.Context, params ListTrendingPipixiaPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrendingProducthuntProducts implements list-trending-producthunt-products operation.
+//
+// The top launches on Product Hunt, in order: product name, tagline, link and launch time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/producthunt/products
+func (UnimplementedHandler) ListTrendingProducthuntProducts(ctx context.Context, params ListTrendingProducthuntProductsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListTrustpilotCompanyReviews implements list-trustpilot-company-reviews operation.
+//
+// Customers' reviews of a business on Trustpilot: stars, title and text, date, language, likes and
+// whether the review is verified. No reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/trustpilot/companies/{company}/reviews
+func (UnimplementedHandler) ListTrustpilotCompanyReviews(ctx context.Context, params ListTrustpilotCompanyReviewsParams) (r *ReviewPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2900,6 +4057,20 @@ func (UnimplementedHandler) ListXiguaVideoComments(ctx context.Context, params L
 	return r, ht.ErrNotImplemented
 }
 
+// ListYicheUserPosts implements list-yiche-user-posts operation.
+//
+// A Yiche account's posts by account ID, 10 a page, newest first: title, description, publish time,
+// reads, likes, comments and location.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/yiche/users/{user_id}/posts
+func (UnimplementedHandler) ListYicheUserPosts(ctx context.Context, params ListYicheUserPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListYoutubeChannelPosts implements list-youtube-channel-posts operation.
 //
 // The posts on a channel's Posts tab (once Community), newest first, about 10 a page, by channel ID or
@@ -3072,6 +4243,31 @@ func (UnimplementedHandler) ListZhihuUserPins(ctx context.Context, params ListZh
 	return r, ht.ErrNotImplemented
 }
 
+// LookupAirbnbListing implements lookup-airbnb-listing operation.
+//
+// One Airbnb listing by its link: title, description, property and room type, guests, bedrooms, beds,
+// bathrooms, rating, number of reviews, amenities, location and coordinates. No host details.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/airbnb/listings:lookup
+func (UnimplementedHandler) LookupAirbnbListing(ctx context.Context, params LookupAirbnbListingParams) (r *PlaceResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupAirbnbListingReviews implements lookup-airbnb-listing-reviews operation.
+//
+// Guests' reviews of an Airbnb listing: stars, text, language and date. No guest names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/airbnb/listings/reviews:lookup
+func (UnimplementedHandler) LookupAirbnbListingReviews(ctx context.Context, params LookupAirbnbListingReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupAppStoreApp implements lookup-app-store-app operation.
 //
 // One iPhone, iPad or Mac app by App Store ID or link, in any country's store: name, price and
@@ -3180,6 +4376,82 @@ func (UnimplementedHandler) LookupBlueskyUserPosts(ctx context.Context, params L
 	return r, ht.ErrNotImplemented
 }
 
+// LookupBookingHotel implements lookup-booking-hotel operation.
+//
+// One property on Booking.com by its link: description, star class, guest score (out of 10), number of
+// reviews, scores by category, facilities, photos, address and coordinates.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/booking/hotels:lookup
+func (UnimplementedHandler) LookupBookingHotel(ctx context.Context, params LookupBookingHotelParams) (r *PlaceResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupBookingHotelReviews implements lookup-booking-hotel-reviews operation.
+//
+// Guests' reviews of a property on Booking.com: score (out of 5), title, what they liked and disliked,
+// the room booked, when they stayed and the date. No guest names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/booking/hotels/reviews:lookup
+func (UnimplementedHandler) LookupBookingHotelReviews(ctx context.Context, params LookupBookingHotelReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupDailymotionChannel implements lookup-dailymotion-channel operation.
+//
+// A Dailymotion channel: name, description, avatar, followers and number of videos.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/dailymotion/channels:lookup
+func (UnimplementedHandler) LookupDailymotionChannel(ctx context.Context, params LookupDailymotionChannelParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupDailymotionChannelVideos implements lookup-dailymotion-channel-videos operation.
+//
+// A Dailymotion channel's latest videos, newest first: title, views, likes, comments, length,
+// category, tags and upload time.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/dailymotion/channels/videos:lookup
+func (UnimplementedHandler) LookupDailymotionChannelVideos(ctx context.Context, params LookupDailymotionChannelVideosParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupDailymotionVideo implements lookup-dailymotion-video operation.
+//
+// One Dailymotion video by its link: title, description, views, likes, comments, length, category,
+// tags, channel and upload time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/dailymotion/videos:lookup
+func (UnimplementedHandler) LookupDailymotionVideo(ctx context.Context, params LookupDailymotionVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupDailymotionVideoComments implements lookup-dailymotion-video-comments operation.
+//
+// The comments under a Dailymotion video: text, likes and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/dailymotion/videos/comments:lookup
+func (UnimplementedHandler) LookupDailymotionVideoComments(ctx context.Context, params LookupDailymotionVideoCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupDouyinBackupUserVideos implements lookup-douyin-backup-user-videos operation.
 //
 // The backup of douyin.users.videos.list, for when it cannot serve: an account's videos, newest first,
@@ -3285,6 +4557,216 @@ func (UnimplementedHandler) LookupDouyinXingtuVideo(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// LookupEbayProduct implements lookup-ebay-product operation.
+//
+// One eBay listing by its link or item number: title, price, shipping, brand and model, category path,
+// photos, where it ships from, returns, and the seller with feedback score.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/ebay/products:lookup
+func (UnimplementedHandler) LookupEbayProduct(ctx context.Context, params LookupEbayProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupEtsyProduct implements lookup-etsy-product operation.
+//
+// One Etsy listing by its link: title, number of reviews, quantity in stock, the shop, photo and the
+// full description.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/etsy/products:lookup
+func (UnimplementedHandler) LookupEtsyProduct(ctx context.Context, params LookupEtsyProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupFacebookGroupPosts implements lookup-facebook-group-posts operation.
+//
+// Posts in a public Facebook group, a few a page, newest or top first: text, picture or video,
+// reactions by kind, comments, views and time. Who posted is left out: group members are private
+// people.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/facebook/groups/posts:lookup
+func (UnimplementedHandler) LookupFacebookGroupPosts(ctx context.Context, params LookupFacebookGroupPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupFacebookPage implements lookup-facebook-page operation.
+//
+// The numeric ID of a public Facebook page or profile from its path (the NASA in facebook.com/NASA),
+// which facebook.list.page_posts takes.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/facebook/pages:lookup
+func (UnimplementedHandler) LookupFacebookPage(ctx context.Context, params LookupFacebookPageParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupFacebookPageReels implements lookup-facebook-page-reels operation.
+//
+// A public Facebook page's reels, newest first, 10 a page: caption, views, length, cover and video
+// file link, and time posted.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/facebook/pages/reels:lookup
+func (UnimplementedHandler) LookupFacebookPageReels(ctx context.Context, params LookupFacebookPageReelsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupFacebookPost implements lookup-facebook-post operation.
+//
+// One public Facebook post or reel by its link: text, picture or video file, length, reactions by
+// kind, comments, shares, views, music and time posted.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/facebook/posts:lookup
+func (UnimplementedHandler) LookupFacebookPost(ctx context.Context, params LookupFacebookPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupFacebookVideoTranscript implements lookup-facebook-video-transcript operation.
+//
+// What is said in a public Facebook video or reel, by link or video number, with timestamps. Taken
+// from the video's captions when it has them, otherwise transcribed from its sound for videos up to
+// two minutes.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/facebook/videos/transcript:lookup
+func (UnimplementedHandler) LookupFacebookVideoTranscript(ctx context.Context, params LookupFacebookVideoTranscriptParams) (r *TranscriptResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupG2Product implements lookup-g2-product operation.
+//
+// One software product on G2: star rating (and out of ten), vendor, pricing plans, features and
+// images.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/g2/products:lookup
+func (UnimplementedHandler) LookupG2Product(ctx context.Context, params LookupG2ProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupG2ProductReviews implements lookup-g2-product-reviews operation.
+//
+// User reviews of a software product on G2: stars, title, what they like and dislike, and the date. No
+// reviewer names or job titles.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/g2/products/reviews:lookup
+func (UnimplementedHandler) LookupG2ProductReviews(ctx context.Context, params LookupG2ProductReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGithubIssueComments implements lookup-github-issue-comments operation.
+//
+// The comments under one issue or pull request, oldest first: text, reactions, author and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/github/issues/comments:lookup
+func (UnimplementedHandler) LookupGithubIssueComments(ctx context.Context, params LookupGithubIssueCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGithubRepo implements lookup-github-repo operation.
+//
+// One public GitHub repository: description, stars, forks, open issues, main language, license,
+// topics, homepage, and when it was created and last pushed.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/github/repos:lookup
+func (UnimplementedHandler) LookupGithubRepo(ctx context.Context, params LookupGithubRepoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGithubRepoIssues implements lookup-github-repo-issues operation.
+//
+// Issues and pull requests of a public repository, newest first: title, text, state, labels, comments,
+// reactions, author and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/github/repos/issues:lookup
+func (UnimplementedHandler) LookupGithubRepoIssues(ctx context.Context, params LookupGithubRepoIssuesParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGlassdoorCompany implements lookup-glassdoor-company operation.
+//
+// One employer on Glassdoor by its link: industry, size, revenue band, type, year founded,
+// headquarters, website, stock symbol and competitors.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/glassdoor/companies:lookup
+func (UnimplementedHandler) LookupGlassdoorCompany(ctx context.Context, params LookupGlassdoorCompanyParams) (r *ShopResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGlassdoorCompanyJobs implements lookup-glassdoor-company-jobs operation.
+//
+// A company's open jobs on Glassdoor: title, location, salary range and median, description, days
+// since posted and the apply link.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/glassdoor/companies/jobs:lookup
+func (UnimplementedHandler) LookupGlassdoorCompanyJobs(ctx context.Context, params LookupGlassdoorCompanyJobsParams) (r *JobPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGlassdoorCompanyReviews implements lookup-glassdoor-company-reviews operation.
+//
+// Employees' reviews of a company on Glassdoor: stars, title, pros, cons, language, helpful votes and
+// date. No reviewer names, job titles or locations.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/glassdoor/companies/reviews:lookup
+func (UnimplementedHandler) LookupGlassdoorCompanyReviews(ctx context.Context, params LookupGlassdoorCompanyReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupGlassdoorCompanySalaries implements lookup-glassdoor-company-salaries operation.
+//
+// Pay at a company by job title, as Glassdoor aggregates it: base pay range (10th to 90th percentile),
+// median, total pay, cash bonus, currency, pay period and the number of salary reports. Aggregates
+// only, no individual reports.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/glassdoor/companies/salaries:lookup
+func (UnimplementedHandler) LookupGlassdoorCompanySalaries(ctx context.Context, params LookupGlassdoorCompanySalariesParams) (r *JobPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupGoogleAdvertiserAds implements lookup-google-advertiser-ads operation.
 //
 // An advertiser's ads in the Google Ads Transparency Center (Search, YouTube, Display, Shopping, Maps,
@@ -3366,6 +4848,68 @@ func (UnimplementedHandler) LookupKuaishouVideoComments(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
+// LookupLemon8Post implements lookup-lemon8-post operation.
+//
+// One Lemon8 post by ID or link: title, text, all images, publish time, views, likes, saves, comments,
+// shares and region, and the creator with their followers.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/lemon8/posts:lookup
+func (UnimplementedHandler) LookupLemon8Post(ctx context.Context, params LookupLemon8PostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupLinkedinAd implements lookup-linkedin-ad operation.
+//
+// One ad in LinkedIn's Ad Library: advertiser, headline, copy, image or video file, call to action,
+// who paid for it and the targeting LinkedIn publishes (language, location, audience).
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/ads:lookup
+func (UnimplementedHandler) LookupLinkedinAd(ctx context.Context, params LookupLinkedinAdParams) (r *AdResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupLinkedinPost implements lookup-linkedin-post operation.
+//
+// One public LinkedIn post or article by link or activity number: text, title, hashtags, links, images
+// or video, publish time, likes and comments, and the author with their followers.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/posts:lookup
+func (UnimplementedHandler) LookupLinkedinPost(ctx context.Context, params LookupLinkedinPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupLinkedinPostComments implements lookup-linkedin-post-comments operation.
+//
+// Comments under a public LinkedIn post, 10 a page, most relevant or newest first: text, time,
+// reactions (total and by kind) and reply count. Commenters are not named.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/linkedin/posts/comments:lookup
+func (UnimplementedHandler) LookupLinkedinPostComments(ctx context.Context, params LookupLinkedinPostCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupLinkedinPostTranscript implements lookup-linkedin-post-transcript operation.
+//
+// What is said in the video of a public LinkedIn post, as plain text (no timestamps). Returns 404
+// NOT_FOUND with no charge when the post has no video or speech.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/linkedin/posts/transcript:lookup
+func (UnimplementedHandler) LookupLinkedinPostTranscript(ctx context.Context, params LookupLinkedinPostTranscriptParams) (r *TranscriptResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupMetaAd implements lookup-meta-ad operation.
 //
 // One ad of the Meta Ad Library by its library ID or link: advertiser, copy, images and videos,
@@ -3390,6 +4934,80 @@ func (UnimplementedHandler) LookupMetaAd(ctx context.Context, params LookupMetaA
 //
 // GET /api/v1/meta/advertisers/ads:lookup
 func (UnimplementedHandler) LookupMetaAdvertiserAds(ctx context.Context, params LookupMetaAdvertiserAdsParams) (r *AdPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupNaverPost implements lookup-naver-post operation.
+//
+// One Naver blog post by its link, in full: title, text, author, category, tags, photos, likes,
+// comments, date and the places mentioned.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/naver/posts:lookup
+func (UnimplementedHandler) LookupNaverPost(ctx context.Context, params LookupNaverPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupNaverPostComments implements lookup-naver-post-comments operation.
+//
+// Up to 20 comments under a Naver blog post, newest first: text, date and whether it is a reply.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/naver/posts/comments:lookup
+func (UnimplementedHandler) LookupNaverPostComments(ctx context.Context, params LookupNaverPostCommentsParams) (r *CommentListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupPinterestBoardPins implements lookup-pinterest-board-pins operation.
+//
+// The pins on a public board, about 16 a page: title, description, images, saves, the link and site
+// each points to, and its keyword labels.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/pinterest/boards/pins:lookup
+func (UnimplementedHandler) LookupPinterestBoardPins(ctx context.Context, params LookupPinterestBoardPinsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupPinterestPin implements lookup-pinterest-pin operation.
+//
+// One pin by ID or link: title, description, full-size image or video, publish time, saves, shares and
+// reactions, the link it points to, its board, and the account that saved it.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/pinterest/pins:lookup
+func (UnimplementedHandler) LookupPinterestPin(ctx context.Context, params LookupPinterestPinParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupProducthuntProduct implements lookup-producthunt-product operation.
+//
+// One product on Product Hunt by its link: name, tagline, description, upvotes, comments, rating,
+// topics and launch time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/producthunt/products:lookup
+func (UnimplementedHandler) LookupProducthuntProduct(ctx context.Context, params LookupProducthuntProductParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupProducthuntProductReviews implements lookup-producthunt-product-reviews operation.
+//
+// Users' reviews of a product on Product Hunt: stars, text, helpful votes and date. No reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/producthunt/products/reviews:lookup
+func (UnimplementedHandler) LookupProducthuntProductReviews(ctx context.Context, params LookupProducthuntProductReviewsParams) (r *ReviewPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3432,6 +5050,131 @@ func (UnimplementedHandler) LookupRedditPostTranscript(ctx context.Context, para
 	return r, ht.ErrNotImplemented
 }
 
+// LookupShopeeProduct implements lookup-shopee-product operation.
+//
+// One Shopee product by its link: title, price range, units sold, rating and number of ratings, all
+// photos, the shop, and the variants on offer.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/shopee/products:lookup
+func (UnimplementedHandler) LookupShopeeProduct(ctx context.Context, params LookupShopeeProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupShopeeProductReviews implements lookup-shopee-product-reviews operation.
+//
+// Buyers' ratings of a Shopee product: stars, text, date, the variant bought and photos, all stars or
+// one star rating at a time.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/shopee/products/reviews:lookup
+func (UnimplementedHandler) LookupShopeeProductReviews(ctx context.Context, params LookupShopeeProductReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSoundcloudTrack implements lookup-soundcloud-track operation.
+//
+// One SoundCloud track by its link: title, description, artist, length, artwork, plays, likes,
+// comments, reposts, downloads, genre, license and upload time.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/soundcloud/tracks:lookup
+func (UnimplementedHandler) LookupSoundcloudTrack(ctx context.Context, params LookupSoundcloudTrackParams) (r *MusicResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSoundcloudUser implements lookup-soundcloud-user operation.
+//
+// A SoundCloud artist or label by its link: name, bio, avatar, followers, tracks, playlists, likes and
+// whether it is verified.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/soundcloud/users:lookup
+func (UnimplementedHandler) LookupSoundcloudUser(ctx context.Context, params LookupSoundcloudUserParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSpotifyArtist implements lookup-spotify-artist operation.
+//
+// A Spotify artist by link: followers, monthly listeners, world rank, the cities that listen most, top
+// songs with plays, release counts and related artists.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/spotify/artists:lookup
+func (UnimplementedHandler) LookupSpotifyArtist(ctx context.Context, params LookupSpotifyArtistParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSpotifyTrack implements lookup-spotify-track operation.
+//
+// One Spotify song by its link: title, artists, album, total plays, length, release date, track number
+// and cover.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/spotify/tracks:lookup
+func (UnimplementedHandler) LookupSpotifyTrack(ctx context.Context, params LookupSpotifyTrackParams) (r *MusicResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSubstackPost implements lookup-substack-post operation.
+//
+// One Substack post by its link: title, subtitle, opening text, author, newsletter, likes, comments,
+// restacks, word count, audience and date.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/substack/posts:lookup
+func (UnimplementedHandler) LookupSubstackPost(ctx context.Context, params LookupSubstackPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSubstackPostComments implements lookup-substack-post-comments operation.
+//
+// The comments under a Substack post: text, likes and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/substack/posts/comments:lookup
+func (UnimplementedHandler) LookupSubstackPostComments(ctx context.Context, params LookupSubstackPostCommentsParams) (r *CommentPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSubstackPublication implements lookup-substack-publication operation.
+//
+// One Substack newsletter by its link: name, description, subscribers, language, custom domain, logo
+// and whether it takes paid subscriptions.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/substack/publications:lookup
+func (UnimplementedHandler) LookupSubstackPublication(ctx context.Context, params LookupSubstackPublicationParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupSubstackPublicationPosts implements lookup-substack-publication-posts operation.
+//
+// The latest posts of a Substack newsletter: title, subtitle, opening text, author, likes, comments,
+// restacks, word count, whether it is paid, and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/substack/publications/posts:lookup
+func (UnimplementedHandler) LookupSubstackPublicationPosts(ctx context.Context, params LookupSubstackPublicationPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupTelegramMessage implements lookup-telegram-message operation.
 //
 // One message of a public channel, by handle/number or its t.me link: text, time posted, views and
@@ -3441,6 +5184,66 @@ func (UnimplementedHandler) LookupRedditPostTranscript(ctx context.Context, para
 //
 // GET /api/v1/telegram/messages:lookup
 func (UnimplementedHandler) LookupTelegramMessage(ctx context.Context, params LookupTelegramMessageParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupTemuProduct implements lookup-temu-product operation.
+//
+// One Temu product by its link: title, price, rating, number of reviews, category, all photos and the
+// video, specifications, the options on offer and the description.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/temu/products:lookup
+func (UnimplementedHandler) LookupTemuProduct(ctx context.Context, params LookupTemuProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupThreadsPost implements lookup-threads-post operation.
+//
+// One Threads post by ID, short code or link: text, all images, publish time, likes, replies, reposts,
+// quotes and shares, and the author.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/posts:lookup
+func (UnimplementedHandler) LookupThreadsPost(ctx context.Context, params LookupThreadsPostParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupThreadsPostComments implements lookup-threads-post-comments operation.
+//
+// The replies under a Threads post, in one answer: text, time posted, likes and their own reply
+// counts. No replier.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/posts/comments:lookup
+func (UnimplementedHandler) LookupThreadsPostComments(ctx context.Context, params LookupThreadsPostCommentsParams) (r *CommentListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupThreadsUser implements lookup-threads-user operation.
+//
+// A public Threads profile by handle: name, bio, avatar, badge and followers. Private profiles are not
+// returned.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/users:lookup
+func (UnimplementedHandler) LookupThreadsUser(ctx context.Context, params LookupThreadsUserParams) (r *AccountResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupThreadsUserPosts implements lookup-threads-user-posts operation.
+//
+// An account's latest posts, about 25, in one answer, by account ID or handle: text, images, publish
+// time, likes, replies, reposts and shares. A handle is looked up once and remembered.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/threads/users/posts:lookup
+func (UnimplementedHandler) LookupThreadsUserPosts(ctx context.Context, params LookupThreadsUserPostsParams) (r *PostListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3544,6 +5347,58 @@ func (UnimplementedHandler) LookupToutiaoUser(ctx context.Context, params Lookup
 //
 // GET /api/v1/toutiao/videos:lookup
 func (UnimplementedHandler) LookupToutiaoVideo(ctx context.Context, params LookupToutiaoVideoParams) (r *PostResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupTripadvisorPlace implements lookup-tripadvisor-place operation.
+//
+// One hotel, restaurant or attraction on Tripadvisor: rating, number of reviews, ranking in the city,
+// description, address, phone, website and coordinates.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/tripadvisor/places:lookup
+func (UnimplementedHandler) LookupTripadvisorPlace(ctx context.Context, params LookupTripadvisorPlaceParams) (r *PlaceResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupTripadvisorPlaceReviews implements lookup-tripadvisor-place-reviews operation.
+//
+// Travelers' reviews on Tripadvisor: stars, title and text, the date and kind of trip, language and
+// likes. No reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/tripadvisor/places/reviews:lookup
+func (UnimplementedHandler) LookupTripadvisorPlaceReviews(ctx context.Context, params LookupTripadvisorPlaceReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupWalmartProduct implements lookup-walmart-product operation.
+//
+// One Walmart.com product by its link: title, brand, star rating, number of reviews, photo and the
+// full description.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/walmart/products:lookup
+func (UnimplementedHandler) LookupWalmartProduct(ctx context.Context, params LookupWalmartProductParams) (r *ProductResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupWalmartProductReviews implements lookup-walmart-product-reviews operation.
+//
+// Customers' reviews of a Walmart.com product: stars, title and text, date, photos and helpful votes.
+// No reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/walmart/products/reviews:lookup
+func (UnimplementedHandler) LookupWalmartProductReviews(ctx context.Context, params LookupWalmartProductReviewsParams) (r *ReviewPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3751,6 +5606,32 @@ func (UnimplementedHandler) LookupXiguaVideoComments(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// LookupYelpPlace implements lookup-yelp-place operation.
+//
+// One business on Yelp: rating, number of reviews, price level, categories, address, phone, website
+// and opening hours.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// GET /api/v1/yelp/places:lookup
+func (UnimplementedHandler) LookupYelpPlace(ctx context.Context, params LookupYelpPlaceParams) (r *PlaceResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// LookupYelpPlaceReviews implements lookup-yelp-place-reviews operation.
+//
+// Customers' reviews of a business on Yelp: stars, text, date, "useful" votes and the number of
+// photos. No reviewer names.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// GET /api/v1/yelp/places/reviews:lookup
+func (UnimplementedHandler) LookupYelpPlaceReviews(ctx context.Context, params LookupYelpPlaceReviewsParams) (r *ReviewPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // LookupYoutubeChannel implements lookup-youtube-channel operation.
 //
 // A channel by ID or handle: name, handle, description, avatar, verification, subscribers and video
@@ -3904,6 +5785,105 @@ func (UnimplementedHandler) LookupZhihuQuestionAnswers(ctx context.Context, para
 	return r, ht.ErrNotImplemented
 }
 
+// QueryAiSearchBaiduAnswers implements query-ai-search-baidu-answers operation.
+//
+// Fresh web-grounded answer from Baidu AI: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/baidu/answers
+func (UnimplementedHandler) QueryAiSearchBaiduAnswers(ctx context.Context, req *QueryAiSearchBaiduAnswersRequest, params QueryAiSearchBaiduAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchDeepseekAnswers implements query-ai-search-deepseek-answers operation.
+//
+// Fresh web-grounded answer from DeepSeek: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/deepseek/answers
+func (UnimplementedHandler) QueryAiSearchDeepseekAnswers(ctx context.Context, req *QueryAiSearchDeepseekAnswersRequest, params QueryAiSearchDeepseekAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchDoubaoAnswers implements query-ai-search-doubao-answers operation.
+//
+// Fresh web-grounded answer from Doubao: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/doubao/answers
+func (UnimplementedHandler) QueryAiSearchDoubaoAnswers(ctx context.Context, req *QueryAiSearchDoubaoAnswersRequest, params QueryAiSearchDoubaoAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchKimiAnswers implements query-ai-search-kimi-answers operation.
+//
+// Fresh web-grounded answer from Kimi: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/kimi/answers
+func (UnimplementedHandler) QueryAiSearchKimiAnswers(ctx context.Context, req *QueryAiSearchKimiAnswersRequest, params QueryAiSearchKimiAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchQwenAnswers implements query-ai-search-qwen-answers operation.
+//
+// Fresh web-grounded answer from Qwen: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/qwen/answers
+func (UnimplementedHandler) QueryAiSearchQwenAnswers(ctx context.Context, req *QueryAiSearchQwenAnswersRequest, params QueryAiSearchQwenAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchQwenProducts implements query-ai-search-qwen-products operation.
+//
+// Fresh Taobao and Tmall product recommendations from Qwen for a shopping query, ordered as shown
+// (ext.rank with view=full): title, price, original price, reported sales, shop, and image. For the
+// answer text itself, use ai_search.qwen.answers.get. Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/ai-search/qwen/products
+func (UnimplementedHandler) QueryAiSearchQwenProducts(ctx context.Context, req *QueryAiSearchQwenProductsRequest, params QueryAiSearchQwenProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryAiSearchYuanbaoAnswers implements query-ai-search-yuanbao-answers operation.
+//
+// Fresh web-grounded answer from Yuanbao: Markdown answer in ai_overview, cited web pages in organic
+// (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and
+// executed searches in related_searches. Useful for brand and product visibility monitoring (GEO).
+// Typical latency is 20-90 seconds.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/ai-search/yuanbao/answers
+func (UnimplementedHandler) QueryAiSearchYuanbaoAnswers(ctx context.Context, req *QueryAiSearchYuanbaoAnswersRequest, params QueryAiSearchYuanbaoAnswersParams) (r *SerpResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // QueryDouyinIndexKeywordsHistory implements query-douyin-index-keywords-history operation.
 //
 // The search index and composite index of one keyword, or of up to five at once, day by day on Douyin
@@ -3917,6 +5897,34 @@ func (UnimplementedHandler) LookupZhihuQuestionAnswers(ctx context.Context, para
 //
 // QUERY /api/v1/douyin/index/keywords/history
 func (UnimplementedHandler) QueryDouyinIndexKeywordsHistory(ctx context.Context, req QueryDouyinIndexKeywordsHistoryRequest, params QueryDouyinIndexKeywordsHistoryParams) (r *KeywordHistoryListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// QueryEbayProductSold implements query-ebay-product-sold operation.
+//
+// What actually sold on eBay for a keyword: the sold price, shipping, total, the date it sold, and
+// whether it went by auction, Buy It Now or an accepted offer. Real sale prices, not asking prices.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/ebay/products/sold
+func (UnimplementedHandler) QueryEbayProductSold(ctx context.Context, req *QueryEbayProductSoldRequest, params QueryEbayProductSoldParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchAirbnbListings implements search-airbnb-listings operation.
+//
+// Airbnb stays by city or keyword: title, type, guests, bedrooms, rating, number of reviews, location
+// and coordinates.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/airbnb/listings
+func (UnimplementedHandler) SearchAirbnbListings(ctx context.Context, req *SearchAirbnbListingsRequest, params SearchAirbnbListingsParams) (r *PlacePageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3965,6 +5973,47 @@ func (UnimplementedHandler) SearchAmazonProducts(ctx context.Context, req *Searc
 	return r, ht.ErrNotImplemented
 }
 
+// SearchAutohomeArticles implements search-autohome-articles operation.
+//
+// Autohome articles for a keyword, 10 a page: title, summary, author, publish time, views, likes and
+// comments.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/autohome/articles
+func (UnimplementedHandler) SearchAutohomeArticles(ctx context.Context, req *SearchAutohomeArticlesRequest, params SearchAutohomeArticlesParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchBaijiahaoPosts implements search-baijiahao-posts operation.
+//
+// Baijiahao posts for a keyword, 10 a page: title, link, author and publish time (as Baidu prints it,
+// e.g. 3小时前).
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/baijiahao/posts
+func (UnimplementedHandler) SearchBaijiahaoPosts(ctx context.Context, req *SearchBaijiahaoPostsRequest, params SearchBaijiahaoPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchBaijiahaoUsers implements search-baijiahao-users operation.
+//
+// Baijiahao accounts for a keyword, 10 a page: name, avatar and followers.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/baijiahao/users
+func (UnimplementedHandler) SearchBaijiahaoUsers(ctx context.Context, req *SearchBaijiahaoUsersRequest, params SearchBaijiahaoUsersParams) (r *AccountPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchBilibiliVideos implements search-bilibili-videos operation.
 //
 // Videos matching keywords, with views, danmaku, likes and coins.
@@ -3990,6 +6039,60 @@ func (UnimplementedHandler) SearchBilibiliVideos(ctx context.Context, req *Searc
 //
 // QUERY /api/v1/bluesky/users
 func (UnimplementedHandler) SearchBlueskyUsers(ctx context.Context, req *SearchBlueskyUsersRequest, params SearchBlueskyUsersParams) (r *AccountPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchBookingHotels implements search-booking-hotels operation.
+//
+// Hotels and stays on Booking.com by city or keyword: name, star class, guest score (out of 10) and
+// its label, number of reviews, address, coordinates, photos, facilities and the scores by category.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/booking/hotels
+func (UnimplementedHandler) SearchBookingHotels(ctx context.Context, req *SearchBookingHotelsRequest, params SearchBookingHotelsParams) (r *PlacePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchDailymotionVideos implements search-dailymotion-videos operation.
+//
+// Search Dailymotion videos by keyword: title, length, thumbnail, channel and upload time.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/dailymotion/videos
+func (UnimplementedHandler) SearchDailymotionVideos(ctx context.Context, req *SearchDailymotionVideosRequest, params SearchDailymotionVideosParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchDongchediPosts implements search-dongchedi-posts operation.
+//
+// Dongchedi articles and videos for a keyword (a car model, brand or topic), about 10 a page: title,
+// author, publish time, plays, likes and comments.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/dongchedi/posts
+func (UnimplementedHandler) SearchDongchediPosts(ctx context.Context, req *SearchDongchediPostsRequest, params SearchDongchediPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchDongchediUsers implements search-dongchedi-users operation.
+//
+// Dongchedi accounts for a keyword, about 10 a page: name, avatar, bio and followers.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/dongchedi/users
+func (UnimplementedHandler) SearchDongchediUsers(ctx context.Context, req *SearchDongchediUsersRequest, params SearchDongchediUsersParams) (r *AccountPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4079,6 +6182,91 @@ func (UnimplementedHandler) SearchDouyinXingtuCreators(ctx context.Context, req 
 	return r, ht.ErrNotImplemented
 }
 
+// SearchEbayProducts implements search-ebay-products operation.
+//
+// Live eBay listings by keyword, optionally filtered by site and condition: title, price, shipping,
+// seller, and photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/ebay/products
+func (UnimplementedHandler) SearchEbayProducts(ctx context.Context, req *SearchEbayProductsRequest, params SearchEbayProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchEtsyProducts implements search-etsy-products operation.
+//
+// Etsy listings by keyword: title, price and original price, rating, the shop with its rating and
+// number of reviews, sale and free-shipping flags, and the photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/etsy/products
+func (UnimplementedHandler) SearchEtsyProducts(ctx context.Context, req *SearchEtsyProductsRequest, params SearchEtsyProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchFacebookPosts implements search-facebook-posts operation.
+//
+// Search public Facebook posts by keyword, optionally within dates: text, link, time, reactions,
+// comments and shares, and the page that posted. Date-filtered pages can still include posts outside
+// the range.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/facebook/posts
+func (UnimplementedHandler) SearchFacebookPosts(ctx context.Context, req *SearchFacebookPostsRequest, params SearchFacebookPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchG2Products implements search-g2-products operation.
+//
+// Software products on G2 by keyword: name, vendor, star rating, number of reviews, category and
+// description.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/g2/products
+func (UnimplementedHandler) SearchG2Products(ctx context.Context, req *SearchG2ProductsRequest, params SearchG2ProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchGithubIssues implements search-github-issues operation.
+//
+// Search issues and pull requests across public GitHub repositories by keyword: title, text, state,
+// repository, comments, reactions, author and date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/github/issues
+func (UnimplementedHandler) SearchGithubIssues(ctx context.Context, req *SearchGithubIssuesRequest, params SearchGithubIssuesParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchGlassdoorCompanies implements search-glassdoor-companies operation.
+//
+// Employers on Glassdoor by name: overall rating from employees, number of reviews, salary reports and
+// open jobs, headquarters, size and logo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/glassdoor/companies
+func (UnimplementedHandler) SearchGlassdoorCompanies(ctx context.Context, req *SearchGlassdoorCompaniesRequest, params SearchGlassdoorCompaniesParams) (r *ShopPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchGoogleAdvertisers implements search-google-advertisers operation.
 //
 // Find advertisers in the Google Ads Transparency Center by name: advertiser ID, the name Google
@@ -4094,6 +6282,35 @@ func (UnimplementedHandler) SearchGoogleAdvertisers(ctx context.Context, req *Se
 	return r, ht.ErrNotImplemented
 }
 
+// SearchGooglePlayApps implements search-google-play-apps operation.
+//
+// Android apps on Google Play by keyword, in any country's store: name, developer, price, stars,
+// number of ratings and reviews, installs, category, whether it has ads or in-app purchases, version
+// and last update.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/google-play/apps
+func (UnimplementedHandler) SearchGooglePlayApps(ctx context.Context, req *SearchGooglePlayAppsRequest, params SearchGooglePlayAppsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchIndeedJobs implements search-indeed-jobs operation.
+//
+// Job postings on Indeed by keyword and place: title, employer, location, pay, job type, description,
+// the employer's rating and the date posted.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/indeed/jobs
+func (UnimplementedHandler) SearchIndeedJobs(ctx context.Context, req *SearchIndeedJobsRequest, params SearchIndeedJobsParams) (r *JobPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchInstagramUsers implements search-instagram-users operation.
 //
 // Find Instagram accounts by keyword, about 20 in one answer and no further pages: handle, name,
@@ -4106,6 +6323,33 @@ func (UnimplementedHandler) SearchGoogleAdvertisers(ctx context.Context, req *Se
 //
 // QUERY /api/v1/instagram/users
 func (UnimplementedHandler) SearchInstagramUsers(ctx context.Context, req *SearchInstagramUsersRequest, params SearchInstagramUsersParams) (r *AccountPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchIqiyiVideos implements search-iqiyi-videos operation.
+//
+// IQiyi videos by keyword: title, link, category, length, heat, likes, comments, saves, time and
+// uploader. One page.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/iqiyi/videos
+func (UnimplementedHandler) SearchIqiyiVideos(ctx context.Context, req *SearchIqiyiVideosRequest, params SearchIqiyiVideosParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchJdProducts implements search-jd-products operation.
+//
+// Search JD.com by keyword, 48 a page: title, price, review count, positive-review rate, category IDs,
+// the shop, and whether the slot is sponsored. The review count is JD's rounded figure (50,000+ reads
+// 50000).
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/jd/products
+func (UnimplementedHandler) SearchJdProducts(ctx context.Context, req *SearchJdProductsRequest, params SearchJdProductsParams) (r *ProductPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4137,6 +6381,64 @@ func (UnimplementedHandler) SearchKuaishouVideos(ctx context.Context, req *Searc
 	return r, ht.ErrNotImplemented
 }
 
+// SearchLemon8Posts implements search-lemon8-posts operation.
+//
+// Search Lemon8 posts by keyword: title, text, images, publish time, views, likes, saves, comments and
+// shares, and the creator with their handle.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/lemon8/posts
+func (UnimplementedHandler) SearchLemon8Posts(ctx context.Context, req *SearchLemon8PostsRequest, params SearchLemon8PostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchLinkedinAds implements search-linkedin-ads operation.
+//
+// Search LinkedIn's Ad Library by advertiser name or keyword, 24 a page, optionally by country and run
+// dates: advertiser, headline, copy, image or video, call to action and ad type. Provide either
+// advertiser or query (mutually exclusive).
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/linkedin/ads
+func (UnimplementedHandler) SearchLinkedinAds(ctx context.Context, req SearchLinkedinAdsRequest, params SearchLinkedinAdsParams) (r *AdPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchLinkedinJobs implements search-linkedin-jobs operation.
+//
+// Search LinkedIn job postings by keyword and place: title, employer, location, employment type,
+// seniority, posted date, applicants, pay where given and the description.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/linkedin/jobs
+func (UnimplementedHandler) SearchLinkedinJobs(ctx context.Context, req *SearchLinkedinJobsRequest, params SearchLinkedinJobsParams) (r *JobPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchLinkedinPosts implements search-linkedin-posts operation.
+//
+// Public LinkedIn posts and articles by keyword, 10 a page and up to 11 pages, optionally only recent
+// ones: text, images or video, publish time, likes and comments, and who posted with their followers.
+// Found through a web search index, so best effort rather than everything on LinkedIn.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/linkedin/posts
+func (UnimplementedHandler) SearchLinkedinPosts(ctx context.Context, req *SearchLinkedinPostsRequest, params SearchLinkedinPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchMetaAds implements search-meta-ads operation.
 //
 // Search the Meta Ad Library (Facebook, Instagram, Messenger) by keyword: advertiser, copy, headline,
@@ -4149,6 +6451,90 @@ func (UnimplementedHandler) SearchKuaishouVideos(ctx context.Context, req *Searc
 //
 // QUERY /api/v1/meta/ads
 func (UnimplementedHandler) SearchMetaAds(ctx context.Context, req *SearchMetaAdsRequest, params SearchMetaAdsParams) (r *AdPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchNaverPosts implements search-naver-posts operation.
+//
+// Search Naver blogs by keyword and return full post details: title, text, author, category, tags,
+// photos, likes, comments, date and the places mentioned.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/naver/posts
+func (UnimplementedHandler) SearchNaverPosts(ctx context.Context, req *SearchNaverPostsRequest, params SearchNaverPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchNewsArticles implements search-news-articles operation.
+//
+// Recent Chinese news whose headline matches a keyword, optionally within one category: headline,
+// source, publish time, link and picture.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/news/articles
+func (UnimplementedHandler) SearchNewsArticles(ctx context.Context, req *SearchNewsArticlesRequest, params SearchNewsArticlesParams) (r *NewsArticlePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchPinterestPins implements search-pinterest-pins operation.
+//
+// Pins for a keyword, about 20 a page: title, description, images, the link and site a pin points to,
+// and the account that saved it.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/pinterest/pins
+func (UnimplementedHandler) SearchPinterestPins(ctx context.Context, req *SearchPinterestPinsRequest, params SearchPinterestPinsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchPipixiaPosts implements search-pipixia-posts operation.
+//
+// Pipixia videos and image posts by keyword: text, link, time, author, views, likes, comments and
+// shares.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/pipixia/posts
+func (UnimplementedHandler) SearchPipixiaPosts(ctx context.Context, req *SearchPipixiaPostsRequest, params SearchPipixiaPostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchQuoraAnswers implements search-quora-answers operation.
+//
+// Answers on Quora by keyword: the answer text, the question it answers, author, upvotes, views and
+// date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/quora/answers
+func (UnimplementedHandler) SearchQuoraAnswers(ctx context.Context, req *SearchQuoraAnswersRequest, params SearchQuoraAnswersParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchQuoraQuestions implements search-quora-questions operation.
+//
+// Search Quora questions by keyword: the question, its link, number of answers and followers, and
+// date.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/quora/questions
+func (UnimplementedHandler) SearchQuoraQuestions(ctx context.Context, req *SearchQuoraQuestionsRequest, params SearchQuoraQuestionsParams) (r *PostPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4166,6 +6552,62 @@ func (UnimplementedHandler) SearchRedditPosts(ctx context.Context, req *SearchRe
 	return r, ht.ErrNotImplemented
 }
 
+// SearchShopeeProducts implements search-shopee-products operation.
+//
+// Search a Shopee market by keyword, as shoppers see it in Southeast Asia, Taiwan or Latin America:
+// title, price and original price, units sold, rating, photo and shop. By relevance, sales, newest or
+// price.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/shopee/products
+func (UnimplementedHandler) SearchShopeeProducts(ctx context.Context, req *SearchShopeeProductsRequest, params SearchShopeeProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchSoundcloudTracks implements search-soundcloud-tracks operation.
+//
+// Tracks on SoundCloud by keyword: title, artist, length, artwork, plays, likes, comments, reposts,
+// genre and upload time.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/soundcloud/tracks
+func (UnimplementedHandler) SearchSoundcloudTracks(ctx context.Context, req *SearchSoundcloudTracksRequest, params SearchSoundcloudTracksParams) (r *MusicPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchSpotifyTracks implements search-spotify-tracks operation.
+//
+// Songs on Spotify by keyword: title, artists, album, length, cover and whether it is explicit.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/spotify/tracks
+func (UnimplementedHandler) SearchSpotifyTracks(ctx context.Context, req *SearchSpotifyTracksRequest, params SearchSpotifyTracksParams) (r *MusicPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchSubstackPublications implements search-substack-publications operation.
+//
+// Newsletters on Substack by keyword: name, link, description, language, logo and whether it takes
+// paid subscriptions.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/substack/publications
+func (UnimplementedHandler) SearchSubstackPublications(ctx context.Context, req *SearchSubstackPublicationsRequest, params SearchSubstackPublicationsParams) (r *AccountPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SearchTaobaoProducts implements search-taobao-products operation.
 //
 // Search Taobao and Tmall by keyword: title, price and list price, buyers in the last month, the shop
@@ -4179,6 +6621,43 @@ func (UnimplementedHandler) SearchRedditPosts(ctx context.Context, req *SearchRe
 //
 // QUERY /api/v1/taobao/products
 func (UnimplementedHandler) SearchTaobaoProducts(ctx context.Context, req *SearchTaobaoProductsRequest, params SearchTaobaoProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchTemuProducts implements search-temu-products operation.
+//
+// Temu products by keyword: title, price and original price, discount, units sold, rating, number of
+// reviews and the photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/temu/products
+func (UnimplementedHandler) SearchTemuProducts(ctx context.Context, req *SearchTemuProductsRequest, params SearchTemuProductsParams) (r *ProductPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchThreadsPosts implements search-threads-posts operation.
+//
+// Threads' top posts for a keyword, about 20, in one answer: text, images, publish time, likes,
+// replies, reposts and shares, and the author with their badge.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/threads/posts
+func (UnimplementedHandler) SearchThreadsPosts(ctx context.Context, req *SearchThreadsPostsRequest, params SearchThreadsPostsParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchThreadsUsers implements search-threads-users operation.
+//
+// Threads accounts matching a keyword, about 20: handle, name, avatar and badge.
+//
+// Requires an active OKData enablement. Metered per request.
+//
+// QUERY /api/v1/threads/users
+func (UnimplementedHandler) SearchThreadsUsers(ctx context.Context, req *SearchThreadsUsersRequest, params SearchThreadsUsersParams) (r *AccountListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4250,6 +6729,34 @@ func (UnimplementedHandler) SearchTiktokUsers(ctx context.Context, req *SearchTi
 //
 // QUERY /api/v1/tiktok/videos
 func (UnimplementedHandler) SearchTiktokVideos(ctx context.Context, req *SearchTiktokVideosRequest, params SearchTiktokVideosParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchTripadvisorPlaces implements search-tripadvisor-places operation.
+//
+// Hotels, restaurants and attractions on Tripadvisor by keyword: rating, number of reviews, ranking in
+// the city, address, coordinates, website and photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/tripadvisor/places
+func (UnimplementedHandler) SearchTripadvisorPlaces(ctx context.Context, req *SearchTripadvisorPlacesRequest, params SearchTripadvisorPlacesParams) (r *PlacePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchWalmartProducts implements search-walmart-products operation.
+//
+// Walmart.com products by keyword: title, price, star rating, number of reviews, whether it is in
+// stock, the seller and the photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/walmart/products
+func (UnimplementedHandler) SearchWalmartProducts(ctx context.Context, req *SearchWalmartProductsRequest, params SearchWalmartProductsParams) (r *ProductPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4520,6 +7027,61 @@ func (UnimplementedHandler) SearchXiaohongshuUsers(ctx context.Context, req *Sea
 //
 // QUERY /api/v1/xigua/videos
 func (UnimplementedHandler) SearchXiguaVideos(ctx context.Context, req *SearchXiguaVideosRequest, params SearchXiguaVideosParams) (r *PostListResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchYelpPlaces implements search-yelp-places operation.
+//
+// Local businesses on Yelp by keyword and city: name, star rating, number of reviews, price level,
+// categories and photo.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/yelp/places
+func (UnimplementedHandler) SearchYelpPlaces(ctx context.Context, req *SearchYelpPlacesRequest, params SearchYelpPlacesParams) (r *PlacePageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchYichePosts implements search-yiche-posts operation.
+//
+// Yiche articles or videos for a keyword (a car model, brand or topic), 5 a page, each with its full
+// detail: title, text, author, publish time and comment count.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/yiche/posts
+func (UnimplementedHandler) SearchYichePosts(ctx context.Context, req *SearchYichePostsRequest, params SearchYichePostsParams) (r *PostPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchYicheUsers implements search-yiche-users operation.
+//
+// Yiche accounts for a keyword, up to 20 a page: name, avatar, bio and followers.
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/yiche/users
+func (UnimplementedHandler) SearchYicheUsers(ctx context.Context, req *SearchYicheUsersRequest, params SearchYicheUsersParams) (r *AccountPageResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SearchYoukuVideos implements search-youku-videos operation.
+//
+// Search Youku videos by keyword: title, cover, duration, uploader and when it was posted (as Youku
+// shows it, e.g. 3天前, kept in ext).
+//
+// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor
+// permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per
+// request.
+//
+// QUERY /api/v1/youku/videos
+func (UnimplementedHandler) SearchYoukuVideos(ctx context.Context, req *SearchYoukuVideosRequest, params SearchYoukuVideosParams) (r *PostPageResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

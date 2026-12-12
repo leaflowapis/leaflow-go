@@ -11,288 +11,417 @@ import (
 )
 
 var (
-	rn555AllowedHeaders = map[string]string{
+	rn857AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn859AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn861AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn862AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn863AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn865AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn866AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn666AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn667AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn665AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn870AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn11AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn232AllowedHeaders = map[string]string{
+	rn334AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn236AllowedHeaders = map[string]string{
+	rn338AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn556AllowedHeaders = map[string]string{
+	rn871AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn14AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn237AllowedHeaders = map[string]string{
+	rn339AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn239AllowedHeaders = map[string]string{
+	rn341AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn241AllowedHeaders = map[string]string{
+	rn343AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn557AllowedHeaders = map[string]string{
+	rn872AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn17AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn242AllowedHeaders = map[string]string{
+	rn344AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn455AllowedHeaders = map[string]string{
+	rn670AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn19AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn243AllowedHeaders = map[string]string{
+	rn345AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn454AllowedHeaders = map[string]string{
+	rn669AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn244AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn247AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
+	rn873AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn21AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn457AllowedHeaders = map[string]string{
+	rn348AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn24AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn252AllowedHeaders = map[string]string{
+	rn350AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn27AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn253AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn251AllowedHeaders = map[string]string{
-		"GET":   "Authorization,Idempotency-Key",
+	rn874AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn875AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn26AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
 	}
 	rn29AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn254AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn250AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn458AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn461AllowedHeaders = map[string]string{
+	rn353AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn32AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn255AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn460AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn462AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn464AllowedHeaders = map[string]string{
+	rn672AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn35AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn256AllowedHeaders = map[string]string{
+	rn358AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn463AllowedHeaders = map[string]string{
+	rn38AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn257AllowedHeaders = map[string]string{
-		"GET": "Authorization",
+	rn359AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
 	}
-	rn37AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn561AllowedHeaders = map[string]string{
+	rn357AllowedHeaders = map[string]string{
+		"GET":   "Authorization,Idempotency-Key",
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn62AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn276AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn280AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn465AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn260AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn559AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn267AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
 	}
 	rn40AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn360AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn356AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn673AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn676AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn42AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn46AllowedHeaders = map[string]string{
+	rn361AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn48AllowedHeaders = map[string]string{
+	rn675AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn268AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn554AllowedHeaders = map[string]string{
+	rn677AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn51AllowedHeaders = map[string]string{
+	rn679AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn271AllowedHeaders = map[string]string{
+	rn45AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn269AllowedHeaders = map[string]string{
+	rn362AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn560AllowedHeaders = map[string]string{
+	rn678AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn681AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn274AllowedHeaders = map[string]string{
+	rn682AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn680AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn363AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn47AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn367AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn50AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn53AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn467AllowedHeaders = map[string]string{
+	rn686AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn281AllowedHeaders = map[string]string{
+	rn684AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn57AllowedHeaders = map[string]string{
+	rn689AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn690AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn688AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn876AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn56AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn877AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn371AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn555AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn59AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn469AllowedHeaders = map[string]string{
+	rn62AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn283AllowedHeaders = map[string]string{
+	rn372AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn63AllowedHeaders = map[string]string{
+	rn374AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn557AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn881AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn472AllowedHeaders = map[string]string{
+	rn87AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn393AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn397AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn691AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn377AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn879AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn384AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn65AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn284AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn1AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn471AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn282AllowedHeaders = map[string]string{
-		"GET":   "Authorization,Idempotency-Key",
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn474AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
 	rn67AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
-	}
-	rn285AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn264AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn68AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn275AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn473AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn287AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn69AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn71AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn72AllowedHeaders = map[string]string{
+	rn73AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn74AllowedHeaders = map[string]string{
+	rn385AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
+	}
+	rn867AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn76AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn77AllowedHeaders = map[string]string{
+	rn388AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn386AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn880AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn391AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn78AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn79AllowedHeaders = map[string]string{
+	rn693AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn80AllowedHeaders = map[string]string{
+	rn398AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn288AllowedHeaders = map[string]string{
+	rn82AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn84AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn695AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn400AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn88AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn698AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn90AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn401AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn1AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn697AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn399AllowedHeaders = map[string]string{
+		"GET":   "Authorization,Idempotency-Key",
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn700AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn92AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn402AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn381AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn93AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn392AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn699AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn404AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn94AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn96AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn97AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn99AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn101AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn102AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn103AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn104AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn105AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn405AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn3AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn83AllowedHeaders = map[string]string{
+	rn108AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn476AllowedHeaders = map[string]string{
+	rn702AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn868AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn869AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn704AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn408AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn6AllowedHeaders = map[string]string{
@@ -300,634 +429,591 @@ var (
 		"GET":    "Authorization",
 		"POST":   "Authorization",
 	}
-	rn562AllowedHeaders = map[string]string{
+	rn882AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn477AllowedHeaders = map[string]string{
+	rn706AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn291AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn298AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn480AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn481AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn85AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn299AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn295AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn86AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn479AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn563AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn89AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn300AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn305AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn306AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn91AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn307AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn564AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn94AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn308AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn482AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn484AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn96AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn309AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn303AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn483AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn485AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn98AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn486AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn487AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn313AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn315AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn488AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn490AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn491AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn100AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn317AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn101AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn489AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn104AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn318AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn319AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn106AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn320AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn322AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn323AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn109AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn110AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn565AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn112AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn324AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn328AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn115AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn329AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn117AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn493AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn566AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn567AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn119AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn336AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn340AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn346AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn122AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn494AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn124AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn341AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn495AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn345AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn568AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn496AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn126AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn347AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn349AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn497AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn499AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn128AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn350AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn333AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn129AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn498AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn131AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn501AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn502AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn353AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn354AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn134AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn504AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn136AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn506AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn138AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn141AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn355AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn572AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn358AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn143AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn146AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn573AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn148AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn362AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn364AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn365AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn507AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn8AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn366AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn361AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn150AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn9AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn508AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn575AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn157AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn368AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn158AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn512AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn514AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn510AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn372AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn569AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn570AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn154AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn376AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn574AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn576AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn377AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn380AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn515AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn517AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn518AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn161AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn381AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn383AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn516AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn384AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn577AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn164AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn385AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn387AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn167AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn388AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn390AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn393AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn395AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn396AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn519AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn169AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn170AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn398AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn399AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn401AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn520AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn404AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn406AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn171AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn173AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn407AllowedHeaders = map[string]string{
+	rn111AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn409AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn411AllowedHeaders = map[string]string{
+	rn707AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn412AllowedHeaders = map[string]string{
+	rn413AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn5AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn522AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn578AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn176AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn579AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn420AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn523AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn179AllowedHeaders = map[string]string{
+	rn710AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn416AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn415AllowedHeaders = map[string]string{
+	rn709AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn524AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn580AllowedHeaders = map[string]string{
+	rn711AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn182AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn183AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn185AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn187AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn188AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn190AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn191AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn417AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn421AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn195AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
 	}
 	rn423AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn426AllowedHeaders = map[string]string{
+	rn422AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn197AllowedHeaders = map[string]string{
+	rn712AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn581AllowedHeaders = map[string]string{
+	rn713AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn114AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn715AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn199AllowedHeaders = map[string]string{
+	rn716AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn424AllowedHeaders = map[string]string{
+	rn714AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn201AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn425AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn428AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn525AllowedHeaders = map[string]string{
+	rn883AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn203AllowedHeaders = map[string]string{
+	rn717AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn429AllowedHeaders = map[string]string{
+	rn559AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn526AllowedHeaders = map[string]string{
+	rn719AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn205AllowedHeaders = map[string]string{
+	rn718AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn528AllowedHeaders = map[string]string{
+	rn427AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn531AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn208AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn430AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn530AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn532AllowedHeaders = map[string]string{
+	rn721AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn534AllowedHeaders = map[string]string{
+	rn722AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn211AllowedHeaders = map[string]string{
+	rn724AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn431AllowedHeaders = map[string]string{
+	rn725AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn533AllowedHeaders = map[string]string{
+	rn720AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn535AllowedHeaders = map[string]string{
+	rn885AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn537AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn538AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn213AllowedHeaders = map[string]string{
+	rn116AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn432AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
+	rn884AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn726AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn431AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
 	rn434AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn435AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn436AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn118AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn119AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn121AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn123AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn124AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn126AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn128AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn130AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn131AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn132AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn133AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn134AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn437AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn135AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn136AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn441AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn443AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn887AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn450AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn729AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn730AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn139AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn451AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn447AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn140AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn728AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn888AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn143AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn452AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn889AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn890AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn145AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn146AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn148AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn456AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn461AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn462AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn150AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn463AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn891AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn153AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn464AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn731AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn733AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn155AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn465AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn459AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn732AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn734AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn157AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn466AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn735AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn160AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn468AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn736AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn163AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn737AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn166AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn469AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn471AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn892AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn168AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn738AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn740AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn741AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn170AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn473AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn171AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn739AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn476AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn480AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn484AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn487AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn742AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn173AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn743AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn744AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn491AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn747AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn748AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn746AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn492AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn494AllowedHeaders = map[string]string{
+		"GET":   "Authorization,Idempotency-Key",
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn497AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn750AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn751AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn175AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn752AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn560AllowedHeaders = map[string]string{
+		"GET":   "Authorization,Idempotency-Key",
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn178AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn498AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn562AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn754AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn753AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn893AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn895AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn500AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn755AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn757AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn758AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn180AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn502AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn181AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn756AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn184AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn503AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn504AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn186AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn505AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn507AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn508AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn189AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn190AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn760AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn761AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn759AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn192AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn509AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn511AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn195AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn196AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn513AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn896AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn762AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn764AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn765AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn897AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn767AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn770AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn768AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn773AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn774AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn772AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn898AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn198AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn514AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn518AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn201AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn519AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn203AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn776AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn899AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn778AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn779AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn781AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn205AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn520AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn780AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn524AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn526AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn782AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn784AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn529AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn783AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn900AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn901AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn207AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn536AllowedHeaders = map[string]string{
@@ -936,88 +1022,595 @@ var (
 	rn540AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn216AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn542AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn543AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn218AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn436AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn219AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn544AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn221AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
-	rn437AllowedHeaders = map[string]string{
-		"GET": "Authorization,Idempotency-Key",
-	}
 	rn546AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn224AllowedHeaders = map[string]string{
+	rn210AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn548AllowedHeaders = map[string]string{
+	rn785AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn212AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn440AllowedHeaders = map[string]string{
+	rn541AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn444AllowedHeaders = map[string]string{
+	rn786AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn227AllowedHeaders = map[string]string{
+	rn545AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn902AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn787AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn214AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn547AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn549AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn788AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn790AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn216AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 	rn550AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn583AllowedHeaders = map[string]string{
-		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	rn533AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn217AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn789AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn219AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn792AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn793AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
 	}
 	rn553AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn229AllowedHeaders = map[string]string{
+	rn554AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn445AllowedHeaders = map[string]string{
+	rn222AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn552AllowedHeaders = map[string]string{
+	rn795AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn446AllowedHeaders = map[string]string{
+	rn224AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn584AllowedHeaders = map[string]string{
+	rn797AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn800AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn801AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn799AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn226AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn563AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn228AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn804AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn805AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn803AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
 	}
 	rn231AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn447AllowedHeaders = map[string]string{
+	rn564AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn449AllowedHeaders = map[string]string{
+	rn906AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn567AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn451AllowedHeaders = map[string]string{
+	rn233AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
-	rn452AllowedHeaders = map[string]string{
+	rn236AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn907AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn238AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn571AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn573AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn574AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn806AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn8AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn575AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn570AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn240AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn9AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn807AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn909AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn247AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn577AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn248AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn811AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn813AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn809AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn581AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn903AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn904AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn244AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn585AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn908AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn910AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn586AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn589AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn814AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn816AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn817AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn251AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn590AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn592AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn815AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn593AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn911AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn254AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn594AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn596AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn257AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn597AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn599AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn602AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn604AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn605AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn818AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn259AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn260AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn607AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn608AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn610AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn819AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn613AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn615AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn261AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn263AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn616AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn618AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn620AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn621AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn5AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn821AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn912AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn266AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn913AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn629AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn822AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn269AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn625AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn624AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn823AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn914AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn272AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn273AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn275AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn277AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn278AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn280AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn281AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn626AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn630AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn285AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn632AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn635AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn287AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn915AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn289AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn633AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn291AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn634AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn637AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn824AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn293AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn638AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn825AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn295AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn827AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn830AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn298AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn639AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn829AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn831AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn833AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn301AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn640AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn832AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn835AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn836AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn834AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn303AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn916AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn917AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn643AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn306AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn309AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn918AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn312AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn837AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn839AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn840AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn315AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn644AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn646AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn838AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn842AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn318AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn844AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn845AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn320AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn648AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn321AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn846AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn323AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn649AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn848AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn326AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn850AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn652AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn656AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn329AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn852AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn920AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn855AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn331AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn657AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn854AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn658AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn921AllowedHeaders = map[string]string{
+		"QUERY": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn333AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn659AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn661AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn663AllowedHeaders = map[string]string{
+		"GET": "Authorization,Idempotency-Key",
+	}
+	rn664AllowedHeaders = map[string]string{
 		"GET": "Authorization,Idempotency-Key",
 	}
 )
@@ -1085,6 +1678,313 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
+				case 'i': // Prefix: "i"
+
+					if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-search/"
+
+						if l := len("-search/"); len(elem) >= l && elem[0:l] == "-search/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "baidu/answers"
+
+							if l := len("baidu/answers"); len(elem) >= l && elem[0:l] == "baidu/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "QUERY":
+									s.handleQueryAiSearchBaiduAnswersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn857AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'd': // Prefix: "d"
+
+							if l := len("d"); len(elem) >= l && elem[0:l] == "d" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'e': // Prefix: "eepseek/answers"
+
+								if l := len("eepseek/answers"); len(elem) >= l && elem[0:l] == "eepseek/answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleQueryAiSearchDeepseekAnswersRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn859AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'o': // Prefix: "oubao/answers"
+
+								if l := len("oubao/answers"); len(elem) >= l && elem[0:l] == "oubao/answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleQueryAiSearchDoubaoAnswersRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn861AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'k': // Prefix: "kimi/answers"
+
+							if l := len("kimi/answers"); len(elem) >= l && elem[0:l] == "kimi/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "QUERY":
+									s.handleQueryAiSearchKimiAnswersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn862AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'q': // Prefix: "qwen/"
+
+							if l := len("qwen/"); len(elem) >= l && elem[0:l] == "qwen/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "answers"
+
+								if l := len("answers"); len(elem) >= l && elem[0:l] == "answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleQueryAiSearchQwenAnswersRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn863AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'p': // Prefix: "products"
+
+								if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleQueryAiSearchQwenProductsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn865AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'y': // Prefix: "yuanbao/answers"
+
+							if l := len("yuanbao/answers"); len(elem) >= l && elem[0:l] == "yuanbao/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "QUERY":
+									s.handleQueryAiSearchYuanbaoAnswersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn866AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'r': // Prefix: "rbnb/listings"
+
+						if l := len("rbnb/listings"); len(elem) >= l && elem[0:l] == "rbnb/listings" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchAirbnbListingsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn666AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupAirbnbListingReviewsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn667AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupAirbnbListingRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn665AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
 				case 'l': // Prefix: "l"
 
 					if l := len("l"); len(elem) >= l && elem[0:l] == "l" {
@@ -1136,7 +2036,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "QUERY",
-											allowedHeaders: rn555AllowedHeaders,
+											allowedHeaders: rn870AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -1198,7 +2098,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn232AllowedHeaders,
+													allowedHeaders: rn334AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -1250,7 +2150,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn236AllowedHeaders,
+												allowedHeaders: rn338AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -1278,7 +2178,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn556AllowedHeaders,
+										allowedHeaders: rn871AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1340,7 +2240,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn237AllowedHeaders,
+												allowedHeaders: rn339AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -1371,7 +2271,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn239AllowedHeaders,
+									allowedHeaders: rn341AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1410,7 +2310,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn241AllowedHeaders,
+									allowedHeaders: rn343AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1434,7 +2334,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn557AllowedHeaders,
+									allowedHeaders: rn872AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1496,7 +2396,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn242AllowedHeaders,
+											allowedHeaders: rn344AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -1551,7 +2451,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn455AllowedHeaders,
+										allowedHeaders: rn670AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1607,7 +2507,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn243AllowedHeaders,
+										allowedHeaders: rn345AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1634,7 +2534,169 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn454AllowedHeaders,
+									allowedHeaders: rn669AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'u': // Prefix: "utohome/"
+
+					if l := len("utohome/"); len(elem) >= l && elem[0:l] == "utohome/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "articles"
+
+						if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchAutohomeArticlesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn873AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "article_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetAutohomeArticleRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn21AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "user_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListAutohomeUserPostsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn348AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'v': // Prefix: "videos/"
+
+						if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "video_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetAutohomeVideoRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn24AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1659,29 +2721,180 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'a': // Prefix: "aidu/trends"
+				case 'a': // Prefix: "ai"
 
-					if l := len("aidu/trends"); len(elem) >= l && elem[0:l] == "aidu/trends" {
+					if l := len("ai"); len(elem) >= l && elem[0:l] == "ai" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						// Leaf node.
-						switch r.Method {
-						case "GET":
-							s.handleListBaiduTrendsRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
-								allowedHeaders: rn244AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "",
-							})
+						break
+					}
+					switch elem[0] {
+					case 'd': // Prefix: "du/trends"
+
+						if l := len("du/trends"); len(elem) >= l && elem[0:l] == "du/trends" {
+							elem = elem[l:]
+						} else {
+							break
 						}
 
-						return
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListBaiduTrendsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn350AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'j': // Prefix: "jiahao/"
+
+						if l := len("jiahao/"); len(elem) >= l && elem[0:l] == "jiahao/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchBaijiahaoPostsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn874AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchBaijiahaoUsersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn875AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "user_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetBaijiahaoUserRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn26AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'v': // Prefix: "videos/"
+
+							if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "video_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetBaijiahaoVideoRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn29AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
 					}
 
 				case 'i': // Prefix: "ilibili/"
@@ -1735,7 +2948,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn247AllowedHeaders,
+										allowedHeaders: rn353AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1797,7 +3010,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn21AllowedHeaders,
+											allowedHeaders: rn32AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -1822,7 +3035,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn457AllowedHeaders,
+											allowedHeaders: rn672AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -1860,7 +3073,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn24AllowedHeaders,
+										allowedHeaders: rn35AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1887,7 +3100,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn252AllowedHeaders,
+									allowedHeaders: rn358AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1922,7 +3135,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn27AllowedHeaders,
+									allowedHeaders: rn38AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1949,7 +3162,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn253AllowedHeaders,
+										allowedHeaders: rn359AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1977,7 +3190,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,QUERY",
-									allowedHeaders: rn251AllowedHeaders,
+									allowedHeaders: rn357AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -2012,7 +3225,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn29AllowedHeaders,
+										allowedHeaders: rn40AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2038,7 +3251,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn254AllowedHeaders,
+											allowedHeaders: rn360AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -2087,7 +3300,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn250AllowedHeaders,
+													allowedHeaders: rn356AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -2118,7 +3331,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn458AllowedHeaders,
+										allowedHeaders: rn673AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2183,7 +3396,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn461AllowedHeaders,
+											allowedHeaders: rn676AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -2212,7 +3425,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn32AllowedHeaders,
+										allowedHeaders: rn42AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2239,7 +3452,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn255AllowedHeaders,
+											allowedHeaders: rn361AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -2266,7 +3479,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn460AllowedHeaders,
+										allowedHeaders: rn675AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2292,7 +3505,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn462AllowedHeaders,
+									allowedHeaders: rn677AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -2329,7 +3542,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn464AllowedHeaders,
+											allowedHeaders: rn679AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -2358,7 +3571,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn35AllowedHeaders,
+										allowedHeaders: rn45AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2385,7 +3598,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn256AllowedHeaders,
+											allowedHeaders: rn362AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -2412,7 +3625,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn463AllowedHeaders,
+										allowedHeaders: rn678AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2425,60 +3638,22 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				}
+				case 'o': // Prefix: "ooking/hotels"
 
-			case 'c': // Prefix: "capabilities"
-
-				if l := len("capabilities"); len(elem) >= l && elem[0:l] == "capabilities" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					switch r.Method {
-					case "GET":
-						s.handleListCapabilitiesRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET",
-							allowedHeaders: rn257AllowedHeaders,
-							acceptPost:     "",
-							acceptPatch:    "",
-						})
-					}
-
-					return
-				}
-				switch elem[0] {
-				case '/': // Prefix: "/"
-
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("ooking/hotels"); len(elem) >= l && elem[0:l] == "ooking/hotels" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "capabilityId"
-					// Leaf parameter, slashes are prohibited
-					idx := strings.IndexByte(elem, '/')
-					if idx >= 0 {
-						break
-					}
-					args[0] = elem
-					elem = ""
-
 					if len(elem) == 0 {
-						// Leaf node.
 						switch r.Method {
-						case "GET":
-							s.handleGetCapabilityRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
+						case "QUERY":
+							s.handleSearchBookingHotelsRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
-								allowedHeaders: rn37AllowedHeaders,
+								allowedMethods: "QUERY",
+								allowedHeaders: rn681AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -2486,12 +3661,64 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 						return
 					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupBookingHotelReviewsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn682AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupBookingHotelRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn680AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
 
 				}
 
-			case 'd': // Prefix: "douyin"
+			case 'c': // Prefix: "c"
 
-				if l := len("douyin"); len(elem) >= l && elem[0:l] == "douyin" {
+				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 					elem = elem[l:]
 				} else {
 					break
@@ -2501,9 +3728,2777 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case '-': // Prefix: "-shop/"
+				case 'a': // Prefix: "ap"
 
-					if l := len("-shop/"); len(elem) >= l && elem[0:l] == "-shop/" {
+					if l := len("ap"); len(elem) >= l && elem[0:l] == "ap" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "abilities"
+
+						if l := len("abilities"); len(elem) >= l && elem[0:l] == "abilities" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleListCapabilitiesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn363AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "capabilityId"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetCapabilityRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn47AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 't': // Prefix: "terra/products/"
+
+						if l := len("terra/products/"); len(elem) >= l && elem[0:l] == "terra/products/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews"
+
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListCapterraProductReviewsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn367AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "ompany/"
+
+					if l := len("ompany/"); len(elem) >= l && elem[0:l] == "ompany/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "icp/"
+
+						if l := len("icp/"); len(elem) >= l && elem[0:l] == "icp/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "domain"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetCompanyIcpRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn50AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'r': // Prefix: "registration/"
+
+						if l := len("registration/"); len(elem) >= l && elem[0:l] == "registration/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetCompanyRegistrationRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn53AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				}
+
+			case 'd': // Prefix: "d"
+
+				if l := len("d"); len(elem) >= l && elem[0:l] == "d" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "ailymotion/"
+
+					if l := len("ailymotion/"); len(elem) >= l && elem[0:l] == "ailymotion/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'c': // Prefix: "channels"
+
+						if l := len("channels"); len(elem) >= l && elem[0:l] == "channels" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/videos:lookup"
+
+							if l := len("/videos:lookup"); len(elem) >= l && elem[0:l] == "/videos:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupDailymotionChannelVideosRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn686AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupDailymotionChannelRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn684AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'v': // Prefix: "videos"
+
+						if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchDailymotionVideosRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn689AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupDailymotionVideoCommentsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn690AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupDailymotionVideoRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn688AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "o"
+
+					if l := len("o"); len(elem) >= l && elem[0:l] == "o" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'n': // Prefix: "ngchedi/"
+
+						if l := len("ngchedi/"); len(elem) >= l && elem[0:l] == "ngchedi/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchDongchediPostsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn876AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "post_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetDongchediPostRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn56AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchDongchediUsersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn877AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "user_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/posts"
+
+									if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListDongchediUserPostsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn371AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						}
+
+					case 'u': // Prefix: "u"
+
+						if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "ban/"
+
+							if l := len("ban/"); len(elem) >= l && elem[0:l] == "ban/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'm': // Prefix: "movies"
+
+								if l := len("movies"); len(elem) >= l && elem[0:l] == "movies" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListTrendingDoubanMoviesRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn555AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'r': // Prefix: "reviews/"
+
+								if l := len("reviews/"); len(elem) >= l && elem[0:l] == "reviews/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "review_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetDoubanReviewRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn59AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 't': // Prefix: "t"
+
+								if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'i': // Prefix: "itles/"
+
+									if l := len("itles/"); len(elem) >= l && elem[0:l] == "itles/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "title_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleGetDoubanTitleRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn62AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'c': // Prefix: "comments"
+
+											if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDoubanTitleCommentsRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn372AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 'r': // Prefix: "reviews"
+
+											if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDoubanTitleReviewsRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn374AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case 'v': // Prefix: "v"
+
+									if l := len("v"); len(elem) >= l && elem[0:l] == "v" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListTrendingDoubanTvRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn557AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						case 'y': // Prefix: "yin"
+
+							if l := len("yin"); len(elem) >= l && elem[0:l] == "yin" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '-': // Prefix: "-shop/"
+
+								if l := len("-shop/"); len(elem) >= l && elem[0:l] == "-shop/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'p': // Prefix: "products"
+
+									if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "QUERY":
+											s.handleSearchDouyinShopProductsRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "QUERY",
+												allowedHeaders: rn881AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "product_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleGetDouyinShopProductRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn87AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/reviews"
+
+											if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDouyinShopProductReviewsRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn393AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case 's': // Prefix: "shops/"
+
+									if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "shop_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/products"
+
+										if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListDouyinShopShopProductsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn397AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'b': // Prefix: "backup/"
+
+									if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'u': // Prefix: "users/"
+
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'v': // Prefix: "videos:lookup"
+											origElem := elem
+											if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinBackupUserVideosRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn691AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+											elem = origElem
+										}
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDouyinBackupUserVideosRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn377AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "QUERY":
+												s.handleSearchDouyinBackupVideosRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "QUERY",
+													allowedHeaders: rn879AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'h': // Prefix: "hashtags/"
+
+									if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "hashtag_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/videos"
+
+										if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListDouyinHashtagVideosRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn384AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'i': // Prefix: "index/"
+
+									if l := len("index/"); len(elem) >= l && elem[0:l] == "index/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'b': // Prefix: "brands/"
+
+										if l := len("brands/"); len(elem) >= l && elem[0:l] == "brands/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "brand"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'h': // Prefix: "history"
+
+												if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinIndexBrandHistoryRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn65AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinIndexBrandMetricsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn67AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 'c': // Prefix: "creators/"
+
+										if l := len("creators/"); len(elem) >= l && elem[0:l] == "creators/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "creator_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'a': // Prefix: "audience"
+
+												if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinIndexCreatorAudienceRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn71AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinIndexCreatorMetricsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn73AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'v': // Prefix: "videos"
+
+												if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleListDouyinIndexCreatorVideosRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn385AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 'k': // Prefix: "keywords/"
+
+										if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'h': // Prefix: "history"
+											origElem := elem
+											if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "QUERY":
+													s.handleQueryDouyinIndexKeywordsHistoryRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "QUERY",
+														allowedHeaders: rn867AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+											elem = origElem
+										}
+										// Param: "keyword"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'a': // Prefix: "audience"
+
+												if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinIndexKeywordAudienceRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn76AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'r': // Prefix: "related-keywords"
+
+												if l := len("related-keywords"); len(elem) >= l && elem[0:l] == "related-keywords" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleListDouyinRelatedIndexKeywordsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn388AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 't': // Prefix: "trends"
+
+										if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListDouyinIndexTrendsRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn386AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "QUERY":
+												s.handleSearchDouyinIndexVideosRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "QUERY",
+													allowedHeaders: rn880AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'k': // Prefix: "keywords/"
+
+									if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "keyword"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/related-keywords"
+
+										if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListDouyinRelatedKeywordsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn391AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'l': // Prefix: "live/"
+
+									if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'r': // Prefix: "rooms"
+
+										if l := len("rooms"); len(elem) >= l && elem[0:l] == "rooms" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "room_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleGetDouyinLiveRoomRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn78AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinLiveRoomRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn693AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case 's': // Prefix: "streamers"
+
+										if l := len("streamers"); len(elem) >= l && elem[0:l] == "streamers" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleListDouyinTrendingLiveStreamersRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn398AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "streamer_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[0] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/metrics"
+
+												if l := len("/metrics"); len(elem) >= l && elem[0:l] == "/metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinLiveStreamerMetricsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn82AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 'u': // Prefix: "users"
+
+										if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "user_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleGetDouyinLiveUserRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn84AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinLiveUserRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn695AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case 't': // Prefix: "trends"
+
+									if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListDouyinTrendsRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn400AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 'u': // Prefix: "users"
+
+									if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "QUERY":
+											s.handleSearchDouyinUsersRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "QUERY",
+												allowedHeaders: rn88AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'h': // Prefix: "history:lookup"
+											origElem := elem
+											if l := len("history:lookup"); len(elem) >= l && elem[0:l] == "history:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinUserHistoryRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn698AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+											elem = origElem
+										}
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleGetDouyinUserRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn90AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDouyinUserVideosRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn401AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case ':': // Prefix: ":"
+
+										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'b': // Prefix: "batchGetHistory"
+
+											if l := len("batchGetHistory"); len(elem) >= l && elem[0:l] == "batchGetHistory" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "QUERY":
+													s.handleBatchGetDouyinUsersHistoryRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "QUERY",
+														allowedHeaders: rn1AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 'l': // Prefix: "lookup"
+
+											if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinUserRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn697AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case 'v': // Prefix: "videos"
+
+									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleListDouyinTrendingVideosRequest([0]string{}, elemIsEscaped, w, r)
+										case "QUERY":
+											s.handleSearchDouyinVideosRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,QUERY",
+												allowedHeaders: rn399AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'm': // Prefix: "metrics:lookup"
+											origElem := elem
+											if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinVideoMetricsRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn700AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+											elem = origElem
+										}
+										// Param: "video_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleGetDouyinVideoRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn92AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments"
+
+												if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													switch r.Method {
+													case "GET":
+														s.handleListDouyinVideoCommentsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn402AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													// Param: "comment_id"
+													// Match until "/"
+													idx := strings.IndexByte(elem, '/')
+													if idx < 0 {
+														idx = len(elem)
+													}
+													args[1] = elem[:idx]
+													elem = elem[idx:]
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/replies"
+
+														if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleListDouyinCommentRepliesRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn381AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													}
+
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinVideoMetricsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn93AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'r': // Prefix: "related-videos"
+
+												if l := len("related-videos"); len(elem) >= l && elem[0:l] == "related-videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleListDouyinRelatedVideosRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn392AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case ':': // Prefix: ":lookup"
+
+										if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleLookupDouyinVideoRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn699AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'x': // Prefix: "xingtu/"
+
+									if l := len("xingtu/"); len(elem) >= l && elem[0:l] == "xingtu/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "c"
+
+										if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'a': // Prefix: "ampaigns"
+
+											if l := len("ampaigns"); len(elem) >= l && elem[0:l] == "ampaigns" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListDouyinXingtuCampaignsRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn404AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 'r': // Prefix: "reators"
+
+											if l := len("reators"); len(elem) >= l && elem[0:l] == "reators" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												switch r.Method {
+												case "QUERY":
+													s.handleSearchDouyinXingtuCreatorsRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "QUERY",
+														allowedHeaders: rn94AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
+
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												// Param: "creator_id"
+												// Match until "/"
+												idx := strings.IndexByte(elem, '/')
+												if idx < 0 {
+													idx = len(elem)
+												}
+												args[0] = elem[:idx]
+												elem = elem[idx:]
+
+												if len(elem) == 0 {
+													switch r.Method {
+													case "GET":
+														s.handleGetDouyinXingtuCreatorRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn96AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case 'a': // Prefix: "audience"
+
+														if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleGetDouyinXingtuCreatorAudienceRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn97AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'c': // Prefix: "con"
+
+														if l := len("con"); len(elem) >= l && elem[0:l] == "con" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															break
+														}
+														switch elem[0] {
+														case 't': // Prefix: "tent-mix"
+
+															if l := len("tent-mix"); len(elem) >= l && elem[0:l] == "tent-mix" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																// Leaf node.
+																switch r.Method {
+																case "GET":
+																	s.handleGetDouyinXingtuCreatorContentMixRequest([1]string{
+																		args[0],
+																	}, elemIsEscaped, w, r)
+																default:
+																	s.notAllowed(w, r, notAllowedParams{
+																		allowedMethods: "GET",
+																		allowedHeaders: rn99AllowedHeaders,
+																		acceptPost:     "",
+																		acceptPatch:    "",
+																	})
+																}
+
+																return
+															}
+
+														case 'v': // Prefix: "version"
+
+															if l := len("version"); len(elem) >= l && elem[0:l] == "version" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																// Leaf node.
+																switch r.Method {
+																case "GET":
+																	s.handleGetDouyinXingtuCreatorConversionRequest([1]string{
+																		args[0],
+																	}, elemIsEscaped, w, r)
+																default:
+																	s.notAllowed(w, r, notAllowedParams{
+																		allowedMethods: "GET",
+																		allowedHeaders: rn101AllowedHeaders,
+																		acceptPost:     "",
+																		acceptPatch:    "",
+																	})
+																}
+
+																return
+															}
+
+														}
+
+													case 'k': // Prefix: "keywords"
+
+														if l := len("keywords"); len(elem) >= l && elem[0:l] == "keywords" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleGetDouyinXingtuCreatorKeywordsRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn102AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'm': // Prefix: "metrics"
+
+														if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleGetDouyinXingtuCreatorMetricsRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn103AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'r': // Prefix: "rates"
+
+														if l := len("rates"); len(elem) >= l && elem[0:l] == "rates" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleGetDouyinXingtuCreatorRatesRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn104AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 's': // Prefix: "scores"
+
+														if l := len("scores"); len(elem) >= l && elem[0:l] == "scores" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleGetDouyinXingtuCreatorScoresRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn105AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'v': // Prefix: "videos"
+
+														if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleListDouyinXingtuCreatorVideosRequest([1]string{
+																	args[0],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn405AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													}
+
+												}
+
+											case ':': // Prefix: ":batchGet"
+
+												if l := len(":batchGet"); len(elem) >= l && elem[0:l] == ":batchGet" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "QUERY":
+														s.handleBatchGetDouyinXingtuCreatorsRequest([0]string{}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "QUERY",
+															allowedHeaders: rn3AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "video_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleGetDouyinXingtuVideoRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn108AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupDouyinXingtuVideoRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn702AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								}
+
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'e': // Prefix: "e"
+
+				if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'b': // Prefix: "bay/"
+
+					if l := len("bay/"); len(elem) >= l && elem[0:l] == "bay/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -2524,11 +6519,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "QUERY":
-								s.handleSearchDouyinShopProductsRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleSearchEbayProductsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn561AllowedHeaders,
+									allowedHeaders: rn868AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -2537,33 +6532,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case '/': // Prefix: "/sold"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("/sold"); len(elem) >= l && elem[0:l] == "/sold" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "product_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
+								// Leaf node.
 								switch r.Method {
-								case "GET":
-									s.handleGetDouyinShopProductRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
+								case "QUERY":
+									s.handleQueryEbayProductSoldRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn62AllowedHeaders,
+										allowedMethods: "QUERY",
+										allowedHeaders: rn869AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2571,34 +6556,30 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								return
 							}
-							switch elem[0] {
-							case '/': // Prefix: "/reviews"
 
-								if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
-									elem = elem[l:]
-								} else {
-									break
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupEbayProductRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn704AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
 								}
 
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleListDouyinShopProductReviewsRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn276AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
+								return
 							}
 
 						}
@@ -2611,7 +6592,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "shop_id"
+						// Param: "seller"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -2636,13 +6617,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "GET":
-									s.handleListDouyinShopShopProductsRequest([1]string{
+									s.handleListEbayShopProductsRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn280AllowedHeaders,
+										allowedHeaders: rn408AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2655,9 +6636,38 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case '/': // Prefix: "/"
+				case 'n': // Prefix: "nablement"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("nablement"); len(elem) >= l && elem[0:l] == "nablement" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "DELETE":
+							s.handleDeleteEnablementRequest([0]string{}, elemIsEscaped, w, r)
+						case "GET":
+							s.handleGetEnablementRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleCreateEnablementRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "DELETE,GET,POST",
+								allowedHeaders: rn6AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				case 't': // Prefix: "tsy/"
+
+					if l := len("tsy/"); len(elem) >= l && elem[0:l] == "tsy/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -2667,889 +6677,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'b': // Prefix: "backup/"
+					case 'p': // Prefix: "products"
 
-						if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'u': // Prefix: "users/"
-
-							if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'v': // Prefix: "videos:lookup"
-								origElem := elem
-								if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinBackupUserVideosRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn465AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/videos"
-
-								if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleListDouyinBackupUserVideosRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn260AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "QUERY":
-									s.handleSearchDouyinBackupVideosRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn559AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case 'h': // Prefix: "hashtags/"
-
-						if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "hashtag_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/videos"
-
-							if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleListDouyinHashtagVideosRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn267AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case 'i': // Prefix: "index/"
-
-						if l := len("index/"); len(elem) >= l && elem[0:l] == "index/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'b': // Prefix: "brands/"
-
-							if l := len("brands/"); len(elem) >= l && elem[0:l] == "brands/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "brand"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'h': // Prefix: "history"
-
-									if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinIndexBrandHistoryRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn40AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinIndexBrandMetricsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn42AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'c': // Prefix: "creators/"
-
-							if l := len("creators/"); len(elem) >= l && elem[0:l] == "creators/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "creator_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'a': // Prefix: "audience"
-
-									if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinIndexCreatorAudienceRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn46AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinIndexCreatorMetricsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn48AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'v': // Prefix: "videos"
-
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListDouyinIndexCreatorVideosRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn268AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'k': // Prefix: "keywords/"
-
-							if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'h': // Prefix: "history"
-								origElem := elem
-								if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "QUERY":
-										s.handleQueryDouyinIndexKeywordsHistoryRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "QUERY",
-											allowedHeaders: rn554AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "keyword"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'a': // Prefix: "audience"
-
-									if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinIndexKeywordAudienceRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn51AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'r': // Prefix: "related-keywords"
-
-									if l := len("related-keywords"); len(elem) >= l && elem[0:l] == "related-keywords" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListDouyinRelatedIndexKeywordsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn271AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 't': // Prefix: "trends"
-
-							if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleListDouyinIndexTrendsRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn269AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "QUERY":
-									s.handleSearchDouyinIndexVideosRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn560AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case 'k': // Prefix: "keywords/"
-
-						if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "keyword"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/related-keywords"
-
-							if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleListDouyinRelatedKeywordsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn274AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case 'l': // Prefix: "live/"
-
-						if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'r': // Prefix: "rooms"
-
-							if l := len("rooms"); len(elem) >= l && elem[0:l] == "rooms" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "room_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleGetDouyinLiveRoomRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn53AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinLiveRoomRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn467AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						case 's': // Prefix: "streamers"
-
-							if l := len("streamers"); len(elem) >= l && elem[0:l] == "streamers" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleListDouyinTrendingLiveStreamersRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn281AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "streamer_id"
-								// Match until "/"
-								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
-								}
-								args[0] = elem[:idx]
-								elem = elem[idx:]
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/metrics"
-
-									if l := len("/metrics"); len(elem) >= l && elem[0:l] == "/metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinLiveStreamerMetricsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn57AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'u': // Prefix: "users"
-
-							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "user_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleGetDouyinLiveUserRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn59AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinLiveUserRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn469AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						}
-
-					case 't': // Prefix: "trends"
-
-						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleListDouyinTrendsRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn283AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case 'u': // Prefix: "users"
-
-						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+						if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
 							elem = elem[l:]
 						} else {
 							break
@@ -3558,11 +6688,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "QUERY":
-								s.handleSearchDouyinUsersRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleSearchEtsyProductsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn63AllowedHeaders,
+									allowedHeaders: rn882AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -3571,408 +6701,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'h': // Prefix: "history:lookup"
-								origElem := elem
-								if l := len("history:lookup"); len(elem) >= l && elem[0:l] == "history:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinUserHistoryRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn472AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleGetDouyinUserRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn65AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/videos"
-
-								if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleListDouyinUserVideosRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn284AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						case ':': // Prefix: ":"
-
-							if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'b': // Prefix: "batchGetHistory"
-
-								if l := len("batchGetHistory"); len(elem) >= l && elem[0:l] == "batchGetHistory" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "QUERY":
-										s.handleBatchGetDouyinUsersHistoryRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "QUERY",
-											allowedHeaders: rn1AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case 'l': // Prefix: "lookup"
-
-								if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinUserRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn471AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						}
-
-					case 'v': // Prefix: "videos"
-
-						if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleListDouyinTrendingVideosRequest([0]string{}, elemIsEscaped, w, r)
-							case "QUERY":
-								s.handleSearchDouyinVideosRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET,QUERY",
-									allowedHeaders: rn282AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'm': // Prefix: "metrics:lookup"
-								origElem := elem
-								if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinVideoMetricsRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn474AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "video_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleGetDouyinVideoRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn67AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'c': // Prefix: "comments"
-
-									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleListDouyinVideoCommentsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn285AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										// Param: "comment_id"
-										// Match until "/"
-										idx := strings.IndexByte(elem, '/')
-										if idx < 0 {
-											idx = len(elem)
-										}
-										args[1] = elem[:idx]
-										elem = elem[idx:]
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case '/': // Prefix: "/replies"
-
-											if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleListDouyinCommentRepliesRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn264AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										}
-
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinVideoMetricsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn68AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'r': // Prefix: "related-videos"
-
-									if l := len("related-videos"); len(elem) >= l && elem[0:l] == "related-videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListDouyinRelatedVideosRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn275AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
 						case ':': // Prefix: ":lookup"
 
 							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
@@ -3985,11 +6713,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "GET":
-									s.handleLookupDouyinVideoRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleLookupEtsyProductRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn473AllowedHeaders,
+										allowedHeaders: rn706AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -4000,462 +6728,66 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 						}
 
-					case 'x': // Prefix: "xingtu/"
+					case 's': // Prefix: "shops/"
 
-						if l := len("xingtu/"); len(elem) >= l && elem[0:l] == "xingtu/" {
+						if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
+						// Param: "shop"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch r.Method {
+							case "GET":
+								s.handleGetEtsyShopRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn111AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "c"
+						case '/': // Prefix: "/reviews"
 
-							if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
 							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'a': // Prefix: "ampaigns"
-
-								if l := len("ampaigns"); len(elem) >= l && elem[0:l] == "ampaigns" {
-									elem = elem[l:]
-								} else {
-									break
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListEtsyShopReviewsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn409AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
 								}
 
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleListDouyinXingtuCampaignsRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn287AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case 'r': // Prefix: "reators"
-
-								if l := len("reators"); len(elem) >= l && elem[0:l] == "reators" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "QUERY":
-										s.handleSearchDouyinXingtuCreatorsRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "QUERY",
-											allowedHeaders: rn69AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "creator_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleGetDouyinXingtuCreatorRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn71AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 'a': // Prefix: "audience"
-
-											if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetDouyinXingtuCreatorAudienceRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn72AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'c': // Prefix: "con"
-
-											if l := len("con"); len(elem) >= l && elem[0:l] == "con" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												break
-											}
-											switch elem[0] {
-											case 't': // Prefix: "tent-mix"
-
-												if l := len("tent-mix"); len(elem) >= l && elem[0:l] == "tent-mix" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch r.Method {
-													case "GET":
-														s.handleGetDouyinXingtuCreatorContentMixRequest([1]string{
-															args[0],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "GET",
-															allowedHeaders: rn74AllowedHeaders,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
-												}
-
-											case 'v': // Prefix: "version"
-
-												if l := len("version"); len(elem) >= l && elem[0:l] == "version" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch r.Method {
-													case "GET":
-														s.handleGetDouyinXingtuCreatorConversionRequest([1]string{
-															args[0],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "GET",
-															allowedHeaders: rn76AllowedHeaders,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
-												}
-
-											}
-
-										case 'k': // Prefix: "keywords"
-
-											if l := len("keywords"); len(elem) >= l && elem[0:l] == "keywords" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetDouyinXingtuCreatorKeywordsRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn77AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'm': // Prefix: "metrics"
-
-											if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetDouyinXingtuCreatorMetricsRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn78AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'r': // Prefix: "rates"
-
-											if l := len("rates"); len(elem) >= l && elem[0:l] == "rates" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetDouyinXingtuCreatorRatesRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn79AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 's': // Prefix: "scores"
-
-											if l := len("scores"); len(elem) >= l && elem[0:l] == "scores" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetDouyinXingtuCreatorScoresRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn80AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'v': // Prefix: "videos"
-
-											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleListDouyinXingtuCreatorVideosRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn288AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										}
-
-									}
-
-								case ':': // Prefix: ":batchGet"
-
-									if l := len(":batchGet"); len(elem) >= l && elem[0:l] == ":batchGet" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "QUERY":
-											s.handleBatchGetDouyinXingtuCreatorsRequest([0]string{}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "QUERY",
-												allowedHeaders: rn3AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "video_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleGetDouyinXingtuVideoRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn83AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupDouyinXingtuVideoRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn476AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
+								return
 							}
 
 						}
@@ -4464,62 +6796,21 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'e': // Prefix: "enablement"
+			case 'f': // Prefix: "facebook/"
 
-				if l := len("enablement"); len(elem) >= l && elem[0:l] == "enablement" {
+				if l := len("facebook/"); len(elem) >= l && elem[0:l] == "facebook/" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch r.Method {
-					case "DELETE":
-						s.handleDeleteEnablementRequest([0]string{}, elemIsEscaped, w, r)
-					case "GET":
-						s.handleGetEnablementRequest([0]string{}, elemIsEscaped, w, r)
-					case "POST":
-						s.handleCreateEnablementRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "DELETE,GET,POST",
-							allowedHeaders: rn6AllowedHeaders,
-							acceptPost:     "",
-							acceptPatch:    "",
-						})
-					}
-
-					return
-				}
-
-			case 'g': // Prefix: "google/advertisers"
-
-				if l := len("google/advertisers"); len(elem) >= l && elem[0:l] == "google/advertisers" {
-					elem = elem[l:]
-				} else {
 					break
-				}
-
-				if len(elem) == 0 {
-					switch r.Method {
-					case "QUERY":
-						s.handleSearchGoogleAdvertisersRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "QUERY",
-							allowedHeaders: rn562AllowedHeaders,
-							acceptPost:     "",
-							acceptPatch:    "",
-						})
-					}
-
-					return
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'g': // Prefix: "groups/"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("groups/"); len(elem) >= l && elem[0:l] == "groups/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -4529,9 +6820,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "ads:lookup"
+					case 'p': // Prefix: "posts:lookup"
 						origElem := elem
-						if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+						if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
 							elem = elem[l:]
 						} else {
 							break
@@ -4541,11 +6832,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleLookupGoogleAdvertiserAdsRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleLookupFacebookGroupPostsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn477AllowedHeaders,
+									allowedHeaders: rn707AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -4556,71 +6847,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 						elem = origElem
 					}
-					// Param: "advertiser_id"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
-					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/ads"
-
-						if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleListGoogleAdvertiserAdsRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn291AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					}
-
-				}
-
-			case 'i': // Prefix: "instagram/"
-
-				if l := len("instagram/"); len(elem) >= l && elem[0:l] == "instagram/" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					break
-				}
-				switch elem[0] {
-				case 'h': // Prefix: "hashtags/"
-
-					if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					// Param: "hashtag_id"
+					// Param: "group_id"
 					// Match until "/"
 					idx := strings.IndexByte(elem, '/')
 					if idx < 0 {
@@ -4645,13 +6872,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleListInstagramHashtagPostsRequest([1]string{
+								s.handleListFacebookGroupPostsRequest([1]string{
 									args[0],
 								}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn298AllowedHeaders,
+									allowedHeaders: rn413AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -4662,9 +6889,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case 'p': // Prefix: "posts"
+				case 'p': // Prefix: "p"
 
-					if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+					if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
 						elem = elem[l:]
 					} else {
 						break
@@ -4674,9 +6901,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case 'a': // Prefix: "ages"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("ages"); len(elem) >= l && elem[0:l] == "ages" {
 							elem = elem[l:]
 						} else {
 							break
@@ -4686,9 +6913,90 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "comments:lookup"
-							origElem := elem
-							if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'r': // Prefix: "reels:lookup"
+								origElem := elem
+								if l := len("reels:lookup"); len(elem) >= l && elem[0:l] == "reels:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupFacebookPageReelsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn710AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "page_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListFacebookPagePostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn416AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
 								elem = elem[l:]
 							} else {
 								break
@@ -4698,11 +7006,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "GET":
-									s.handleLookupInstagramPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleLookupFacebookPageRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn480AllowedHeaders,
+										allowedHeaders: rn709AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -4711,53 +7019,24 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 
-							elem = origElem
-						case 't': // Prefix: "transcript:lookup"
-							origElem := elem
-							if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleLookupInstagramPostTranscriptRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn481AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-							elem = origElem
 						}
-						// Param: "post_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
+
+					case 'o': // Prefix: "osts"
+
+						if l := len("osts"); len(elem) >= l && elem[0:l] == "osts" {
+							elem = elem[l:]
+						} else {
+							break
 						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
 
 						if len(elem) == 0 {
 							switch r.Method {
-							case "GET":
-								s.handleGetInstagramPostRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
+							case "QUERY":
+								s.handleSearchFacebookPostsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn85AllowedHeaders,
+									allowedMethods: "QUERY",
+									allowedHeaders: rn711AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -4774,13 +7053,22 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
 							if len(elem) == 0 {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "comments"
+							case '/': // Prefix: "/comments"
 
-								if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
 									elem = elem[l:]
 								} else {
 									break
@@ -4789,13 +7077,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									switch r.Method {
 									case "GET":
-										s.handleListInstagramPostCommentsRequest([1]string{
+										s.handleListFacebookPostCommentsRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn299AllowedHeaders,
+											allowedHeaders: rn423AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -4837,14 +7125,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "GET":
-												s.handleListInstagramCommentRepliesRequest([2]string{
+												s.handleListFacebookPostCommentRepliesRequest([2]string{
 													args[0],
 													args[1],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn295AllowedHeaders,
+													allowedHeaders: rn422AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -4857,35 +7145,179 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								}
 
-							case 't': // Prefix: "transcript"
-
-								if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleGetInstagramPostTranscriptRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn86AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
 							}
 
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupFacebookPostRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn712AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'v': // Prefix: "videos/"
+
+					if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 't': // Prefix: "transcript:lookup"
+						origElem := elem
+						if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupFacebookVideoTranscriptRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn713AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+						elem = origElem
+					}
+					// Param: "video_id"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/transcript"
+
+						if l := len("/transcript"); len(elem) >= l && elem[0:l] == "/transcript" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetFacebookVideoTranscriptRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn114AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				}
+
+			case 'g': // Prefix: "g"
+
+				if l := len("g"); len(elem) >= l && elem[0:l] == "g" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case '2': // Prefix: "2/products"
+
+					if l := len("2/products"); len(elem) >= l && elem[0:l] == "2/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchG2ProductsRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn715AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupG2ProductReviewsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn716AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
 						}
 
 					case ':': // Prefix: ":lookup"
@@ -4900,11 +7332,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleLookupInstagramPostRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleLookupG2ProductRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn479AllowedHeaders,
+									allowedHeaders: rn714AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -4915,9 +7347,200 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case 'u': // Prefix: "users"
+				case 'i': // Prefix: "ithub/"
 
-					if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+					if l := len("ithub/"); len(elem) >= l && elem[0:l] == "ithub/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "issues"
+
+						if l := len("issues"); len(elem) >= l && elem[0:l] == "issues" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchGithubIssuesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn883AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGithubIssueCommentsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn717AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'r': // Prefix: "repos"
+
+						if l := len("repos"); len(elem) >= l && elem[0:l] == "repos" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleListTrendingGithubReposRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn559AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/issues:lookup"
+
+							if l := len("/issues:lookup"); len(elem) >= l && elem[0:l] == "/issues:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGithubRepoIssuesRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn719AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGithubRepoRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn718AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/repos"
+
+							if l := len("/repos"); len(elem) >= l && elem[0:l] == "/repos" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListGithubUserReposRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn427AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'l': // Prefix: "lassdoor/companies"
+
+					if l := len("lassdoor/companies"); len(elem) >= l && elem[0:l] == "lassdoor/companies" {
 						elem = elem[l:]
 					} else {
 						break
@@ -4926,11 +7549,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						switch r.Method {
 						case "QUERY":
-							s.handleSearchInstagramUsersRequest([0]string{}, elemIsEscaped, w, r)
+							s.handleSearchGlassdoorCompaniesRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "QUERY",
-								allowedHeaders: rn563AllowedHeaders,
+								allowedHeaders: rn721AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -4947,7 +7570,435 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
-						// Param: "username"
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'j': // Prefix: "jobs:lookup"
+
+							if l := len("jobs:lookup"); len(elem) >= l && elem[0:l] == "jobs:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGlassdoorCompanyJobsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn722AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'r': // Prefix: "reviews:lookup"
+
+							if l := len("reviews:lookup"); len(elem) >= l && elem[0:l] == "reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGlassdoorCompanyReviewsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn724AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 's': // Prefix: "salaries:lookup"
+
+							if l := len("salaries:lookup"); len(elem) >= l && elem[0:l] == "salaries:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupGlassdoorCompanySalariesRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn725AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupGlassdoorCompanyRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn720AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'o': // Prefix: "oogle"
+
+					if l := len("oogle"); len(elem) >= l && elem[0:l] == "oogle" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-play/apps"
+
+						if l := len("-play/apps"); len(elem) >= l && elem[0:l] == "-play/apps" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchGooglePlayAppsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn885AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "app_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetGooglePlayAppRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn116AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/reviews"
+
+								if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListGooglePlayAppReviewsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn432AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					case '/': // Prefix: "/advertisers"
+
+						if l := len("/advertisers"); len(elem) >= l && elem[0:l] == "/advertisers" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchGoogleAdvertisersRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn884AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "ads:lookup"
+								origElem := elem
+								if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupGoogleAdvertiserAdsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn726AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "advertiser_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/ads"
+
+								if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListGoogleAdvertiserAdsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn431AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'i': // Prefix: "i"
+
+				if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'm': // Prefix: "mdb/"
+
+					if l := len("mdb/"); len(elem) >= l && elem[0:l] == "mdb/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'c': // Prefix: "charts/titles"
+
+						if l := len("charts/titles"); len(elem) >= l && elem[0:l] == "charts/titles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListImdbChartTitlesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn434AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'n': // Prefix: "news"
+
+						if l := len("news"); len(elem) >= l && elem[0:l] == "news" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListImdbNewsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn435AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 's': // Prefix: "streaming/titles"
+
+						if l := len("streaming/titles"); len(elem) >= l && elem[0:l] == "streaming/titles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListImdbStreamingTitlesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn436AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 't': // Prefix: "titles/"
+
+						if l := len("titles/"); len(elem) >= l && elem[0:l] == "titles/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "title_id"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -4959,13 +8010,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "GET":
-								s.handleGetInstagramUserRequest([1]string{
+								s.handleGetImdbTitleRequest([1]string{
 									args[0],
 								}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn89AllowedHeaders,
+									allowedHeaders: rn118AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -4974,9 +8025,576 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/posts"
+						case '/': // Prefix: "/"
 
-							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "awards"
+
+								if l := len("awards"); len(elem) >= l && elem[0:l] == "awards" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleAwardsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn119AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'b': // Prefix: "b"
+
+								if l := len("b"); len(elem) >= l && elem[0:l] == "b" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'a': // Prefix: "ase"
+
+									if l := len("ase"); len(elem) >= l && elem[0:l] == "ase" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleGetImdbTitleBaseRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn121AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 'o': // Prefix: "ox-office"
+
+									if l := len("ox-office"); len(elem) >= l && elem[0:l] == "ox-office" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleGetImdbTitleBoxOfficeRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn123AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							case 'c': // Prefix: "c"
+
+								if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'o': // Prefix: "o"
+
+									if l := len("o"); len(elem) >= l && elem[0:l] == "o" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'n': // Prefix: "ntribution-questions"
+
+										if l := len("ntribution-questions"); len(elem) >= l && elem[0:l] == "ntribution-questions" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetImdbTitleContributionQuestionsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn124AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'u': // Prefix: "untries"
+
+										if l := len("untries"); len(elem) >= l && elem[0:l] == "untries" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetImdbTitleCountriesRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn126AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'r': // Prefix: "r"
+
+									if l := len("r"); len(elem) >= l && elem[0:l] == "r" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'e': // Prefix: "edits"
+
+										if l := len("edits"); len(elem) >= l && elem[0:l] == "edits" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetImdbTitleCreditsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn128AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'i': // Prefix: "itics"
+
+										if l := len("itics"); len(elem) >= l && elem[0:l] == "itics" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetImdbTitleCriticsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn130AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							case 'e': // Prefix: "extended"
+
+								if l := len("extended"); len(elem) >= l && elem[0:l] == "extended" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleExtendedRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn131AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'o': // Prefix: "overview"
+
+								if l := len("overview"); len(elem) >= l && elem[0:l] == "overview" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleOverviewRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn132AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'p': // Prefix: "plot"
+
+								if l := len("plot"); len(elem) >= l && elem[0:l] == "plot" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitlePlotRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn133AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'r': // Prefix: "release"
+
+								if l := len("release"); len(elem) >= l && elem[0:l] == "release" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleReleaseRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn134AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 's': // Prefix: "similar"
+
+								if l := len("similar"); len(elem) >= l && elem[0:l] == "similar" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListImdbTitleSimilarRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn437AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 't': // Prefix: "trivia"
+
+								if l := len("trivia"); len(elem) >= l && elem[0:l] == "trivia" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleTriviaRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn135AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'u': // Prefix: "user-reviews"
+
+								if l := len("user-reviews"); len(elem) >= l && elem[0:l] == "user-reviews" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetImdbTitleUserReviewsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn136AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'n': // Prefix: "n"
+
+					if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'd': // Prefix: "deed/"
+
+						if l := len("deed/"); len(elem) >= l && elem[0:l] == "deed/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'c': // Prefix: "companies/"
+
+							if l := len("companies/"); len(elem) >= l && elem[0:l] == "companies/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "company"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'r': // Prefix: "reviews"
+
+									if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListIndeedCompanyReviewsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn441AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 's': // Prefix: "salaries"
+
+									if l := len("salaries"); len(elem) >= l && elem[0:l] == "salaries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListIndeedCompanySalariesRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn443AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						case 'j': // Prefix: "jobs"
+
+							if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
 								elem = elem[l:]
 							} else {
 								break
@@ -4985,14 +8603,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch r.Method {
-								case "GET":
-									s.handleListInstagramUserPostsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
+								case "QUERY":
+									s.handleSearchIndeedJobsRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn300AllowedHeaders,
+										allowedMethods: "QUERY",
+										allowedHeaders: rn887AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5001,6 +8617,633 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 
+						}
+
+					case 's': // Prefix: "stagram/"
+
+						if l := len("stagram/"); len(elem) >= l && elem[0:l] == "stagram/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'h': // Prefix: "hashtags/"
+
+							if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "hashtag_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListInstagramHashtagPostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn450AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'c': // Prefix: "comments:lookup"
+									origElem := elem
+									if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleLookupInstagramPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn729AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+									elem = origElem
+								case 't': // Prefix: "transcript:lookup"
+									origElem := elem
+									if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleLookupInstagramPostTranscriptRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn730AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+									elem = origElem
+								}
+								// Param: "post_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetInstagramPostRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn139AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleListInstagramPostCommentsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn451AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "comment_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[1] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/replies"
+
+												if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleListInstagramCommentRepliesRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn447AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										}
+
+									case 't': // Prefix: "transcript"
+
+										if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetInstagramPostTranscriptRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn140AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupInstagramPostRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn728AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchInstagramUsersRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn888AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "username"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetInstagramUserRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn143AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/posts"
+
+									if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListInstagramUserPostsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn452AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'q': // Prefix: "qiyi/videos"
+
+					if l := len("qiyi/videos"); len(elem) >= l && elem[0:l] == "qiyi/videos" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchIqiyiVideosRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn889AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				}
+
+			case 'j': // Prefix: "jd/"
+
+				if l := len("jd/"); len(elem) >= l && elem[0:l] == "jd/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'p': // Prefix: "products"
+
+					if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchJdProductsRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn890AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "product_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleGetJdProductRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn145AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'd': // Prefix: "description"
+
+								if l := len("description"); len(elem) >= l && elem[0:l] == "description" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetJdProductDescriptionRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn146AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'p': // Prefix: "price"
+
+								if l := len("price"); len(elem) >= l && elem[0:l] == "price" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetJdProductPriceRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn148AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					}
+
+				case 's': // Prefix: "shops/"
+
+					if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "shop_id"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/products"
+
+						if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListJdShopProductsRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn456AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
 						}
 
 					}
@@ -5047,7 +9290,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn305AllowedHeaders,
+									allowedHeaders: rn461AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5072,7 +9315,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn306AllowedHeaders,
+									allowedHeaders: rn462AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5108,7 +9351,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn91AllowedHeaders,
+									allowedHeaders: rn150AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5135,7 +9378,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn307AllowedHeaders,
+								allowedHeaders: rn463AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -5159,7 +9402,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "QUERY",
-								allowedHeaders: rn564AllowedHeaders,
+								allowedHeaders: rn891AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -5194,7 +9437,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn94AllowedHeaders,
+									allowedHeaders: rn153AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5221,7 +9464,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn308AllowedHeaders,
+										allowedHeaders: rn464AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5249,7 +9492,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "QUERY",
-								allowedHeaders: rn482AllowedHeaders,
+								allowedHeaders: rn731AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -5286,7 +9529,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn484AllowedHeaders,
+										allowedHeaders: rn733AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5315,7 +9558,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn96AllowedHeaders,
+									allowedHeaders: rn155AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5341,7 +9584,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn309AllowedHeaders,
+										allowedHeaders: rn465AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5390,7 +9633,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn303AllowedHeaders,
+												allowedHeaders: rn459AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -5421,7 +9664,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn483AllowedHeaders,
+									allowedHeaders: rn732AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5434,9 +9677,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'm': // Prefix: "meta/ad"
+			case 'l': // Prefix: "l"
 
-				if l := len("meta/ad"); len(elem) >= l && elem[0:l] == "meta/ad" {
+				if l := len("l"); len(elem) >= l && elem[0:l] == "l" {
 					elem = elem[l:]
 				} else {
 					break
@@ -5446,9 +9689,1118 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 's': // Prefix: "s"
+				case 'e': // Prefix: "emon8/"
 
-					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					if l := len("emon8/"); len(elem) >= l && elem[0:l] == "emon8/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchLemon8PostsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn734AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetLemon8PostRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn157AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListLemon8PostCommentsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn466AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupLemon8PostRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn735AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 't': // Prefix: "t"
+
+						if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'o': // Prefix: "opics/"
+
+							if l := len("opics/"); len(elem) >= l && elem[0:l] == "opics/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "topic_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetLemon8TopicRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn160AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'r': // Prefix: "rends"
+
+							if l := len("rends"); len(elem) >= l && elem[0:l] == "rends" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListLemon8TrendsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn468AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'i': // Prefix: "inkedin/"
+
+					if l := len("inkedin/"); len(elem) >= l && elem[0:l] == "inkedin/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "ads"
+
+						if l := len("ads"); len(elem) >= l && elem[0:l] == "ads" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchLinkedinAdsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn736AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "ad_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetLinkedinAdRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn163AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupLinkedinAdRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn737AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'c': // Prefix: "companies/"
+
+						if l := len("companies/"); len(elem) >= l && elem[0:l] == "companies/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleGetLinkedinCompanyRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn166AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'j': // Prefix: "jobs"
+
+								if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListLinkedinCompanyJobsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn469AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'p': // Prefix: "posts"
+
+								if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListLinkedinCompanyPostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn471AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					case 'j': // Prefix: "jobs"
+
+						if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchLinkedinJobsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn892AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "job_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetLinkedinJobRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn168AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchLinkedinPostsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn738AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "comments:lookup"
+								origElem := elem
+								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupLinkedinPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn740AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							case 't': // Prefix: "transcript:lookup"
+								origElem := elem
+								if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupLinkedinPostTranscriptRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn741AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetLinkedinPostRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn170AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'c': // Prefix: "comments"
+
+									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListLinkedinPostCommentsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn473AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 't': // Prefix: "transcript"
+
+									if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleGetLinkedinPostTranscriptRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn171AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupLinkedinPostRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn739AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListLinkedinUserPostsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn476AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'm': // Prefix: "me"
+
+				if l := len("me"); len(elem) >= l && elem[0:l] == "me" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'd': // Prefix: "dium/"
+
+					if l := len("dium/"); len(elem) >= l && elem[0:l] == "dium/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "publications/"
+
+						if l := len("publications/"); len(elem) >= l && elem[0:l] == "publications/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "publication"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListMediumPublicationPostsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn480AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 't': // Prefix: "tags/"
+
+						if l := len("tags/"); len(elem) >= l && elem[0:l] == "tags/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "tag"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListMediumTagPostsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn484AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListMediumUserPostsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn487AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 't': // Prefix: "ta/ad"
+
+					if l := len("ta/ad"); len(elem) >= l && elem[0:l] == "ta/ad" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchMetaAdsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn742AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "ad_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetMetaAdRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn173AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupMetaAdRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn743AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'v': // Prefix: "vertisers/"
+
+						if l := len("vertisers/"); len(elem) >= l && elem[0:l] == "vertisers/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "ads:lookup"
+							origElem := elem
+							if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupMetaAdvertiserAdsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn744AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+							elem = origElem
+						}
+						// Param: "advertiser_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/ads"
+
+							if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListMetaAdvertiserAdsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn491AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'n': // Prefix: "n"
+
+				if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "aver/posts"
+
+					if l := len("aver/posts"); len(elem) >= l && elem[0:l] == "aver/posts" {
 						elem = elem[l:]
 					} else {
 						break
@@ -5457,11 +10809,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						switch r.Method {
 						case "QUERY":
-							s.handleSearchMetaAdsRequest([0]string{}, elemIsEscaped, w, r)
+							s.handleSearchNaverPostsRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "QUERY",
-								allowedHeaders: rn485AllowedHeaders,
+								allowedHeaders: rn747AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -5470,34 +10822,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case '/': // Prefix: "/comments:lookup"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "ad_id"
-						// Leaf parameter, slashes are prohibited
-						idx := strings.IndexByte(elem, '/')
-						if idx >= 0 {
-							break
-						}
-						args[0] = elem
-						elem = ""
-
 						if len(elem) == 0 {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleGetMetaAdRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
+								s.handleLookupNaverPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn98AllowedHeaders,
+									allowedHeaders: rn748AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5518,11 +10859,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleLookupMetaAdRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleLookupNaverPostRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn486AllowedHeaders,
+									allowedHeaders: rn746AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5533,9 +10874,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case 'v': // Prefix: "vertisers/"
+				case 'e': // Prefix: "e"
 
-					if l := len("vertisers/"); len(elem) >= l && elem[0:l] == "vertisers/" {
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -5545,9 +10886,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "ads:lookup"
-						origElem := elem
-						if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+					case 't': // Prefix: "tease-music/charts"
+
+						if l := len("tease-music/charts"); len(elem) >= l && elem[0:l] == "tease-music/charts" {
 							elem = elem[l:]
 						} else {
 							break
@@ -5557,11 +10898,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleLookupMetaAdvertiserAdsRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleListNeteaseMusicChartsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn487AllowedHeaders,
+									allowedHeaders: rn492AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5570,24 +10911,358 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 
-						elem = origElem
+					case 'w': // Prefix: "ws/"
+
+						if l := len("ws/"); len(elem) >= l && elem[0:l] == "ws/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "articles"
+
+							if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListNewsArticlesRequest([0]string{}, elemIsEscaped, w, r)
+								case "QUERY":
+									s.handleSearchNewsArticlesRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET,QUERY",
+										allowedHeaders: rn494AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'l': // Prefix: "local-articles/"
+
+							if l := len("local-articles/"); len(elem) >= l && elem[0:l] == "local-articles/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "region"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListNewsLocalArticlesRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn497AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
 					}
-					// Param: "advertiser_id"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
+
+				}
+
+			case 'p': // Prefix: "p"
+
+				if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'i': // Prefix: "i"
+
+					if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+						elem = elem[l:]
+					} else {
+						break
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
 
 					if len(elem) == 0 {
 						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/ads"
+					case 'n': // Prefix: "nterest/"
 
-						if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+						if l := len("nterest/"); len(elem) >= l && elem[0:l] == "nterest/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "boards/pins:lookup"
+
+							if l := len("boards/pins:lookup"); len(elem) >= l && elem[0:l] == "boards/pins:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupPinterestBoardPinsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn750AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'p': // Prefix: "pins"
+
+							if l := len("pins"); len(elem) >= l && elem[0:l] == "pins" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchPinterestPinsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn751AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "pin_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetPinterestPinRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn175AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupPinterestPinRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn752AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					case 'p': // Prefix: "pixia/posts"
+
+						if l := len("pixia/posts"); len(elem) >= l && elem[0:l] == "pixia/posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleListTrendingPipixiaPostsRequest([0]string{}, elemIsEscaped, w, r)
+							case "QUERY":
+								s.handleSearchPipixiaPostsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET,QUERY",
+									allowedHeaders: rn560AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetPipixiaPostRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn178AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListPipixiaPostCommentsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn498AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'r': // Prefix: "roducthunt/products"
+
+					if l := len("roducthunt/products"); len(elem) >= l && elem[0:l] == "roducthunt/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "GET":
+							s.handleListTrendingProducthuntProductsRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "GET",
+								allowedHeaders: rn562AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
 							elem = elem[l:]
 						} else {
 							break
@@ -5597,13 +11272,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "GET":
-								s.handleListMetaAdvertiserAdsRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
+								s.handleLookupProducthuntProductReviewsRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn313AllowedHeaders,
+									allowedHeaders: rn754AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5612,6 +11285,95 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupProducthuntProductRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn753AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				}
+
+			case 'q': // Prefix: "quora/"
+
+				if l := len("quora/"); len(elem) >= l && elem[0:l] == "quora/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "answers"
+
+					if l := len("answers"); len(elem) >= l && elem[0:l] == "answers" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchQuoraAnswersRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn893AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				case 'q': // Prefix: "questions"
+
+					if l := len("questions"); len(elem) >= l && elem[0:l] == "questions" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchQuoraQuestionsRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn895AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
 					}
 
 				}
@@ -5668,7 +11430,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn315AllowedHeaders,
+										allowedHeaders: rn500AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5692,7 +11454,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn488AllowedHeaders,
+										allowedHeaders: rn755AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5729,7 +11491,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn490AllowedHeaders,
+												allowedHeaders: rn757AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -5755,7 +11517,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn491AllowedHeaders,
+												allowedHeaders: rn758AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -5784,7 +11546,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn100AllowedHeaders,
+											allowedHeaders: rn180AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -5823,7 +11585,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn317AllowedHeaders,
+													allowedHeaders: rn502AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -5850,7 +11612,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn101AllowedHeaders,
+													allowedHeaders: rn181AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -5879,7 +11641,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn489AllowedHeaders,
+											allowedHeaders: rn756AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -5918,7 +11680,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn104AllowedHeaders,
+									allowedHeaders: rn184AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -5945,7 +11707,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn318AllowedHeaders,
+										allowedHeaders: rn503AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5972,7 +11734,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn319AllowedHeaders,
+									allowedHeaders: rn504AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6007,7 +11769,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn106AllowedHeaders,
+									allowedHeaders: rn186AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6046,7 +11808,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn320AllowedHeaders,
+											allowedHeaders: rn505AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6073,7 +11835,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn322AllowedHeaders,
+											allowedHeaders: rn507AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6103,7 +11865,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn323AllowedHeaders,
+								allowedHeaders: rn508AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -6138,7 +11900,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn109AllowedHeaders,
+									allowedHeaders: rn189AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6165,7 +11927,639 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn110AllowedHeaders,
+										allowedHeaders: rn190AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				}
+
+			case 's': // Prefix: "s"
+
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'h': // Prefix: "hopee/"
+
+					if l := len("hopee/"); len(elem) >= l && elem[0:l] == "hopee/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "products"
+
+						if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchShopeeProductsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn760AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupShopeeProductReviewsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn761AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupShopeeProductRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn759AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 's': // Prefix: "shops/"
+
+						if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "shop"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleGetShopeeShopRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn192AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/products"
+
+							if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListShopeeShopProductsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn509AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 't': // Prefix: "trends"
+
+						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleListShopeeTrendsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn511AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'i': // Prefix: "imilarweb/sites/"
+
+					if l := len("imilarweb/sites/"); len(elem) >= l && elem[0:l] == "imilarweb/sites/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "domain"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "GET":
+							s.handleGetSimilarwebSiteRequest([1]string{
+								args[0],
+							}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "GET",
+								allowedHeaders: rn195AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "audience"
+
+							if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleGetSimilarwebSiteAudienceRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn196AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'c': // Prefix: "competitors"
+
+							if l := len("competitors"); len(elem) >= l && elem[0:l] == "competitors" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListSimilarwebSiteCompetitorsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn513AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "oundcloud/"
+
+					if l := len("oundcloud/"); len(elem) >= l && elem[0:l] == "oundcloud/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 't': // Prefix: "tracks"
+
+						if l := len("tracks"); len(elem) >= l && elem[0:l] == "tracks" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchSoundcloudTracksRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn896AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSoundcloudTrackRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn762AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users:lookup"
+
+						if l := len("users:lookup"); len(elem) >= l && elem[0:l] == "users:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupSoundcloudUserRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn764AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'p': // Prefix: "potify/"
+
+					if l := len("potify/"); len(elem) >= l && elem[0:l] == "potify/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "artists:lookup"
+
+						if l := len("artists:lookup"); len(elem) >= l && elem[0:l] == "artists:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupSpotifyArtistRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn765AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 't': // Prefix: "tracks"
+
+						if l := len("tracks"); len(elem) >= l && elem[0:l] == "tracks" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchSpotifyTracksRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn897AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSpotifyTrackRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn767AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'u': // Prefix: "ubstack/p"
+
+					if l := len("ubstack/p"); len(elem) >= l && elem[0:l] == "ubstack/p" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'o': // Prefix: "osts"
+
+						if l := len("osts"); len(elem) >= l && elem[0:l] == "osts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSubstackPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn770AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSubstackPostRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn768AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "ublications"
+
+						if l := len("ublications"); len(elem) >= l && elem[0:l] == "ublications" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchSubstackPublicationsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn773AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts:lookup"
+
+							if l := len("/posts:lookup"); len(elem) >= l && elem[0:l] == "/posts:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSubstackPublicationPostsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn774AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupSubstackPublicationRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn772AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6219,7 +12613,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn565AllowedHeaders,
+									allowedHeaders: rn898AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6254,7 +12648,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn112AllowedHeaders,
+										allowedHeaders: rn198AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6281,7 +12675,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn324AllowedHeaders,
+											allowedHeaders: rn514AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6333,7 +12727,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn328AllowedHeaders,
+										allowedHeaders: rn518AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6346,9 +12740,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 					}
 
-				case 'e': // Prefix: "elegram/"
+				case 'e': // Prefix: "e"
 
-					if l := len("elegram/"); len(elem) >= l && elem[0:l] == "elegram/" {
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -6358,59 +12752,45 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'c': // Prefix: "channels/"
+					case 'l': // Prefix: "legram/"
 
-						if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
+						if l := len("legram/"); len(elem) >= l && elem[0:l] == "legram/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "username"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
 						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleGetTelegramChannelRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn115AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/messages"
+						case 'c': // Prefix: "channels/"
 
-							if l := len("/messages"); len(elem) >= l && elem[0:l] == "/messages" {
+							if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
+							// Param: "username"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
 							if len(elem) == 0 {
 								switch r.Method {
 								case "GET":
-									s.handleListTelegramChannelMessagesRequest([1]string{
+									s.handleGetTelegramChannelRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn329AllowedHeaders,
+										allowedHeaders: rn201AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6419,35 +12799,274 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case '/': // Prefix: "/messages"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("/messages"); len(elem) >= l && elem[0:l] == "/messages" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "message_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleListTelegramChannelMessagesRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn519AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "message_id"
+									// Leaf parameter, slashes are prohibited
+									idx := strings.IndexByte(elem, '/')
+									if idx >= 0 {
+										break
+									}
+									args[1] = elem
+									elem = ""
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleGetTelegramMessageRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn203AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
+
+						case 'm': // Prefix: "messages:lookup"
+
+							if l := len("messages:lookup"); len(elem) >= l && elem[0:l] == "messages:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupTelegramMessageRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn776AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'm': // Prefix: "mu/products"
+
+						if l := len("mu/products"); len(elem) >= l && elem[0:l] == "mu/products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchTemuProductsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn899AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupTemuProductRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn778AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'h': // Prefix: "hreads/"
+
+					if l := len("hreads/"); len(elem) >= l && elem[0:l] == "hreads/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchThreadsPostsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn779AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "comments:lookup"
+								origElem := elem
+								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+									elem = elem[l:]
+								} else {
 									break
 								}
-								args[1] = elem
-								elem = ""
 
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
 									case "GET":
-										s.handleGetTelegramMessageRequest([2]string{
+										s.handleLookupThreadsPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn781AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleGetThreadsPostRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn205AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListThreadsPostCommentsRequest([1]string{
 											args[0],
-											args[1],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn117AllowedHeaders,
+											allowedHeaders: rn520AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6458,31 +13077,252 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 							}
 
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupThreadsPostRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn780AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
 						}
 
-					case 'm': // Prefix: "messages:lookup"
+					case 't': // Prefix: "t"
 
-						if l := len("messages:lookup"); len(elem) >= l && elem[0:l] == "messages:lookup" {
+						if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
+							break
+						}
+						switch elem[0] {
+						case 'o': // Prefix: "opics/"
+
+							if l := len("opics/"); len(elem) >= l && elem[0:l] == "opics/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "name"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListThreadsTopicPostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn524AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'r': // Prefix: "rends"
+
+							if l := len("rends"); len(elem) >= l && elem[0:l] == "rends" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListThreadsTrendsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn526AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "users"
+
+						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
 							switch r.Method {
-							case "GET":
-								s.handleLookupTelegramMessageRequest([0]string{}, elemIsEscaped, w, r)
+							case "QUERY":
+								s.handleSearchThreadsUsersRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn493AllowedHeaders,
+									allowedMethods: "QUERY",
+									allowedHeaders: rn782AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
 							}
 
 							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'p': // Prefix: "posts:lookup"
+								origElem := elem
+								if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupThreadsUserPostsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn784AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "user_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListThreadsUserPostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn529AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupThreadsUserRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn783AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
 						}
 
 					}
@@ -6515,7 +13355,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn566AllowedHeaders,
+									allowedHeaders: rn900AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6539,7 +13379,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn567AllowedHeaders,
+									allowedHeaders: rn901AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6575,7 +13415,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn119AllowedHeaders,
+										allowedHeaders: rn207AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6625,7 +13465,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn336AllowedHeaders,
+										allowedHeaders: rn536AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6687,7 +13527,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn340AllowedHeaders,
+											allowedHeaders: rn540AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6714,7 +13554,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn346AllowedHeaders,
+										allowedHeaders: rn546AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6750,7 +13590,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn122AllowedHeaders,
+										allowedHeaders: rn210AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6788,7 +13628,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn494AllowedHeaders,
+										allowedHeaders: rn785AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -6823,7 +13663,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn124AllowedHeaders,
+											allowedHeaders: rn212AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6850,7 +13690,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn341AllowedHeaders,
+												allowedHeaders: rn541AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -6877,7 +13717,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn495AllowedHeaders,
+											allowedHeaders: rn786AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6927,7 +13767,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn345AllowedHeaders,
+											allowedHeaders: rn545AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6955,7 +13795,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn568AllowedHeaders,
+									allowedHeaders: rn902AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -6992,7 +13832,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn496AllowedHeaders,
+											allowedHeaders: rn787AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -7021,7 +13861,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn126AllowedHeaders,
+										allowedHeaders: rn214AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7060,7 +13900,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn347AllowedHeaders,
+												allowedHeaders: rn547AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7087,7 +13927,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn349AllowedHeaders,
+												allowedHeaders: rn549AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7117,7 +13957,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn497AllowedHeaders,
+									allowedHeaders: rn788AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -7154,7 +13994,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn499AllowedHeaders,
+											allowedHeaders: rn790AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -7183,7 +14023,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn128AllowedHeaders,
+										allowedHeaders: rn216AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7221,7 +14061,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn350AllowedHeaders,
+												allowedHeaders: rn550AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7270,7 +14110,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn333AllowedHeaders,
+														allowedHeaders: rn533AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -7301,7 +14141,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn129AllowedHeaders,
+												allowedHeaders: rn217AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7330,7 +14170,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn498AllowedHeaders,
+										allowedHeaders: rn789AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7394,7 +14234,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn131AllowedHeaders,
+										allowedHeaders: rn219AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7419,7 +14259,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn501AllowedHeaders,
+										allowedHeaders: rn792AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7458,7 +14298,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn502AllowedHeaders,
+										allowedHeaders: rn793AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7500,7 +14340,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn353AllowedHeaders,
+										allowedHeaders: rn553AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7527,7 +14367,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn354AllowedHeaders,
+									allowedHeaders: rn554AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -7575,7 +14415,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn134AllowedHeaders,
+										allowedHeaders: rn222AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7600,7 +14440,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn504AllowedHeaders,
+										allowedHeaders: rn795AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7650,7 +14490,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn136AllowedHeaders,
+										allowedHeaders: rn224AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7675,7 +14515,161 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn506AllowedHeaders,
+										allowedHeaders: rn797AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					}
+
+				case 'r': // Prefix: "r"
+
+					if l := len("r"); len(elem) >= l && elem[0:l] == "r" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "ipadvisor/places"
+
+						if l := len("ipadvisor/places"); len(elem) >= l && elem[0:l] == "ipadvisor/places" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchTripadvisorPlacesRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn800AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupTripadvisorPlaceReviewsRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn801AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleLookupTripadvisorPlaceRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn799AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
+					case 'u': // Prefix: "ustpilot/companies/"
+
+						if l := len("ustpilot/companies/"); len(elem) >= l && elem[0:l] == "ustpilot/companies/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleGetTrustpilotCompanyRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn226AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews"
+
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleListTrustpilotCompanyReviewsRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn563AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7715,7 +14709,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn138AllowedHeaders,
+								allowedHeaders: rn228AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -7726,9 +14720,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'w': // Prefix: "we"
+			case 'w': // Prefix: "w"
 
-				if l := len("we"); len(elem) >= l && elem[0:l] == "we" {
+				if l := len("w"); len(elem) >= l && elem[0:l] == "w" {
 					elem = elem[l:]
 				} else {
 					break
@@ -7738,9 +14732,85 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "chat"
+				case 'a': // Prefix: "almart/products"
 
-					if l := len("chat"); len(elem) >= l && elem[0:l] == "chat" {
+					if l := len("almart/products"); len(elem) >= l && elem[0:l] == "almart/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchWalmartProductsRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn804AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupWalmartProductReviewsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn805AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupWalmartProductRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn803AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'e': // Prefix: "e"
+
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -7750,9 +14820,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case '-': // Prefix: "-"
+					case 'c': // Prefix: "chat"
 
-						if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
+						if l := len("chat"); len(elem) >= l && elem[0:l] == "chat" {
 							elem = elem[l:]
 						} else {
 							break
@@ -7762,9 +14832,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "channels/"
+						case '-': // Prefix: "-"
 
-							if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
+							if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
 								elem = elem[l:]
 							} else {
 								break
@@ -7774,9 +14844,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
-							case 'b': // Prefix: "backup/"
+							case 'c': // Prefix: "channels/"
 
-								if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
+								if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
 									elem = elem[l:]
 								} else {
 									break
@@ -7786,15 +14856,118 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 								switch elem[0] {
-								case 'u': // Prefix: "users/"
+								case 'b': // Prefix: "backup/"
 
-									if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+									if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "user_id"
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'u': // Prefix: "users/"
+
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleGetWechatChannelsBackupUserRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn231AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListWechatChannelsBackupUserVideosRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn564AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "QUERY":
+												s.handleSearchWechatChannelsBackupVideosRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "QUERY",
+													allowedHeaders: rn906AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								case 'c': // Prefix: "collections/"
+
+									if l := len("collections/"); len(elem) >= l && elem[0:l] == "collections/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "collection_id"
 									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
 									if idx < 0 {
@@ -7804,21 +14977,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									elem = elem[idx:]
 
 									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleGetWechatChannelsBackupUserRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn141AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
+										break
 									}
 									switch elem[0] {
 									case '/': // Prefix: "/videos"
@@ -7833,13 +14992,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "GET":
-												s.handleListWechatChannelsBackupUserVideosRequest([1]string{
+												s.handleListWechatChannelsCollectionVideosRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn355AllowedHeaders,
+													allowedHeaders: rn567AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -7850,591 +15009,95 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
-								case 'v': // Prefix: "videos"
+								case 'l': // Prefix: "live/"
 
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+									if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "QUERY":
-											s.handleSearchWechatChannelsBackupVideosRequest([0]string{}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "QUERY",
-												allowedHeaders: rn572AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							case 'c': // Prefix: "collections/"
-
-								if l := len("collections/"); len(elem) >= l && elem[0:l] == "collections/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "collection_id"
-								// Match until "/"
-								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
-								}
-								args[0] = elem[:idx]
-								elem = elem[idx:]
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/videos"
-
-									if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-										elem = elem[l:]
-									} else {
 										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListWechatChannelsCollectionVideosRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn358AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							case 'l': // Prefix: "live/"
-
-								if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'r': // Prefix: "rooms/"
-
-									if l := len("rooms/"); len(elem) >= l && elem[0:l] == "rooms/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "room_id"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[0] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetWechatChannelsLiveRoomRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn143AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'u': // Prefix: "users/"
-
-									if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "user_id"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[0] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetWechatChannelsLiveUserRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn146AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							case 'u': // Prefix: "users"
-
-								if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "QUERY":
-										s.handleSearchWechatChannelsUsersRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "QUERY",
-											allowedHeaders: rn573AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "user_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleGetWechatChannelsUserRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn148AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case 'r': // Prefix: "rooms/"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("rooms/"); len(elem) >= l && elem[0:l] == "rooms/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "room_id"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
-										switch elem[0] {
-										case 'c': // Prefix: "collections"
+										args[0] = elem
+										elem = ""
 
-											if l := len("collections"); len(elem) >= l && elem[0:l] == "collections" {
-												elem = elem[l:]
-											} else {
-												break
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetWechatChannelsLiveRoomRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn233AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
 											}
 
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleListWechatChannelsUserCollectionsRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn362AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'l': // Prefix: "live-replays"
-
-											if l := len("live-replays"); len(elem) >= l && elem[0:l] == "live-replays" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleListWechatChannelsUserLiveReplaysRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn364AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'v': // Prefix: "videos"
-
-											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleListWechatChannelsUserVideosRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn365AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
+											return
 										}
 
-									}
+									case 'u': // Prefix: "users/"
 
-								}
-
-							case 'v': // Prefix: "videos"
-
-								if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "QUERY":
-										s.handleSearchWechatChannelsVideosRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "QUERY",
-											allowedHeaders: rn507AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "video_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleGetWechatChannelsVideoRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn8AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "user_id"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
-										switch elem[0] {
-										case 'c': // Prefix: "comments"
+										args[0] = elem
+										elem = ""
 
-											if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
-												elem = elem[l:]
-											} else {
-												break
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetWechatChannelsLiveUserRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn236AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
 											}
 
-											if len(elem) == 0 {
-												switch r.Method {
-												case "GET":
-													s.handleListWechatChannelsVideoCommentsRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn366AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-											switch elem[0] {
-											case '/': // Prefix: "/"
-
-												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												// Param: "comment_id"
-												// Match until "/"
-												idx := strings.IndexByte(elem, '/')
-												if idx < 0 {
-													idx = len(elem)
-												}
-												args[1] = elem[:idx]
-												elem = elem[idx:]
-
-												if len(elem) == 0 {
-													break
-												}
-												switch elem[0] {
-												case '/': // Prefix: "/replies"
-
-													if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-														elem = elem[l:]
-													} else {
-														break
-													}
-
-													if len(elem) == 0 {
-														// Leaf node.
-														switch r.Method {
-														case "GET":
-															s.handleListWechatChannelsCommentRepliesRequest([2]string{
-																args[0],
-																args[1],
-															}, elemIsEscaped, w, r)
-														default:
-															s.notAllowed(w, r, notAllowedParams{
-																allowedMethods: "GET",
-																allowedHeaders: rn361AllowedHeaders,
-																acceptPost:     "",
-																acceptPatch:    "",
-															})
-														}
-
-														return
-													}
-
-												}
-
-											}
-
-										case 'm': // Prefix: "metrics"
-
-											if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleGetWechatChannelsVideoMetricsRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn150AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 's': // Prefix: "share-links"
-
-											if l := len("share-links"); len(elem) >= l && elem[0:l] == "share-links" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleCreateWechatChannelsVideoShareLinkRequest([1]string{
-														args[0],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn9AllowedHeaders,
-														acceptPost:     "application/json",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
+											return
 										}
 
 									}
 
-								case ':': // Prefix: ":lookup"
+								case 'u': // Prefix: "users"
 
-									if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleLookupWechatChannelsVideoRequest([0]string{}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn508AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'm': // Prefix: "mp/"
-
-							if l := len("mp/"); len(elem) >= l && elem[0:l] == "mp/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'a': // Prefix: "a"
-
-								if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'c': // Prefix: "ccounts"
-
-									if l := len("ccounts"); len(elem) >= l && elem[0:l] == "ccounts" {
+									if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 										elem = elem[l:]
 									} else {
 										break
@@ -8443,11 +15106,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									if len(elem) == 0 {
 										switch r.Method {
 										case "QUERY":
-											s.handleSearchWechatMpAccountsRequest([0]string{}, elemIsEscaped, w, r)
+											s.handleSearchWechatChannelsUsersRequest([0]string{}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "QUERY",
-												allowedHeaders: rn575AllowedHeaders,
+												allowedHeaders: rn907AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8464,7 +15127,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 
-										// Param: "account_id"
+										// Param: "user_id"
 										// Match until "/"
 										idx := strings.IndexByte(elem, '/')
 										if idx < 0 {
@@ -8476,13 +15139,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										if len(elem) == 0 {
 											switch r.Method {
 											case "GET":
-												s.handleGetWechatMpAccountRequest([1]string{
+												s.handleGetWechatChannelsUserRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn157AllowedHeaders,
+													allowedHeaders: rn238AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -8503,9 +15166,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												break
 											}
 											switch elem[0] {
-											case 'a': // Prefix: "articles"
+											case 'c': // Prefix: "collections"
 
-												if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+												if l := len("collections"); len(elem) >= l && elem[0:l] == "collections" {
 													elem = elem[l:]
 												} else {
 													break
@@ -8515,13 +15178,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													// Leaf node.
 													switch r.Method {
 													case "GET":
-														s.handleListWechatMpAccountArticlesRequest([1]string{
+														s.handleListWechatChannelsUserCollectionsRequest([1]string{
 															args[0],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn368AllowedHeaders,
+															allowedHeaders: rn571AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -8530,9 +15193,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													return
 												}
 
-											case 'o': // Prefix: "owner"
+											case 'l': // Prefix: "live-replays"
 
-												if l := len("owner"); len(elem) >= l && elem[0:l] == "owner" {
+												if l := len("live-replays"); len(elem) >= l && elem[0:l] == "live-replays" {
 													elem = elem[l:]
 												} else {
 													break
@@ -8542,13 +15205,40 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													// Leaf node.
 													switch r.Method {
 													case "GET":
-														s.handleGetWechatMpAccountOwnerRequest([1]string{
+														s.handleListWechatChannelsUserLiveReplaysRequest([1]string{
 															args[0],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn158AllowedHeaders,
+															allowedHeaders: rn573AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'v': // Prefix: "videos"
+
+												if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleListWechatChannelsUserVideosRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn574AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -8563,16 +15253,28 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
-								case 'r': // Prefix: "rticles"
+								case 'v': // Prefix: "videos"
 
-									if l := len("rticles"); len(elem) >= l && elem[0:l] == "rticles" {
+									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										break
+										switch r.Method {
+										case "QUERY":
+											s.handleSearchWechatChannelsVideosRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "QUERY",
+												allowedHeaders: rn806AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
 									}
 									switch elem[0] {
 									case '/': // Prefix: "/"
@@ -8583,58 +15285,178 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 
+										// Param: "video_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
 										if len(elem) == 0 {
-											break
+											switch r.Method {
+											case "GET":
+												s.handleGetWechatChannelsVideoRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn8AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
 										}
 										switch elem[0] {
-										case 'c': // Prefix: "comments:lookup"
+										case '/': // Prefix: "/"
 
-											if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleLookupWechatMpArticleCommentsRequest([0]string{}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn512AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'm': // Prefix: "metrics:lookup"
-
-											if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
-												elem = elem[l:]
-											} else {
 												break
 											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments"
 
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "GET":
-													s.handleLookupWechatMpArticleMetricsRequest([0]string{}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "GET",
-														allowedHeaders: rn514AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
+												if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+													elem = elem[l:]
+												} else {
+													break
 												}
 
-												return
+												if len(elem) == 0 {
+													switch r.Method {
+													case "GET":
+														s.handleListWechatChannelsVideoCommentsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn575AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													// Param: "comment_id"
+													// Match until "/"
+													idx := strings.IndexByte(elem, '/')
+													if idx < 0 {
+														idx = len(elem)
+													}
+													args[1] = elem[:idx]
+													elem = elem[idx:]
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/replies"
+
+														if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "GET":
+																s.handleListWechatChannelsCommentRepliesRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET",
+																	allowedHeaders: rn570AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													}
+
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleGetWechatChannelsVideoMetricsRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn240AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 's': // Prefix: "share-links"
+
+												if l := len("share-links"); len(elem) >= l && elem[0:l] == "share-links" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleCreateWechatChannelsVideoShareLinkRequest([1]string{
+															args[0],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn9AllowedHeaders,
+															acceptPost:     "application/json",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
 											}
 
 										}
@@ -8651,11 +15473,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "GET":
-												s.handleLookupWechatMpArticleRequest([0]string{}, elemIsEscaped, w, r)
+												s.handleLookupWechatChannelsVideoRequest([0]string{}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn510AllowedHeaders,
+													allowedHeaders: rn807AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -8668,15 +15490,391 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								}
 
-							case 'c': // Prefix: "comments/"
+							case 'm': // Prefix: "mp/"
 
-								if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
+								if l := len("mp/"); len(elem) >= l && elem[0:l] == "mp/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "comment_id"
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'a': // Prefix: "a"
+
+									if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "ccounts"
+
+										if l := len("ccounts"); len(elem) >= l && elem[0:l] == "ccounts" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "QUERY":
+												s.handleSearchWechatMpAccountsRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "QUERY",
+													allowedHeaders: rn909AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "account_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[0] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												switch r.Method {
+												case "GET":
+													s.handleGetWechatMpAccountRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn247AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
+
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													break
+												}
+												switch elem[0] {
+												case 'a': // Prefix: "articles"
+
+													if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														// Leaf node.
+														switch r.Method {
+														case "GET":
+															s.handleListWechatMpAccountArticlesRequest([1]string{
+																args[0],
+															}, elemIsEscaped, w, r)
+														default:
+															s.notAllowed(w, r, notAllowedParams{
+																allowedMethods: "GET",
+																allowedHeaders: rn577AllowedHeaders,
+																acceptPost:     "",
+																acceptPatch:    "",
+															})
+														}
+
+														return
+													}
+
+												case 'o': // Prefix: "owner"
+
+													if l := len("owner"); len(elem) >= l && elem[0:l] == "owner" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														// Leaf node.
+														switch r.Method {
+														case "GET":
+															s.handleGetWechatMpAccountOwnerRequest([1]string{
+																args[0],
+															}, elemIsEscaped, w, r)
+														default:
+															s.notAllowed(w, r, notAllowedParams{
+																allowedMethods: "GET",
+																allowedHeaders: rn248AllowedHeaders,
+																acceptPost:     "",
+																acceptPatch:    "",
+															})
+														}
+
+														return
+													}
+
+												}
+
+											}
+
+										}
+
+									case 'r': // Prefix: "rticles"
+
+										if l := len("rticles"); len(elem) >= l && elem[0:l] == "rticles" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments:lookup"
+
+												if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleLookupWechatMpArticleCommentsRequest([0]string{}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn811AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'm': // Prefix: "metrics:lookup"
+
+												if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "GET":
+														s.handleLookupWechatMpArticleMetricsRequest([0]string{}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "GET",
+															allowedHeaders: rn813AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleLookupWechatMpArticleRequest([0]string{}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn809AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case 'c': // Prefix: "comments/"
+
+									if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "comment_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/replies"
+
+										if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListWechatMpCommentRepliesRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn581AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							}
+
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "accounts"
+
+								if l := len("accounts"); len(elem) >= l && elem[0:l] == "accounts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleSearchWechatAccountsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn903AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'b': // Prefix: "backup/posts"
+
+								if l := len("backup/posts"); len(elem) >= l && elem[0:l] == "backup/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleSearchWechatBackupPostsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn904AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'i': // Prefix: "index/keywords/"
+
+								if l := len("index/keywords/"); len(elem) >= l && elem[0:l] == "index/keywords/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "keyword"
 								// Match until "/"
 								idx := strings.IndexByte(elem, '/')
 								if idx < 0 {
@@ -8689,9 +15887,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 								switch elem[0] {
-								case '/': // Prefix: "/replies"
+								case '/': // Prefix: "/history"
 
-									if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+									if l := len("/history"); len(elem) >= l && elem[0:l] == "/history" {
 										elem = elem[l:]
 									} else {
 										break
@@ -8701,13 +15899,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "GET":
-											s.handleListWechatMpCommentRepliesRequest([1]string{
+											s.handleGetWechatIndexKeywordsHistoryRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn372AllowedHeaders,
+												allowedHeaders: rn244AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8718,13 +15916,113 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								}
 
+							case 'k': // Prefix: "keywords/"
+
+								if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "keyword"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/related-keywords"
+
+									if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListWechatRelatedKeywordsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn585AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							case 'm': // Prefix: "miniprograms"
+
+								if l := len("miniprograms"); len(elem) >= l && elem[0:l] == "miniprograms" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleSearchWechatMiniprogramsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn908AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'p': // Prefix: "posts"
+
+								if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "QUERY":
+										s.handleSearchWechatPostsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "QUERY",
+											allowedHeaders: rn910AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
 							}
 
 						}
 
-					case '/': // Prefix: "/"
+					case 'i': // Prefix: "ibo/"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("ibo/"); len(elem) >= l && elem[0:l] == "ibo/" {
 							elem = elem[l:]
 						} else {
 							break
@@ -8734,9 +16032,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 						switch elem[0] {
-						case 'a': // Prefix: "accounts"
+						case 'b': // Prefix: "backup/trends"
 
-							if l := len("accounts"); len(elem) >= l && elem[0:l] == "accounts" {
+							if l := len("backup/trends"); len(elem) >= l && elem[0:l] == "backup/trends" {
 								elem = elem[l:]
 							} else {
 								break
@@ -8745,12 +16043,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch r.Method {
-								case "QUERY":
-									s.handleSearchWechatAccountsRequest([0]string{}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleListWeiboBackupTrendsRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn569AllowedHeaders,
+										allowedMethods: "GET",
+										allowedHeaders: rn586AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -8759,40 +16057,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 
-						case 'b': // Prefix: "backup/posts"
+						case 'c': // Prefix: "comments/"
 
-							if l := len("backup/posts"); len(elem) >= l && elem[0:l] == "backup/posts" {
+							if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "QUERY":
-									s.handleSearchWechatBackupPostsRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn570AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'i': // Prefix: "index/keywords/"
-
-							if l := len("index/keywords/"); len(elem) >= l && elem[0:l] == "index/keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "keyword"
+							// Param: "comment_id"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -8805,9 +16078,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/history"
+							case '/': // Prefix: "/replies"
 
-								if l := len("/history"); len(elem) >= l && elem[0:l] == "/history" {
+								if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
 									elem = elem[l:]
 								} else {
 									break
@@ -8817,13 +16090,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "GET":
-										s.handleGetWechatIndexKeywordsHistoryRequest([1]string{
+										s.handleListWeiboCommentRepliesRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn154AllowedHeaders,
+											allowedHeaders: rn589AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -8832,81 +16105,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							}
-
-						case 'k': // Prefix: "keywords/"
-
-							if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "keyword"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/related-keywords"
-
-								if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleListWechatRelatedKeywordsRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn376AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						case 'm': // Prefix: "miniprograms"
-
-							if l := len("miniprograms"); len(elem) >= l && elem[0:l] == "miniprograms" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "QUERY":
-									s.handleSearchWechatMiniprogramsRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn574AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
 							}
 
 						case 'p': // Prefix: "posts"
@@ -8918,221 +16116,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							}
 
 							if len(elem) == 0 {
-								// Leaf node.
 								switch r.Method {
 								case "QUERY":
-									s.handleSearchWechatPostsRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleSearchWeiboPostsRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn576AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					}
-
-				case 'i': // Prefix: "ibo/"
-
-					if l := len("ibo/"); len(elem) >= l && elem[0:l] == "ibo/" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'b': // Prefix: "backup/trends"
-
-						if l := len("backup/trends"); len(elem) >= l && elem[0:l] == "backup/trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleListWeiboBackupTrendsRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn377AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case 'c': // Prefix: "comments/"
-
-						if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "comment_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/replies"
-
-							if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleListWeiboCommentRepliesRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn380AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case 'p': // Prefix: "posts"
-
-						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch r.Method {
-							case "QUERY":
-								s.handleSearchWeiboPostsRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "QUERY",
-									allowedHeaders: rn515AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'c': // Prefix: "comments:lookup"
-								origElem := elem
-								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupWeiboPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn517AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							case 'l': // Prefix: "likers:lookup"
-								origElem := elem
-								if l := len("likers:lookup"); len(elem) >= l && elem[0:l] == "likers:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupWeiboPostLikersRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn518AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "post_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleGetWeiboPostRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn161AllowedHeaders,
+										allowedHeaders: rn814AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9153,9 +16143,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 								switch elem[0] {
-								case 'c': // Prefix: "comments"
-
-									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								case 'c': // Prefix: "comments:lookup"
+									origElem := elem
+									if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
 										elem = elem[l:]
 									} else {
 										break
@@ -9165,13 +16155,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "GET":
-											s.handleListWeiboPostCommentsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
+											s.handleLookupWeiboPostCommentsRequest([0]string{}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn381AllowedHeaders,
+												allowedHeaders: rn816AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -9180,9 +16168,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										return
 									}
 
-								case 'l': // Prefix: "likers"
-
-									if l := len("likers"); len(elem) >= l && elem[0:l] == "likers" {
+									elem = origElem
+								case 'l': // Prefix: "likers:lookup"
+									origElem := elem
+									if l := len("likers:lookup"); len(elem) >= l && elem[0:l] == "likers:lookup" {
 										elem = elem[l:]
 									} else {
 										break
@@ -9192,28 +16181,148 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "GET":
-											s.handleListWeiboPostLikersRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
+											s.handleLookupWeiboPostLikersRequest([0]string{}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn383AllowedHeaders,
+												allowedHeaders: rn817AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
 										}
 
 										return
+									}
+
+									elem = origElem
+								}
+								// Param: "post_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetWeiboPostRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn251AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListWeiboPostCommentsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn590AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'l': // Prefix: "likers"
+
+										if l := len("likers"); len(elem) >= l && elem[0:l] == "likers" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListWeiboPostLikersRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn592AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
 									}
 
 								}
 
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupWeiboPostRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn815AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
 							}
 
-						case ':': // Prefix: ":lookup"
+						case 't': // Prefix: "trends"
 
-							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
 								elem = elem[l:]
 							} else {
 								break
@@ -9223,11 +16332,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "GET":
-									s.handleLookupWeiboPostRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleListWeiboTrendsRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn516AllowedHeaders,
+										allowedHeaders: rn593AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9236,84 +16345,22 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 
-						}
+						case 'u': // Prefix: "users"
 
-					case 't': // Prefix: "trends"
-
-						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleListWeiboTrendsRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn384AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case 'u': // Prefix: "users"
-
-						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch r.Method {
-							case "QUERY":
-								s.handleSearchWeiboUsersRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "QUERY",
-									allowedHeaders: rn577AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch r.Method {
-								case "GET":
-									s.handleGetWeiboUserRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
+								case "QUERY":
+									s.handleSearchWeiboUsersRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn164AllowedHeaders,
+										allowedMethods: "QUERY",
+										allowedHeaders: rn911AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9330,62 +16377,99 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 
+								// Param: "user_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									break
+									switch r.Method {
+									case "GET":
+										s.handleGetWeiboUserRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn254AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
 								}
 								switch elem[0] {
-								case 'f': // Prefix: "followers"
+								case '/': // Prefix: "/"
 
-									if l := len("followers"); len(elem) >= l && elem[0:l] == "followers" {
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListWeiboUserFollowersRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn385AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'p': // Prefix: "posts"
-
-									if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-										elem = elem[l:]
-									} else {
 										break
 									}
+									switch elem[0] {
+									case 'f': // Prefix: "followers"
 
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListWeiboUserPostsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn387AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
+										if l := len("followers"); len(elem) >= l && elem[0:l] == "followers" {
+											elem = elem[l:]
+										} else {
+											break
 										}
 
-										return
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListWeiboUserFollowersRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn594AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'p': // Prefix: "posts"
+
+										if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListWeiboUserPostsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn596AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
 									}
 
 								}
@@ -9448,7 +16532,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn167AllowedHeaders,
+									allowedHeaders: rn257AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -9487,7 +16571,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn388AllowedHeaders,
+											allowedHeaders: rn597AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9514,7 +16598,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn390AllowedHeaders,
+											allowedHeaders: rn599AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9578,7 +16662,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn393AllowedHeaders,
+											allowedHeaders: rn602AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9605,7 +16689,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn395AllowedHeaders,
+											allowedHeaders: rn604AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9632,7 +16716,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn396AllowedHeaders,
+											allowedHeaders: rn605AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9660,7 +16744,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn519AllowedHeaders,
+									allowedHeaders: rn818AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -9695,7 +16779,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn169AllowedHeaders,
+										allowedHeaders: rn259AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9734,7 +16818,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn170AllowedHeaders,
+												allowedHeaders: rn260AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -9761,7 +16845,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn398AllowedHeaders,
+												allowedHeaders: rn607AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -9800,7 +16884,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn399AllowedHeaders,
+													allowedHeaders: rn608AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9827,7 +16911,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn401AllowedHeaders,
+													allowedHeaders: rn610AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9858,7 +16942,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn520AllowedHeaders,
+										allowedHeaders: rn819AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9920,7 +17004,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn404AllowedHeaders,
+											allowedHeaders: rn613AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9947,7 +17031,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn406AllowedHeaders,
+										allowedHeaders: rn615AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -9973,7 +17057,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn171AllowedHeaders,
+									allowedHeaders: rn261AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -10008,7 +17092,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn173AllowedHeaders,
+										allowedHeaders: rn263AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -10059,7 +17143,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn407AllowedHeaders,
+													allowedHeaders: rn616AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10086,7 +17170,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn409AllowedHeaders,
+													allowedHeaders: rn618AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10115,7 +17199,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn411AllowedHeaders,
+												allowedHeaders: rn620AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10142,7 +17226,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn412AllowedHeaders,
+												allowedHeaders: rn621AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10208,7 +17292,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn522AllowedHeaders,
+											allowedHeaders: rn821AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -10262,7 +17346,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn578AllowedHeaders,
+										allowedHeaders: rn912AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -10298,7 +17382,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn176AllowedHeaders,
+											allowedHeaders: rn266AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -10337,7 +17421,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "QUERY",
-											allowedHeaders: rn579AllowedHeaders,
+											allowedHeaders: rn913AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -10385,7 +17469,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn420AllowedHeaders,
+												allowedHeaders: rn629AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10411,7 +17495,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "QUERY",
-											allowedHeaders: rn523AllowedHeaders,
+											allowedHeaders: rn822AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -10446,7 +17530,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn179AllowedHeaders,
+												allowedHeaders: rn269AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10472,7 +17556,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn416AllowedHeaders,
+													allowedHeaders: rn625AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10521,7 +17605,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn415AllowedHeaders,
+															allowedHeaders: rn624AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10552,7 +17636,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn524AllowedHeaders,
+												allowedHeaders: rn823AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10590,7 +17674,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "QUERY",
-												allowedHeaders: rn580AllowedHeaders,
+												allowedHeaders: rn914AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10625,7 +17709,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn182AllowedHeaders,
+													allowedHeaders: rn272AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -10664,7 +17748,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn183AllowedHeaders,
+															allowedHeaders: rn273AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10703,7 +17787,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														default:
 															s.notAllowed(w, r, notAllowedParams{
 																allowedMethods: "GET",
-																allowedHeaders: rn185AllowedHeaders,
+																allowedHeaders: rn275AllowedHeaders,
 																acceptPost:     "",
 																acceptPatch:    "",
 															})
@@ -10730,7 +17814,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														default:
 															s.notAllowed(w, r, notAllowedParams{
 																allowedMethods: "GET",
-																allowedHeaders: rn187AllowedHeaders,
+																allowedHeaders: rn277AllowedHeaders,
 																acceptPost:     "",
 																acceptPatch:    "",
 															})
@@ -10771,7 +17855,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														default:
 															s.notAllowed(w, r, notAllowedParams{
 																allowedMethods: "GET",
-																allowedHeaders: rn188AllowedHeaders,
+																allowedHeaders: rn278AllowedHeaders,
 																acceptPost:     "",
 																acceptPatch:    "",
 															})
@@ -10798,7 +17882,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														default:
 															s.notAllowed(w, r, notAllowedParams{
 																allowedMethods: "GET",
-																allowedHeaders: rn190AllowedHeaders,
+																allowedHeaders: rn280AllowedHeaders,
 																acceptPost:     "",
 																acceptPatch:    "",
 															})
@@ -10827,7 +17911,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn191AllowedHeaders,
+															allowedHeaders: rn281AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10854,7 +17938,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn417AllowedHeaders,
+															allowedHeaders: rn626AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10881,7 +17965,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn421AllowedHeaders,
+															allowedHeaders: rn630AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10947,7 +18031,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn195AllowedHeaders,
+														allowedHeaders: rn285AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10974,7 +18058,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn423AllowedHeaders,
+														allowedHeaders: rn632AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -11002,7 +18086,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn426AllowedHeaders,
+												allowedHeaders: rn635AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11038,7 +18122,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn197AllowedHeaders,
+													allowedHeaders: rn287AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -11066,7 +18150,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "QUERY",
-											allowedHeaders: rn581AllowedHeaders,
+											allowedHeaders: rn915AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11101,7 +18185,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn199AllowedHeaders,
+												allowedHeaders: rn289AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11128,7 +18212,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn424AllowedHeaders,
+													allowedHeaders: rn633AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -11179,7 +18263,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn201AllowedHeaders,
+												allowedHeaders: rn291AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11206,7 +18290,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn425AllowedHeaders,
+													allowedHeaders: rn634AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -11233,7 +18317,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn428AllowedHeaders,
+												allowedHeaders: rn637AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11259,7 +18343,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "QUERY",
-											allowedHeaders: rn525AllowedHeaders,
+											allowedHeaders: rn824AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11294,7 +18378,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn203AllowedHeaders,
+												allowedHeaders: rn293AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11321,7 +18405,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET",
-													allowedHeaders: rn429AllowedHeaders,
+													allowedHeaders: rn638AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -11348,7 +18432,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn526AllowedHeaders,
+												allowedHeaders: rn825AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11398,7 +18482,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn205AllowedHeaders,
+												allowedHeaders: rn295AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11423,7 +18507,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn528AllowedHeaders,
+												allowedHeaders: rn827AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11490,7 +18574,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn531AllowedHeaders,
+												allowedHeaders: rn830AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11519,7 +18603,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn208AllowedHeaders,
+											allowedHeaders: rn298AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11546,7 +18630,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn430AllowedHeaders,
+												allowedHeaders: rn639AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11573,7 +18657,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn530AllowedHeaders,
+											allowedHeaders: rn829AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11599,7 +18683,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "QUERY",
-										allowedHeaders: rn532AllowedHeaders,
+										allowedHeaders: rn831AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -11636,7 +18720,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn534AllowedHeaders,
+												allowedHeaders: rn833AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11665,7 +18749,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn211AllowedHeaders,
+											allowedHeaders: rn301AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11692,7 +18776,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn431AllowedHeaders,
+												allowedHeaders: rn640AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11719,7 +18803,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn533AllowedHeaders,
+											allowedHeaders: rn832AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -11736,9 +18820,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'y': // Prefix: "youtube/"
+			case 'y': // Prefix: "y"
 
-				if l := len("youtube/"); len(elem) >= l && elem[0:l] == "youtube/" {
+				if l := len("y"); len(elem) >= l && elem[0:l] == "y" {
 					elem = elem[l:]
 				} else {
 					break
@@ -11748,9 +18832,85 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "c"
+				case 'e': // Prefix: "elp/places"
 
-					if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+					if l := len("elp/places"); len(elem) >= l && elem[0:l] == "elp/places" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "QUERY":
+							s.handleSearchYelpPlacesRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "QUERY",
+								allowedHeaders: rn835AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupYelpPlaceReviewsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn836AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleLookupYelpPlaceRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn834AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'i': // Prefix: "iche/"
+
+					if l := len("iche/"); len(elem) >= l && elem[0:l] == "iche/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -11760,9 +18920,70 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case 'h': // Prefix: "hannels"
+					case 'a': // Prefix: "articles/"
 
-						if l := len("hannels"); len(elem) >= l && elem[0:l] == "hannels" {
+						if l := len("articles/"); len(elem) >= l && elem[0:l] == "articles/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "article_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetYicheArticleRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn303AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "QUERY":
+								s.handleSearchYichePostsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn916AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'u': // Prefix: "users"
+
+						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 							elem = elem[l:]
 						} else {
 							break
@@ -11771,11 +18992,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "QUERY":
-								s.handleSearchYoutubeChannelsRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleSearchYicheUsersRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn535AllowedHeaders,
+									allowedHeaders: rn917AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -11792,64 +19013,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'p': // Prefix: "posts:lookup"
-								origElem := elem
-								if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupYoutubeChannelPostsRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn537AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							case 'v': // Prefix: "videos:lookup"
-								origElem := elem
-								if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleLookupYoutubeChannelVideosRequest([0]string{}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn538AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-								elem = origElem
-							}
-							// Param: "channel_id"
+							// Param: "user_id"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -11859,15 +19023,154 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							elem = elem[idx:]
 
 							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListYicheUserPostsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn643AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					case 'v': // Prefix: "videos/"
+
+						if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "video_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleGetYicheVideoRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn306AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case 'o': // Prefix: "ou"
+
+					if l := len("ou"); len(elem) >= l && elem[0:l] == "ou" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'k': // Prefix: "ku/"
+
+						if l := len("ku/"); len(elem) >= l && elem[0:l] == "ku/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'u': // Prefix: "users/"
+
+							if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "user_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
 								switch r.Method {
 								case "GET":
-									s.handleGetYoutubeChannelRequest([1]string{
+									s.handleGetYoukuUserRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn213AllowedHeaders,
+										allowedHeaders: rn309AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 'v': // Prefix: "videos"
+
+							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchYoukuVideosRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn918AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -11884,259 +19187,53 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 
-								if len(elem) == 0 {
+								// Param: "video_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
 									break
 								}
-								switch elem[0] {
-								case 'p': // Prefix: "posts"
+								args[0] = elem
+								elem = ""
 
-									if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-										elem = elem[l:]
-									} else {
-										break
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetYoukuVideoRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn312AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
 									}
 
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListYoutubeChannelPostsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn432AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'v': // Prefix: "videos"
-
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListYoutubeChannelVideosRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn434AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
+									return
 								}
 
 							}
 
-						case ':': // Prefix: ":lookup"
-
-							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleLookupYoutubeChannelRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn536AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
 						}
 
-					case 'o': // Prefix: "omments/replies:lookup"
+					case 't': // Prefix: "tube/"
 
-						if l := len("omments/replies:lookup"); len(elem) >= l && elem[0:l] == "omments/replies:lookup" {
+						if l := len("tube/"); len(elem) >= l && elem[0:l] == "tube/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleLookupYoutubeCommentRepliesRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn540AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					}
-
-				case 'p': // Prefix: "posts"
-
-					if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
 							break
-						}
-
-						// Param: "post_id"
-						// Leaf parameter, slashes are prohibited
-						idx := strings.IndexByte(elem, '/')
-						if idx >= 0 {
-							break
-						}
-						args[0] = elem
-						elem = ""
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleGetYoutubePostRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn216AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					case ':': // Prefix: ":lookup"
-
-						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleLookupYoutubePostRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn542AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-
-					}
-
-				case 'v': // Prefix: "videos"
-
-					if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						switch r.Method {
-						case "QUERY":
-							s.handleSearchYoutubeVideosRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "QUERY",
-								allowedHeaders: rn543AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "",
-							})
-						}
-
-						return
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "video_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleGetYoutubeVideoRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn218AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
-							}
-
-							return
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case 'c': // Prefix: "c"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 								elem = elem[l:]
 							} else {
 								break
@@ -12146,25 +19243,22 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "comments"
+							case 'h': // Prefix: "hannels"
 
-								if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								if l := len("hannels"); len(elem) >= l && elem[0:l] == "hannels" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									// Leaf node.
 									switch r.Method {
-									case "GET":
-										s.handleListYoutubeVideoCommentsRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
+									case "QUERY":
+										s.handleSearchYoutubeChannelsRequest([0]string{}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn436AllowedHeaders,
+											allowedMethods: "QUERY",
+											allowedHeaders: rn837AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -12172,10 +19266,199 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									return
 								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
 
-							case 't': // Prefix: "transcript"
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
 
-								if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'p': // Prefix: "posts:lookup"
+										origElem := elem
+										if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleLookupYoutubeChannelPostsRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn839AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+										elem = origElem
+									case 'v': // Prefix: "videos:lookup"
+										origElem := elem
+										if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleLookupYoutubeChannelVideosRequest([0]string{}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn840AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+										elem = origElem
+									}
+									// Param: "channel_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleGetYoutubeChannelRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn315AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'p': // Prefix: "posts"
+
+											if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListYoutubeChannelPostsRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn644AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 'v': // Prefix: "videos"
+
+											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleListYoutubeChannelVideosRequest([1]string{
+														args[0],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: rn646AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									}
+
+								case ':': // Prefix: ":lookup"
+
+									if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleLookupYoutubeChannelRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn838AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							case 'o': // Prefix: "omments/replies:lookup"
+
+								if l := len("omments/replies:lookup"); len(elem) >= l && elem[0:l] == "omments/replies:lookup" {
 									elem = elem[l:]
 								} else {
 									break
@@ -12185,13 +19468,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "GET":
-										s.handleGetYoutubeVideoTranscriptRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
+										s.handleLookupYoutubeCommentRepliesRequest([0]string{}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn219AllowedHeaders,
+											allowedHeaders: rn842AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -12202,31 +19483,237 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 							}
 
-						}
+						case 'p': // Prefix: "posts"
 
-					case ':': // Prefix: ":lookup"
-
-						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleLookupYoutubeVideoRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn544AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
 							}
 
-							return
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "post_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetYoutubePostRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn318AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupYoutubePostRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn844AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
+						case 'v': // Prefix: "videos"
+
+							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "QUERY":
+									s.handleSearchYoutubeVideosRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "QUERY",
+										allowedHeaders: rn845AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "video_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleGetYoutubeVideoRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn320AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListYoutubeVideoCommentsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn648AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 't': // Prefix: "transcript"
+
+										if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleGetYoutubeVideoTranscriptRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn321AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleLookupYoutubeVideoRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn846AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							}
+
 						}
 
 					}
@@ -12295,7 +19782,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn221AllowedHeaders,
+										allowedHeaders: rn323AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12322,7 +19809,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn437AllowedHeaders,
+											allowedHeaders: rn649AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -12349,7 +19836,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn546AllowedHeaders,
+										allowedHeaders: rn848AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12399,7 +19886,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn224AllowedHeaders,
+										allowedHeaders: rn326AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12424,7 +19911,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn548AllowedHeaders,
+										allowedHeaders: rn850AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12488,7 +19975,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn440AllowedHeaders,
+										allowedHeaders: rn652AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12538,7 +20025,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn444AllowedHeaders,
+										allowedHeaders: rn656AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12602,7 +20089,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn227AllowedHeaders,
+										allowedHeaders: rn329AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12627,7 +20114,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn550AllowedHeaders,
+										allowedHeaders: rn852AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12654,7 +20141,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "QUERY",
-									allowedHeaders: rn583AllowedHeaders,
+									allowedHeaders: rn920AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -12705,7 +20192,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn553AllowedHeaders,
+										allowedHeaders: rn855AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12734,7 +20221,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn229AllowedHeaders,
+									allowedHeaders: rn331AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -12761,7 +20248,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn445AllowedHeaders,
+										allowedHeaders: rn657AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -12788,7 +20275,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn552AllowedHeaders,
+									allowedHeaders: rn854AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -12815,7 +20302,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn446AllowedHeaders,
+								allowedHeaders: rn658AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -12839,7 +20326,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "QUERY",
-								allowedHeaders: rn584AllowedHeaders,
+								allowedHeaders: rn921AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -12874,7 +20361,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn231AllowedHeaders,
+									allowedHeaders: rn333AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -12925,7 +20412,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn447AllowedHeaders,
+												allowedHeaders: rn659AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -12952,7 +20439,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn449AllowedHeaders,
+												allowedHeaders: rn661AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -12981,7 +20468,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn451AllowedHeaders,
+											allowedHeaders: rn663AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -13008,7 +20495,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn452AllowedHeaders,
+											allowedHeaders: rn664AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -13137,6 +20624,313 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
+				case 'i': // Prefix: "i"
+
+					if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-search/"
+
+						if l := len("-search/"); len(elem) >= l && elem[0:l] == "-search/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "baidu/answers"
+
+							if l := len("baidu/answers"); len(elem) >= l && elem[0:l] == "baidu/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "QUERY":
+									r.name = QueryAiSearchBaiduAnswersOperation
+									r.summary = "Baidu AI answer"
+									r.operationID = "query-ai-search-baidu-answers"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/ai-search/baidu/answers"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'd': // Prefix: "d"
+
+							if l := len("d"); len(elem) >= l && elem[0:l] == "d" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'e': // Prefix: "eepseek/answers"
+
+								if l := len("eepseek/answers"); len(elem) >= l && elem[0:l] == "eepseek/answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = QueryAiSearchDeepseekAnswersOperation
+										r.summary = "DeepSeek answer"
+										r.operationID = "query-ai-search-deepseek-answers"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/ai-search/deepseek/answers"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'o': // Prefix: "oubao/answers"
+
+								if l := len("oubao/answers"); len(elem) >= l && elem[0:l] == "oubao/answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = QueryAiSearchDoubaoAnswersOperation
+										r.summary = "Doubao answer"
+										r.operationID = "query-ai-search-doubao-answers"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/ai-search/doubao/answers"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'k': // Prefix: "kimi/answers"
+
+							if l := len("kimi/answers"); len(elem) >= l && elem[0:l] == "kimi/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "QUERY":
+									r.name = QueryAiSearchKimiAnswersOperation
+									r.summary = "Kimi answer"
+									r.operationID = "query-ai-search-kimi-answers"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/ai-search/kimi/answers"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'q': // Prefix: "qwen/"
+
+							if l := len("qwen/"); len(elem) >= l && elem[0:l] == "qwen/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "answers"
+
+								if l := len("answers"); len(elem) >= l && elem[0:l] == "answers" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = QueryAiSearchQwenAnswersOperation
+										r.summary = "Qwen answer"
+										r.operationID = "query-ai-search-qwen-answers"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/ai-search/qwen/answers"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'p': // Prefix: "products"
+
+								if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = QueryAiSearchQwenProductsOperation
+										r.summary = "Qwen product recommendations"
+										r.operationID = "query-ai-search-qwen-products"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/ai-search/qwen/products"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'y': // Prefix: "yuanbao/answers"
+
+							if l := len("yuanbao/answers"); len(elem) >= l && elem[0:l] == "yuanbao/answers" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "QUERY":
+									r.name = QueryAiSearchYuanbaoAnswersOperation
+									r.summary = "Yuanbao answer"
+									r.operationID = "query-ai-search-yuanbao-answers"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/ai-search/yuanbao/answers"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'r': // Prefix: "rbnb/listings"
+
+						if l := len("rbnb/listings"); len(elem) >= l && elem[0:l] == "rbnb/listings" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchAirbnbListingsOperation
+								r.summary = "Airbnb listing search"
+								r.operationID = "search-airbnb-listings"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/airbnb/listings"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupAirbnbListingReviewsOperation
+									r.summary = "Airbnb guest reviews"
+									r.operationID = "lookup-airbnb-listing-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/airbnb/listings/reviews:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupAirbnbListingOperation
+									r.summary = "Airbnb listing details"
+									r.operationID = "lookup-airbnb-listing"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/airbnb/listings:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
 				case 'l': // Prefix: "l"
 
 					if l := len("l"); len(elem) >= l && elem[0:l] == "l" {
@@ -13679,6 +21473,162 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
+				case 'u': // Prefix: "utohome/"
+
+					if l := len("utohome/"); len(elem) >= l && elem[0:l] == "utohome/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "articles"
+
+						if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchAutohomeArticlesOperation
+								r.summary = "Autohome article search"
+								r.operationID = "search-autohome-articles"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/autohome/articles"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "article_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetAutohomeArticleOperation
+									r.summary = "Autohome article"
+									r.operationID = "get-autohome-article"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/autohome/articles/{article_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "user_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListAutohomeUserPostsOperation
+									r.summary = "Autohome author posts"
+									r.operationID = "list-autohome-user-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/autohome/users/{user_id}/posts"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'v': // Prefix: "videos/"
+
+						if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "video_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetAutohomeVideoOperation
+								r.summary = "Autohome video details"
+								r.operationID = "get-autohome-video"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/autohome/videos/{video_id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
 				}
 
 			case 'b': // Prefix: "b"
@@ -13693,29 +21643,176 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'a': // Prefix: "aidu/trends"
+				case 'a': // Prefix: "ai"
 
-					if l := len("aidu/trends"); len(elem) >= l && elem[0:l] == "aidu/trends" {
+					if l := len("ai"); len(elem) >= l && elem[0:l] == "ai" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						// Leaf node.
-						switch method {
-						case "GET":
-							r.name = ListBaiduTrendsOperation
-							r.summary = "Baidu hot search"
-							r.operationID = "list-baidu-trends"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v1/baidu/trends"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
+						break
+					}
+					switch elem[0] {
+					case 'd': // Prefix: "du/trends"
+
+						if l := len("du/trends"); len(elem) >= l && elem[0:l] == "du/trends" {
+							elem = elem[l:]
+						} else {
+							break
 						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListBaiduTrendsOperation
+								r.summary = "Baidu hot search"
+								r.operationID = "list-baidu-trends"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/baidu/trends"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'j': // Prefix: "jiahao/"
+
+						if l := len("jiahao/"); len(elem) >= l && elem[0:l] == "jiahao/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "QUERY":
+									r.name = SearchBaijiahaoPostsOperation
+									r.summary = "Baijiahao post search"
+									r.operationID = "search-baijiahao-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/baijiahao/posts"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchBaijiahaoUsersOperation
+									r.summary = "Baijiahao account search"
+									r.operationID = "search-baijiahao-users"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/baijiahao/users"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "user_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetBaijiahaoUserOperation
+										r.summary = "Baijiahao account profile"
+										r.operationID = "get-baijiahao-user"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/baijiahao/users/{user_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'v': // Prefix: "videos/"
+
+							if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "video_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetBaijiahaoVideoOperation
+									r.summary = "Baijiahao video details"
+									r.operationID = "get-baijiahao-video"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/baijiahao/videos/{video_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
 					}
 
 				case 'i': // Prefix: "ilibili/"
@@ -14441,71 +22538,87 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				}
+				case 'o': // Prefix: "ooking/hotels"
 
-			case 'c': // Prefix: "capabilities"
-
-				if l := len("capabilities"); len(elem) >= l && elem[0:l] == "capabilities" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					switch method {
-					case "GET":
-						r.name = ListCapabilitiesOperation
-						r.summary = "List OKData capabilities"
-						r.operationID = "list-capabilities"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/capabilities"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
-				}
-				switch elem[0] {
-				case '/': // Prefix: "/"
-
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("ooking/hotels"); len(elem) >= l && elem[0:l] == "ooking/hotels" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "capabilityId"
-					// Leaf parameter, slashes are prohibited
-					idx := strings.IndexByte(elem, '/')
-					if idx >= 0 {
-						break
-					}
-					args[0] = elem
-					elem = ""
-
 					if len(elem) == 0 {
-						// Leaf node.
 						switch method {
-						case "GET":
-							r.name = GetCapabilityOperation
-							r.summary = "Get an OKData capability"
-							r.operationID = "get-capability"
+						case "QUERY":
+							r.name = SearchBookingHotelsOperation
+							r.summary = "Booking.com hotel search"
+							r.operationID = "search-booking-hotels"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/capabilities/{capabilityId}"
+							r.pathPattern = "/api/v1/booking/hotels"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
 						default:
 							return
 						}
 					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupBookingHotelReviewsOperation
+								r.summary = "Booking.com guest reviews"
+								r.operationID = "lookup-booking-hotel-reviews"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/booking/hotels/reviews:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupBookingHotelOperation
+								r.summary = "Booking.com hotel details"
+								r.operationID = "lookup-booking-hotel"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/booking/hotels:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
 
 				}
 
-			case 'd': // Prefix: "douyin"
+			case 'c': // Prefix: "c"
 
-				if l := len("douyin"); len(elem) >= l && elem[0:l] == "douyin" {
+				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 					elem = elem[l:]
 				} else {
 					break
@@ -14515,9 +22628,2697 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case '-': // Prefix: "-shop/"
+				case 'a': // Prefix: "ap"
 
-					if l := len("-shop/"); len(elem) >= l && elem[0:l] == "-shop/" {
+					if l := len("ap"); len(elem) >= l && elem[0:l] == "ap" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "abilities"
+
+						if l := len("abilities"); len(elem) >= l && elem[0:l] == "abilities" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = ListCapabilitiesOperation
+								r.summary = "List OKData capabilities"
+								r.operationID = "list-capabilities"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/capabilities"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "capabilityId"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetCapabilityOperation
+									r.summary = "Get an OKData capability"
+									r.operationID = "get-capability"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/capabilities/{capabilityId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 't': // Prefix: "terra/products/"
+
+						if l := len("terra/products/"); len(elem) >= l && elem[0:l] == "terra/products/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews"
+
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListCapterraProductReviewsOperation
+									r.summary = "Capterra software reviews"
+									r.operationID = "list-capterra-product-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/capterra/products/{company}/reviews"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "ompany/"
+
+					if l := len("ompany/"); len(elem) >= l && elem[0:l] == "ompany/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "icp/"
+
+						if l := len("icp/"); len(elem) >= l && elem[0:l] == "icp/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "domain"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetCompanyIcpOperation
+								r.summary = "Chinese website ICP filing"
+								r.operationID = "get-company-icp"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/company/icp/{domain}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'r': // Prefix: "registration/"
+
+						if l := len("registration/"); len(elem) >= l && elem[0:l] == "registration/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetCompanyRegistrationOperation
+								r.summary = "Chinese company registration"
+								r.operationID = "get-company-registration"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/company/registration/{company}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				}
+
+			case 'd': // Prefix: "d"
+
+				if l := len("d"); len(elem) >= l && elem[0:l] == "d" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "ailymotion/"
+
+					if l := len("ailymotion/"); len(elem) >= l && elem[0:l] == "ailymotion/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'c': // Prefix: "channels"
+
+						if l := len("channels"); len(elem) >= l && elem[0:l] == "channels" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/videos:lookup"
+
+							if l := len("/videos:lookup"); len(elem) >= l && elem[0:l] == "/videos:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupDailymotionChannelVideosOperation
+									r.summary = "Dailymotion channel videos"
+									r.operationID = "lookup-dailymotion-channel-videos"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dailymotion/channels/videos:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupDailymotionChannelOperation
+									r.summary = "Dailymotion channel profile"
+									r.operationID = "lookup-dailymotion-channel"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dailymotion/channels:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'v': // Prefix: "videos"
+
+						if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchDailymotionVideosOperation
+								r.summary = "Dailymotion video search"
+								r.operationID = "search-dailymotion-videos"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/dailymotion/videos"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupDailymotionVideoCommentsOperation
+									r.summary = "Dailymotion video comments"
+									r.operationID = "lookup-dailymotion-video-comments"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dailymotion/videos/comments:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupDailymotionVideoOperation
+									r.summary = "Dailymotion video details"
+									r.operationID = "lookup-dailymotion-video"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dailymotion/videos:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "o"
+
+					if l := len("o"); len(elem) >= l && elem[0:l] == "o" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'n': // Prefix: "ngchedi/"
+
+						if l := len("ngchedi/"); len(elem) >= l && elem[0:l] == "ngchedi/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchDongchediPostsOperation
+									r.summary = "Dongchedi post search"
+									r.operationID = "search-dongchedi-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dongchedi/posts"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "post_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetDongchediPostOperation
+										r.summary = "Dongchedi post details"
+										r.operationID = "get-dongchedi-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/dongchedi/posts/{post_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchDongchediUsersOperation
+									r.summary = "Dongchedi account search"
+									r.operationID = "search-dongchedi-users"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/dongchedi/users"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "user_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/posts"
+
+									if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListDongchediUserPostsOperation
+											r.summary = "Dongchedi account posts"
+											r.operationID = "list-dongchedi-user-posts"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/dongchedi/users/{user_id}/posts"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						}
+
+					case 'u': // Prefix: "u"
+
+						if l := len("u"); len(elem) >= l && elem[0:l] == "u" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "ban/"
+
+							if l := len("ban/"); len(elem) >= l && elem[0:l] == "ban/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'm': // Prefix: "movies"
+
+								if l := len("movies"); len(elem) >= l && elem[0:l] == "movies" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListTrendingDoubanMoviesOperation
+										r.summary = "Douban hot movies"
+										r.operationID = "list-trending-douban-movies"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/douban/movies"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'r': // Prefix: "reviews/"
+
+								if l := len("reviews/"); len(elem) >= l && elem[0:l] == "reviews/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "review_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetDoubanReviewOperation
+										r.summary = "Douban review details"
+										r.operationID = "get-douban-review"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/douban/reviews/{review_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 't': // Prefix: "t"
+
+								if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'i': // Prefix: "itles/"
+
+									if l := len("itles/"); len(elem) >= l && elem[0:l] == "itles/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "title_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = GetDoubanTitleOperation
+											r.summary = "Douban title details"
+											r.operationID = "get-douban-title"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douban/titles/{title_id}"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'c': // Prefix: "comments"
+
+											if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDoubanTitleCommentsOperation
+													r.summary = "Douban short comments"
+													r.operationID = "list-douban-title-comments"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douban/titles/{title_id}/comments"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 'r': // Prefix: "reviews"
+
+											if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDoubanTitleReviewsOperation
+													r.summary = "Douban long reviews"
+													r.operationID = "list-douban-title-reviews"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douban/titles/{title_id}/reviews"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case 'v': // Prefix: "v"
+
+									if l := len("v"); len(elem) >= l && elem[0:l] == "v" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListTrendingDoubanTvOperation
+											r.summary = "Douban hot TV series"
+											r.operationID = "list-trending-douban-tv"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douban/tv"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						case 'y': // Prefix: "yin"
+
+							if l := len("yin"); len(elem) >= l && elem[0:l] == "yin" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '-': // Prefix: "-shop/"
+
+								if l := len("-shop/"); len(elem) >= l && elem[0:l] == "-shop/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'p': // Prefix: "products"
+
+									if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "QUERY":
+											r.name = SearchDouyinShopProductsOperation
+											r.summary = "Douyin Shop product search"
+											r.operationID = "search-douyin-shop-products"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douyin-shop/products"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "product_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = GetDouyinShopProductOperation
+												r.summary = "Douyin Shop product details"
+												r.operationID = "get-douyin-shop-product"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin-shop/products/{product_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/reviews"
+
+											if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDouyinShopProductReviewsOperation
+													r.summary = "Douyin Shop product reviews"
+													r.operationID = "list-douyin-shop-product-reviews"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin-shop/products/{product_id}/reviews"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case 's': // Prefix: "shops/"
+
+									if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "shop_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/products"
+
+										if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListDouyinShopShopProductsOperation
+												r.summary = "Douyin Shop store products"
+												r.operationID = "list-douyin-shop-shop-products"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin-shop/shops/{shop_id}/products"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'b': // Prefix: "backup/"
+
+									if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'u': // Prefix: "users/"
+
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'v': // Prefix: "videos:lookup"
+											origElem := elem
+											if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinBackupUserVideosOperation
+													r.summary = "Douyin account videos (backup) by alternate identifier"
+													r.operationID = "lookup-douyin-backup-user-videos"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/backup/users/videos:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+											elem = origElem
+										}
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDouyinBackupUserVideosOperation
+													r.summary = "Douyin account videos (backup)"
+													r.operationID = "list-douyin-backup-user-videos"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/backup/users/{user_id}/videos"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "QUERY":
+												r.name = SearchDouyinBackupVideosOperation
+												r.summary = "Douyin video search (backup)"
+												r.operationID = "search-douyin-backup-videos"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/backup/videos"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'h': // Prefix: "hashtags/"
+
+									if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "hashtag_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/videos"
+
+										if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListDouyinHashtagVideosOperation
+												r.summary = "Douyin hashtag videos"
+												r.operationID = "list-douyin-hashtag-videos"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/hashtags/{hashtag_id}/videos"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'i': // Prefix: "index/"
+
+									if l := len("index/"); len(elem) >= l && elem[0:l] == "index/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'b': // Prefix: "brands/"
+
+										if l := len("brands/"); len(elem) >= l && elem[0:l] == "brands/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "brand"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'h': // Prefix: "history"
+
+												if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinIndexBrandHistoryOperation
+														r.summary = "Douyin index: brand trends"
+														r.operationID = "get-douyin-index-brand-history"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/brands/{brand}/history"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinIndexBrandMetricsOperation
+														r.summary = "Douyin index: brand vs industry"
+														r.operationID = "get-douyin-index-brand-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/brands/{brand}/metrics"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 'c': // Prefix: "creators/"
+
+										if l := len("creators/"); len(elem) >= l && elem[0:l] == "creators/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "creator_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'a': // Prefix: "audience"
+
+												if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinIndexCreatorAudienceOperation
+														r.summary = "Douyin index: account followers"
+														r.operationID = "get-douyin-index-creator-audience"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/audience"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinIndexCreatorMetricsOperation
+														r.summary = "Douyin index: account daily averages"
+														r.operationID = "get-douyin-index-creator-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/metrics"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'v': // Prefix: "videos"
+
+												if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = ListDouyinIndexCreatorVideosOperation
+														r.summary = "Douyin index: account top videos"
+														r.operationID = "list-douyin-index-creator-videos"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/videos"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 'k': // Prefix: "keywords/"
+
+										if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'h': // Prefix: "history"
+											origElem := elem
+											if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "QUERY":
+													r.name = QueryDouyinIndexKeywordsHistoryOperation
+													r.summary = "Douyin index: keyword trends"
+													r.operationID = "query-douyin-index-keywords-history"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/index/keywords/history"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+											elem = origElem
+										}
+										// Param: "keyword"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'a': // Prefix: "audience"
+
+												if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinIndexKeywordAudienceOperation
+														r.summary = "Douyin index: keyword audience"
+														r.operationID = "get-douyin-index-keyword-audience"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/keywords/{keyword}/audience"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'r': // Prefix: "related-keywords"
+
+												if l := len("related-keywords"); len(elem) >= l && elem[0:l] == "related-keywords" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = ListDouyinRelatedIndexKeywordsOperation
+														r.summary = "Douyin index: related keywords"
+														r.operationID = "list-douyin-related-index-keywords"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/index/keywords/{keyword}/related-keywords"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 't': // Prefix: "trends"
+
+										if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListDouyinIndexTrendsOperation
+												r.summary = "Douyin index: live hot topics"
+												r.operationID = "list-douyin-index-trends"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/index/trends"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "QUERY":
+												r.name = SearchDouyinIndexVideosOperation
+												r.summary = "Douyin index: top videos for a keyword"
+												r.operationID = "search-douyin-index-videos"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/index/videos"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'k': // Prefix: "keywords/"
+
+									if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "keyword"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/related-keywords"
+
+										if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListDouyinRelatedKeywordsOperation
+												r.summary = "Douyin search suggestions"
+												r.operationID = "list-douyin-related-keywords"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/keywords/{keyword}/related-keywords"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'l': // Prefix: "live/"
+
+									if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'r': // Prefix: "rooms"
+
+										if l := len("rooms"); len(elem) >= l && elem[0:l] == "rooms" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "room_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = GetDouyinLiveRoomOperation
+													r.summary = "Douyin live room"
+													r.operationID = "get-douyin-live-room"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/live/rooms/{room_id}"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinLiveRoomOperation
+													r.summary = "Douyin live room by alternate identifier"
+													r.operationID = "lookup-douyin-live-room"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/live/rooms:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case 's': // Prefix: "streamers"
+
+										if l := len("streamers"); len(elem) >= l && elem[0:l] == "streamers" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = ListDouyinTrendingLiveStreamersOperation
+												r.summary = "Douyin live streamer boards"
+												r.operationID = "list-douyin-trending-live-streamers"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/live/streamers"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "streamer_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[0] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/metrics"
+
+												if l := len("/metrics"); len(elem) >= l && elem[0:l] == "/metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinLiveStreamerMetricsOperation
+														r.summary = "Douyin streamer live figures"
+														r.operationID = "get-douyin-live-streamer-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/live/streamers/{streamer_id}/metrics"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 'u': // Prefix: "users"
+
+										if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "user_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = GetDouyinLiveUserOperation
+													r.summary = "Douyin account live status"
+													r.operationID = "get-douyin-live-user"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/live/users/{user_id}"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinLiveUserOperation
+													r.summary = "Douyin account live status by alternate identifier"
+													r.operationID = "lookup-douyin-live-user"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/live/users:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case 't': // Prefix: "trends"
+
+									if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListDouyinTrendsOperation
+											r.summary = "Douyin hot search board"
+											r.operationID = "list-douyin-trends"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douyin/trends"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'u': // Prefix: "users"
+
+									if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "QUERY":
+											r.name = SearchDouyinUsersOperation
+											r.summary = "Douyin account search"
+											r.operationID = "search-douyin-users"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douyin/users"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'h': // Prefix: "history:lookup"
+											origElem := elem
+											if l := len("history:lookup"); len(elem) >= l && elem[0:l] == "history:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinUserHistoryOperation
+													r.summary = "Douyin account growth by alternate identifier"
+													r.operationID = "lookup-douyin-user-history"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/users/history:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+											elem = origElem
+										}
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = GetDouyinUserOperation
+												r.summary = "Douyin account profile"
+												r.operationID = "get-douyin-user"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/users/{user_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDouyinUserVideosOperation
+													r.summary = "Douyin account videos"
+													r.operationID = "list-douyin-user-videos"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/users/{user_id}/videos"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case ':': // Prefix: ":"
+
+										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'b': // Prefix: "batchGetHistory"
+
+											if l := len("batchGetHistory"); len(elem) >= l && elem[0:l] == "batchGetHistory" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "QUERY":
+													r.name = BatchGetDouyinUsersHistoryOperation
+													r.summary = "Douyin account growth (batch)"
+													r.operationID = "batch-get-douyin-users-history"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/users:batchGetHistory"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 'l': // Prefix: "lookup"
+
+											if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinUserOperation
+													r.summary = "Douyin account profile by alternate identifier"
+													r.operationID = "lookup-douyin-user"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/users:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case 'v': // Prefix: "videos"
+
+									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = ListDouyinTrendingVideosOperation
+											r.summary = "Douyin video boards"
+											r.operationID = "list-douyin-trending-videos"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douyin/videos"
+											r.args = args
+											r.count = 0
+											return r, true
+										case "QUERY":
+											r.name = SearchDouyinVideosOperation
+											r.summary = "Douyin video search"
+											r.operationID = "search-douyin-videos"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/douyin/videos"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'm': // Prefix: "metrics:lookup"
+											origElem := elem
+											if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinVideoMetricsOperation
+													r.summary = "Douyin video play count by alternate identifier"
+													r.operationID = "lookup-douyin-video-metrics"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/videos/metrics:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+											elem = origElem
+										}
+										// Param: "video_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = GetDouyinVideoOperation
+												r.summary = "Douyin video detail"
+												r.operationID = "get-douyin-video"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/videos/{video_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments"
+
+												if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													switch method {
+													case "GET":
+														r.name = ListDouyinVideoCommentsOperation
+														r.summary = "Douyin video comments"
+														r.operationID = "list-douyin-video-comments"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/videos/{video_id}/comments"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													// Param: "comment_id"
+													// Match until "/"
+													idx := strings.IndexByte(elem, '/')
+													if idx < 0 {
+														idx = len(elem)
+													}
+													args[1] = elem[:idx]
+													elem = elem[idx:]
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/replies"
+
+														if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = ListDouyinCommentRepliesOperation
+																r.summary = "Douyin comment replies"
+																r.operationID = "list-douyin-comment-replies"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/videos/{video_id}/comments/{comment_id}/replies"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													}
+
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetDouyinVideoMetricsOperation
+														r.summary = "Douyin video play count"
+														r.operationID = "get-douyin-video-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/videos/{video_id}/metrics"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'r': // Prefix: "related-videos"
+
+												if l := len("related-videos"); len(elem) >= l && elem[0:l] == "related-videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = ListDouyinRelatedVideosOperation
+														r.summary = "Douyin related videos"
+														r.operationID = "list-douyin-related-videos"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/videos/{video_id}/related-videos"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case ':': // Prefix: ":lookup"
+
+										if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = LookupDouyinVideoOperation
+												r.summary = "Douyin video detail by alternate identifier"
+												r.operationID = "lookup-douyin-video"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/douyin/videos:lookup"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'x': // Prefix: "xingtu/"
+
+									if l := len("xingtu/"); len(elem) >= l && elem[0:l] == "xingtu/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "c"
+
+										if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'a': // Prefix: "ampaigns"
+
+											if l := len("ampaigns"); len(elem) >= l && elem[0:l] == "ampaigns" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListDouyinXingtuCampaignsOperation
+													r.summary = "Douyin Xingtu marketing calendar"
+													r.operationID = "list-douyin-xingtu-campaigns"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/xingtu/campaigns"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 'r': // Prefix: "reators"
+
+											if l := len("reators"); len(elem) >= l && elem[0:l] == "reators" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												switch method {
+												case "QUERY":
+													r.name = SearchDouyinXingtuCreatorsOperation
+													r.summary = "Douyin Xingtu creator search"
+													r.operationID = "search-douyin-xingtu-creators"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/xingtu/creators"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
+
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												// Param: "creator_id"
+												// Match until "/"
+												idx := strings.IndexByte(elem, '/')
+												if idx < 0 {
+													idx = len(elem)
+												}
+												args[0] = elem[:idx]
+												elem = elem[idx:]
+
+												if len(elem) == 0 {
+													switch method {
+													case "GET":
+														r.name = GetDouyinXingtuCreatorOperation
+														r.summary = "Douyin Xingtu creator profile"
+														r.operationID = "get-douyin-xingtu-creator"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case 'a': // Prefix: "audience"
+
+														if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = GetDouyinXingtuCreatorAudienceOperation
+																r.summary = "Douyin Xingtu creator audience"
+																r.operationID = "get-douyin-xingtu-creator-audience"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/audience"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'c': // Prefix: "con"
+
+														if l := len("con"); len(elem) >= l && elem[0:l] == "con" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															break
+														}
+														switch elem[0] {
+														case 't': // Prefix: "tent-mix"
+
+															if l := len("tent-mix"); len(elem) >= l && elem[0:l] == "tent-mix" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																// Leaf node.
+																switch method {
+																case "GET":
+																	r.name = GetDouyinXingtuCreatorContentMixOperation
+																	r.summary = "Douyin Xingtu creator content mix"
+																	r.operationID = "get-douyin-xingtu-creator-content-mix"
+																	r.operationGroup = ""
+																	r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/content-mix"
+																	r.args = args
+																	r.count = 1
+																	return r, true
+																default:
+																	return
+																}
+															}
+
+														case 'v': // Prefix: "version"
+
+															if l := len("version"); len(elem) >= l && elem[0:l] == "version" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																// Leaf node.
+																switch method {
+																case "GET":
+																	r.name = GetDouyinXingtuCreatorConversionOperation
+																	r.summary = "Douyin Xingtu creator conversion"
+																	r.operationID = "get-douyin-xingtu-creator-conversion"
+																	r.operationGroup = ""
+																	r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/conversion"
+																	r.args = args
+																	r.count = 1
+																	return r, true
+																default:
+																	return
+																}
+															}
+
+														}
+
+													case 'k': // Prefix: "keywords"
+
+														if l := len("keywords"); len(elem) >= l && elem[0:l] == "keywords" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = GetDouyinXingtuCreatorKeywordsOperation
+																r.summary = "Douyin Xingtu creator keywords"
+																r.operationID = "get-douyin-xingtu-creator-keywords"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/keywords"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'm': // Prefix: "metrics"
+
+														if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = GetDouyinXingtuCreatorMetricsOperation
+																r.summary = "Douyin Xingtu creator reach"
+																r.operationID = "get-douyin-xingtu-creator-metrics"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/metrics"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'r': // Prefix: "rates"
+
+														if l := len("rates"); len(elem) >= l && elem[0:l] == "rates" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = GetDouyinXingtuCreatorRatesOperation
+																r.summary = "Douyin Xingtu creator rate card"
+																r.operationID = "get-douyin-xingtu-creator-rates"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/rates"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 's': // Prefix: "scores"
+
+														if l := len("scores"); len(elem) >= l && elem[0:l] == "scores" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = GetDouyinXingtuCreatorScoresOperation
+																r.summary = "Douyin Xingtu creator scores"
+																r.operationID = "get-douyin-xingtu-creator-scores"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/scores"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'v': // Prefix: "videos"
+
+														if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = ListDouyinXingtuCreatorVideosOperation
+																r.summary = "Douyin Xingtu creator videos"
+																r.operationID = "list-douyin-xingtu-creator-videos"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/videos"
+																r.args = args
+																r.count = 1
+																return r, true
+															default:
+																return
+															}
+														}
+
+													}
+
+												}
+
+											case ':': // Prefix: ":batchGet"
+
+												if l := len(":batchGet"); len(elem) >= l && elem[0:l] == ":batchGet" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "QUERY":
+														r.name = BatchGetDouyinXingtuCreatorsOperation
+														r.summary = "Douyin Xingtu creator profile (batch)"
+														r.operationID = "batch-get-douyin-xingtu-creators"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/douyin/xingtu/creators:batchGet"
+														r.args = args
+														r.count = 0
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "video_id"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[0] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = GetDouyinXingtuVideoOperation
+													r.summary = "Douyin Xingtu video report"
+													r.operationID = "get-douyin-xingtu-video"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/xingtu/videos/{video_id}"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupDouyinXingtuVideoOperation
+													r.summary = "Douyin Xingtu video report by alternate identifier"
+													r.operationID = "lookup-douyin-xingtu-video"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/douyin/xingtu/videos:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								}
+
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'e': // Prefix: "e"
+
+				if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'b': // Prefix: "bay/"
+
+					if l := len("bay/"); len(elem) >= l && elem[0:l] == "bay/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -14538,11 +25339,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "QUERY":
-								r.name = SearchDouyinShopProductsOperation
-								r.summary = "Douyin Shop product search"
-								r.operationID = "search-douyin-shop-products"
+								r.name = SearchEbayProductsOperation
+								r.summary = "eBay listing search"
+								r.operationID = "search-ebay-products"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/douyin-shop/products"
+								r.pathPattern = "/api/v1/ebay/products"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -14551,64 +25352,54 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case '/': // Prefix: "/sold"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("/sold"); len(elem) >= l && elem[0:l] == "/sold" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "product_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
+								// Leaf node.
 								switch method {
-								case "GET":
-									r.name = GetDouyinShopProductOperation
-									r.summary = "Douyin Shop product details"
-									r.operationID = "get-douyin-shop-product"
+								case "QUERY":
+									r.name = QueryEbayProductSoldOperation
+									r.summary = "eBay sold listings"
+									r.operationID = "query-ebay-product-sold"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin-shop/products/{product_id}"
+									r.pathPattern = "/api/v1/ebay/products/sold"
 									r.args = args
-									r.count = 1
+									r.count = 0
 									return r, true
 								default:
 									return
 								}
 							}
-							switch elem[0] {
-							case '/': // Prefix: "/reviews"
 
-								if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
-									elem = elem[l:]
-								} else {
-									break
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupEbayProductOperation
+									r.summary = "eBay listing details"
+									r.operationID = "lookup-ebay-product"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/ebay/products:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
 								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListDouyinShopProductReviewsOperation
-										r.summary = "Douyin Shop product reviews"
-										r.operationID = "list-douyin-shop-product-reviews"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin-shop/products/{product_id}/reviews"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
 							}
 
 						}
@@ -14621,7 +25412,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "shop_id"
+						// Param: "seller"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -14646,11 +25437,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "GET":
-									r.name = ListDouyinShopShopProductsOperation
-									r.summary = "Douyin Shop store products"
-									r.operationID = "list-douyin-shop-shop-products"
+									r.name = ListEbayShopProductsOperation
+									r.summary = "eBay seller listings"
+									r.operationID = "list-ebay-shop-products"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin-shop/shops/{shop_id}/products"
+									r.pathPattern = "/api/v1/ebay/shops/{seller}/products"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -14663,9 +25454,52 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case '/': // Prefix: "/"
+				case 'n': // Prefix: "nablement"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("nablement"); len(elem) >= l && elem[0:l] == "nablement" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "DELETE":
+							r.name = DeleteEnablementOperation
+							r.summary = "Disable OKData"
+							r.operationID = "delete-enablement"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/enablement"
+							r.args = args
+							r.count = 0
+							return r, true
+						case "GET":
+							r.name = GetEnablementOperation
+							r.summary = "Get OKData enablement"
+							r.operationID = "get-enablement"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/enablement"
+							r.args = args
+							r.count = 0
+							return r, true
+						case "POST":
+							r.name = CreateEnablementOperation
+							r.summary = "Enable OKData"
+							r.operationID = "create-enablement"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/enablement"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 't': // Prefix: "tsy/"
+
+					if l := len("tsy/"); len(elem) >= l && elem[0:l] == "tsy/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -14675,863 +25509,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'b': // Prefix: "backup/"
+					case 'p': // Prefix: "products"
 
-						if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'u': // Prefix: "users/"
-
-							if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'v': // Prefix: "videos:lookup"
-								origElem := elem
-								if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinBackupUserVideosOperation
-										r.summary = "Douyin account videos (backup) by alternate identifier"
-										r.operationID = "lookup-douyin-backup-user-videos"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/backup/users/videos:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/videos"
-
-								if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListDouyinBackupUserVideosOperation
-										r.summary = "Douyin account videos (backup)"
-										r.operationID = "list-douyin-backup-user-videos"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/backup/users/{user_id}/videos"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "QUERY":
-									r.name = SearchDouyinBackupVideosOperation
-									r.summary = "Douyin video search (backup)"
-									r.operationID = "search-douyin-backup-videos"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/backup/videos"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case 'h': // Prefix: "hashtags/"
-
-						if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "hashtag_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/videos"
-
-							if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = ListDouyinHashtagVideosOperation
-									r.summary = "Douyin hashtag videos"
-									r.operationID = "list-douyin-hashtag-videos"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/hashtags/{hashtag_id}/videos"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case 'i': // Prefix: "index/"
-
-						if l := len("index/"); len(elem) >= l && elem[0:l] == "index/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'b': // Prefix: "brands/"
-
-							if l := len("brands/"); len(elem) >= l && elem[0:l] == "brands/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "brand"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'h': // Prefix: "history"
-
-									if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinIndexBrandHistoryOperation
-											r.summary = "Douyin index: brand trends"
-											r.operationID = "get-douyin-index-brand-history"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/brands/{brand}/history"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinIndexBrandMetricsOperation
-											r.summary = "Douyin index: brand vs industry"
-											r.operationID = "get-douyin-index-brand-metrics"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/brands/{brand}/metrics"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 'c': // Prefix: "creators/"
-
-							if l := len("creators/"); len(elem) >= l && elem[0:l] == "creators/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "creator_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'a': // Prefix: "audience"
-
-									if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinIndexCreatorAudienceOperation
-											r.summary = "Douyin index: account followers"
-											r.operationID = "get-douyin-index-creator-audience"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/audience"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinIndexCreatorMetricsOperation
-											r.summary = "Douyin index: account daily averages"
-											r.operationID = "get-douyin-index-creator-metrics"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/metrics"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'v': // Prefix: "videos"
-
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListDouyinIndexCreatorVideosOperation
-											r.summary = "Douyin index: account top videos"
-											r.operationID = "list-douyin-index-creator-videos"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/creators/{creator_id}/videos"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 'k': // Prefix: "keywords/"
-
-							if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'h': // Prefix: "history"
-								origElem := elem
-								if l := len("history"); len(elem) >= l && elem[0:l] == "history" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "QUERY":
-										r.name = QueryDouyinIndexKeywordsHistoryOperation
-										r.summary = "Douyin index: keyword trends"
-										r.operationID = "query-douyin-index-keywords-history"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/index/keywords/history"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "keyword"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'a': // Prefix: "audience"
-
-									if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinIndexKeywordAudienceOperation
-											r.summary = "Douyin index: keyword audience"
-											r.operationID = "get-douyin-index-keyword-audience"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/keywords/{keyword}/audience"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'r': // Prefix: "related-keywords"
-
-									if l := len("related-keywords"); len(elem) >= l && elem[0:l] == "related-keywords" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListDouyinRelatedIndexKeywordsOperation
-											r.summary = "Douyin index: related keywords"
-											r.operationID = "list-douyin-related-index-keywords"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/index/keywords/{keyword}/related-keywords"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 't': // Prefix: "trends"
-
-							if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = ListDouyinIndexTrendsOperation
-									r.summary = "Douyin index: live hot topics"
-									r.operationID = "list-douyin-index-trends"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/index/trends"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "QUERY":
-									r.name = SearchDouyinIndexVideosOperation
-									r.summary = "Douyin index: top videos for a keyword"
-									r.operationID = "search-douyin-index-videos"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/index/videos"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case 'k': // Prefix: "keywords/"
-
-						if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "keyword"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/related-keywords"
-
-							if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = ListDouyinRelatedKeywordsOperation
-									r.summary = "Douyin search suggestions"
-									r.operationID = "list-douyin-related-keywords"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/keywords/{keyword}/related-keywords"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case 'l': // Prefix: "live/"
-
-						if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'r': // Prefix: "rooms"
-
-							if l := len("rooms"); len(elem) >= l && elem[0:l] == "rooms" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "room_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = GetDouyinLiveRoomOperation
-										r.summary = "Douyin live room"
-										r.operationID = "get-douyin-live-room"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/live/rooms/{room_id}"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinLiveRoomOperation
-										r.summary = "Douyin live room by alternate identifier"
-										r.operationID = "lookup-douyin-live-room"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/live/rooms:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						case 's': // Prefix: "streamers"
-
-							if l := len("streamers"); len(elem) >= l && elem[0:l] == "streamers" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = ListDouyinTrendingLiveStreamersOperation
-									r.summary = "Douyin live streamer boards"
-									r.operationID = "list-douyin-trending-live-streamers"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/live/streamers"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "streamer_id"
-								// Match until "/"
-								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
-								}
-								args[0] = elem[:idx]
-								elem = elem[idx:]
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/metrics"
-
-									if l := len("/metrics"); len(elem) >= l && elem[0:l] == "/metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinLiveStreamerMetricsOperation
-											r.summary = "Douyin streamer live figures"
-											r.operationID = "get-douyin-live-streamer-metrics"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/live/streamers/{streamer_id}/metrics"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 'u': // Prefix: "users"
-
-							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "user_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = GetDouyinLiveUserOperation
-										r.summary = "Douyin account live status"
-										r.operationID = "get-douyin-live-user"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/live/users/{user_id}"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinLiveUserOperation
-										r.summary = "Douyin account live status by alternate identifier"
-										r.operationID = "lookup-douyin-live-user"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/live/users:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						}
-
-					case 't': // Prefix: "trends"
-
-						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = ListDouyinTrendsOperation
-								r.summary = "Douyin hot search board"
-								r.operationID = "list-douyin-trends"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/douyin/trends"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case 'u': // Prefix: "users"
-
-						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+						if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
 							elem = elem[l:]
 						} else {
 							break
@@ -15540,11 +25520,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "QUERY":
-								r.name = SearchDouyinUsersOperation
-								r.summary = "Douyin account search"
-								r.operationID = "search-douyin-users"
+								r.name = SearchEtsyProductsOperation
+								r.summary = "Etsy listing search"
+								r.operationID = "search-etsy-products"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/douyin/users"
+								r.pathPattern = "/api/v1/etsy/products"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -15553,400 +25533,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'h': // Prefix: "history:lookup"
-								origElem := elem
-								if l := len("history:lookup"); len(elem) >= l && elem[0:l] == "history:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinUserHistoryOperation
-										r.summary = "Douyin account growth by alternate identifier"
-										r.operationID = "lookup-douyin-user-history"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/users/history:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = GetDouyinUserOperation
-									r.summary = "Douyin account profile"
-									r.operationID = "get-douyin-user"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/users/{user_id}"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/videos"
-
-								if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListDouyinUserVideosOperation
-										r.summary = "Douyin account videos"
-										r.operationID = "list-douyin-user-videos"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/users/{user_id}/videos"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						case ':': // Prefix: ":"
-
-							if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'b': // Prefix: "batchGetHistory"
-
-								if l := len("batchGetHistory"); len(elem) >= l && elem[0:l] == "batchGetHistory" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "QUERY":
-										r.name = BatchGetDouyinUsersHistoryOperation
-										r.summary = "Douyin account growth (batch)"
-										r.operationID = "batch-get-douyin-users-history"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/users:batchGetHistory"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case 'l': // Prefix: "lookup"
-
-								if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinUserOperation
-										r.summary = "Douyin account profile by alternate identifier"
-										r.operationID = "lookup-douyin-user"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/users:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						}
-
-					case 'v': // Prefix: "videos"
-
-						if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = ListDouyinTrendingVideosOperation
-								r.summary = "Douyin video boards"
-								r.operationID = "list-douyin-trending-videos"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/douyin/videos"
-								r.args = args
-								r.count = 0
-								return r, true
-							case "QUERY":
-								r.name = SearchDouyinVideosOperation
-								r.summary = "Douyin video search"
-								r.operationID = "search-douyin-videos"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/douyin/videos"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'm': // Prefix: "metrics:lookup"
-								origElem := elem
-								if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinVideoMetricsOperation
-										r.summary = "Douyin video play count by alternate identifier"
-										r.operationID = "lookup-douyin-video-metrics"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/videos/metrics:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "video_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = GetDouyinVideoOperation
-									r.summary = "Douyin video detail"
-									r.operationID = "get-douyin-video"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/videos/{video_id}"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'c': // Prefix: "comments"
-
-									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = ListDouyinVideoCommentsOperation
-											r.summary = "Douyin video comments"
-											r.operationID = "list-douyin-video-comments"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/videos/{video_id}/comments"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										// Param: "comment_id"
-										// Match until "/"
-										idx := strings.IndexByte(elem, '/')
-										if idx < 0 {
-											idx = len(elem)
-										}
-										args[1] = elem[:idx]
-										elem = elem[idx:]
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case '/': // Prefix: "/replies"
-
-											if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = ListDouyinCommentRepliesOperation
-													r.summary = "Douyin comment replies"
-													r.operationID = "list-douyin-comment-replies"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/videos/{video_id}/comments/{comment_id}/replies"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										}
-
-									}
-
-								case 'm': // Prefix: "metrics"
-
-									if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetDouyinVideoMetricsOperation
-											r.summary = "Douyin video play count"
-											r.operationID = "get-douyin-video-metrics"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/videos/{video_id}/metrics"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'r': // Prefix: "related-videos"
-
-									if l := len("related-videos"); len(elem) >= l && elem[0:l] == "related-videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListDouyinRelatedVideosOperation
-											r.summary = "Douyin related videos"
-											r.operationID = "list-douyin-related-videos"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/videos/{video_id}/related-videos"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
 						case ':': // Prefix: ":lookup"
 
 							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
@@ -15959,11 +25545,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "GET":
-									r.name = LookupDouyinVideoOperation
-									r.summary = "Douyin video detail by alternate identifier"
-									r.operationID = "lookup-douyin-video"
+									r.name = LookupEtsyProductOperation
+									r.summary = "Etsy listing details"
+									r.operationID = "lookup-etsy-product"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/douyin/videos:lookup"
+									r.pathPattern = "/api/v1/etsy/products:lookup"
 									r.args = args
 									r.count = 0
 									return r, true
@@ -15974,442 +25560,62 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 						}
 
-					case 'x': // Prefix: "xingtu/"
+					case 's': // Prefix: "shops/"
 
-						if l := len("xingtu/"); len(elem) >= l && elem[0:l] == "xingtu/" {
+						if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
+						// Param: "shop"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch method {
+							case "GET":
+								r.name = GetEtsyShopOperation
+								r.summary = "Etsy shop profile"
+								r.operationID = "get-etsy-shop"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/etsy/shops/{shop}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "c"
+						case '/': // Prefix: "/reviews"
 
-							if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
 							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'a': // Prefix: "ampaigns"
-
-								if l := len("ampaigns"); len(elem) >= l && elem[0:l] == "ampaigns" {
-									elem = elem[l:]
-								} else {
-									break
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListEtsyShopReviewsOperation
+									r.summary = "Etsy shop reviews"
+									r.operationID = "list-etsy-shop-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/etsy/shops/{shop}/reviews"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
 								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListDouyinXingtuCampaignsOperation
-										r.summary = "Douyin Xingtu marketing calendar"
-										r.operationID = "list-douyin-xingtu-campaigns"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/xingtu/campaigns"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case 'r': // Prefix: "reators"
-
-								if l := len("reators"); len(elem) >= l && elem[0:l] == "reators" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch method {
-									case "QUERY":
-										r.name = SearchDouyinXingtuCreatorsOperation
-										r.summary = "Douyin Xingtu creator search"
-										r.operationID = "search-douyin-xingtu-creators"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/xingtu/creators"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "creator_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = GetDouyinXingtuCreatorOperation
-											r.summary = "Douyin Xingtu creator profile"
-											r.operationID = "get-douyin-xingtu-creator"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 'a': // Prefix: "audience"
-
-											if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetDouyinXingtuCreatorAudienceOperation
-													r.summary = "Douyin Xingtu creator audience"
-													r.operationID = "get-douyin-xingtu-creator-audience"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/audience"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'c': // Prefix: "con"
-
-											if l := len("con"); len(elem) >= l && elem[0:l] == "con" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												break
-											}
-											switch elem[0] {
-											case 't': // Prefix: "tent-mix"
-
-												if l := len("tent-mix"); len(elem) >= l && elem[0:l] == "tent-mix" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch method {
-													case "GET":
-														r.name = GetDouyinXingtuCreatorContentMixOperation
-														r.summary = "Douyin Xingtu creator content mix"
-														r.operationID = "get-douyin-xingtu-creator-content-mix"
-														r.operationGroup = ""
-														r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/content-mix"
-														r.args = args
-														r.count = 1
-														return r, true
-													default:
-														return
-													}
-												}
-
-											case 'v': // Prefix: "version"
-
-												if l := len("version"); len(elem) >= l && elem[0:l] == "version" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch method {
-													case "GET":
-														r.name = GetDouyinXingtuCreatorConversionOperation
-														r.summary = "Douyin Xingtu creator conversion"
-														r.operationID = "get-douyin-xingtu-creator-conversion"
-														r.operationGroup = ""
-														r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/conversion"
-														r.args = args
-														r.count = 1
-														return r, true
-													default:
-														return
-													}
-												}
-
-											}
-
-										case 'k': // Prefix: "keywords"
-
-											if l := len("keywords"); len(elem) >= l && elem[0:l] == "keywords" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetDouyinXingtuCreatorKeywordsOperation
-													r.summary = "Douyin Xingtu creator keywords"
-													r.operationID = "get-douyin-xingtu-creator-keywords"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/keywords"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'm': // Prefix: "metrics"
-
-											if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetDouyinXingtuCreatorMetricsOperation
-													r.summary = "Douyin Xingtu creator reach"
-													r.operationID = "get-douyin-xingtu-creator-metrics"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/metrics"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'r': // Prefix: "rates"
-
-											if l := len("rates"); len(elem) >= l && elem[0:l] == "rates" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetDouyinXingtuCreatorRatesOperation
-													r.summary = "Douyin Xingtu creator rate card"
-													r.operationID = "get-douyin-xingtu-creator-rates"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/rates"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 's': // Prefix: "scores"
-
-											if l := len("scores"); len(elem) >= l && elem[0:l] == "scores" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetDouyinXingtuCreatorScoresOperation
-													r.summary = "Douyin Xingtu creator scores"
-													r.operationID = "get-douyin-xingtu-creator-scores"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/scores"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'v': // Prefix: "videos"
-
-											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = ListDouyinXingtuCreatorVideosOperation
-													r.summary = "Douyin Xingtu creator videos"
-													r.operationID = "list-douyin-xingtu-creator-videos"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/douyin/xingtu/creators/{creator_id}/videos"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										}
-
-									}
-
-								case ':': // Prefix: ":batchGet"
-
-									if l := len(":batchGet"); len(elem) >= l && elem[0:l] == ":batchGet" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "QUERY":
-											r.name = BatchGetDouyinXingtuCreatorsOperation
-											r.summary = "Douyin Xingtu creator profile (batch)"
-											r.operationID = "batch-get-douyin-xingtu-creators"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/douyin/xingtu/creators:batchGet"
-											r.args = args
-											r.count = 0
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 'v': // Prefix: "videos"
-
-							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "video_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[0] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = GetDouyinXingtuVideoOperation
-										r.summary = "Douyin Xingtu video report"
-										r.operationID = "get-douyin-xingtu-video"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/xingtu/videos/{video_id}"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case ':': // Prefix: ":lookup"
-
-								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupDouyinXingtuVideoOperation
-										r.summary = "Douyin Xingtu video report by alternate identifier"
-										r.operationID = "lookup-douyin-xingtu-video"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/douyin/xingtu/videos:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
 							}
 
 						}
@@ -16418,76 +25624,21 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'e': // Prefix: "enablement"
+			case 'f': // Prefix: "facebook/"
 
-				if l := len("enablement"); len(elem) >= l && elem[0:l] == "enablement" {
+				if l := len("facebook/"); len(elem) >= l && elem[0:l] == "facebook/" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch method {
-					case "DELETE":
-						r.name = DeleteEnablementOperation
-						r.summary = "Disable OKData"
-						r.operationID = "delete-enablement"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/enablement"
-						r.args = args
-						r.count = 0
-						return r, true
-					case "GET":
-						r.name = GetEnablementOperation
-						r.summary = "Get OKData enablement"
-						r.operationID = "get-enablement"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/enablement"
-						r.args = args
-						r.count = 0
-						return r, true
-					case "POST":
-						r.name = CreateEnablementOperation
-						r.summary = "Enable OKData"
-						r.operationID = "create-enablement"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/enablement"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
-				}
-
-			case 'g': // Prefix: "google/advertisers"
-
-				if l := len("google/advertisers"); len(elem) >= l && elem[0:l] == "google/advertisers" {
-					elem = elem[l:]
-				} else {
 					break
-				}
-
-				if len(elem) == 0 {
-					switch method {
-					case "QUERY":
-						r.name = SearchGoogleAdvertisersOperation
-						r.summary = "Google Ads Transparency advertiser search"
-						r.operationID = "search-google-advertisers"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/google/advertisers"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'g': // Prefix: "groups/"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("groups/"); len(elem) >= l && elem[0:l] == "groups/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -16497,9 +25648,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "ads:lookup"
+					case 'p': // Prefix: "posts:lookup"
 						origElem := elem
-						if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+						if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
 							elem = elem[l:]
 						} else {
 							break
@@ -16509,11 +25660,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = LookupGoogleAdvertiserAdsOperation
-								r.summary = "Google advertiser ads by alternate identifier"
-								r.operationID = "lookup-google-advertiser-ads"
+								r.name = LookupFacebookGroupPostsOperation
+								r.summary = "Facebook group posts by alternate identifier"
+								r.operationID = "lookup-facebook-group-posts"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/google/advertisers/ads:lookup"
+								r.pathPattern = "/api/v1/facebook/groups/posts:lookup"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -16524,69 +25675,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 						elem = origElem
 					}
-					// Param: "advertiser_id"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
-					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/ads"
-
-						if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = ListGoogleAdvertiserAdsOperation
-								r.summary = "Google advertiser ads"
-								r.operationID = "list-google-advertiser-ads"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/google/advertisers/{advertiser_id}/ads"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
-						}
-
-					}
-
-				}
-
-			case 'i': // Prefix: "instagram/"
-
-				if l := len("instagram/"); len(elem) >= l && elem[0:l] == "instagram/" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					break
-				}
-				switch elem[0] {
-				case 'h': // Prefix: "hashtags/"
-
-					if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					// Param: "hashtag_id"
+					// Param: "group_id"
 					// Match until "/"
 					idx := strings.IndexByte(elem, '/')
 					if idx < 0 {
@@ -16611,11 +25700,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = ListInstagramHashtagPostsOperation
-								r.summary = "Instagram hashtag posts"
-								r.operationID = "list-instagram-hashtag-posts"
+								r.name = ListFacebookGroupPostsOperation
+								r.summary = "Facebook group posts"
+								r.operationID = "list-facebook-group-posts"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/instagram/hashtags/{hashtag_id}/posts"
+								r.pathPattern = "/api/v1/facebook/groups/{group_id}/posts"
 								r.args = args
 								r.count = 1
 								return r, true
@@ -16626,9 +25715,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case 'p': // Prefix: "posts"
+				case 'p': // Prefix: "p"
 
-					if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+					if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
 						elem = elem[l:]
 					} else {
 						break
@@ -16638,9 +25727,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case 'a': // Prefix: "ages"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("ages"); len(elem) >= l && elem[0:l] == "ages" {
 							elem = elem[l:]
 						} else {
 							break
@@ -16648,84 +25737,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 						if len(elem) == 0 {
 							break
-						}
-						switch elem[0] {
-						case 'c': // Prefix: "comments:lookup"
-							origElem := elem
-							if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = LookupInstagramPostCommentsOperation
-									r.summary = "Instagram post comments by alternate identifier"
-									r.operationID = "lookup-instagram-post-comments"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/instagram/posts/comments:lookup"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-							elem = origElem
-						case 't': // Prefix: "transcript:lookup"
-							origElem := elem
-							if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = LookupInstagramPostTranscriptOperation
-									r.summary = "Instagram reel transcript by alternate identifier"
-									r.operationID = "lookup-instagram-post-transcript"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/instagram/posts/transcript:lookup"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-							elem = origElem
-						}
-						// Param: "post_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = GetInstagramPostOperation
-								r.summary = "Instagram post detail"
-								r.operationID = "get-instagram-post"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/instagram/posts/{post_id}"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
 						}
 						switch elem[0] {
 						case '/': // Prefix: "/"
@@ -16740,9 +25751,148 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "comments"
+							case 'r': // Prefix: "reels:lookup"
+								origElem := elem
+								if l := len("reels:lookup"); len(elem) >= l && elem[0:l] == "reels:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
 
-								if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupFacebookPageReelsOperation
+										r.summary = "Facebook page reels"
+										r.operationID = "lookup-facebook-page-reels"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/facebook/pages/reels:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "page_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListFacebookPagePostsOperation
+										r.summary = "Facebook page posts"
+										r.operationID = "list-facebook-page-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/facebook/pages/{page_id}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupFacebookPageOperation
+									r.summary = "Facebook page ID lookup"
+									r.operationID = "lookup-facebook-page"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/facebook/pages:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'o': // Prefix: "osts"
+
+						if l := len("osts"); len(elem) >= l && elem[0:l] == "osts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchFacebookPostsOperation
+								r.summary = "Facebook post search"
+								r.operationID = "search-facebook-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/facebook/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
 									elem = elem[l:]
 								} else {
 									break
@@ -16751,11 +25901,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									switch method {
 									case "GET":
-										r.name = ListInstagramPostCommentsOperation
-										r.summary = "Instagram post comments"
-										r.operationID = "list-instagram-post-comments"
+										r.name = ListFacebookPostCommentsOperation
+										r.summary = "Facebook post comments"
+										r.operationID = "list-facebook-post-comments"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/instagram/posts/{post_id}/comments"
+										r.pathPattern = "/api/v1/facebook/posts/{post_id}/comments"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -16797,11 +25947,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "GET":
-												r.name = ListInstagramCommentRepliesOperation
-												r.summary = "Instagram comment replies"
-												r.operationID = "list-instagram-comment-replies"
+												r.name = ListFacebookPostCommentRepliesOperation
+												r.summary = "Facebook comment replies"
+												r.operationID = "list-facebook-post-comment-replies"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v1/instagram/posts/{post_id}/comments/{comment_id}/replies"
+												r.pathPattern = "/api/v1/facebook/posts/{post_id}/comments/{comment_id}/replies"
 												r.args = args
 												r.count = 2
 												return r, true
@@ -16814,33 +25964,177 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 								}
 
-							case 't': // Prefix: "transcript"
-
-								if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = GetInstagramPostTranscriptOperation
-										r.summary = "Instagram reel transcript"
-										r.operationID = "get-instagram-post-transcript"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/instagram/posts/{post_id}/transcript"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
 							}
 
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupFacebookPostOperation
+									r.summary = "Facebook post details"
+									r.operationID = "lookup-facebook-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/facebook/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'v': // Prefix: "videos/"
+
+					if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 't': // Prefix: "transcript:lookup"
+						origElem := elem
+						if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupFacebookVideoTranscriptOperation
+								r.summary = "Facebook video transcript by alternate identifier"
+								r.operationID = "lookup-facebook-video-transcript"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/facebook/videos/transcript:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+						elem = origElem
+					}
+					// Param: "video_id"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/transcript"
+
+						if l := len("/transcript"); len(elem) >= l && elem[0:l] == "/transcript" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetFacebookVideoTranscriptOperation
+								r.summary = "Facebook video transcript"
+								r.operationID = "get-facebook-video-transcript"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/facebook/videos/{video_id}/transcript"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				}
+
+			case 'g': // Prefix: "g"
+
+				if l := len("g"); len(elem) >= l && elem[0:l] == "g" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case '2': // Prefix: "2/products"
+
+					if l := len("2/products"); len(elem) >= l && elem[0:l] == "2/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "QUERY":
+							r.name = SearchG2ProductsOperation
+							r.summary = "G2 software search"
+							r.operationID = "search-g2-products"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/g2/products"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupG2ProductReviewsOperation
+								r.summary = "G2 software reviews"
+								r.operationID = "lookup-g2-product-reviews"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/g2/products/reviews:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
 						}
 
 					case ':': // Prefix: ":lookup"
@@ -16855,11 +26149,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = LookupInstagramPostOperation
-								r.summary = "Instagram post detail by alternate identifier"
-								r.operationID = "lookup-instagram-post"
+								r.name = LookupG2ProductOperation
+								r.summary = "G2 software profile"
+								r.operationID = "lookup-g2-product"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/instagram/posts:lookup"
+								r.pathPattern = "/api/v1/g2/products:lookup"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -16870,9 +26164,198 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case 'u': // Prefix: "users"
+				case 'i': // Prefix: "ithub/"
 
-					if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+					if l := len("ithub/"); len(elem) >= l && elem[0:l] == "ithub/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "issues"
+
+						if l := len("issues"); len(elem) >= l && elem[0:l] == "issues" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchGithubIssuesOperation
+								r.summary = "GitHub issue search"
+								r.operationID = "search-github-issues"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/github/issues"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGithubIssueCommentsOperation
+									r.summary = "GitHub issue comments"
+									r.operationID = "lookup-github-issue-comments"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/github/issues/comments:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'r': // Prefix: "repos"
+
+						if l := len("repos"); len(elem) >= l && elem[0:l] == "repos" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = ListTrendingGithubReposOperation
+								r.summary = "GitHub trending repositories"
+								r.operationID = "list-trending-github-repos"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/github/repos"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/issues:lookup"
+
+							if l := len("/issues:lookup"); len(elem) >= l && elem[0:l] == "/issues:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGithubRepoIssuesOperation
+									r.summary = "GitHub repository issues and pull requests"
+									r.operationID = "lookup-github-repo-issues"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/github/repos/issues:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGithubRepoOperation
+									r.summary = "GitHub repository details"
+									r.operationID = "lookup-github-repo"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/github/repos:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/repos"
+
+							if l := len("/repos"); len(elem) >= l && elem[0:l] == "/repos" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListGithubUserReposOperation
+									r.summary = "GitHub account repositories"
+									r.operationID = "list-github-user-repos"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/github/users/{username}/repos"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'l': // Prefix: "lassdoor/companies"
+
+					if l := len("lassdoor/companies"); len(elem) >= l && elem[0:l] == "lassdoor/companies" {
 						elem = elem[l:]
 					} else {
 						break
@@ -16881,11 +26364,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						switch method {
 						case "QUERY":
-							r.name = SearchInstagramUsersOperation
-							r.summary = "Instagram account search"
-							r.operationID = "search-instagram-users"
+							r.name = SearchGlassdoorCompaniesOperation
+							r.summary = "Glassdoor company search"
+							r.operationID = "search-glassdoor-companies"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/instagram/users"
+							r.pathPattern = "/api/v1/glassdoor/companies"
 							r.args = args
 							r.count = 0
 							return r, true
@@ -16902,7 +26385,429 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
-						// Param: "username"
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'j': // Prefix: "jobs:lookup"
+
+							if l := len("jobs:lookup"); len(elem) >= l && elem[0:l] == "jobs:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGlassdoorCompanyJobsOperation
+									r.summary = "Glassdoor company job openings"
+									r.operationID = "lookup-glassdoor-company-jobs"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/glassdoor/companies/jobs:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'r': // Prefix: "reviews:lookup"
+
+							if l := len("reviews:lookup"); len(elem) >= l && elem[0:l] == "reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGlassdoorCompanyReviewsOperation
+									r.summary = "Glassdoor employee reviews"
+									r.operationID = "lookup-glassdoor-company-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/glassdoor/companies/reviews:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 's': // Prefix: "salaries:lookup"
+
+							if l := len("salaries:lookup"); len(elem) >= l && elem[0:l] == "salaries:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupGlassdoorCompanySalariesOperation
+									r.summary = "Glassdoor salaries by job title"
+									r.operationID = "lookup-glassdoor-company-salaries"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/glassdoor/companies/salaries:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupGlassdoorCompanyOperation
+								r.summary = "Glassdoor company profile"
+								r.operationID = "lookup-glassdoor-company"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/glassdoor/companies:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'o': // Prefix: "oogle"
+
+					if l := len("oogle"); len(elem) >= l && elem[0:l] == "oogle" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '-': // Prefix: "-play/apps"
+
+						if l := len("-play/apps"); len(elem) >= l && elem[0:l] == "-play/apps" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchGooglePlayAppsOperation
+								r.summary = "Google Play app search"
+								r.operationID = "search-google-play-apps"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/google-play/apps"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "app_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = GetGooglePlayAppOperation
+									r.summary = "Google Play app details"
+									r.operationID = "get-google-play-app"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/google-play/apps/{app_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/reviews"
+
+								if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListGooglePlayAppReviewsOperation
+										r.summary = "Google Play app reviews"
+										r.operationID = "list-google-play-app-reviews"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/google-play/apps/{app_id}/reviews"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					case '/': // Prefix: "/advertisers"
+
+						if l := len("/advertisers"); len(elem) >= l && elem[0:l] == "/advertisers" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchGoogleAdvertisersOperation
+								r.summary = "Google Ads Transparency advertiser search"
+								r.operationID = "search-google-advertisers"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/google/advertisers"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "ads:lookup"
+								origElem := elem
+								if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupGoogleAdvertiserAdsOperation
+										r.summary = "Google advertiser ads by alternate identifier"
+										r.operationID = "lookup-google-advertiser-ads"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/google/advertisers/ads:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "advertiser_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/ads"
+
+								if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListGoogleAdvertiserAdsOperation
+										r.summary = "Google advertiser ads"
+										r.operationID = "list-google-advertiser-ads"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/google/advertisers/{advertiser_id}/ads"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'i': // Prefix: "i"
+
+				if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'm': // Prefix: "mdb/"
+
+					if l := len("mdb/"); len(elem) >= l && elem[0:l] == "mdb/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'c': // Prefix: "charts/titles"
+
+						if l := len("charts/titles"); len(elem) >= l && elem[0:l] == "charts/titles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListImdbChartTitlesOperation
+								r.summary = "IMDb Top 250"
+								r.operationID = "list-imdb-chart-titles"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/imdb/charts/titles"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'n': // Prefix: "news"
+
+						if l := len("news"); len(elem) >= l && elem[0:l] == "news" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListImdbNewsOperation
+								r.summary = "IMDb news"
+								r.operationID = "list-imdb-news"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/imdb/news"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 's': // Prefix: "streaming/titles"
+
+						if l := len("streaming/titles"); len(elem) >= l && elem[0:l] == "streaming/titles" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListImdbStreamingTitlesOperation
+								r.summary = "IMDb streaming picks"
+								r.operationID = "list-imdb-streaming-titles"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/imdb/streaming/titles"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 't': // Prefix: "titles/"
+
+						if l := len("titles/"); len(elem) >= l && elem[0:l] == "titles/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "title_id"
 						// Match until "/"
 						idx := strings.IndexByte(elem, '/')
 						if idx < 0 {
@@ -16914,11 +26819,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "GET":
-								r.name = GetInstagramUserOperation
-								r.summary = "Instagram account profile"
-								r.operationID = "get-instagram-user"
+								r.name = GetImdbTitleOperation
+								r.summary = "IMDb title details"
+								r.operationID = "get-imdb-title"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/instagram/users/{username}"
+								r.pathPattern = "/api/v1/imdb/titles/{title_id}"
 								r.args = args
 								r.count = 1
 								return r, true
@@ -16927,9 +26832,544 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/posts"
+						case '/': // Prefix: "/"
 
-							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "awards"
+
+								if l := len("awards"); len(elem) >= l && elem[0:l] == "awards" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleAwardsOperation
+										r.summary = "IMDb awards summary"
+										r.operationID = "get-imdb-title-awards"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/awards"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'b': // Prefix: "b"
+
+								if l := len("b"); len(elem) >= l && elem[0:l] == "b" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'a': // Prefix: "ase"
+
+									if l := len("ase"); len(elem) >= l && elem[0:l] == "ase" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = GetImdbTitleBaseOperation
+											r.summary = "IMDb title basics"
+											r.operationID = "get-imdb-title-base"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/imdb/titles/{title_id}/base"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'o': // Prefix: "ox-office"
+
+									if l := len("ox-office"); len(elem) >= l && elem[0:l] == "ox-office" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = GetImdbTitleBoxOfficeOperation
+											r.summary = "IMDb box office"
+											r.operationID = "get-imdb-title-box-office"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/imdb/titles/{title_id}/box-office"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							case 'c': // Prefix: "c"
+
+								if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'o': // Prefix: "o"
+
+									if l := len("o"); len(elem) >= l && elem[0:l] == "o" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'n': // Prefix: "ntribution-questions"
+
+										if l := len("ntribution-questions"); len(elem) >= l && elem[0:l] == "ntribution-questions" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetImdbTitleContributionQuestionsOperation
+												r.summary = "IMDb contribution questions"
+												r.operationID = "get-imdb-title-contribution-questions"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/imdb/titles/{title_id}/contribution-questions"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'u': // Prefix: "untries"
+
+										if l := len("untries"); len(elem) >= l && elem[0:l] == "untries" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetImdbTitleCountriesOperation
+												r.summary = "IMDb countries of origin"
+												r.operationID = "get-imdb-title-countries"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/imdb/titles/{title_id}/countries"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'r': // Prefix: "r"
+
+									if l := len("r"); len(elem) >= l && elem[0:l] == "r" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'e': // Prefix: "edits"
+
+										if l := len("edits"); len(elem) >= l && elem[0:l] == "edits" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetImdbTitleCreditsOperation
+												r.summary = "IMDb top cast and crew"
+												r.operationID = "get-imdb-title-credits"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/imdb/titles/{title_id}/credits"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'i': // Prefix: "itics"
+
+										if l := len("itics"); len(elem) >= l && elem[0:l] == "itics" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetImdbTitleCriticsOperation
+												r.summary = "IMDb critic reviews summary"
+												r.operationID = "get-imdb-title-critics"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/imdb/titles/{title_id}/critics"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							case 'e': // Prefix: "extended"
+
+								if l := len("extended"); len(elem) >= l && elem[0:l] == "extended" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleExtendedOperation
+										r.summary = "IMDb extended details"
+										r.operationID = "get-imdb-title-extended"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/extended"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'o': // Prefix: "overview"
+
+								if l := len("overview"); len(elem) >= l && elem[0:l] == "overview" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleOverviewOperation
+										r.summary = "IMDb title overview"
+										r.operationID = "get-imdb-title-overview"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/overview"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'p': // Prefix: "plot"
+
+								if l := len("plot"); len(elem) >= l && elem[0:l] == "plot" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitlePlotOperation
+										r.summary = "IMDb plot"
+										r.operationID = "get-imdb-title-plot"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/plot"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'r': // Prefix: "release"
+
+								if l := len("release"); len(elem) >= l && elem[0:l] == "release" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleReleaseOperation
+										r.summary = "IMDb release expectation"
+										r.operationID = "get-imdb-title-release"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/release"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 's': // Prefix: "similar"
+
+								if l := len("similar"); len(elem) >= l && elem[0:l] == "similar" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListImdbTitleSimilarOperation
+										r.summary = "IMDb similar titles"
+										r.operationID = "list-imdb-title-similar"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/similar"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 't': // Prefix: "trivia"
+
+								if l := len("trivia"); len(elem) >= l && elem[0:l] == "trivia" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleTriviaOperation
+										r.summary = "IMDb title trivia"
+										r.operationID = "get-imdb-title-trivia"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/trivia"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'u': // Prefix: "user-reviews"
+
+								if l := len("user-reviews"); len(elem) >= l && elem[0:l] == "user-reviews" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetImdbTitleUserReviewsOperation
+										r.summary = "IMDb user reviews summary"
+										r.operationID = "get-imdb-title-user-reviews"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/imdb/titles/{title_id}/user-reviews"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'n': // Prefix: "n"
+
+					if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'd': // Prefix: "deed/"
+
+						if l := len("deed/"); len(elem) >= l && elem[0:l] == "deed/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'c': // Prefix: "companies/"
+
+							if l := len("companies/"); len(elem) >= l && elem[0:l] == "companies/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "company"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'r': // Prefix: "reviews"
+
+									if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListIndeedCompanyReviewsOperation
+											r.summary = "Indeed company reviews"
+											r.operationID = "list-indeed-company-reviews"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/indeed/companies/{company}/reviews"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 's': // Prefix: "salaries"
+
+									if l := len("salaries"); len(elem) >= l && elem[0:l] == "salaries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListIndeedCompanySalariesOperation
+											r.summary = "Indeed salaries by job title"
+											r.operationID = "list-indeed-company-salaries"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/indeed/companies/{company}/salaries"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						case 'j': // Prefix: "jobs"
+
+							if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
 								elem = elem[l:]
 							} else {
 								break
@@ -16938,20 +27378,624 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch method {
-								case "GET":
-									r.name = ListInstagramUserPostsOperation
-									r.summary = "Instagram account posts"
-									r.operationID = "list-instagram-user-posts"
+								case "QUERY":
+									r.name = SearchIndeedJobsOperation
+									r.summary = "Indeed job search"
+									r.operationID = "search-indeed-jobs"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/instagram/users/{username}/posts"
+									r.pathPattern = "/api/v1/indeed/jobs"
 									r.args = args
-									r.count = 1
+									r.count = 0
 									return r, true
 								default:
 									return
 								}
 							}
 
+						}
+
+					case 's': // Prefix: "stagram/"
+
+						if l := len("stagram/"); len(elem) >= l && elem[0:l] == "stagram/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'h': // Prefix: "hashtags/"
+
+							if l := len("hashtags/"); len(elem) >= l && elem[0:l] == "hashtags/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "hashtag_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListInstagramHashtagPostsOperation
+										r.summary = "Instagram hashtag posts"
+										r.operationID = "list-instagram-hashtag-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/instagram/hashtags/{hashtag_id}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'c': // Prefix: "comments:lookup"
+									origElem := elem
+									if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = LookupInstagramPostCommentsOperation
+											r.summary = "Instagram post comments by alternate identifier"
+											r.operationID = "lookup-instagram-post-comments"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/instagram/posts/comments:lookup"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+									elem = origElem
+								case 't': // Prefix: "transcript:lookup"
+									origElem := elem
+									if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = LookupInstagramPostTranscriptOperation
+											r.summary = "Instagram reel transcript by alternate identifier"
+											r.operationID = "lookup-instagram-post-transcript"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/instagram/posts/transcript:lookup"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+									elem = origElem
+								}
+								// Param: "post_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = GetInstagramPostOperation
+										r.summary = "Instagram post detail"
+										r.operationID = "get-instagram-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/instagram/posts/{post_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = ListInstagramPostCommentsOperation
+												r.summary = "Instagram post comments"
+												r.operationID = "list-instagram-post-comments"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/instagram/posts/{post_id}/comments"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "comment_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[1] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/replies"
+
+												if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = ListInstagramCommentRepliesOperation
+														r.summary = "Instagram comment replies"
+														r.operationID = "list-instagram-comment-replies"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/instagram/posts/{post_id}/comments/{comment_id}/replies"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									case 't': // Prefix: "transcript"
+
+										if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetInstagramPostTranscriptOperation
+												r.summary = "Instagram reel transcript"
+												r.operationID = "get-instagram-post-transcript"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/instagram/posts/{post_id}/transcript"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupInstagramPostOperation
+										r.summary = "Instagram post detail by alternate identifier"
+										r.operationID = "lookup-instagram-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/instagram/posts:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'u': // Prefix: "users"
+
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchInstagramUsersOperation
+									r.summary = "Instagram account search"
+									r.operationID = "search-instagram-users"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/instagram/users"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "username"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = GetInstagramUserOperation
+										r.summary = "Instagram account profile"
+										r.operationID = "get-instagram-user"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/instagram/users/{username}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/posts"
+
+									if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListInstagramUserPostsOperation
+											r.summary = "Instagram account posts"
+											r.operationID = "list-instagram-user-posts"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/instagram/users/{username}/posts"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'q': // Prefix: "qiyi/videos"
+
+					if l := len("qiyi/videos"); len(elem) >= l && elem[0:l] == "qiyi/videos" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "QUERY":
+							r.name = SearchIqiyiVideosOperation
+							r.summary = "iQiyi video search"
+							r.operationID = "search-iqiyi-videos"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/iqiyi/videos"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				}
+
+			case 'j': // Prefix: "jd/"
+
+				if l := len("jd/"); len(elem) >= l && elem[0:l] == "jd/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'p': // Prefix: "products"
+
+					if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "QUERY":
+							r.name = SearchJdProductsOperation
+							r.summary = "JD.com product search"
+							r.operationID = "search-jd-products"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/jd/products"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "product_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = GetJdProductOperation
+								r.summary = "JD.com product details"
+								r.operationID = "get-jd-product"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/jd/products/{product_id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'd': // Prefix: "description"
+
+								if l := len("description"); len(elem) >= l && elem[0:l] == "description" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetJdProductDescriptionOperation
+										r.summary = "JD.com product description"
+										r.operationID = "get-jd-product-description"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/jd/products/{product_id}/description"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'p': // Prefix: "price"
+
+								if l := len("price"); len(elem) >= l && elem[0:l] == "price" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetJdProductPriceOperation
+										r.summary = "JD.com product price"
+										r.operationID = "get-jd-product-price"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/jd/products/{product_id}/price"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					}
+
+				case 's': // Prefix: "shops/"
+
+					if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "shop_id"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/products"
+
+						if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListJdShopProductsOperation
+								r.summary = "JD.com shop products"
+								r.operationID = "list-jd-shop-products"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/jd/shops/{shop_id}/products"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
 						}
 
 					}
@@ -17372,9 +28416,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'm': // Prefix: "meta/ad"
+			case 'l': // Prefix: "l"
 
-				if l := len("meta/ad"); len(elem) >= l && elem[0:l] == "meta/ad" {
+				if l := len("l"); len(elem) >= l && elem[0:l] == "l" {
 					elem = elem[l:]
 				} else {
 					break
@@ -17384,9 +28428,1084 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 's': // Prefix: "s"
+				case 'e': // Prefix: "emon8/"
 
-					if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					if l := len("emon8/"); len(elem) >= l && elem[0:l] == "emon8/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchLemon8PostsOperation
+								r.summary = "Lemon8 post search"
+								r.operationID = "search-lemon8-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/lemon8/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = GetLemon8PostOperation
+									r.summary = "Lemon8 post details"
+									r.operationID = "get-lemon8-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/lemon8/posts/{post_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListLemon8PostCommentsOperation
+										r.summary = "Lemon8 post comments"
+										r.operationID = "list-lemon8-post-comments"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/lemon8/posts/{post_id}/comments"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupLemon8PostOperation
+									r.summary = "Lemon8 post details by alternate identifier"
+									r.operationID = "lookup-lemon8-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/lemon8/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 't': // Prefix: "t"
+
+						if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'o': // Prefix: "opics/"
+
+							if l := len("opics/"); len(elem) >= l && elem[0:l] == "opics/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "topic_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetLemon8TopicOperation
+									r.summary = "Lemon8 topic details"
+									r.operationID = "get-lemon8-topic"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/lemon8/topics/{topic_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'r': // Prefix: "rends"
+
+							if l := len("rends"); len(elem) >= l && elem[0:l] == "rends" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListLemon8TrendsOperation
+									r.summary = "Lemon8 hot searches"
+									r.operationID = "list-lemon8-trends"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/lemon8/trends"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'i': // Prefix: "inkedin/"
+
+					if l := len("inkedin/"); len(elem) >= l && elem[0:l] == "inkedin/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "ads"
+
+						if l := len("ads"); len(elem) >= l && elem[0:l] == "ads" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchLinkedinAdsOperation
+								r.summary = "LinkedIn Ad Library search"
+								r.operationID = "search-linkedin-ads"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/linkedin/ads"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "ad_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetLinkedinAdOperation
+									r.summary = "LinkedIn ad details"
+									r.operationID = "get-linkedin-ad"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/ads/{ad_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupLinkedinAdOperation
+									r.summary = "LinkedIn ad details by alternate identifier"
+									r.operationID = "lookup-linkedin-ad"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/ads:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'c': // Prefix: "companies/"
+
+						if l := len("companies/"); len(elem) >= l && elem[0:l] == "companies/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = GetLinkedinCompanyOperation
+								r.summary = "LinkedIn company page"
+								r.operationID = "get-linkedin-company"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/linkedin/companies/{company}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'j': // Prefix: "jobs"
+
+								if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListLinkedinCompanyJobsOperation
+										r.summary = "LinkedIn company jobs"
+										r.operationID = "list-linkedin-company-jobs"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/linkedin/companies/{company}/jobs"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'p': // Prefix: "posts"
+
+								if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListLinkedinCompanyPostsOperation
+										r.summary = "LinkedIn company posts"
+										r.operationID = "list-linkedin-company-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/linkedin/companies/{company}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					case 'j': // Prefix: "jobs"
+
+						if l := len("jobs"); len(elem) >= l && elem[0:l] == "jobs" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchLinkedinJobsOperation
+								r.summary = "LinkedIn job search"
+								r.operationID = "search-linkedin-jobs"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/linkedin/jobs"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "job_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetLinkedinJobOperation
+									r.summary = "LinkedIn job details"
+									r.operationID = "get-linkedin-job"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/jobs/{job_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchLinkedinPostsOperation
+								r.summary = "LinkedIn post search"
+								r.operationID = "search-linkedin-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/linkedin/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "comments:lookup"
+								origElem := elem
+								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupLinkedinPostCommentsOperation
+										r.summary = "LinkedIn post comments by alternate identifier"
+										r.operationID = "lookup-linkedin-post-comments"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/linkedin/posts/comments:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							case 't': // Prefix: "transcript:lookup"
+								origElem := elem
+								if l := len("transcript:lookup"); len(elem) >= l && elem[0:l] == "transcript:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupLinkedinPostTranscriptOperation
+										r.summary = "LinkedIn video transcript by alternate identifier"
+										r.operationID = "lookup-linkedin-post-transcript"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/linkedin/posts/transcript:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = GetLinkedinPostOperation
+									r.summary = "LinkedIn post details"
+									r.operationID = "get-linkedin-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/posts/{post_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'c': // Prefix: "comments"
+
+									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListLinkedinPostCommentsOperation
+											r.summary = "LinkedIn post comments"
+											r.operationID = "list-linkedin-post-comments"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/linkedin/posts/{post_id}/comments"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 't': // Prefix: "transcript"
+
+									if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = GetLinkedinPostTranscriptOperation
+											r.summary = "LinkedIn video transcript"
+											r.operationID = "get-linkedin-post-transcript"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/linkedin/posts/{post_id}/transcript"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupLinkedinPostOperation
+									r.summary = "LinkedIn post details by alternate identifier"
+									r.operationID = "lookup-linkedin-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListLinkedinUserPostsOperation
+									r.summary = "LinkedIn member posts"
+									r.operationID = "list-linkedin-user-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/linkedin/users/{username}/posts"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'm': // Prefix: "me"
+
+				if l := len("me"); len(elem) >= l && elem[0:l] == "me" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'd': // Prefix: "dium/"
+
+					if l := len("dium/"); len(elem) >= l && elem[0:l] == "dium/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "publications/"
+
+						if l := len("publications/"); len(elem) >= l && elem[0:l] == "publications/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "publication"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListMediumPublicationPostsOperation
+									r.summary = "Medium publication articles"
+									r.operationID = "list-medium-publication-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/medium/publications/{publication}/posts"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 't': // Prefix: "tags/"
+
+						if l := len("tags/"); len(elem) >= l && elem[0:l] == "tags/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "tag"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListMediumTagPostsOperation
+									r.summary = "Medium articles by tag"
+									r.operationID = "list-medium-tag-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/medium/tags/{tag}/posts"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users/"
+
+						if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "username"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts"
+
+							if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListMediumUserPostsOperation
+									r.summary = "Medium author articles"
+									r.operationID = "list-medium-user-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/medium/users/{username}/posts"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 't': // Prefix: "ta/ad"
+
+					if l := len("ta/ad"); len(elem) >= l && elem[0:l] == "ta/ad" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchMetaAdsOperation
+								r.summary = "Meta Ad Library search"
+								r.operationID = "search-meta-ads"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/meta/ads"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "ad_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetMetaAdOperation
+									r.summary = "Meta Ad Library ad detail"
+									r.operationID = "get-meta-ad"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/meta/ads/{ad_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupMetaAdOperation
+									r.summary = "Meta Ad Library ad detail by alternate identifier"
+									r.operationID = "lookup-meta-ad"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/meta/ads:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'v': // Prefix: "vertisers/"
+
+						if l := len("vertisers/"); len(elem) >= l && elem[0:l] == "vertisers/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "ads:lookup"
+							origElem := elem
+							if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupMetaAdvertiserAdsOperation
+									r.summary = "Meta advertiser ads by alternate identifier"
+									r.operationID = "lookup-meta-advertiser-ads"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/meta/advertisers/ads:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+							elem = origElem
+						}
+						// Param: "advertiser_id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/ads"
+
+							if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListMetaAdvertiserAdsOperation
+									r.summary = "Meta advertiser ads"
+									r.operationID = "list-meta-advertiser-ads"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/meta/advertisers/{advertiser_id}/ads"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				}
+
+			case 'n': // Prefix: "n"
+
+				if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "aver/posts"
+
+					if l := len("aver/posts"); len(elem) >= l && elem[0:l] == "aver/posts" {
 						elem = elem[l:]
 					} else {
 						break
@@ -17395,11 +29514,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						switch method {
 						case "QUERY":
-							r.name = SearchMetaAdsOperation
-							r.summary = "Meta Ad Library search"
-							r.operationID = "search-meta-ads"
+							r.name = SearchNaverPostsOperation
+							r.summary = "Naver blog search"
+							r.operationID = "search-naver-posts"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/meta/ads"
+							r.pathPattern = "/api/v1/naver/posts"
 							r.args = args
 							r.count = 0
 							return r, true
@@ -17408,34 +29527,25 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						}
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case '/': // Prefix: "/comments:lookup"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "ad_id"
-						// Leaf parameter, slashes are prohibited
-						idx := strings.IndexByte(elem, '/')
-						if idx >= 0 {
-							break
-						}
-						args[0] = elem
-						elem = ""
-
 						if len(elem) == 0 {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = GetMetaAdOperation
-								r.summary = "Meta Ad Library ad detail"
-								r.operationID = "get-meta-ad"
+								r.name = LookupNaverPostCommentsOperation
+								r.summary = "Naver blog post comments"
+								r.operationID = "lookup-naver-post-comments"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/meta/ads/{ad_id}"
+								r.pathPattern = "/api/v1/naver/posts/comments:lookup"
 								r.args = args
-								r.count = 1
+								r.count = 0
 								return r, true
 							default:
 								return
@@ -17454,11 +29564,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = LookupMetaAdOperation
-								r.summary = "Meta Ad Library ad detail by alternate identifier"
-								r.operationID = "lookup-meta-ad"
+								r.name = LookupNaverPostOperation
+								r.summary = "Naver blog post details"
+								r.operationID = "lookup-naver-post"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/meta/ads:lookup"
+								r.pathPattern = "/api/v1/naver/posts:lookup"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -17469,9 +29579,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case 'v': // Prefix: "vertisers/"
+				case 'e': // Prefix: "e"
 
-					if l := len("vertisers/"); len(elem) >= l && elem[0:l] == "vertisers/" {
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -17481,9 +29591,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "ads:lookup"
-						origElem := elem
-						if l := len("ads:lookup"); len(elem) >= l && elem[0:l] == "ads:lookup" {
+					case 't': // Prefix: "tease-music/charts"
+
+						if l := len("tease-music/charts"); len(elem) >= l && elem[0:l] == "tease-music/charts" {
 							elem = elem[l:]
 						} else {
 							break
@@ -17493,11 +29603,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = LookupMetaAdvertiserAdsOperation
-								r.summary = "Meta advertiser ads by alternate identifier"
-								r.operationID = "lookup-meta-advertiser-ads"
+								r.name = ListNeteaseMusicChartsOperation
+								r.summary = "NetEase Cloud Music charts"
+								r.operationID = "list-netease-music-charts"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/meta/advertisers/ads:lookup"
+								r.pathPattern = "/api/v1/netease-music/charts"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -17506,24 +29616,364 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 
-						elem = origElem
+					case 'w': // Prefix: "ws/"
+
+						if l := len("ws/"); len(elem) >= l && elem[0:l] == "ws/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "articles"
+
+							if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListNewsArticlesOperation
+									r.summary = "Chinese news by category"
+									r.operationID = "list-news-articles"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/news/articles"
+									r.args = args
+									r.count = 0
+									return r, true
+								case "QUERY":
+									r.name = SearchNewsArticlesOperation
+									r.summary = "Chinese news search"
+									r.operationID = "search-news-articles"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/news/articles"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'l': // Prefix: "local-articles/"
+
+							if l := len("local-articles/"); len(elem) >= l && elem[0:l] == "local-articles/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "region"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListNewsLocalArticlesOperation
+									r.summary = "Chinese local news by region"
+									r.operationID = "list-news-local-articles"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/news/local-articles/{region}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
 					}
-					// Param: "advertiser_id"
-					// Match until "/"
-					idx := strings.IndexByte(elem, '/')
-					if idx < 0 {
-						idx = len(elem)
+
+				}
+
+			case 'p': // Prefix: "p"
+
+				if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'i': // Prefix: "i"
+
+					if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+						elem = elem[l:]
+					} else {
+						break
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
 
 					if len(elem) == 0 {
 						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/ads"
+					case 'n': // Prefix: "nterest/"
 
-						if l := len("/ads"); len(elem) >= l && elem[0:l] == "/ads" {
+						if l := len("nterest/"); len(elem) >= l && elem[0:l] == "nterest/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'b': // Prefix: "boards/pins:lookup"
+
+							if l := len("boards/pins:lookup"); len(elem) >= l && elem[0:l] == "boards/pins:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupPinterestBoardPinsOperation
+									r.summary = "Pinterest board pins"
+									r.operationID = "lookup-pinterest-board-pins"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/pinterest/boards/pins:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'p': // Prefix: "pins"
+
+							if l := len("pins"); len(elem) >= l && elem[0:l] == "pins" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchPinterestPinsOperation
+									r.summary = "Pinterest pin search"
+									r.operationID = "search-pinterest-pins"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/pinterest/pins"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "pin_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetPinterestPinOperation
+										r.summary = "Pinterest pin details"
+										r.operationID = "get-pinterest-pin"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/pinterest/pins/{pin_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupPinterestPinOperation
+										r.summary = "Pinterest pin details by alternate identifier"
+										r.operationID = "lookup-pinterest-pin"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/pinterest/pins:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					case 'p': // Prefix: "pixia/posts"
+
+						if l := len("pixia/posts"); len(elem) >= l && elem[0:l] == "pixia/posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = ListTrendingPipixiaPostsOperation
+								r.summary = "Pipixia hot boards"
+								r.operationID = "list-trending-pipixia-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/pipixia/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							case "QUERY":
+								r.name = SearchPipixiaPostsOperation
+								r.summary = "Pipixia post search"
+								r.operationID = "search-pipixia-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/pipixia/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = GetPipixiaPostOperation
+									r.summary = "Pipixia post details"
+									r.operationID = "get-pipixia-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/pipixia/posts/{post_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListPipixiaPostCommentsOperation
+										r.summary = "Pipixia post comments"
+										r.operationID = "list-pipixia-post-comments"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/pipixia/posts/{post_id}/comments"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'r': // Prefix: "roducthunt/products"
+
+					if l := len("roducthunt/products"); len(elem) >= l && elem[0:l] == "roducthunt/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "GET":
+							r.name = ListTrendingProducthuntProductsOperation
+							r.summary = "Product Hunt top launches"
+							r.operationID = "list-trending-producthunt-products"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/producthunt/products"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
 							elem = elem[l:]
 						} else {
 							break
@@ -17533,19 +29983,108 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "GET":
-								r.name = ListMetaAdvertiserAdsOperation
-								r.summary = "Meta advertiser ads"
-								r.operationID = "list-meta-advertiser-ads"
+								r.name = LookupProducthuntProductReviewsOperation
+								r.summary = "Product Hunt product reviews"
+								r.operationID = "lookup-producthunt-product-reviews"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/meta/advertisers/{advertiser_id}/ads"
+								r.pathPattern = "/api/v1/producthunt/products/reviews:lookup"
 								r.args = args
-								r.count = 1
+								r.count = 0
 								return r, true
 							default:
 								return
 							}
 						}
 
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupProducthuntProductOperation
+								r.summary = "Product Hunt product details"
+								r.operationID = "lookup-producthunt-product"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/producthunt/products:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				}
+
+			case 'q': // Prefix: "quora/"
+
+				if l := len("quora/"); len(elem) >= l && elem[0:l] == "quora/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "answers"
+
+					if l := len("answers"); len(elem) >= l && elem[0:l] == "answers" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "QUERY":
+							r.name = SearchQuoraAnswersOperation
+							r.summary = "Quora answer search"
+							r.operationID = "search-quora-answers"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/quora/answers"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 'q': // Prefix: "questions"
+
+					if l := len("questions"); len(elem) >= l && elem[0:l] == "questions" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "QUERY":
+							r.name = SearchQuoraQuestionsOperation
+							r.summary = "Quora question search"
+							r.operationID = "search-quora-questions"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/quora/questions"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
 					}
 
 				}
@@ -18094,6 +30633,628 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
+			case 's': // Prefix: "s"
+
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'h': // Prefix: "hopee/"
+
+					if l := len("hopee/"); len(elem) >= l && elem[0:l] == "hopee/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "products"
+
+						if l := len("products"); len(elem) >= l && elem[0:l] == "products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchShopeeProductsOperation
+								r.summary = "Shopee product search"
+								r.operationID = "search-shopee-products"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/shopee/products"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupShopeeProductReviewsOperation
+									r.summary = "Shopee product reviews"
+									r.operationID = "lookup-shopee-product-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/shopee/products/reviews:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupShopeeProductOperation
+									r.summary = "Shopee product details"
+									r.operationID = "lookup-shopee-product"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/shopee/products:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 's': // Prefix: "shops/"
+
+						if l := len("shops/"); len(elem) >= l && elem[0:l] == "shops/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "shop"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = GetShopeeShopOperation
+								r.summary = "Shopee shop profile"
+								r.operationID = "get-shopee-shop"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/shopee/shops/{shop}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/products"
+
+							if l := len("/products"); len(elem) >= l && elem[0:l] == "/products" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListShopeeShopProductsOperation
+									r.summary = "Shopee shop products"
+									r.operationID = "list-shopee-shop-products"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/shopee/shops/{shop}/products"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 't': // Prefix: "trends"
+
+						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ListShopeeTrendsOperation
+								r.summary = "Shopee trending searches"
+								r.operationID = "list-shopee-trends"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/shopee/trends"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'i': // Prefix: "imilarweb/sites/"
+
+					if l := len("imilarweb/sites/"); len(elem) >= l && elem[0:l] == "imilarweb/sites/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "domain"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						switch method {
+						case "GET":
+							r.name = GetSimilarwebSiteOperation
+							r.summary = "Similarweb website traffic"
+							r.operationID = "get-similarweb-site"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/similarweb/sites/{domain}"
+							r.args = args
+							r.count = 1
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'a': // Prefix: "audience"
+
+							if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = GetSimilarwebSiteAudienceOperation
+									r.summary = "Similarweb website audience"
+									r.operationID = "get-similarweb-site-audience"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/similarweb/sites/{domain}/audience"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'c': // Prefix: "competitors"
+
+							if l := len("competitors"); len(elem) >= l && elem[0:l] == "competitors" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListSimilarwebSiteCompetitorsOperation
+									r.summary = "Similarweb similar websites"
+									r.operationID = "list-similarweb-site-competitors"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/similarweb/sites/{domain}/competitors"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'o': // Prefix: "oundcloud/"
+
+					if l := len("oundcloud/"); len(elem) >= l && elem[0:l] == "oundcloud/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 't': // Prefix: "tracks"
+
+						if l := len("tracks"); len(elem) >= l && elem[0:l] == "tracks" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchSoundcloudTracksOperation
+								r.summary = "SoundCloud track search"
+								r.operationID = "search-soundcloud-tracks"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/soundcloud/tracks"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSoundcloudTrackOperation
+									r.summary = "SoundCloud track details"
+									r.operationID = "lookup-soundcloud-track"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/soundcloud/tracks:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users:lookup"
+
+						if l := len("users:lookup"); len(elem) >= l && elem[0:l] == "users:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupSoundcloudUserOperation
+								r.summary = "SoundCloud artist profile"
+								r.operationID = "lookup-soundcloud-user"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/soundcloud/users:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'p': // Prefix: "potify/"
+
+					if l := len("potify/"); len(elem) >= l && elem[0:l] == "potify/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "artists:lookup"
+
+						if l := len("artists:lookup"); len(elem) >= l && elem[0:l] == "artists:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupSpotifyArtistOperation
+								r.summary = "Spotify artist profile"
+								r.operationID = "lookup-spotify-artist"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/spotify/artists:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 't': // Prefix: "tracks"
+
+						if l := len("tracks"); len(elem) >= l && elem[0:l] == "tracks" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchSpotifyTracksOperation
+								r.summary = "Spotify track search"
+								r.operationID = "search-spotify-tracks"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/spotify/tracks"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSpotifyTrackOperation
+									r.summary = "Spotify track details"
+									r.operationID = "lookup-spotify-track"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/spotify/tracks:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'u': // Prefix: "ubstack/p"
+
+					if l := len("ubstack/p"); len(elem) >= l && elem[0:l] == "ubstack/p" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'o': // Prefix: "osts"
+
+						if l := len("osts"); len(elem) >= l && elem[0:l] == "osts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/comments:lookup"
+
+							if l := len("/comments:lookup"); len(elem) >= l && elem[0:l] == "/comments:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSubstackPostCommentsOperation
+									r.summary = "Substack post comments"
+									r.operationID = "lookup-substack-post-comments"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/substack/posts/comments:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSubstackPostOperation
+									r.summary = "Substack post details"
+									r.operationID = "lookup-substack-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/substack/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "ublications"
+
+						if l := len("ublications"); len(elem) >= l && elem[0:l] == "ublications" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchSubstackPublicationsOperation
+								r.summary = "Substack newsletter search"
+								r.operationID = "search-substack-publications"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/substack/publications"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/posts:lookup"
+
+							if l := len("/posts:lookup"); len(elem) >= l && elem[0:l] == "/posts:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSubstackPublicationPostsOperation
+									r.summary = "Substack newsletter posts"
+									r.operationID = "lookup-substack-publication-posts"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/substack/publications/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupSubstackPublicationOperation
+									r.summary = "Substack newsletter profile"
+									r.operationID = "lookup-substack-publication"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/substack/publications:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				}
+
 			case 't': // Prefix: "t"
 
 				if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
@@ -18254,9 +31415,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
-				case 'e': // Prefix: "elegram/"
+				case 'e': // Prefix: "e"
 
-					if l := len("elegram/"); len(elem) >= l && elem[0:l] == "elegram/" {
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -18266,55 +31427,43 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'c': // Prefix: "channels/"
+					case 'l': // Prefix: "legram/"
 
-						if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
+						if l := len("legram/"); len(elem) >= l && elem[0:l] == "legram/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "username"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
 						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = GetTelegramChannelOperation
-								r.summary = "Telegram channel profile"
-								r.operationID = "get-telegram-channel"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/telegram/channels/{username}"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/messages"
+						case 'c': // Prefix: "channels/"
 
-							if l := len("/messages"); len(elem) >= l && elem[0:l] == "/messages" {
+							if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
+							// Param: "username"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
 							if len(elem) == 0 {
 								switch method {
 								case "GET":
-									r.name = ListTelegramChannelMessagesOperation
-									r.summary = "Telegram channel messages"
-									r.operationID = "list-telegram-channel-messages"
+									r.name = GetTelegramChannelOperation
+									r.summary = "Telegram channel profile"
+									r.operationID = "get-telegram-channel"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/telegram/channels/{username}/messages"
+									r.pathPattern = "/api/v1/telegram/channels/{username}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -18323,34 +31472,267 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								}
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case '/': // Prefix: "/messages"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("/messages"); len(elem) >= l && elem[0:l] == "/messages" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "message_id"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = ListTelegramChannelMessagesOperation
+										r.summary = "Telegram channel messages"
+										r.operationID = "list-telegram-channel-messages"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/telegram/channels/{username}/messages"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "message_id"
+									// Leaf parameter, slashes are prohibited
+									idx := strings.IndexByte(elem, '/')
+									if idx >= 0 {
+										break
+									}
+									args[1] = elem
+									elem = ""
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = GetTelegramMessageOperation
+											r.summary = "Telegram message detail"
+											r.operationID = "get-telegram-message"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/telegram/channels/{username}/messages/{message_id}"
+											r.args = args
+											r.count = 2
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							}
+
+						case 'm': // Prefix: "messages:lookup"
+
+							if l := len("messages:lookup"); len(elem) >= l && elem[0:l] == "messages:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupTelegramMessageOperation
+									r.summary = "Telegram message detail by alternate identifier"
+									r.operationID = "lookup-telegram-message"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/telegram/messages:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'm': // Prefix: "mu/products"
+
+						if l := len("mu/products"); len(elem) >= l && elem[0:l] == "mu/products" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchTemuProductsOperation
+								r.summary = "Temu product search"
+								r.operationID = "search-temu-products"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/temu/products"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupTemuProductOperation
+									r.summary = "Temu product details"
+									r.operationID = "lookup-temu-product"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/temu/products:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
+				case 'h': // Prefix: "hreads/"
+
+					if l := len("hreads/"); len(elem) >= l && elem[0:l] == "hreads/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchThreadsPostsOperation
+								r.summary = "Threads post search"
+								r.operationID = "search-threads-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/threads/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "comments:lookup"
+								origElem := elem
+								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+									elem = elem[l:]
+								} else {
 									break
 								}
-								args[1] = elem
-								elem = ""
 
 								if len(elem) == 0 {
 									// Leaf node.
 									switch method {
 									case "GET":
-										r.name = GetTelegramMessageOperation
-										r.summary = "Telegram message detail"
-										r.operationID = "get-telegram-message"
+										r.name = LookupThreadsPostCommentsOperation
+										r.summary = "Threads post replies by alternate identifier"
+										r.operationID = "lookup-threads-post-comments"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/telegram/channels/{username}/messages/{message_id}"
+										r.pathPattern = "/api/v1/threads/posts/comments:lookup"
 										r.args = args
-										r.count = 2
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "post_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = GetThreadsPostOperation
+									r.summary = "Threads post details"
+									r.operationID = "get-threads-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/threads/posts/{post_id}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/comments"
+
+								if l := len("/comments"); len(elem) >= l && elem[0:l] == "/comments" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListThreadsPostCommentsOperation
+										r.summary = "Threads post replies"
+										r.operationID = "list-threads-post-comments"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/threads/posts/{post_id}/comments"
+										r.args = args
+										r.count = 1
 										return r, true
 									default:
 										return
@@ -18359,31 +31741,248 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 							}
 
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupThreadsPostOperation
+									r.summary = "Threads post details by alternate identifier"
+									r.operationID = "lookup-threads-post"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/threads/posts:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
 						}
 
-					case 'm': // Prefix: "messages:lookup"
+					case 't': // Prefix: "t"
 
-						if l := len("messages:lookup"); len(elem) >= l && elem[0:l] == "messages:lookup" {
+						if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
+							break
+						}
+						switch elem[0] {
+						case 'o': // Prefix: "opics/"
+
+							if l := len("opics/"); len(elem) >= l && elem[0:l] == "opics/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "name"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListThreadsTopicPostsOperation
+										r.summary = "Threads topic posts"
+										r.operationID = "list-threads-topic-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/threads/topics/{name}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'r': // Prefix: "rends"
+
+							if l := len("rends"); len(elem) >= l && elem[0:l] == "rends" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListThreadsTrendsOperation
+									r.summary = "Threads trending now"
+									r.operationID = "list-threads-trends"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/threads/trends"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "users"
+
+						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
 							switch method {
-							case "GET":
-								r.name = LookupTelegramMessageOperation
-								r.summary = "Telegram message detail by alternate identifier"
-								r.operationID = "lookup-telegram-message"
+							case "QUERY":
+								r.name = SearchThreadsUsersOperation
+								r.summary = "Threads account search"
+								r.operationID = "search-threads-users"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/telegram/messages:lookup"
+								r.pathPattern = "/api/v1/threads/users"
 								r.args = args
 								r.count = 0
 								return r, true
 							default:
 								return
 							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'p': // Prefix: "posts:lookup"
+								origElem := elem
+								if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupThreadsUserPostsOperation
+										r.summary = "Threads account posts by alternate identifier"
+										r.operationID = "lookup-threads-user-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/threads/users/posts:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "user_id"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListThreadsUserPostsOperation
+										r.summary = "Threads account posts"
+										r.operationID = "list-threads-user-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/threads/users/{user_id}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupThreadsUserOperation
+									r.summary = "Threads account profile"
+									r.operationID = "lookup-threads-user"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/threads/users:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
 						}
 
 					}
@@ -19552,6 +33151,156 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 					}
 
+				case 'r': // Prefix: "r"
+
+					if l := len("r"); len(elem) >= l && elem[0:l] == "r" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'i': // Prefix: "ipadvisor/places"
+
+						if l := len("ipadvisor/places"); len(elem) >= l && elem[0:l] == "ipadvisor/places" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "QUERY":
+								r.name = SearchTripadvisorPlacesOperation
+								r.summary = "Tripadvisor place search"
+								r.operationID = "search-tripadvisor-places"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/tripadvisor/places"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews:lookup"
+
+							if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupTripadvisorPlaceReviewsOperation
+									r.summary = "Tripadvisor reviews"
+									r.operationID = "lookup-tripadvisor-place-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/tripadvisor/places/reviews:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case ':': // Prefix: ":lookup"
+
+							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = LookupTripadvisorPlaceOperation
+									r.summary = "Tripadvisor place details"
+									r.operationID = "lookup-tripadvisor-place"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/tripadvisor/places:lookup"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					case 'u': // Prefix: "ustpilot/companies/"
+
+						if l := len("ustpilot/companies/"); len(elem) >= l && elem[0:l] == "ustpilot/companies/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "company"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = GetTrustpilotCompanyOperation
+								r.summary = "Trustpilot company profile"
+								r.operationID = "get-trustpilot-company"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/trustpilot/companies/{company}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/reviews"
+
+							if l := len("/reviews"); len(elem) >= l && elem[0:l] == "/reviews" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = ListTrustpilotCompanyReviewsOperation
+									r.summary = "Trustpilot company reviews"
+									r.operationID = "list-trustpilot-company-reviews"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/trustpilot/companies/{company}/reviews"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
+					}
+
 				case 'w': // Prefix: "witch/live/users/"
 
 					if l := len("witch/live/users/"); len(elem) >= l && elem[0:l] == "witch/live/users/" {
@@ -19588,9 +33337,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'w': // Prefix: "we"
+			case 'w': // Prefix: "w"
 
-				if l := len("we"); len(elem) >= l && elem[0:l] == "we" {
+				if l := len("w"); len(elem) >= l && elem[0:l] == "w" {
 					elem = elem[l:]
 				} else {
 					break
@@ -19600,9 +33349,85 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "chat"
+				case 'a': // Prefix: "almart/products"
 
-					if l := len("chat"); len(elem) >= l && elem[0:l] == "chat" {
+					if l := len("almart/products"); len(elem) >= l && elem[0:l] == "almart/products" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "QUERY":
+							r.name = SearchWalmartProductsOperation
+							r.summary = "Walmart product search"
+							r.operationID = "search-walmart-products"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/walmart/products"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupWalmartProductReviewsOperation
+								r.summary = "Walmart product reviews"
+								r.operationID = "lookup-walmart-product-reviews"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/walmart/products/reviews:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupWalmartProductOperation
+								r.summary = "Walmart product details"
+								r.operationID = "lookup-walmart-product"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/walmart/products:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'e': // Prefix: "e"
+
+					if l := len("e"); len(elem) >= l && elem[0:l] == "e" {
 						elem = elem[l:]
 					} else {
 						break
@@ -19612,9 +33437,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case '-': // Prefix: "-"
+					case 'c': // Prefix: "chat"
 
-						if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
+						if l := len("chat"); len(elem) >= l && elem[0:l] == "chat" {
 							elem = elem[l:]
 						} else {
 							break
@@ -19624,9 +33449,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 						switch elem[0] {
-						case 'c': // Prefix: "channels/"
+						case '-': // Prefix: "-"
 
-							if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
+							if l := len("-"); len(elem) >= l && elem[0:l] == "-" {
 								elem = elem[l:]
 							} else {
 								break
@@ -19636,9 +33461,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case 'b': // Prefix: "backup/"
+							case 'c': // Prefix: "channels/"
 
-								if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
+								if l := len("channels/"); len(elem) >= l && elem[0:l] == "channels/" {
 									elem = elem[l:]
 								} else {
 									break
@@ -19648,15 +33473,114 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 								switch elem[0] {
-								case 'u': // Prefix: "users/"
+								case 'b': // Prefix: "backup/"
 
-									if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+									if l := len("backup/"); len(elem) >= l && elem[0:l] == "backup/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "user_id"
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'u': // Prefix: "users/"
+
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "user_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = GetWechatChannelsBackupUserOperation
+												r.summary = "WeChat Channels account profile (backup)"
+												r.operationID = "get-wechat-channels-backup-user"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-channels/backup/users/{user_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/videos"
+
+											if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListWechatChannelsBackupUserVideosOperation
+													r.summary = "WeChat Channels account videos (backup)"
+													r.operationID = "list-wechat-channels-backup-user-videos"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/wechat-channels/backup/users/{user_id}/videos"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case 'v': // Prefix: "videos"
+
+										if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "QUERY":
+												r.name = SearchWechatChannelsBackupVideosOperation
+												r.summary = "WeChat Channels video search (backup)"
+												r.operationID = "search-wechat-channels-backup-videos"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-channels/backup/videos"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'c': // Prefix: "collections/"
+
+									if l := len("collections/"); len(elem) >= l && elem[0:l] == "collections/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "collection_id"
 									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
 									if idx < 0 {
@@ -19666,19 +33590,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									elem = elem[idx:]
 
 									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = GetWechatChannelsBackupUserOperation
-											r.summary = "WeChat Channels account profile (backup)"
-											r.operationID = "get-wechat-channels-backup-user"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/backup/users/{user_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
+										break
 									}
 									switch elem[0] {
 									case '/': // Prefix: "/videos"
@@ -19693,11 +33605,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "GET":
-												r.name = ListWechatChannelsBackupUserVideosOperation
-												r.summary = "WeChat Channels account videos (backup)"
-												r.operationID = "list-wechat-channels-backup-user-videos"
+												r.name = ListWechatChannelsCollectionVideosOperation
+												r.summary = "WeChat Channels collection videos"
+												r.operationID = "list-wechat-channels-collection-videos"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v1/wechat-channels/backup/users/{user_id}/videos"
+												r.pathPattern = "/api/v1/wechat-channels/collections/{collection_id}/videos"
 												r.args = args
 												r.count = 1
 												return r, true
@@ -19708,566 +33620,91 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 									}
 
-								case 'v': // Prefix: "videos"
+								case 'l': // Prefix: "live/"
 
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+									if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "QUERY":
-											r.name = SearchWechatChannelsBackupVideosOperation
-											r.summary = "WeChat Channels video search (backup)"
-											r.operationID = "search-wechat-channels-backup-videos"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/backup/videos"
-											r.args = args
-											r.count = 0
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							case 'c': // Prefix: "collections/"
-
-								if l := len("collections/"); len(elem) >= l && elem[0:l] == "collections/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "collection_id"
-								// Match until "/"
-								idx := strings.IndexByte(elem, '/')
-								if idx < 0 {
-									idx = len(elem)
-								}
-								args[0] = elem[:idx]
-								elem = elem[idx:]
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/videos"
-
-									if l := len("/videos"); len(elem) >= l && elem[0:l] == "/videos" {
-										elem = elem[l:]
-									} else {
 										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListWechatChannelsCollectionVideosOperation
-											r.summary = "WeChat Channels collection videos"
-											r.operationID = "list-wechat-channels-collection-videos"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/collections/{collection_id}/videos"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							case 'l': // Prefix: "live/"
-
-								if l := len("live/"); len(elem) >= l && elem[0:l] == "live/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'r': // Prefix: "rooms/"
-
-									if l := len("rooms/"); len(elem) >= l && elem[0:l] == "rooms/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "room_id"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[0] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetWechatChannelsLiveRoomOperation
-											r.summary = "WeChat Channels live room"
-											r.operationID = "get-wechat-channels-live-room"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/live/rooms/{room_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'u': // Prefix: "users/"
-
-									if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "user_id"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[0] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetWechatChannelsLiveUserOperation
-											r.summary = "WeChat Channels account live status"
-											r.operationID = "get-wechat-channels-live-user"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/live/users/{user_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							case 'u': // Prefix: "users"
-
-								if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch method {
-									case "QUERY":
-										r.name = SearchWechatChannelsUsersOperation
-										r.summary = "WeChat Channels account search"
-										r.operationID = "search-wechat-channels-users"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/wechat-channels/users"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "user_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = GetWechatChannelsUserOperation
-											r.summary = "WeChat Channels account profile"
-											r.operationID = "get-wechat-channels-user"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/users/{user_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case 'r': // Prefix: "rooms/"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("rooms/"); len(elem) >= l && elem[0:l] == "rooms/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "room_id"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
-										switch elem[0] {
-										case 'c': // Prefix: "collections"
+										args[0] = elem
+										elem = ""
 
-											if l := len("collections"); len(elem) >= l && elem[0:l] == "collections" {
-												elem = elem[l:]
-											} else {
-												break
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetWechatChannelsLiveRoomOperation
+												r.summary = "WeChat Channels live room"
+												r.operationID = "get-wechat-channels-live-room"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-channels/live/rooms/{room_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
 											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = ListWechatChannelsUserCollectionsOperation
-													r.summary = "WeChat Channels account collections"
-													r.operationID = "list-wechat-channels-user-collections"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/collections"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'l': // Prefix: "live-replays"
-
-											if l := len("live-replays"); len(elem) >= l && elem[0:l] == "live-replays" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = ListWechatChannelsUserLiveReplaysOperation
-													r.summary = "WeChat Channels live replays"
-													r.operationID = "list-wechat-channels-user-live-replays"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/live-replays"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'v': // Prefix: "videos"
-
-											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = ListWechatChannelsUserVideosOperation
-													r.summary = "WeChat Channels account videos"
-													r.operationID = "list-wechat-channels-user-videos"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/videos"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
 										}
 
-									}
+									case 'u': // Prefix: "users/"
 
-								}
-
-							case 'v': // Prefix: "videos"
-
-								if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch method {
-									case "QUERY":
-										r.name = SearchWechatChannelsVideosOperation
-										r.summary = "WeChat Channels video search"
-										r.operationID = "search-wechat-channels-videos"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/wechat-channels/videos"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "video_id"
-									// Match until "/"
-									idx := strings.IndexByte(elem, '/')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[0] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = GetWechatChannelsVideoOperation
-											r.summary = "WeChat Channels video detail"
-											r.operationID = "get-wechat-channels-video"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "user_id"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
-										switch elem[0] {
-										case 'c': // Prefix: "comments"
+										args[0] = elem
+										elem = ""
 
-											if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
-												elem = elem[l:]
-											} else {
-												break
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetWechatChannelsLiveUserOperation
+												r.summary = "WeChat Channels account live status"
+												r.operationID = "get-wechat-channels-live-user"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-channels/live/users/{user_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
 											}
-
-											if len(elem) == 0 {
-												switch method {
-												case "GET":
-													r.name = ListWechatChannelsVideoCommentsOperation
-													r.summary = "WeChat Channels video comments"
-													r.operationID = "list-wechat-channels-video-comments"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/comments"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-											switch elem[0] {
-											case '/': // Prefix: "/"
-
-												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												// Param: "comment_id"
-												// Match until "/"
-												idx := strings.IndexByte(elem, '/')
-												if idx < 0 {
-													idx = len(elem)
-												}
-												args[1] = elem[:idx]
-												elem = elem[idx:]
-
-												if len(elem) == 0 {
-													break
-												}
-												switch elem[0] {
-												case '/': // Prefix: "/replies"
-
-													if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-														elem = elem[l:]
-													} else {
-														break
-													}
-
-													if len(elem) == 0 {
-														// Leaf node.
-														switch method {
-														case "GET":
-															r.name = ListWechatChannelsCommentRepliesOperation
-															r.summary = "WeChat Channels comment replies"
-															r.operationID = "list-wechat-channels-comment-replies"
-															r.operationGroup = ""
-															r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/comments/{comment_id}/replies"
-															r.args = args
-															r.count = 2
-															return r, true
-														default:
-															return
-														}
-													}
-
-												}
-
-											}
-
-										case 'm': // Prefix: "metrics"
-
-											if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = GetWechatChannelsVideoMetricsOperation
-													r.summary = "WeChat Channels video stats"
-													r.operationID = "get-wechat-channels-video-metrics"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/metrics"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 's': // Prefix: "share-links"
-
-											if l := len("share-links"); len(elem) >= l && elem[0:l] == "share-links" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = CreateWechatChannelsVideoShareLinkOperation
-													r.summary = "WeChat Channels video share link"
-													r.operationID = "create-wechat-channels-video-share-link"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/share-links"
-													r.args = args
-													r.count = 1
-													return r, true
-												default:
-													return
-												}
-											}
-
 										}
 
 									}
 
-								case ':': // Prefix: ":lookup"
+								case 'u': // Prefix: "users"
 
-									if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = LookupWechatChannelsVideoOperation
-											r.summary = "WeChat Channels video detail by alternate identifier"
-											r.operationID = "lookup-wechat-channels-video"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-channels/videos:lookup"
-											r.args = args
-											r.count = 0
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							}
-
-						case 'm': // Prefix: "mp/"
-
-							if l := len("mp/"); len(elem) >= l && elem[0:l] == "mp/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'a': // Prefix: "a"
-
-								if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'c': // Prefix: "ccounts"
-
-									if l := len("ccounts"); len(elem) >= l && elem[0:l] == "ccounts" {
+									if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 										elem = elem[l:]
 									} else {
 										break
@@ -20276,11 +33713,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									if len(elem) == 0 {
 										switch method {
 										case "QUERY":
-											r.name = SearchWechatMpAccountsOperation
-											r.summary = "Official Account search"
-											r.operationID = "search-wechat-mp-accounts"
+											r.name = SearchWechatChannelsUsersOperation
+											r.summary = "WeChat Channels account search"
+											r.operationID = "search-wechat-channels-users"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-mp/accounts"
+											r.pathPattern = "/api/v1/wechat-channels/users"
 											r.args = args
 											r.count = 0
 											return r, true
@@ -20297,7 +33734,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 
-										// Param: "account_id"
+										// Param: "user_id"
 										// Match until "/"
 										idx := strings.IndexByte(elem, '/')
 										if idx < 0 {
@@ -20309,11 +33746,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										if len(elem) == 0 {
 											switch method {
 											case "GET":
-												r.name = GetWechatMpAccountOperation
-												r.summary = "Official Account profile"
-												r.operationID = "get-wechat-mp-account"
+												r.name = GetWechatChannelsUserOperation
+												r.summary = "WeChat Channels account profile"
+												r.operationID = "get-wechat-channels-user"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}"
+												r.pathPattern = "/api/v1/wechat-channels/users/{user_id}"
 												r.args = args
 												r.count = 1
 												return r, true
@@ -20334,9 +33771,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												break
 											}
 											switch elem[0] {
-											case 'a': // Prefix: "articles"
+											case 'c': // Prefix: "collections"
 
-												if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+												if l := len("collections"); len(elem) >= l && elem[0:l] == "collections" {
 													elem = elem[l:]
 												} else {
 													break
@@ -20346,11 +33783,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													// Leaf node.
 													switch method {
 													case "GET":
-														r.name = ListWechatMpAccountArticlesOperation
-														r.summary = "Official Account article history"
-														r.operationID = "list-wechat-mp-account-articles"
+														r.name = ListWechatChannelsUserCollectionsOperation
+														r.summary = "WeChat Channels account collections"
+														r.operationID = "list-wechat-channels-user-collections"
 														r.operationGroup = ""
-														r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}/articles"
+														r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/collections"
 														r.args = args
 														r.count = 1
 														return r, true
@@ -20359,9 +33796,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													}
 												}
 
-											case 'o': // Prefix: "owner"
+											case 'l': // Prefix: "live-replays"
 
-												if l := len("owner"); len(elem) >= l && elem[0:l] == "owner" {
+												if l := len("live-replays"); len(elem) >= l && elem[0:l] == "live-replays" {
 													elem = elem[l:]
 												} else {
 													break
@@ -20371,11 +33808,36 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													// Leaf node.
 													switch method {
 													case "GET":
-														r.name = GetWechatMpAccountOwnerOperation
-														r.summary = "Official Account owner"
-														r.operationID = "get-wechat-mp-account-owner"
+														r.name = ListWechatChannelsUserLiveReplaysOperation
+														r.summary = "WeChat Channels live replays"
+														r.operationID = "list-wechat-channels-user-live-replays"
 														r.operationGroup = ""
-														r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}/owner"
+														r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/live-replays"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'v': // Prefix: "videos"
+
+												if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = ListWechatChannelsUserVideosOperation
+														r.summary = "WeChat Channels account videos"
+														r.operationID = "list-wechat-channels-user-videos"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-channels/users/{user_id}/videos"
 														r.args = args
 														r.count = 1
 														return r, true
@@ -20390,16 +33852,28 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 									}
 
-								case 'r': // Prefix: "rticles"
+								case 'v': // Prefix: "videos"
 
-									if l := len("rticles"); len(elem) >= l && elem[0:l] == "rticles" {
+									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										break
+										switch method {
+										case "QUERY":
+											r.name = SearchWechatChannelsVideosOperation
+											r.summary = "WeChat Channels video search"
+											r.operationID = "search-wechat-channels-videos"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/wechat-channels/videos"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
 									}
 									switch elem[0] {
 									case '/': // Prefix: "/"
@@ -20410,58 +33884,167 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 
+										// Param: "video_id"
+										// Match until "/"
+										idx := strings.IndexByte(elem, '/')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[0] = elem[:idx]
+										elem = elem[idx:]
+
 										if len(elem) == 0 {
-											break
+											switch method {
+											case "GET":
+												r.name = GetWechatChannelsVideoOperation
+												r.summary = "WeChat Channels video detail"
+												r.operationID = "get-wechat-channels-video"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
 										}
 										switch elem[0] {
-										case 'c': // Prefix: "comments:lookup"
+										case '/': // Prefix: "/"
 
-											if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = LookupWechatMpArticleCommentsOperation
-													r.summary = "Official Account article comments by alternate identifier"
-													r.operationID = "lookup-wechat-mp-article-comments"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-mp/articles/comments:lookup"
-													r.args = args
-													r.count = 0
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'm': // Prefix: "metrics:lookup"
-
-											if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
-												elem = elem[l:]
-											} else {
 												break
 											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments"
 
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "GET":
-													r.name = LookupWechatMpArticleMetricsOperation
-													r.summary = "Official Account article stats by alternate identifier"
-													r.operationID = "lookup-wechat-mp-article-metrics"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/wechat-mp/articles/metrics:lookup"
-													r.args = args
-													r.count = 0
-													return r, true
-												default:
-													return
+												if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+													elem = elem[l:]
+												} else {
+													break
 												}
+
+												if len(elem) == 0 {
+													switch method {
+													case "GET":
+														r.name = ListWechatChannelsVideoCommentsOperation
+														r.summary = "WeChat Channels video comments"
+														r.operationID = "list-wechat-channels-video-comments"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/comments"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+												switch elem[0] {
+												case '/': // Prefix: "/"
+
+													if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													// Param: "comment_id"
+													// Match until "/"
+													idx := strings.IndexByte(elem, '/')
+													if idx < 0 {
+														idx = len(elem)
+													}
+													args[1] = elem[:idx]
+													elem = elem[idx:]
+
+													if len(elem) == 0 {
+														break
+													}
+													switch elem[0] {
+													case '/': // Prefix: "/replies"
+
+														if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "GET":
+																r.name = ListWechatChannelsCommentRepliesOperation
+																r.summary = "WeChat Channels comment replies"
+																r.operationID = "list-wechat-channels-comment-replies"
+																r.operationGroup = ""
+																r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/comments/{comment_id}/replies"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+
+													}
+
+												}
+
+											case 'm': // Prefix: "metrics"
+
+												if l := len("metrics"); len(elem) >= l && elem[0:l] == "metrics" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = GetWechatChannelsVideoMetricsOperation
+														r.summary = "WeChat Channels video stats"
+														r.operationID = "get-wechat-channels-video-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/metrics"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 's': // Prefix: "share-links"
+
+												if l := len("share-links"); len(elem) >= l && elem[0:l] == "share-links" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = CreateWechatChannelsVideoShareLinkOperation
+														r.summary = "WeChat Channels video share link"
+														r.operationID = "create-wechat-channels-video-share-link"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-channels/videos/{video_id}/share-links"
+														r.args = args
+														r.count = 1
+														return r, true
+													default:
+														return
+													}
+												}
+
 											}
 
 										}
@@ -20478,11 +34061,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "GET":
-												r.name = LookupWechatMpArticleOperation
-												r.summary = "Official Account article detail by alternate identifier"
-												r.operationID = "lookup-wechat-mp-article"
+												r.name = LookupWechatChannelsVideoOperation
+												r.summary = "WeChat Channels video detail by alternate identifier"
+												r.operationID = "lookup-wechat-channels-video"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v1/wechat-mp/articles:lookup"
+												r.pathPattern = "/api/v1/wechat-channels/videos:lookup"
 												r.args = args
 												r.count = 0
 												return r, true
@@ -20495,15 +34078,383 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 								}
 
-							case 'c': // Prefix: "comments/"
+							case 'm': // Prefix: "mp/"
 
-								if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
+								if l := len("mp/"); len(elem) >= l && elem[0:l] == "mp/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
-								// Param: "comment_id"
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'a': // Prefix: "a"
+
+									if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "ccounts"
+
+										if l := len("ccounts"); len(elem) >= l && elem[0:l] == "ccounts" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "QUERY":
+												r.name = SearchWechatMpAccountsOperation
+												r.summary = "Official Account search"
+												r.operationID = "search-wechat-mp-accounts"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-mp/accounts"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "account_id"
+											// Match until "/"
+											idx := strings.IndexByte(elem, '/')
+											if idx < 0 {
+												idx = len(elem)
+											}
+											args[0] = elem[:idx]
+											elem = elem[idx:]
+
+											if len(elem) == 0 {
+												switch method {
+												case "GET":
+													r.name = GetWechatMpAccountOperation
+													r.summary = "Official Account profile"
+													r.operationID = "get-wechat-mp-account"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+											switch elem[0] {
+											case '/': // Prefix: "/"
+
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													break
+												}
+												switch elem[0] {
+												case 'a': // Prefix: "articles"
+
+													if l := len("articles"); len(elem) >= l && elem[0:l] == "articles" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														// Leaf node.
+														switch method {
+														case "GET":
+															r.name = ListWechatMpAccountArticlesOperation
+															r.summary = "Official Account article history"
+															r.operationID = "list-wechat-mp-account-articles"
+															r.operationGroup = ""
+															r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}/articles"
+															r.args = args
+															r.count = 1
+															return r, true
+														default:
+															return
+														}
+													}
+
+												case 'o': // Prefix: "owner"
+
+													if l := len("owner"); len(elem) >= l && elem[0:l] == "owner" {
+														elem = elem[l:]
+													} else {
+														break
+													}
+
+													if len(elem) == 0 {
+														// Leaf node.
+														switch method {
+														case "GET":
+															r.name = GetWechatMpAccountOwnerOperation
+															r.summary = "Official Account owner"
+															r.operationID = "get-wechat-mp-account-owner"
+															r.operationGroup = ""
+															r.pathPattern = "/api/v1/wechat-mp/accounts/{account_id}/owner"
+															r.args = args
+															r.count = 1
+															return r, true
+														default:
+															return
+														}
+													}
+
+												}
+
+											}
+
+										}
+
+									case 'r': // Prefix: "rticles"
+
+										if l := len("rticles"); len(elem) >= l && elem[0:l] == "rticles" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'c': // Prefix: "comments:lookup"
+
+												if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = LookupWechatMpArticleCommentsOperation
+														r.summary = "Official Account article comments by alternate identifier"
+														r.operationID = "lookup-wechat-mp-article-comments"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-mp/articles/comments:lookup"
+														r.args = args
+														r.count = 0
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'm': // Prefix: "metrics:lookup"
+
+												if l := len("metrics:lookup"); len(elem) >= l && elem[0:l] == "metrics:lookup" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "GET":
+														r.name = LookupWechatMpArticleMetricsOperation
+														r.summary = "Official Account article stats by alternate identifier"
+														r.operationID = "lookup-wechat-mp-article-metrics"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/wechat-mp/articles/metrics:lookup"
+														r.args = args
+														r.count = 0
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										case ':': // Prefix: ":lookup"
+
+											if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = LookupWechatMpArticleOperation
+													r.summary = "Official Account article detail by alternate identifier"
+													r.operationID = "lookup-wechat-mp-article"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/wechat-mp/articles:lookup"
+													r.args = args
+													r.count = 0
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case 'c': // Prefix: "comments/"
+
+									if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "comment_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/replies"
+
+										if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListWechatMpCommentRepliesOperation
+												r.summary = "Official Account comment replies"
+												r.operationID = "list-wechat-mp-comment-replies"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/wechat-mp/comments/{comment_id}/replies"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							}
+
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'a': // Prefix: "accounts"
+
+								if l := len("accounts"); len(elem) >= l && elem[0:l] == "accounts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = SearchWechatAccountsOperation
+										r.summary = "WeChat Official Account live search"
+										r.operationID = "search-wechat-accounts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/wechat/accounts"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'b': // Prefix: "backup/posts"
+
+								if l := len("backup/posts"); len(elem) >= l && elem[0:l] == "backup/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = SearchWechatBackupPostsOperation
+										r.summary = "WeChat Search articles and videos (backup)"
+										r.operationID = "search-wechat-backup-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/wechat/backup/posts"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'i': // Prefix: "index/keywords/"
+
+								if l := len("index/keywords/"); len(elem) >= l && elem[0:l] == "index/keywords/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "keyword"
 								// Match until "/"
 								idx := strings.IndexByte(elem, '/')
 								if idx < 0 {
@@ -20516,9 +34467,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 								switch elem[0] {
-								case '/': // Prefix: "/replies"
+								case '/': // Prefix: "/history"
 
-									if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
+									if l := len("/history"); len(elem) >= l && elem[0:l] == "/history" {
 										elem = elem[l:]
 									} else {
 										break
@@ -20528,11 +34479,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "GET":
-											r.name = ListWechatMpCommentRepliesOperation
-											r.summary = "Official Account comment replies"
-											r.operationID = "list-wechat-mp-comment-replies"
+											r.name = GetWechatIndexKeywordsHistoryOperation
+											r.summary = "WeChat Index"
+											r.operationID = "get-wechat-index-keywords-history"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/wechat-mp/comments/{comment_id}/replies"
+											r.pathPattern = "/api/v1/wechat/index/keywords/{keyword}/history"
 											r.args = args
 											r.count = 1
 											return r, true
@@ -20543,13 +34494,111 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 								}
 
+							case 'k': // Prefix: "keywords/"
+
+								if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "keyword"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/related-keywords"
+
+									if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListWechatRelatedKeywordsOperation
+											r.summary = "WeChat Search suggestions"
+											r.operationID = "list-wechat-related-keywords"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/wechat/keywords/{keyword}/related-keywords"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							case 'm': // Prefix: "miniprograms"
+
+								if l := len("miniprograms"); len(elem) >= l && elem[0:l] == "miniprograms" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = SearchWechatMiniprogramsOperation
+										r.summary = "WeChat mini program search"
+										r.operationID = "search-wechat-miniprograms"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/wechat/miniprograms"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'p': // Prefix: "posts"
+
+								if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "QUERY":
+										r.name = SearchWechatPostsOperation
+										r.summary = "WeChat Search articles and videos"
+										r.operationID = "search-wechat-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/wechat/posts"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
 							}
 
 						}
 
-					case '/': // Prefix: "/"
+					case 'i': // Prefix: "ibo/"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("ibo/"); len(elem) >= l && elem[0:l] == "ibo/" {
 							elem = elem[l:]
 						} else {
 							break
@@ -20559,9 +34608,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 						switch elem[0] {
-						case 'a': // Prefix: "accounts"
+						case 'b': // Prefix: "backup/trends"
 
-							if l := len("accounts"); len(elem) >= l && elem[0:l] == "accounts" {
+							if l := len("backup/trends"); len(elem) >= l && elem[0:l] == "backup/trends" {
 								elem = elem[l:]
 							} else {
 								break
@@ -20570,12 +34619,12 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								// Leaf node.
 								switch method {
-								case "QUERY":
-									r.name = SearchWechatAccountsOperation
-									r.summary = "WeChat Official Account live search"
-									r.operationID = "search-wechat-accounts"
+								case "GET":
+									r.name = ListWeiboBackupTrendsOperation
+									r.summary = "Weibo hot search (backup)"
+									r.operationID = "list-weibo-backup-trends"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/wechat/accounts"
+									r.pathPattern = "/api/v1/weibo/backup/trends"
 									r.args = args
 									r.count = 0
 									return r, true
@@ -20584,40 +34633,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								}
 							}
 
-						case 'b': // Prefix: "backup/posts"
+						case 'c': // Prefix: "comments/"
 
-							if l := len("backup/posts"); len(elem) >= l && elem[0:l] == "backup/posts" {
+							if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "QUERY":
-									r.name = SearchWechatBackupPostsOperation
-									r.summary = "WeChat Search articles and videos (backup)"
-									r.operationID = "search-wechat-backup-posts"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/wechat/backup/posts"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'i': // Prefix: "index/keywords/"
-
-							if l := len("index/keywords/"); len(elem) >= l && elem[0:l] == "index/keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "keyword"
+							// Param: "comment_id"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -20630,9 +34654,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/history"
+							case '/': // Prefix: "/replies"
 
-								if l := len("/history"); len(elem) >= l && elem[0:l] == "/history" {
+								if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
 									elem = elem[l:]
 								} else {
 									break
@@ -20642,11 +34666,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "GET":
-										r.name = GetWechatIndexKeywordsHistoryOperation
-										r.summary = "WeChat Index"
-										r.operationID = "get-wechat-index-keywords-history"
+										r.name = ListWeiboCommentRepliesOperation
+										r.summary = "Weibo comment replies"
+										r.operationID = "list-weibo-comment-replies"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/wechat/index/keywords/{keyword}/history"
+										r.pathPattern = "/api/v1/weibo/comments/{comment_id}/replies"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -20655,79 +34679,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							}
-
-						case 'k': // Prefix: "keywords/"
-
-							if l := len("keywords/"); len(elem) >= l && elem[0:l] == "keywords/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							// Param: "keyword"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/related-keywords"
-
-								if l := len("/related-keywords"); len(elem) >= l && elem[0:l] == "/related-keywords" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListWechatRelatedKeywordsOperation
-										r.summary = "WeChat Search suggestions"
-										r.operationID = "list-wechat-related-keywords"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/wechat/keywords/{keyword}/related-keywords"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						case 'm': // Prefix: "miniprograms"
-
-							if l := len("miniprograms"); len(elem) >= l && elem[0:l] == "miniprograms" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "QUERY":
-									r.name = SearchWechatMiniprogramsOperation
-									r.summary = "WeChat mini program search"
-									r.operationID = "search-wechat-miniprograms"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/wechat/miniprograms"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
 							}
 
 						case 'p': // Prefix: "posts"
@@ -20739,219 +34690,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 
 							if len(elem) == 0 {
-								// Leaf node.
 								switch method {
 								case "QUERY":
-									r.name = SearchWechatPostsOperation
-									r.summary = "WeChat Search articles and videos"
-									r.operationID = "search-wechat-posts"
+									r.name = SearchWeiboPostsOperation
+									r.summary = "Weibo post search"
+									r.operationID = "search-weibo-posts"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/wechat/posts"
+									r.pathPattern = "/api/v1/weibo/posts"
 									r.args = args
 									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					}
-
-				case 'i': // Prefix: "ibo/"
-
-					if l := len("ibo/"); len(elem) >= l && elem[0:l] == "ibo/" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case 'b': // Prefix: "backup/trends"
-
-						if l := len("backup/trends"); len(elem) >= l && elem[0:l] == "backup/trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = ListWeiboBackupTrendsOperation
-								r.summary = "Weibo hot search (backup)"
-								r.operationID = "list-weibo-backup-trends"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/weibo/backup/trends"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case 'c': // Prefix: "comments/"
-
-						if l := len("comments/"); len(elem) >= l && elem[0:l] == "comments/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "comment_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/replies"
-
-							if l := len("/replies"); len(elem) >= l && elem[0:l] == "/replies" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = ListWeiboCommentRepliesOperation
-									r.summary = "Weibo comment replies"
-									r.operationID = "list-weibo-comment-replies"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/weibo/comments/{comment_id}/replies"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case 'p': // Prefix: "posts"
-
-						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch method {
-							case "QUERY":
-								r.name = SearchWeiboPostsOperation
-								r.summary = "Weibo post search"
-								r.operationID = "search-weibo-posts"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/weibo/posts"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'c': // Prefix: "comments:lookup"
-								origElem := elem
-								if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupWeiboPostCommentsOperation
-										r.summary = "Weibo post comments by alternate identifier"
-										r.operationID = "lookup-weibo-post-comments"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/weibo/posts/comments:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							case 'l': // Prefix: "likers:lookup"
-								origElem := elem
-								if l := len("likers:lookup"); len(elem) >= l && elem[0:l] == "likers:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupWeiboPostLikersOperation
-										r.summary = "Weibo post likers by alternate identifier"
-										r.operationID = "lookup-weibo-post-likers"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/weibo/posts/likers:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "post_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = GetWeiboPostOperation
-									r.summary = "Weibo post detail"
-									r.operationID = "get-weibo-post"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/weibo/posts/{post_id}"
-									r.args = args
-									r.count = 1
 									return r, true
 								default:
 									return
@@ -20970,9 +34717,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 								switch elem[0] {
-								case 'c': // Prefix: "comments"
-
-									if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								case 'c': // Prefix: "comments:lookup"
+									origElem := elem
+									if l := len("comments:lookup"); len(elem) >= l && elem[0:l] == "comments:lookup" {
 										elem = elem[l:]
 									} else {
 										break
@@ -20982,22 +34729,23 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "GET":
-											r.name = ListWeiboPostCommentsOperation
-											r.summary = "Weibo post comments"
-											r.operationID = "list-weibo-post-comments"
+											r.name = LookupWeiboPostCommentsOperation
+											r.summary = "Weibo post comments by alternate identifier"
+											r.operationID = "lookup-weibo-post-comments"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/weibo/posts/{post_id}/comments"
+											r.pathPattern = "/api/v1/weibo/posts/comments:lookup"
 											r.args = args
-											r.count = 1
+											r.count = 0
 											return r, true
 										default:
 											return
 										}
 									}
 
-								case 'l': // Prefix: "likers"
-
-									if l := len("likers"); len(elem) >= l && elem[0:l] == "likers" {
+									elem = origElem
+								case 'l': // Prefix: "likers:lookup"
+									origElem := elem
+									if l := len("likers:lookup"); len(elem) >= l && elem[0:l] == "likers:lookup" {
 										elem = elem[l:]
 									} else {
 										break
@@ -21007,26 +34755,142 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "GET":
-											r.name = ListWeiboPostLikersOperation
-											r.summary = "Weibo post likers"
-											r.operationID = "list-weibo-post-likers"
+											r.name = LookupWeiboPostLikersOperation
+											r.summary = "Weibo post likers by alternate identifier"
+											r.operationID = "lookup-weibo-post-likers"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/weibo/posts/{post_id}/likers"
+											r.pathPattern = "/api/v1/weibo/posts/likers:lookup"
 											r.args = args
-											r.count = 1
+											r.count = 0
 											return r, true
 										default:
 											return
 										}
+									}
+
+									elem = origElem
+								}
+								// Param: "post_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = GetWeiboPostOperation
+										r.summary = "Weibo post detail"
+										r.operationID = "get-weibo-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/weibo/posts/{post_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListWeiboPostCommentsOperation
+												r.summary = "Weibo post comments"
+												r.operationID = "list-weibo-post-comments"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/weibo/posts/{post_id}/comments"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'l': // Prefix: "likers"
+
+										if l := len("likers"); len(elem) >= l && elem[0:l] == "likers" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListWeiboPostLikersOperation
+												r.summary = "Weibo post likers"
+												r.operationID = "list-weibo-post-likers"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/weibo/posts/{post_id}/likers"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
 									}
 
 								}
 
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupWeiboPostOperation
+										r.summary = "Weibo post detail by alternate identifier"
+										r.operationID = "lookup-weibo-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/weibo/posts:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
 							}
 
-						case ':': // Prefix: ":lookup"
+						case 't': // Prefix: "trends"
 
-							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
 								elem = elem[l:]
 							} else {
 								break
@@ -21036,11 +34900,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "GET":
-									r.name = LookupWeiboPostOperation
-									r.summary = "Weibo post detail by alternate identifier"
-									r.operationID = "lookup-weibo-post"
+									r.name = ListWeiboTrendsOperation
+									r.summary = "Weibo hot search"
+									r.operationID = "list-weibo-trends"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/weibo/posts:lookup"
+									r.pathPattern = "/api/v1/weibo/trends"
 									r.args = args
 									r.count = 0
 									return r, true
@@ -21049,84 +34913,24 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								}
 							}
 
-						}
+						case 'u': // Prefix: "users"
 
-					case 't': // Prefix: "trends"
-
-						if l := len("trends"); len(elem) >= l && elem[0:l] == "trends" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = ListWeiboTrendsOperation
-								r.summary = "Weibo hot search"
-								r.operationID = "list-weibo-trends"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/weibo/trends"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case 'u': // Prefix: "users"
-
-						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch method {
-							case "QUERY":
-								r.name = SearchWeiboUsersOperation
-								r.summary = "Weibo account search"
-								r.operationID = "search-weibo-users"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/weibo/users"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "user_id"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch method {
-								case "GET":
-									r.name = GetWeiboUserOperation
-									r.summary = "Weibo account profile"
-									r.operationID = "get-weibo-user"
+								case "QUERY":
+									r.name = SearchWeiboUsersOperation
+									r.summary = "Weibo account search"
+									r.operationID = "search-weibo-users"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/weibo/users/{user_id}"
+									r.pathPattern = "/api/v1/weibo/users"
 									r.args = args
-									r.count = 1
+									r.count = 0
 									return r, true
 								default:
 									return
@@ -21141,58 +34945,93 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 
+								// Param: "user_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									break
+									switch method {
+									case "GET":
+										r.name = GetWeiboUserOperation
+										r.summary = "Weibo account profile"
+										r.operationID = "get-weibo-user"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/weibo/users/{user_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
 								}
 								switch elem[0] {
-								case 'f': // Prefix: "followers"
+								case '/': // Prefix: "/"
 
-									if l := len("followers"); len(elem) >= l && elem[0:l] == "followers" {
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListWeiboUserFollowersOperation
-											r.summary = "Weibo account followers"
-											r.operationID = "list-weibo-user-followers"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/weibo/users/{user_id}/followers"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'p': // Prefix: "posts"
-
-									if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-										elem = elem[l:]
-									} else {
 										break
 									}
+									switch elem[0] {
+									case 'f': // Prefix: "followers"
 
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListWeiboUserPostsOperation
-											r.summary = "Weibo account posts"
-											r.operationID = "list-weibo-user-posts"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/weibo/users/{user_id}/posts"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
+										if l := len("followers"); len(elem) >= l && elem[0:l] == "followers" {
+											elem = elem[l:]
+										} else {
+											break
 										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListWeiboUserFollowersOperation
+												r.summary = "Weibo account followers"
+												r.operationID = "list-weibo-user-followers"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/weibo/users/{user_id}/followers"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'p': // Prefix: "posts"
+
+										if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListWeiboUserPostsOperation
+												r.summary = "Weibo account posts"
+												r.operationID = "list-weibo-user-posts"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/weibo/users/{user_id}/posts"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
 									}
 
 								}
@@ -23452,9 +37291,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'y': // Prefix: "youtube/"
+			case 'y': // Prefix: "y"
 
-				if l := len("youtube/"); len(elem) >= l && elem[0:l] == "youtube/" {
+				if l := len("y"); len(elem) >= l && elem[0:l] == "y" {
 					elem = elem[l:]
 				} else {
 					break
@@ -23464,9 +37303,85 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "c"
+				case 'e': // Prefix: "elp/places"
 
-					if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
+					if l := len("elp/places"); len(elem) >= l && elem[0:l] == "elp/places" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "QUERY":
+							r.name = SearchYelpPlacesOperation
+							r.summary = "Yelp business search"
+							r.operationID = "search-yelp-places"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/yelp/places"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/reviews:lookup"
+
+						if l := len("/reviews:lookup"); len(elem) >= l && elem[0:l] == "/reviews:lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupYelpPlaceReviewsOperation
+								r.summary = "Yelp business reviews"
+								r.operationID = "lookup-yelp-place-reviews"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/yelp/places/reviews:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case ':': // Prefix: ":lookup"
+
+						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = LookupYelpPlaceOperation
+								r.summary = "Yelp business details"
+								r.operationID = "lookup-yelp-place"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/yelp/places:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'i': // Prefix: "iche/"
+
+					if l := len("iche/"); len(elem) >= l && elem[0:l] == "iche/" {
 						elem = elem[l:]
 					} else {
 						break
@@ -23476,9 +37391,68 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case 'h': // Prefix: "hannels"
+					case 'a': // Prefix: "articles/"
 
-						if l := len("hannels"); len(elem) >= l && elem[0:l] == "hannels" {
+						if l := len("articles/"); len(elem) >= l && elem[0:l] == "articles/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "article_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetYicheArticleOperation
+								r.summary = "Yiche article details"
+								r.operationID = "get-yiche-article"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/yiche/articles/{article_id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'p': // Prefix: "posts"
+
+						if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "QUERY":
+								r.name = SearchYichePostsOperation
+								r.summary = "Yiche post search"
+								r.operationID = "search-yiche-posts"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/yiche/posts"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'u': // Prefix: "users"
+
+						if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 							elem = elem[l:]
 						} else {
 							break
@@ -23487,11 +37461,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "QUERY":
-								r.name = SearchYoutubeChannelsOperation
-								r.summary = "YouTube channel search"
-								r.operationID = "search-youtube-channels"
+								r.name = SearchYicheUsersOperation
+								r.summary = "Yiche account search"
+								r.operationID = "search-yiche-users"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/channels"
+								r.pathPattern = "/api/v1/yiche/users"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -23508,64 +37482,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case 'p': // Prefix: "posts:lookup"
-								origElem := elem
-								if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupYoutubeChannelPostsOperation
-										r.summary = "YouTube channel posts by alternate identifier"
-										r.operationID = "lookup-youtube-channel-posts"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/youtube/channels/posts:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							case 'v': // Prefix: "videos:lookup"
-								origElem := elem
-								if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = LookupYoutubeChannelVideosOperation
-										r.summary = "YouTube channel videos by alternate identifier"
-										r.operationID = "lookup-youtube-channel-videos"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/youtube/channels/videos:lookup"
-										r.args = args
-										r.count = 0
-										return r, true
-									default:
-										return
-									}
-								}
-
-								elem = origElem
-							}
-							// Param: "channel_id"
+							// Param: "user_id"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -23575,15 +37492,150 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							elem = elem[idx:]
 
 							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/posts"
+
+								if l := len("/posts"); len(elem) >= l && elem[0:l] == "/posts" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListYicheUserPostsOperation
+										r.summary = "Yiche account posts"
+										r.operationID = "list-yiche-user-posts"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/yiche/users/{user_id}/posts"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					case 'v': // Prefix: "videos/"
+
+						if l := len("videos/"); len(elem) >= l && elem[0:l] == "videos/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "video_id"
+						// Leaf parameter, slashes are prohibited
+						idx := strings.IndexByte(elem, '/')
+						if idx >= 0 {
+							break
+						}
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = GetYicheVideoOperation
+								r.summary = "Yiche video details"
+								r.operationID = "get-yiche-video"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/yiche/videos/{video_id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case 'o': // Prefix: "ou"
+
+					if l := len("ou"); len(elem) >= l && elem[0:l] == "ou" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'k': // Prefix: "ku/"
+
+						if l := len("ku/"); len(elem) >= l && elem[0:l] == "ku/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							break
+						}
+						switch elem[0] {
+						case 'u': // Prefix: "users/"
+
+							if l := len("users/"); len(elem) >= l && elem[0:l] == "users/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							// Param: "user_id"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
 								switch method {
 								case "GET":
-									r.name = GetYoutubeChannelOperation
-									r.summary = "YouTube channel profile"
-									r.operationID = "get-youtube-channel"
+									r.name = GetYoukuUserOperation
+									r.summary = "Youku creator account"
+									r.operationID = "get-youku-user"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/youtube/channels/{channel_id}"
+									r.pathPattern = "/api/v1/youku/users/{user_id}"
 									r.args = args
 									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 'v': // Prefix: "videos"
+
+							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchYoukuVideosOperation
+									r.summary = "Youku video search"
+									r.operationID = "search-youku-videos"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/youku/videos"
+									r.args = args
+									r.count = 0
 									return r, true
 								default:
 									return
@@ -23598,251 +37650,51 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 
-								if len(elem) == 0 {
+								// Param: "video_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
 									break
 								}
-								switch elem[0] {
-								case 'p': // Prefix: "posts"
+								args[0] = elem
+								elem = ""
 
-									if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-										elem = elem[l:]
-									} else {
-										break
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetYoukuVideoOperation
+										r.summary = "Youku video details"
+										r.operationID = "get-youku-video"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/youku/videos/{video_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
 									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListYoutubeChannelPostsOperation
-											r.summary = "YouTube channel posts"
-											r.operationID = "list-youtube-channel-posts"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/youtube/channels/{channel_id}/posts"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'v': // Prefix: "videos"
-
-									if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListYoutubeChannelVideosOperation
-											r.summary = "YouTube channel videos"
-											r.operationID = "list-youtube-channel-videos"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/youtube/channels/{channel_id}/videos"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
 								}
 
 							}
 
-						case ':': // Prefix: ":lookup"
-
-							if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = LookupYoutubeChannelOperation
-									r.summary = "YouTube channel profile by alternate identifier"
-									r.operationID = "lookup-youtube-channel"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/youtube/channels:lookup"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
 						}
 
-					case 'o': // Prefix: "omments/replies:lookup"
+					case 't': // Prefix: "tube/"
 
-						if l := len("omments/replies:lookup"); len(elem) >= l && elem[0:l] == "omments/replies:lookup" {
+						if l := len("tube/"); len(elem) >= l && elem[0:l] == "tube/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = LookupYoutubeCommentRepliesOperation
-								r.summary = "YouTube comment replies by alternate identifier"
-								r.operationID = "lookup-youtube-comment-replies"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/comments/replies:lookup"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					}
-
-				case 'p': // Prefix: "posts"
-
-					if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						break
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
 							break
-						}
-
-						// Param: "post_id"
-						// Leaf parameter, slashes are prohibited
-						idx := strings.IndexByte(elem, '/')
-						if idx >= 0 {
-							break
-						}
-						args[0] = elem
-						elem = ""
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = GetYoutubePostOperation
-								r.summary = "YouTube post detail"
-								r.operationID = "get-youtube-post"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/posts/{post_id}"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
-						}
-
-					case ':': // Prefix: ":lookup"
-
-						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = LookupYoutubePostOperation
-								r.summary = "YouTube post detail by alternate identifier"
-								r.operationID = "lookup-youtube-post"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/posts:lookup"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
-						}
-
-					}
-
-				case 'v': // Prefix: "videos"
-
-					if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						switch method {
-						case "QUERY":
-							r.name = SearchYoutubeVideosOperation
-							r.summary = "YouTube video search"
-							r.operationID = "search-youtube-videos"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v1/youtube/videos"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "video_id"
-						// Match until "/"
-						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = GetYoutubeVideoOperation
-								r.summary = "YouTube video detail"
-								r.operationID = "get-youtube-video"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/videos/{video_id}"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case 'c': // Prefix: "c"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 								elem = elem[l:]
 							} else {
 								break
@@ -23852,9 +37704,216 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "comments"
+							case 'h': // Prefix: "hannels"
 
-								if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+								if l := len("hannels"); len(elem) >= l && elem[0:l] == "hannels" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									switch method {
+									case "QUERY":
+										r.name = SearchYoutubeChannelsOperation
+										r.summary = "YouTube channel search"
+										r.operationID = "search-youtube-channels"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/youtube/channels"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'p': // Prefix: "posts:lookup"
+										origElem := elem
+										if l := len("posts:lookup"); len(elem) >= l && elem[0:l] == "posts:lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = LookupYoutubeChannelPostsOperation
+												r.summary = "YouTube channel posts by alternate identifier"
+												r.operationID = "lookup-youtube-channel-posts"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/youtube/channels/posts:lookup"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+										elem = origElem
+									case 'v': // Prefix: "videos:lookup"
+										origElem := elem
+										if l := len("videos:lookup"); len(elem) >= l && elem[0:l] == "videos:lookup" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = LookupYoutubeChannelVideosOperation
+												r.summary = "YouTube channel videos by alternate identifier"
+												r.operationID = "lookup-youtube-channel-videos"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/youtube/channels/videos:lookup"
+												r.args = args
+												r.count = 0
+												return r, true
+											default:
+												return
+											}
+										}
+
+										elem = origElem
+									}
+									// Param: "channel_id"
+									// Match until "/"
+									idx := strings.IndexByte(elem, '/')
+									if idx < 0 {
+										idx = len(elem)
+									}
+									args[0] = elem[:idx]
+									elem = elem[idx:]
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = GetYoutubeChannelOperation
+											r.summary = "YouTube channel profile"
+											r.operationID = "get-youtube-channel"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/youtube/channels/{channel_id}"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											break
+										}
+										switch elem[0] {
+										case 'p': // Prefix: "posts"
+
+											if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListYoutubeChannelPostsOperation
+													r.summary = "YouTube channel posts"
+													r.operationID = "list-youtube-channel-posts"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/youtube/channels/{channel_id}/posts"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 'v': // Prefix: "videos"
+
+											if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = ListYoutubeChannelVideosOperation
+													r.summary = "YouTube channel videos"
+													r.operationID = "list-youtube-channel-videos"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/youtube/channels/{channel_id}/videos"
+													r.args = args
+													r.count = 1
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									}
+
+								case ':': // Prefix: ":lookup"
+
+									if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = LookupYoutubeChannelOperation
+											r.summary = "YouTube channel profile by alternate identifier"
+											r.operationID = "lookup-youtube-channel"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/youtube/channels:lookup"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							case 'o': // Prefix: "omments/replies:lookup"
+
+								if l := len("omments/replies:lookup"); len(elem) >= l && elem[0:l] == "omments/replies:lookup" {
 									elem = elem[l:]
 								} else {
 									break
@@ -23864,11 +37923,59 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "GET":
-										r.name = ListYoutubeVideoCommentsOperation
-										r.summary = "YouTube video comments"
-										r.operationID = "list-youtube-video-comments"
+										r.name = LookupYoutubeCommentRepliesOperation
+										r.summary = "YouTube comment replies by alternate identifier"
+										r.operationID = "lookup-youtube-comment-replies"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/youtube/videos/{video_id}/comments"
+										r.pathPattern = "/api/v1/youtube/comments/replies:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						case 'p': // Prefix: "posts"
+
+							if l := len("posts"); len(elem) >= l && elem[0:l] == "posts" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "post_id"
+								// Leaf parameter, slashes are prohibited
+								idx := strings.IndexByte(elem, '/')
+								if idx >= 0 {
+									break
+								}
+								args[0] = elem
+								elem = ""
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetYoutubePostOperation
+										r.summary = "YouTube post detail"
+										r.operationID = "get-youtube-post"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/youtube/posts/{post_id}"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -23877,9 +37984,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							case 't': // Prefix: "transcript"
+							case ':': // Prefix: ":lookup"
 
-								if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
 									elem = elem[l:]
 								} else {
 									break
@@ -23889,13 +37996,13 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "GET":
-										r.name = GetYoutubeVideoTranscriptOperation
-										r.summary = "YouTube video transcript"
-										r.operationID = "get-youtube-video-transcript"
+										r.name = LookupYoutubePostOperation
+										r.summary = "YouTube post detail by alternate identifier"
+										r.operationID = "lookup-youtube-post"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/youtube/videos/{video_id}/transcript"
+										r.pathPattern = "/api/v1/youtube/posts:lookup"
 										r.args = args
-										r.count = 1
+										r.count = 0
 										return r, true
 									default:
 										return
@@ -23904,31 +38011,156 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 							}
 
-						}
+						case 'v': // Prefix: "videos"
 
-					case ':': // Prefix: ":lookup"
-
-						if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = LookupYoutubeVideoOperation
-								r.summary = "YouTube video detail by alternate identifier"
-								r.operationID = "lookup-youtube-video"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/youtube/videos:lookup"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
+							if l := len("videos"); len(elem) >= l && elem[0:l] == "videos" {
+								elem = elem[l:]
+							} else {
+								break
 							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "QUERY":
+									r.name = SearchYoutubeVideosOperation
+									r.summary = "YouTube video search"
+									r.operationID = "search-youtube-videos"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/youtube/videos"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "video_id"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "GET":
+										r.name = GetYoutubeVideoOperation
+										r.summary = "YouTube video detail"
+										r.operationID = "get-youtube-video"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/youtube/videos/{video_id}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										break
+									}
+									switch elem[0] {
+									case 'c': // Prefix: "comments"
+
+										if l := len("comments"); len(elem) >= l && elem[0:l] == "comments" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListYoutubeVideoCommentsOperation
+												r.summary = "YouTube video comments"
+												r.operationID = "list-youtube-video-comments"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/youtube/videos/{video_id}/comments"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 't': // Prefix: "transcript"
+
+										if l := len("transcript"); len(elem) >= l && elem[0:l] == "transcript" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetYoutubeVideoTranscriptOperation
+												r.summary = "YouTube video transcript"
+												r.operationID = "get-youtube-video-transcript"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/youtube/videos/{video_id}/transcript"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							case ':': // Prefix: ":lookup"
+
+								if l := len(":lookup"); len(elem) >= l && elem[0:l] == ":lookup" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = LookupYoutubeVideoOperation
+										r.summary = "YouTube video detail by alternate identifier"
+										r.operationID = "lookup-youtube-video"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/youtube/videos:lookup"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
 						}
 
 					}

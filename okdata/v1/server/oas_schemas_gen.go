@@ -3696,6 +3696,313 @@ func (s *CommunityResponse) SetMeta(val ResultMetadata) {
 	s.Meta = val
 }
 
+// Ref: #/components/schemas/Company
+type Company struct {
+	// Unified social credit code.
+	ID OptString `json:"id"`
+	// Registered company name.
+	Name OptString `json:"name"`
+	// Previously registered company names.
+	FormerNames []string `json:"former_names"`
+	// Registered English name, if available.
+	EnglishName OptNilString `json:"english_name"`
+	// Registration status as listed in the registry.
+	Status OptNilString `json:"status"`
+	// Company entity type as listed in the registry.
+	Type OptNilString `json:"type"`
+	// Legal representative name.
+	LegalRepresentative OptNilString `json:"legal_representative"`
+	// Registered capital as listed in the registry.
+	RegisteredCapital OptNilString `json:"registered_capital"`
+	// Founding date in ISO 8601 format.
+	FoundedAt OptNilString `json:"founded_at"`
+	// End of the operating term; null when open-ended.
+	TermEnd OptNilString `json:"term_end"`
+	// Date of the latest registry approval in ISO 8601 format.
+	ApprovedAt OptNilString `json:"approved_at"`
+	// Registering authority name.
+	RegistrationAuthority OptNilString `json:"registration_authority"`
+	// Business registration number.
+	RegistrationNumber OptNilString `json:"registration_number"`
+	// Organization code.
+	OrganizationCode OptNilString `json:"organization_code"`
+	// Taxpayer identification number.
+	TaxNumber OptNilString `json:"tax_number"`
+	// Industry classification as listed in the registry.
+	Industry OptNilString `json:"industry"`
+	// Registered province.
+	Province OptNilString `json:"province"`
+	// Registered city.
+	City OptNilString `json:"city"`
+	// Registered district.
+	District OptNilString `json:"district"`
+	// Registered business address.
+	Address OptNilString `json:"address"`
+	// Registered business scope.
+	BusinessScope OptNilString `json:"business_scope"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptCompanyExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *Company) GetID() OptString {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *Company) GetName() OptString {
+	return s.Name
+}
+
+// GetFormerNames returns the value of FormerNames.
+func (s *Company) GetFormerNames() []string {
+	return s.FormerNames
+}
+
+// GetEnglishName returns the value of EnglishName.
+func (s *Company) GetEnglishName() OptNilString {
+	return s.EnglishName
+}
+
+// GetStatus returns the value of Status.
+func (s *Company) GetStatus() OptNilString {
+	return s.Status
+}
+
+// GetType returns the value of Type.
+func (s *Company) GetType() OptNilString {
+	return s.Type
+}
+
+// GetLegalRepresentative returns the value of LegalRepresentative.
+func (s *Company) GetLegalRepresentative() OptNilString {
+	return s.LegalRepresentative
+}
+
+// GetRegisteredCapital returns the value of RegisteredCapital.
+func (s *Company) GetRegisteredCapital() OptNilString {
+	return s.RegisteredCapital
+}
+
+// GetFoundedAt returns the value of FoundedAt.
+func (s *Company) GetFoundedAt() OptNilString {
+	return s.FoundedAt
+}
+
+// GetTermEnd returns the value of TermEnd.
+func (s *Company) GetTermEnd() OptNilString {
+	return s.TermEnd
+}
+
+// GetApprovedAt returns the value of ApprovedAt.
+func (s *Company) GetApprovedAt() OptNilString {
+	return s.ApprovedAt
+}
+
+// GetRegistrationAuthority returns the value of RegistrationAuthority.
+func (s *Company) GetRegistrationAuthority() OptNilString {
+	return s.RegistrationAuthority
+}
+
+// GetRegistrationNumber returns the value of RegistrationNumber.
+func (s *Company) GetRegistrationNumber() OptNilString {
+	return s.RegistrationNumber
+}
+
+// GetOrganizationCode returns the value of OrganizationCode.
+func (s *Company) GetOrganizationCode() OptNilString {
+	return s.OrganizationCode
+}
+
+// GetTaxNumber returns the value of TaxNumber.
+func (s *Company) GetTaxNumber() OptNilString {
+	return s.TaxNumber
+}
+
+// GetIndustry returns the value of Industry.
+func (s *Company) GetIndustry() OptNilString {
+	return s.Industry
+}
+
+// GetProvince returns the value of Province.
+func (s *Company) GetProvince() OptNilString {
+	return s.Province
+}
+
+// GetCity returns the value of City.
+func (s *Company) GetCity() OptNilString {
+	return s.City
+}
+
+// GetDistrict returns the value of District.
+func (s *Company) GetDistrict() OptNilString {
+	return s.District
+}
+
+// GetAddress returns the value of Address.
+func (s *Company) GetAddress() OptNilString {
+	return s.Address
+}
+
+// GetBusinessScope returns the value of BusinessScope.
+func (s *Company) GetBusinessScope() OptNilString {
+	return s.BusinessScope
+}
+
+// GetExt returns the value of Ext.
+func (s *Company) GetExt() OptCompanyExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *Company) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *Company) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetFormerNames sets the value of FormerNames.
+func (s *Company) SetFormerNames(val []string) {
+	s.FormerNames = val
+}
+
+// SetEnglishName sets the value of EnglishName.
+func (s *Company) SetEnglishName(val OptNilString) {
+	s.EnglishName = val
+}
+
+// SetStatus sets the value of Status.
+func (s *Company) SetStatus(val OptNilString) {
+	s.Status = val
+}
+
+// SetType sets the value of Type.
+func (s *Company) SetType(val OptNilString) {
+	s.Type = val
+}
+
+// SetLegalRepresentative sets the value of LegalRepresentative.
+func (s *Company) SetLegalRepresentative(val OptNilString) {
+	s.LegalRepresentative = val
+}
+
+// SetRegisteredCapital sets the value of RegisteredCapital.
+func (s *Company) SetRegisteredCapital(val OptNilString) {
+	s.RegisteredCapital = val
+}
+
+// SetFoundedAt sets the value of FoundedAt.
+func (s *Company) SetFoundedAt(val OptNilString) {
+	s.FoundedAt = val
+}
+
+// SetTermEnd sets the value of TermEnd.
+func (s *Company) SetTermEnd(val OptNilString) {
+	s.TermEnd = val
+}
+
+// SetApprovedAt sets the value of ApprovedAt.
+func (s *Company) SetApprovedAt(val OptNilString) {
+	s.ApprovedAt = val
+}
+
+// SetRegistrationAuthority sets the value of RegistrationAuthority.
+func (s *Company) SetRegistrationAuthority(val OptNilString) {
+	s.RegistrationAuthority = val
+}
+
+// SetRegistrationNumber sets the value of RegistrationNumber.
+func (s *Company) SetRegistrationNumber(val OptNilString) {
+	s.RegistrationNumber = val
+}
+
+// SetOrganizationCode sets the value of OrganizationCode.
+func (s *Company) SetOrganizationCode(val OptNilString) {
+	s.OrganizationCode = val
+}
+
+// SetTaxNumber sets the value of TaxNumber.
+func (s *Company) SetTaxNumber(val OptNilString) {
+	s.TaxNumber = val
+}
+
+// SetIndustry sets the value of Industry.
+func (s *Company) SetIndustry(val OptNilString) {
+	s.Industry = val
+}
+
+// SetProvince sets the value of Province.
+func (s *Company) SetProvince(val OptNilString) {
+	s.Province = val
+}
+
+// SetCity sets the value of City.
+func (s *Company) SetCity(val OptNilString) {
+	s.City = val
+}
+
+// SetDistrict sets the value of District.
+func (s *Company) SetDistrict(val OptNilString) {
+	s.District = val
+}
+
+// SetAddress sets the value of Address.
+func (s *Company) SetAddress(val OptNilString) {
+	s.Address = val
+}
+
+// SetBusinessScope sets the value of BusinessScope.
+func (s *Company) SetBusinessScope(val OptNilString) {
+	s.BusinessScope = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Company) SetExt(val OptCompanyExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type CompanyExt map[string]jx.Raw
+
+func (s *CompanyExt) init() CompanyExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/CompanyResponse
+type CompanyResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilCompany     `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *CompanyResponse) GetItem() NilCompany {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *CompanyResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *CompanyResponse) SetItem(val NilCompany) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *CompanyResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
 // Ref: #/components/schemas/ContentShare
 type ContentShare struct {
 	// The content category, in the platform's words.
@@ -5212,6 +5519,90 @@ func (s *GetAmazonProductCountry) UnmarshalText(data []byte) error {
 	}
 }
 
+// Video source: Chejiahao creator account (default) or Autohome original account.
+type GetAutohomeVideoSource string
+
+const (
+	GetAutohomeVideoSourceChejiahao GetAutohomeVideoSource = "chejiahao"
+	GetAutohomeVideoSourceOriginal  GetAutohomeVideoSource = "original"
+)
+
+// AllValues returns all GetAutohomeVideoSource values.
+func (GetAutohomeVideoSource) AllValues() []GetAutohomeVideoSource {
+	return []GetAutohomeVideoSource{
+		GetAutohomeVideoSourceChejiahao,
+		GetAutohomeVideoSourceOriginal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetAutohomeVideoSource) MarshalText() ([]byte, error) {
+	switch s {
+	case GetAutohomeVideoSourceChejiahao:
+		return []byte(s), nil
+	case GetAutohomeVideoSourceOriginal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetAutohomeVideoSource) UnmarshalText(data []byte) error {
+	switch GetAutohomeVideoSource(data) {
+	case GetAutohomeVideoSourceChejiahao:
+		*s = GetAutohomeVideoSourceChejiahao
+		return nil
+	case GetAutohomeVideoSourceOriginal:
+		*s = GetAutohomeVideoSourceOriginal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether the post is an article (the default) or a video.
+type GetDongchediPostType string
+
+const (
+	GetDongchediPostTypeArticle GetDongchediPostType = "article"
+	GetDongchediPostTypeVideo   GetDongchediPostType = "video"
+)
+
+// AllValues returns all GetDongchediPostType values.
+func (GetDongchediPostType) AllValues() []GetDongchediPostType {
+	return []GetDongchediPostType{
+		GetDongchediPostTypeArticle,
+		GetDongchediPostTypeVideo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetDongchediPostType) MarshalText() ([]byte, error) {
+	switch s {
+	case GetDongchediPostTypeArticle:
+		return []byte(s), nil
+	case GetDongchediPostTypeVideo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetDongchediPostType) UnmarshalText(data []byte) error {
+	switch GetDongchediPostType(data) {
+	case GetDongchediPostTypeArticle:
+		*s = GetDongchediPostTypeArticle
+		return nil
+	case GetDongchediPostTypeVideo:
+		*s = GetDongchediPostTypeVideo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Which sessions: all of them (the default), live selling, gaming or the rest.
 type GetDouyinLiveStreamerMetricsType string
 
@@ -5346,6 +5737,1597 @@ func (s *GetDouyinXingtuCreatorMetricsWindow) UnmarshalText(data []byte) error {
 		return nil
 	case GetDouyinXingtuCreatorMetricsWindow90d:
 		*s = GetDouyinXingtuCreatorMetricsWindow90d
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Google Play store, by country: us (the default), gb, de, jp and others. Prices and ratings
+// follow it.
+type GetGooglePlayAppCountry string
+
+const (
+	GetGooglePlayAppCountryUs GetGooglePlayAppCountry = "us"
+	GetGooglePlayAppCountryGB GetGooglePlayAppCountry = "gb"
+	GetGooglePlayAppCountryDe GetGooglePlayAppCountry = "de"
+	GetGooglePlayAppCountryFr GetGooglePlayAppCountry = "fr"
+	GetGooglePlayAppCountryJp GetGooglePlayAppCountry = "jp"
+	GetGooglePlayAppCountryKr GetGooglePlayAppCountry = "kr"
+	GetGooglePlayAppCountryIn GetGooglePlayAppCountry = "in"
+	GetGooglePlayAppCountryBr GetGooglePlayAppCountry = "br"
+	GetGooglePlayAppCountryID GetGooglePlayAppCountry = "id"
+	GetGooglePlayAppCountryMx GetGooglePlayAppCountry = "mx"
+	GetGooglePlayAppCountryCa GetGooglePlayAppCountry = "ca"
+	GetGooglePlayAppCountryAu GetGooglePlayAppCountry = "au"
+)
+
+// AllValues returns all GetGooglePlayAppCountry values.
+func (GetGooglePlayAppCountry) AllValues() []GetGooglePlayAppCountry {
+	return []GetGooglePlayAppCountry{
+		GetGooglePlayAppCountryUs,
+		GetGooglePlayAppCountryGB,
+		GetGooglePlayAppCountryDe,
+		GetGooglePlayAppCountryFr,
+		GetGooglePlayAppCountryJp,
+		GetGooglePlayAppCountryKr,
+		GetGooglePlayAppCountryIn,
+		GetGooglePlayAppCountryBr,
+		GetGooglePlayAppCountryID,
+		GetGooglePlayAppCountryMx,
+		GetGooglePlayAppCountryCa,
+		GetGooglePlayAppCountryAu,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetGooglePlayAppCountry) MarshalText() ([]byte, error) {
+	switch s {
+	case GetGooglePlayAppCountryUs:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryGB:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryDe:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryFr:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryJp:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryKr:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryIn:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryBr:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryID:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryMx:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryCa:
+		return []byte(s), nil
+	case GetGooglePlayAppCountryAu:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetGooglePlayAppCountry) UnmarshalText(data []byte) error {
+	switch GetGooglePlayAppCountry(data) {
+	case GetGooglePlayAppCountryUs:
+		*s = GetGooglePlayAppCountryUs
+		return nil
+	case GetGooglePlayAppCountryGB:
+		*s = GetGooglePlayAppCountryGB
+		return nil
+	case GetGooglePlayAppCountryDe:
+		*s = GetGooglePlayAppCountryDe
+		return nil
+	case GetGooglePlayAppCountryFr:
+		*s = GetGooglePlayAppCountryFr
+		return nil
+	case GetGooglePlayAppCountryJp:
+		*s = GetGooglePlayAppCountryJp
+		return nil
+	case GetGooglePlayAppCountryKr:
+		*s = GetGooglePlayAppCountryKr
+		return nil
+	case GetGooglePlayAppCountryIn:
+		*s = GetGooglePlayAppCountryIn
+		return nil
+	case GetGooglePlayAppCountryBr:
+		*s = GetGooglePlayAppCountryBr
+		return nil
+	case GetGooglePlayAppCountryID:
+		*s = GetGooglePlayAppCountryID
+		return nil
+	case GetGooglePlayAppCountryMx:
+		*s = GetGooglePlayAppCountryMx
+		return nil
+	case GetGooglePlayAppCountryCa:
+		*s = GetGooglePlayAppCountryCa
+		return nil
+	case GetGooglePlayAppCountryAu:
+		*s = GetGooglePlayAppCountryAu
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleAwardsLang string
+
+const (
+	GetImdbTitleAwardsLangEnUS GetImdbTitleAwardsLang = "en_US"
+	GetImdbTitleAwardsLangFrCA GetImdbTitleAwardsLang = "fr_CA"
+	GetImdbTitleAwardsLangFrFR GetImdbTitleAwardsLang = "fr_FR"
+	GetImdbTitleAwardsLangDeDE GetImdbTitleAwardsLang = "de_DE"
+	GetImdbTitleAwardsLangHiIN GetImdbTitleAwardsLang = "hi_IN"
+	GetImdbTitleAwardsLangItIT GetImdbTitleAwardsLang = "it_IT"
+	GetImdbTitleAwardsLangPtBR GetImdbTitleAwardsLang = "pt_BR"
+	GetImdbTitleAwardsLangEsES GetImdbTitleAwardsLang = "es_ES"
+	GetImdbTitleAwardsLangEsUS GetImdbTitleAwardsLang = "es_US"
+	GetImdbTitleAwardsLangEsMX GetImdbTitleAwardsLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleAwardsLang values.
+func (GetImdbTitleAwardsLang) AllValues() []GetImdbTitleAwardsLang {
+	return []GetImdbTitleAwardsLang{
+		GetImdbTitleAwardsLangEnUS,
+		GetImdbTitleAwardsLangFrCA,
+		GetImdbTitleAwardsLangFrFR,
+		GetImdbTitleAwardsLangDeDE,
+		GetImdbTitleAwardsLangHiIN,
+		GetImdbTitleAwardsLangItIT,
+		GetImdbTitleAwardsLangPtBR,
+		GetImdbTitleAwardsLangEsES,
+		GetImdbTitleAwardsLangEsUS,
+		GetImdbTitleAwardsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleAwardsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleAwardsLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleAwardsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleAwardsLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleAwardsLang(data) {
+	case GetImdbTitleAwardsLangEnUS:
+		*s = GetImdbTitleAwardsLangEnUS
+		return nil
+	case GetImdbTitleAwardsLangFrCA:
+		*s = GetImdbTitleAwardsLangFrCA
+		return nil
+	case GetImdbTitleAwardsLangFrFR:
+		*s = GetImdbTitleAwardsLangFrFR
+		return nil
+	case GetImdbTitleAwardsLangDeDE:
+		*s = GetImdbTitleAwardsLangDeDE
+		return nil
+	case GetImdbTitleAwardsLangHiIN:
+		*s = GetImdbTitleAwardsLangHiIN
+		return nil
+	case GetImdbTitleAwardsLangItIT:
+		*s = GetImdbTitleAwardsLangItIT
+		return nil
+	case GetImdbTitleAwardsLangPtBR:
+		*s = GetImdbTitleAwardsLangPtBR
+		return nil
+	case GetImdbTitleAwardsLangEsES:
+		*s = GetImdbTitleAwardsLangEsES
+		return nil
+	case GetImdbTitleAwardsLangEsUS:
+		*s = GetImdbTitleAwardsLangEsUS
+		return nil
+	case GetImdbTitleAwardsLangEsMX:
+		*s = GetImdbTitleAwardsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleBaseLang string
+
+const (
+	GetImdbTitleBaseLangEnUS GetImdbTitleBaseLang = "en_US"
+	GetImdbTitleBaseLangFrCA GetImdbTitleBaseLang = "fr_CA"
+	GetImdbTitleBaseLangFrFR GetImdbTitleBaseLang = "fr_FR"
+	GetImdbTitleBaseLangDeDE GetImdbTitleBaseLang = "de_DE"
+	GetImdbTitleBaseLangHiIN GetImdbTitleBaseLang = "hi_IN"
+	GetImdbTitleBaseLangItIT GetImdbTitleBaseLang = "it_IT"
+	GetImdbTitleBaseLangPtBR GetImdbTitleBaseLang = "pt_BR"
+	GetImdbTitleBaseLangEsES GetImdbTitleBaseLang = "es_ES"
+	GetImdbTitleBaseLangEsUS GetImdbTitleBaseLang = "es_US"
+	GetImdbTitleBaseLangEsMX GetImdbTitleBaseLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleBaseLang values.
+func (GetImdbTitleBaseLang) AllValues() []GetImdbTitleBaseLang {
+	return []GetImdbTitleBaseLang{
+		GetImdbTitleBaseLangEnUS,
+		GetImdbTitleBaseLangFrCA,
+		GetImdbTitleBaseLangFrFR,
+		GetImdbTitleBaseLangDeDE,
+		GetImdbTitleBaseLangHiIN,
+		GetImdbTitleBaseLangItIT,
+		GetImdbTitleBaseLangPtBR,
+		GetImdbTitleBaseLangEsES,
+		GetImdbTitleBaseLangEsUS,
+		GetImdbTitleBaseLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleBaseLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleBaseLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleBaseLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleBaseLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleBaseLang(data) {
+	case GetImdbTitleBaseLangEnUS:
+		*s = GetImdbTitleBaseLangEnUS
+		return nil
+	case GetImdbTitleBaseLangFrCA:
+		*s = GetImdbTitleBaseLangFrCA
+		return nil
+	case GetImdbTitleBaseLangFrFR:
+		*s = GetImdbTitleBaseLangFrFR
+		return nil
+	case GetImdbTitleBaseLangDeDE:
+		*s = GetImdbTitleBaseLangDeDE
+		return nil
+	case GetImdbTitleBaseLangHiIN:
+		*s = GetImdbTitleBaseLangHiIN
+		return nil
+	case GetImdbTitleBaseLangItIT:
+		*s = GetImdbTitleBaseLangItIT
+		return nil
+	case GetImdbTitleBaseLangPtBR:
+		*s = GetImdbTitleBaseLangPtBR
+		return nil
+	case GetImdbTitleBaseLangEsES:
+		*s = GetImdbTitleBaseLangEsES
+		return nil
+	case GetImdbTitleBaseLangEsUS:
+		*s = GetImdbTitleBaseLangEsUS
+		return nil
+	case GetImdbTitleBaseLangEsMX:
+		*s = GetImdbTitleBaseLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleBoxOfficeLang string
+
+const (
+	GetImdbTitleBoxOfficeLangEnUS GetImdbTitleBoxOfficeLang = "en_US"
+	GetImdbTitleBoxOfficeLangFrCA GetImdbTitleBoxOfficeLang = "fr_CA"
+	GetImdbTitleBoxOfficeLangFrFR GetImdbTitleBoxOfficeLang = "fr_FR"
+	GetImdbTitleBoxOfficeLangDeDE GetImdbTitleBoxOfficeLang = "de_DE"
+	GetImdbTitleBoxOfficeLangHiIN GetImdbTitleBoxOfficeLang = "hi_IN"
+	GetImdbTitleBoxOfficeLangItIT GetImdbTitleBoxOfficeLang = "it_IT"
+	GetImdbTitleBoxOfficeLangPtBR GetImdbTitleBoxOfficeLang = "pt_BR"
+	GetImdbTitleBoxOfficeLangEsES GetImdbTitleBoxOfficeLang = "es_ES"
+	GetImdbTitleBoxOfficeLangEsUS GetImdbTitleBoxOfficeLang = "es_US"
+	GetImdbTitleBoxOfficeLangEsMX GetImdbTitleBoxOfficeLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleBoxOfficeLang values.
+func (GetImdbTitleBoxOfficeLang) AllValues() []GetImdbTitleBoxOfficeLang {
+	return []GetImdbTitleBoxOfficeLang{
+		GetImdbTitleBoxOfficeLangEnUS,
+		GetImdbTitleBoxOfficeLangFrCA,
+		GetImdbTitleBoxOfficeLangFrFR,
+		GetImdbTitleBoxOfficeLangDeDE,
+		GetImdbTitleBoxOfficeLangHiIN,
+		GetImdbTitleBoxOfficeLangItIT,
+		GetImdbTitleBoxOfficeLangPtBR,
+		GetImdbTitleBoxOfficeLangEsES,
+		GetImdbTitleBoxOfficeLangEsUS,
+		GetImdbTitleBoxOfficeLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleBoxOfficeLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleBoxOfficeLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleBoxOfficeLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleBoxOfficeLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleBoxOfficeLang(data) {
+	case GetImdbTitleBoxOfficeLangEnUS:
+		*s = GetImdbTitleBoxOfficeLangEnUS
+		return nil
+	case GetImdbTitleBoxOfficeLangFrCA:
+		*s = GetImdbTitleBoxOfficeLangFrCA
+		return nil
+	case GetImdbTitleBoxOfficeLangFrFR:
+		*s = GetImdbTitleBoxOfficeLangFrFR
+		return nil
+	case GetImdbTitleBoxOfficeLangDeDE:
+		*s = GetImdbTitleBoxOfficeLangDeDE
+		return nil
+	case GetImdbTitleBoxOfficeLangHiIN:
+		*s = GetImdbTitleBoxOfficeLangHiIN
+		return nil
+	case GetImdbTitleBoxOfficeLangItIT:
+		*s = GetImdbTitleBoxOfficeLangItIT
+		return nil
+	case GetImdbTitleBoxOfficeLangPtBR:
+		*s = GetImdbTitleBoxOfficeLangPtBR
+		return nil
+	case GetImdbTitleBoxOfficeLangEsES:
+		*s = GetImdbTitleBoxOfficeLangEsES
+		return nil
+	case GetImdbTitleBoxOfficeLangEsUS:
+		*s = GetImdbTitleBoxOfficeLangEsUS
+		return nil
+	case GetImdbTitleBoxOfficeLangEsMX:
+		*s = GetImdbTitleBoxOfficeLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleContributionQuestionsLang string
+
+const (
+	GetImdbTitleContributionQuestionsLangEnUS GetImdbTitleContributionQuestionsLang = "en_US"
+	GetImdbTitleContributionQuestionsLangFrCA GetImdbTitleContributionQuestionsLang = "fr_CA"
+	GetImdbTitleContributionQuestionsLangFrFR GetImdbTitleContributionQuestionsLang = "fr_FR"
+	GetImdbTitleContributionQuestionsLangDeDE GetImdbTitleContributionQuestionsLang = "de_DE"
+	GetImdbTitleContributionQuestionsLangHiIN GetImdbTitleContributionQuestionsLang = "hi_IN"
+	GetImdbTitleContributionQuestionsLangItIT GetImdbTitleContributionQuestionsLang = "it_IT"
+	GetImdbTitleContributionQuestionsLangPtBR GetImdbTitleContributionQuestionsLang = "pt_BR"
+	GetImdbTitleContributionQuestionsLangEsES GetImdbTitleContributionQuestionsLang = "es_ES"
+	GetImdbTitleContributionQuestionsLangEsUS GetImdbTitleContributionQuestionsLang = "es_US"
+	GetImdbTitleContributionQuestionsLangEsMX GetImdbTitleContributionQuestionsLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleContributionQuestionsLang values.
+func (GetImdbTitleContributionQuestionsLang) AllValues() []GetImdbTitleContributionQuestionsLang {
+	return []GetImdbTitleContributionQuestionsLang{
+		GetImdbTitleContributionQuestionsLangEnUS,
+		GetImdbTitleContributionQuestionsLangFrCA,
+		GetImdbTitleContributionQuestionsLangFrFR,
+		GetImdbTitleContributionQuestionsLangDeDE,
+		GetImdbTitleContributionQuestionsLangHiIN,
+		GetImdbTitleContributionQuestionsLangItIT,
+		GetImdbTitleContributionQuestionsLangPtBR,
+		GetImdbTitleContributionQuestionsLangEsES,
+		GetImdbTitleContributionQuestionsLangEsUS,
+		GetImdbTitleContributionQuestionsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleContributionQuestionsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleContributionQuestionsLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleContributionQuestionsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleContributionQuestionsLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleContributionQuestionsLang(data) {
+	case GetImdbTitleContributionQuestionsLangEnUS:
+		*s = GetImdbTitleContributionQuestionsLangEnUS
+		return nil
+	case GetImdbTitleContributionQuestionsLangFrCA:
+		*s = GetImdbTitleContributionQuestionsLangFrCA
+		return nil
+	case GetImdbTitleContributionQuestionsLangFrFR:
+		*s = GetImdbTitleContributionQuestionsLangFrFR
+		return nil
+	case GetImdbTitleContributionQuestionsLangDeDE:
+		*s = GetImdbTitleContributionQuestionsLangDeDE
+		return nil
+	case GetImdbTitleContributionQuestionsLangHiIN:
+		*s = GetImdbTitleContributionQuestionsLangHiIN
+		return nil
+	case GetImdbTitleContributionQuestionsLangItIT:
+		*s = GetImdbTitleContributionQuestionsLangItIT
+		return nil
+	case GetImdbTitleContributionQuestionsLangPtBR:
+		*s = GetImdbTitleContributionQuestionsLangPtBR
+		return nil
+	case GetImdbTitleContributionQuestionsLangEsES:
+		*s = GetImdbTitleContributionQuestionsLangEsES
+		return nil
+	case GetImdbTitleContributionQuestionsLangEsUS:
+		*s = GetImdbTitleContributionQuestionsLangEsUS
+		return nil
+	case GetImdbTitleContributionQuestionsLangEsMX:
+		*s = GetImdbTitleContributionQuestionsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleCountriesLang string
+
+const (
+	GetImdbTitleCountriesLangEnUS GetImdbTitleCountriesLang = "en_US"
+	GetImdbTitleCountriesLangFrCA GetImdbTitleCountriesLang = "fr_CA"
+	GetImdbTitleCountriesLangFrFR GetImdbTitleCountriesLang = "fr_FR"
+	GetImdbTitleCountriesLangDeDE GetImdbTitleCountriesLang = "de_DE"
+	GetImdbTitleCountriesLangHiIN GetImdbTitleCountriesLang = "hi_IN"
+	GetImdbTitleCountriesLangItIT GetImdbTitleCountriesLang = "it_IT"
+	GetImdbTitleCountriesLangPtBR GetImdbTitleCountriesLang = "pt_BR"
+	GetImdbTitleCountriesLangEsES GetImdbTitleCountriesLang = "es_ES"
+	GetImdbTitleCountriesLangEsUS GetImdbTitleCountriesLang = "es_US"
+	GetImdbTitleCountriesLangEsMX GetImdbTitleCountriesLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleCountriesLang values.
+func (GetImdbTitleCountriesLang) AllValues() []GetImdbTitleCountriesLang {
+	return []GetImdbTitleCountriesLang{
+		GetImdbTitleCountriesLangEnUS,
+		GetImdbTitleCountriesLangFrCA,
+		GetImdbTitleCountriesLangFrFR,
+		GetImdbTitleCountriesLangDeDE,
+		GetImdbTitleCountriesLangHiIN,
+		GetImdbTitleCountriesLangItIT,
+		GetImdbTitleCountriesLangPtBR,
+		GetImdbTitleCountriesLangEsES,
+		GetImdbTitleCountriesLangEsUS,
+		GetImdbTitleCountriesLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleCountriesLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleCountriesLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleCountriesLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleCountriesLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleCountriesLang(data) {
+	case GetImdbTitleCountriesLangEnUS:
+		*s = GetImdbTitleCountriesLangEnUS
+		return nil
+	case GetImdbTitleCountriesLangFrCA:
+		*s = GetImdbTitleCountriesLangFrCA
+		return nil
+	case GetImdbTitleCountriesLangFrFR:
+		*s = GetImdbTitleCountriesLangFrFR
+		return nil
+	case GetImdbTitleCountriesLangDeDE:
+		*s = GetImdbTitleCountriesLangDeDE
+		return nil
+	case GetImdbTitleCountriesLangHiIN:
+		*s = GetImdbTitleCountriesLangHiIN
+		return nil
+	case GetImdbTitleCountriesLangItIT:
+		*s = GetImdbTitleCountriesLangItIT
+		return nil
+	case GetImdbTitleCountriesLangPtBR:
+		*s = GetImdbTitleCountriesLangPtBR
+		return nil
+	case GetImdbTitleCountriesLangEsES:
+		*s = GetImdbTitleCountriesLangEsES
+		return nil
+	case GetImdbTitleCountriesLangEsUS:
+		*s = GetImdbTitleCountriesLangEsUS
+		return nil
+	case GetImdbTitleCountriesLangEsMX:
+		*s = GetImdbTitleCountriesLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleCreditsLang string
+
+const (
+	GetImdbTitleCreditsLangEnUS GetImdbTitleCreditsLang = "en_US"
+	GetImdbTitleCreditsLangFrCA GetImdbTitleCreditsLang = "fr_CA"
+	GetImdbTitleCreditsLangFrFR GetImdbTitleCreditsLang = "fr_FR"
+	GetImdbTitleCreditsLangDeDE GetImdbTitleCreditsLang = "de_DE"
+	GetImdbTitleCreditsLangHiIN GetImdbTitleCreditsLang = "hi_IN"
+	GetImdbTitleCreditsLangItIT GetImdbTitleCreditsLang = "it_IT"
+	GetImdbTitleCreditsLangPtBR GetImdbTitleCreditsLang = "pt_BR"
+	GetImdbTitleCreditsLangEsES GetImdbTitleCreditsLang = "es_ES"
+	GetImdbTitleCreditsLangEsUS GetImdbTitleCreditsLang = "es_US"
+	GetImdbTitleCreditsLangEsMX GetImdbTitleCreditsLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleCreditsLang values.
+func (GetImdbTitleCreditsLang) AllValues() []GetImdbTitleCreditsLang {
+	return []GetImdbTitleCreditsLang{
+		GetImdbTitleCreditsLangEnUS,
+		GetImdbTitleCreditsLangFrCA,
+		GetImdbTitleCreditsLangFrFR,
+		GetImdbTitleCreditsLangDeDE,
+		GetImdbTitleCreditsLangHiIN,
+		GetImdbTitleCreditsLangItIT,
+		GetImdbTitleCreditsLangPtBR,
+		GetImdbTitleCreditsLangEsES,
+		GetImdbTitleCreditsLangEsUS,
+		GetImdbTitleCreditsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleCreditsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleCreditsLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleCreditsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleCreditsLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleCreditsLang(data) {
+	case GetImdbTitleCreditsLangEnUS:
+		*s = GetImdbTitleCreditsLangEnUS
+		return nil
+	case GetImdbTitleCreditsLangFrCA:
+		*s = GetImdbTitleCreditsLangFrCA
+		return nil
+	case GetImdbTitleCreditsLangFrFR:
+		*s = GetImdbTitleCreditsLangFrFR
+		return nil
+	case GetImdbTitleCreditsLangDeDE:
+		*s = GetImdbTitleCreditsLangDeDE
+		return nil
+	case GetImdbTitleCreditsLangHiIN:
+		*s = GetImdbTitleCreditsLangHiIN
+		return nil
+	case GetImdbTitleCreditsLangItIT:
+		*s = GetImdbTitleCreditsLangItIT
+		return nil
+	case GetImdbTitleCreditsLangPtBR:
+		*s = GetImdbTitleCreditsLangPtBR
+		return nil
+	case GetImdbTitleCreditsLangEsES:
+		*s = GetImdbTitleCreditsLangEsES
+		return nil
+	case GetImdbTitleCreditsLangEsUS:
+		*s = GetImdbTitleCreditsLangEsUS
+		return nil
+	case GetImdbTitleCreditsLangEsMX:
+		*s = GetImdbTitleCreditsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleCriticsLang string
+
+const (
+	GetImdbTitleCriticsLangEnUS GetImdbTitleCriticsLang = "en_US"
+	GetImdbTitleCriticsLangFrCA GetImdbTitleCriticsLang = "fr_CA"
+	GetImdbTitleCriticsLangFrFR GetImdbTitleCriticsLang = "fr_FR"
+	GetImdbTitleCriticsLangDeDE GetImdbTitleCriticsLang = "de_DE"
+	GetImdbTitleCriticsLangHiIN GetImdbTitleCriticsLang = "hi_IN"
+	GetImdbTitleCriticsLangItIT GetImdbTitleCriticsLang = "it_IT"
+	GetImdbTitleCriticsLangPtBR GetImdbTitleCriticsLang = "pt_BR"
+	GetImdbTitleCriticsLangEsES GetImdbTitleCriticsLang = "es_ES"
+	GetImdbTitleCriticsLangEsUS GetImdbTitleCriticsLang = "es_US"
+	GetImdbTitleCriticsLangEsMX GetImdbTitleCriticsLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleCriticsLang values.
+func (GetImdbTitleCriticsLang) AllValues() []GetImdbTitleCriticsLang {
+	return []GetImdbTitleCriticsLang{
+		GetImdbTitleCriticsLangEnUS,
+		GetImdbTitleCriticsLangFrCA,
+		GetImdbTitleCriticsLangFrFR,
+		GetImdbTitleCriticsLangDeDE,
+		GetImdbTitleCriticsLangHiIN,
+		GetImdbTitleCriticsLangItIT,
+		GetImdbTitleCriticsLangPtBR,
+		GetImdbTitleCriticsLangEsES,
+		GetImdbTitleCriticsLangEsUS,
+		GetImdbTitleCriticsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleCriticsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleCriticsLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleCriticsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleCriticsLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleCriticsLang(data) {
+	case GetImdbTitleCriticsLangEnUS:
+		*s = GetImdbTitleCriticsLangEnUS
+		return nil
+	case GetImdbTitleCriticsLangFrCA:
+		*s = GetImdbTitleCriticsLangFrCA
+		return nil
+	case GetImdbTitleCriticsLangFrFR:
+		*s = GetImdbTitleCriticsLangFrFR
+		return nil
+	case GetImdbTitleCriticsLangDeDE:
+		*s = GetImdbTitleCriticsLangDeDE
+		return nil
+	case GetImdbTitleCriticsLangHiIN:
+		*s = GetImdbTitleCriticsLangHiIN
+		return nil
+	case GetImdbTitleCriticsLangItIT:
+		*s = GetImdbTitleCriticsLangItIT
+		return nil
+	case GetImdbTitleCriticsLangPtBR:
+		*s = GetImdbTitleCriticsLangPtBR
+		return nil
+	case GetImdbTitleCriticsLangEsES:
+		*s = GetImdbTitleCriticsLangEsES
+		return nil
+	case GetImdbTitleCriticsLangEsUS:
+		*s = GetImdbTitleCriticsLangEsUS
+		return nil
+	case GetImdbTitleCriticsLangEsMX:
+		*s = GetImdbTitleCriticsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleExtendedLang string
+
+const (
+	GetImdbTitleExtendedLangEnUS GetImdbTitleExtendedLang = "en_US"
+	GetImdbTitleExtendedLangFrCA GetImdbTitleExtendedLang = "fr_CA"
+	GetImdbTitleExtendedLangFrFR GetImdbTitleExtendedLang = "fr_FR"
+	GetImdbTitleExtendedLangDeDE GetImdbTitleExtendedLang = "de_DE"
+	GetImdbTitleExtendedLangHiIN GetImdbTitleExtendedLang = "hi_IN"
+	GetImdbTitleExtendedLangItIT GetImdbTitleExtendedLang = "it_IT"
+	GetImdbTitleExtendedLangPtBR GetImdbTitleExtendedLang = "pt_BR"
+	GetImdbTitleExtendedLangEsES GetImdbTitleExtendedLang = "es_ES"
+	GetImdbTitleExtendedLangEsUS GetImdbTitleExtendedLang = "es_US"
+	GetImdbTitleExtendedLangEsMX GetImdbTitleExtendedLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleExtendedLang values.
+func (GetImdbTitleExtendedLang) AllValues() []GetImdbTitleExtendedLang {
+	return []GetImdbTitleExtendedLang{
+		GetImdbTitleExtendedLangEnUS,
+		GetImdbTitleExtendedLangFrCA,
+		GetImdbTitleExtendedLangFrFR,
+		GetImdbTitleExtendedLangDeDE,
+		GetImdbTitleExtendedLangHiIN,
+		GetImdbTitleExtendedLangItIT,
+		GetImdbTitleExtendedLangPtBR,
+		GetImdbTitleExtendedLangEsES,
+		GetImdbTitleExtendedLangEsUS,
+		GetImdbTitleExtendedLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleExtendedLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleExtendedLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleExtendedLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleExtendedLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleExtendedLang(data) {
+	case GetImdbTitleExtendedLangEnUS:
+		*s = GetImdbTitleExtendedLangEnUS
+		return nil
+	case GetImdbTitleExtendedLangFrCA:
+		*s = GetImdbTitleExtendedLangFrCA
+		return nil
+	case GetImdbTitleExtendedLangFrFR:
+		*s = GetImdbTitleExtendedLangFrFR
+		return nil
+	case GetImdbTitleExtendedLangDeDE:
+		*s = GetImdbTitleExtendedLangDeDE
+		return nil
+	case GetImdbTitleExtendedLangHiIN:
+		*s = GetImdbTitleExtendedLangHiIN
+		return nil
+	case GetImdbTitleExtendedLangItIT:
+		*s = GetImdbTitleExtendedLangItIT
+		return nil
+	case GetImdbTitleExtendedLangPtBR:
+		*s = GetImdbTitleExtendedLangPtBR
+		return nil
+	case GetImdbTitleExtendedLangEsES:
+		*s = GetImdbTitleExtendedLangEsES
+		return nil
+	case GetImdbTitleExtendedLangEsUS:
+		*s = GetImdbTitleExtendedLangEsUS
+		return nil
+	case GetImdbTitleExtendedLangEsMX:
+		*s = GetImdbTitleExtendedLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleLang string
+
+const (
+	GetImdbTitleLangEnUS GetImdbTitleLang = "en_US"
+	GetImdbTitleLangFrCA GetImdbTitleLang = "fr_CA"
+	GetImdbTitleLangFrFR GetImdbTitleLang = "fr_FR"
+	GetImdbTitleLangDeDE GetImdbTitleLang = "de_DE"
+	GetImdbTitleLangHiIN GetImdbTitleLang = "hi_IN"
+	GetImdbTitleLangItIT GetImdbTitleLang = "it_IT"
+	GetImdbTitleLangPtBR GetImdbTitleLang = "pt_BR"
+	GetImdbTitleLangEsES GetImdbTitleLang = "es_ES"
+	GetImdbTitleLangEsUS GetImdbTitleLang = "es_US"
+	GetImdbTitleLangEsMX GetImdbTitleLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleLang values.
+func (GetImdbTitleLang) AllValues() []GetImdbTitleLang {
+	return []GetImdbTitleLang{
+		GetImdbTitleLangEnUS,
+		GetImdbTitleLangFrCA,
+		GetImdbTitleLangFrFR,
+		GetImdbTitleLangDeDE,
+		GetImdbTitleLangHiIN,
+		GetImdbTitleLangItIT,
+		GetImdbTitleLangPtBR,
+		GetImdbTitleLangEsES,
+		GetImdbTitleLangEsUS,
+		GetImdbTitleLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleLang(data) {
+	case GetImdbTitleLangEnUS:
+		*s = GetImdbTitleLangEnUS
+		return nil
+	case GetImdbTitleLangFrCA:
+		*s = GetImdbTitleLangFrCA
+		return nil
+	case GetImdbTitleLangFrFR:
+		*s = GetImdbTitleLangFrFR
+		return nil
+	case GetImdbTitleLangDeDE:
+		*s = GetImdbTitleLangDeDE
+		return nil
+	case GetImdbTitleLangHiIN:
+		*s = GetImdbTitleLangHiIN
+		return nil
+	case GetImdbTitleLangItIT:
+		*s = GetImdbTitleLangItIT
+		return nil
+	case GetImdbTitleLangPtBR:
+		*s = GetImdbTitleLangPtBR
+		return nil
+	case GetImdbTitleLangEsES:
+		*s = GetImdbTitleLangEsES
+		return nil
+	case GetImdbTitleLangEsUS:
+		*s = GetImdbTitleLangEsUS
+		return nil
+	case GetImdbTitleLangEsMX:
+		*s = GetImdbTitleLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleOverviewLang string
+
+const (
+	GetImdbTitleOverviewLangEnUS GetImdbTitleOverviewLang = "en_US"
+	GetImdbTitleOverviewLangFrCA GetImdbTitleOverviewLang = "fr_CA"
+	GetImdbTitleOverviewLangFrFR GetImdbTitleOverviewLang = "fr_FR"
+	GetImdbTitleOverviewLangDeDE GetImdbTitleOverviewLang = "de_DE"
+	GetImdbTitleOverviewLangHiIN GetImdbTitleOverviewLang = "hi_IN"
+	GetImdbTitleOverviewLangItIT GetImdbTitleOverviewLang = "it_IT"
+	GetImdbTitleOverviewLangPtBR GetImdbTitleOverviewLang = "pt_BR"
+	GetImdbTitleOverviewLangEsES GetImdbTitleOverviewLang = "es_ES"
+	GetImdbTitleOverviewLangEsUS GetImdbTitleOverviewLang = "es_US"
+	GetImdbTitleOverviewLangEsMX GetImdbTitleOverviewLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleOverviewLang values.
+func (GetImdbTitleOverviewLang) AllValues() []GetImdbTitleOverviewLang {
+	return []GetImdbTitleOverviewLang{
+		GetImdbTitleOverviewLangEnUS,
+		GetImdbTitleOverviewLangFrCA,
+		GetImdbTitleOverviewLangFrFR,
+		GetImdbTitleOverviewLangDeDE,
+		GetImdbTitleOverviewLangHiIN,
+		GetImdbTitleOverviewLangItIT,
+		GetImdbTitleOverviewLangPtBR,
+		GetImdbTitleOverviewLangEsES,
+		GetImdbTitleOverviewLangEsUS,
+		GetImdbTitleOverviewLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleOverviewLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleOverviewLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleOverviewLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleOverviewLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleOverviewLang(data) {
+	case GetImdbTitleOverviewLangEnUS:
+		*s = GetImdbTitleOverviewLangEnUS
+		return nil
+	case GetImdbTitleOverviewLangFrCA:
+		*s = GetImdbTitleOverviewLangFrCA
+		return nil
+	case GetImdbTitleOverviewLangFrFR:
+		*s = GetImdbTitleOverviewLangFrFR
+		return nil
+	case GetImdbTitleOverviewLangDeDE:
+		*s = GetImdbTitleOverviewLangDeDE
+		return nil
+	case GetImdbTitleOverviewLangHiIN:
+		*s = GetImdbTitleOverviewLangHiIN
+		return nil
+	case GetImdbTitleOverviewLangItIT:
+		*s = GetImdbTitleOverviewLangItIT
+		return nil
+	case GetImdbTitleOverviewLangPtBR:
+		*s = GetImdbTitleOverviewLangPtBR
+		return nil
+	case GetImdbTitleOverviewLangEsES:
+		*s = GetImdbTitleOverviewLangEsES
+		return nil
+	case GetImdbTitleOverviewLangEsUS:
+		*s = GetImdbTitleOverviewLangEsUS
+		return nil
+	case GetImdbTitleOverviewLangEsMX:
+		*s = GetImdbTitleOverviewLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitlePlotLang string
+
+const (
+	GetImdbTitlePlotLangEnUS GetImdbTitlePlotLang = "en_US"
+	GetImdbTitlePlotLangFrCA GetImdbTitlePlotLang = "fr_CA"
+	GetImdbTitlePlotLangFrFR GetImdbTitlePlotLang = "fr_FR"
+	GetImdbTitlePlotLangDeDE GetImdbTitlePlotLang = "de_DE"
+	GetImdbTitlePlotLangHiIN GetImdbTitlePlotLang = "hi_IN"
+	GetImdbTitlePlotLangItIT GetImdbTitlePlotLang = "it_IT"
+	GetImdbTitlePlotLangPtBR GetImdbTitlePlotLang = "pt_BR"
+	GetImdbTitlePlotLangEsES GetImdbTitlePlotLang = "es_ES"
+	GetImdbTitlePlotLangEsUS GetImdbTitlePlotLang = "es_US"
+	GetImdbTitlePlotLangEsMX GetImdbTitlePlotLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitlePlotLang values.
+func (GetImdbTitlePlotLang) AllValues() []GetImdbTitlePlotLang {
+	return []GetImdbTitlePlotLang{
+		GetImdbTitlePlotLangEnUS,
+		GetImdbTitlePlotLangFrCA,
+		GetImdbTitlePlotLangFrFR,
+		GetImdbTitlePlotLangDeDE,
+		GetImdbTitlePlotLangHiIN,
+		GetImdbTitlePlotLangItIT,
+		GetImdbTitlePlotLangPtBR,
+		GetImdbTitlePlotLangEsES,
+		GetImdbTitlePlotLangEsUS,
+		GetImdbTitlePlotLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitlePlotLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitlePlotLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangItIT:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangEsES:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitlePlotLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitlePlotLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitlePlotLang(data) {
+	case GetImdbTitlePlotLangEnUS:
+		*s = GetImdbTitlePlotLangEnUS
+		return nil
+	case GetImdbTitlePlotLangFrCA:
+		*s = GetImdbTitlePlotLangFrCA
+		return nil
+	case GetImdbTitlePlotLangFrFR:
+		*s = GetImdbTitlePlotLangFrFR
+		return nil
+	case GetImdbTitlePlotLangDeDE:
+		*s = GetImdbTitlePlotLangDeDE
+		return nil
+	case GetImdbTitlePlotLangHiIN:
+		*s = GetImdbTitlePlotLangHiIN
+		return nil
+	case GetImdbTitlePlotLangItIT:
+		*s = GetImdbTitlePlotLangItIT
+		return nil
+	case GetImdbTitlePlotLangPtBR:
+		*s = GetImdbTitlePlotLangPtBR
+		return nil
+	case GetImdbTitlePlotLangEsES:
+		*s = GetImdbTitlePlotLangEsES
+		return nil
+	case GetImdbTitlePlotLangEsUS:
+		*s = GetImdbTitlePlotLangEsUS
+		return nil
+	case GetImdbTitlePlotLangEsMX:
+		*s = GetImdbTitlePlotLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleReleaseLang string
+
+const (
+	GetImdbTitleReleaseLangEnUS GetImdbTitleReleaseLang = "en_US"
+	GetImdbTitleReleaseLangFrCA GetImdbTitleReleaseLang = "fr_CA"
+	GetImdbTitleReleaseLangFrFR GetImdbTitleReleaseLang = "fr_FR"
+	GetImdbTitleReleaseLangDeDE GetImdbTitleReleaseLang = "de_DE"
+	GetImdbTitleReleaseLangHiIN GetImdbTitleReleaseLang = "hi_IN"
+	GetImdbTitleReleaseLangItIT GetImdbTitleReleaseLang = "it_IT"
+	GetImdbTitleReleaseLangPtBR GetImdbTitleReleaseLang = "pt_BR"
+	GetImdbTitleReleaseLangEsES GetImdbTitleReleaseLang = "es_ES"
+	GetImdbTitleReleaseLangEsUS GetImdbTitleReleaseLang = "es_US"
+	GetImdbTitleReleaseLangEsMX GetImdbTitleReleaseLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleReleaseLang values.
+func (GetImdbTitleReleaseLang) AllValues() []GetImdbTitleReleaseLang {
+	return []GetImdbTitleReleaseLang{
+		GetImdbTitleReleaseLangEnUS,
+		GetImdbTitleReleaseLangFrCA,
+		GetImdbTitleReleaseLangFrFR,
+		GetImdbTitleReleaseLangDeDE,
+		GetImdbTitleReleaseLangHiIN,
+		GetImdbTitleReleaseLangItIT,
+		GetImdbTitleReleaseLangPtBR,
+		GetImdbTitleReleaseLangEsES,
+		GetImdbTitleReleaseLangEsUS,
+		GetImdbTitleReleaseLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleReleaseLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleReleaseLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleReleaseLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleReleaseLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleReleaseLang(data) {
+	case GetImdbTitleReleaseLangEnUS:
+		*s = GetImdbTitleReleaseLangEnUS
+		return nil
+	case GetImdbTitleReleaseLangFrCA:
+		*s = GetImdbTitleReleaseLangFrCA
+		return nil
+	case GetImdbTitleReleaseLangFrFR:
+		*s = GetImdbTitleReleaseLangFrFR
+		return nil
+	case GetImdbTitleReleaseLangDeDE:
+		*s = GetImdbTitleReleaseLangDeDE
+		return nil
+	case GetImdbTitleReleaseLangHiIN:
+		*s = GetImdbTitleReleaseLangHiIN
+		return nil
+	case GetImdbTitleReleaseLangItIT:
+		*s = GetImdbTitleReleaseLangItIT
+		return nil
+	case GetImdbTitleReleaseLangPtBR:
+		*s = GetImdbTitleReleaseLangPtBR
+		return nil
+	case GetImdbTitleReleaseLangEsES:
+		*s = GetImdbTitleReleaseLangEsES
+		return nil
+	case GetImdbTitleReleaseLangEsUS:
+		*s = GetImdbTitleReleaseLangEsUS
+		return nil
+	case GetImdbTitleReleaseLangEsMX:
+		*s = GetImdbTitleReleaseLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleTriviaLang string
+
+const (
+	GetImdbTitleTriviaLangEnUS GetImdbTitleTriviaLang = "en_US"
+	GetImdbTitleTriviaLangFrCA GetImdbTitleTriviaLang = "fr_CA"
+	GetImdbTitleTriviaLangFrFR GetImdbTitleTriviaLang = "fr_FR"
+	GetImdbTitleTriviaLangDeDE GetImdbTitleTriviaLang = "de_DE"
+	GetImdbTitleTriviaLangHiIN GetImdbTitleTriviaLang = "hi_IN"
+	GetImdbTitleTriviaLangItIT GetImdbTitleTriviaLang = "it_IT"
+	GetImdbTitleTriviaLangPtBR GetImdbTitleTriviaLang = "pt_BR"
+	GetImdbTitleTriviaLangEsES GetImdbTitleTriviaLang = "es_ES"
+	GetImdbTitleTriviaLangEsUS GetImdbTitleTriviaLang = "es_US"
+	GetImdbTitleTriviaLangEsMX GetImdbTitleTriviaLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleTriviaLang values.
+func (GetImdbTitleTriviaLang) AllValues() []GetImdbTitleTriviaLang {
+	return []GetImdbTitleTriviaLang{
+		GetImdbTitleTriviaLangEnUS,
+		GetImdbTitleTriviaLangFrCA,
+		GetImdbTitleTriviaLangFrFR,
+		GetImdbTitleTriviaLangDeDE,
+		GetImdbTitleTriviaLangHiIN,
+		GetImdbTitleTriviaLangItIT,
+		GetImdbTitleTriviaLangPtBR,
+		GetImdbTitleTriviaLangEsES,
+		GetImdbTitleTriviaLangEsUS,
+		GetImdbTitleTriviaLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleTriviaLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleTriviaLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleTriviaLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleTriviaLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleTriviaLang(data) {
+	case GetImdbTitleTriviaLangEnUS:
+		*s = GetImdbTitleTriviaLangEnUS
+		return nil
+	case GetImdbTitleTriviaLangFrCA:
+		*s = GetImdbTitleTriviaLangFrCA
+		return nil
+	case GetImdbTitleTriviaLangFrFR:
+		*s = GetImdbTitleTriviaLangFrFR
+		return nil
+	case GetImdbTitleTriviaLangDeDE:
+		*s = GetImdbTitleTriviaLangDeDE
+		return nil
+	case GetImdbTitleTriviaLangHiIN:
+		*s = GetImdbTitleTriviaLangHiIN
+		return nil
+	case GetImdbTitleTriviaLangItIT:
+		*s = GetImdbTitleTriviaLangItIT
+		return nil
+	case GetImdbTitleTriviaLangPtBR:
+		*s = GetImdbTitleTriviaLangPtBR
+		return nil
+	case GetImdbTitleTriviaLangEsES:
+		*s = GetImdbTitleTriviaLangEsES
+		return nil
+	case GetImdbTitleTriviaLangEsUS:
+		*s = GetImdbTitleTriviaLangEsUS
+		return nil
+	case GetImdbTitleTriviaLangEsMX:
+		*s = GetImdbTitleTriviaLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type GetImdbTitleUserReviewsLang string
+
+const (
+	GetImdbTitleUserReviewsLangEnUS GetImdbTitleUserReviewsLang = "en_US"
+	GetImdbTitleUserReviewsLangFrCA GetImdbTitleUserReviewsLang = "fr_CA"
+	GetImdbTitleUserReviewsLangFrFR GetImdbTitleUserReviewsLang = "fr_FR"
+	GetImdbTitleUserReviewsLangDeDE GetImdbTitleUserReviewsLang = "de_DE"
+	GetImdbTitleUserReviewsLangHiIN GetImdbTitleUserReviewsLang = "hi_IN"
+	GetImdbTitleUserReviewsLangItIT GetImdbTitleUserReviewsLang = "it_IT"
+	GetImdbTitleUserReviewsLangPtBR GetImdbTitleUserReviewsLang = "pt_BR"
+	GetImdbTitleUserReviewsLangEsES GetImdbTitleUserReviewsLang = "es_ES"
+	GetImdbTitleUserReviewsLangEsUS GetImdbTitleUserReviewsLang = "es_US"
+	GetImdbTitleUserReviewsLangEsMX GetImdbTitleUserReviewsLang = "es_MX"
+)
+
+// AllValues returns all GetImdbTitleUserReviewsLang values.
+func (GetImdbTitleUserReviewsLang) AllValues() []GetImdbTitleUserReviewsLang {
+	return []GetImdbTitleUserReviewsLang{
+		GetImdbTitleUserReviewsLangEnUS,
+		GetImdbTitleUserReviewsLangFrCA,
+		GetImdbTitleUserReviewsLangFrFR,
+		GetImdbTitleUserReviewsLangDeDE,
+		GetImdbTitleUserReviewsLangHiIN,
+		GetImdbTitleUserReviewsLangItIT,
+		GetImdbTitleUserReviewsLangPtBR,
+		GetImdbTitleUserReviewsLangEsES,
+		GetImdbTitleUserReviewsLangEsUS,
+		GetImdbTitleUserReviewsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetImdbTitleUserReviewsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case GetImdbTitleUserReviewsLangEnUS:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangFrCA:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangFrFR:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangDeDE:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangHiIN:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangItIT:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangPtBR:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangEsES:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangEsUS:
+		return []byte(s), nil
+	case GetImdbTitleUserReviewsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetImdbTitleUserReviewsLang) UnmarshalText(data []byte) error {
+	switch GetImdbTitleUserReviewsLang(data) {
+	case GetImdbTitleUserReviewsLangEnUS:
+		*s = GetImdbTitleUserReviewsLangEnUS
+		return nil
+	case GetImdbTitleUserReviewsLangFrCA:
+		*s = GetImdbTitleUserReviewsLangFrCA
+		return nil
+	case GetImdbTitleUserReviewsLangFrFR:
+		*s = GetImdbTitleUserReviewsLangFrFR
+		return nil
+	case GetImdbTitleUserReviewsLangDeDE:
+		*s = GetImdbTitleUserReviewsLangDeDE
+		return nil
+	case GetImdbTitleUserReviewsLangHiIN:
+		*s = GetImdbTitleUserReviewsLangHiIN
+		return nil
+	case GetImdbTitleUserReviewsLangItIT:
+		*s = GetImdbTitleUserReviewsLangItIT
+		return nil
+	case GetImdbTitleUserReviewsLangPtBR:
+		*s = GetImdbTitleUserReviewsLangPtBR
+		return nil
+	case GetImdbTitleUserReviewsLangEsES:
+		*s = GetImdbTitleUserReviewsLangEsES
+		return nil
+	case GetImdbTitleUserReviewsLangEsUS:
+		*s = GetImdbTitleUserReviewsLangEsUS
+		return nil
+	case GetImdbTitleUserReviewsLangEsMX:
+		*s = GetImdbTitleUserReviewsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Shopee market: id (Indonesia, the default), tw, th, my, sg, ph, vn, br, mx, co or cl. Prices
+// come in that market's currency.
+type GetShopeeShopCountry string
+
+const (
+	GetShopeeShopCountryID GetShopeeShopCountry = "id"
+	GetShopeeShopCountryTw GetShopeeShopCountry = "tw"
+	GetShopeeShopCountryTh GetShopeeShopCountry = "th"
+	GetShopeeShopCountryMy GetShopeeShopCountry = "my"
+	GetShopeeShopCountrySg GetShopeeShopCountry = "sg"
+	GetShopeeShopCountryPh GetShopeeShopCountry = "ph"
+	GetShopeeShopCountryVn GetShopeeShopCountry = "vn"
+	GetShopeeShopCountryBr GetShopeeShopCountry = "br"
+	GetShopeeShopCountryMx GetShopeeShopCountry = "mx"
+	GetShopeeShopCountryCo GetShopeeShopCountry = "co"
+	GetShopeeShopCountryCl GetShopeeShopCountry = "cl"
+)
+
+// AllValues returns all GetShopeeShopCountry values.
+func (GetShopeeShopCountry) AllValues() []GetShopeeShopCountry {
+	return []GetShopeeShopCountry{
+		GetShopeeShopCountryID,
+		GetShopeeShopCountryTw,
+		GetShopeeShopCountryTh,
+		GetShopeeShopCountryMy,
+		GetShopeeShopCountrySg,
+		GetShopeeShopCountryPh,
+		GetShopeeShopCountryVn,
+		GetShopeeShopCountryBr,
+		GetShopeeShopCountryMx,
+		GetShopeeShopCountryCo,
+		GetShopeeShopCountryCl,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GetShopeeShopCountry) MarshalText() ([]byte, error) {
+	switch s {
+	case GetShopeeShopCountryID:
+		return []byte(s), nil
+	case GetShopeeShopCountryTw:
+		return []byte(s), nil
+	case GetShopeeShopCountryTh:
+		return []byte(s), nil
+	case GetShopeeShopCountryMy:
+		return []byte(s), nil
+	case GetShopeeShopCountrySg:
+		return []byte(s), nil
+	case GetShopeeShopCountryPh:
+		return []byte(s), nil
+	case GetShopeeShopCountryVn:
+		return []byte(s), nil
+	case GetShopeeShopCountryBr:
+		return []byte(s), nil
+	case GetShopeeShopCountryMx:
+		return []byte(s), nil
+	case GetShopeeShopCountryCo:
+		return []byte(s), nil
+	case GetShopeeShopCountryCl:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GetShopeeShopCountry) UnmarshalText(data []byte) error {
+	switch GetShopeeShopCountry(data) {
+	case GetShopeeShopCountryID:
+		*s = GetShopeeShopCountryID
+		return nil
+	case GetShopeeShopCountryTw:
+		*s = GetShopeeShopCountryTw
+		return nil
+	case GetShopeeShopCountryTh:
+		*s = GetShopeeShopCountryTh
+		return nil
+	case GetShopeeShopCountryMy:
+		*s = GetShopeeShopCountryMy
+		return nil
+	case GetShopeeShopCountrySg:
+		*s = GetShopeeShopCountrySg
+		return nil
+	case GetShopeeShopCountryPh:
+		*s = GetShopeeShopCountryPh
+		return nil
+	case GetShopeeShopCountryVn:
+		*s = GetShopeeShopCountryVn
+		return nil
+	case GetShopeeShopCountryBr:
+		*s = GetShopeeShopCountryBr
+		return nil
+	case GetShopeeShopCountryMx:
+		*s = GetShopeeShopCountryMx
+		return nil
+	case GetShopeeShopCountryCo:
+		*s = GetShopeeShopCountryCo
+		return nil
+	case GetShopeeShopCountryCl:
+		*s = GetShopeeShopCountryCl
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -5607,6 +7589,133 @@ func (s *GetXiaohongshuPgyCreatorMetricsWindow) UnmarshalText(data []byte) error
 	}
 }
 
+// Ref: #/components/schemas/IcpRecord
+type IcpRecord struct {
+	// Queried domain name.
+	Domain OptString `json:"domain"`
+	// ICP filing number.
+	IcpNumber OptNilString `json:"icp_number"`
+	// Registered website name.
+	SiteName OptNilString `json:"site_name"`
+	// Filing entity or individual name.
+	Owner OptNilString `json:"owner"`
+	// Filing owner type (for example enterprise, individual, or public institution).
+	OwnerType OptNilString `json:"owner_type"`
+	// Filing approval date in ISO 8601 format.
+	ApprovedAt OptNilString `json:"approved_at"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptIcpRecordExt `json:"ext"`
+}
+
+// GetDomain returns the value of Domain.
+func (s *IcpRecord) GetDomain() OptString {
+	return s.Domain
+}
+
+// GetIcpNumber returns the value of IcpNumber.
+func (s *IcpRecord) GetIcpNumber() OptNilString {
+	return s.IcpNumber
+}
+
+// GetSiteName returns the value of SiteName.
+func (s *IcpRecord) GetSiteName() OptNilString {
+	return s.SiteName
+}
+
+// GetOwner returns the value of Owner.
+func (s *IcpRecord) GetOwner() OptNilString {
+	return s.Owner
+}
+
+// GetOwnerType returns the value of OwnerType.
+func (s *IcpRecord) GetOwnerType() OptNilString {
+	return s.OwnerType
+}
+
+// GetApprovedAt returns the value of ApprovedAt.
+func (s *IcpRecord) GetApprovedAt() OptNilString {
+	return s.ApprovedAt
+}
+
+// GetExt returns the value of Ext.
+func (s *IcpRecord) GetExt() OptIcpRecordExt {
+	return s.Ext
+}
+
+// SetDomain sets the value of Domain.
+func (s *IcpRecord) SetDomain(val OptString) {
+	s.Domain = val
+}
+
+// SetIcpNumber sets the value of IcpNumber.
+func (s *IcpRecord) SetIcpNumber(val OptNilString) {
+	s.IcpNumber = val
+}
+
+// SetSiteName sets the value of SiteName.
+func (s *IcpRecord) SetSiteName(val OptNilString) {
+	s.SiteName = val
+}
+
+// SetOwner sets the value of Owner.
+func (s *IcpRecord) SetOwner(val OptNilString) {
+	s.Owner = val
+}
+
+// SetOwnerType sets the value of OwnerType.
+func (s *IcpRecord) SetOwnerType(val OptNilString) {
+	s.OwnerType = val
+}
+
+// SetApprovedAt sets the value of ApprovedAt.
+func (s *IcpRecord) SetApprovedAt(val OptNilString) {
+	s.ApprovedAt = val
+}
+
+// SetExt sets the value of Ext.
+func (s *IcpRecord) SetExt(val OptIcpRecordExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type IcpRecordExt map[string]jx.Raw
+
+func (s *IcpRecordExt) init() IcpRecordExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/IcpRecordResponse
+type IcpRecordResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilIcpRecord   `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *IcpRecordResponse) GetItem() NilIcpRecord {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *IcpRecordResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *IcpRecordResponse) SetItem(val NilIcpRecord) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *IcpRecordResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
 // Ref: #/components/schemas/IndexCreatorMetrics
 type IndexCreatorMetrics struct {
 	// The account's numeric ID (the one asked about).
@@ -5824,6 +7933,314 @@ func (s *IndexDailyChange) SetShares(val OptNilFloat64) {
 // SetComments sets the value of Comments.
 func (s *IndexDailyChange) SetComments(val OptNilFloat64) {
 	s.Comments = val
+}
+
+// Ref: #/components/schemas/Job
+type Job struct {
+	// Job posting identifier on the platform.
+	ID OptString `json:"id"`
+	// Job posting URL.
+	URL OptURI `json:"url"`
+	// Job title.
+	Title OptString `json:"title"`
+	// Employer company identifier on the platform.
+	CompanyID OptNilString `json:"company_id"`
+	// Employer name.
+	CompanyName OptNilString `json:"company_name"`
+	// Employer profile URL on the platform.
+	CompanyURL OptNilURI `json:"company_url"`
+	// Job location as stated in the posting.
+	Location OptNilString `json:"location"`
+	// ISO country code, if provided.
+	Country OptNilString `json:"country"`
+	// Employment type as listed in the posting (for example full-time, part-time, or contract).
+	EmploymentType OptNilString `json:"employment_type"`
+	// Seniority level as listed in the posting.
+	Seniority OptNilString `json:"seniority"`
+	// Whether the role is remote; null when unspecified.
+	Remote OptNilBool `json:"remote"`
+	// Posting timestamp in ISO 8601 UTC format (often day precision).
+	PostedAt OptNilDateTime `json:"posted_at"`
+	// Reported applicant count, if shown.
+	Applicants OptNilInt64 `json:"applicants"`
+	// Minimum reported compensation, if provided.
+	SalaryMin OptNilFloat64 `json:"salary_min"`
+	// Maximum reported compensation, if provided.
+	SalaryMax OptNilFloat64 `json:"salary_max"`
+	// Currency code for the compensation figures.
+	SalaryCurrency OptNilString `json:"salary_currency"`
+	// Compensation period (for example hour, month, or year).
+	SalaryPeriod OptNilString `json:"salary_period"`
+	// Job description text; null when not included by the endpoint.
+	Description OptNilString `json:"description"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptJobExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *Job) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *Job) GetURL() OptURI {
+	return s.URL
+}
+
+// GetTitle returns the value of Title.
+func (s *Job) GetTitle() OptString {
+	return s.Title
+}
+
+// GetCompanyID returns the value of CompanyID.
+func (s *Job) GetCompanyID() OptNilString {
+	return s.CompanyID
+}
+
+// GetCompanyName returns the value of CompanyName.
+func (s *Job) GetCompanyName() OptNilString {
+	return s.CompanyName
+}
+
+// GetCompanyURL returns the value of CompanyURL.
+func (s *Job) GetCompanyURL() OptNilURI {
+	return s.CompanyURL
+}
+
+// GetLocation returns the value of Location.
+func (s *Job) GetLocation() OptNilString {
+	return s.Location
+}
+
+// GetCountry returns the value of Country.
+func (s *Job) GetCountry() OptNilString {
+	return s.Country
+}
+
+// GetEmploymentType returns the value of EmploymentType.
+func (s *Job) GetEmploymentType() OptNilString {
+	return s.EmploymentType
+}
+
+// GetSeniority returns the value of Seniority.
+func (s *Job) GetSeniority() OptNilString {
+	return s.Seniority
+}
+
+// GetRemote returns the value of Remote.
+func (s *Job) GetRemote() OptNilBool {
+	return s.Remote
+}
+
+// GetPostedAt returns the value of PostedAt.
+func (s *Job) GetPostedAt() OptNilDateTime {
+	return s.PostedAt
+}
+
+// GetApplicants returns the value of Applicants.
+func (s *Job) GetApplicants() OptNilInt64 {
+	return s.Applicants
+}
+
+// GetSalaryMin returns the value of SalaryMin.
+func (s *Job) GetSalaryMin() OptNilFloat64 {
+	return s.SalaryMin
+}
+
+// GetSalaryMax returns the value of SalaryMax.
+func (s *Job) GetSalaryMax() OptNilFloat64 {
+	return s.SalaryMax
+}
+
+// GetSalaryCurrency returns the value of SalaryCurrency.
+func (s *Job) GetSalaryCurrency() OptNilString {
+	return s.SalaryCurrency
+}
+
+// GetSalaryPeriod returns the value of SalaryPeriod.
+func (s *Job) GetSalaryPeriod() OptNilString {
+	return s.SalaryPeriod
+}
+
+// GetDescription returns the value of Description.
+func (s *Job) GetDescription() OptNilString {
+	return s.Description
+}
+
+// GetExt returns the value of Ext.
+func (s *Job) GetExt() OptJobExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *Job) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *Job) SetURL(val OptURI) {
+	s.URL = val
+}
+
+// SetTitle sets the value of Title.
+func (s *Job) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetCompanyID sets the value of CompanyID.
+func (s *Job) SetCompanyID(val OptNilString) {
+	s.CompanyID = val
+}
+
+// SetCompanyName sets the value of CompanyName.
+func (s *Job) SetCompanyName(val OptNilString) {
+	s.CompanyName = val
+}
+
+// SetCompanyURL sets the value of CompanyURL.
+func (s *Job) SetCompanyURL(val OptNilURI) {
+	s.CompanyURL = val
+}
+
+// SetLocation sets the value of Location.
+func (s *Job) SetLocation(val OptNilString) {
+	s.Location = val
+}
+
+// SetCountry sets the value of Country.
+func (s *Job) SetCountry(val OptNilString) {
+	s.Country = val
+}
+
+// SetEmploymentType sets the value of EmploymentType.
+func (s *Job) SetEmploymentType(val OptNilString) {
+	s.EmploymentType = val
+}
+
+// SetSeniority sets the value of Seniority.
+func (s *Job) SetSeniority(val OptNilString) {
+	s.Seniority = val
+}
+
+// SetRemote sets the value of Remote.
+func (s *Job) SetRemote(val OptNilBool) {
+	s.Remote = val
+}
+
+// SetPostedAt sets the value of PostedAt.
+func (s *Job) SetPostedAt(val OptNilDateTime) {
+	s.PostedAt = val
+}
+
+// SetApplicants sets the value of Applicants.
+func (s *Job) SetApplicants(val OptNilInt64) {
+	s.Applicants = val
+}
+
+// SetSalaryMin sets the value of SalaryMin.
+func (s *Job) SetSalaryMin(val OptNilFloat64) {
+	s.SalaryMin = val
+}
+
+// SetSalaryMax sets the value of SalaryMax.
+func (s *Job) SetSalaryMax(val OptNilFloat64) {
+	s.SalaryMax = val
+}
+
+// SetSalaryCurrency sets the value of SalaryCurrency.
+func (s *Job) SetSalaryCurrency(val OptNilString) {
+	s.SalaryCurrency = val
+}
+
+// SetSalaryPeriod sets the value of SalaryPeriod.
+func (s *Job) SetSalaryPeriod(val OptNilString) {
+	s.SalaryPeriod = val
+}
+
+// SetDescription sets the value of Description.
+func (s *Job) SetDescription(val OptNilString) {
+	s.Description = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Job) SetExt(val OptJobExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type JobExt map[string]jx.Raw
+
+func (s *JobExt) init() JobExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/JobPageResponse
+type JobPageResponse struct {
+	Items      []Job                `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *JobPageResponse) GetItems() []Job {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *JobPageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *JobPageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *JobPageResponse) SetItems(val []Job) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *JobPageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *JobPageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/JobResponse
+type JobResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilJob         `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *JobResponse) GetItem() NilJob {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *JobResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *JobResponse) SetItem(val NilJob) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *JobResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
 }
 
 // Ref: #/components/schemas/KeywordAudience
@@ -6401,6 +8818,70 @@ func (s *KeywordSegment) SetShare(val OptNilFloat64) {
 // SetTgi sets the value of Tgi.
 func (s *KeywordSegment) SetTgi(val OptNilFloat64) {
 	s.Tgi = val
+}
+
+// Ref: #/components/schemas/KnowledgePanel
+type KnowledgePanel struct {
+	// Entity title.
+	Title OptString `json:"title"`
+	// Entity category or subtitle.
+	Type OptNilString `json:"type"`
+	// Entity summary description.
+	Description OptNilString `json:"description"`
+	// Official entity website URL, if provided.
+	Website OptNilURI `json:"website"`
+	// Representative image URL.
+	ImageURL OptNilURI `json:"image_url"`
+}
+
+// GetTitle returns the value of Title.
+func (s *KnowledgePanel) GetTitle() OptString {
+	return s.Title
+}
+
+// GetType returns the value of Type.
+func (s *KnowledgePanel) GetType() OptNilString {
+	return s.Type
+}
+
+// GetDescription returns the value of Description.
+func (s *KnowledgePanel) GetDescription() OptNilString {
+	return s.Description
+}
+
+// GetWebsite returns the value of Website.
+func (s *KnowledgePanel) GetWebsite() OptNilURI {
+	return s.Website
+}
+
+// GetImageURL returns the value of ImageURL.
+func (s *KnowledgePanel) GetImageURL() OptNilURI {
+	return s.ImageURL
+}
+
+// SetTitle sets the value of Title.
+func (s *KnowledgePanel) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetType sets the value of Type.
+func (s *KnowledgePanel) SetType(val OptNilString) {
+	s.Type = val
+}
+
+// SetDescription sets the value of Description.
+func (s *KnowledgePanel) SetDescription(val OptNilString) {
+	s.Description = val
+}
+
+// SetWebsite sets the value of Website.
+func (s *KnowledgePanel) SetWebsite(val OptNilURI) {
+	s.Website = val
+}
+
+// SetImageURL sets the value of ImageURL.
+func (s *KnowledgePanel) SetImageURL(val OptNilURI) {
+	s.ImageURL = val
 }
 
 // 1688's order (the default) or newest first.
@@ -7381,6 +9862,90 @@ func (s *ListCapabilitiesCategory) UnmarshalText(data []byte) error {
 	}
 }
 
+// Newest first (the default) or by the latest ratings.
+type ListDoubanTitleCommentsSort string
+
+const (
+	ListDoubanTitleCommentsSortTime     ListDoubanTitleCommentsSort = "time"
+	ListDoubanTitleCommentsSortNewScore ListDoubanTitleCommentsSort = "new_score"
+)
+
+// AllValues returns all ListDoubanTitleCommentsSort values.
+func (ListDoubanTitleCommentsSort) AllValues() []ListDoubanTitleCommentsSort {
+	return []ListDoubanTitleCommentsSort{
+		ListDoubanTitleCommentsSortTime,
+		ListDoubanTitleCommentsSortNewScore,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListDoubanTitleCommentsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListDoubanTitleCommentsSortTime:
+		return []byte(s), nil
+	case ListDoubanTitleCommentsSortNewScore:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListDoubanTitleCommentsSort) UnmarshalText(data []byte) error {
+	switch ListDoubanTitleCommentsSort(data) {
+	case ListDoubanTitleCommentsSortTime:
+		*s = ListDoubanTitleCommentsSortTime
+		return nil
+	case ListDoubanTitleCommentsSortNewScore:
+		*s = ListDoubanTitleCommentsSortNewScore
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Newest first (the default) or most popular.
+type ListDoubanTitleReviewsSort string
+
+const (
+	ListDoubanTitleReviewsSortTime ListDoubanTitleReviewsSort = "time"
+	ListDoubanTitleReviewsSortHot  ListDoubanTitleReviewsSort = "hot"
+)
+
+// AllValues returns all ListDoubanTitleReviewsSort values.
+func (ListDoubanTitleReviewsSort) AllValues() []ListDoubanTitleReviewsSort {
+	return []ListDoubanTitleReviewsSort{
+		ListDoubanTitleReviewsSortTime,
+		ListDoubanTitleReviewsSortHot,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListDoubanTitleReviewsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListDoubanTitleReviewsSortTime:
+		return []byte(s), nil
+	case ListDoubanTitleReviewsSortHot:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListDoubanTitleReviewsSort) UnmarshalText(data []byte) error {
+	switch ListDoubanTitleReviewsSort(data) {
+	case ListDoubanTitleReviewsSortTime:
+		*s = ListDoubanTitleReviewsSortTime
+		return nil
+	case ListDoubanTitleReviewsSortHot:
+		*s = ListDoubanTitleReviewsSortHot
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Douyin's own order (the default), most liked first, or newest first.
 type ListDouyinHashtagVideosSort string
 
@@ -7778,6 +10343,189 @@ func (s *ListDouyinVideoCommentsSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// The eBay site: ebay.com (the default), ebay.co.uk, ebay.de and others. Prices come in that site's
+// currency.
+type ListEbayShopProductsDomain string
+
+const (
+	ListEbayShopProductsDomainEbayCom   ListEbayShopProductsDomain = "ebay.com"
+	ListEbayShopProductsDomainEbayCoUk  ListEbayShopProductsDomain = "ebay.co.uk"
+	ListEbayShopProductsDomainEbayDe    ListEbayShopProductsDomain = "ebay.de"
+	ListEbayShopProductsDomainEbayFr    ListEbayShopProductsDomain = "ebay.fr"
+	ListEbayShopProductsDomainEbayIt    ListEbayShopProductsDomain = "ebay.it"
+	ListEbayShopProductsDomainEbayEs    ListEbayShopProductsDomain = "ebay.es"
+	ListEbayShopProductsDomainEbayComAu ListEbayShopProductsDomain = "ebay.com.au"
+	ListEbayShopProductsDomainEbayCa    ListEbayShopProductsDomain = "ebay.ca"
+)
+
+// AllValues returns all ListEbayShopProductsDomain values.
+func (ListEbayShopProductsDomain) AllValues() []ListEbayShopProductsDomain {
+	return []ListEbayShopProductsDomain{
+		ListEbayShopProductsDomainEbayCom,
+		ListEbayShopProductsDomainEbayCoUk,
+		ListEbayShopProductsDomainEbayDe,
+		ListEbayShopProductsDomainEbayFr,
+		ListEbayShopProductsDomainEbayIt,
+		ListEbayShopProductsDomainEbayEs,
+		ListEbayShopProductsDomainEbayComAu,
+		ListEbayShopProductsDomainEbayCa,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListEbayShopProductsDomain) MarshalText() ([]byte, error) {
+	switch s {
+	case ListEbayShopProductsDomainEbayCom:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayCoUk:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayDe:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayFr:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayIt:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayEs:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayComAu:
+		return []byte(s), nil
+	case ListEbayShopProductsDomainEbayCa:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListEbayShopProductsDomain) UnmarshalText(data []byte) error {
+	switch ListEbayShopProductsDomain(data) {
+	case ListEbayShopProductsDomainEbayCom:
+		*s = ListEbayShopProductsDomainEbayCom
+		return nil
+	case ListEbayShopProductsDomainEbayCoUk:
+		*s = ListEbayShopProductsDomainEbayCoUk
+		return nil
+	case ListEbayShopProductsDomainEbayDe:
+		*s = ListEbayShopProductsDomainEbayDe
+		return nil
+	case ListEbayShopProductsDomainEbayFr:
+		*s = ListEbayShopProductsDomainEbayFr
+		return nil
+	case ListEbayShopProductsDomainEbayIt:
+		*s = ListEbayShopProductsDomainEbayIt
+		return nil
+	case ListEbayShopProductsDomainEbayEs:
+		*s = ListEbayShopProductsDomainEbayEs
+		return nil
+	case ListEbayShopProductsDomainEbayComAu:
+		*s = ListEbayShopProductsDomainEbayComAu
+		return nil
+	case ListEbayShopProductsDomainEbayCa:
+		*s = ListEbayShopProductsDomainEbayCa
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Newest first (the default) or top posts.
+type ListFacebookGroupPostsSort string
+
+const (
+	ListFacebookGroupPostsSortLatest ListFacebookGroupPostsSort = "latest"
+	ListFacebookGroupPostsSortTop    ListFacebookGroupPostsSort = "top"
+)
+
+// AllValues returns all ListFacebookGroupPostsSort values.
+func (ListFacebookGroupPostsSort) AllValues() []ListFacebookGroupPostsSort {
+	return []ListFacebookGroupPostsSort{
+		ListFacebookGroupPostsSortLatest,
+		ListFacebookGroupPostsSortTop,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListFacebookGroupPostsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListFacebookGroupPostsSortLatest:
+		return []byte(s), nil
+	case ListFacebookGroupPostsSortTop:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListFacebookGroupPostsSort) UnmarshalText(data []byte) error {
+	switch ListFacebookGroupPostsSort(data) {
+	case ListFacebookGroupPostsSortLatest:
+		*s = ListFacebookGroupPostsSortLatest
+		return nil
+	case ListFacebookGroupPostsSortTop:
+		*s = ListFacebookGroupPostsSortTop
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Recently updated first (the default), newest, recently pushed, or by name.
+type ListGithubUserReposSort string
+
+const (
+	ListGithubUserReposSortUpdated  ListGithubUserReposSort = "updated"
+	ListGithubUserReposSortCreated  ListGithubUserReposSort = "created"
+	ListGithubUserReposSortPushed   ListGithubUserReposSort = "pushed"
+	ListGithubUserReposSortFullName ListGithubUserReposSort = "full_name"
+)
+
+// AllValues returns all ListGithubUserReposSort values.
+func (ListGithubUserReposSort) AllValues() []ListGithubUserReposSort {
+	return []ListGithubUserReposSort{
+		ListGithubUserReposSortUpdated,
+		ListGithubUserReposSortCreated,
+		ListGithubUserReposSortPushed,
+		ListGithubUserReposSortFullName,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListGithubUserReposSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListGithubUserReposSortUpdated:
+		return []byte(s), nil
+	case ListGithubUserReposSortCreated:
+		return []byte(s), nil
+	case ListGithubUserReposSortPushed:
+		return []byte(s), nil
+	case ListGithubUserReposSortFullName:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListGithubUserReposSort) UnmarshalText(data []byte) error {
+	switch ListGithubUserReposSort(data) {
+	case ListGithubUserReposSortUpdated:
+		*s = ListGithubUserReposSortUpdated
+		return nil
+	case ListGithubUserReposSortCreated:
+		*s = ListGithubUserReposSortCreated
+		return nil
+	case ListGithubUserReposSortPushed:
+		*s = ListGithubUserReposSortPushed
+		return nil
+	case ListGithubUserReposSortFullName:
+		*s = ListGithubUserReposSortFullName
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Only text, image or video ads; all by default.
 type ListGoogleAdvertiserAdsFormat string
 
@@ -7828,6 +10576,644 @@ func (s *ListGoogleAdvertiserAdsFormat) UnmarshalText(data []byte) error {
 		return nil
 	case ListGoogleAdvertiserAdsFormatVideo:
 		*s = ListGoogleAdvertiserAdsFormatVideo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The reviews' language: en (the default), zh, ja and others. Google Play picks reviews by language,
+// not by country.
+type ListGooglePlayAppReviewsLanguage string
+
+const (
+	ListGooglePlayAppReviewsLanguageEn ListGooglePlayAppReviewsLanguage = "en"
+	ListGooglePlayAppReviewsLanguageZh ListGooglePlayAppReviewsLanguage = "zh"
+	ListGooglePlayAppReviewsLanguageJa ListGooglePlayAppReviewsLanguage = "ja"
+	ListGooglePlayAppReviewsLanguageKo ListGooglePlayAppReviewsLanguage = "ko"
+	ListGooglePlayAppReviewsLanguageDe ListGooglePlayAppReviewsLanguage = "de"
+	ListGooglePlayAppReviewsLanguageFr ListGooglePlayAppReviewsLanguage = "fr"
+	ListGooglePlayAppReviewsLanguageEs ListGooglePlayAppReviewsLanguage = "es"
+	ListGooglePlayAppReviewsLanguagePt ListGooglePlayAppReviewsLanguage = "pt"
+	ListGooglePlayAppReviewsLanguageID ListGooglePlayAppReviewsLanguage = "id"
+	ListGooglePlayAppReviewsLanguageRu ListGooglePlayAppReviewsLanguage = "ru"
+	ListGooglePlayAppReviewsLanguageAr ListGooglePlayAppReviewsLanguage = "ar"
+)
+
+// AllValues returns all ListGooglePlayAppReviewsLanguage values.
+func (ListGooglePlayAppReviewsLanguage) AllValues() []ListGooglePlayAppReviewsLanguage {
+	return []ListGooglePlayAppReviewsLanguage{
+		ListGooglePlayAppReviewsLanguageEn,
+		ListGooglePlayAppReviewsLanguageZh,
+		ListGooglePlayAppReviewsLanguageJa,
+		ListGooglePlayAppReviewsLanguageKo,
+		ListGooglePlayAppReviewsLanguageDe,
+		ListGooglePlayAppReviewsLanguageFr,
+		ListGooglePlayAppReviewsLanguageEs,
+		ListGooglePlayAppReviewsLanguagePt,
+		ListGooglePlayAppReviewsLanguageID,
+		ListGooglePlayAppReviewsLanguageRu,
+		ListGooglePlayAppReviewsLanguageAr,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListGooglePlayAppReviewsLanguage) MarshalText() ([]byte, error) {
+	switch s {
+	case ListGooglePlayAppReviewsLanguageEn:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageZh:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageJa:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageKo:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageDe:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageFr:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageEs:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguagePt:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageID:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageRu:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsLanguageAr:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListGooglePlayAppReviewsLanguage) UnmarshalText(data []byte) error {
+	switch ListGooglePlayAppReviewsLanguage(data) {
+	case ListGooglePlayAppReviewsLanguageEn:
+		*s = ListGooglePlayAppReviewsLanguageEn
+		return nil
+	case ListGooglePlayAppReviewsLanguageZh:
+		*s = ListGooglePlayAppReviewsLanguageZh
+		return nil
+	case ListGooglePlayAppReviewsLanguageJa:
+		*s = ListGooglePlayAppReviewsLanguageJa
+		return nil
+	case ListGooglePlayAppReviewsLanguageKo:
+		*s = ListGooglePlayAppReviewsLanguageKo
+		return nil
+	case ListGooglePlayAppReviewsLanguageDe:
+		*s = ListGooglePlayAppReviewsLanguageDe
+		return nil
+	case ListGooglePlayAppReviewsLanguageFr:
+		*s = ListGooglePlayAppReviewsLanguageFr
+		return nil
+	case ListGooglePlayAppReviewsLanguageEs:
+		*s = ListGooglePlayAppReviewsLanguageEs
+		return nil
+	case ListGooglePlayAppReviewsLanguagePt:
+		*s = ListGooglePlayAppReviewsLanguagePt
+		return nil
+	case ListGooglePlayAppReviewsLanguageID:
+		*s = ListGooglePlayAppReviewsLanguageID
+		return nil
+	case ListGooglePlayAppReviewsLanguageRu:
+		*s = ListGooglePlayAppReviewsLanguageRu
+		return nil
+	case ListGooglePlayAppReviewsLanguageAr:
+		*s = ListGooglePlayAppReviewsLanguageAr
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Newest first (the default) or highest rated first.
+type ListGooglePlayAppReviewsSort string
+
+const (
+	ListGooglePlayAppReviewsSortNewest   ListGooglePlayAppReviewsSort = "newest"
+	ListGooglePlayAppReviewsSortTopRated ListGooglePlayAppReviewsSort = "top_rated"
+)
+
+// AllValues returns all ListGooglePlayAppReviewsSort values.
+func (ListGooglePlayAppReviewsSort) AllValues() []ListGooglePlayAppReviewsSort {
+	return []ListGooglePlayAppReviewsSort{
+		ListGooglePlayAppReviewsSortNewest,
+		ListGooglePlayAppReviewsSortTopRated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListGooglePlayAppReviewsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListGooglePlayAppReviewsSortNewest:
+		return []byte(s), nil
+	case ListGooglePlayAppReviewsSortTopRated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListGooglePlayAppReviewsSort) UnmarshalText(data []byte) error {
+	switch ListGooglePlayAppReviewsSort(data) {
+	case ListGooglePlayAppReviewsSortNewest:
+		*s = ListGooglePlayAppReviewsSortNewest
+		return nil
+	case ListGooglePlayAppReviewsSortTopRated:
+		*s = ListGooglePlayAppReviewsSortTopRated
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Top 250 films (the default) or TV series.
+type ListImdbChartTitlesChart string
+
+const (
+	ListImdbChartTitlesChartMovies ListImdbChartTitlesChart = "movies"
+	ListImdbChartTitlesChartTv     ListImdbChartTitlesChart = "tv"
+)
+
+// AllValues returns all ListImdbChartTitlesChart values.
+func (ListImdbChartTitlesChart) AllValues() []ListImdbChartTitlesChart {
+	return []ListImdbChartTitlesChart{
+		ListImdbChartTitlesChartMovies,
+		ListImdbChartTitlesChartTv,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbChartTitlesChart) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbChartTitlesChartMovies:
+		return []byte(s), nil
+	case ListImdbChartTitlesChartTv:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbChartTitlesChart) UnmarshalText(data []byte) error {
+	switch ListImdbChartTitlesChart(data) {
+	case ListImdbChartTitlesChartMovies:
+		*s = ListImdbChartTitlesChartMovies
+		return nil
+	case ListImdbChartTitlesChartTv:
+		*s = ListImdbChartTitlesChartTv
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type ListImdbChartTitlesLang string
+
+const (
+	ListImdbChartTitlesLangEnUS ListImdbChartTitlesLang = "en_US"
+	ListImdbChartTitlesLangFrCA ListImdbChartTitlesLang = "fr_CA"
+	ListImdbChartTitlesLangFrFR ListImdbChartTitlesLang = "fr_FR"
+	ListImdbChartTitlesLangDeDE ListImdbChartTitlesLang = "de_DE"
+	ListImdbChartTitlesLangHiIN ListImdbChartTitlesLang = "hi_IN"
+	ListImdbChartTitlesLangItIT ListImdbChartTitlesLang = "it_IT"
+	ListImdbChartTitlesLangPtBR ListImdbChartTitlesLang = "pt_BR"
+	ListImdbChartTitlesLangEsES ListImdbChartTitlesLang = "es_ES"
+	ListImdbChartTitlesLangEsUS ListImdbChartTitlesLang = "es_US"
+	ListImdbChartTitlesLangEsMX ListImdbChartTitlesLang = "es_MX"
+)
+
+// AllValues returns all ListImdbChartTitlesLang values.
+func (ListImdbChartTitlesLang) AllValues() []ListImdbChartTitlesLang {
+	return []ListImdbChartTitlesLang{
+		ListImdbChartTitlesLangEnUS,
+		ListImdbChartTitlesLangFrCA,
+		ListImdbChartTitlesLangFrFR,
+		ListImdbChartTitlesLangDeDE,
+		ListImdbChartTitlesLangHiIN,
+		ListImdbChartTitlesLangItIT,
+		ListImdbChartTitlesLangPtBR,
+		ListImdbChartTitlesLangEsES,
+		ListImdbChartTitlesLangEsUS,
+		ListImdbChartTitlesLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbChartTitlesLang) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbChartTitlesLangEnUS:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangFrCA:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangFrFR:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangDeDE:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangHiIN:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangItIT:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangPtBR:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangEsES:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangEsUS:
+		return []byte(s), nil
+	case ListImdbChartTitlesLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbChartTitlesLang) UnmarshalText(data []byte) error {
+	switch ListImdbChartTitlesLang(data) {
+	case ListImdbChartTitlesLangEnUS:
+		*s = ListImdbChartTitlesLangEnUS
+		return nil
+	case ListImdbChartTitlesLangFrCA:
+		*s = ListImdbChartTitlesLangFrCA
+		return nil
+	case ListImdbChartTitlesLangFrFR:
+		*s = ListImdbChartTitlesLangFrFR
+		return nil
+	case ListImdbChartTitlesLangDeDE:
+		*s = ListImdbChartTitlesLangDeDE
+		return nil
+	case ListImdbChartTitlesLangHiIN:
+		*s = ListImdbChartTitlesLangHiIN
+		return nil
+	case ListImdbChartTitlesLangItIT:
+		*s = ListImdbChartTitlesLangItIT
+		return nil
+	case ListImdbChartTitlesLangPtBR:
+		*s = ListImdbChartTitlesLangPtBR
+		return nil
+	case ListImdbChartTitlesLangEsES:
+		*s = ListImdbChartTitlesLangEsES
+		return nil
+	case ListImdbChartTitlesLangEsUS:
+		*s = ListImdbChartTitlesLangEsUS
+		return nil
+	case ListImdbChartTitlesLangEsMX:
+		*s = ListImdbChartTitlesLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// IMDb news section.
+type ListImdbNewsCategory string
+
+const (
+	ListImdbNewsCategoryTop       ListImdbNewsCategory = "top"
+	ListImdbNewsCategoryMovie     ListImdbNewsCategory = "movie"
+	ListImdbNewsCategoryTv        ListImdbNewsCategory = "tv"
+	ListImdbNewsCategoryCelebrity ListImdbNewsCategory = "celebrity"
+)
+
+// AllValues returns all ListImdbNewsCategory values.
+func (ListImdbNewsCategory) AllValues() []ListImdbNewsCategory {
+	return []ListImdbNewsCategory{
+		ListImdbNewsCategoryTop,
+		ListImdbNewsCategoryMovie,
+		ListImdbNewsCategoryTv,
+		ListImdbNewsCategoryCelebrity,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbNewsCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbNewsCategoryTop:
+		return []byte(s), nil
+	case ListImdbNewsCategoryMovie:
+		return []byte(s), nil
+	case ListImdbNewsCategoryTv:
+		return []byte(s), nil
+	case ListImdbNewsCategoryCelebrity:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbNewsCategory) UnmarshalText(data []byte) error {
+	switch ListImdbNewsCategory(data) {
+	case ListImdbNewsCategoryTop:
+		*s = ListImdbNewsCategoryTop
+		return nil
+	case ListImdbNewsCategoryMovie:
+		*s = ListImdbNewsCategoryMovie
+		return nil
+	case ListImdbNewsCategoryTv:
+		*s = ListImdbNewsCategoryTv
+		return nil
+	case ListImdbNewsCategoryCelebrity:
+		*s = ListImdbNewsCategoryCelebrity
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type ListImdbNewsLang string
+
+const (
+	ListImdbNewsLangEnUS ListImdbNewsLang = "en_US"
+	ListImdbNewsLangFrCA ListImdbNewsLang = "fr_CA"
+	ListImdbNewsLangFrFR ListImdbNewsLang = "fr_FR"
+	ListImdbNewsLangDeDE ListImdbNewsLang = "de_DE"
+	ListImdbNewsLangHiIN ListImdbNewsLang = "hi_IN"
+	ListImdbNewsLangItIT ListImdbNewsLang = "it_IT"
+	ListImdbNewsLangPtBR ListImdbNewsLang = "pt_BR"
+	ListImdbNewsLangEsES ListImdbNewsLang = "es_ES"
+	ListImdbNewsLangEsUS ListImdbNewsLang = "es_US"
+	ListImdbNewsLangEsMX ListImdbNewsLang = "es_MX"
+)
+
+// AllValues returns all ListImdbNewsLang values.
+func (ListImdbNewsLang) AllValues() []ListImdbNewsLang {
+	return []ListImdbNewsLang{
+		ListImdbNewsLangEnUS,
+		ListImdbNewsLangFrCA,
+		ListImdbNewsLangFrFR,
+		ListImdbNewsLangDeDE,
+		ListImdbNewsLangHiIN,
+		ListImdbNewsLangItIT,
+		ListImdbNewsLangPtBR,
+		ListImdbNewsLangEsES,
+		ListImdbNewsLangEsUS,
+		ListImdbNewsLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbNewsLang) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbNewsLangEnUS:
+		return []byte(s), nil
+	case ListImdbNewsLangFrCA:
+		return []byte(s), nil
+	case ListImdbNewsLangFrFR:
+		return []byte(s), nil
+	case ListImdbNewsLangDeDE:
+		return []byte(s), nil
+	case ListImdbNewsLangHiIN:
+		return []byte(s), nil
+	case ListImdbNewsLangItIT:
+		return []byte(s), nil
+	case ListImdbNewsLangPtBR:
+		return []byte(s), nil
+	case ListImdbNewsLangEsES:
+		return []byte(s), nil
+	case ListImdbNewsLangEsUS:
+		return []byte(s), nil
+	case ListImdbNewsLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbNewsLang) UnmarshalText(data []byte) error {
+	switch ListImdbNewsLang(data) {
+	case ListImdbNewsLangEnUS:
+		*s = ListImdbNewsLangEnUS
+		return nil
+	case ListImdbNewsLangFrCA:
+		*s = ListImdbNewsLangFrCA
+		return nil
+	case ListImdbNewsLangFrFR:
+		*s = ListImdbNewsLangFrFR
+		return nil
+	case ListImdbNewsLangDeDE:
+		*s = ListImdbNewsLangDeDE
+		return nil
+	case ListImdbNewsLangHiIN:
+		*s = ListImdbNewsLangHiIN
+		return nil
+	case ListImdbNewsLangItIT:
+		*s = ListImdbNewsLangItIT
+		return nil
+	case ListImdbNewsLangPtBR:
+		*s = ListImdbNewsLangPtBR
+		return nil
+	case ListImdbNewsLangEsES:
+		*s = ListImdbNewsLangEsES
+		return nil
+	case ListImdbNewsLangEsUS:
+		*s = ListImdbNewsLangEsUS
+		return nil
+	case ListImdbNewsLangEsMX:
+		*s = ListImdbNewsLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type ListImdbStreamingTitlesLang string
+
+const (
+	ListImdbStreamingTitlesLangEnUS ListImdbStreamingTitlesLang = "en_US"
+	ListImdbStreamingTitlesLangFrCA ListImdbStreamingTitlesLang = "fr_CA"
+	ListImdbStreamingTitlesLangFrFR ListImdbStreamingTitlesLang = "fr_FR"
+	ListImdbStreamingTitlesLangDeDE ListImdbStreamingTitlesLang = "de_DE"
+	ListImdbStreamingTitlesLangHiIN ListImdbStreamingTitlesLang = "hi_IN"
+	ListImdbStreamingTitlesLangItIT ListImdbStreamingTitlesLang = "it_IT"
+	ListImdbStreamingTitlesLangPtBR ListImdbStreamingTitlesLang = "pt_BR"
+	ListImdbStreamingTitlesLangEsES ListImdbStreamingTitlesLang = "es_ES"
+	ListImdbStreamingTitlesLangEsUS ListImdbStreamingTitlesLang = "es_US"
+	ListImdbStreamingTitlesLangEsMX ListImdbStreamingTitlesLang = "es_MX"
+)
+
+// AllValues returns all ListImdbStreamingTitlesLang values.
+func (ListImdbStreamingTitlesLang) AllValues() []ListImdbStreamingTitlesLang {
+	return []ListImdbStreamingTitlesLang{
+		ListImdbStreamingTitlesLangEnUS,
+		ListImdbStreamingTitlesLangFrCA,
+		ListImdbStreamingTitlesLangFrFR,
+		ListImdbStreamingTitlesLangDeDE,
+		ListImdbStreamingTitlesLangHiIN,
+		ListImdbStreamingTitlesLangItIT,
+		ListImdbStreamingTitlesLangPtBR,
+		ListImdbStreamingTitlesLangEsES,
+		ListImdbStreamingTitlesLangEsUS,
+		ListImdbStreamingTitlesLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbStreamingTitlesLang) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbStreamingTitlesLangEnUS:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangFrCA:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangFrFR:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangDeDE:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangHiIN:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangItIT:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangPtBR:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangEsES:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangEsUS:
+		return []byte(s), nil
+	case ListImdbStreamingTitlesLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbStreamingTitlesLang) UnmarshalText(data []byte) error {
+	switch ListImdbStreamingTitlesLang(data) {
+	case ListImdbStreamingTitlesLangEnUS:
+		*s = ListImdbStreamingTitlesLangEnUS
+		return nil
+	case ListImdbStreamingTitlesLangFrCA:
+		*s = ListImdbStreamingTitlesLangFrCA
+		return nil
+	case ListImdbStreamingTitlesLangFrFR:
+		*s = ListImdbStreamingTitlesLangFrFR
+		return nil
+	case ListImdbStreamingTitlesLangDeDE:
+		*s = ListImdbStreamingTitlesLangDeDE
+		return nil
+	case ListImdbStreamingTitlesLangHiIN:
+		*s = ListImdbStreamingTitlesLangHiIN
+		return nil
+	case ListImdbStreamingTitlesLangItIT:
+		*s = ListImdbStreamingTitlesLangItIT
+		return nil
+	case ListImdbStreamingTitlesLangPtBR:
+		*s = ListImdbStreamingTitlesLangPtBR
+		return nil
+	case ListImdbStreamingTitlesLangEsES:
+		*s = ListImdbStreamingTitlesLangEsES
+		return nil
+	case ListImdbStreamingTitlesLangEsUS:
+		*s = ListImdbStreamingTitlesLangEsUS
+		return nil
+	case ListImdbStreamingTitlesLangEsMX:
+		*s = ListImdbStreamingTitlesLangEsMX
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Response language and locale.
+type ListImdbTitleSimilarLang string
+
+const (
+	ListImdbTitleSimilarLangEnUS ListImdbTitleSimilarLang = "en_US"
+	ListImdbTitleSimilarLangFrCA ListImdbTitleSimilarLang = "fr_CA"
+	ListImdbTitleSimilarLangFrFR ListImdbTitleSimilarLang = "fr_FR"
+	ListImdbTitleSimilarLangDeDE ListImdbTitleSimilarLang = "de_DE"
+	ListImdbTitleSimilarLangHiIN ListImdbTitleSimilarLang = "hi_IN"
+	ListImdbTitleSimilarLangItIT ListImdbTitleSimilarLang = "it_IT"
+	ListImdbTitleSimilarLangPtBR ListImdbTitleSimilarLang = "pt_BR"
+	ListImdbTitleSimilarLangEsES ListImdbTitleSimilarLang = "es_ES"
+	ListImdbTitleSimilarLangEsUS ListImdbTitleSimilarLang = "es_US"
+	ListImdbTitleSimilarLangEsMX ListImdbTitleSimilarLang = "es_MX"
+)
+
+// AllValues returns all ListImdbTitleSimilarLang values.
+func (ListImdbTitleSimilarLang) AllValues() []ListImdbTitleSimilarLang {
+	return []ListImdbTitleSimilarLang{
+		ListImdbTitleSimilarLangEnUS,
+		ListImdbTitleSimilarLangFrCA,
+		ListImdbTitleSimilarLangFrFR,
+		ListImdbTitleSimilarLangDeDE,
+		ListImdbTitleSimilarLangHiIN,
+		ListImdbTitleSimilarLangItIT,
+		ListImdbTitleSimilarLangPtBR,
+		ListImdbTitleSimilarLangEsES,
+		ListImdbTitleSimilarLangEsUS,
+		ListImdbTitleSimilarLangEsMX,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListImdbTitleSimilarLang) MarshalText() ([]byte, error) {
+	switch s {
+	case ListImdbTitleSimilarLangEnUS:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangFrCA:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangFrFR:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangDeDE:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangHiIN:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangItIT:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangPtBR:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangEsES:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangEsUS:
+		return []byte(s), nil
+	case ListImdbTitleSimilarLangEsMX:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListImdbTitleSimilarLang) UnmarshalText(data []byte) error {
+	switch ListImdbTitleSimilarLang(data) {
+	case ListImdbTitleSimilarLangEnUS:
+		*s = ListImdbTitleSimilarLangEnUS
+		return nil
+	case ListImdbTitleSimilarLangFrCA:
+		*s = ListImdbTitleSimilarLangFrCA
+		return nil
+	case ListImdbTitleSimilarLangFrFR:
+		*s = ListImdbTitleSimilarLangFrFR
+		return nil
+	case ListImdbTitleSimilarLangDeDE:
+		*s = ListImdbTitleSimilarLangDeDE
+		return nil
+	case ListImdbTitleSimilarLangHiIN:
+		*s = ListImdbTitleSimilarLangHiIN
+		return nil
+	case ListImdbTitleSimilarLangItIT:
+		*s = ListImdbTitleSimilarLangItIT
+		return nil
+	case ListImdbTitleSimilarLangPtBR:
+		*s = ListImdbTitleSimilarLangPtBR
+		return nil
+	case ListImdbTitleSimilarLangEsES:
+		*s = ListImdbTitleSimilarLangEsES
+		return nil
+	case ListImdbTitleSimilarLangEsUS:
+		*s = ListImdbTitleSimilarLangEsUS
+		return nil
+	case ListImdbTitleSimilarLangEsMX:
+		*s = ListImdbTitleSimilarLangEsMX
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -8031,6 +11417,195 @@ func (s *ListKuaishouUserVideosSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Only postings from this recent period.
+type ListLinkedinCompanyJobsPostedWithin string
+
+const (
+	ListLinkedinCompanyJobsPostedWithinAll   ListLinkedinCompanyJobsPostedWithin = "all"
+	ListLinkedinCompanyJobsPostedWithinToday ListLinkedinCompanyJobsPostedWithin = "today"
+	ListLinkedinCompanyJobsPostedWithin3days ListLinkedinCompanyJobsPostedWithin = "3days"
+	ListLinkedinCompanyJobsPostedWithinWeek  ListLinkedinCompanyJobsPostedWithin = "week"
+	ListLinkedinCompanyJobsPostedWithinMonth ListLinkedinCompanyJobsPostedWithin = "month"
+)
+
+// AllValues returns all ListLinkedinCompanyJobsPostedWithin values.
+func (ListLinkedinCompanyJobsPostedWithin) AllValues() []ListLinkedinCompanyJobsPostedWithin {
+	return []ListLinkedinCompanyJobsPostedWithin{
+		ListLinkedinCompanyJobsPostedWithinAll,
+		ListLinkedinCompanyJobsPostedWithinToday,
+		ListLinkedinCompanyJobsPostedWithin3days,
+		ListLinkedinCompanyJobsPostedWithinWeek,
+		ListLinkedinCompanyJobsPostedWithinMonth,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListLinkedinCompanyJobsPostedWithin) MarshalText() ([]byte, error) {
+	switch s {
+	case ListLinkedinCompanyJobsPostedWithinAll:
+		return []byte(s), nil
+	case ListLinkedinCompanyJobsPostedWithinToday:
+		return []byte(s), nil
+	case ListLinkedinCompanyJobsPostedWithin3days:
+		return []byte(s), nil
+	case ListLinkedinCompanyJobsPostedWithinWeek:
+		return []byte(s), nil
+	case ListLinkedinCompanyJobsPostedWithinMonth:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListLinkedinCompanyJobsPostedWithin) UnmarshalText(data []byte) error {
+	switch ListLinkedinCompanyJobsPostedWithin(data) {
+	case ListLinkedinCompanyJobsPostedWithinAll:
+		*s = ListLinkedinCompanyJobsPostedWithinAll
+		return nil
+	case ListLinkedinCompanyJobsPostedWithinToday:
+		*s = ListLinkedinCompanyJobsPostedWithinToday
+		return nil
+	case ListLinkedinCompanyJobsPostedWithin3days:
+		*s = ListLinkedinCompanyJobsPostedWithin3days
+		return nil
+	case ListLinkedinCompanyJobsPostedWithinWeek:
+		*s = ListLinkedinCompanyJobsPostedWithinWeek
+		return nil
+	case ListLinkedinCompanyJobsPostedWithinMonth:
+		*s = ListLinkedinCompanyJobsPostedWithinMonth
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Most relevant (the default) or newest first.
+type ListLinkedinCompanyJobsSort string
+
+const (
+	ListLinkedinCompanyJobsSortRelevance ListLinkedinCompanyJobsSort = "relevance"
+	ListLinkedinCompanyJobsSortDate      ListLinkedinCompanyJobsSort = "date"
+)
+
+// AllValues returns all ListLinkedinCompanyJobsSort values.
+func (ListLinkedinCompanyJobsSort) AllValues() []ListLinkedinCompanyJobsSort {
+	return []ListLinkedinCompanyJobsSort{
+		ListLinkedinCompanyJobsSortRelevance,
+		ListLinkedinCompanyJobsSortDate,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListLinkedinCompanyJobsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListLinkedinCompanyJobsSortRelevance:
+		return []byte(s), nil
+	case ListLinkedinCompanyJobsSortDate:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListLinkedinCompanyJobsSort) UnmarshalText(data []byte) error {
+	switch ListLinkedinCompanyJobsSort(data) {
+	case ListLinkedinCompanyJobsSortRelevance:
+		*s = ListLinkedinCompanyJobsSortRelevance
+		return nil
+	case ListLinkedinCompanyJobsSortDate:
+		*s = ListLinkedinCompanyJobsSortDate
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Newest first (the default) or top posts.
+type ListLinkedinCompanyPostsSort string
+
+const (
+	ListLinkedinCompanyPostsSortRecent ListLinkedinCompanyPostsSort = "recent"
+	ListLinkedinCompanyPostsSortTop    ListLinkedinCompanyPostsSort = "top"
+)
+
+// AllValues returns all ListLinkedinCompanyPostsSort values.
+func (ListLinkedinCompanyPostsSort) AllValues() []ListLinkedinCompanyPostsSort {
+	return []ListLinkedinCompanyPostsSort{
+		ListLinkedinCompanyPostsSortRecent,
+		ListLinkedinCompanyPostsSortTop,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListLinkedinCompanyPostsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListLinkedinCompanyPostsSortRecent:
+		return []byte(s), nil
+	case ListLinkedinCompanyPostsSortTop:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListLinkedinCompanyPostsSort) UnmarshalText(data []byte) error {
+	switch ListLinkedinCompanyPostsSort(data) {
+	case ListLinkedinCompanyPostsSortRecent:
+		*s = ListLinkedinCompanyPostsSortRecent
+		return nil
+	case ListLinkedinCompanyPostsSortTop:
+		*s = ListLinkedinCompanyPostsSortTop
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Most relevant (the default) or newest first.
+type ListLinkedinPostCommentsSort string
+
+const (
+	ListLinkedinPostCommentsSortRelevant ListLinkedinPostCommentsSort = "relevant"
+	ListLinkedinPostCommentsSortRecent   ListLinkedinPostCommentsSort = "recent"
+)
+
+// AllValues returns all ListLinkedinPostCommentsSort values.
+func (ListLinkedinPostCommentsSort) AllValues() []ListLinkedinPostCommentsSort {
+	return []ListLinkedinPostCommentsSort{
+		ListLinkedinPostCommentsSortRelevant,
+		ListLinkedinPostCommentsSortRecent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListLinkedinPostCommentsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListLinkedinPostCommentsSortRelevant:
+		return []byte(s), nil
+	case ListLinkedinPostCommentsSortRecent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListLinkedinPostCommentsSort) UnmarshalText(data []byte) error {
+	switch ListLinkedinPostCommentsSort(data) {
+	case ListLinkedinPostCommentsSortRelevant:
+		*s = ListLinkedinPostCommentsSortRelevant
+		return nil
+	case ListLinkedinPostCommentsSortRecent:
+		*s = ListLinkedinPostCommentsSortRecent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Only image or only video ads; all by default.
 type ListMetaAdvertiserAdsMedia string
 
@@ -8165,6 +11740,139 @@ func (s *ListMetaAdvertiserAdsStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ListMetaAdvertiserAdsStatusAll:
 		*s = ListMetaAdvertiserAdsStatusAll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The category; top stories by default.
+type ListNewsArticlesCategory string
+
+const (
+	ListNewsArticlesCategoryTop           ListNewsArticlesCategory = "top"
+	ListNewsArticlesCategoryDomestic      ListNewsArticlesCategory = "domestic"
+	ListNewsArticlesCategoryWorld         ListNewsArticlesCategory = "world"
+	ListNewsArticlesCategorySociety       ListNewsArticlesCategory = "society"
+	ListNewsArticlesCategoryEntertainment ListNewsArticlesCategory = "entertainment"
+	ListNewsArticlesCategorySports        ListNewsArticlesCategory = "sports"
+	ListNewsArticlesCategoryMilitary      ListNewsArticlesCategory = "military"
+	ListNewsArticlesCategoryTech          ListNewsArticlesCategory = "tech"
+	ListNewsArticlesCategoryFinance       ListNewsArticlesCategory = "finance"
+	ListNewsArticlesCategoryGames         ListNewsArticlesCategory = "games"
+	ListNewsArticlesCategoryAuto          ListNewsArticlesCategory = "auto"
+	ListNewsArticlesCategoryHealth        ListNewsArticlesCategory = "health"
+	ListNewsArticlesCategoryAi            ListNewsArticlesCategory = "ai"
+	ListNewsArticlesCategoryInternet      ListNewsArticlesCategory = "internet"
+	ListNewsArticlesCategoryTravel        ListNewsArticlesCategory = "travel"
+)
+
+// AllValues returns all ListNewsArticlesCategory values.
+func (ListNewsArticlesCategory) AllValues() []ListNewsArticlesCategory {
+	return []ListNewsArticlesCategory{
+		ListNewsArticlesCategoryTop,
+		ListNewsArticlesCategoryDomestic,
+		ListNewsArticlesCategoryWorld,
+		ListNewsArticlesCategorySociety,
+		ListNewsArticlesCategoryEntertainment,
+		ListNewsArticlesCategorySports,
+		ListNewsArticlesCategoryMilitary,
+		ListNewsArticlesCategoryTech,
+		ListNewsArticlesCategoryFinance,
+		ListNewsArticlesCategoryGames,
+		ListNewsArticlesCategoryAuto,
+		ListNewsArticlesCategoryHealth,
+		ListNewsArticlesCategoryAi,
+		ListNewsArticlesCategoryInternet,
+		ListNewsArticlesCategoryTravel,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListNewsArticlesCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case ListNewsArticlesCategoryTop:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryDomestic:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryWorld:
+		return []byte(s), nil
+	case ListNewsArticlesCategorySociety:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryEntertainment:
+		return []byte(s), nil
+	case ListNewsArticlesCategorySports:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryMilitary:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryTech:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryFinance:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryGames:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryAuto:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryHealth:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryAi:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryInternet:
+		return []byte(s), nil
+	case ListNewsArticlesCategoryTravel:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListNewsArticlesCategory) UnmarshalText(data []byte) error {
+	switch ListNewsArticlesCategory(data) {
+	case ListNewsArticlesCategoryTop:
+		*s = ListNewsArticlesCategoryTop
+		return nil
+	case ListNewsArticlesCategoryDomestic:
+		*s = ListNewsArticlesCategoryDomestic
+		return nil
+	case ListNewsArticlesCategoryWorld:
+		*s = ListNewsArticlesCategoryWorld
+		return nil
+	case ListNewsArticlesCategorySociety:
+		*s = ListNewsArticlesCategorySociety
+		return nil
+	case ListNewsArticlesCategoryEntertainment:
+		*s = ListNewsArticlesCategoryEntertainment
+		return nil
+	case ListNewsArticlesCategorySports:
+		*s = ListNewsArticlesCategorySports
+		return nil
+	case ListNewsArticlesCategoryMilitary:
+		*s = ListNewsArticlesCategoryMilitary
+		return nil
+	case ListNewsArticlesCategoryTech:
+		*s = ListNewsArticlesCategoryTech
+		return nil
+	case ListNewsArticlesCategoryFinance:
+		*s = ListNewsArticlesCategoryFinance
+		return nil
+	case ListNewsArticlesCategoryGames:
+		*s = ListNewsArticlesCategoryGames
+		return nil
+	case ListNewsArticlesCategoryAuto:
+		*s = ListNewsArticlesCategoryAuto
+		return nil
+	case ListNewsArticlesCategoryHealth:
+		*s = ListNewsArticlesCategoryHealth
+		return nil
+	case ListNewsArticlesCategoryAi:
+		*s = ListNewsArticlesCategoryAi
+		return nil
+	case ListNewsArticlesCategoryInternet:
+		*s = ListNewsArticlesCategoryInternet
+		return nil
+	case ListNewsArticlesCategoryTravel:
+		*s = ListNewsArticlesCategoryTravel
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -8387,6 +12095,112 @@ func (s *ListRequestsStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// The Shopee market: id (Indonesia, the default), tw, th, my, sg, ph, vn, br, mx, co or cl. Prices
+// come in that market's currency.
+type ListShopeeShopProductsCountry string
+
+const (
+	ListShopeeShopProductsCountryID ListShopeeShopProductsCountry = "id"
+	ListShopeeShopProductsCountryTw ListShopeeShopProductsCountry = "tw"
+	ListShopeeShopProductsCountryTh ListShopeeShopProductsCountry = "th"
+	ListShopeeShopProductsCountryMy ListShopeeShopProductsCountry = "my"
+	ListShopeeShopProductsCountrySg ListShopeeShopProductsCountry = "sg"
+	ListShopeeShopProductsCountryPh ListShopeeShopProductsCountry = "ph"
+	ListShopeeShopProductsCountryVn ListShopeeShopProductsCountry = "vn"
+	ListShopeeShopProductsCountryBr ListShopeeShopProductsCountry = "br"
+	ListShopeeShopProductsCountryMx ListShopeeShopProductsCountry = "mx"
+	ListShopeeShopProductsCountryCo ListShopeeShopProductsCountry = "co"
+	ListShopeeShopProductsCountryCl ListShopeeShopProductsCountry = "cl"
+)
+
+// AllValues returns all ListShopeeShopProductsCountry values.
+func (ListShopeeShopProductsCountry) AllValues() []ListShopeeShopProductsCountry {
+	return []ListShopeeShopProductsCountry{
+		ListShopeeShopProductsCountryID,
+		ListShopeeShopProductsCountryTw,
+		ListShopeeShopProductsCountryTh,
+		ListShopeeShopProductsCountryMy,
+		ListShopeeShopProductsCountrySg,
+		ListShopeeShopProductsCountryPh,
+		ListShopeeShopProductsCountryVn,
+		ListShopeeShopProductsCountryBr,
+		ListShopeeShopProductsCountryMx,
+		ListShopeeShopProductsCountryCo,
+		ListShopeeShopProductsCountryCl,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListShopeeShopProductsCountry) MarshalText() ([]byte, error) {
+	switch s {
+	case ListShopeeShopProductsCountryID:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryTw:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryTh:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryMy:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountrySg:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryPh:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryVn:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryBr:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryMx:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryCo:
+		return []byte(s), nil
+	case ListShopeeShopProductsCountryCl:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListShopeeShopProductsCountry) UnmarshalText(data []byte) error {
+	switch ListShopeeShopProductsCountry(data) {
+	case ListShopeeShopProductsCountryID:
+		*s = ListShopeeShopProductsCountryID
+		return nil
+	case ListShopeeShopProductsCountryTw:
+		*s = ListShopeeShopProductsCountryTw
+		return nil
+	case ListShopeeShopProductsCountryTh:
+		*s = ListShopeeShopProductsCountryTh
+		return nil
+	case ListShopeeShopProductsCountryMy:
+		*s = ListShopeeShopProductsCountryMy
+		return nil
+	case ListShopeeShopProductsCountrySg:
+		*s = ListShopeeShopProductsCountrySg
+		return nil
+	case ListShopeeShopProductsCountryPh:
+		*s = ListShopeeShopProductsCountryPh
+		return nil
+	case ListShopeeShopProductsCountryVn:
+		*s = ListShopeeShopProductsCountryVn
+		return nil
+	case ListShopeeShopProductsCountryBr:
+		*s = ListShopeeShopProductsCountryBr
+		return nil
+	case ListShopeeShopProductsCountryMx:
+		*s = ListShopeeShopProductsCountryMx
+		return nil
+	case ListShopeeShopProductsCountryCo:
+		*s = ListShopeeShopProductsCountryCo
+		return nil
+	case ListShopeeShopProductsCountryCl:
+		*s = ListShopeeShopProductsCountryCl
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Newest first (the default) or Taobao's overall order.
 type ListTaobaoProductReviewsSort string
 
@@ -8492,6 +12306,48 @@ func (s *ListTaobaoShopProductsSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Top posts (the default) or newest.
+type ListThreadsTopicPostsSort string
+
+const (
+	ListThreadsTopicPostsSortTop    ListThreadsTopicPostsSort = "top"
+	ListThreadsTopicPostsSortRecent ListThreadsTopicPostsSort = "recent"
+)
+
+// AllValues returns all ListThreadsTopicPostsSort values.
+func (ListThreadsTopicPostsSort) AllValues() []ListThreadsTopicPostsSort {
+	return []ListThreadsTopicPostsSort{
+		ListThreadsTopicPostsSortTop,
+		ListThreadsTopicPostsSortRecent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListThreadsTopicPostsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListThreadsTopicPostsSortTop:
+		return []byte(s), nil
+	case ListThreadsTopicPostsSortRecent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListThreadsTopicPostsSort) UnmarshalText(data []byte) error {
+	switch ListThreadsTopicPostsSort(data) {
+	case ListThreadsTopicPostsSortTop:
+		*s = ListThreadsTopicPostsSortTop
+		return nil
+	case ListThreadsTopicPostsSortRecent:
+		*s = ListThreadsTopicPostsSortRecent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Newest first (the default) or most popular first.
 type ListTiktokUserVideosSort string
 
@@ -8528,6 +12384,209 @@ func (s *ListTiktokUserVideosSort) UnmarshalText(data []byte) error {
 		return nil
 	case ListTiktokUserVideosSortPopular:
 		*s = ListTiktokUserVideosSortPopular
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The god-comment board (the default) or the video board.
+type ListTrendingPipixiaPostsBoard string
+
+const (
+	ListTrendingPipixiaPostsBoardComments ListTrendingPipixiaPostsBoard = "comments"
+	ListTrendingPipixiaPostsBoardVideos   ListTrendingPipixiaPostsBoard = "videos"
+)
+
+// AllValues returns all ListTrendingPipixiaPostsBoard values.
+func (ListTrendingPipixiaPostsBoard) AllValues() []ListTrendingPipixiaPostsBoard {
+	return []ListTrendingPipixiaPostsBoard{
+		ListTrendingPipixiaPostsBoardComments,
+		ListTrendingPipixiaPostsBoardVideos,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTrendingPipixiaPostsBoard) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTrendingPipixiaPostsBoardComments:
+		return []byte(s), nil
+	case ListTrendingPipixiaPostsBoardVideos:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTrendingPipixiaPostsBoard) UnmarshalText(data []byte) error {
+	switch ListTrendingPipixiaPostsBoard(data) {
+	case ListTrendingPipixiaPostsBoardComments:
+		*s = ListTrendingPipixiaPostsBoardComments
+		return nil
+	case ListTrendingPipixiaPostsBoardVideos:
+		*s = ListTrendingPipixiaPostsBoardVideos
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The launches of the last day (the default), week or month.
+type ListTrendingProducthuntProductsDays string
+
+const (
+	ListTrendingProducthuntProductsDays1  ListTrendingProducthuntProductsDays = "1"
+	ListTrendingProducthuntProductsDays7  ListTrendingProducthuntProductsDays = "7"
+	ListTrendingProducthuntProductsDays30 ListTrendingProducthuntProductsDays = "30"
+)
+
+// AllValues returns all ListTrendingProducthuntProductsDays values.
+func (ListTrendingProducthuntProductsDays) AllValues() []ListTrendingProducthuntProductsDays {
+	return []ListTrendingProducthuntProductsDays{
+		ListTrendingProducthuntProductsDays1,
+		ListTrendingProducthuntProductsDays7,
+		ListTrendingProducthuntProductsDays30,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTrendingProducthuntProductsDays) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTrendingProducthuntProductsDays1:
+		return []byte(s), nil
+	case ListTrendingProducthuntProductsDays7:
+		return []byte(s), nil
+	case ListTrendingProducthuntProductsDays30:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTrendingProducthuntProductsDays) UnmarshalText(data []byte) error {
+	switch ListTrendingProducthuntProductsDays(data) {
+	case ListTrendingProducthuntProductsDays1:
+		*s = ListTrendingProducthuntProductsDays1
+		return nil
+	case ListTrendingProducthuntProductsDays7:
+		*s = ListTrendingProducthuntProductsDays7
+		return nil
+	case ListTrendingProducthuntProductsDays30:
+		*s = ListTrendingProducthuntProductsDays30
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Newest first (the default) or most relevant first.
+type ListTrustpilotCompanyReviewsSort string
+
+const (
+	ListTrustpilotCompanyReviewsSortRecency   ListTrustpilotCompanyReviewsSort = "recency"
+	ListTrustpilotCompanyReviewsSortRelevance ListTrustpilotCompanyReviewsSort = "relevance"
+)
+
+// AllValues returns all ListTrustpilotCompanyReviewsSort values.
+func (ListTrustpilotCompanyReviewsSort) AllValues() []ListTrustpilotCompanyReviewsSort {
+	return []ListTrustpilotCompanyReviewsSort{
+		ListTrustpilotCompanyReviewsSortRecency,
+		ListTrustpilotCompanyReviewsSortRelevance,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTrustpilotCompanyReviewsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTrustpilotCompanyReviewsSortRecency:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsSortRelevance:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTrustpilotCompanyReviewsSort) UnmarshalText(data []byte) error {
+	switch ListTrustpilotCompanyReviewsSort(data) {
+	case ListTrustpilotCompanyReviewsSortRecency:
+		*s = ListTrustpilotCompanyReviewsSortRecency
+		return nil
+	case ListTrustpilotCompanyReviewsSortRelevance:
+		*s = ListTrustpilotCompanyReviewsSortRelevance
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Every star rating (the default) or only one, 1 to 5.
+type ListTrustpilotCompanyReviewsStars string
+
+const (
+	ListTrustpilotCompanyReviewsStarsAll ListTrustpilotCompanyReviewsStars = "all"
+	ListTrustpilotCompanyReviewsStars1   ListTrustpilotCompanyReviewsStars = "1"
+	ListTrustpilotCompanyReviewsStars2   ListTrustpilotCompanyReviewsStars = "2"
+	ListTrustpilotCompanyReviewsStars3   ListTrustpilotCompanyReviewsStars = "3"
+	ListTrustpilotCompanyReviewsStars4   ListTrustpilotCompanyReviewsStars = "4"
+	ListTrustpilotCompanyReviewsStars5   ListTrustpilotCompanyReviewsStars = "5"
+)
+
+// AllValues returns all ListTrustpilotCompanyReviewsStars values.
+func (ListTrustpilotCompanyReviewsStars) AllValues() []ListTrustpilotCompanyReviewsStars {
+	return []ListTrustpilotCompanyReviewsStars{
+		ListTrustpilotCompanyReviewsStarsAll,
+		ListTrustpilotCompanyReviewsStars1,
+		ListTrustpilotCompanyReviewsStars2,
+		ListTrustpilotCompanyReviewsStars3,
+		ListTrustpilotCompanyReviewsStars4,
+		ListTrustpilotCompanyReviewsStars5,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTrustpilotCompanyReviewsStars) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTrustpilotCompanyReviewsStarsAll:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsStars1:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsStars2:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsStars3:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsStars4:
+		return []byte(s), nil
+	case ListTrustpilotCompanyReviewsStars5:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTrustpilotCompanyReviewsStars) UnmarshalText(data []byte) error {
+	switch ListTrustpilotCompanyReviewsStars(data) {
+	case ListTrustpilotCompanyReviewsStarsAll:
+		*s = ListTrustpilotCompanyReviewsStarsAll
+		return nil
+	case ListTrustpilotCompanyReviewsStars1:
+		*s = ListTrustpilotCompanyReviewsStars1
+		return nil
+	case ListTrustpilotCompanyReviewsStars2:
+		*s = ListTrustpilotCompanyReviewsStars2
+		return nil
+	case ListTrustpilotCompanyReviewsStars3:
+		*s = ListTrustpilotCompanyReviewsStars3
+		return nil
+	case ListTrustpilotCompanyReviewsStars4:
+		*s = ListTrustpilotCompanyReviewsStars4
+		return nil
+	case ListTrustpilotCompanyReviewsStars5:
+		*s = ListTrustpilotCompanyReviewsStars5
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -10005,6 +14064,97 @@ func (s *LookupDouyinUserHistoryWindow) UnmarshalText(data []byte) error {
 	}
 }
 
+// Newest first (the default) or top posts.
+type LookupFacebookGroupPostsSort string
+
+const (
+	LookupFacebookGroupPostsSortLatest LookupFacebookGroupPostsSort = "latest"
+	LookupFacebookGroupPostsSortTop    LookupFacebookGroupPostsSort = "top"
+)
+
+// AllValues returns all LookupFacebookGroupPostsSort values.
+func (LookupFacebookGroupPostsSort) AllValues() []LookupFacebookGroupPostsSort {
+	return []LookupFacebookGroupPostsSort{
+		LookupFacebookGroupPostsSortLatest,
+		LookupFacebookGroupPostsSortTop,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LookupFacebookGroupPostsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case LookupFacebookGroupPostsSortLatest:
+		return []byte(s), nil
+	case LookupFacebookGroupPostsSortTop:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LookupFacebookGroupPostsSort) UnmarshalText(data []byte) error {
+	switch LookupFacebookGroupPostsSort(data) {
+	case LookupFacebookGroupPostsSortLatest:
+		*s = LookupFacebookGroupPostsSortLatest
+		return nil
+	case LookupFacebookGroupPostsSortTop:
+		*s = LookupFacebookGroupPostsSortTop
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Open ones (the default), closed ones, or both.
+type LookupGithubRepoIssuesState string
+
+const (
+	LookupGithubRepoIssuesStateOpen   LookupGithubRepoIssuesState = "open"
+	LookupGithubRepoIssuesStateClosed LookupGithubRepoIssuesState = "closed"
+	LookupGithubRepoIssuesStateAll    LookupGithubRepoIssuesState = "all"
+)
+
+// AllValues returns all LookupGithubRepoIssuesState values.
+func (LookupGithubRepoIssuesState) AllValues() []LookupGithubRepoIssuesState {
+	return []LookupGithubRepoIssuesState{
+		LookupGithubRepoIssuesStateOpen,
+		LookupGithubRepoIssuesStateClosed,
+		LookupGithubRepoIssuesStateAll,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LookupGithubRepoIssuesState) MarshalText() ([]byte, error) {
+	switch s {
+	case LookupGithubRepoIssuesStateOpen:
+		return []byte(s), nil
+	case LookupGithubRepoIssuesStateClosed:
+		return []byte(s), nil
+	case LookupGithubRepoIssuesStateAll:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LookupGithubRepoIssuesState) UnmarshalText(data []byte) error {
+	switch LookupGithubRepoIssuesState(data) {
+	case LookupGithubRepoIssuesStateOpen:
+		*s = LookupGithubRepoIssuesStateOpen
+		return nil
+	case LookupGithubRepoIssuesStateClosed:
+		*s = LookupGithubRepoIssuesStateClosed
+		return nil
+	case LookupGithubRepoIssuesStateAll:
+		*s = LookupGithubRepoIssuesStateAll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Only text, image or video ads; all by default.
 type LookupGoogleAdvertiserAdsFormat string
 
@@ -10055,6 +14205,48 @@ func (s *LookupGoogleAdvertiserAdsFormat) UnmarshalText(data []byte) error {
 		return nil
 	case LookupGoogleAdvertiserAdsFormatVideo:
 		*s = LookupGoogleAdvertiserAdsFormatVideo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Most relevant (the default) or newest first.
+type LookupLinkedinPostCommentsSort string
+
+const (
+	LookupLinkedinPostCommentsSortRelevant LookupLinkedinPostCommentsSort = "relevant"
+	LookupLinkedinPostCommentsSortRecent   LookupLinkedinPostCommentsSort = "recent"
+)
+
+// AllValues returns all LookupLinkedinPostCommentsSort values.
+func (LookupLinkedinPostCommentsSort) AllValues() []LookupLinkedinPostCommentsSort {
+	return []LookupLinkedinPostCommentsSort{
+		LookupLinkedinPostCommentsSortRelevant,
+		LookupLinkedinPostCommentsSortRecent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LookupLinkedinPostCommentsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case LookupLinkedinPostCommentsSortRelevant:
+		return []byte(s), nil
+	case LookupLinkedinPostCommentsSortRecent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LookupLinkedinPostCommentsSort) UnmarshalText(data []byte) error {
+	switch LookupLinkedinPostCommentsSort(data) {
+	case LookupLinkedinPostCommentsSortRelevant:
+		*s = LookupLinkedinPostCommentsSortRelevant
+		return nil
+	case LookupLinkedinPostCommentsSortRecent:
+		*s = LookupLinkedinPostCommentsSortRecent
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -10250,6 +14442,76 @@ func (s *LookupRedditPostCommentsSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Every star rating (the default) or only one, 1 to 5.
+type LookupShopeeProductReviewsRating string
+
+const (
+	LookupShopeeProductReviewsRatingAll LookupShopeeProductReviewsRating = "all"
+	LookupShopeeProductReviewsRating1   LookupShopeeProductReviewsRating = "1"
+	LookupShopeeProductReviewsRating2   LookupShopeeProductReviewsRating = "2"
+	LookupShopeeProductReviewsRating3   LookupShopeeProductReviewsRating = "3"
+	LookupShopeeProductReviewsRating4   LookupShopeeProductReviewsRating = "4"
+	LookupShopeeProductReviewsRating5   LookupShopeeProductReviewsRating = "5"
+)
+
+// AllValues returns all LookupShopeeProductReviewsRating values.
+func (LookupShopeeProductReviewsRating) AllValues() []LookupShopeeProductReviewsRating {
+	return []LookupShopeeProductReviewsRating{
+		LookupShopeeProductReviewsRatingAll,
+		LookupShopeeProductReviewsRating1,
+		LookupShopeeProductReviewsRating2,
+		LookupShopeeProductReviewsRating3,
+		LookupShopeeProductReviewsRating4,
+		LookupShopeeProductReviewsRating5,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LookupShopeeProductReviewsRating) MarshalText() ([]byte, error) {
+	switch s {
+	case LookupShopeeProductReviewsRatingAll:
+		return []byte(s), nil
+	case LookupShopeeProductReviewsRating1:
+		return []byte(s), nil
+	case LookupShopeeProductReviewsRating2:
+		return []byte(s), nil
+	case LookupShopeeProductReviewsRating3:
+		return []byte(s), nil
+	case LookupShopeeProductReviewsRating4:
+		return []byte(s), nil
+	case LookupShopeeProductReviewsRating5:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LookupShopeeProductReviewsRating) UnmarshalText(data []byte) error {
+	switch LookupShopeeProductReviewsRating(data) {
+	case LookupShopeeProductReviewsRatingAll:
+		*s = LookupShopeeProductReviewsRatingAll
+		return nil
+	case LookupShopeeProductReviewsRating1:
+		*s = LookupShopeeProductReviewsRating1
+		return nil
+	case LookupShopeeProductReviewsRating2:
+		*s = LookupShopeeProductReviewsRating2
+		return nil
+	case LookupShopeeProductReviewsRating3:
+		*s = LookupShopeeProductReviewsRating3
+		return nil
+	case LookupShopeeProductReviewsRating4:
+		*s = LookupShopeeProductReviewsRating4
+		return nil
+	case LookupShopeeProductReviewsRating5:
+		*s = LookupShopeeProductReviewsRating5
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Newest first; the only order this source has (no most-viewed order).
 type LookupYoutubeChannelVideosSort string
 
@@ -10325,6 +14587,328 @@ func (s *LookupYoutubeChannelVideosType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/MediaTitle
+type MediaTitle struct {
+	// Title identifier on the database (for example a Douban subject ID or IMDb tt ID).
+	ID OptString `json:"id"`
+	// Title page URL.
+	URL OptURI `json:"url"`
+	// Title in the requested language.
+	Title OptString `json:"title"`
+	// Original-language title, if provided.
+	OriginalTitle OptNilString `json:"original_title"`
+	// Media type in lower snake case (for example movie, tv_series, tv_episode, or short).
+	Type OptNilString `json:"type"`
+	// Release year (first air year for series).
+	Year OptNilInt64 `json:"year"`
+	// Average rating on the rating_max scale; null when too few ratings exist.
+	Rating OptNilFloat64 `json:"rating"`
+	// Maximum value of the rating scale (for example 10 on Douban and IMDb).
+	RatingMax OptNilFloat64 `json:"rating_max"`
+	// Number of user ratings.
+	RatingCount OptNilInt64 `json:"rating_count"`
+	// Genres as listed by the database.
+	Genres OptNilStringArray `json:"genres"`
+	// Countries of origin as listed by the database.
+	Countries OptNilStringArray `json:"countries"`
+	// Runtime in minutes.
+	RuntimeMinutes OptNilInt64 `json:"runtime_minutes"`
+	// Poster image URL.
+	PosterURL OptNilURI `json:"poster_url"`
+	// Plot summary.
+	Summary OptNilString `json:"summary"`
+	// Credited director names.
+	Directors OptNilStringArray `json:"directors"`
+	// Leading cast names in billing order.
+	Cast OptNilStringArray `json:"cast"`
+	// 1-based chart or list rank; null outside ranked lists.
+	Rank OptNilInt64 `json:"rank"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptMediaTitleExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *MediaTitle) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *MediaTitle) GetURL() OptURI {
+	return s.URL
+}
+
+// GetTitle returns the value of Title.
+func (s *MediaTitle) GetTitle() OptString {
+	return s.Title
+}
+
+// GetOriginalTitle returns the value of OriginalTitle.
+func (s *MediaTitle) GetOriginalTitle() OptNilString {
+	return s.OriginalTitle
+}
+
+// GetType returns the value of Type.
+func (s *MediaTitle) GetType() OptNilString {
+	return s.Type
+}
+
+// GetYear returns the value of Year.
+func (s *MediaTitle) GetYear() OptNilInt64 {
+	return s.Year
+}
+
+// GetRating returns the value of Rating.
+func (s *MediaTitle) GetRating() OptNilFloat64 {
+	return s.Rating
+}
+
+// GetRatingMax returns the value of RatingMax.
+func (s *MediaTitle) GetRatingMax() OptNilFloat64 {
+	return s.RatingMax
+}
+
+// GetRatingCount returns the value of RatingCount.
+func (s *MediaTitle) GetRatingCount() OptNilInt64 {
+	return s.RatingCount
+}
+
+// GetGenres returns the value of Genres.
+func (s *MediaTitle) GetGenres() OptNilStringArray {
+	return s.Genres
+}
+
+// GetCountries returns the value of Countries.
+func (s *MediaTitle) GetCountries() OptNilStringArray {
+	return s.Countries
+}
+
+// GetRuntimeMinutes returns the value of RuntimeMinutes.
+func (s *MediaTitle) GetRuntimeMinutes() OptNilInt64 {
+	return s.RuntimeMinutes
+}
+
+// GetPosterURL returns the value of PosterURL.
+func (s *MediaTitle) GetPosterURL() OptNilURI {
+	return s.PosterURL
+}
+
+// GetSummary returns the value of Summary.
+func (s *MediaTitle) GetSummary() OptNilString {
+	return s.Summary
+}
+
+// GetDirectors returns the value of Directors.
+func (s *MediaTitle) GetDirectors() OptNilStringArray {
+	return s.Directors
+}
+
+// GetCast returns the value of Cast.
+func (s *MediaTitle) GetCast() OptNilStringArray {
+	return s.Cast
+}
+
+// GetRank returns the value of Rank.
+func (s *MediaTitle) GetRank() OptNilInt64 {
+	return s.Rank
+}
+
+// GetExt returns the value of Ext.
+func (s *MediaTitle) GetExt() OptMediaTitleExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *MediaTitle) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *MediaTitle) SetURL(val OptURI) {
+	s.URL = val
+}
+
+// SetTitle sets the value of Title.
+func (s *MediaTitle) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetOriginalTitle sets the value of OriginalTitle.
+func (s *MediaTitle) SetOriginalTitle(val OptNilString) {
+	s.OriginalTitle = val
+}
+
+// SetType sets the value of Type.
+func (s *MediaTitle) SetType(val OptNilString) {
+	s.Type = val
+}
+
+// SetYear sets the value of Year.
+func (s *MediaTitle) SetYear(val OptNilInt64) {
+	s.Year = val
+}
+
+// SetRating sets the value of Rating.
+func (s *MediaTitle) SetRating(val OptNilFloat64) {
+	s.Rating = val
+}
+
+// SetRatingMax sets the value of RatingMax.
+func (s *MediaTitle) SetRatingMax(val OptNilFloat64) {
+	s.RatingMax = val
+}
+
+// SetRatingCount sets the value of RatingCount.
+func (s *MediaTitle) SetRatingCount(val OptNilInt64) {
+	s.RatingCount = val
+}
+
+// SetGenres sets the value of Genres.
+func (s *MediaTitle) SetGenres(val OptNilStringArray) {
+	s.Genres = val
+}
+
+// SetCountries sets the value of Countries.
+func (s *MediaTitle) SetCountries(val OptNilStringArray) {
+	s.Countries = val
+}
+
+// SetRuntimeMinutes sets the value of RuntimeMinutes.
+func (s *MediaTitle) SetRuntimeMinutes(val OptNilInt64) {
+	s.RuntimeMinutes = val
+}
+
+// SetPosterURL sets the value of PosterURL.
+func (s *MediaTitle) SetPosterURL(val OptNilURI) {
+	s.PosterURL = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *MediaTitle) SetSummary(val OptNilString) {
+	s.Summary = val
+}
+
+// SetDirectors sets the value of Directors.
+func (s *MediaTitle) SetDirectors(val OptNilStringArray) {
+	s.Directors = val
+}
+
+// SetCast sets the value of Cast.
+func (s *MediaTitle) SetCast(val OptNilStringArray) {
+	s.Cast = val
+}
+
+// SetRank sets the value of Rank.
+func (s *MediaTitle) SetRank(val OptNilInt64) {
+	s.Rank = val
+}
+
+// SetExt sets the value of Ext.
+func (s *MediaTitle) SetExt(val OptMediaTitleExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type MediaTitleExt map[string]jx.Raw
+
+func (s *MediaTitleExt) init() MediaTitleExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/MediaTitleListResponse
+type MediaTitleListResponse struct {
+	Items []MediaTitle   `json:"items"`
+	Meta  ResultMetadata `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *MediaTitleListResponse) GetItems() []MediaTitle {
+	return s.Items
+}
+
+// GetMeta returns the value of Meta.
+func (s *MediaTitleListResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *MediaTitleListResponse) SetItems(val []MediaTitle) {
+	s.Items = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MediaTitleListResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/MediaTitlePageResponse
+type MediaTitlePageResponse struct {
+	Items      []MediaTitle         `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *MediaTitlePageResponse) GetItems() []MediaTitle {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *MediaTitlePageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *MediaTitlePageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *MediaTitlePageResponse) SetItems(val []MediaTitle) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *MediaTitlePageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MediaTitlePageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/MediaTitleResponse
+type MediaTitleResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilMediaTitle  `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *MediaTitleResponse) GetItem() NilMediaTitle {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *MediaTitleResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *MediaTitleResponse) SetItem(val NilMediaTitle) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MediaTitleResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
 }
 
 // Ref: #/components/schemas/Metrics
@@ -10591,6 +15175,393 @@ func (s *MissingItem) SetID(val string) {
 // SetReason sets the value of Reason.
 func (s *MissingItem) SetReason(val string) {
 	s.Reason = val
+}
+
+// Ref: #/components/schemas/Music
+type Music struct {
+	// Track or music identifier on the platform.
+	ID OptString `json:"id"`
+	// Track page URL on the platform.
+	URL OptNilURI `json:"url"`
+	// Track title.
+	Title OptString `json:"title"`
+	// Credited artist or source account name.
+	Artist OptNilString `json:"artist"`
+	// Album title, if provided.
+	Album OptNilString `json:"album"`
+	// Track duration in seconds.
+	DurationSeconds OptNilInt64 `json:"duration_seconds"`
+	// Cover artwork URL (may expire after several hours).
+	CoverURL OptNilURI `json:"cover_url"`
+	// Audio stream or file URL (temporary link; download promptly if needed).
+	AudioURL OptNilURI `json:"audio_url"`
+	// Number of posts using this audio, if reported.
+	Uses OptNilInt64 `json:"uses"`
+	// True for user-created original audio; false for licensed tracks.
+	Original OptNilBool `json:"original"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptMusicExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *Music) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *Music) GetURL() OptNilURI {
+	return s.URL
+}
+
+// GetTitle returns the value of Title.
+func (s *Music) GetTitle() OptString {
+	return s.Title
+}
+
+// GetArtist returns the value of Artist.
+func (s *Music) GetArtist() OptNilString {
+	return s.Artist
+}
+
+// GetAlbum returns the value of Album.
+func (s *Music) GetAlbum() OptNilString {
+	return s.Album
+}
+
+// GetDurationSeconds returns the value of DurationSeconds.
+func (s *Music) GetDurationSeconds() OptNilInt64 {
+	return s.DurationSeconds
+}
+
+// GetCoverURL returns the value of CoverURL.
+func (s *Music) GetCoverURL() OptNilURI {
+	return s.CoverURL
+}
+
+// GetAudioURL returns the value of AudioURL.
+func (s *Music) GetAudioURL() OptNilURI {
+	return s.AudioURL
+}
+
+// GetUses returns the value of Uses.
+func (s *Music) GetUses() OptNilInt64 {
+	return s.Uses
+}
+
+// GetOriginal returns the value of Original.
+func (s *Music) GetOriginal() OptNilBool {
+	return s.Original
+}
+
+// GetExt returns the value of Ext.
+func (s *Music) GetExt() OptMusicExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *Music) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *Music) SetURL(val OptNilURI) {
+	s.URL = val
+}
+
+// SetTitle sets the value of Title.
+func (s *Music) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetArtist sets the value of Artist.
+func (s *Music) SetArtist(val OptNilString) {
+	s.Artist = val
+}
+
+// SetAlbum sets the value of Album.
+func (s *Music) SetAlbum(val OptNilString) {
+	s.Album = val
+}
+
+// SetDurationSeconds sets the value of DurationSeconds.
+func (s *Music) SetDurationSeconds(val OptNilInt64) {
+	s.DurationSeconds = val
+}
+
+// SetCoverURL sets the value of CoverURL.
+func (s *Music) SetCoverURL(val OptNilURI) {
+	s.CoverURL = val
+}
+
+// SetAudioURL sets the value of AudioURL.
+func (s *Music) SetAudioURL(val OptNilURI) {
+	s.AudioURL = val
+}
+
+// SetUses sets the value of Uses.
+func (s *Music) SetUses(val OptNilInt64) {
+	s.Uses = val
+}
+
+// SetOriginal sets the value of Original.
+func (s *Music) SetOriginal(val OptNilBool) {
+	s.Original = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Music) SetExt(val OptMusicExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type MusicExt map[string]jx.Raw
+
+func (s *MusicExt) init() MusicExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/MusicListResponse
+type MusicListResponse struct {
+	Items []Music        `json:"items"`
+	Meta  ResultMetadata `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *MusicListResponse) GetItems() []Music {
+	return s.Items
+}
+
+// GetMeta returns the value of Meta.
+func (s *MusicListResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *MusicListResponse) SetItems(val []Music) {
+	s.Items = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MusicListResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/MusicPageResponse
+type MusicPageResponse struct {
+	Items      []Music              `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *MusicPageResponse) GetItems() []Music {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *MusicPageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *MusicPageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *MusicPageResponse) SetItems(val []Music) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *MusicPageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MusicPageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/MusicResponse
+type MusicResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilMusic       `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *MusicResponse) GetItem() NilMusic {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *MusicResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *MusicResponse) SetItem(val NilMusic) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *MusicResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/NewsArticle
+type NewsArticle struct {
+	// 1-based position in the result list.
+	Rank OptInt64 `json:"rank"`
+	// Article headline.
+	Title OptString `json:"title"`
+	// Article URL.
+	URL OptURI `json:"url"`
+	// Publisher or outlet name.
+	Source OptNilString `json:"source"`
+	// Author bylines, if provided by the source.
+	Authors OptNilStringArray `json:"authors"`
+	// Publication timestamp in ISO 8601 UTC format.
+	PublishedAt OptNilDateTime `json:"published_at"`
+	// Thumbnail image URL.
+	ThumbnailURL OptNilURI `json:"thumbnail_url"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptNewsArticleExt `json:"ext"`
+}
+
+// GetRank returns the value of Rank.
+func (s *NewsArticle) GetRank() OptInt64 {
+	return s.Rank
+}
+
+// GetTitle returns the value of Title.
+func (s *NewsArticle) GetTitle() OptString {
+	return s.Title
+}
+
+// GetURL returns the value of URL.
+func (s *NewsArticle) GetURL() OptURI {
+	return s.URL
+}
+
+// GetSource returns the value of Source.
+func (s *NewsArticle) GetSource() OptNilString {
+	return s.Source
+}
+
+// GetAuthors returns the value of Authors.
+func (s *NewsArticle) GetAuthors() OptNilStringArray {
+	return s.Authors
+}
+
+// GetPublishedAt returns the value of PublishedAt.
+func (s *NewsArticle) GetPublishedAt() OptNilDateTime {
+	return s.PublishedAt
+}
+
+// GetThumbnailURL returns the value of ThumbnailURL.
+func (s *NewsArticle) GetThumbnailURL() OptNilURI {
+	return s.ThumbnailURL
+}
+
+// GetExt returns the value of Ext.
+func (s *NewsArticle) GetExt() OptNewsArticleExt {
+	return s.Ext
+}
+
+// SetRank sets the value of Rank.
+func (s *NewsArticle) SetRank(val OptInt64) {
+	s.Rank = val
+}
+
+// SetTitle sets the value of Title.
+func (s *NewsArticle) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetURL sets the value of URL.
+func (s *NewsArticle) SetURL(val OptURI) {
+	s.URL = val
+}
+
+// SetSource sets the value of Source.
+func (s *NewsArticle) SetSource(val OptNilString) {
+	s.Source = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *NewsArticle) SetAuthors(val OptNilStringArray) {
+	s.Authors = val
+}
+
+// SetPublishedAt sets the value of PublishedAt.
+func (s *NewsArticle) SetPublishedAt(val OptNilDateTime) {
+	s.PublishedAt = val
+}
+
+// SetThumbnailURL sets the value of ThumbnailURL.
+func (s *NewsArticle) SetThumbnailURL(val OptNilURI) {
+	s.ThumbnailURL = val
+}
+
+// SetExt sets the value of Ext.
+func (s *NewsArticle) SetExt(val OptNewsArticleExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type NewsArticleExt map[string]jx.Raw
+
+func (s *NewsArticleExt) init() NewsArticleExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/NewsArticlePageResponse
+type NewsArticlePageResponse struct {
+	Items      []NewsArticle        `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *NewsArticlePageResponse) GetItems() []NewsArticle {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *NewsArticlePageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *NewsArticlePageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *NewsArticlePageResponse) SetItems(val []NewsArticle) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *NewsArticlePageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *NewsArticlePageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
 }
 
 // NewNilAccount returns new NilAccount with value set to v.
@@ -10998,6 +15969,51 @@ func (o NilCommunity) Or(d Community) Community {
 	return d
 }
 
+// NewNilCompany returns new NilCompany with value set to v.
+func NewNilCompany(v Company) NilCompany {
+	return NilCompany{
+		Value: v,
+	}
+}
+
+// NilCompany is nullable Company.
+type NilCompany struct {
+	Value Company
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCompany) SetTo(v Company) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCompany) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCompany) SetToNull() {
+	o.Null = true
+	var v Company
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCompany) Get() (v Company, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCompany) Or(d Company) Company {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilCreator returns new NilCreator with value set to v.
 func NewNilCreator(v Creator) NilCreator {
 	return NilCreator{
@@ -11223,6 +16239,51 @@ func (o NilFollowerHistory) Or(d FollowerHistory) FollowerHistory {
 	return d
 }
 
+// NewNilIcpRecord returns new NilIcpRecord with value set to v.
+func NewNilIcpRecord(v IcpRecord) NilIcpRecord {
+	return NilIcpRecord{
+		Value: v,
+	}
+}
+
+// NilIcpRecord is nullable IcpRecord.
+type NilIcpRecord struct {
+	Value IcpRecord
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilIcpRecord) SetTo(v IcpRecord) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilIcpRecord) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilIcpRecord) SetToNull() {
+	o.Null = true
+	var v IcpRecord
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilIcpRecord) Get() (v IcpRecord, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilIcpRecord) Or(d IcpRecord) IcpRecord {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilIndexCreatorMetrics returns new NilIndexCreatorMetrics with value set to v.
 func NewNilIndexCreatorMetrics(v IndexCreatorMetrics) NilIndexCreatorMetrics {
 	return NilIndexCreatorMetrics{
@@ -11307,6 +16368,51 @@ func (o NilInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilJob returns new NilJob with value set to v.
+func NewNilJob(v Job) NilJob {
+	return NilJob{
+		Value: v,
+	}
+}
+
+// NilJob is nullable Job.
+type NilJob struct {
+	Value Job
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilJob) SetTo(v Job) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilJob) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilJob) SetToNull() {
+	o.Null = true
+	var v Job
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilJob) Get() (v Job, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilJob) Or(d Job) Job {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11487,6 +16593,96 @@ func (o NilLiveStreamer) Get() (v LiveStreamer, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilLiveStreamer) Or(d LiveStreamer) LiveStreamer {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMediaTitle returns new NilMediaTitle with value set to v.
+func NewNilMediaTitle(v MediaTitle) NilMediaTitle {
+	return NilMediaTitle{
+		Value: v,
+	}
+}
+
+// NilMediaTitle is nullable MediaTitle.
+type NilMediaTitle struct {
+	Value MediaTitle
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMediaTitle) SetTo(v MediaTitle) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMediaTitle) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMediaTitle) SetToNull() {
+	o.Null = true
+	var v MediaTitle
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMediaTitle) Get() (v MediaTitle, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMediaTitle) Or(d MediaTitle) MediaTitle {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMusic returns new NilMusic with value set to v.
+func NewNilMusic(v Music) NilMusic {
+	return NilMusic{
+		Value: v,
+	}
+}
+
+// NilMusic is nullable Music.
+type NilMusic struct {
+	Value Music
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMusic) SetTo(v Music) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMusic) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMusic) SetToNull() {
+	o.Null = true
+	var v Music
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMusic) Get() (v Music, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMusic) Or(d Music) Music {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11718,6 +16914,51 @@ func (o NilPgyNote) Or(d PgyNote) PgyNote {
 	return d
 }
 
+// NewNilPlace returns new NilPlace with value set to v.
+func NewNilPlace(v Place) NilPlace {
+	return NilPlace{
+		Value: v,
+	}
+}
+
+// NilPlace is nullable Place.
+type NilPlace struct {
+	Value Place
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPlace) SetTo(v Place) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPlace) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPlace) SetToNull() {
+	o.Null = true
+	var v Place
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPlace) Get() (v Place, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPlace) Or(d Place) Place {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilPost returns new NilPost with value set to v.
 func NewNilPost(v Post) NilPost {
 	return NilPost{
@@ -11808,6 +17049,51 @@ func (o NilProduct) Or(d Product) Product {
 	return d
 }
 
+// NewNilProductMedia returns new NilProductMedia with value set to v.
+func NewNilProductMedia(v ProductMedia) NilProductMedia {
+	return NilProductMedia{
+		Value: v,
+	}
+}
+
+// NilProductMedia is nullable ProductMedia.
+type NilProductMedia struct {
+	Value ProductMedia
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilProductMedia) SetTo(v ProductMedia) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilProductMedia) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilProductMedia) SetToNull() {
+	o.Null = true
+	var v ProductMedia
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilProductMedia) Get() (v ProductMedia, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilProductMedia) Or(d ProductMedia) ProductMedia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilRequestRecordMeteredUnit returns new NilRequestRecordMeteredUnit with value set to v.
 func NewNilRequestRecordMeteredUnit(v RequestRecordMeteredUnit) NilRequestRecordMeteredUnit {
 	return NilRequestRecordMeteredUnit{
@@ -11847,6 +17133,186 @@ func (o NilRequestRecordMeteredUnit) Get() (v RequestRecordMeteredUnit, ok bool)
 
 // Or returns value if set, or given parameter if does not.
 func (o NilRequestRecordMeteredUnit) Or(d RequestRecordMeteredUnit) RequestRecordMeteredUnit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilReview returns new NilReview with value set to v.
+func NewNilReview(v Review) NilReview {
+	return NilReview{
+		Value: v,
+	}
+}
+
+// NilReview is nullable Review.
+type NilReview struct {
+	Value Review
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilReview) SetTo(v Review) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilReview) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilReview) SetToNull() {
+	o.Null = true
+	var v Review
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilReview) Get() (v Review, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilReview) Or(d Review) Review {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSerp returns new NilSerp with value set to v.
+func NewNilSerp(v Serp) NilSerp {
+	return NilSerp{
+		Value: v,
+	}
+}
+
+// NilSerp is nullable Serp.
+type NilSerp struct {
+	Value Serp
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSerp) SetTo(v Serp) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSerp) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSerp) SetToNull() {
+	o.Null = true
+	var v Serp
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSerp) Get() (v Serp, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSerp) Or(d Serp) Serp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilShop returns new NilShop with value set to v.
+func NewNilShop(v Shop) NilShop {
+	return NilShop{
+		Value: v,
+	}
+}
+
+// NilShop is nullable Shop.
+type NilShop struct {
+	Value Shop
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilShop) SetTo(v Shop) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilShop) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilShop) SetToNull() {
+	o.Null = true
+	var v Shop
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilShop) Get() (v Shop, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilShop) Or(d Shop) Shop {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteTraffic returns new NilSiteTraffic with value set to v.
+func NewNilSiteTraffic(v SiteTraffic) NilSiteTraffic {
+	return NilSiteTraffic{
+		Value: v,
+	}
+}
+
+// NilSiteTraffic is nullable SiteTraffic.
+type NilSiteTraffic struct {
+	Value SiteTraffic
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteTraffic) SetTo(v SiteTraffic) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteTraffic) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteTraffic) SetToNull() {
+	o.Null = true
+	var v SiteTraffic
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteTraffic) Get() (v SiteTraffic, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteTraffic) Or(d SiteTraffic) SiteTraffic {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12987,6 +18453,52 @@ func (o OptCommunityExt) Or(d CommunityExt) CommunityExt {
 	return d
 }
 
+// NewOptCompanyExt returns new OptCompanyExt with value set to v.
+func NewOptCompanyExt(v CompanyExt) OptCompanyExt {
+	return OptCompanyExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCompanyExt is optional CompanyExt.
+type OptCompanyExt struct {
+	Value CompanyExt
+	Set   bool
+}
+
+// IsSet returns true if OptCompanyExt was set.
+func (o OptCompanyExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCompanyExt) Reset() {
+	var v CompanyExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCompanyExt) SetTo(v CompanyExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCompanyExt) Get() (v CompanyExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCompanyExt) Or(d CompanyExt) CompanyExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptCreatorExt returns new OptCreatorExt with value set to v.
 func NewOptCreatorExt(v CreatorExt) OptCreatorExt {
 	return OptCreatorExt{
@@ -13309,6 +18821,98 @@ func (o OptGetAmazonProductCountry) Or(d GetAmazonProductCountry) GetAmazonProdu
 	return d
 }
 
+// NewOptGetAutohomeVideoSource returns new OptGetAutohomeVideoSource with value set to v.
+func NewOptGetAutohomeVideoSource(v GetAutohomeVideoSource) OptGetAutohomeVideoSource {
+	return OptGetAutohomeVideoSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetAutohomeVideoSource is optional GetAutohomeVideoSource.
+type OptGetAutohomeVideoSource struct {
+	Value GetAutohomeVideoSource
+	Set   bool
+}
+
+// IsSet returns true if OptGetAutohomeVideoSource was set.
+func (o OptGetAutohomeVideoSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetAutohomeVideoSource) Reset() {
+	var v GetAutohomeVideoSource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetAutohomeVideoSource) SetTo(v GetAutohomeVideoSource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetAutohomeVideoSource) Get() (v GetAutohomeVideoSource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetAutohomeVideoSource) Or(d GetAutohomeVideoSource) GetAutohomeVideoSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetDongchediPostType returns new OptGetDongchediPostType with value set to v.
+func NewOptGetDongchediPostType(v GetDongchediPostType) OptGetDongchediPostType {
+	return OptGetDongchediPostType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetDongchediPostType is optional GetDongchediPostType.
+type OptGetDongchediPostType struct {
+	Value GetDongchediPostType
+	Set   bool
+}
+
+// IsSet returns true if OptGetDongchediPostType was set.
+func (o OptGetDongchediPostType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetDongchediPostType) Reset() {
+	var v GetDongchediPostType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetDongchediPostType) SetTo(v GetDongchediPostType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetDongchediPostType) Get() (v GetDongchediPostType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetDongchediPostType) Or(d GetDongchediPostType) GetDongchediPostType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptGetDouyinLiveStreamerMetricsType returns new OptGetDouyinLiveStreamerMetricsType with value set to v.
 func NewOptGetDouyinLiveStreamerMetricsType(v GetDouyinLiveStreamerMetricsType) OptGetDouyinLiveStreamerMetricsType {
 	return OptGetDouyinLiveStreamerMetricsType{
@@ -13441,6 +19045,742 @@ func (o OptGetDouyinXingtuCreatorMetricsWindow) Get() (v GetDouyinXingtuCreatorM
 
 // Or returns value if set, or given parameter if does not.
 func (o OptGetDouyinXingtuCreatorMetricsWindow) Or(d GetDouyinXingtuCreatorMetricsWindow) GetDouyinXingtuCreatorMetricsWindow {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetGooglePlayAppCountry returns new OptGetGooglePlayAppCountry with value set to v.
+func NewOptGetGooglePlayAppCountry(v GetGooglePlayAppCountry) OptGetGooglePlayAppCountry {
+	return OptGetGooglePlayAppCountry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetGooglePlayAppCountry is optional GetGooglePlayAppCountry.
+type OptGetGooglePlayAppCountry struct {
+	Value GetGooglePlayAppCountry
+	Set   bool
+}
+
+// IsSet returns true if OptGetGooglePlayAppCountry was set.
+func (o OptGetGooglePlayAppCountry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetGooglePlayAppCountry) Reset() {
+	var v GetGooglePlayAppCountry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetGooglePlayAppCountry) SetTo(v GetGooglePlayAppCountry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetGooglePlayAppCountry) Get() (v GetGooglePlayAppCountry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetGooglePlayAppCountry) Or(d GetGooglePlayAppCountry) GetGooglePlayAppCountry {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleAwardsLang returns new OptGetImdbTitleAwardsLang with value set to v.
+func NewOptGetImdbTitleAwardsLang(v GetImdbTitleAwardsLang) OptGetImdbTitleAwardsLang {
+	return OptGetImdbTitleAwardsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleAwardsLang is optional GetImdbTitleAwardsLang.
+type OptGetImdbTitleAwardsLang struct {
+	Value GetImdbTitleAwardsLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleAwardsLang was set.
+func (o OptGetImdbTitleAwardsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleAwardsLang) Reset() {
+	var v GetImdbTitleAwardsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleAwardsLang) SetTo(v GetImdbTitleAwardsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleAwardsLang) Get() (v GetImdbTitleAwardsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleAwardsLang) Or(d GetImdbTitleAwardsLang) GetImdbTitleAwardsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleBaseLang returns new OptGetImdbTitleBaseLang with value set to v.
+func NewOptGetImdbTitleBaseLang(v GetImdbTitleBaseLang) OptGetImdbTitleBaseLang {
+	return OptGetImdbTitleBaseLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleBaseLang is optional GetImdbTitleBaseLang.
+type OptGetImdbTitleBaseLang struct {
+	Value GetImdbTitleBaseLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleBaseLang was set.
+func (o OptGetImdbTitleBaseLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleBaseLang) Reset() {
+	var v GetImdbTitleBaseLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleBaseLang) SetTo(v GetImdbTitleBaseLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleBaseLang) Get() (v GetImdbTitleBaseLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleBaseLang) Or(d GetImdbTitleBaseLang) GetImdbTitleBaseLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleBoxOfficeLang returns new OptGetImdbTitleBoxOfficeLang with value set to v.
+func NewOptGetImdbTitleBoxOfficeLang(v GetImdbTitleBoxOfficeLang) OptGetImdbTitleBoxOfficeLang {
+	return OptGetImdbTitleBoxOfficeLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleBoxOfficeLang is optional GetImdbTitleBoxOfficeLang.
+type OptGetImdbTitleBoxOfficeLang struct {
+	Value GetImdbTitleBoxOfficeLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleBoxOfficeLang was set.
+func (o OptGetImdbTitleBoxOfficeLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleBoxOfficeLang) Reset() {
+	var v GetImdbTitleBoxOfficeLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleBoxOfficeLang) SetTo(v GetImdbTitleBoxOfficeLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleBoxOfficeLang) Get() (v GetImdbTitleBoxOfficeLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleBoxOfficeLang) Or(d GetImdbTitleBoxOfficeLang) GetImdbTitleBoxOfficeLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleContributionQuestionsLang returns new OptGetImdbTitleContributionQuestionsLang with value set to v.
+func NewOptGetImdbTitleContributionQuestionsLang(v GetImdbTitleContributionQuestionsLang) OptGetImdbTitleContributionQuestionsLang {
+	return OptGetImdbTitleContributionQuestionsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleContributionQuestionsLang is optional GetImdbTitleContributionQuestionsLang.
+type OptGetImdbTitleContributionQuestionsLang struct {
+	Value GetImdbTitleContributionQuestionsLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleContributionQuestionsLang was set.
+func (o OptGetImdbTitleContributionQuestionsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleContributionQuestionsLang) Reset() {
+	var v GetImdbTitleContributionQuestionsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleContributionQuestionsLang) SetTo(v GetImdbTitleContributionQuestionsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleContributionQuestionsLang) Get() (v GetImdbTitleContributionQuestionsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleContributionQuestionsLang) Or(d GetImdbTitleContributionQuestionsLang) GetImdbTitleContributionQuestionsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleCountriesLang returns new OptGetImdbTitleCountriesLang with value set to v.
+func NewOptGetImdbTitleCountriesLang(v GetImdbTitleCountriesLang) OptGetImdbTitleCountriesLang {
+	return OptGetImdbTitleCountriesLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleCountriesLang is optional GetImdbTitleCountriesLang.
+type OptGetImdbTitleCountriesLang struct {
+	Value GetImdbTitleCountriesLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleCountriesLang was set.
+func (o OptGetImdbTitleCountriesLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleCountriesLang) Reset() {
+	var v GetImdbTitleCountriesLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleCountriesLang) SetTo(v GetImdbTitleCountriesLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleCountriesLang) Get() (v GetImdbTitleCountriesLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleCountriesLang) Or(d GetImdbTitleCountriesLang) GetImdbTitleCountriesLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleCreditsLang returns new OptGetImdbTitleCreditsLang with value set to v.
+func NewOptGetImdbTitleCreditsLang(v GetImdbTitleCreditsLang) OptGetImdbTitleCreditsLang {
+	return OptGetImdbTitleCreditsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleCreditsLang is optional GetImdbTitleCreditsLang.
+type OptGetImdbTitleCreditsLang struct {
+	Value GetImdbTitleCreditsLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleCreditsLang was set.
+func (o OptGetImdbTitleCreditsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleCreditsLang) Reset() {
+	var v GetImdbTitleCreditsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleCreditsLang) SetTo(v GetImdbTitleCreditsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleCreditsLang) Get() (v GetImdbTitleCreditsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleCreditsLang) Or(d GetImdbTitleCreditsLang) GetImdbTitleCreditsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleCriticsLang returns new OptGetImdbTitleCriticsLang with value set to v.
+func NewOptGetImdbTitleCriticsLang(v GetImdbTitleCriticsLang) OptGetImdbTitleCriticsLang {
+	return OptGetImdbTitleCriticsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleCriticsLang is optional GetImdbTitleCriticsLang.
+type OptGetImdbTitleCriticsLang struct {
+	Value GetImdbTitleCriticsLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleCriticsLang was set.
+func (o OptGetImdbTitleCriticsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleCriticsLang) Reset() {
+	var v GetImdbTitleCriticsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleCriticsLang) SetTo(v GetImdbTitleCriticsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleCriticsLang) Get() (v GetImdbTitleCriticsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleCriticsLang) Or(d GetImdbTitleCriticsLang) GetImdbTitleCriticsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleExtendedLang returns new OptGetImdbTitleExtendedLang with value set to v.
+func NewOptGetImdbTitleExtendedLang(v GetImdbTitleExtendedLang) OptGetImdbTitleExtendedLang {
+	return OptGetImdbTitleExtendedLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleExtendedLang is optional GetImdbTitleExtendedLang.
+type OptGetImdbTitleExtendedLang struct {
+	Value GetImdbTitleExtendedLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleExtendedLang was set.
+func (o OptGetImdbTitleExtendedLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleExtendedLang) Reset() {
+	var v GetImdbTitleExtendedLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleExtendedLang) SetTo(v GetImdbTitleExtendedLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleExtendedLang) Get() (v GetImdbTitleExtendedLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleExtendedLang) Or(d GetImdbTitleExtendedLang) GetImdbTitleExtendedLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleLang returns new OptGetImdbTitleLang with value set to v.
+func NewOptGetImdbTitleLang(v GetImdbTitleLang) OptGetImdbTitleLang {
+	return OptGetImdbTitleLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleLang is optional GetImdbTitleLang.
+type OptGetImdbTitleLang struct {
+	Value GetImdbTitleLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleLang was set.
+func (o OptGetImdbTitleLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleLang) Reset() {
+	var v GetImdbTitleLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleLang) SetTo(v GetImdbTitleLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleLang) Get() (v GetImdbTitleLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleLang) Or(d GetImdbTitleLang) GetImdbTitleLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleOverviewLang returns new OptGetImdbTitleOverviewLang with value set to v.
+func NewOptGetImdbTitleOverviewLang(v GetImdbTitleOverviewLang) OptGetImdbTitleOverviewLang {
+	return OptGetImdbTitleOverviewLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleOverviewLang is optional GetImdbTitleOverviewLang.
+type OptGetImdbTitleOverviewLang struct {
+	Value GetImdbTitleOverviewLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleOverviewLang was set.
+func (o OptGetImdbTitleOverviewLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleOverviewLang) Reset() {
+	var v GetImdbTitleOverviewLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleOverviewLang) SetTo(v GetImdbTitleOverviewLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleOverviewLang) Get() (v GetImdbTitleOverviewLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleOverviewLang) Or(d GetImdbTitleOverviewLang) GetImdbTitleOverviewLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitlePlotLang returns new OptGetImdbTitlePlotLang with value set to v.
+func NewOptGetImdbTitlePlotLang(v GetImdbTitlePlotLang) OptGetImdbTitlePlotLang {
+	return OptGetImdbTitlePlotLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitlePlotLang is optional GetImdbTitlePlotLang.
+type OptGetImdbTitlePlotLang struct {
+	Value GetImdbTitlePlotLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitlePlotLang was set.
+func (o OptGetImdbTitlePlotLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitlePlotLang) Reset() {
+	var v GetImdbTitlePlotLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitlePlotLang) SetTo(v GetImdbTitlePlotLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitlePlotLang) Get() (v GetImdbTitlePlotLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitlePlotLang) Or(d GetImdbTitlePlotLang) GetImdbTitlePlotLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleReleaseLang returns new OptGetImdbTitleReleaseLang with value set to v.
+func NewOptGetImdbTitleReleaseLang(v GetImdbTitleReleaseLang) OptGetImdbTitleReleaseLang {
+	return OptGetImdbTitleReleaseLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleReleaseLang is optional GetImdbTitleReleaseLang.
+type OptGetImdbTitleReleaseLang struct {
+	Value GetImdbTitleReleaseLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleReleaseLang was set.
+func (o OptGetImdbTitleReleaseLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleReleaseLang) Reset() {
+	var v GetImdbTitleReleaseLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleReleaseLang) SetTo(v GetImdbTitleReleaseLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleReleaseLang) Get() (v GetImdbTitleReleaseLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleReleaseLang) Or(d GetImdbTitleReleaseLang) GetImdbTitleReleaseLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleTriviaLang returns new OptGetImdbTitleTriviaLang with value set to v.
+func NewOptGetImdbTitleTriviaLang(v GetImdbTitleTriviaLang) OptGetImdbTitleTriviaLang {
+	return OptGetImdbTitleTriviaLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleTriviaLang is optional GetImdbTitleTriviaLang.
+type OptGetImdbTitleTriviaLang struct {
+	Value GetImdbTitleTriviaLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleTriviaLang was set.
+func (o OptGetImdbTitleTriviaLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleTriviaLang) Reset() {
+	var v GetImdbTitleTriviaLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleTriviaLang) SetTo(v GetImdbTitleTriviaLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleTriviaLang) Get() (v GetImdbTitleTriviaLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleTriviaLang) Or(d GetImdbTitleTriviaLang) GetImdbTitleTriviaLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetImdbTitleUserReviewsLang returns new OptGetImdbTitleUserReviewsLang with value set to v.
+func NewOptGetImdbTitleUserReviewsLang(v GetImdbTitleUserReviewsLang) OptGetImdbTitleUserReviewsLang {
+	return OptGetImdbTitleUserReviewsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetImdbTitleUserReviewsLang is optional GetImdbTitleUserReviewsLang.
+type OptGetImdbTitleUserReviewsLang struct {
+	Value GetImdbTitleUserReviewsLang
+	Set   bool
+}
+
+// IsSet returns true if OptGetImdbTitleUserReviewsLang was set.
+func (o OptGetImdbTitleUserReviewsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetImdbTitleUserReviewsLang) Reset() {
+	var v GetImdbTitleUserReviewsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetImdbTitleUserReviewsLang) SetTo(v GetImdbTitleUserReviewsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetImdbTitleUserReviewsLang) Get() (v GetImdbTitleUserReviewsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetImdbTitleUserReviewsLang) Or(d GetImdbTitleUserReviewsLang) GetImdbTitleUserReviewsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptGetShopeeShopCountry returns new OptGetShopeeShopCountry with value set to v.
+func NewOptGetShopeeShopCountry(v GetShopeeShopCountry) OptGetShopeeShopCountry {
+	return OptGetShopeeShopCountry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptGetShopeeShopCountry is optional GetShopeeShopCountry.
+type OptGetShopeeShopCountry struct {
+	Value GetShopeeShopCountry
+	Set   bool
+}
+
+// IsSet returns true if OptGetShopeeShopCountry was set.
+func (o OptGetShopeeShopCountry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptGetShopeeShopCountry) Reset() {
+	var v GetShopeeShopCountry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptGetShopeeShopCountry) SetTo(v GetShopeeShopCountry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptGetShopeeShopCountry) Get() (v GetShopeeShopCountry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptGetShopeeShopCountry) Or(d GetShopeeShopCountry) GetShopeeShopCountry {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13723,6 +20063,52 @@ func (o OptGetXiaohongshuPgyCreatorMetricsWindow) Or(d GetXiaohongshuPgyCreatorM
 	return d
 }
 
+// NewOptIcpRecordExt returns new OptIcpRecordExt with value set to v.
+func NewOptIcpRecordExt(v IcpRecordExt) OptIcpRecordExt {
+	return OptIcpRecordExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptIcpRecordExt is optional IcpRecordExt.
+type OptIcpRecordExt struct {
+	Value IcpRecordExt
+	Set   bool
+}
+
+// IsSet returns true if OptIcpRecordExt was set.
+func (o OptIcpRecordExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptIcpRecordExt) Reset() {
+	var v IcpRecordExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptIcpRecordExt) SetTo(v IcpRecordExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptIcpRecordExt) Get() (v IcpRecordExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptIcpRecordExt) Or(d IcpRecordExt) IcpRecordExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptIndexCreatorMetricsExt returns new OptIndexCreatorMetricsExt with value set to v.
 func NewOptIndexCreatorMetricsExt(v IndexCreatorMetricsExt) OptIndexCreatorMetricsExt {
 	return OptIndexCreatorMetricsExt{
@@ -13809,6 +20195,52 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptJobExt returns new OptJobExt with value set to v.
+func NewOptJobExt(v JobExt) OptJobExt {
+	return OptJobExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptJobExt is optional JobExt.
+type OptJobExt struct {
+	Value JobExt
+	Set   bool
+}
+
+// IsSet returns true if OptJobExt was set.
+func (o OptJobExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptJobExt) Reset() {
+	var v JobExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptJobExt) SetTo(v JobExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptJobExt) Get() (v JobExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptJobExt) Or(d JobExt) JobExt {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14551,6 +20983,98 @@ func (o OptListCapabilitiesCategory) Or(d ListCapabilitiesCategory) ListCapabili
 	return d
 }
 
+// NewOptListDoubanTitleCommentsSort returns new OptListDoubanTitleCommentsSort with value set to v.
+func NewOptListDoubanTitleCommentsSort(v ListDoubanTitleCommentsSort) OptListDoubanTitleCommentsSort {
+	return OptListDoubanTitleCommentsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListDoubanTitleCommentsSort is optional ListDoubanTitleCommentsSort.
+type OptListDoubanTitleCommentsSort struct {
+	Value ListDoubanTitleCommentsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListDoubanTitleCommentsSort was set.
+func (o OptListDoubanTitleCommentsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListDoubanTitleCommentsSort) Reset() {
+	var v ListDoubanTitleCommentsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListDoubanTitleCommentsSort) SetTo(v ListDoubanTitleCommentsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListDoubanTitleCommentsSort) Get() (v ListDoubanTitleCommentsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListDoubanTitleCommentsSort) Or(d ListDoubanTitleCommentsSort) ListDoubanTitleCommentsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListDoubanTitleReviewsSort returns new OptListDoubanTitleReviewsSort with value set to v.
+func NewOptListDoubanTitleReviewsSort(v ListDoubanTitleReviewsSort) OptListDoubanTitleReviewsSort {
+	return OptListDoubanTitleReviewsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListDoubanTitleReviewsSort is optional ListDoubanTitleReviewsSort.
+type OptListDoubanTitleReviewsSort struct {
+	Value ListDoubanTitleReviewsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListDoubanTitleReviewsSort was set.
+func (o OptListDoubanTitleReviewsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListDoubanTitleReviewsSort) Reset() {
+	var v ListDoubanTitleReviewsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListDoubanTitleReviewsSort) SetTo(v ListDoubanTitleReviewsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListDoubanTitleReviewsSort) Get() (v ListDoubanTitleReviewsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListDoubanTitleReviewsSort) Or(d ListDoubanTitleReviewsSort) ListDoubanTitleReviewsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListDouyinHashtagVideosSort returns new OptListDouyinHashtagVideosSort with value set to v.
 func NewOptListDouyinHashtagVideosSort(v ListDouyinHashtagVideosSort) OptListDouyinHashtagVideosSort {
 	return OptListDouyinHashtagVideosSort{
@@ -14873,6 +21397,144 @@ func (o OptListDouyinVideoCommentsSort) Or(d ListDouyinVideoCommentsSort) ListDo
 	return d
 }
 
+// NewOptListEbayShopProductsDomain returns new OptListEbayShopProductsDomain with value set to v.
+func NewOptListEbayShopProductsDomain(v ListEbayShopProductsDomain) OptListEbayShopProductsDomain {
+	return OptListEbayShopProductsDomain{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListEbayShopProductsDomain is optional ListEbayShopProductsDomain.
+type OptListEbayShopProductsDomain struct {
+	Value ListEbayShopProductsDomain
+	Set   bool
+}
+
+// IsSet returns true if OptListEbayShopProductsDomain was set.
+func (o OptListEbayShopProductsDomain) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListEbayShopProductsDomain) Reset() {
+	var v ListEbayShopProductsDomain
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListEbayShopProductsDomain) SetTo(v ListEbayShopProductsDomain) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListEbayShopProductsDomain) Get() (v ListEbayShopProductsDomain, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListEbayShopProductsDomain) Or(d ListEbayShopProductsDomain) ListEbayShopProductsDomain {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListFacebookGroupPostsSort returns new OptListFacebookGroupPostsSort with value set to v.
+func NewOptListFacebookGroupPostsSort(v ListFacebookGroupPostsSort) OptListFacebookGroupPostsSort {
+	return OptListFacebookGroupPostsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListFacebookGroupPostsSort is optional ListFacebookGroupPostsSort.
+type OptListFacebookGroupPostsSort struct {
+	Value ListFacebookGroupPostsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListFacebookGroupPostsSort was set.
+func (o OptListFacebookGroupPostsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListFacebookGroupPostsSort) Reset() {
+	var v ListFacebookGroupPostsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListFacebookGroupPostsSort) SetTo(v ListFacebookGroupPostsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListFacebookGroupPostsSort) Get() (v ListFacebookGroupPostsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListFacebookGroupPostsSort) Or(d ListFacebookGroupPostsSort) ListFacebookGroupPostsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListGithubUserReposSort returns new OptListGithubUserReposSort with value set to v.
+func NewOptListGithubUserReposSort(v ListGithubUserReposSort) OptListGithubUserReposSort {
+	return OptListGithubUserReposSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListGithubUserReposSort is optional ListGithubUserReposSort.
+type OptListGithubUserReposSort struct {
+	Value ListGithubUserReposSort
+	Set   bool
+}
+
+// IsSet returns true if OptListGithubUserReposSort was set.
+func (o OptListGithubUserReposSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListGithubUserReposSort) Reset() {
+	var v ListGithubUserReposSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListGithubUserReposSort) SetTo(v ListGithubUserReposSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListGithubUserReposSort) Get() (v ListGithubUserReposSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListGithubUserReposSort) Or(d ListGithubUserReposSort) ListGithubUserReposSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListGoogleAdvertiserAdsFormat returns new OptListGoogleAdvertiserAdsFormat with value set to v.
 func NewOptListGoogleAdvertiserAdsFormat(v ListGoogleAdvertiserAdsFormat) OptListGoogleAdvertiserAdsFormat {
 	return OptListGoogleAdvertiserAdsFormat{
@@ -14913,6 +21575,374 @@ func (o OptListGoogleAdvertiserAdsFormat) Get() (v ListGoogleAdvertiserAdsFormat
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListGoogleAdvertiserAdsFormat) Or(d ListGoogleAdvertiserAdsFormat) ListGoogleAdvertiserAdsFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListGooglePlayAppReviewsLanguage returns new OptListGooglePlayAppReviewsLanguage with value set to v.
+func NewOptListGooglePlayAppReviewsLanguage(v ListGooglePlayAppReviewsLanguage) OptListGooglePlayAppReviewsLanguage {
+	return OptListGooglePlayAppReviewsLanguage{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListGooglePlayAppReviewsLanguage is optional ListGooglePlayAppReviewsLanguage.
+type OptListGooglePlayAppReviewsLanguage struct {
+	Value ListGooglePlayAppReviewsLanguage
+	Set   bool
+}
+
+// IsSet returns true if OptListGooglePlayAppReviewsLanguage was set.
+func (o OptListGooglePlayAppReviewsLanguage) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListGooglePlayAppReviewsLanguage) Reset() {
+	var v ListGooglePlayAppReviewsLanguage
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListGooglePlayAppReviewsLanguage) SetTo(v ListGooglePlayAppReviewsLanguage) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListGooglePlayAppReviewsLanguage) Get() (v ListGooglePlayAppReviewsLanguage, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListGooglePlayAppReviewsLanguage) Or(d ListGooglePlayAppReviewsLanguage) ListGooglePlayAppReviewsLanguage {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListGooglePlayAppReviewsSort returns new OptListGooglePlayAppReviewsSort with value set to v.
+func NewOptListGooglePlayAppReviewsSort(v ListGooglePlayAppReviewsSort) OptListGooglePlayAppReviewsSort {
+	return OptListGooglePlayAppReviewsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListGooglePlayAppReviewsSort is optional ListGooglePlayAppReviewsSort.
+type OptListGooglePlayAppReviewsSort struct {
+	Value ListGooglePlayAppReviewsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListGooglePlayAppReviewsSort was set.
+func (o OptListGooglePlayAppReviewsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListGooglePlayAppReviewsSort) Reset() {
+	var v ListGooglePlayAppReviewsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListGooglePlayAppReviewsSort) SetTo(v ListGooglePlayAppReviewsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListGooglePlayAppReviewsSort) Get() (v ListGooglePlayAppReviewsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListGooglePlayAppReviewsSort) Or(d ListGooglePlayAppReviewsSort) ListGooglePlayAppReviewsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbChartTitlesChart returns new OptListImdbChartTitlesChart with value set to v.
+func NewOptListImdbChartTitlesChart(v ListImdbChartTitlesChart) OptListImdbChartTitlesChart {
+	return OptListImdbChartTitlesChart{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbChartTitlesChart is optional ListImdbChartTitlesChart.
+type OptListImdbChartTitlesChart struct {
+	Value ListImdbChartTitlesChart
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbChartTitlesChart was set.
+func (o OptListImdbChartTitlesChart) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbChartTitlesChart) Reset() {
+	var v ListImdbChartTitlesChart
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbChartTitlesChart) SetTo(v ListImdbChartTitlesChart) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbChartTitlesChart) Get() (v ListImdbChartTitlesChart, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbChartTitlesChart) Or(d ListImdbChartTitlesChart) ListImdbChartTitlesChart {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbChartTitlesLang returns new OptListImdbChartTitlesLang with value set to v.
+func NewOptListImdbChartTitlesLang(v ListImdbChartTitlesLang) OptListImdbChartTitlesLang {
+	return OptListImdbChartTitlesLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbChartTitlesLang is optional ListImdbChartTitlesLang.
+type OptListImdbChartTitlesLang struct {
+	Value ListImdbChartTitlesLang
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbChartTitlesLang was set.
+func (o OptListImdbChartTitlesLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbChartTitlesLang) Reset() {
+	var v ListImdbChartTitlesLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbChartTitlesLang) SetTo(v ListImdbChartTitlesLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbChartTitlesLang) Get() (v ListImdbChartTitlesLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbChartTitlesLang) Or(d ListImdbChartTitlesLang) ListImdbChartTitlesLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbNewsCategory returns new OptListImdbNewsCategory with value set to v.
+func NewOptListImdbNewsCategory(v ListImdbNewsCategory) OptListImdbNewsCategory {
+	return OptListImdbNewsCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbNewsCategory is optional ListImdbNewsCategory.
+type OptListImdbNewsCategory struct {
+	Value ListImdbNewsCategory
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbNewsCategory was set.
+func (o OptListImdbNewsCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbNewsCategory) Reset() {
+	var v ListImdbNewsCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbNewsCategory) SetTo(v ListImdbNewsCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbNewsCategory) Get() (v ListImdbNewsCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbNewsCategory) Or(d ListImdbNewsCategory) ListImdbNewsCategory {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbNewsLang returns new OptListImdbNewsLang with value set to v.
+func NewOptListImdbNewsLang(v ListImdbNewsLang) OptListImdbNewsLang {
+	return OptListImdbNewsLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbNewsLang is optional ListImdbNewsLang.
+type OptListImdbNewsLang struct {
+	Value ListImdbNewsLang
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbNewsLang was set.
+func (o OptListImdbNewsLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbNewsLang) Reset() {
+	var v ListImdbNewsLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbNewsLang) SetTo(v ListImdbNewsLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbNewsLang) Get() (v ListImdbNewsLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbNewsLang) Or(d ListImdbNewsLang) ListImdbNewsLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbStreamingTitlesLang returns new OptListImdbStreamingTitlesLang with value set to v.
+func NewOptListImdbStreamingTitlesLang(v ListImdbStreamingTitlesLang) OptListImdbStreamingTitlesLang {
+	return OptListImdbStreamingTitlesLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbStreamingTitlesLang is optional ListImdbStreamingTitlesLang.
+type OptListImdbStreamingTitlesLang struct {
+	Value ListImdbStreamingTitlesLang
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbStreamingTitlesLang was set.
+func (o OptListImdbStreamingTitlesLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbStreamingTitlesLang) Reset() {
+	var v ListImdbStreamingTitlesLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbStreamingTitlesLang) SetTo(v ListImdbStreamingTitlesLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbStreamingTitlesLang) Get() (v ListImdbStreamingTitlesLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbStreamingTitlesLang) Or(d ListImdbStreamingTitlesLang) ListImdbStreamingTitlesLang {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListImdbTitleSimilarLang returns new OptListImdbTitleSimilarLang with value set to v.
+func NewOptListImdbTitleSimilarLang(v ListImdbTitleSimilarLang) OptListImdbTitleSimilarLang {
+	return OptListImdbTitleSimilarLang{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListImdbTitleSimilarLang is optional ListImdbTitleSimilarLang.
+type OptListImdbTitleSimilarLang struct {
+	Value ListImdbTitleSimilarLang
+	Set   bool
+}
+
+// IsSet returns true if OptListImdbTitleSimilarLang was set.
+func (o OptListImdbTitleSimilarLang) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListImdbTitleSimilarLang) Reset() {
+	var v ListImdbTitleSimilarLang
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListImdbTitleSimilarLang) SetTo(v ListImdbTitleSimilarLang) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListImdbTitleSimilarLang) Get() (v ListImdbTitleSimilarLang, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListImdbTitleSimilarLang) Or(d ListImdbTitleSimilarLang) ListImdbTitleSimilarLang {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15057,6 +22087,190 @@ func (o OptListKuaishouUserVideosSort) Or(d ListKuaishouUserVideosSort) ListKuai
 	return d
 }
 
+// NewOptListLinkedinCompanyJobsPostedWithin returns new OptListLinkedinCompanyJobsPostedWithin with value set to v.
+func NewOptListLinkedinCompanyJobsPostedWithin(v ListLinkedinCompanyJobsPostedWithin) OptListLinkedinCompanyJobsPostedWithin {
+	return OptListLinkedinCompanyJobsPostedWithin{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListLinkedinCompanyJobsPostedWithin is optional ListLinkedinCompanyJobsPostedWithin.
+type OptListLinkedinCompanyJobsPostedWithin struct {
+	Value ListLinkedinCompanyJobsPostedWithin
+	Set   bool
+}
+
+// IsSet returns true if OptListLinkedinCompanyJobsPostedWithin was set.
+func (o OptListLinkedinCompanyJobsPostedWithin) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListLinkedinCompanyJobsPostedWithin) Reset() {
+	var v ListLinkedinCompanyJobsPostedWithin
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListLinkedinCompanyJobsPostedWithin) SetTo(v ListLinkedinCompanyJobsPostedWithin) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListLinkedinCompanyJobsPostedWithin) Get() (v ListLinkedinCompanyJobsPostedWithin, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListLinkedinCompanyJobsPostedWithin) Or(d ListLinkedinCompanyJobsPostedWithin) ListLinkedinCompanyJobsPostedWithin {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListLinkedinCompanyJobsSort returns new OptListLinkedinCompanyJobsSort with value set to v.
+func NewOptListLinkedinCompanyJobsSort(v ListLinkedinCompanyJobsSort) OptListLinkedinCompanyJobsSort {
+	return OptListLinkedinCompanyJobsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListLinkedinCompanyJobsSort is optional ListLinkedinCompanyJobsSort.
+type OptListLinkedinCompanyJobsSort struct {
+	Value ListLinkedinCompanyJobsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListLinkedinCompanyJobsSort was set.
+func (o OptListLinkedinCompanyJobsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListLinkedinCompanyJobsSort) Reset() {
+	var v ListLinkedinCompanyJobsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListLinkedinCompanyJobsSort) SetTo(v ListLinkedinCompanyJobsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListLinkedinCompanyJobsSort) Get() (v ListLinkedinCompanyJobsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListLinkedinCompanyJobsSort) Or(d ListLinkedinCompanyJobsSort) ListLinkedinCompanyJobsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListLinkedinCompanyPostsSort returns new OptListLinkedinCompanyPostsSort with value set to v.
+func NewOptListLinkedinCompanyPostsSort(v ListLinkedinCompanyPostsSort) OptListLinkedinCompanyPostsSort {
+	return OptListLinkedinCompanyPostsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListLinkedinCompanyPostsSort is optional ListLinkedinCompanyPostsSort.
+type OptListLinkedinCompanyPostsSort struct {
+	Value ListLinkedinCompanyPostsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListLinkedinCompanyPostsSort was set.
+func (o OptListLinkedinCompanyPostsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListLinkedinCompanyPostsSort) Reset() {
+	var v ListLinkedinCompanyPostsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListLinkedinCompanyPostsSort) SetTo(v ListLinkedinCompanyPostsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListLinkedinCompanyPostsSort) Get() (v ListLinkedinCompanyPostsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListLinkedinCompanyPostsSort) Or(d ListLinkedinCompanyPostsSort) ListLinkedinCompanyPostsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListLinkedinPostCommentsSort returns new OptListLinkedinPostCommentsSort with value set to v.
+func NewOptListLinkedinPostCommentsSort(v ListLinkedinPostCommentsSort) OptListLinkedinPostCommentsSort {
+	return OptListLinkedinPostCommentsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListLinkedinPostCommentsSort is optional ListLinkedinPostCommentsSort.
+type OptListLinkedinPostCommentsSort struct {
+	Value ListLinkedinPostCommentsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListLinkedinPostCommentsSort was set.
+func (o OptListLinkedinPostCommentsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListLinkedinPostCommentsSort) Reset() {
+	var v ListLinkedinPostCommentsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListLinkedinPostCommentsSort) SetTo(v ListLinkedinPostCommentsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListLinkedinPostCommentsSort) Get() (v ListLinkedinPostCommentsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListLinkedinPostCommentsSort) Or(d ListLinkedinPostCommentsSort) ListLinkedinPostCommentsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListMetaAdvertiserAdsMedia returns new OptListMetaAdvertiserAdsMedia with value set to v.
 func NewOptListMetaAdvertiserAdsMedia(v ListMetaAdvertiserAdsMedia) OptListMetaAdvertiserAdsMedia {
 	return OptListMetaAdvertiserAdsMedia{
@@ -15189,6 +22403,52 @@ func (o OptListMetaAdvertiserAdsStatus) Get() (v ListMetaAdvertiserAdsStatus, ok
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListMetaAdvertiserAdsStatus) Or(d ListMetaAdvertiserAdsStatus) ListMetaAdvertiserAdsStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListNewsArticlesCategory returns new OptListNewsArticlesCategory with value set to v.
+func NewOptListNewsArticlesCategory(v ListNewsArticlesCategory) OptListNewsArticlesCategory {
+	return OptListNewsArticlesCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListNewsArticlesCategory is optional ListNewsArticlesCategory.
+type OptListNewsArticlesCategory struct {
+	Value ListNewsArticlesCategory
+	Set   bool
+}
+
+// IsSet returns true if OptListNewsArticlesCategory was set.
+func (o OptListNewsArticlesCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListNewsArticlesCategory) Reset() {
+	var v ListNewsArticlesCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListNewsArticlesCategory) SetTo(v ListNewsArticlesCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListNewsArticlesCategory) Get() (v ListNewsArticlesCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListNewsArticlesCategory) Or(d ListNewsArticlesCategory) ListNewsArticlesCategory {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15379,6 +22639,52 @@ func (o OptListRequestsStatus) Or(d ListRequestsStatus) ListRequestsStatus {
 	return d
 }
 
+// NewOptListShopeeShopProductsCountry returns new OptListShopeeShopProductsCountry with value set to v.
+func NewOptListShopeeShopProductsCountry(v ListShopeeShopProductsCountry) OptListShopeeShopProductsCountry {
+	return OptListShopeeShopProductsCountry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListShopeeShopProductsCountry is optional ListShopeeShopProductsCountry.
+type OptListShopeeShopProductsCountry struct {
+	Value ListShopeeShopProductsCountry
+	Set   bool
+}
+
+// IsSet returns true if OptListShopeeShopProductsCountry was set.
+func (o OptListShopeeShopProductsCountry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListShopeeShopProductsCountry) Reset() {
+	var v ListShopeeShopProductsCountry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListShopeeShopProductsCountry) SetTo(v ListShopeeShopProductsCountry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListShopeeShopProductsCountry) Get() (v ListShopeeShopProductsCountry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListShopeeShopProductsCountry) Or(d ListShopeeShopProductsCountry) ListShopeeShopProductsCountry {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListTaobaoProductReviewsSort returns new OptListTaobaoProductReviewsSort with value set to v.
 func NewOptListTaobaoProductReviewsSort(v ListTaobaoProductReviewsSort) OptListTaobaoProductReviewsSort {
 	return OptListTaobaoProductReviewsSort{
@@ -15471,6 +22777,52 @@ func (o OptListTaobaoShopProductsSort) Or(d ListTaobaoShopProductsSort) ListTaob
 	return d
 }
 
+// NewOptListThreadsTopicPostsSort returns new OptListThreadsTopicPostsSort with value set to v.
+func NewOptListThreadsTopicPostsSort(v ListThreadsTopicPostsSort) OptListThreadsTopicPostsSort {
+	return OptListThreadsTopicPostsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListThreadsTopicPostsSort is optional ListThreadsTopicPostsSort.
+type OptListThreadsTopicPostsSort struct {
+	Value ListThreadsTopicPostsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListThreadsTopicPostsSort was set.
+func (o OptListThreadsTopicPostsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListThreadsTopicPostsSort) Reset() {
+	var v ListThreadsTopicPostsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListThreadsTopicPostsSort) SetTo(v ListThreadsTopicPostsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListThreadsTopicPostsSort) Get() (v ListThreadsTopicPostsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListThreadsTopicPostsSort) Or(d ListThreadsTopicPostsSort) ListThreadsTopicPostsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListTiktokUserVideosSort returns new OptListTiktokUserVideosSort with value set to v.
 func NewOptListTiktokUserVideosSort(v ListTiktokUserVideosSort) OptListTiktokUserVideosSort {
 	return OptListTiktokUserVideosSort{
@@ -15511,6 +22863,190 @@ func (o OptListTiktokUserVideosSort) Get() (v ListTiktokUserVideosSort, ok bool)
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListTiktokUserVideosSort) Or(d ListTiktokUserVideosSort) ListTiktokUserVideosSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListTrendingPipixiaPostsBoard returns new OptListTrendingPipixiaPostsBoard with value set to v.
+func NewOptListTrendingPipixiaPostsBoard(v ListTrendingPipixiaPostsBoard) OptListTrendingPipixiaPostsBoard {
+	return OptListTrendingPipixiaPostsBoard{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListTrendingPipixiaPostsBoard is optional ListTrendingPipixiaPostsBoard.
+type OptListTrendingPipixiaPostsBoard struct {
+	Value ListTrendingPipixiaPostsBoard
+	Set   bool
+}
+
+// IsSet returns true if OptListTrendingPipixiaPostsBoard was set.
+func (o OptListTrendingPipixiaPostsBoard) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListTrendingPipixiaPostsBoard) Reset() {
+	var v ListTrendingPipixiaPostsBoard
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListTrendingPipixiaPostsBoard) SetTo(v ListTrendingPipixiaPostsBoard) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListTrendingPipixiaPostsBoard) Get() (v ListTrendingPipixiaPostsBoard, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListTrendingPipixiaPostsBoard) Or(d ListTrendingPipixiaPostsBoard) ListTrendingPipixiaPostsBoard {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListTrendingProducthuntProductsDays returns new OptListTrendingProducthuntProductsDays with value set to v.
+func NewOptListTrendingProducthuntProductsDays(v ListTrendingProducthuntProductsDays) OptListTrendingProducthuntProductsDays {
+	return OptListTrendingProducthuntProductsDays{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListTrendingProducthuntProductsDays is optional ListTrendingProducthuntProductsDays.
+type OptListTrendingProducthuntProductsDays struct {
+	Value ListTrendingProducthuntProductsDays
+	Set   bool
+}
+
+// IsSet returns true if OptListTrendingProducthuntProductsDays was set.
+func (o OptListTrendingProducthuntProductsDays) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListTrendingProducthuntProductsDays) Reset() {
+	var v ListTrendingProducthuntProductsDays
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListTrendingProducthuntProductsDays) SetTo(v ListTrendingProducthuntProductsDays) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListTrendingProducthuntProductsDays) Get() (v ListTrendingProducthuntProductsDays, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListTrendingProducthuntProductsDays) Or(d ListTrendingProducthuntProductsDays) ListTrendingProducthuntProductsDays {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListTrustpilotCompanyReviewsSort returns new OptListTrustpilotCompanyReviewsSort with value set to v.
+func NewOptListTrustpilotCompanyReviewsSort(v ListTrustpilotCompanyReviewsSort) OptListTrustpilotCompanyReviewsSort {
+	return OptListTrustpilotCompanyReviewsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListTrustpilotCompanyReviewsSort is optional ListTrustpilotCompanyReviewsSort.
+type OptListTrustpilotCompanyReviewsSort struct {
+	Value ListTrustpilotCompanyReviewsSort
+	Set   bool
+}
+
+// IsSet returns true if OptListTrustpilotCompanyReviewsSort was set.
+func (o OptListTrustpilotCompanyReviewsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListTrustpilotCompanyReviewsSort) Reset() {
+	var v ListTrustpilotCompanyReviewsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListTrustpilotCompanyReviewsSort) SetTo(v ListTrustpilotCompanyReviewsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListTrustpilotCompanyReviewsSort) Get() (v ListTrustpilotCompanyReviewsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListTrustpilotCompanyReviewsSort) Or(d ListTrustpilotCompanyReviewsSort) ListTrustpilotCompanyReviewsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptListTrustpilotCompanyReviewsStars returns new OptListTrustpilotCompanyReviewsStars with value set to v.
+func NewOptListTrustpilotCompanyReviewsStars(v ListTrustpilotCompanyReviewsStars) OptListTrustpilotCompanyReviewsStars {
+	return OptListTrustpilotCompanyReviewsStars{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListTrustpilotCompanyReviewsStars is optional ListTrustpilotCompanyReviewsStars.
+type OptListTrustpilotCompanyReviewsStars struct {
+	Value ListTrustpilotCompanyReviewsStars
+	Set   bool
+}
+
+// IsSet returns true if OptListTrustpilotCompanyReviewsStars was set.
+func (o OptListTrustpilotCompanyReviewsStars) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListTrustpilotCompanyReviewsStars) Reset() {
+	var v ListTrustpilotCompanyReviewsStars
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListTrustpilotCompanyReviewsStars) SetTo(v ListTrustpilotCompanyReviewsStars) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListTrustpilotCompanyReviewsStars) Get() (v ListTrustpilotCompanyReviewsStars, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListTrustpilotCompanyReviewsStars) Or(d ListTrustpilotCompanyReviewsStars) ListTrustpilotCompanyReviewsStars {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16437,6 +23973,98 @@ func (o OptLookupDouyinUserHistoryWindow) Or(d LookupDouyinUserHistoryWindow) Lo
 	return d
 }
 
+// NewOptLookupFacebookGroupPostsSort returns new OptLookupFacebookGroupPostsSort with value set to v.
+func NewOptLookupFacebookGroupPostsSort(v LookupFacebookGroupPostsSort) OptLookupFacebookGroupPostsSort {
+	return OptLookupFacebookGroupPostsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLookupFacebookGroupPostsSort is optional LookupFacebookGroupPostsSort.
+type OptLookupFacebookGroupPostsSort struct {
+	Value LookupFacebookGroupPostsSort
+	Set   bool
+}
+
+// IsSet returns true if OptLookupFacebookGroupPostsSort was set.
+func (o OptLookupFacebookGroupPostsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLookupFacebookGroupPostsSort) Reset() {
+	var v LookupFacebookGroupPostsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLookupFacebookGroupPostsSort) SetTo(v LookupFacebookGroupPostsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLookupFacebookGroupPostsSort) Get() (v LookupFacebookGroupPostsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLookupFacebookGroupPostsSort) Or(d LookupFacebookGroupPostsSort) LookupFacebookGroupPostsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLookupGithubRepoIssuesState returns new OptLookupGithubRepoIssuesState with value set to v.
+func NewOptLookupGithubRepoIssuesState(v LookupGithubRepoIssuesState) OptLookupGithubRepoIssuesState {
+	return OptLookupGithubRepoIssuesState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLookupGithubRepoIssuesState is optional LookupGithubRepoIssuesState.
+type OptLookupGithubRepoIssuesState struct {
+	Value LookupGithubRepoIssuesState
+	Set   bool
+}
+
+// IsSet returns true if OptLookupGithubRepoIssuesState was set.
+func (o OptLookupGithubRepoIssuesState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLookupGithubRepoIssuesState) Reset() {
+	var v LookupGithubRepoIssuesState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLookupGithubRepoIssuesState) SetTo(v LookupGithubRepoIssuesState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLookupGithubRepoIssuesState) Get() (v LookupGithubRepoIssuesState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLookupGithubRepoIssuesState) Or(d LookupGithubRepoIssuesState) LookupGithubRepoIssuesState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptLookupGoogleAdvertiserAdsFormat returns new OptLookupGoogleAdvertiserAdsFormat with value set to v.
 func NewOptLookupGoogleAdvertiserAdsFormat(v LookupGoogleAdvertiserAdsFormat) OptLookupGoogleAdvertiserAdsFormat {
 	return OptLookupGoogleAdvertiserAdsFormat{
@@ -16477,6 +24105,52 @@ func (o OptLookupGoogleAdvertiserAdsFormat) Get() (v LookupGoogleAdvertiserAdsFo
 
 // Or returns value if set, or given parameter if does not.
 func (o OptLookupGoogleAdvertiserAdsFormat) Or(d LookupGoogleAdvertiserAdsFormat) LookupGoogleAdvertiserAdsFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLookupLinkedinPostCommentsSort returns new OptLookupLinkedinPostCommentsSort with value set to v.
+func NewOptLookupLinkedinPostCommentsSort(v LookupLinkedinPostCommentsSort) OptLookupLinkedinPostCommentsSort {
+	return OptLookupLinkedinPostCommentsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLookupLinkedinPostCommentsSort is optional LookupLinkedinPostCommentsSort.
+type OptLookupLinkedinPostCommentsSort struct {
+	Value LookupLinkedinPostCommentsSort
+	Set   bool
+}
+
+// IsSet returns true if OptLookupLinkedinPostCommentsSort was set.
+func (o OptLookupLinkedinPostCommentsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLookupLinkedinPostCommentsSort) Reset() {
+	var v LookupLinkedinPostCommentsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLookupLinkedinPostCommentsSort) SetTo(v LookupLinkedinPostCommentsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLookupLinkedinPostCommentsSort) Get() (v LookupLinkedinPostCommentsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLookupLinkedinPostCommentsSort) Or(d LookupLinkedinPostCommentsSort) LookupLinkedinPostCommentsSort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16667,6 +24341,52 @@ func (o OptLookupRedditPostCommentsSort) Or(d LookupRedditPostCommentsSort) Look
 	return d
 }
 
+// NewOptLookupShopeeProductReviewsRating returns new OptLookupShopeeProductReviewsRating with value set to v.
+func NewOptLookupShopeeProductReviewsRating(v LookupShopeeProductReviewsRating) OptLookupShopeeProductReviewsRating {
+	return OptLookupShopeeProductReviewsRating{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLookupShopeeProductReviewsRating is optional LookupShopeeProductReviewsRating.
+type OptLookupShopeeProductReviewsRating struct {
+	Value LookupShopeeProductReviewsRating
+	Set   bool
+}
+
+// IsSet returns true if OptLookupShopeeProductReviewsRating was set.
+func (o OptLookupShopeeProductReviewsRating) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLookupShopeeProductReviewsRating) Reset() {
+	var v LookupShopeeProductReviewsRating
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLookupShopeeProductReviewsRating) SetTo(v LookupShopeeProductReviewsRating) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLookupShopeeProductReviewsRating) Get() (v LookupShopeeProductReviewsRating, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLookupShopeeProductReviewsRating) Or(d LookupShopeeProductReviewsRating) LookupShopeeProductReviewsRating {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptLookupYoutubeChannelVideosSort returns new OptLookupYoutubeChannelVideosSort with value set to v.
 func NewOptLookupYoutubeChannelVideosSort(v LookupYoutubeChannelVideosSort) OptLookupYoutubeChannelVideosSort {
 	return OptLookupYoutubeChannelVideosSort{
@@ -16759,6 +24479,52 @@ func (o OptLookupYoutubeChannelVideosType) Or(d LookupYoutubeChannelVideosType) 
 	return d
 }
 
+// NewOptMediaTitleExt returns new OptMediaTitleExt with value set to v.
+func NewOptMediaTitleExt(v MediaTitleExt) OptMediaTitleExt {
+	return OptMediaTitleExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMediaTitleExt is optional MediaTitleExt.
+type OptMediaTitleExt struct {
+	Value MediaTitleExt
+	Set   bool
+}
+
+// IsSet returns true if OptMediaTitleExt was set.
+func (o OptMediaTitleExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMediaTitleExt) Reset() {
+	var v MediaTitleExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMediaTitleExt) SetTo(v MediaTitleExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMediaTitleExt) Get() (v MediaTitleExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMediaTitleExt) Or(d MediaTitleExt) MediaTitleExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptMiniprogramExt returns new OptMiniprogramExt with value set to v.
 func NewOptMiniprogramExt(v MiniprogramExt) OptMiniprogramExt {
 	return OptMiniprogramExt{
@@ -16799,6 +24565,98 @@ func (o OptMiniprogramExt) Get() (v MiniprogramExt, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptMiniprogramExt) Or(d MiniprogramExt) MiniprogramExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMusicExt returns new OptMusicExt with value set to v.
+func NewOptMusicExt(v MusicExt) OptMusicExt {
+	return OptMusicExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMusicExt is optional MusicExt.
+type OptMusicExt struct {
+	Value MusicExt
+	Set   bool
+}
+
+// IsSet returns true if OptMusicExt was set.
+func (o OptMusicExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMusicExt) Reset() {
+	var v MusicExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMusicExt) SetTo(v MusicExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMusicExt) Get() (v MusicExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMusicExt) Or(d MusicExt) MusicExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNewsArticleExt returns new OptNewsArticleExt with value set to v.
+func NewOptNewsArticleExt(v NewsArticleExt) OptNewsArticleExt {
+	return OptNewsArticleExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNewsArticleExt is optional NewsArticleExt.
+type OptNewsArticleExt struct {
+	Value NewsArticleExt
+	Set   bool
+}
+
+// IsSet returns true if OptNewsArticleExt was set.
+func (o OptNewsArticleExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNewsArticleExt) Reset() {
+	var v NewsArticleExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNewsArticleExt) SetTo(v NewsArticleExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNewsArticleExt) Get() (v NewsArticleExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNewsArticleExt) Or(d NewsArticleExt) NewsArticleExt {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -17961,6 +25819,74 @@ func (o OptNilCreatorScore) Or(d CreatorScore) CreatorScore {
 	return d
 }
 
+// NewOptNilDateTime returns new OptNilDateTime with value set to v.
+func NewOptNilDateTime(v time.Time) OptNilDateTime {
+	return OptNilDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilDateTime is optional nullable time.Time.
+type OptNilDateTime struct {
+	Value time.Time
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilDateTime was set.
+func (o OptNilDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilDateTime) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilDateTime) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilDateTime) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilDateTime) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilFloat64 returns new OptNilFloat64 with value set to v.
 func NewOptNilFloat64(v float64) OptNilFloat64 {
 	return OptNilFloat64{
@@ -18363,6 +26289,74 @@ func (o OptNilKeywordSegmentArray) Get() (v []KeywordSegment, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilKeywordSegmentArray) Or(d []KeywordSegment) []KeywordSegment {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilKnowledgePanel returns new OptNilKnowledgePanel with value set to v.
+func NewOptNilKnowledgePanel(v KnowledgePanel) OptNilKnowledgePanel {
+	return OptNilKnowledgePanel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilKnowledgePanel is optional nullable KnowledgePanel.
+type OptNilKnowledgePanel struct {
+	Value KnowledgePanel
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilKnowledgePanel was set.
+func (o OptNilKnowledgePanel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilKnowledgePanel) Reset() {
+	var v KnowledgePanel
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilKnowledgePanel) SetTo(v KnowledgePanel) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilKnowledgePanel) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilKnowledgePanel) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v KnowledgePanel
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilKnowledgePanel) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilKnowledgePanel) Get() (v KnowledgePanel, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilKnowledgePanel) Or(d KnowledgePanel) KnowledgePanel {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -19457,6 +27451,74 @@ func (o OptNilPgyTrafficSources) Or(d PgyTrafficSources) PgyTrafficSources {
 	return d
 }
 
+// NewOptNilPlaceHours returns new OptNilPlaceHours with value set to v.
+func NewOptNilPlaceHours(v PlaceHours) OptNilPlaceHours {
+	return OptNilPlaceHours{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilPlaceHours is optional nullable PlaceHours.
+type OptNilPlaceHours struct {
+	Value PlaceHours
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilPlaceHours was set.
+func (o OptNilPlaceHours) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilPlaceHours) Reset() {
+	var v PlaceHours
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilPlaceHours) SetTo(v PlaceHours) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilPlaceHours) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilPlaceHours) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v PlaceHours
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilPlaceHours) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilPlaceHours) Get() (v PlaceHours, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilPlaceHours) Or(d PlaceHours) PlaceHours {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilRateArray returns new OptNilRateArray with value set to v.
 func NewOptNilRateArray(v []Rate) OptNilRateArray {
 	return OptNilRateArray{
@@ -19593,6 +27655,74 @@ func (o OptNilSalesCategoryArray) Or(d []SalesCategory) []SalesCategory {
 	return d
 }
 
+// NewOptNilShopRatings returns new OptNilShopRatings with value set to v.
+func NewOptNilShopRatings(v ShopRatings) OptNilShopRatings {
+	return OptNilShopRatings{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilShopRatings is optional nullable ShopRatings.
+type OptNilShopRatings struct {
+	Value ShopRatings
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilShopRatings was set.
+func (o OptNilShopRatings) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilShopRatings) Reset() {
+	var v ShopRatings
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilShopRatings) SetTo(v ShopRatings) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilShopRatings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilShopRatings) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ShopRatings
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilShopRatings) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilShopRatings) Get() (v ShopRatings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilShopRatings) Or(d ShopRatings) ShopRatings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilShopRef returns new OptNilShopRef with value set to v.
 func NewOptNilShopRef(v ShopRef) OptNilShopRef {
 	return OptNilShopRef{
@@ -19655,6 +27785,210 @@ func (o OptNilShopRef) Get() (v ShopRef, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilShopRef) Or(d ShopRef) ShopRef {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSiteTrafficAudience returns new OptNilSiteTrafficAudience with value set to v.
+func NewOptNilSiteTrafficAudience(v SiteTrafficAudience) OptNilSiteTrafficAudience {
+	return OptNilSiteTrafficAudience{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSiteTrafficAudience is optional nullable SiteTrafficAudience.
+type OptNilSiteTrafficAudience struct {
+	Value SiteTrafficAudience
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSiteTrafficAudience was set.
+func (o OptNilSiteTrafficAudience) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSiteTrafficAudience) Reset() {
+	var v SiteTrafficAudience
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSiteTrafficAudience) SetTo(v SiteTrafficAudience) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSiteTrafficAudience) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSiteTrafficAudience) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SiteTrafficAudience
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSiteTrafficAudience) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSiteTrafficAudience) Get() (v SiteTrafficAudience, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSiteTrafficAudience) Or(d SiteTrafficAudience) SiteTrafficAudience {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSiteTrafficTopCountries returns new OptNilSiteTrafficTopCountries with value set to v.
+func NewOptNilSiteTrafficTopCountries(v SiteTrafficTopCountries) OptNilSiteTrafficTopCountries {
+	return OptNilSiteTrafficTopCountries{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSiteTrafficTopCountries is optional nullable SiteTrafficTopCountries.
+type OptNilSiteTrafficTopCountries struct {
+	Value SiteTrafficTopCountries
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSiteTrafficTopCountries was set.
+func (o OptNilSiteTrafficTopCountries) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSiteTrafficTopCountries) Reset() {
+	var v SiteTrafficTopCountries
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSiteTrafficTopCountries) SetTo(v SiteTrafficTopCountries) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSiteTrafficTopCountries) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSiteTrafficTopCountries) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SiteTrafficTopCountries
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSiteTrafficTopCountries) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSiteTrafficTopCountries) Get() (v SiteTrafficTopCountries, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSiteTrafficTopCountries) Or(d SiteTrafficTopCountries) SiteTrafficTopCountries {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSiteTrafficTrafficSources returns new OptNilSiteTrafficTrafficSources with value set to v.
+func NewOptNilSiteTrafficTrafficSources(v SiteTrafficTrafficSources) OptNilSiteTrafficTrafficSources {
+	return OptNilSiteTrafficTrafficSources{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSiteTrafficTrafficSources is optional nullable SiteTrafficTrafficSources.
+type OptNilSiteTrafficTrafficSources struct {
+	Value SiteTrafficTrafficSources
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSiteTrafficTrafficSources was set.
+func (o OptNilSiteTrafficTrafficSources) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSiteTrafficTrafficSources) Reset() {
+	var v SiteTrafficTrafficSources
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSiteTrafficTrafficSources) SetTo(v SiteTrafficTrafficSources) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSiteTrafficTrafficSources) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSiteTrafficTrafficSources) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SiteTrafficTrafficSources
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSiteTrafficTrafficSources) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSiteTrafficTrafficSources) Get() (v SiteTrafficTrafficSources, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSiteTrafficTrafficSources) Or(d SiteTrafficTrafficSources) SiteTrafficTrafficSources {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -19859,6 +28193,74 @@ func (o OptNilTopicMetrics) Get() (v TopicMetrics, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilTopicMetrics) Or(d TopicMetrics) TopicMetrics {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilURI returns new OptNilURI with value set to v.
+func NewOptNilURI(v url.URL) OptNilURI {
+	return OptNilURI{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilURI is optional nullable url.URL.
+type OptNilURI struct {
+	Value url.URL
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilURI was set.
+func (o OptNilURI) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilURI) Reset() {
+	var v url.URL
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilURI) SetTo(v url.URL) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilURI) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilURI) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v url.URL
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilURI) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilURI) Get() (v url.URL, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilURI) Or(d url.URL) url.URL {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -20345,6 +28747,52 @@ func (o OptPgyNoteExt) Or(d PgyNoteExt) PgyNoteExt {
 	return d
 }
 
+// NewOptPlaceExt returns new OptPlaceExt with value set to v.
+func NewOptPlaceExt(v PlaceExt) OptPlaceExt {
+	return OptPlaceExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPlaceExt is optional PlaceExt.
+type OptPlaceExt struct {
+	Value PlaceExt
+	Set   bool
+}
+
+// IsSet returns true if OptPlaceExt was set.
+func (o OptPlaceExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPlaceExt) Reset() {
+	var v PlaceExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPlaceExt) SetTo(v PlaceExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPlaceExt) Get() (v PlaceExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPlaceExt) Or(d PlaceExt) PlaceExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPostExt returns new OptPostExt with value set to v.
 func NewOptPostExt(v PostExt) OptPostExt {
 	return OptPostExt{
@@ -20483,6 +28931,98 @@ func (o OptProductExt) Or(d ProductExt) ProductExt {
 	return d
 }
 
+// NewOptProductMediaExt returns new OptProductMediaExt with value set to v.
+func NewOptProductMediaExt(v ProductMediaExt) OptProductMediaExt {
+	return OptProductMediaExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProductMediaExt is optional ProductMediaExt.
+type OptProductMediaExt struct {
+	Value ProductMediaExt
+	Set   bool
+}
+
+// IsSet returns true if OptProductMediaExt was set.
+func (o OptProductMediaExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProductMediaExt) Reset() {
+	var v ProductMediaExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProductMediaExt) SetTo(v ProductMediaExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProductMediaExt) Get() (v ProductMediaExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProductMediaExt) Or(d ProductMediaExt) ProductMediaExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptQueryEbayProductSoldRequestDays returns new OptQueryEbayProductSoldRequestDays with value set to v.
+func NewOptQueryEbayProductSoldRequestDays(v QueryEbayProductSoldRequestDays) OptQueryEbayProductSoldRequestDays {
+	return OptQueryEbayProductSoldRequestDays{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptQueryEbayProductSoldRequestDays is optional QueryEbayProductSoldRequestDays.
+type OptQueryEbayProductSoldRequestDays struct {
+	Value QueryEbayProductSoldRequestDays
+	Set   bool
+}
+
+// IsSet returns true if OptQueryEbayProductSoldRequestDays was set.
+func (o OptQueryEbayProductSoldRequestDays) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptQueryEbayProductSoldRequestDays) Reset() {
+	var v QueryEbayProductSoldRequestDays
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptQueryEbayProductSoldRequestDays) SetTo(v QueryEbayProductSoldRequestDays) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptQueryEbayProductSoldRequestDays) Get() (v QueryEbayProductSoldRequestDays, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptQueryEbayProductSoldRequestDays) Or(d QueryEbayProductSoldRequestDays) QueryEbayProductSoldRequestDays {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptRateType returns new OptRateType with value set to v.
 func NewOptRateType(v RateType) OptRateType {
 	return OptRateType{
@@ -20523,6 +29063,52 @@ func (o OptRateType) Get() (v RateType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptRateType) Or(d RateType) RateType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptReviewExt returns new OptReviewExt with value set to v.
+func NewOptReviewExt(v ReviewExt) OptReviewExt {
+	return OptReviewExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptReviewExt is optional ReviewExt.
+type OptReviewExt struct {
+	Value ReviewExt
+	Set   bool
+}
+
+// IsSet returns true if OptReviewExt was set.
+func (o OptReviewExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptReviewExt) Reset() {
+	var v ReviewExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptReviewExt) SetTo(v ReviewExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptReviewExt) Get() (v ReviewExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptReviewExt) Or(d ReviewExt) ReviewExt {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -20713,6 +29299,52 @@ func (o OptSearchAmazonProductsRequestSort) Or(d SearchAmazonProductsRequestSort
 	return d
 }
 
+// NewOptSearchBaijiahaoPostsRequestSort returns new OptSearchBaijiahaoPostsRequestSort with value set to v.
+func NewOptSearchBaijiahaoPostsRequestSort(v SearchBaijiahaoPostsRequestSort) OptSearchBaijiahaoPostsRequestSort {
+	return OptSearchBaijiahaoPostsRequestSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchBaijiahaoPostsRequestSort is optional SearchBaijiahaoPostsRequestSort.
+type OptSearchBaijiahaoPostsRequestSort struct {
+	Value SearchBaijiahaoPostsRequestSort
+	Set   bool
+}
+
+// IsSet returns true if OptSearchBaijiahaoPostsRequestSort was set.
+func (o OptSearchBaijiahaoPostsRequestSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchBaijiahaoPostsRequestSort) Reset() {
+	var v SearchBaijiahaoPostsRequestSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchBaijiahaoPostsRequestSort) SetTo(v SearchBaijiahaoPostsRequestSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchBaijiahaoPostsRequestSort) Get() (v SearchBaijiahaoPostsRequestSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchBaijiahaoPostsRequestSort) Or(d SearchBaijiahaoPostsRequestSort) SearchBaijiahaoPostsRequestSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSearchBilibiliVideosRequestSort returns new OptSearchBilibiliVideosRequestSort with value set to v.
 func NewOptSearchBilibiliVideosRequestSort(v SearchBilibiliVideosRequestSort) OptSearchBilibiliVideosRequestSort {
 	return OptSearchBilibiliVideosRequestSort{
@@ -20753,6 +29385,52 @@ func (o OptSearchBilibiliVideosRequestSort) Get() (v SearchBilibiliVideosRequest
 
 // Or returns value if set, or given parameter if does not.
 func (o OptSearchBilibiliVideosRequestSort) Or(d SearchBilibiliVideosRequestSort) SearchBilibiliVideosRequestSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchDongchediPostsRequestType returns new OptSearchDongchediPostsRequestType with value set to v.
+func NewOptSearchDongchediPostsRequestType(v SearchDongchediPostsRequestType) OptSearchDongchediPostsRequestType {
+	return OptSearchDongchediPostsRequestType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchDongchediPostsRequestType is optional SearchDongchediPostsRequestType.
+type OptSearchDongchediPostsRequestType struct {
+	Value SearchDongchediPostsRequestType
+	Set   bool
+}
+
+// IsSet returns true if OptSearchDongchediPostsRequestType was set.
+func (o OptSearchDongchediPostsRequestType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchDongchediPostsRequestType) Reset() {
+	var v SearchDongchediPostsRequestType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchDongchediPostsRequestType) SetTo(v SearchDongchediPostsRequestType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchDongchediPostsRequestType) Get() (v SearchDongchediPostsRequestType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchDongchediPostsRequestType) Or(d SearchDongchediPostsRequestType) SearchDongchediPostsRequestType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -20983,6 +29661,144 @@ func (o OptSearchDouyinXingtuCreatorsRequestSearchBy) Get() (v SearchDouyinXingt
 
 // Or returns value if set, or given parameter if does not.
 func (o OptSearchDouyinXingtuCreatorsRequestSearchBy) Or(d SearchDouyinXingtuCreatorsRequestSearchBy) SearchDouyinXingtuCreatorsRequestSearchBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchEbayProductsRequestCondition returns new OptSearchEbayProductsRequestCondition with value set to v.
+func NewOptSearchEbayProductsRequestCondition(v SearchEbayProductsRequestCondition) OptSearchEbayProductsRequestCondition {
+	return OptSearchEbayProductsRequestCondition{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchEbayProductsRequestCondition is optional SearchEbayProductsRequestCondition.
+type OptSearchEbayProductsRequestCondition struct {
+	Value SearchEbayProductsRequestCondition
+	Set   bool
+}
+
+// IsSet returns true if OptSearchEbayProductsRequestCondition was set.
+func (o OptSearchEbayProductsRequestCondition) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchEbayProductsRequestCondition) Reset() {
+	var v SearchEbayProductsRequestCondition
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchEbayProductsRequestCondition) SetTo(v SearchEbayProductsRequestCondition) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchEbayProductsRequestCondition) Get() (v SearchEbayProductsRequestCondition, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchEbayProductsRequestCondition) Or(d SearchEbayProductsRequestCondition) SearchEbayProductsRequestCondition {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchEbayProductsRequestDomain returns new OptSearchEbayProductsRequestDomain with value set to v.
+func NewOptSearchEbayProductsRequestDomain(v SearchEbayProductsRequestDomain) OptSearchEbayProductsRequestDomain {
+	return OptSearchEbayProductsRequestDomain{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchEbayProductsRequestDomain is optional SearchEbayProductsRequestDomain.
+type OptSearchEbayProductsRequestDomain struct {
+	Value SearchEbayProductsRequestDomain
+	Set   bool
+}
+
+// IsSet returns true if OptSearchEbayProductsRequestDomain was set.
+func (o OptSearchEbayProductsRequestDomain) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchEbayProductsRequestDomain) Reset() {
+	var v SearchEbayProductsRequestDomain
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchEbayProductsRequestDomain) SetTo(v SearchEbayProductsRequestDomain) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchEbayProductsRequestDomain) Get() (v SearchEbayProductsRequestDomain, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchEbayProductsRequestDomain) Or(d SearchEbayProductsRequestDomain) SearchEbayProductsRequestDomain {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchGooglePlayAppsRequestCountry returns new OptSearchGooglePlayAppsRequestCountry with value set to v.
+func NewOptSearchGooglePlayAppsRequestCountry(v SearchGooglePlayAppsRequestCountry) OptSearchGooglePlayAppsRequestCountry {
+	return OptSearchGooglePlayAppsRequestCountry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchGooglePlayAppsRequestCountry is optional SearchGooglePlayAppsRequestCountry.
+type OptSearchGooglePlayAppsRequestCountry struct {
+	Value SearchGooglePlayAppsRequestCountry
+	Set   bool
+}
+
+// IsSet returns true if OptSearchGooglePlayAppsRequestCountry was set.
+func (o OptSearchGooglePlayAppsRequestCountry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchGooglePlayAppsRequestCountry) Reset() {
+	var v SearchGooglePlayAppsRequestCountry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchGooglePlayAppsRequestCountry) SetTo(v SearchGooglePlayAppsRequestCountry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchGooglePlayAppsRequestCountry) Get() (v SearchGooglePlayAppsRequestCountry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchGooglePlayAppsRequestCountry) Or(d SearchGooglePlayAppsRequestCountry) SearchGooglePlayAppsRequestCountry {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -21265,6 +30081,144 @@ func (o OptSearchKuaishouVideosRequestSort) Or(d SearchKuaishouVideosRequestSort
 	return d
 }
 
+// NewOptSearchLinkedinJobsRequestPostedWithin returns new OptSearchLinkedinJobsRequestPostedWithin with value set to v.
+func NewOptSearchLinkedinJobsRequestPostedWithin(v SearchLinkedinJobsRequestPostedWithin) OptSearchLinkedinJobsRequestPostedWithin {
+	return OptSearchLinkedinJobsRequestPostedWithin{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchLinkedinJobsRequestPostedWithin is optional SearchLinkedinJobsRequestPostedWithin.
+type OptSearchLinkedinJobsRequestPostedWithin struct {
+	Value SearchLinkedinJobsRequestPostedWithin
+	Set   bool
+}
+
+// IsSet returns true if OptSearchLinkedinJobsRequestPostedWithin was set.
+func (o OptSearchLinkedinJobsRequestPostedWithin) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchLinkedinJobsRequestPostedWithin) Reset() {
+	var v SearchLinkedinJobsRequestPostedWithin
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchLinkedinJobsRequestPostedWithin) SetTo(v SearchLinkedinJobsRequestPostedWithin) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchLinkedinJobsRequestPostedWithin) Get() (v SearchLinkedinJobsRequestPostedWithin, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchLinkedinJobsRequestPostedWithin) Or(d SearchLinkedinJobsRequestPostedWithin) SearchLinkedinJobsRequestPostedWithin {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchLinkedinJobsRequestSort returns new OptSearchLinkedinJobsRequestSort with value set to v.
+func NewOptSearchLinkedinJobsRequestSort(v SearchLinkedinJobsRequestSort) OptSearchLinkedinJobsRequestSort {
+	return OptSearchLinkedinJobsRequestSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchLinkedinJobsRequestSort is optional SearchLinkedinJobsRequestSort.
+type OptSearchLinkedinJobsRequestSort struct {
+	Value SearchLinkedinJobsRequestSort
+	Set   bool
+}
+
+// IsSet returns true if OptSearchLinkedinJobsRequestSort was set.
+func (o OptSearchLinkedinJobsRequestSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchLinkedinJobsRequestSort) Reset() {
+	var v SearchLinkedinJobsRequestSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchLinkedinJobsRequestSort) SetTo(v SearchLinkedinJobsRequestSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchLinkedinJobsRequestSort) Get() (v SearchLinkedinJobsRequestSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchLinkedinJobsRequestSort) Or(d SearchLinkedinJobsRequestSort) SearchLinkedinJobsRequestSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchLinkedinPostsRequestPostedWithin returns new OptSearchLinkedinPostsRequestPostedWithin with value set to v.
+func NewOptSearchLinkedinPostsRequestPostedWithin(v SearchLinkedinPostsRequestPostedWithin) OptSearchLinkedinPostsRequestPostedWithin {
+	return OptSearchLinkedinPostsRequestPostedWithin{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchLinkedinPostsRequestPostedWithin is optional SearchLinkedinPostsRequestPostedWithin.
+type OptSearchLinkedinPostsRequestPostedWithin struct {
+	Value SearchLinkedinPostsRequestPostedWithin
+	Set   bool
+}
+
+// IsSet returns true if OptSearchLinkedinPostsRequestPostedWithin was set.
+func (o OptSearchLinkedinPostsRequestPostedWithin) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchLinkedinPostsRequestPostedWithin) Reset() {
+	var v SearchLinkedinPostsRequestPostedWithin
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchLinkedinPostsRequestPostedWithin) SetTo(v SearchLinkedinPostsRequestPostedWithin) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchLinkedinPostsRequestPostedWithin) Get() (v SearchLinkedinPostsRequestPostedWithin, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchLinkedinPostsRequestPostedWithin) Or(d SearchLinkedinPostsRequestPostedWithin) SearchLinkedinPostsRequestPostedWithin {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSearchMetaAdsRequestMedia returns new OptSearchMetaAdsRequestMedia with value set to v.
 func NewOptSearchMetaAdsRequestMedia(v SearchMetaAdsRequestMedia) OptSearchMetaAdsRequestMedia {
 	return OptSearchMetaAdsRequestMedia{
@@ -21403,6 +30357,190 @@ func (o OptSearchMetaAdsRequestStatus) Or(d SearchMetaAdsRequestStatus) SearchMe
 	return d
 }
 
+// NewOptSearchNewsArticlesRequestCategory returns new OptSearchNewsArticlesRequestCategory with value set to v.
+func NewOptSearchNewsArticlesRequestCategory(v SearchNewsArticlesRequestCategory) OptSearchNewsArticlesRequestCategory {
+	return OptSearchNewsArticlesRequestCategory{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchNewsArticlesRequestCategory is optional SearchNewsArticlesRequestCategory.
+type OptSearchNewsArticlesRequestCategory struct {
+	Value SearchNewsArticlesRequestCategory
+	Set   bool
+}
+
+// IsSet returns true if OptSearchNewsArticlesRequestCategory was set.
+func (o OptSearchNewsArticlesRequestCategory) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchNewsArticlesRequestCategory) Reset() {
+	var v SearchNewsArticlesRequestCategory
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchNewsArticlesRequestCategory) SetTo(v SearchNewsArticlesRequestCategory) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchNewsArticlesRequestCategory) Get() (v SearchNewsArticlesRequestCategory, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchNewsArticlesRequestCategory) Or(d SearchNewsArticlesRequestCategory) SearchNewsArticlesRequestCategory {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchPipixiaPostsRequestType returns new OptSearchPipixiaPostsRequestType with value set to v.
+func NewOptSearchPipixiaPostsRequestType(v SearchPipixiaPostsRequestType) OptSearchPipixiaPostsRequestType {
+	return OptSearchPipixiaPostsRequestType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchPipixiaPostsRequestType is optional SearchPipixiaPostsRequestType.
+type OptSearchPipixiaPostsRequestType struct {
+	Value SearchPipixiaPostsRequestType
+	Set   bool
+}
+
+// IsSet returns true if OptSearchPipixiaPostsRequestType was set.
+func (o OptSearchPipixiaPostsRequestType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchPipixiaPostsRequestType) Reset() {
+	var v SearchPipixiaPostsRequestType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchPipixiaPostsRequestType) SetTo(v SearchPipixiaPostsRequestType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchPipixiaPostsRequestType) Get() (v SearchPipixiaPostsRequestType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchPipixiaPostsRequestType) Or(d SearchPipixiaPostsRequestType) SearchPipixiaPostsRequestType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchQuoraAnswersRequestDateRange returns new OptSearchQuoraAnswersRequestDateRange with value set to v.
+func NewOptSearchQuoraAnswersRequestDateRange(v SearchQuoraAnswersRequestDateRange) OptSearchQuoraAnswersRequestDateRange {
+	return OptSearchQuoraAnswersRequestDateRange{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchQuoraAnswersRequestDateRange is optional SearchQuoraAnswersRequestDateRange.
+type OptSearchQuoraAnswersRequestDateRange struct {
+	Value SearchQuoraAnswersRequestDateRange
+	Set   bool
+}
+
+// IsSet returns true if OptSearchQuoraAnswersRequestDateRange was set.
+func (o OptSearchQuoraAnswersRequestDateRange) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchQuoraAnswersRequestDateRange) Reset() {
+	var v SearchQuoraAnswersRequestDateRange
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchQuoraAnswersRequestDateRange) SetTo(v SearchQuoraAnswersRequestDateRange) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchQuoraAnswersRequestDateRange) Get() (v SearchQuoraAnswersRequestDateRange, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchQuoraAnswersRequestDateRange) Or(d SearchQuoraAnswersRequestDateRange) SearchQuoraAnswersRequestDateRange {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchQuoraQuestionsRequestDateRange returns new OptSearchQuoraQuestionsRequestDateRange with value set to v.
+func NewOptSearchQuoraQuestionsRequestDateRange(v SearchQuoraQuestionsRequestDateRange) OptSearchQuoraQuestionsRequestDateRange {
+	return OptSearchQuoraQuestionsRequestDateRange{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchQuoraQuestionsRequestDateRange is optional SearchQuoraQuestionsRequestDateRange.
+type OptSearchQuoraQuestionsRequestDateRange struct {
+	Value SearchQuoraQuestionsRequestDateRange
+	Set   bool
+}
+
+// IsSet returns true if OptSearchQuoraQuestionsRequestDateRange was set.
+func (o OptSearchQuoraQuestionsRequestDateRange) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchQuoraQuestionsRequestDateRange) Reset() {
+	var v SearchQuoraQuestionsRequestDateRange
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchQuoraQuestionsRequestDateRange) SetTo(v SearchQuoraQuestionsRequestDateRange) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchQuoraQuestionsRequestDateRange) Get() (v SearchQuoraQuestionsRequestDateRange, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchQuoraQuestionsRequestDateRange) Or(d SearchQuoraQuestionsRequestDateRange) SearchQuoraQuestionsRequestDateRange {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSearchRedditPostsRequestPublishedWithin returns new OptSearchRedditPostsRequestPublishedWithin with value set to v.
 func NewOptSearchRedditPostsRequestPublishedWithin(v SearchRedditPostsRequestPublishedWithin) OptSearchRedditPostsRequestPublishedWithin {
 	return OptSearchRedditPostsRequestPublishedWithin{
@@ -21489,6 +30627,98 @@ func (o OptSearchRedditPostsRequestSort) Get() (v SearchRedditPostsRequestSort, 
 
 // Or returns value if set, or given parameter if does not.
 func (o OptSearchRedditPostsRequestSort) Or(d SearchRedditPostsRequestSort) SearchRedditPostsRequestSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchShopeeProductsRequestCountry returns new OptSearchShopeeProductsRequestCountry with value set to v.
+func NewOptSearchShopeeProductsRequestCountry(v SearchShopeeProductsRequestCountry) OptSearchShopeeProductsRequestCountry {
+	return OptSearchShopeeProductsRequestCountry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchShopeeProductsRequestCountry is optional SearchShopeeProductsRequestCountry.
+type OptSearchShopeeProductsRequestCountry struct {
+	Value SearchShopeeProductsRequestCountry
+	Set   bool
+}
+
+// IsSet returns true if OptSearchShopeeProductsRequestCountry was set.
+func (o OptSearchShopeeProductsRequestCountry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchShopeeProductsRequestCountry) Reset() {
+	var v SearchShopeeProductsRequestCountry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchShopeeProductsRequestCountry) SetTo(v SearchShopeeProductsRequestCountry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchShopeeProductsRequestCountry) Get() (v SearchShopeeProductsRequestCountry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchShopeeProductsRequestCountry) Or(d SearchShopeeProductsRequestCountry) SearchShopeeProductsRequestCountry {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSearchShopeeProductsRequestSort returns new OptSearchShopeeProductsRequestSort with value set to v.
+func NewOptSearchShopeeProductsRequestSort(v SearchShopeeProductsRequestSort) OptSearchShopeeProductsRequestSort {
+	return OptSearchShopeeProductsRequestSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchShopeeProductsRequestSort is optional SearchShopeeProductsRequestSort.
+type OptSearchShopeeProductsRequestSort struct {
+	Value SearchShopeeProductsRequestSort
+	Set   bool
+}
+
+// IsSet returns true if OptSearchShopeeProductsRequestSort was set.
+func (o OptSearchShopeeProductsRequestSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchShopeeProductsRequestSort) Reset() {
+	var v SearchShopeeProductsRequestSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchShopeeProductsRequestSort) SetTo(v SearchShopeeProductsRequestSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchShopeeProductsRequestSort) Get() (v SearchShopeeProductsRequestSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchShopeeProductsRequestSort) Or(d SearchShopeeProductsRequestSort) SearchShopeeProductsRequestSort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22507,6 +31737,52 @@ func (o OptSearchXiaohongshuPgyCreatorsRequestType) Or(d SearchXiaohongshuPgyCre
 	return d
 }
 
+// NewOptSearchYichePostsRequestType returns new OptSearchYichePostsRequestType with value set to v.
+func NewOptSearchYichePostsRequestType(v SearchYichePostsRequestType) OptSearchYichePostsRequestType {
+	return OptSearchYichePostsRequestType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSearchYichePostsRequestType is optional SearchYichePostsRequestType.
+type OptSearchYichePostsRequestType struct {
+	Value SearchYichePostsRequestType
+	Set   bool
+}
+
+// IsSet returns true if OptSearchYichePostsRequestType was set.
+func (o OptSearchYichePostsRequestType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSearchYichePostsRequestType) Reset() {
+	var v SearchYichePostsRequestType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSearchYichePostsRequestType) SetTo(v SearchYichePostsRequestType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSearchYichePostsRequestType) Get() (v SearchYichePostsRequestType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSearchYichePostsRequestType) Or(d SearchYichePostsRequestType) SearchYichePostsRequestType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSearchYoutubeVideosRequestSort returns new OptSearchYoutubeVideosRequestSort with value set to v.
 func NewOptSearchYoutubeVideosRequestSort(v SearchYoutubeVideosRequestSort) OptSearchYoutubeVideosRequestSort {
 	return OptSearchYoutubeVideosRequestSort{
@@ -22645,6 +31921,190 @@ func (o OptSearchZhihuPostsRequestType) Or(d SearchZhihuPostsRequestType) Search
 	return d
 }
 
+// NewOptSerpAdPosition returns new OptSerpAdPosition with value set to v.
+func NewOptSerpAdPosition(v SerpAdPosition) OptSerpAdPosition {
+	return OptSerpAdPosition{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSerpAdPosition is optional SerpAdPosition.
+type OptSerpAdPosition struct {
+	Value SerpAdPosition
+	Set   bool
+}
+
+// IsSet returns true if OptSerpAdPosition was set.
+func (o OptSerpAdPosition) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSerpAdPosition) Reset() {
+	var v SerpAdPosition
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSerpAdPosition) SetTo(v SerpAdPosition) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSerpAdPosition) Get() (v SerpAdPosition, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSerpAdPosition) Or(d SerpAdPosition) SerpAdPosition {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSerpExt returns new OptSerpExt with value set to v.
+func NewOptSerpExt(v SerpExt) OptSerpExt {
+	return OptSerpExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSerpExt is optional SerpExt.
+type OptSerpExt struct {
+	Value SerpExt
+	Set   bool
+}
+
+// IsSet returns true if OptSerpExt was set.
+func (o OptSerpExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSerpExt) Reset() {
+	var v SerpExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSerpExt) SetTo(v SerpExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSerpExt) Get() (v SerpExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSerpExt) Or(d SerpExt) SerpExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptShopExt returns new OptShopExt with value set to v.
+func NewOptShopExt(v ShopExt) OptShopExt {
+	return OptShopExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptShopExt is optional ShopExt.
+type OptShopExt struct {
+	Value ShopExt
+	Set   bool
+}
+
+// IsSet returns true if OptShopExt was set.
+func (o OptShopExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptShopExt) Reset() {
+	var v ShopExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptShopExt) SetTo(v ShopExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptShopExt) Get() (v ShopExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptShopExt) Or(d ShopExt) ShopExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteTrafficExt returns new OptSiteTrafficExt with value set to v.
+func NewOptSiteTrafficExt(v SiteTrafficExt) OptSiteTrafficExt {
+	return OptSiteTrafficExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteTrafficExt is optional SiteTrafficExt.
+type OptSiteTrafficExt struct {
+	Value SiteTrafficExt
+	Set   bool
+}
+
+// IsSet returns true if OptSiteTrafficExt was set.
+func (o OptSiteTrafficExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteTrafficExt) Reset() {
+	var v SiteTrafficExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteTrafficExt) SetTo(v SiteTrafficExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteTrafficExt) Get() (v SiteTrafficExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteTrafficExt) Or(d SiteTrafficExt) SiteTrafficExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -22731,6 +32191,98 @@ func (o OptTopicExt) Get() (v TopicExt, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptTopicExt) Or(d TopicExt) TopicExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTranscriptExt returns new OptTranscriptExt with value set to v.
+func NewOptTranscriptExt(v TranscriptExt) OptTranscriptExt {
+	return OptTranscriptExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTranscriptExt is optional TranscriptExt.
+type OptTranscriptExt struct {
+	Value TranscriptExt
+	Set   bool
+}
+
+// IsSet returns true if OptTranscriptExt was set.
+func (o OptTranscriptExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTranscriptExt) Reset() {
+	var v TranscriptExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTranscriptExt) SetTo(v TranscriptExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTranscriptExt) Get() (v TranscriptExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTranscriptExt) Or(d TranscriptExt) TranscriptExt {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTrendExt returns new OptTrendExt with value set to v.
+func NewOptTrendExt(v TrendExt) OptTrendExt {
+	return OptTrendExt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTrendExt is optional TrendExt.
+type OptTrendExt struct {
+	Value TrendExt
+	Set   bool
+}
+
+// IsSet returns true if OptTrendExt was set.
+func (o OptTrendExt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTrendExt) Reset() {
+	var v TrendExt
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTrendExt) SetTo(v TrendExt) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTrendExt) Get() (v TrendExt, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTrendExt) Or(d TrendExt) TrendExt {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -25879,6 +35431,326 @@ func (s *PgyTrafficSources) SetReads(val OptNilPgySourceShares) {
 	s.Reads = val
 }
 
+// Ref: #/components/schemas/Place
+type Place struct {
+	// Place or listing identifier on the platform.
+	ID OptString `json:"id"`
+	// Place or business name.
+	Name OptString `json:"name"`
+	// Listing URL on the platform.
+	URL OptNilURI `json:"url"`
+	// Primary category assigned by the platform.
+	Category OptNilString `json:"category"`
+	// All categories assigned by the platform.
+	Categories OptNilStringArray `json:"categories"`
+	// Street or location address.
+	Address OptNilString `json:"address"`
+	// Contact phone number.
+	Phone OptNilString `json:"phone"`
+	// Official website URL.
+	Website OptNilURI `json:"website"`
+	// Average rating score (typically 1 to 5, or platform scale).
+	Rating OptNilFloat64 `json:"rating"`
+	// Total number of reviews.
+	Reviews OptNilInt64 `json:"reviews"`
+	// Price tier indicator (for example "$$"), if shown.
+	PriceLevel OptNilString `json:"price_level"`
+	// Geographic latitude.
+	Latitude OptNilFloat64 `json:"latitude"`
+	// Geographic longitude.
+	Longitude OptNilFloat64 `json:"longitude"`
+	// Opening hours by weekday, as formatted by the platform.
+	Hours OptNilPlaceHours `json:"hours"`
+	// Current open or closed status reported at fetch time.
+	OpenState OptNilString `json:"open_state"`
+	// Short description of the place or listing.
+	Description OptNilString `json:"description"`
+	// Primary photo URL.
+	ThumbnailURL OptNilURI `json:"thumbnail_url"`
+	// 1-based position in search or ranking results.
+	Rank OptNilInt64 `json:"rank"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptPlaceExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *Place) GetID() OptString {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *Place) GetName() OptString {
+	return s.Name
+}
+
+// GetURL returns the value of URL.
+func (s *Place) GetURL() OptNilURI {
+	return s.URL
+}
+
+// GetCategory returns the value of Category.
+func (s *Place) GetCategory() OptNilString {
+	return s.Category
+}
+
+// GetCategories returns the value of Categories.
+func (s *Place) GetCategories() OptNilStringArray {
+	return s.Categories
+}
+
+// GetAddress returns the value of Address.
+func (s *Place) GetAddress() OptNilString {
+	return s.Address
+}
+
+// GetPhone returns the value of Phone.
+func (s *Place) GetPhone() OptNilString {
+	return s.Phone
+}
+
+// GetWebsite returns the value of Website.
+func (s *Place) GetWebsite() OptNilURI {
+	return s.Website
+}
+
+// GetRating returns the value of Rating.
+func (s *Place) GetRating() OptNilFloat64 {
+	return s.Rating
+}
+
+// GetReviews returns the value of Reviews.
+func (s *Place) GetReviews() OptNilInt64 {
+	return s.Reviews
+}
+
+// GetPriceLevel returns the value of PriceLevel.
+func (s *Place) GetPriceLevel() OptNilString {
+	return s.PriceLevel
+}
+
+// GetLatitude returns the value of Latitude.
+func (s *Place) GetLatitude() OptNilFloat64 {
+	return s.Latitude
+}
+
+// GetLongitude returns the value of Longitude.
+func (s *Place) GetLongitude() OptNilFloat64 {
+	return s.Longitude
+}
+
+// GetHours returns the value of Hours.
+func (s *Place) GetHours() OptNilPlaceHours {
+	return s.Hours
+}
+
+// GetOpenState returns the value of OpenState.
+func (s *Place) GetOpenState() OptNilString {
+	return s.OpenState
+}
+
+// GetDescription returns the value of Description.
+func (s *Place) GetDescription() OptNilString {
+	return s.Description
+}
+
+// GetThumbnailURL returns the value of ThumbnailURL.
+func (s *Place) GetThumbnailURL() OptNilURI {
+	return s.ThumbnailURL
+}
+
+// GetRank returns the value of Rank.
+func (s *Place) GetRank() OptNilInt64 {
+	return s.Rank
+}
+
+// GetExt returns the value of Ext.
+func (s *Place) GetExt() OptPlaceExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *Place) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *Place) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetURL sets the value of URL.
+func (s *Place) SetURL(val OptNilURI) {
+	s.URL = val
+}
+
+// SetCategory sets the value of Category.
+func (s *Place) SetCategory(val OptNilString) {
+	s.Category = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *Place) SetCategories(val OptNilStringArray) {
+	s.Categories = val
+}
+
+// SetAddress sets the value of Address.
+func (s *Place) SetAddress(val OptNilString) {
+	s.Address = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *Place) SetPhone(val OptNilString) {
+	s.Phone = val
+}
+
+// SetWebsite sets the value of Website.
+func (s *Place) SetWebsite(val OptNilURI) {
+	s.Website = val
+}
+
+// SetRating sets the value of Rating.
+func (s *Place) SetRating(val OptNilFloat64) {
+	s.Rating = val
+}
+
+// SetReviews sets the value of Reviews.
+func (s *Place) SetReviews(val OptNilInt64) {
+	s.Reviews = val
+}
+
+// SetPriceLevel sets the value of PriceLevel.
+func (s *Place) SetPriceLevel(val OptNilString) {
+	s.PriceLevel = val
+}
+
+// SetLatitude sets the value of Latitude.
+func (s *Place) SetLatitude(val OptNilFloat64) {
+	s.Latitude = val
+}
+
+// SetLongitude sets the value of Longitude.
+func (s *Place) SetLongitude(val OptNilFloat64) {
+	s.Longitude = val
+}
+
+// SetHours sets the value of Hours.
+func (s *Place) SetHours(val OptNilPlaceHours) {
+	s.Hours = val
+}
+
+// SetOpenState sets the value of OpenState.
+func (s *Place) SetOpenState(val OptNilString) {
+	s.OpenState = val
+}
+
+// SetDescription sets the value of Description.
+func (s *Place) SetDescription(val OptNilString) {
+	s.Description = val
+}
+
+// SetThumbnailURL sets the value of ThumbnailURL.
+func (s *Place) SetThumbnailURL(val OptNilURI) {
+	s.ThumbnailURL = val
+}
+
+// SetRank sets the value of Rank.
+func (s *Place) SetRank(val OptNilInt64) {
+	s.Rank = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Place) SetExt(val OptPlaceExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type PlaceExt map[string]jx.Raw
+
+func (s *PlaceExt) init() PlaceExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Opening hours by weekday, as formatted by the platform.
+type PlaceHours map[string]jx.Raw
+
+func (s *PlaceHours) init() PlaceHours {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/PlacePageResponse
+type PlacePageResponse struct {
+	Items      []Place              `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *PlacePageResponse) GetItems() []Place {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *PlacePageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *PlacePageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *PlacePageResponse) SetItems(val []Place) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *PlacePageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *PlacePageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/PlaceResponse
+type PlaceResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilPlace       `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *PlaceResponse) GetItem() NilPlace {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *PlaceResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *PlaceResponse) SetItem(val NilPlace) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *PlaceResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
 // Ref: #/components/schemas/Post
 type Post struct {
 	// Post ID on the platform.
@@ -26374,6 +36246,85 @@ func (s *ProductListResponse) SetMeta(val ResultMetadata) {
 	s.Meta = val
 }
 
+// Ref: #/components/schemas/ProductMedia
+type ProductMedia struct {
+	// Product identifier on the platform.
+	ProductID OptString `json:"product_id"`
+	// Product description image URLs in display order.
+	Images []string `json:"images"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptProductMediaExt `json:"ext"`
+}
+
+// GetProductID returns the value of ProductID.
+func (s *ProductMedia) GetProductID() OptString {
+	return s.ProductID
+}
+
+// GetImages returns the value of Images.
+func (s *ProductMedia) GetImages() []string {
+	return s.Images
+}
+
+// GetExt returns the value of Ext.
+func (s *ProductMedia) GetExt() OptProductMediaExt {
+	return s.Ext
+}
+
+// SetProductID sets the value of ProductID.
+func (s *ProductMedia) SetProductID(val OptString) {
+	s.ProductID = val
+}
+
+// SetImages sets the value of Images.
+func (s *ProductMedia) SetImages(val []string) {
+	s.Images = val
+}
+
+// SetExt sets the value of Ext.
+func (s *ProductMedia) SetExt(val OptProductMediaExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type ProductMediaExt map[string]jx.Raw
+
+func (s *ProductMediaExt) init() ProductMediaExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/ProductMediaResponse
+type ProductMediaResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilProductMedia `json:"item"`
+	Meta ResultMetadata  `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *ProductMediaResponse) GetItem() NilProductMedia {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *ProductMediaResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *ProductMediaResponse) SetItem(val NilProductMedia) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *ProductMediaResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
 // Ref: #/components/schemas/ProductPageResponse
 type ProductPageResponse struct {
 	Items      []Product            `json:"items"`
@@ -26436,6 +36387,285 @@ func (s *ProductResponse) SetItem(val NilProduct) {
 // SetMeta sets the value of Meta.
 func (s *ProductResponse) SetMeta(val ResultMetadata) {
 	s.Meta = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchBaiduAnswersRequest
+type QueryAiSearchBaiduAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchBaiduAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchBaiduAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchBaiduAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchBaiduAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchBaiduAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchBaiduAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchDeepseekAnswersRequest
+type QueryAiSearchDeepseekAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchDeepseekAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchDeepseekAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchDeepseekAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchDeepseekAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchDeepseekAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchDeepseekAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchDoubaoAnswersRequest
+type QueryAiSearchDoubaoAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchDoubaoAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchDoubaoAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchDoubaoAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchDoubaoAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchDoubaoAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchDoubaoAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchKimiAnswersRequest
+type QueryAiSearchKimiAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchKimiAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchKimiAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchKimiAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchKimiAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchKimiAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchKimiAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchQwenAnswersRequest
+type QueryAiSearchQwenAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchQwenAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchQwenAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchQwenAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchQwenAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchQwenAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchQwenAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchQwenProductsRequest
+type QueryAiSearchQwenProductsRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchQwenProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *QueryAiSearchQwenProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchQwenProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchQwenProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchQwenProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *QueryAiSearchQwenProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchQwenProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchQwenProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryAiSearchYuanbaoAnswersRequest
+type QueryAiSearchYuanbaoAnswersRequest struct {
+	// Question or search prompt sent to the assistant (up to 200 characters).
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryAiSearchYuanbaoAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *QueryAiSearchYuanbaoAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryAiSearchYuanbaoAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryAiSearchYuanbaoAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *QueryAiSearchYuanbaoAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryAiSearchYuanbaoAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
 }
 
 // Ref: #/components/schemas/QueryDouyinIndexKeywordsHistoryRequest
@@ -26632,6 +36862,132 @@ func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetView(val OptView) {
 // SetFields sets the value of Fields.
 func (s *QueryDouyinIndexKeywordsHistoryRequest1) SetFields(val Fields) {
 	s.Fields = val
+}
+
+// Ref: #/components/schemas/QueryEbayProductSoldRequest
+type QueryEbayProductSoldRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// How many days back to look: 30 (the default) or 7, 14, 60, 90.
+	Days OptQueryEbayProductSoldRequestDays `json:"days"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *QueryEbayProductSoldRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetDays returns the value of Days.
+func (s *QueryEbayProductSoldRequest) GetDays() OptQueryEbayProductSoldRequestDays {
+	return s.Days
+}
+
+// GetCursor returns the value of Cursor.
+func (s *QueryEbayProductSoldRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *QueryEbayProductSoldRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *QueryEbayProductSoldRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *QueryEbayProductSoldRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetDays sets the value of Days.
+func (s *QueryEbayProductSoldRequest) SetDays(val OptQueryEbayProductSoldRequestDays) {
+	s.Days = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *QueryEbayProductSoldRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *QueryEbayProductSoldRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *QueryEbayProductSoldRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// How many days back to look: 30 (the default) or 7, 14, 60, 90.
+type QueryEbayProductSoldRequestDays string
+
+const (
+	QueryEbayProductSoldRequestDays30 QueryEbayProductSoldRequestDays = "30"
+	QueryEbayProductSoldRequestDays7  QueryEbayProductSoldRequestDays = "7"
+	QueryEbayProductSoldRequestDays14 QueryEbayProductSoldRequestDays = "14"
+	QueryEbayProductSoldRequestDays60 QueryEbayProductSoldRequestDays = "60"
+	QueryEbayProductSoldRequestDays90 QueryEbayProductSoldRequestDays = "90"
+)
+
+// AllValues returns all QueryEbayProductSoldRequestDays values.
+func (QueryEbayProductSoldRequestDays) AllValues() []QueryEbayProductSoldRequestDays {
+	return []QueryEbayProductSoldRequestDays{
+		QueryEbayProductSoldRequestDays30,
+		QueryEbayProductSoldRequestDays7,
+		QueryEbayProductSoldRequestDays14,
+		QueryEbayProductSoldRequestDays60,
+		QueryEbayProductSoldRequestDays90,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s QueryEbayProductSoldRequestDays) MarshalText() ([]byte, error) {
+	switch s {
+	case QueryEbayProductSoldRequestDays30:
+		return []byte(s), nil
+	case QueryEbayProductSoldRequestDays7:
+		return []byte(s), nil
+	case QueryEbayProductSoldRequestDays14:
+		return []byte(s), nil
+	case QueryEbayProductSoldRequestDays60:
+		return []byte(s), nil
+	case QueryEbayProductSoldRequestDays90:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *QueryEbayProductSoldRequestDays) UnmarshalText(data []byte) error {
+	switch QueryEbayProductSoldRequestDays(data) {
+	case QueryEbayProductSoldRequestDays30:
+		*s = QueryEbayProductSoldRequestDays30
+		return nil
+	case QueryEbayProductSoldRequestDays7:
+		*s = QueryEbayProductSoldRequestDays7
+		return nil
+	case QueryEbayProductSoldRequestDays14:
+		*s = QueryEbayProductSoldRequestDays14
+		return nil
+	case QueryEbayProductSoldRequestDays60:
+		*s = QueryEbayProductSoldRequestDays60
+		return nil
+	case QueryEbayProductSoldRequestDays90:
+		*s = QueryEbayProductSoldRequestDays90
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/Rate
@@ -27204,6 +37560,8 @@ type Review struct {
 	Likes OptNilInt64 `json:"likes"`
 	// Whether the shop marks it as a verified purchase.
 	VerifiedPurchase OptNilBool `json:"verified_purchase"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptReviewExt `json:"ext"`
 }
 
 // GetID returns the value of ID.
@@ -27261,6 +37619,11 @@ func (s *Review) GetVerifiedPurchase() OptNilBool {
 	return s.VerifiedPurchase
 }
 
+// GetExt returns the value of Ext.
+func (s *Review) GetExt() OptReviewExt {
+	return s.Ext
+}
+
 // SetID sets the value of ID.
 func (s *Review) SetID(val OptString) {
 	s.ID = val
@@ -27316,6 +37679,23 @@ func (s *Review) SetVerifiedPurchase(val OptNilBool) {
 	s.VerifiedPurchase = val
 }
 
+// SetExt sets the value of Ext.
+func (s *Review) SetExt(val OptReviewExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type ReviewExt map[string]jx.Raw
+
+func (s *ReviewExt) init() ReviewExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
 // Ref: #/components/schemas/ReviewPageResponse
 type ReviewPageResponse struct {
 	Items      []Review             `json:"items"`
@@ -27350,6 +37730,33 @@ func (s *ReviewPageResponse) SetPagination(val DataCursorPagination) {
 
 // SetMeta sets the value of Meta.
 func (s *ReviewPageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/ReviewResponse
+type ReviewResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilReview      `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *ReviewResponse) GetItem() NilReview {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *ReviewResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *ReviewResponse) SetItem(val NilReview) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *ReviewResponse) SetMeta(val ResultMetadata) {
 	s.Meta = val
 }
 
@@ -27465,6 +37872,57 @@ func (s *SavedRequestResultResult) init() SavedRequestResultResult {
 		*s = m
 	}
 	return m
+}
+
+// Ref: #/components/schemas/SearchAirbnbListingsRequest
+type SearchAirbnbListingsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchAirbnbListingsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchAirbnbListingsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchAirbnbListingsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchAirbnbListingsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchAirbnbListingsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchAirbnbListingsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchAirbnbListingsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchAirbnbListingsRequest) SetFields(val Fields) {
+	s.Fields = val
 }
 
 // Ref: #/components/schemas/SearchAlibaba1688ProductsRequest
@@ -28074,6 +38532,213 @@ func (s *SearchAmazonProductsRequestSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SearchAutohomeArticlesRequest
+type SearchAutohomeArticlesRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchAutohomeArticlesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchAutohomeArticlesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchAutohomeArticlesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchAutohomeArticlesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchAutohomeArticlesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchAutohomeArticlesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchAutohomeArticlesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchAutohomeArticlesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchBaijiahaoPostsRequest
+type SearchBaijiahaoPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Order: most relevant (the default) or newest first.
+	Sort OptSearchBaijiahaoPostsRequestSort `json:"sort"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchBaijiahaoPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetSort returns the value of Sort.
+func (s *SearchBaijiahaoPostsRequest) GetSort() OptSearchBaijiahaoPostsRequestSort {
+	return s.Sort
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchBaijiahaoPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchBaijiahaoPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchBaijiahaoPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchBaijiahaoPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetSort sets the value of Sort.
+func (s *SearchBaijiahaoPostsRequest) SetSort(val OptSearchBaijiahaoPostsRequestSort) {
+	s.Sort = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchBaijiahaoPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchBaijiahaoPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchBaijiahaoPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Order: most relevant (the default) or newest first.
+type SearchBaijiahaoPostsRequestSort string
+
+const (
+	SearchBaijiahaoPostsRequestSortRelevance SearchBaijiahaoPostsRequestSort = "relevance"
+	SearchBaijiahaoPostsRequestSortLatest    SearchBaijiahaoPostsRequestSort = "latest"
+)
+
+// AllValues returns all SearchBaijiahaoPostsRequestSort values.
+func (SearchBaijiahaoPostsRequestSort) AllValues() []SearchBaijiahaoPostsRequestSort {
+	return []SearchBaijiahaoPostsRequestSort{
+		SearchBaijiahaoPostsRequestSortRelevance,
+		SearchBaijiahaoPostsRequestSortLatest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchBaijiahaoPostsRequestSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchBaijiahaoPostsRequestSortRelevance:
+		return []byte(s), nil
+	case SearchBaijiahaoPostsRequestSortLatest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchBaijiahaoPostsRequestSort) UnmarshalText(data []byte) error {
+	switch SearchBaijiahaoPostsRequestSort(data) {
+	case SearchBaijiahaoPostsRequestSortRelevance:
+		*s = SearchBaijiahaoPostsRequestSortRelevance
+		return nil
+	case SearchBaijiahaoPostsRequestSortLatest:
+		*s = SearchBaijiahaoPostsRequestSortLatest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchBaijiahaoUsersRequest
+type SearchBaijiahaoUsersRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchBaijiahaoUsersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchBaijiahaoUsersRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchBaijiahaoUsersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchBaijiahaoUsersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchBaijiahaoUsersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchBaijiahaoUsersRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchBaijiahaoUsersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchBaijiahaoUsersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // Ref: #/components/schemas/SearchBilibiliVideosRequest
 type SearchBilibiliVideosRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -28234,6 +38899,264 @@ func (s *SearchBlueskyUsersRequest) SetView(val OptView) {
 
 // SetFields sets the value of Fields.
 func (s *SearchBlueskyUsersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchBookingHotelsRequest
+type SearchBookingHotelsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchBookingHotelsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchBookingHotelsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchBookingHotelsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchBookingHotelsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchBookingHotelsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchBookingHotelsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchBookingHotelsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchBookingHotelsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchDailymotionVideosRequest
+type SearchDailymotionVideosRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchDailymotionVideosRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchDailymotionVideosRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchDailymotionVideosRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchDailymotionVideosRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchDailymotionVideosRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchDailymotionVideosRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchDailymotionVideosRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchDailymotionVideosRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchDongchediPostsRequest
+type SearchDongchediPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// What to search: everything (the default) or videos only.
+	Type OptSearchDongchediPostsRequestType `json:"type"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchDongchediPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetType returns the value of Type.
+func (s *SearchDongchediPostsRequest) GetType() OptSearchDongchediPostsRequestType {
+	return s.Type
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchDongchediPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchDongchediPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchDongchediPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchDongchediPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetType sets the value of Type.
+func (s *SearchDongchediPostsRequest) SetType(val OptSearchDongchediPostsRequestType) {
+	s.Type = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchDongchediPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchDongchediPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchDongchediPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// What to search: everything (the default) or videos only.
+type SearchDongchediPostsRequestType string
+
+const (
+	SearchDongchediPostsRequestTypeAll   SearchDongchediPostsRequestType = "all"
+	SearchDongchediPostsRequestTypeVideo SearchDongchediPostsRequestType = "video"
+)
+
+// AllValues returns all SearchDongchediPostsRequestType values.
+func (SearchDongchediPostsRequestType) AllValues() []SearchDongchediPostsRequestType {
+	return []SearchDongchediPostsRequestType{
+		SearchDongchediPostsRequestTypeAll,
+		SearchDongchediPostsRequestTypeVideo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchDongchediPostsRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchDongchediPostsRequestTypeAll:
+		return []byte(s), nil
+	case SearchDongchediPostsRequestTypeVideo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchDongchediPostsRequestType) UnmarshalText(data []byte) error {
+	switch SearchDongchediPostsRequestType(data) {
+	case SearchDongchediPostsRequestTypeAll:
+		*s = SearchDongchediPostsRequestTypeAll
+		return nil
+	case SearchDongchediPostsRequestTypeVideo:
+		*s = SearchDongchediPostsRequestTypeVideo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchDongchediUsersRequest
+type SearchDongchediUsersRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchDongchediUsersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchDongchediUsersRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchDongchediUsersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchDongchediUsersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchDongchediUsersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchDongchediUsersRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchDongchediUsersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchDongchediUsersRequest) SetFields(val Fields) {
 	s.Fields = val
 }
 
@@ -28859,6 +39782,509 @@ func (s *SearchDouyinXingtuCreatorsRequestSearchBy) UnmarshalText(data []byte) e
 	}
 }
 
+// Ref: #/components/schemas/SearchEbayProductsRequest
+type SearchEbayProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// The eBay site: ebay.com (the default), ebay.co.uk, ebay.de and others. Prices come in that site's
+	// currency.
+	Domain OptSearchEbayProductsRequestDomain `json:"domain"`
+	// Any condition (the default), new, used, refurbished, or for parts.
+	Condition OptSearchEbayProductsRequestCondition `json:"condition"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchEbayProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetDomain returns the value of Domain.
+func (s *SearchEbayProductsRequest) GetDomain() OptSearchEbayProductsRequestDomain {
+	return s.Domain
+}
+
+// GetCondition returns the value of Condition.
+func (s *SearchEbayProductsRequest) GetCondition() OptSearchEbayProductsRequestCondition {
+	return s.Condition
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchEbayProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchEbayProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchEbayProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchEbayProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetDomain sets the value of Domain.
+func (s *SearchEbayProductsRequest) SetDomain(val OptSearchEbayProductsRequestDomain) {
+	s.Domain = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SearchEbayProductsRequest) SetCondition(val OptSearchEbayProductsRequestCondition) {
+	s.Condition = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchEbayProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchEbayProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchEbayProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Any condition (the default), new, used, refurbished, or for parts.
+type SearchEbayProductsRequestCondition string
+
+const (
+	SearchEbayProductsRequestConditionAny                  SearchEbayProductsRequestCondition = "any"
+	SearchEbayProductsRequestConditionNew                  SearchEbayProductsRequestCondition = "New"
+	SearchEbayProductsRequestConditionUsed                 SearchEbayProductsRequestCondition = "Used"
+	SearchEbayProductsRequestConditionRefurbished          SearchEbayProductsRequestCondition = "Refurbished"
+	SearchEbayProductsRequestConditionForPartsOrNotWorking SearchEbayProductsRequestCondition = "For parts or not working"
+)
+
+// AllValues returns all SearchEbayProductsRequestCondition values.
+func (SearchEbayProductsRequestCondition) AllValues() []SearchEbayProductsRequestCondition {
+	return []SearchEbayProductsRequestCondition{
+		SearchEbayProductsRequestConditionAny,
+		SearchEbayProductsRequestConditionNew,
+		SearchEbayProductsRequestConditionUsed,
+		SearchEbayProductsRequestConditionRefurbished,
+		SearchEbayProductsRequestConditionForPartsOrNotWorking,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchEbayProductsRequestCondition) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchEbayProductsRequestConditionAny:
+		return []byte(s), nil
+	case SearchEbayProductsRequestConditionNew:
+		return []byte(s), nil
+	case SearchEbayProductsRequestConditionUsed:
+		return []byte(s), nil
+	case SearchEbayProductsRequestConditionRefurbished:
+		return []byte(s), nil
+	case SearchEbayProductsRequestConditionForPartsOrNotWorking:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchEbayProductsRequestCondition) UnmarshalText(data []byte) error {
+	switch SearchEbayProductsRequestCondition(data) {
+	case SearchEbayProductsRequestConditionAny:
+		*s = SearchEbayProductsRequestConditionAny
+		return nil
+	case SearchEbayProductsRequestConditionNew:
+		*s = SearchEbayProductsRequestConditionNew
+		return nil
+	case SearchEbayProductsRequestConditionUsed:
+		*s = SearchEbayProductsRequestConditionUsed
+		return nil
+	case SearchEbayProductsRequestConditionRefurbished:
+		*s = SearchEbayProductsRequestConditionRefurbished
+		return nil
+	case SearchEbayProductsRequestConditionForPartsOrNotWorking:
+		*s = SearchEbayProductsRequestConditionForPartsOrNotWorking
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The eBay site: ebay.com (the default), ebay.co.uk, ebay.de and others. Prices come in that site's
+// currency.
+type SearchEbayProductsRequestDomain string
+
+const (
+	SearchEbayProductsRequestDomainEbayCom   SearchEbayProductsRequestDomain = "ebay.com"
+	SearchEbayProductsRequestDomainEbayCoUk  SearchEbayProductsRequestDomain = "ebay.co.uk"
+	SearchEbayProductsRequestDomainEbayDe    SearchEbayProductsRequestDomain = "ebay.de"
+	SearchEbayProductsRequestDomainEbayFr    SearchEbayProductsRequestDomain = "ebay.fr"
+	SearchEbayProductsRequestDomainEbayIt    SearchEbayProductsRequestDomain = "ebay.it"
+	SearchEbayProductsRequestDomainEbayEs    SearchEbayProductsRequestDomain = "ebay.es"
+	SearchEbayProductsRequestDomainEbayComAu SearchEbayProductsRequestDomain = "ebay.com.au"
+	SearchEbayProductsRequestDomainEbayCa    SearchEbayProductsRequestDomain = "ebay.ca"
+)
+
+// AllValues returns all SearchEbayProductsRequestDomain values.
+func (SearchEbayProductsRequestDomain) AllValues() []SearchEbayProductsRequestDomain {
+	return []SearchEbayProductsRequestDomain{
+		SearchEbayProductsRequestDomainEbayCom,
+		SearchEbayProductsRequestDomainEbayCoUk,
+		SearchEbayProductsRequestDomainEbayDe,
+		SearchEbayProductsRequestDomainEbayFr,
+		SearchEbayProductsRequestDomainEbayIt,
+		SearchEbayProductsRequestDomainEbayEs,
+		SearchEbayProductsRequestDomainEbayComAu,
+		SearchEbayProductsRequestDomainEbayCa,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchEbayProductsRequestDomain) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchEbayProductsRequestDomainEbayCom:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayCoUk:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayDe:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayFr:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayIt:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayEs:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayComAu:
+		return []byte(s), nil
+	case SearchEbayProductsRequestDomainEbayCa:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchEbayProductsRequestDomain) UnmarshalText(data []byte) error {
+	switch SearchEbayProductsRequestDomain(data) {
+	case SearchEbayProductsRequestDomainEbayCom:
+		*s = SearchEbayProductsRequestDomainEbayCom
+		return nil
+	case SearchEbayProductsRequestDomainEbayCoUk:
+		*s = SearchEbayProductsRequestDomainEbayCoUk
+		return nil
+	case SearchEbayProductsRequestDomainEbayDe:
+		*s = SearchEbayProductsRequestDomainEbayDe
+		return nil
+	case SearchEbayProductsRequestDomainEbayFr:
+		*s = SearchEbayProductsRequestDomainEbayFr
+		return nil
+	case SearchEbayProductsRequestDomainEbayIt:
+		*s = SearchEbayProductsRequestDomainEbayIt
+		return nil
+	case SearchEbayProductsRequestDomainEbayEs:
+		*s = SearchEbayProductsRequestDomainEbayEs
+		return nil
+	case SearchEbayProductsRequestDomainEbayComAu:
+		*s = SearchEbayProductsRequestDomainEbayComAu
+		return nil
+	case SearchEbayProductsRequestDomainEbayCa:
+		*s = SearchEbayProductsRequestDomainEbayCa
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchEtsyProductsRequest
+type SearchEtsyProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchEtsyProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchEtsyProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchEtsyProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchEtsyProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchEtsyProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchEtsyProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchEtsyProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchEtsyProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchFacebookPostsRequest
+type SearchFacebookPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Earliest publication date in YYYY-MM-DD format (inclusive).
+	StartDate OptString `json:"start_date"`
+	// Latest publication date in YYYY-MM-DD format (inclusive).
+	EndDate OptString `json:"end_date"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchFacebookPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetStartDate returns the value of StartDate.
+func (s *SearchFacebookPostsRequest) GetStartDate() OptString {
+	return s.StartDate
+}
+
+// GetEndDate returns the value of EndDate.
+func (s *SearchFacebookPostsRequest) GetEndDate() OptString {
+	return s.EndDate
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchFacebookPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchFacebookPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchFacebookPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchFacebookPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetStartDate sets the value of StartDate.
+func (s *SearchFacebookPostsRequest) SetStartDate(val OptString) {
+	s.StartDate = val
+}
+
+// SetEndDate sets the value of EndDate.
+func (s *SearchFacebookPostsRequest) SetEndDate(val OptString) {
+	s.EndDate = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchFacebookPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchFacebookPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchFacebookPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchG2ProductsRequest
+type SearchG2ProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchG2ProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchG2ProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchG2ProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchG2ProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchG2ProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchG2ProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchG2ProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchG2ProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchGithubIssuesRequest
+type SearchGithubIssuesRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchGithubIssuesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchGithubIssuesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchGithubIssuesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchGithubIssuesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchGithubIssuesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchGithubIssuesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchGithubIssuesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchGithubIssuesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchGlassdoorCompaniesRequest
+type SearchGlassdoorCompaniesRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchGlassdoorCompaniesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchGlassdoorCompaniesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchGlassdoorCompaniesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchGlassdoorCompaniesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchGlassdoorCompaniesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchGlassdoorCompaniesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchGlassdoorCompaniesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchGlassdoorCompaniesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // Ref: #/components/schemas/SearchGoogleAdvertisersRequest
 type SearchGoogleAdvertisersRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -28922,6 +40348,246 @@ func (s *SearchGoogleAdvertisersRequest) SetFields(val Fields) {
 	s.Fields = val
 }
 
+// Ref: #/components/schemas/SearchGooglePlayAppsRequest
+type SearchGooglePlayAppsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// The Google Play store, by country: us (the default), gb, de, jp and others. Prices and ratings
+	// follow it.
+	Country OptSearchGooglePlayAppsRequestCountry `json:"country"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchGooglePlayAppsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCountry returns the value of Country.
+func (s *SearchGooglePlayAppsRequest) GetCountry() OptSearchGooglePlayAppsRequestCountry {
+	return s.Country
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchGooglePlayAppsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchGooglePlayAppsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchGooglePlayAppsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchGooglePlayAppsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SearchGooglePlayAppsRequest) SetCountry(val OptSearchGooglePlayAppsRequestCountry) {
+	s.Country = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchGooglePlayAppsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchGooglePlayAppsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchGooglePlayAppsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// The Google Play store, by country: us (the default), gb, de, jp and others. Prices and ratings
+// follow it.
+type SearchGooglePlayAppsRequestCountry string
+
+const (
+	SearchGooglePlayAppsRequestCountryUs SearchGooglePlayAppsRequestCountry = "us"
+	SearchGooglePlayAppsRequestCountryGB SearchGooglePlayAppsRequestCountry = "gb"
+	SearchGooglePlayAppsRequestCountryDe SearchGooglePlayAppsRequestCountry = "de"
+	SearchGooglePlayAppsRequestCountryFr SearchGooglePlayAppsRequestCountry = "fr"
+	SearchGooglePlayAppsRequestCountryJp SearchGooglePlayAppsRequestCountry = "jp"
+	SearchGooglePlayAppsRequestCountryKr SearchGooglePlayAppsRequestCountry = "kr"
+	SearchGooglePlayAppsRequestCountryIn SearchGooglePlayAppsRequestCountry = "in"
+	SearchGooglePlayAppsRequestCountryBr SearchGooglePlayAppsRequestCountry = "br"
+	SearchGooglePlayAppsRequestCountryID SearchGooglePlayAppsRequestCountry = "id"
+	SearchGooglePlayAppsRequestCountryMx SearchGooglePlayAppsRequestCountry = "mx"
+	SearchGooglePlayAppsRequestCountryCa SearchGooglePlayAppsRequestCountry = "ca"
+	SearchGooglePlayAppsRequestCountryAu SearchGooglePlayAppsRequestCountry = "au"
+)
+
+// AllValues returns all SearchGooglePlayAppsRequestCountry values.
+func (SearchGooglePlayAppsRequestCountry) AllValues() []SearchGooglePlayAppsRequestCountry {
+	return []SearchGooglePlayAppsRequestCountry{
+		SearchGooglePlayAppsRequestCountryUs,
+		SearchGooglePlayAppsRequestCountryGB,
+		SearchGooglePlayAppsRequestCountryDe,
+		SearchGooglePlayAppsRequestCountryFr,
+		SearchGooglePlayAppsRequestCountryJp,
+		SearchGooglePlayAppsRequestCountryKr,
+		SearchGooglePlayAppsRequestCountryIn,
+		SearchGooglePlayAppsRequestCountryBr,
+		SearchGooglePlayAppsRequestCountryID,
+		SearchGooglePlayAppsRequestCountryMx,
+		SearchGooglePlayAppsRequestCountryCa,
+		SearchGooglePlayAppsRequestCountryAu,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchGooglePlayAppsRequestCountry) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchGooglePlayAppsRequestCountryUs:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryGB:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryDe:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryFr:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryJp:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryKr:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryIn:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryBr:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryID:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryMx:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryCa:
+		return []byte(s), nil
+	case SearchGooglePlayAppsRequestCountryAu:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchGooglePlayAppsRequestCountry) UnmarshalText(data []byte) error {
+	switch SearchGooglePlayAppsRequestCountry(data) {
+	case SearchGooglePlayAppsRequestCountryUs:
+		*s = SearchGooglePlayAppsRequestCountryUs
+		return nil
+	case SearchGooglePlayAppsRequestCountryGB:
+		*s = SearchGooglePlayAppsRequestCountryGB
+		return nil
+	case SearchGooglePlayAppsRequestCountryDe:
+		*s = SearchGooglePlayAppsRequestCountryDe
+		return nil
+	case SearchGooglePlayAppsRequestCountryFr:
+		*s = SearchGooglePlayAppsRequestCountryFr
+		return nil
+	case SearchGooglePlayAppsRequestCountryJp:
+		*s = SearchGooglePlayAppsRequestCountryJp
+		return nil
+	case SearchGooglePlayAppsRequestCountryKr:
+		*s = SearchGooglePlayAppsRequestCountryKr
+		return nil
+	case SearchGooglePlayAppsRequestCountryIn:
+		*s = SearchGooglePlayAppsRequestCountryIn
+		return nil
+	case SearchGooglePlayAppsRequestCountryBr:
+		*s = SearchGooglePlayAppsRequestCountryBr
+		return nil
+	case SearchGooglePlayAppsRequestCountryID:
+		*s = SearchGooglePlayAppsRequestCountryID
+		return nil
+	case SearchGooglePlayAppsRequestCountryMx:
+		*s = SearchGooglePlayAppsRequestCountryMx
+		return nil
+	case SearchGooglePlayAppsRequestCountryCa:
+		*s = SearchGooglePlayAppsRequestCountryCa
+		return nil
+	case SearchGooglePlayAppsRequestCountryAu:
+		*s = SearchGooglePlayAppsRequestCountryAu
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchIndeedJobsRequest
+type SearchIndeedJobsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// A city, state or "Remote", as on Indeed.
+	Location OptString `json:"location"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchIndeedJobsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetLocation returns the value of Location.
+func (s *SearchIndeedJobsRequest) GetLocation() OptString {
+	return s.Location
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchIndeedJobsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchIndeedJobsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchIndeedJobsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchIndeedJobsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SearchIndeedJobsRequest) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchIndeedJobsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchIndeedJobsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchIndeedJobsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // Ref: #/components/schemas/SearchInstagramUsersRequest
 type SearchInstagramUsersRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -28970,6 +40636,95 @@ func (s *SearchInstagramUsersRequest) SetView(val OptView) {
 
 // SetFields sets the value of Fields.
 func (s *SearchInstagramUsersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchIqiyiVideosRequest
+type SearchIqiyiVideosRequest struct {
+	// Search keywords.
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchIqiyiVideosRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *SearchIqiyiVideosRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchIqiyiVideosRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchIqiyiVideosRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *SearchIqiyiVideosRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchIqiyiVideosRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchJdProductsRequest
+type SearchJdProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchJdProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchJdProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchJdProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchJdProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchJdProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchJdProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchJdProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchJdProductsRequest) SetFields(val Fields) {
 	s.Fields = val
 }
 
@@ -29427,6 +41182,636 @@ func (s *SearchKuaishouVideosRequestSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SearchLemon8PostsRequest
+type SearchLemon8PostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchLemon8PostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchLemon8PostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchLemon8PostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchLemon8PostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchLemon8PostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchLemon8PostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchLemon8PostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchLemon8PostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchLinkedinAdsRequest
+// SearchLinkedinAdsRequest represents sum type.
+type SearchLinkedinAdsRequest struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                      SearchLinkedinAdsRequestType
+	SearchLinkedinAdsRequest0 SearchLinkedinAdsRequest0
+	SearchLinkedinAdsRequest1 SearchLinkedinAdsRequest1
+}
+
+// SearchLinkedinAdsRequestType is oneOf type of SearchLinkedinAdsRequest.
+type SearchLinkedinAdsRequestType string
+
+// Possible values for SearchLinkedinAdsRequestType.
+const (
+	SearchLinkedinAdsRequest0SearchLinkedinAdsRequest SearchLinkedinAdsRequestType = "SearchLinkedinAdsRequest0"
+	SearchLinkedinAdsRequest1SearchLinkedinAdsRequest SearchLinkedinAdsRequestType = "SearchLinkedinAdsRequest1"
+)
+
+// IsSearchLinkedinAdsRequest0 reports whether SearchLinkedinAdsRequest is SearchLinkedinAdsRequest0.
+func (s SearchLinkedinAdsRequest) IsSearchLinkedinAdsRequest0() bool {
+	return s.Type == SearchLinkedinAdsRequest0SearchLinkedinAdsRequest
+}
+
+// IsSearchLinkedinAdsRequest1 reports whether SearchLinkedinAdsRequest is SearchLinkedinAdsRequest1.
+func (s SearchLinkedinAdsRequest) IsSearchLinkedinAdsRequest1() bool {
+	return s.Type == SearchLinkedinAdsRequest1SearchLinkedinAdsRequest
+}
+
+// SetSearchLinkedinAdsRequest0 sets SearchLinkedinAdsRequest to SearchLinkedinAdsRequest0.
+func (s *SearchLinkedinAdsRequest) SetSearchLinkedinAdsRequest0(v SearchLinkedinAdsRequest0) {
+	s.Type = SearchLinkedinAdsRequest0SearchLinkedinAdsRequest
+	s.SearchLinkedinAdsRequest0 = v
+}
+
+// GetSearchLinkedinAdsRequest0 returns SearchLinkedinAdsRequest0 and true boolean if SearchLinkedinAdsRequest is SearchLinkedinAdsRequest0.
+func (s SearchLinkedinAdsRequest) GetSearchLinkedinAdsRequest0() (v SearchLinkedinAdsRequest0, ok bool) {
+	if !s.IsSearchLinkedinAdsRequest0() {
+		return v, false
+	}
+	return s.SearchLinkedinAdsRequest0, true
+}
+
+// NewSearchLinkedinAdsRequest0SearchLinkedinAdsRequest returns new SearchLinkedinAdsRequest from SearchLinkedinAdsRequest0.
+func NewSearchLinkedinAdsRequest0SearchLinkedinAdsRequest(v SearchLinkedinAdsRequest0) SearchLinkedinAdsRequest {
+	var s SearchLinkedinAdsRequest
+	s.SetSearchLinkedinAdsRequest0(v)
+	return s
+}
+
+// SetSearchLinkedinAdsRequest1 sets SearchLinkedinAdsRequest to SearchLinkedinAdsRequest1.
+func (s *SearchLinkedinAdsRequest) SetSearchLinkedinAdsRequest1(v SearchLinkedinAdsRequest1) {
+	s.Type = SearchLinkedinAdsRequest1SearchLinkedinAdsRequest
+	s.SearchLinkedinAdsRequest1 = v
+}
+
+// GetSearchLinkedinAdsRequest1 returns SearchLinkedinAdsRequest1 and true boolean if SearchLinkedinAdsRequest is SearchLinkedinAdsRequest1.
+func (s SearchLinkedinAdsRequest) GetSearchLinkedinAdsRequest1() (v SearchLinkedinAdsRequest1, ok bool) {
+	if !s.IsSearchLinkedinAdsRequest1() {
+		return v, false
+	}
+	return s.SearchLinkedinAdsRequest1, true
+}
+
+// NewSearchLinkedinAdsRequest1SearchLinkedinAdsRequest returns new SearchLinkedinAdsRequest from SearchLinkedinAdsRequest1.
+func NewSearchLinkedinAdsRequest1SearchLinkedinAdsRequest(v SearchLinkedinAdsRequest1) SearchLinkedinAdsRequest {
+	var s SearchLinkedinAdsRequest
+	s.SetSearchLinkedinAdsRequest1(v)
+	return s
+}
+
+type SearchLinkedinAdsRequest0 struct {
+	// Advertiser name. Provide either advertiser or query (mutually exclusive).
+	Advertiser string `json:"advertiser"`
+	// Only ads shown in these countries (ISO codes, comma-separated).
+	Country OptString `json:"country"`
+	// Start date in YYYY-MM-DD format (inclusive). Must be provided together with until.
+	Since OptString `json:"since"`
+	// End date in YYYY-MM-DD format (inclusive). Must be provided together with since.
+	Until OptString `json:"until"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetAdvertiser returns the value of Advertiser.
+func (s *SearchLinkedinAdsRequest0) GetAdvertiser() string {
+	return s.Advertiser
+}
+
+// GetCountry returns the value of Country.
+func (s *SearchLinkedinAdsRequest0) GetCountry() OptString {
+	return s.Country
+}
+
+// GetSince returns the value of Since.
+func (s *SearchLinkedinAdsRequest0) GetSince() OptString {
+	return s.Since
+}
+
+// GetUntil returns the value of Until.
+func (s *SearchLinkedinAdsRequest0) GetUntil() OptString {
+	return s.Until
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchLinkedinAdsRequest0) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchLinkedinAdsRequest0) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchLinkedinAdsRequest0) GetFields() Fields {
+	return s.Fields
+}
+
+// SetAdvertiser sets the value of Advertiser.
+func (s *SearchLinkedinAdsRequest0) SetAdvertiser(val string) {
+	s.Advertiser = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SearchLinkedinAdsRequest0) SetCountry(val OptString) {
+	s.Country = val
+}
+
+// SetSince sets the value of Since.
+func (s *SearchLinkedinAdsRequest0) SetSince(val OptString) {
+	s.Since = val
+}
+
+// SetUntil sets the value of Until.
+func (s *SearchLinkedinAdsRequest0) SetUntil(val OptString) {
+	s.Until = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchLinkedinAdsRequest0) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchLinkedinAdsRequest0) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchLinkedinAdsRequest0) SetFields(val Fields) {
+	s.Fields = val
+}
+
+type SearchLinkedinAdsRequest1 struct {
+	// Keywords in the ad copy. Provide either advertiser or query (mutually exclusive).
+	Query string `json:"query"`
+	// Only ads shown in these countries (ISO codes, comma-separated).
+	Country OptString `json:"country"`
+	// Start date in YYYY-MM-DD format (inclusive). Must be provided together with until.
+	Since OptString `json:"since"`
+	// End date in YYYY-MM-DD format (inclusive). Must be provided together with since.
+	Until OptString `json:"until"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchLinkedinAdsRequest1) GetQuery() string {
+	return s.Query
+}
+
+// GetCountry returns the value of Country.
+func (s *SearchLinkedinAdsRequest1) GetCountry() OptString {
+	return s.Country
+}
+
+// GetSince returns the value of Since.
+func (s *SearchLinkedinAdsRequest1) GetSince() OptString {
+	return s.Since
+}
+
+// GetUntil returns the value of Until.
+func (s *SearchLinkedinAdsRequest1) GetUntil() OptString {
+	return s.Until
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchLinkedinAdsRequest1) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchLinkedinAdsRequest1) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchLinkedinAdsRequest1) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchLinkedinAdsRequest1) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SearchLinkedinAdsRequest1) SetCountry(val OptString) {
+	s.Country = val
+}
+
+// SetSince sets the value of Since.
+func (s *SearchLinkedinAdsRequest1) SetSince(val OptString) {
+	s.Since = val
+}
+
+// SetUntil sets the value of Until.
+func (s *SearchLinkedinAdsRequest1) SetUntil(val OptString) {
+	s.Until = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchLinkedinAdsRequest1) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchLinkedinAdsRequest1) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchLinkedinAdsRequest1) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchLinkedinJobsRequest
+type SearchLinkedinJobsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Where, as you would type it on LinkedIn (city, region or country).
+	Location OptString `json:"location"`
+	// Only postings from this recent period.
+	PostedWithin OptSearchLinkedinJobsRequestPostedWithin `json:"posted_within"`
+	// Most relevant (the default) or newest first.
+	Sort OptSearchLinkedinJobsRequestSort `json:"sort"`
+	// Only remote jobs.
+	RemoteOnly OptBool `json:"remote_only"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchLinkedinJobsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetLocation returns the value of Location.
+func (s *SearchLinkedinJobsRequest) GetLocation() OptString {
+	return s.Location
+}
+
+// GetPostedWithin returns the value of PostedWithin.
+func (s *SearchLinkedinJobsRequest) GetPostedWithin() OptSearchLinkedinJobsRequestPostedWithin {
+	return s.PostedWithin
+}
+
+// GetSort returns the value of Sort.
+func (s *SearchLinkedinJobsRequest) GetSort() OptSearchLinkedinJobsRequestSort {
+	return s.Sort
+}
+
+// GetRemoteOnly returns the value of RemoteOnly.
+func (s *SearchLinkedinJobsRequest) GetRemoteOnly() OptBool {
+	return s.RemoteOnly
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchLinkedinJobsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchLinkedinJobsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchLinkedinJobsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchLinkedinJobsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SearchLinkedinJobsRequest) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetPostedWithin sets the value of PostedWithin.
+func (s *SearchLinkedinJobsRequest) SetPostedWithin(val OptSearchLinkedinJobsRequestPostedWithin) {
+	s.PostedWithin = val
+}
+
+// SetSort sets the value of Sort.
+func (s *SearchLinkedinJobsRequest) SetSort(val OptSearchLinkedinJobsRequestSort) {
+	s.Sort = val
+}
+
+// SetRemoteOnly sets the value of RemoteOnly.
+func (s *SearchLinkedinJobsRequest) SetRemoteOnly(val OptBool) {
+	s.RemoteOnly = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchLinkedinJobsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchLinkedinJobsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchLinkedinJobsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Only postings from this recent period.
+type SearchLinkedinJobsRequestPostedWithin string
+
+const (
+	SearchLinkedinJobsRequestPostedWithinAll   SearchLinkedinJobsRequestPostedWithin = "all"
+	SearchLinkedinJobsRequestPostedWithinToday SearchLinkedinJobsRequestPostedWithin = "today"
+	SearchLinkedinJobsRequestPostedWithin3days SearchLinkedinJobsRequestPostedWithin = "3days"
+	SearchLinkedinJobsRequestPostedWithinWeek  SearchLinkedinJobsRequestPostedWithin = "week"
+	SearchLinkedinJobsRequestPostedWithinMonth SearchLinkedinJobsRequestPostedWithin = "month"
+)
+
+// AllValues returns all SearchLinkedinJobsRequestPostedWithin values.
+func (SearchLinkedinJobsRequestPostedWithin) AllValues() []SearchLinkedinJobsRequestPostedWithin {
+	return []SearchLinkedinJobsRequestPostedWithin{
+		SearchLinkedinJobsRequestPostedWithinAll,
+		SearchLinkedinJobsRequestPostedWithinToday,
+		SearchLinkedinJobsRequestPostedWithin3days,
+		SearchLinkedinJobsRequestPostedWithinWeek,
+		SearchLinkedinJobsRequestPostedWithinMonth,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchLinkedinJobsRequestPostedWithin) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchLinkedinJobsRequestPostedWithinAll:
+		return []byte(s), nil
+	case SearchLinkedinJobsRequestPostedWithinToday:
+		return []byte(s), nil
+	case SearchLinkedinJobsRequestPostedWithin3days:
+		return []byte(s), nil
+	case SearchLinkedinJobsRequestPostedWithinWeek:
+		return []byte(s), nil
+	case SearchLinkedinJobsRequestPostedWithinMonth:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchLinkedinJobsRequestPostedWithin) UnmarshalText(data []byte) error {
+	switch SearchLinkedinJobsRequestPostedWithin(data) {
+	case SearchLinkedinJobsRequestPostedWithinAll:
+		*s = SearchLinkedinJobsRequestPostedWithinAll
+		return nil
+	case SearchLinkedinJobsRequestPostedWithinToday:
+		*s = SearchLinkedinJobsRequestPostedWithinToday
+		return nil
+	case SearchLinkedinJobsRequestPostedWithin3days:
+		*s = SearchLinkedinJobsRequestPostedWithin3days
+		return nil
+	case SearchLinkedinJobsRequestPostedWithinWeek:
+		*s = SearchLinkedinJobsRequestPostedWithinWeek
+		return nil
+	case SearchLinkedinJobsRequestPostedWithinMonth:
+		*s = SearchLinkedinJobsRequestPostedWithinMonth
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Most relevant (the default) or newest first.
+type SearchLinkedinJobsRequestSort string
+
+const (
+	SearchLinkedinJobsRequestSortRelevance SearchLinkedinJobsRequestSort = "relevance"
+	SearchLinkedinJobsRequestSortDate      SearchLinkedinJobsRequestSort = "date"
+)
+
+// AllValues returns all SearchLinkedinJobsRequestSort values.
+func (SearchLinkedinJobsRequestSort) AllValues() []SearchLinkedinJobsRequestSort {
+	return []SearchLinkedinJobsRequestSort{
+		SearchLinkedinJobsRequestSortRelevance,
+		SearchLinkedinJobsRequestSortDate,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchLinkedinJobsRequestSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchLinkedinJobsRequestSortRelevance:
+		return []byte(s), nil
+	case SearchLinkedinJobsRequestSortDate:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchLinkedinJobsRequestSort) UnmarshalText(data []byte) error {
+	switch SearchLinkedinJobsRequestSort(data) {
+	case SearchLinkedinJobsRequestSortRelevance:
+		*s = SearchLinkedinJobsRequestSortRelevance
+		return nil
+	case SearchLinkedinJobsRequestSortDate:
+		*s = SearchLinkedinJobsRequestSortDate
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchLinkedinPostsRequest
+type SearchLinkedinPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Only posts from this recent period.
+	PostedWithin OptSearchLinkedinPostsRequestPostedWithin `json:"posted_within"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchLinkedinPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetPostedWithin returns the value of PostedWithin.
+func (s *SearchLinkedinPostsRequest) GetPostedWithin() OptSearchLinkedinPostsRequestPostedWithin {
+	return s.PostedWithin
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchLinkedinPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchLinkedinPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchLinkedinPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchLinkedinPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetPostedWithin sets the value of PostedWithin.
+func (s *SearchLinkedinPostsRequest) SetPostedWithin(val OptSearchLinkedinPostsRequestPostedWithin) {
+	s.PostedWithin = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchLinkedinPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchLinkedinPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchLinkedinPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Only posts from this recent period.
+type SearchLinkedinPostsRequestPostedWithin string
+
+const (
+	SearchLinkedinPostsRequestPostedWithinAny   SearchLinkedinPostsRequestPostedWithin = "any"
+	SearchLinkedinPostsRequestPostedWithinHour  SearchLinkedinPostsRequestPostedWithin = "hour"
+	SearchLinkedinPostsRequestPostedWithinDay   SearchLinkedinPostsRequestPostedWithin = "day"
+	SearchLinkedinPostsRequestPostedWithinWeek  SearchLinkedinPostsRequestPostedWithin = "week"
+	SearchLinkedinPostsRequestPostedWithinMonth SearchLinkedinPostsRequestPostedWithin = "month"
+	SearchLinkedinPostsRequestPostedWithinYear  SearchLinkedinPostsRequestPostedWithin = "year"
+)
+
+// AllValues returns all SearchLinkedinPostsRequestPostedWithin values.
+func (SearchLinkedinPostsRequestPostedWithin) AllValues() []SearchLinkedinPostsRequestPostedWithin {
+	return []SearchLinkedinPostsRequestPostedWithin{
+		SearchLinkedinPostsRequestPostedWithinAny,
+		SearchLinkedinPostsRequestPostedWithinHour,
+		SearchLinkedinPostsRequestPostedWithinDay,
+		SearchLinkedinPostsRequestPostedWithinWeek,
+		SearchLinkedinPostsRequestPostedWithinMonth,
+		SearchLinkedinPostsRequestPostedWithinYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchLinkedinPostsRequestPostedWithin) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchLinkedinPostsRequestPostedWithinAny:
+		return []byte(s), nil
+	case SearchLinkedinPostsRequestPostedWithinHour:
+		return []byte(s), nil
+	case SearchLinkedinPostsRequestPostedWithinDay:
+		return []byte(s), nil
+	case SearchLinkedinPostsRequestPostedWithinWeek:
+		return []byte(s), nil
+	case SearchLinkedinPostsRequestPostedWithinMonth:
+		return []byte(s), nil
+	case SearchLinkedinPostsRequestPostedWithinYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchLinkedinPostsRequestPostedWithin) UnmarshalText(data []byte) error {
+	switch SearchLinkedinPostsRequestPostedWithin(data) {
+	case SearchLinkedinPostsRequestPostedWithinAny:
+		*s = SearchLinkedinPostsRequestPostedWithinAny
+		return nil
+	case SearchLinkedinPostsRequestPostedWithinHour:
+		*s = SearchLinkedinPostsRequestPostedWithinHour
+		return nil
+	case SearchLinkedinPostsRequestPostedWithinDay:
+		*s = SearchLinkedinPostsRequestPostedWithinDay
+		return nil
+	case SearchLinkedinPostsRequestPostedWithinWeek:
+		*s = SearchLinkedinPostsRequestPostedWithinWeek
+		return nil
+	case SearchLinkedinPostsRequestPostedWithinMonth:
+		*s = SearchLinkedinPostsRequestPostedWithinMonth
+		return nil
+	case SearchLinkedinPostsRequestPostedWithinYear:
+		*s = SearchLinkedinPostsRequestPostedWithinYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/SearchMetaAdsRequest
 type SearchMetaAdsRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -29666,6 +42051,694 @@ func (s *SearchMetaAdsRequestStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SearchNaverPostsRequest
+type SearchNaverPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchNaverPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchNaverPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchNaverPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchNaverPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchNaverPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchNaverPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchNaverPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchNaverPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchNewsArticlesRequest
+type SearchNewsArticlesRequest struct {
+	// The keyword.
+	Query string `json:"query"`
+	// Limit to one category; all news by default.
+	Category OptSearchNewsArticlesRequestCategory `json:"category"`
+	// 1-based page number. Mutually exclusive with cursor; pass either page or cursor, not both.
+	Page OptString `json:"page"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchNewsArticlesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCategory returns the value of Category.
+func (s *SearchNewsArticlesRequest) GetCategory() OptSearchNewsArticlesRequestCategory {
+	return s.Category
+}
+
+// GetPage returns the value of Page.
+func (s *SearchNewsArticlesRequest) GetPage() OptString {
+	return s.Page
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchNewsArticlesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchNewsArticlesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchNewsArticlesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchNewsArticlesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCategory sets the value of Category.
+func (s *SearchNewsArticlesRequest) SetCategory(val OptSearchNewsArticlesRequestCategory) {
+	s.Category = val
+}
+
+// SetPage sets the value of Page.
+func (s *SearchNewsArticlesRequest) SetPage(val OptString) {
+	s.Page = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchNewsArticlesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchNewsArticlesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchNewsArticlesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Limit to one category; all news by default.
+type SearchNewsArticlesRequestCategory string
+
+const (
+	SearchNewsArticlesRequestCategoryTop           SearchNewsArticlesRequestCategory = "top"
+	SearchNewsArticlesRequestCategoryDomestic      SearchNewsArticlesRequestCategory = "domestic"
+	SearchNewsArticlesRequestCategoryWorld         SearchNewsArticlesRequestCategory = "world"
+	SearchNewsArticlesRequestCategorySociety       SearchNewsArticlesRequestCategory = "society"
+	SearchNewsArticlesRequestCategoryEntertainment SearchNewsArticlesRequestCategory = "entertainment"
+	SearchNewsArticlesRequestCategorySports        SearchNewsArticlesRequestCategory = "sports"
+	SearchNewsArticlesRequestCategoryMilitary      SearchNewsArticlesRequestCategory = "military"
+	SearchNewsArticlesRequestCategoryTech          SearchNewsArticlesRequestCategory = "tech"
+	SearchNewsArticlesRequestCategoryFinance       SearchNewsArticlesRequestCategory = "finance"
+	SearchNewsArticlesRequestCategoryGames         SearchNewsArticlesRequestCategory = "games"
+	SearchNewsArticlesRequestCategoryAuto          SearchNewsArticlesRequestCategory = "auto"
+	SearchNewsArticlesRequestCategoryHealth        SearchNewsArticlesRequestCategory = "health"
+	SearchNewsArticlesRequestCategoryAi            SearchNewsArticlesRequestCategory = "ai"
+	SearchNewsArticlesRequestCategoryInternet      SearchNewsArticlesRequestCategory = "internet"
+	SearchNewsArticlesRequestCategoryTravel        SearchNewsArticlesRequestCategory = "travel"
+)
+
+// AllValues returns all SearchNewsArticlesRequestCategory values.
+func (SearchNewsArticlesRequestCategory) AllValues() []SearchNewsArticlesRequestCategory {
+	return []SearchNewsArticlesRequestCategory{
+		SearchNewsArticlesRequestCategoryTop,
+		SearchNewsArticlesRequestCategoryDomestic,
+		SearchNewsArticlesRequestCategoryWorld,
+		SearchNewsArticlesRequestCategorySociety,
+		SearchNewsArticlesRequestCategoryEntertainment,
+		SearchNewsArticlesRequestCategorySports,
+		SearchNewsArticlesRequestCategoryMilitary,
+		SearchNewsArticlesRequestCategoryTech,
+		SearchNewsArticlesRequestCategoryFinance,
+		SearchNewsArticlesRequestCategoryGames,
+		SearchNewsArticlesRequestCategoryAuto,
+		SearchNewsArticlesRequestCategoryHealth,
+		SearchNewsArticlesRequestCategoryAi,
+		SearchNewsArticlesRequestCategoryInternet,
+		SearchNewsArticlesRequestCategoryTravel,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchNewsArticlesRequestCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchNewsArticlesRequestCategoryTop:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryDomestic:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryWorld:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategorySociety:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryEntertainment:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategorySports:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryMilitary:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryTech:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryFinance:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryGames:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryAuto:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryHealth:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryAi:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryInternet:
+		return []byte(s), nil
+	case SearchNewsArticlesRequestCategoryTravel:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchNewsArticlesRequestCategory) UnmarshalText(data []byte) error {
+	switch SearchNewsArticlesRequestCategory(data) {
+	case SearchNewsArticlesRequestCategoryTop:
+		*s = SearchNewsArticlesRequestCategoryTop
+		return nil
+	case SearchNewsArticlesRequestCategoryDomestic:
+		*s = SearchNewsArticlesRequestCategoryDomestic
+		return nil
+	case SearchNewsArticlesRequestCategoryWorld:
+		*s = SearchNewsArticlesRequestCategoryWorld
+		return nil
+	case SearchNewsArticlesRequestCategorySociety:
+		*s = SearchNewsArticlesRequestCategorySociety
+		return nil
+	case SearchNewsArticlesRequestCategoryEntertainment:
+		*s = SearchNewsArticlesRequestCategoryEntertainment
+		return nil
+	case SearchNewsArticlesRequestCategorySports:
+		*s = SearchNewsArticlesRequestCategorySports
+		return nil
+	case SearchNewsArticlesRequestCategoryMilitary:
+		*s = SearchNewsArticlesRequestCategoryMilitary
+		return nil
+	case SearchNewsArticlesRequestCategoryTech:
+		*s = SearchNewsArticlesRequestCategoryTech
+		return nil
+	case SearchNewsArticlesRequestCategoryFinance:
+		*s = SearchNewsArticlesRequestCategoryFinance
+		return nil
+	case SearchNewsArticlesRequestCategoryGames:
+		*s = SearchNewsArticlesRequestCategoryGames
+		return nil
+	case SearchNewsArticlesRequestCategoryAuto:
+		*s = SearchNewsArticlesRequestCategoryAuto
+		return nil
+	case SearchNewsArticlesRequestCategoryHealth:
+		*s = SearchNewsArticlesRequestCategoryHealth
+		return nil
+	case SearchNewsArticlesRequestCategoryAi:
+		*s = SearchNewsArticlesRequestCategoryAi
+		return nil
+	case SearchNewsArticlesRequestCategoryInternet:
+		*s = SearchNewsArticlesRequestCategoryInternet
+		return nil
+	case SearchNewsArticlesRequestCategoryTravel:
+		*s = SearchNewsArticlesRequestCategoryTravel
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchPinterestPinsRequest
+type SearchPinterestPinsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchPinterestPinsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchPinterestPinsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchPinterestPinsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchPinterestPinsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchPinterestPinsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchPinterestPinsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchPinterestPinsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchPinterestPinsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchPipixiaPostsRequest
+type SearchPipixiaPostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// All results (the default), videos, image posts, the most popular or the newest.
+	Type OptSearchPipixiaPostsRequestType `json:"type"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchPipixiaPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetType returns the value of Type.
+func (s *SearchPipixiaPostsRequest) GetType() OptSearchPipixiaPostsRequestType {
+	return s.Type
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchPipixiaPostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchPipixiaPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchPipixiaPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchPipixiaPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetType sets the value of Type.
+func (s *SearchPipixiaPostsRequest) SetType(val OptSearchPipixiaPostsRequestType) {
+	s.Type = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchPipixiaPostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchPipixiaPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchPipixiaPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// All results (the default), videos, image posts, the most popular or the newest.
+type SearchPipixiaPostsRequestType string
+
+const (
+	SearchPipixiaPostsRequestTypeAll   SearchPipixiaPostsRequestType = "all"
+	SearchPipixiaPostsRequestTypeVideo SearchPipixiaPostsRequestType = "video"
+	SearchPipixiaPostsRequestTypeImage SearchPipixiaPostsRequestType = "image"
+	SearchPipixiaPostsRequestTypeHot   SearchPipixiaPostsRequestType = "hot"
+	SearchPipixiaPostsRequestTypeNew   SearchPipixiaPostsRequestType = "new"
+)
+
+// AllValues returns all SearchPipixiaPostsRequestType values.
+func (SearchPipixiaPostsRequestType) AllValues() []SearchPipixiaPostsRequestType {
+	return []SearchPipixiaPostsRequestType{
+		SearchPipixiaPostsRequestTypeAll,
+		SearchPipixiaPostsRequestTypeVideo,
+		SearchPipixiaPostsRequestTypeImage,
+		SearchPipixiaPostsRequestTypeHot,
+		SearchPipixiaPostsRequestTypeNew,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchPipixiaPostsRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchPipixiaPostsRequestTypeAll:
+		return []byte(s), nil
+	case SearchPipixiaPostsRequestTypeVideo:
+		return []byte(s), nil
+	case SearchPipixiaPostsRequestTypeImage:
+		return []byte(s), nil
+	case SearchPipixiaPostsRequestTypeHot:
+		return []byte(s), nil
+	case SearchPipixiaPostsRequestTypeNew:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchPipixiaPostsRequestType) UnmarshalText(data []byte) error {
+	switch SearchPipixiaPostsRequestType(data) {
+	case SearchPipixiaPostsRequestTypeAll:
+		*s = SearchPipixiaPostsRequestTypeAll
+		return nil
+	case SearchPipixiaPostsRequestTypeVideo:
+		*s = SearchPipixiaPostsRequestTypeVideo
+		return nil
+	case SearchPipixiaPostsRequestTypeImage:
+		*s = SearchPipixiaPostsRequestTypeImage
+		return nil
+	case SearchPipixiaPostsRequestTypeHot:
+		*s = SearchPipixiaPostsRequestTypeHot
+		return nil
+	case SearchPipixiaPostsRequestTypeNew:
+		*s = SearchPipixiaPostsRequestTypeNew
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchQuoraAnswersRequest
+type SearchQuoraAnswersRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Any time (the default), or the last day, week, month or year.
+	DateRange OptSearchQuoraAnswersRequestDateRange `json:"date_range"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchQuoraAnswersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetDateRange returns the value of DateRange.
+func (s *SearchQuoraAnswersRequest) GetDateRange() OptSearchQuoraAnswersRequestDateRange {
+	return s.DateRange
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchQuoraAnswersRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchQuoraAnswersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchQuoraAnswersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchQuoraAnswersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetDateRange sets the value of DateRange.
+func (s *SearchQuoraAnswersRequest) SetDateRange(val OptSearchQuoraAnswersRequestDateRange) {
+	s.DateRange = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchQuoraAnswersRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchQuoraAnswersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchQuoraAnswersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Any time (the default), or the last day, week, month or year.
+type SearchQuoraAnswersRequestDateRange string
+
+const (
+	SearchQuoraAnswersRequestDateRangeAll   SearchQuoraAnswersRequestDateRange = "all"
+	SearchQuoraAnswersRequestDateRangeDay   SearchQuoraAnswersRequestDateRange = "day"
+	SearchQuoraAnswersRequestDateRangeWeek  SearchQuoraAnswersRequestDateRange = "week"
+	SearchQuoraAnswersRequestDateRangeMonth SearchQuoraAnswersRequestDateRange = "month"
+	SearchQuoraAnswersRequestDateRangeYear  SearchQuoraAnswersRequestDateRange = "year"
+)
+
+// AllValues returns all SearchQuoraAnswersRequestDateRange values.
+func (SearchQuoraAnswersRequestDateRange) AllValues() []SearchQuoraAnswersRequestDateRange {
+	return []SearchQuoraAnswersRequestDateRange{
+		SearchQuoraAnswersRequestDateRangeAll,
+		SearchQuoraAnswersRequestDateRangeDay,
+		SearchQuoraAnswersRequestDateRangeWeek,
+		SearchQuoraAnswersRequestDateRangeMonth,
+		SearchQuoraAnswersRequestDateRangeYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchQuoraAnswersRequestDateRange) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchQuoraAnswersRequestDateRangeAll:
+		return []byte(s), nil
+	case SearchQuoraAnswersRequestDateRangeDay:
+		return []byte(s), nil
+	case SearchQuoraAnswersRequestDateRangeWeek:
+		return []byte(s), nil
+	case SearchQuoraAnswersRequestDateRangeMonth:
+		return []byte(s), nil
+	case SearchQuoraAnswersRequestDateRangeYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchQuoraAnswersRequestDateRange) UnmarshalText(data []byte) error {
+	switch SearchQuoraAnswersRequestDateRange(data) {
+	case SearchQuoraAnswersRequestDateRangeAll:
+		*s = SearchQuoraAnswersRequestDateRangeAll
+		return nil
+	case SearchQuoraAnswersRequestDateRangeDay:
+		*s = SearchQuoraAnswersRequestDateRangeDay
+		return nil
+	case SearchQuoraAnswersRequestDateRangeWeek:
+		*s = SearchQuoraAnswersRequestDateRangeWeek
+		return nil
+	case SearchQuoraAnswersRequestDateRangeMonth:
+		*s = SearchQuoraAnswersRequestDateRangeMonth
+		return nil
+	case SearchQuoraAnswersRequestDateRangeYear:
+		*s = SearchQuoraAnswersRequestDateRangeYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchQuoraQuestionsRequest
+type SearchQuoraQuestionsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Any time (the default), or the last day, week, month or year.
+	DateRange OptSearchQuoraQuestionsRequestDateRange `json:"date_range"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchQuoraQuestionsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetDateRange returns the value of DateRange.
+func (s *SearchQuoraQuestionsRequest) GetDateRange() OptSearchQuoraQuestionsRequestDateRange {
+	return s.DateRange
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchQuoraQuestionsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchQuoraQuestionsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchQuoraQuestionsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchQuoraQuestionsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetDateRange sets the value of DateRange.
+func (s *SearchQuoraQuestionsRequest) SetDateRange(val OptSearchQuoraQuestionsRequestDateRange) {
+	s.DateRange = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchQuoraQuestionsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchQuoraQuestionsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchQuoraQuestionsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Any time (the default), or the last day, week, month or year.
+type SearchQuoraQuestionsRequestDateRange string
+
+const (
+	SearchQuoraQuestionsRequestDateRangeAll   SearchQuoraQuestionsRequestDateRange = "all"
+	SearchQuoraQuestionsRequestDateRangeDay   SearchQuoraQuestionsRequestDateRange = "day"
+	SearchQuoraQuestionsRequestDateRangeWeek  SearchQuoraQuestionsRequestDateRange = "week"
+	SearchQuoraQuestionsRequestDateRangeMonth SearchQuoraQuestionsRequestDateRange = "month"
+	SearchQuoraQuestionsRequestDateRangeYear  SearchQuoraQuestionsRequestDateRange = "year"
+)
+
+// AllValues returns all SearchQuoraQuestionsRequestDateRange values.
+func (SearchQuoraQuestionsRequestDateRange) AllValues() []SearchQuoraQuestionsRequestDateRange {
+	return []SearchQuoraQuestionsRequestDateRange{
+		SearchQuoraQuestionsRequestDateRangeAll,
+		SearchQuoraQuestionsRequestDateRangeDay,
+		SearchQuoraQuestionsRequestDateRangeWeek,
+		SearchQuoraQuestionsRequestDateRangeMonth,
+		SearchQuoraQuestionsRequestDateRangeYear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchQuoraQuestionsRequestDateRange) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchQuoraQuestionsRequestDateRangeAll:
+		return []byte(s), nil
+	case SearchQuoraQuestionsRequestDateRangeDay:
+		return []byte(s), nil
+	case SearchQuoraQuestionsRequestDateRangeWeek:
+		return []byte(s), nil
+	case SearchQuoraQuestionsRequestDateRangeMonth:
+		return []byte(s), nil
+	case SearchQuoraQuestionsRequestDateRangeYear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchQuoraQuestionsRequestDateRange) UnmarshalText(data []byte) error {
+	switch SearchQuoraQuestionsRequestDateRange(data) {
+	case SearchQuoraQuestionsRequestDateRangeAll:
+		*s = SearchQuoraQuestionsRequestDateRangeAll
+		return nil
+	case SearchQuoraQuestionsRequestDateRangeDay:
+		*s = SearchQuoraQuestionsRequestDateRangeDay
+		return nil
+	case SearchQuoraQuestionsRequestDateRangeWeek:
+		*s = SearchQuoraQuestionsRequestDateRangeWeek
+		return nil
+	case SearchQuoraQuestionsRequestDateRangeMonth:
+		*s = SearchQuoraQuestionsRequestDateRangeMonth
+		return nil
+	case SearchQuoraQuestionsRequestDateRangeYear:
+		*s = SearchQuoraQuestionsRequestDateRangeYear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/SearchRedditPostsRequest
 type SearchRedditPostsRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -29846,6 +42919,404 @@ func (s *SearchRedditPostsRequestSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SearchShopeeProductsRequest
+type SearchShopeeProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// The Shopee market: id (Indonesia, the default), tw, th, my, sg, ph, vn, br, mx, co or cl. Prices
+	// come in that market's currency.
+	Country OptSearchShopeeProductsRequestCountry `json:"country"`
+	// Relevance (the default), best selling, newest, or price low to high or high to low.
+	Sort OptSearchShopeeProductsRequestSort `json:"sort"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchShopeeProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCountry returns the value of Country.
+func (s *SearchShopeeProductsRequest) GetCountry() OptSearchShopeeProductsRequestCountry {
+	return s.Country
+}
+
+// GetSort returns the value of Sort.
+func (s *SearchShopeeProductsRequest) GetSort() OptSearchShopeeProductsRequestSort {
+	return s.Sort
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchShopeeProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchShopeeProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchShopeeProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchShopeeProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SearchShopeeProductsRequest) SetCountry(val OptSearchShopeeProductsRequestCountry) {
+	s.Country = val
+}
+
+// SetSort sets the value of Sort.
+func (s *SearchShopeeProductsRequest) SetSort(val OptSearchShopeeProductsRequestSort) {
+	s.Sort = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchShopeeProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchShopeeProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchShopeeProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// The Shopee market: id (Indonesia, the default), tw, th, my, sg, ph, vn, br, mx, co or cl. Prices
+// come in that market's currency.
+type SearchShopeeProductsRequestCountry string
+
+const (
+	SearchShopeeProductsRequestCountryID SearchShopeeProductsRequestCountry = "id"
+	SearchShopeeProductsRequestCountryTw SearchShopeeProductsRequestCountry = "tw"
+	SearchShopeeProductsRequestCountryTh SearchShopeeProductsRequestCountry = "th"
+	SearchShopeeProductsRequestCountryMy SearchShopeeProductsRequestCountry = "my"
+	SearchShopeeProductsRequestCountrySg SearchShopeeProductsRequestCountry = "sg"
+	SearchShopeeProductsRequestCountryPh SearchShopeeProductsRequestCountry = "ph"
+	SearchShopeeProductsRequestCountryVn SearchShopeeProductsRequestCountry = "vn"
+	SearchShopeeProductsRequestCountryBr SearchShopeeProductsRequestCountry = "br"
+	SearchShopeeProductsRequestCountryMx SearchShopeeProductsRequestCountry = "mx"
+	SearchShopeeProductsRequestCountryCo SearchShopeeProductsRequestCountry = "co"
+	SearchShopeeProductsRequestCountryCl SearchShopeeProductsRequestCountry = "cl"
+)
+
+// AllValues returns all SearchShopeeProductsRequestCountry values.
+func (SearchShopeeProductsRequestCountry) AllValues() []SearchShopeeProductsRequestCountry {
+	return []SearchShopeeProductsRequestCountry{
+		SearchShopeeProductsRequestCountryID,
+		SearchShopeeProductsRequestCountryTw,
+		SearchShopeeProductsRequestCountryTh,
+		SearchShopeeProductsRequestCountryMy,
+		SearchShopeeProductsRequestCountrySg,
+		SearchShopeeProductsRequestCountryPh,
+		SearchShopeeProductsRequestCountryVn,
+		SearchShopeeProductsRequestCountryBr,
+		SearchShopeeProductsRequestCountryMx,
+		SearchShopeeProductsRequestCountryCo,
+		SearchShopeeProductsRequestCountryCl,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchShopeeProductsRequestCountry) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchShopeeProductsRequestCountryID:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryTw:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryTh:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryMy:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountrySg:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryPh:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryVn:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryBr:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryMx:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryCo:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestCountryCl:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchShopeeProductsRequestCountry) UnmarshalText(data []byte) error {
+	switch SearchShopeeProductsRequestCountry(data) {
+	case SearchShopeeProductsRequestCountryID:
+		*s = SearchShopeeProductsRequestCountryID
+		return nil
+	case SearchShopeeProductsRequestCountryTw:
+		*s = SearchShopeeProductsRequestCountryTw
+		return nil
+	case SearchShopeeProductsRequestCountryTh:
+		*s = SearchShopeeProductsRequestCountryTh
+		return nil
+	case SearchShopeeProductsRequestCountryMy:
+		*s = SearchShopeeProductsRequestCountryMy
+		return nil
+	case SearchShopeeProductsRequestCountrySg:
+		*s = SearchShopeeProductsRequestCountrySg
+		return nil
+	case SearchShopeeProductsRequestCountryPh:
+		*s = SearchShopeeProductsRequestCountryPh
+		return nil
+	case SearchShopeeProductsRequestCountryVn:
+		*s = SearchShopeeProductsRequestCountryVn
+		return nil
+	case SearchShopeeProductsRequestCountryBr:
+		*s = SearchShopeeProductsRequestCountryBr
+		return nil
+	case SearchShopeeProductsRequestCountryMx:
+		*s = SearchShopeeProductsRequestCountryMx
+		return nil
+	case SearchShopeeProductsRequestCountryCo:
+		*s = SearchShopeeProductsRequestCountryCo
+		return nil
+	case SearchShopeeProductsRequestCountryCl:
+		*s = SearchShopeeProductsRequestCountryCl
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Relevance (the default), best selling, newest, or price low to high or high to low.
+type SearchShopeeProductsRequestSort string
+
+const (
+	SearchShopeeProductsRequestSortRelevance SearchShopeeProductsRequestSort = "relevance"
+	SearchShopeeProductsRequestSortPopular   SearchShopeeProductsRequestSort = "popular"
+	SearchShopeeProductsRequestSortNewest    SearchShopeeProductsRequestSort = "newest"
+	SearchShopeeProductsRequestSortPriceAsc  SearchShopeeProductsRequestSort = "price_asc"
+	SearchShopeeProductsRequestSortPriceDesc SearchShopeeProductsRequestSort = "price_desc"
+)
+
+// AllValues returns all SearchShopeeProductsRequestSort values.
+func (SearchShopeeProductsRequestSort) AllValues() []SearchShopeeProductsRequestSort {
+	return []SearchShopeeProductsRequestSort{
+		SearchShopeeProductsRequestSortRelevance,
+		SearchShopeeProductsRequestSortPopular,
+		SearchShopeeProductsRequestSortNewest,
+		SearchShopeeProductsRequestSortPriceAsc,
+		SearchShopeeProductsRequestSortPriceDesc,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchShopeeProductsRequestSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchShopeeProductsRequestSortRelevance:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestSortPopular:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestSortNewest:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestSortPriceAsc:
+		return []byte(s), nil
+	case SearchShopeeProductsRequestSortPriceDesc:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchShopeeProductsRequestSort) UnmarshalText(data []byte) error {
+	switch SearchShopeeProductsRequestSort(data) {
+	case SearchShopeeProductsRequestSortRelevance:
+		*s = SearchShopeeProductsRequestSortRelevance
+		return nil
+	case SearchShopeeProductsRequestSortPopular:
+		*s = SearchShopeeProductsRequestSortPopular
+		return nil
+	case SearchShopeeProductsRequestSortNewest:
+		*s = SearchShopeeProductsRequestSortNewest
+		return nil
+	case SearchShopeeProductsRequestSortPriceAsc:
+		*s = SearchShopeeProductsRequestSortPriceAsc
+		return nil
+	case SearchShopeeProductsRequestSortPriceDesc:
+		*s = SearchShopeeProductsRequestSortPriceDesc
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchSoundcloudTracksRequest
+type SearchSoundcloudTracksRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchSoundcloudTracksRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchSoundcloudTracksRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchSoundcloudTracksRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchSoundcloudTracksRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchSoundcloudTracksRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchSoundcloudTracksRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchSoundcloudTracksRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchSoundcloudTracksRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchSpotifyTracksRequest
+type SearchSpotifyTracksRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchSpotifyTracksRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchSpotifyTracksRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchSpotifyTracksRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchSpotifyTracksRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchSpotifyTracksRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchSpotifyTracksRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchSpotifyTracksRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchSpotifyTracksRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchSubstackPublicationsRequest
+type SearchSubstackPublicationsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchSubstackPublicationsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchSubstackPublicationsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchSubstackPublicationsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchSubstackPublicationsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchSubstackPublicationsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchSubstackPublicationsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchSubstackPublicationsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchSubstackPublicationsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // Ref: #/components/schemas/SearchTaobaoProductsRequest
 type SearchTaobaoProductsRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -29999,6 +43470,133 @@ func (s *SearchTaobaoProductsRequestSort) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SearchTemuProductsRequest
+type SearchTemuProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchTemuProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchTemuProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchTemuProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchTemuProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchTemuProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchTemuProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchTemuProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchTemuProductsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchThreadsPostsRequest
+type SearchThreadsPostsRequest struct {
+	// Search keywords.
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchThreadsPostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *SearchThreadsPostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchThreadsPostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchThreadsPostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *SearchThreadsPostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchThreadsPostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchThreadsUsersRequest
+type SearchThreadsUsersRequest struct {
+	// Search keywords.
+	Query  string  `json:"query"`
+	View   OptView `json:"view"`
+	Fields Fields  `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchThreadsUsersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetView returns the value of View.
+func (s *SearchThreadsUsersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchThreadsUsersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchThreadsUsersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetView sets the value of View.
+func (s *SearchThreadsUsersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchThreadsUsersRequest) SetFields(val Fields) {
+	s.Fields = val
 }
 
 // Ref: #/components/schemas/SearchTiktokAdsRequest
@@ -30573,6 +44171,108 @@ func (s *SearchTiktokVideosRequestSort) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SearchTripadvisorPlacesRequest
+type SearchTripadvisorPlacesRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchTripadvisorPlacesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchTripadvisorPlacesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchTripadvisorPlacesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchTripadvisorPlacesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchTripadvisorPlacesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchTripadvisorPlacesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchTripadvisorPlacesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchTripadvisorPlacesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchWalmartProductsRequest
+type SearchWalmartProductsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchWalmartProductsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchWalmartProductsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchWalmartProductsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchWalmartProductsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchWalmartProductsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchWalmartProductsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchWalmartProductsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchWalmartProductsRequest) SetFields(val Fields) {
+	s.Fields = val
 }
 
 // Ref: #/components/schemas/SearchWechatAccountsRequest
@@ -32640,6 +46340,276 @@ func (s *SearchXiguaVideosRequest) SetFields(val Fields) {
 	s.Fields = val
 }
 
+// Ref: #/components/schemas/SearchYelpPlacesRequest
+type SearchYelpPlacesRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// The city or area, e.g. New York or San Francisco, CA.
+	Location string `json:"location"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchYelpPlacesRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetLocation returns the value of Location.
+func (s *SearchYelpPlacesRequest) GetLocation() string {
+	return s.Location
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchYelpPlacesRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchYelpPlacesRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchYelpPlacesRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchYelpPlacesRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SearchYelpPlacesRequest) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchYelpPlacesRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchYelpPlacesRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchYelpPlacesRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchYichePostsRequest
+type SearchYichePostsRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// What to search: articles (the default) or videos.
+	Type OptSearchYichePostsRequestType `json:"type"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchYichePostsRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetType returns the value of Type.
+func (s *SearchYichePostsRequest) GetType() OptSearchYichePostsRequestType {
+	return s.Type
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchYichePostsRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchYichePostsRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchYichePostsRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchYichePostsRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetType sets the value of Type.
+func (s *SearchYichePostsRequest) SetType(val OptSearchYichePostsRequestType) {
+	s.Type = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchYichePostsRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchYichePostsRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchYichePostsRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// What to search: articles (the default) or videos.
+type SearchYichePostsRequestType string
+
+const (
+	SearchYichePostsRequestTypeArticle SearchYichePostsRequestType = "article"
+	SearchYichePostsRequestTypeVideo   SearchYichePostsRequestType = "video"
+)
+
+// AllValues returns all SearchYichePostsRequestType values.
+func (SearchYichePostsRequestType) AllValues() []SearchYichePostsRequestType {
+	return []SearchYichePostsRequestType{
+		SearchYichePostsRequestTypeArticle,
+		SearchYichePostsRequestTypeVideo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SearchYichePostsRequestType) MarshalText() ([]byte, error) {
+	switch s {
+	case SearchYichePostsRequestTypeArticle:
+		return []byte(s), nil
+	case SearchYichePostsRequestTypeVideo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SearchYichePostsRequestType) UnmarshalText(data []byte) error {
+	switch SearchYichePostsRequestType(data) {
+	case SearchYichePostsRequestTypeArticle:
+		*s = SearchYichePostsRequestTypeArticle
+		return nil
+	case SearchYichePostsRequestTypeVideo:
+		*s = SearchYichePostsRequestTypeVideo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SearchYicheUsersRequest
+type SearchYicheUsersRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchYicheUsersRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchYicheUsersRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchYicheUsersRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchYicheUsersRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchYicheUsersRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchYicheUsersRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchYicheUsersRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchYicheUsersRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/SearchYoukuVideosRequest
+type SearchYoukuVideosRequest struct {
+	// Search keywords.
+	Query string `json:"query"`
+	// Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered
+	// query.
+	Cursor OptString `json:"cursor"`
+	View   OptView   `json:"view"`
+	Fields Fields    `json:"fields"`
+}
+
+// GetQuery returns the value of Query.
+func (s *SearchYoukuVideosRequest) GetQuery() string {
+	return s.Query
+}
+
+// GetCursor returns the value of Cursor.
+func (s *SearchYoukuVideosRequest) GetCursor() OptString {
+	return s.Cursor
+}
+
+// GetView returns the value of View.
+func (s *SearchYoukuVideosRequest) GetView() OptView {
+	return s.View
+}
+
+// GetFields returns the value of Fields.
+func (s *SearchYoukuVideosRequest) GetFields() Fields {
+	return s.Fields
+}
+
+// SetQuery sets the value of Query.
+func (s *SearchYoukuVideosRequest) SetQuery(val string) {
+	s.Query = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *SearchYoukuVideosRequest) SetCursor(val OptString) {
+	s.Cursor = val
+}
+
+// SetView sets the value of View.
+func (s *SearchYoukuVideosRequest) SetView(val OptView) {
+	s.View = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SearchYoukuVideosRequest) SetFields(val Fields) {
+	s.Fields = val
+}
+
 // Ref: #/components/schemas/SearchYoutubeChannelsRequest
 type SearchYoutubeChannelsRequest struct {
 	// Keywords, as a person would type them into the platform search box.
@@ -33060,6 +47030,548 @@ func (s *Segment) SetText(val OptString) {
 	s.Text = val
 }
 
+// Ref: #/components/schemas/Serp
+type Serp struct {
+	// Submitted search query or prompt.
+	Query OptString `json:"query"`
+	// 1-based result page number.
+	Page OptInt64 `json:"page"`
+	// Estimated total result count, if reported by the platform.
+	TotalResults OptNilInt64 `json:"total_results"`
+	// Organic or cited web results in display order.
+	Organic []SerpResult `json:"organic"`
+	// Sponsored results on the page; empty when none are returned.
+	Ads []SerpAd `json:"ads"`
+	// AI-generated answer or overview text (often Markdown); null when absent.
+	AiOverview OptNilString `json:"ai_overview"`
+	// Related or suggested follow-up questions.
+	RelatedQuestions []string `json:"related_questions"`
+	// Related or executed search queries.
+	RelatedSearches []string `json:"related_searches"`
+	// Structured entity summary panel when available; null otherwise.
+	KnowledgePanel OptNilKnowledgePanel `json:"knowledge_panel"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptSerpExt `json:"ext"`
+}
+
+// GetQuery returns the value of Query.
+func (s *Serp) GetQuery() OptString {
+	return s.Query
+}
+
+// GetPage returns the value of Page.
+func (s *Serp) GetPage() OptInt64 {
+	return s.Page
+}
+
+// GetTotalResults returns the value of TotalResults.
+func (s *Serp) GetTotalResults() OptNilInt64 {
+	return s.TotalResults
+}
+
+// GetOrganic returns the value of Organic.
+func (s *Serp) GetOrganic() []SerpResult {
+	return s.Organic
+}
+
+// GetAds returns the value of Ads.
+func (s *Serp) GetAds() []SerpAd {
+	return s.Ads
+}
+
+// GetAiOverview returns the value of AiOverview.
+func (s *Serp) GetAiOverview() OptNilString {
+	return s.AiOverview
+}
+
+// GetRelatedQuestions returns the value of RelatedQuestions.
+func (s *Serp) GetRelatedQuestions() []string {
+	return s.RelatedQuestions
+}
+
+// GetRelatedSearches returns the value of RelatedSearches.
+func (s *Serp) GetRelatedSearches() []string {
+	return s.RelatedSearches
+}
+
+// GetKnowledgePanel returns the value of KnowledgePanel.
+func (s *Serp) GetKnowledgePanel() OptNilKnowledgePanel {
+	return s.KnowledgePanel
+}
+
+// GetExt returns the value of Ext.
+func (s *Serp) GetExt() OptSerpExt {
+	return s.Ext
+}
+
+// SetQuery sets the value of Query.
+func (s *Serp) SetQuery(val OptString) {
+	s.Query = val
+}
+
+// SetPage sets the value of Page.
+func (s *Serp) SetPage(val OptInt64) {
+	s.Page = val
+}
+
+// SetTotalResults sets the value of TotalResults.
+func (s *Serp) SetTotalResults(val OptNilInt64) {
+	s.TotalResults = val
+}
+
+// SetOrganic sets the value of Organic.
+func (s *Serp) SetOrganic(val []SerpResult) {
+	s.Organic = val
+}
+
+// SetAds sets the value of Ads.
+func (s *Serp) SetAds(val []SerpAd) {
+	s.Ads = val
+}
+
+// SetAiOverview sets the value of AiOverview.
+func (s *Serp) SetAiOverview(val OptNilString) {
+	s.AiOverview = val
+}
+
+// SetRelatedQuestions sets the value of RelatedQuestions.
+func (s *Serp) SetRelatedQuestions(val []string) {
+	s.RelatedQuestions = val
+}
+
+// SetRelatedSearches sets the value of RelatedSearches.
+func (s *Serp) SetRelatedSearches(val []string) {
+	s.RelatedSearches = val
+}
+
+// SetKnowledgePanel sets the value of KnowledgePanel.
+func (s *Serp) SetKnowledgePanel(val OptNilKnowledgePanel) {
+	s.KnowledgePanel = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Serp) SetExt(val OptSerpExt) {
+	s.Ext = val
+}
+
+// Ref: #/components/schemas/SerpAd
+type SerpAd struct {
+	// 1-based position in the ad list.
+	Rank OptInt64 `json:"rank"`
+	// Placement relative to organic results (top or bottom).
+	Position OptSerpAdPosition `json:"position"`
+	// Ad headline.
+	Title OptString `json:"title"`
+	// Ad landing page URL.
+	URL OptURI `json:"url"`
+	// Display URL shown on the ad.
+	DisplayedURL OptNilString `json:"displayed_url"`
+	// Ad body copy.
+	Snippet OptNilString `json:"snippet"`
+}
+
+// GetRank returns the value of Rank.
+func (s *SerpAd) GetRank() OptInt64 {
+	return s.Rank
+}
+
+// GetPosition returns the value of Position.
+func (s *SerpAd) GetPosition() OptSerpAdPosition {
+	return s.Position
+}
+
+// GetTitle returns the value of Title.
+func (s *SerpAd) GetTitle() OptString {
+	return s.Title
+}
+
+// GetURL returns the value of URL.
+func (s *SerpAd) GetURL() OptURI {
+	return s.URL
+}
+
+// GetDisplayedURL returns the value of DisplayedURL.
+func (s *SerpAd) GetDisplayedURL() OptNilString {
+	return s.DisplayedURL
+}
+
+// GetSnippet returns the value of Snippet.
+func (s *SerpAd) GetSnippet() OptNilString {
+	return s.Snippet
+}
+
+// SetRank sets the value of Rank.
+func (s *SerpAd) SetRank(val OptInt64) {
+	s.Rank = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SerpAd) SetPosition(val OptSerpAdPosition) {
+	s.Position = val
+}
+
+// SetTitle sets the value of Title.
+func (s *SerpAd) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetURL sets the value of URL.
+func (s *SerpAd) SetURL(val OptURI) {
+	s.URL = val
+}
+
+// SetDisplayedURL sets the value of DisplayedURL.
+func (s *SerpAd) SetDisplayedURL(val OptNilString) {
+	s.DisplayedURL = val
+}
+
+// SetSnippet sets the value of Snippet.
+func (s *SerpAd) SetSnippet(val OptNilString) {
+	s.Snippet = val
+}
+
+// Placement relative to organic results (top or bottom).
+type SerpAdPosition string
+
+const (
+	SerpAdPositionTop    SerpAdPosition = "top"
+	SerpAdPositionBottom SerpAdPosition = "bottom"
+)
+
+// AllValues returns all SerpAdPosition values.
+func (SerpAdPosition) AllValues() []SerpAdPosition {
+	return []SerpAdPosition{
+		SerpAdPositionTop,
+		SerpAdPositionBottom,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SerpAdPosition) MarshalText() ([]byte, error) {
+	switch s {
+	case SerpAdPositionTop:
+		return []byte(s), nil
+	case SerpAdPositionBottom:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SerpAdPosition) UnmarshalText(data []byte) error {
+	switch SerpAdPosition(data) {
+	case SerpAdPositionTop:
+		*s = SerpAdPositionTop
+		return nil
+	case SerpAdPositionBottom:
+		*s = SerpAdPositionBottom
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Platform-specific extras. Only returned with view=full.
+type SerpExt map[string]jx.Raw
+
+func (s *SerpExt) init() SerpExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/SerpResponse
+type SerpResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilSerp        `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *SerpResponse) GetItem() NilSerp {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *SerpResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *SerpResponse) SetItem(val NilSerp) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *SerpResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/SerpResult
+type SerpResult struct {
+	// 1-based position in the result list.
+	Rank OptInt64 `json:"rank"`
+	// Result page title.
+	Title OptString `json:"title"`
+	// Result page URL.
+	URL OptURI `json:"url"`
+	// Display URL or breadcrumb shown by the platform.
+	DisplayedURL OptNilString `json:"displayed_url"`
+	// Publisher or site name, if provided.
+	Source OptNilString `json:"source"`
+	// Excerpt or snippet returned with the result.
+	Snippet OptNilString `json:"snippet"`
+	// Publication date string as displayed by the platform; null if absent.
+	Date OptNilString `json:"date"`
+}
+
+// GetRank returns the value of Rank.
+func (s *SerpResult) GetRank() OptInt64 {
+	return s.Rank
+}
+
+// GetTitle returns the value of Title.
+func (s *SerpResult) GetTitle() OptString {
+	return s.Title
+}
+
+// GetURL returns the value of URL.
+func (s *SerpResult) GetURL() OptURI {
+	return s.URL
+}
+
+// GetDisplayedURL returns the value of DisplayedURL.
+func (s *SerpResult) GetDisplayedURL() OptNilString {
+	return s.DisplayedURL
+}
+
+// GetSource returns the value of Source.
+func (s *SerpResult) GetSource() OptNilString {
+	return s.Source
+}
+
+// GetSnippet returns the value of Snippet.
+func (s *SerpResult) GetSnippet() OptNilString {
+	return s.Snippet
+}
+
+// GetDate returns the value of Date.
+func (s *SerpResult) GetDate() OptNilString {
+	return s.Date
+}
+
+// SetRank sets the value of Rank.
+func (s *SerpResult) SetRank(val OptInt64) {
+	s.Rank = val
+}
+
+// SetTitle sets the value of Title.
+func (s *SerpResult) SetTitle(val OptString) {
+	s.Title = val
+}
+
+// SetURL sets the value of URL.
+func (s *SerpResult) SetURL(val OptURI) {
+	s.URL = val
+}
+
+// SetDisplayedURL sets the value of DisplayedURL.
+func (s *SerpResult) SetDisplayedURL(val OptNilString) {
+	s.DisplayedURL = val
+}
+
+// SetSource sets the value of Source.
+func (s *SerpResult) SetSource(val OptNilString) {
+	s.Source = val
+}
+
+// SetSnippet sets the value of Snippet.
+func (s *SerpResult) SetSnippet(val OptNilString) {
+	s.Snippet = val
+}
+
+// SetDate sets the value of Date.
+func (s *SerpResult) SetDate(val OptNilString) {
+	s.Date = val
+}
+
+// Ref: #/components/schemas/Shop
+type Shop struct {
+	// Shop, seller, or company identifier on the platform.
+	ID OptString `json:"id"`
+	// Shop or profile page URL.
+	URL OptNilURI `json:"url"`
+	// Shop or company name.
+	Name OptString `json:"name"`
+	// Shop or company logo URL.
+	LogoURL OptNilURI `json:"logo_url"`
+	// Shop or company location as listed on the platform.
+	Location OptNilString `json:"location"`
+	// Number of followers or saved users.
+	Followers OptNilInt64 `json:"followers"`
+	// Numeric rating breakdown keyed by the platform's rating labels.
+	Ratings OptNilShopRatings `json:"ratings"`
+	// Badges or labels assigned by the platform (for example flagship, verified, or service tags).
+	Tags OptNilStringArray `json:"tags"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptShopExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *Shop) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *Shop) GetURL() OptNilURI {
+	return s.URL
+}
+
+// GetName returns the value of Name.
+func (s *Shop) GetName() OptString {
+	return s.Name
+}
+
+// GetLogoURL returns the value of LogoURL.
+func (s *Shop) GetLogoURL() OptNilURI {
+	return s.LogoURL
+}
+
+// GetLocation returns the value of Location.
+func (s *Shop) GetLocation() OptNilString {
+	return s.Location
+}
+
+// GetFollowers returns the value of Followers.
+func (s *Shop) GetFollowers() OptNilInt64 {
+	return s.Followers
+}
+
+// GetRatings returns the value of Ratings.
+func (s *Shop) GetRatings() OptNilShopRatings {
+	return s.Ratings
+}
+
+// GetTags returns the value of Tags.
+func (s *Shop) GetTags() OptNilStringArray {
+	return s.Tags
+}
+
+// GetExt returns the value of Ext.
+func (s *Shop) GetExt() OptShopExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *Shop) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *Shop) SetURL(val OptNilURI) {
+	s.URL = val
+}
+
+// SetName sets the value of Name.
+func (s *Shop) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetLogoURL sets the value of LogoURL.
+func (s *Shop) SetLogoURL(val OptNilURI) {
+	s.LogoURL = val
+}
+
+// SetLocation sets the value of Location.
+func (s *Shop) SetLocation(val OptNilString) {
+	s.Location = val
+}
+
+// SetFollowers sets the value of Followers.
+func (s *Shop) SetFollowers(val OptNilInt64) {
+	s.Followers = val
+}
+
+// SetRatings sets the value of Ratings.
+func (s *Shop) SetRatings(val OptNilShopRatings) {
+	s.Ratings = val
+}
+
+// SetTags sets the value of Tags.
+func (s *Shop) SetTags(val OptNilStringArray) {
+	s.Tags = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Shop) SetExt(val OptShopExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type ShopExt map[string]jx.Raw
+
+func (s *ShopExt) init() ShopExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/ShopPageResponse
+type ShopPageResponse struct {
+	Items      []Shop               `json:"items"`
+	Pagination DataCursorPagination `json:"pagination"`
+	Meta       ResultMetadata       `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *ShopPageResponse) GetItems() []Shop {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *ShopPageResponse) GetPagination() DataCursorPagination {
+	return s.Pagination
+}
+
+// GetMeta returns the value of Meta.
+func (s *ShopPageResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *ShopPageResponse) SetItems(val []Shop) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *ShopPageResponse) SetPagination(val DataCursorPagination) {
+	s.Pagination = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *ShopPageResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Numeric rating breakdown keyed by the platform's rating labels.
+type ShopRatings map[string]jx.Raw
+
+func (s *ShopRatings) init() ShopRatings {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
 // Ref: #/components/schemas/ShopRef
 type ShopRef struct {
 	// Shop or seller ID.
@@ -33098,6 +47610,342 @@ func (s *ShopRef) SetName(val OptNilString) {
 // SetURL sets the value of URL.
 func (s *ShopRef) SetURL(val OptNilString) {
 	s.URL = val
+}
+
+// Ref: #/components/schemas/ShopResponse
+type ShopResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilShop        `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *ShopResponse) GetItem() NilShop {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *ShopResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *ShopResponse) SetItem(val NilShop) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *ShopResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/SiteTraffic
+type SiteTraffic struct {
+	// Website domain name.
+	ID OptString `json:"id"`
+	// Analytics profile URL for the domain.
+	URL OptNilURI `json:"url"`
+	// Site category assigned by the analytics platform.
+	Category OptNilString `json:"category"`
+	// Global traffic rank.
+	GlobalRank OptNilInt64 `json:"global_rank"`
+	// Traffic rank in the site's top country.
+	CountryRank OptNilInt64 `json:"country_rank"`
+	// Traffic rank within the site's category.
+	CategoryRank OptNilInt64 `json:"category_rank"`
+	// Estimated monthly visits for the month of snapshot_date.
+	MonthlyVisits OptNilInt64 `json:"monthly_visits"`
+	// Share of single-page visits (0 to 1).
+	BounceRate OptNilFloat64 `json:"bounce_rate"`
+	// Average number of pages viewed per visit.
+	PagesPerVisit OptNilFloat64 `json:"pages_per_visit"`
+	// Average visit duration in seconds.
+	AvgVisitSeconds OptNilInt64 `json:"avg_visit_seconds"`
+	// Visit share by ISO country code (0 to 1), ordered largest first.
+	TopCountries OptNilSiteTrafficTopCountries `json:"top_countries"`
+	// Visit share by acquisition channel (direct, search, social, referrals, mail, paid).
+	TrafficSources OptNilSiteTrafficTrafficSources `json:"traffic_sources"`
+	// Top search keywords driving traffic, ordered largest first.
+	TopKeywords OptNilStringArray `json:"top_keywords"`
+	// Similar or competing website domains.
+	Competitors OptNilStringArray `json:"competitors"`
+	// Audience demographics (gender and age) and related interests; null outside audience endpoints.
+	Audience OptNilSiteTrafficAudience `json:"audience"`
+	// Month covered by the traffic estimate (ISO date).
+	SnapshotDate OptNilString `json:"snapshot_date"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptSiteTrafficExt `json:"ext"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTraffic) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *SiteTraffic) GetURL() OptNilURI {
+	return s.URL
+}
+
+// GetCategory returns the value of Category.
+func (s *SiteTraffic) GetCategory() OptNilString {
+	return s.Category
+}
+
+// GetGlobalRank returns the value of GlobalRank.
+func (s *SiteTraffic) GetGlobalRank() OptNilInt64 {
+	return s.GlobalRank
+}
+
+// GetCountryRank returns the value of CountryRank.
+func (s *SiteTraffic) GetCountryRank() OptNilInt64 {
+	return s.CountryRank
+}
+
+// GetCategoryRank returns the value of CategoryRank.
+func (s *SiteTraffic) GetCategoryRank() OptNilInt64 {
+	return s.CategoryRank
+}
+
+// GetMonthlyVisits returns the value of MonthlyVisits.
+func (s *SiteTraffic) GetMonthlyVisits() OptNilInt64 {
+	return s.MonthlyVisits
+}
+
+// GetBounceRate returns the value of BounceRate.
+func (s *SiteTraffic) GetBounceRate() OptNilFloat64 {
+	return s.BounceRate
+}
+
+// GetPagesPerVisit returns the value of PagesPerVisit.
+func (s *SiteTraffic) GetPagesPerVisit() OptNilFloat64 {
+	return s.PagesPerVisit
+}
+
+// GetAvgVisitSeconds returns the value of AvgVisitSeconds.
+func (s *SiteTraffic) GetAvgVisitSeconds() OptNilInt64 {
+	return s.AvgVisitSeconds
+}
+
+// GetTopCountries returns the value of TopCountries.
+func (s *SiteTraffic) GetTopCountries() OptNilSiteTrafficTopCountries {
+	return s.TopCountries
+}
+
+// GetTrafficSources returns the value of TrafficSources.
+func (s *SiteTraffic) GetTrafficSources() OptNilSiteTrafficTrafficSources {
+	return s.TrafficSources
+}
+
+// GetTopKeywords returns the value of TopKeywords.
+func (s *SiteTraffic) GetTopKeywords() OptNilStringArray {
+	return s.TopKeywords
+}
+
+// GetCompetitors returns the value of Competitors.
+func (s *SiteTraffic) GetCompetitors() OptNilStringArray {
+	return s.Competitors
+}
+
+// GetAudience returns the value of Audience.
+func (s *SiteTraffic) GetAudience() OptNilSiteTrafficAudience {
+	return s.Audience
+}
+
+// GetSnapshotDate returns the value of SnapshotDate.
+func (s *SiteTraffic) GetSnapshotDate() OptNilString {
+	return s.SnapshotDate
+}
+
+// GetExt returns the value of Ext.
+func (s *SiteTraffic) GetExt() OptSiteTrafficExt {
+	return s.Ext
+}
+
+// SetID sets the value of ID.
+func (s *SiteTraffic) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteTraffic) SetURL(val OptNilURI) {
+	s.URL = val
+}
+
+// SetCategory sets the value of Category.
+func (s *SiteTraffic) SetCategory(val OptNilString) {
+	s.Category = val
+}
+
+// SetGlobalRank sets the value of GlobalRank.
+func (s *SiteTraffic) SetGlobalRank(val OptNilInt64) {
+	s.GlobalRank = val
+}
+
+// SetCountryRank sets the value of CountryRank.
+func (s *SiteTraffic) SetCountryRank(val OptNilInt64) {
+	s.CountryRank = val
+}
+
+// SetCategoryRank sets the value of CategoryRank.
+func (s *SiteTraffic) SetCategoryRank(val OptNilInt64) {
+	s.CategoryRank = val
+}
+
+// SetMonthlyVisits sets the value of MonthlyVisits.
+func (s *SiteTraffic) SetMonthlyVisits(val OptNilInt64) {
+	s.MonthlyVisits = val
+}
+
+// SetBounceRate sets the value of BounceRate.
+func (s *SiteTraffic) SetBounceRate(val OptNilFloat64) {
+	s.BounceRate = val
+}
+
+// SetPagesPerVisit sets the value of PagesPerVisit.
+func (s *SiteTraffic) SetPagesPerVisit(val OptNilFloat64) {
+	s.PagesPerVisit = val
+}
+
+// SetAvgVisitSeconds sets the value of AvgVisitSeconds.
+func (s *SiteTraffic) SetAvgVisitSeconds(val OptNilInt64) {
+	s.AvgVisitSeconds = val
+}
+
+// SetTopCountries sets the value of TopCountries.
+func (s *SiteTraffic) SetTopCountries(val OptNilSiteTrafficTopCountries) {
+	s.TopCountries = val
+}
+
+// SetTrafficSources sets the value of TrafficSources.
+func (s *SiteTraffic) SetTrafficSources(val OptNilSiteTrafficTrafficSources) {
+	s.TrafficSources = val
+}
+
+// SetTopKeywords sets the value of TopKeywords.
+func (s *SiteTraffic) SetTopKeywords(val OptNilStringArray) {
+	s.TopKeywords = val
+}
+
+// SetCompetitors sets the value of Competitors.
+func (s *SiteTraffic) SetCompetitors(val OptNilStringArray) {
+	s.Competitors = val
+}
+
+// SetAudience sets the value of Audience.
+func (s *SiteTraffic) SetAudience(val OptNilSiteTrafficAudience) {
+	s.Audience = val
+}
+
+// SetSnapshotDate sets the value of SnapshotDate.
+func (s *SiteTraffic) SetSnapshotDate(val OptNilString) {
+	s.SnapshotDate = val
+}
+
+// SetExt sets the value of Ext.
+func (s *SiteTraffic) SetExt(val OptSiteTrafficExt) {
+	s.Ext = val
+}
+
+// Audience demographics (gender and age) and related interests; null outside audience endpoints.
+type SiteTrafficAudience map[string]jx.Raw
+
+func (s *SiteTrafficAudience) init() SiteTrafficAudience {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Platform-specific extras. Only returned with view=full.
+type SiteTrafficExt map[string]jx.Raw
+
+func (s *SiteTrafficExt) init() SiteTrafficExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/SiteTrafficListResponse
+type SiteTrafficListResponse struct {
+	Items []SiteTraffic  `json:"items"`
+	Meta  ResultMetadata `json:"meta"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteTrafficListResponse) GetItems() []SiteTraffic {
+	return s.Items
+}
+
+// GetMeta returns the value of Meta.
+func (s *SiteTrafficListResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItems sets the value of Items.
+func (s *SiteTrafficListResponse) SetItems(val []SiteTraffic) {
+	s.Items = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *SiteTrafficListResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Ref: #/components/schemas/SiteTrafficResponse
+type SiteTrafficResponse struct {
+	// Returned record, or null when meta.result_status is empty.
+	Item NilSiteTraffic `json:"item"`
+	Meta ResultMetadata `json:"meta"`
+}
+
+// GetItem returns the value of Item.
+func (s *SiteTrafficResponse) GetItem() NilSiteTraffic {
+	return s.Item
+}
+
+// GetMeta returns the value of Meta.
+func (s *SiteTrafficResponse) GetMeta() ResultMetadata {
+	return s.Meta
+}
+
+// SetItem sets the value of Item.
+func (s *SiteTrafficResponse) SetItem(val NilSiteTraffic) {
+	s.Item = val
+}
+
+// SetMeta sets the value of Meta.
+func (s *SiteTrafficResponse) SetMeta(val ResultMetadata) {
+	s.Meta = val
+}
+
+// Visit share by ISO country code (0 to 1), ordered largest first.
+type SiteTrafficTopCountries map[string]jx.Raw
+
+func (s *SiteTrafficTopCountries) init() SiteTrafficTopCountries {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Visit share by acquisition channel (direct, search, social, referrals, mail, paid).
+type SiteTrafficTrafficSources map[string]jx.Raw
+
+func (s *SiteTrafficTrafficSources) init() SiteTrafficTrafficSources {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
 }
 
 // Ref: #/components/schemas/SourceWarning
@@ -33380,6 +48228,8 @@ type Transcript struct {
 	Segments []Segment `json:"segments"`
 	// All segments joined as plain text.
 	Text OptString `json:"text"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptTranscriptExt `json:"ext"`
 }
 
 // GetVideoID returns the value of VideoID.
@@ -33402,6 +48252,11 @@ func (s *Transcript) GetText() OptString {
 	return s.Text
 }
 
+// GetExt returns the value of Ext.
+func (s *Transcript) GetExt() OptTranscriptExt {
+	return s.Ext
+}
+
 // SetVideoID sets the value of VideoID.
 func (s *Transcript) SetVideoID(val OptString) {
 	s.VideoID = val
@@ -33420,6 +48275,23 @@ func (s *Transcript) SetSegments(val []Segment) {
 // SetText sets the value of Text.
 func (s *Transcript) SetText(val OptString) {
 	s.Text = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Transcript) SetExt(val OptTranscriptExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type TranscriptExt map[string]jx.Raw
+
+func (s *TranscriptExt) init() TranscriptExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
 }
 
 // Ref: #/components/schemas/TranscriptResponse
@@ -33461,6 +48333,8 @@ type Trend struct {
 	URL OptNilString `json:"url"`
 	// The platform whose list the entry is on, e.g. weibo: what tells entries apart on all.trends.list.
 	Platform OptString `json:"platform"`
+	// Platform-specific extras. Only returned with view=full.
+	Ext OptTrendExt `json:"ext"`
 }
 
 // GetRank returns the value of Rank.
@@ -33488,6 +48362,11 @@ func (s *Trend) GetPlatform() OptString {
 	return s.Platform
 }
 
+// GetExt returns the value of Ext.
+func (s *Trend) GetExt() OptTrendExt {
+	return s.Ext
+}
+
 // SetRank sets the value of Rank.
 func (s *Trend) SetRank(val OptInt64) {
 	s.Rank = val
@@ -33511,6 +48390,23 @@ func (s *Trend) SetURL(val OptNilString) {
 // SetPlatform sets the value of Platform.
 func (s *Trend) SetPlatform(val OptString) {
 	s.Platform = val
+}
+
+// SetExt sets the value of Ext.
+func (s *Trend) SetExt(val OptTrendExt) {
+	s.Ext = val
+}
+
+// Platform-specific extras. Only returned with view=full.
+type TrendExt map[string]jx.Raw
+
+func (s *TrendExt) init() TrendExt {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
 }
 
 // Ref: #/components/schemas/TrendListResponse
