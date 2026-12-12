@@ -1812,6 +1812,9 @@ type FeedbackRequest struct {
 	ViewerID string       `json:"viewer_id"`
 	ItemID   string       `json:"item_id"`
 	Type     FeedbackType `json:"type"`
+	// Optional viewer session identifier for organic interactions outside a feed. When `attribution_token`
+	// is supplied, the feed session is inherited automatically.
+	SessionID OptString `json:"session_id"`
 	// Opaque token returned by `recommend` or `rank-items`. Omit for organic interactions outside a feed.
 	AttributionToken OptString `json:"attribution_token"`
 	// Required and strictly increasing for `like` and `unlike`; optional for other stateful types.
@@ -1841,6 +1844,11 @@ func (s *FeedbackRequest) GetItemID() string {
 // GetType returns the value of Type.
 func (s *FeedbackRequest) GetType() FeedbackType {
 	return s.Type
+}
+
+// GetSessionID returns the value of SessionID.
+func (s *FeedbackRequest) GetSessionID() OptString {
+	return s.SessionID
 }
 
 // GetAttributionToken returns the value of AttributionToken.
@@ -1881,6 +1889,11 @@ func (s *FeedbackRequest) SetItemID(val string) {
 // SetType sets the value of Type.
 func (s *FeedbackRequest) SetType(val FeedbackType) {
 	s.Type = val
+}
+
+// SetSessionID sets the value of SessionID.
+func (s *FeedbackRequest) SetSessionID(val OptString) {
+	s.SessionID = val
 }
 
 // SetAttributionToken sets the value of AttributionToken.

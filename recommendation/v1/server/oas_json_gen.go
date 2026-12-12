@@ -4260,6 +4260,12 @@ func (s *FeedbackRequest) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
+		if s.SessionID.Set {
+			e.FieldStart("session_id")
+			s.SessionID.Encode(e)
+		}
+	}
+	{
 		if s.AttributionToken.Set {
 			e.FieldStart("attribution_token")
 			s.AttributionToken.Encode(e)
@@ -4285,15 +4291,16 @@ func (s *FeedbackRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfFeedbackRequest = [8]string{
+var jsonFieldsNameOfFeedbackRequest = [9]string{
 	0: "id",
 	1: "viewer_id",
 	2: "item_id",
 	3: "type",
-	4: "attribution_token",
-	5: "revision",
-	6: "dwell_ms",
-	7: "occurred_at",
+	4: "session_id",
+	5: "attribution_token",
+	6: "revision",
+	7: "dwell_ms",
+	8: "occurred_at",
 }
 
 // Decode decodes FeedbackRequest from json.
@@ -4301,7 +4308,7 @@ func (s *FeedbackRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode FeedbackRequest to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -4350,6 +4357,16 @@ func (s *FeedbackRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "session_id":
+			if err := func() error {
+				s.SessionID.Reset()
+				if err := s.SessionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"session_id\"")
 			}
 		case "attribution_token":
 			if err := func() error {
@@ -4400,8 +4417,9 @@ func (s *FeedbackRequest) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00001111,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
