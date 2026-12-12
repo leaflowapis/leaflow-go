@@ -12,19 +12,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeActivateModelResponse(response *Dataset, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeBatchGetViewerProfilesResponse(response *ViewerProfileList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -64,19 +51,6 @@ func encodeCreateDatasetResponse(response *Dataset, w http.ResponseWriter, span 
 }
 
 func encodeCreateEnablementResponse(response *CreateEnablementResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(202)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeCreateTrainingJobResponse(response *TrainingJob, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
 
@@ -198,19 +172,6 @@ func encodeGetItemStatsResponse(response *ItemStats, w http.ResponseWriter, span
 	return nil
 }
 
-func encodeGetTrainingJobResponse(response *TrainingJob, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeGetTrendingResponse(response *TrendingList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -263,19 +224,6 @@ func encodeListItemsResponse(response *ItemList, w http.ResponseWriter, span tra
 	return nil
 }
 
-func encodeListModelsResponse(response *ModelList, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListSimilarItemsResponse(response *SimilarItemList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -302,7 +250,7 @@ func encodeListSimilarViewersResponse(response *SimilarViewerList, w http.Respon
 	return nil
 }
 
-func encodeListTrainingJobsResponse(response *TrainingJobList, w http.ResponseWriter, span trace.Span) error {
+func encodeListViewerInteractionsResponse(response *ViewerInteractionList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -315,7 +263,7 @@ func encodeListTrainingJobsResponse(response *TrainingJobList, w http.ResponseWr
 	return nil
 }
 
-func encodeListViewerInteractionsResponse(response *ViewerInteractionList, w http.ResponseWriter, span trace.Span) error {
+func encodeListViewersResponse(response *ViewerList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

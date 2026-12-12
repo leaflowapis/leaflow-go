@@ -8,13 +8,6 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// ActivateModel implements activate-model operation.
-	//
-	// Activates a retained model version for personalized ranking, or passes `model_id: null` to revert to
-	// baseline ranking. Does not alter dataset serving policy.
-	//
-	// PUT /api/v1/datasets/{datasetId}/active-model
-	ActivateModel(ctx context.Context, req *ActivateModelRequest, params ActivateModelParams) (*Dataset, error)
 	// BatchGetViewerProfiles implements batch-get-viewer-profiles operation.
 	//
 	// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
@@ -57,17 +50,10 @@ type Handler interface {
 	//
 	// POST /api/v1/enablement
 	CreateEnablement(ctx context.Context) (*CreateEnablementResponse, error)
-	// CreateTrainingJob implements create-training-job operation.
-	//
-	// Schedules an asynchronous training job for the dataset. If a job is already queued or running for
-	// this dataset, that active job is returned instead of creating a duplicate.
-	//
-	// POST /api/v1/datasets/{datasetId}/training-jobs
-	CreateTrainingJob(ctx context.Context, params CreateTrainingJobParams) (*TrainingJob, error)
 	// DeleteDataset implements delete-dataset operation.
 	//
-	// Deletes the dataset and its associated items, models, and metrics. Supply the current `revision`
-	// (`RECOMMENDATION_REVISION_CONFLICT`).
+	// Deletes the dataset and its associated items, viewer state, and metrics. Supply the current
+	// `revision` (`RECOMMENDATION_REVISION_CONFLICT`).
 	//
 	// DELETE /api/v1/datasets/{datasetId}
 	DeleteDataset(ctx context.Context, params DeleteDatasetParams) error
@@ -98,14 +84,14 @@ type Handler interface {
 	DeleteViewer(ctx context.Context, params DeleteViewerParams) error
 	// GetDashboard implements get-dashboard operation.
 	//
-	// Returns a project overview covering dataset totals, catalog counts, active models, training
-	// activity, interaction metrics over the requested window, and top trending items.
+	// Returns a project overview covering dataset totals, catalog counts, personalization readiness,
+	// interaction metrics over the requested window, and top trending items.
 	//
 	// GET /api/v1/dashboard
 	GetDashboard(ctx context.Context, params GetDashboardParams) (*Dashboard, error)
 	// GetDataset implements get-dataset operation.
 	//
-	// Returns dataset settings, serving policy, and active model metadata.
+	// Returns dataset settings, serving policy, and personalization readiness.
 	//
 	// GET /api/v1/datasets/{datasetId}
 	GetDataset(ctx context.Context, params GetDatasetParams) (*Dataset, error)
@@ -137,12 +123,6 @@ type Handler interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
 	GetItemStats(ctx context.Context, params GetItemStatsParams) (*ItemStats, error)
-	// GetTrainingJob implements get-training-job operation.
-	//
-	// Returns the current status, timing, produced model version, or failure reason of a training job.
-	//
-	// GET /api/v1/datasets/{datasetId}/training-jobs/{jobId}
-	GetTrainingJob(ctx context.Context, params GetTrainingJobParams) (*TrainingJob, error)
 	// GetTrending implements get-trending operation.
 	//
 	// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
@@ -173,12 +153,6 @@ type Handler interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/items
 	ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error)
-	// ListModels implements list-models operation.
-	//
-	// Lists retained model versions for the dataset, newest first.
-	//
-	// GET /api/v1/datasets/{datasetId}/models
-	ListModels(ctx context.Context, params ListModelsParams) (*ModelList, error)
 	// ListSimilarItems implements list-similar-items operation.
 	//
 	// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
@@ -195,12 +169,6 @@ type Handler interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
 	ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (*SimilarViewerList, error)
-	// ListTrainingJobs implements list-training-jobs operation.
-	//
-	// Lists recent training jobs for the dataset, newest first.
-	//
-	// GET /api/v1/datasets/{datasetId}/training-jobs
-	ListTrainingJobs(ctx context.Context, params ListTrainingJobsParams) (*TrainingJobList, error)
 	// ListViewerInteractions implements list-viewer-interactions operation.
 	//
 	// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
@@ -209,6 +177,13 @@ type Handler interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
 	ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (*ViewerInteractionList, error)
+	// ListViewers implements list-viewers operation.
+	//
+	// Lists viewers with recorded activity or saved preferences in the dataset over the requested window.
+	// Supports substring filtering on `viewer_id` and sorting by recency or engagement volume.
+	//
+	// GET /api/v1/datasets/{datasetId}/viewers
+	ListViewers(ctx context.Context, params ListViewersParams) (*ViewerList, error)
 	// QueryDatasets implements query-datasets operation.
 	//
 	// Filters datasets owned by the authenticated project. Different fields combine with AND; values

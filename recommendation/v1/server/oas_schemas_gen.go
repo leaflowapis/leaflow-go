@@ -14,22 +14,6 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// Ref: #/components/schemas/ActivateModelRequest
-type ActivateModelRequest struct {
-	// Retained model version UUID to activate, or `null` to revert to baseline ranking.
-	ModelID NilUUID `json:"model_id"`
-}
-
-// GetModelID returns the value of ModelID.
-func (s *ActivateModelRequest) GetModelID() NilUUID {
-	return s.ModelID
-}
-
-// SetModelID sets the value of ModelID.
-func (s *ActivateModelRequest) SetModelID(val NilUUID) {
-	s.ModelID = val
-}
-
 // Ref: #/components/schemas/AuthorAffinity
 type AuthorAffinity struct {
 	AuthorID         string    `json:"author_id"`
@@ -622,13 +606,10 @@ func (s *DashboardMetrics) SetSkipRate(val float64) {
 
 // Ref: #/components/schemas/DashboardSummary
 type DashboardSummary struct {
-	Datasets              int64            `json:"datasets"`
-	Items                 int64            `json:"items"`
-	PublicItems           int64            `json:"public_items"`
-	ActiveModels          int64            `json:"active_models"`
-	ActiveTrainingJobs    int64            `json:"active_training_jobs"`
-	FailedTrainingJobs24h int64            `json:"failed_training_jobs_24h"`
-	Metrics               DashboardMetrics `json:"metrics"`
+	Datasets    int64            `json:"datasets"`
+	Items       int64            `json:"items"`
+	PublicItems int64            `json:"public_items"`
+	Metrics     DashboardMetrics `json:"metrics"`
 }
 
 // GetDatasets returns the value of Datasets.
@@ -644,21 +625,6 @@ func (s *DashboardSummary) GetItems() int64 {
 // GetPublicItems returns the value of PublicItems.
 func (s *DashboardSummary) GetPublicItems() int64 {
 	return s.PublicItems
-}
-
-// GetActiveModels returns the value of ActiveModels.
-func (s *DashboardSummary) GetActiveModels() int64 {
-	return s.ActiveModels
-}
-
-// GetActiveTrainingJobs returns the value of ActiveTrainingJobs.
-func (s *DashboardSummary) GetActiveTrainingJobs() int64 {
-	return s.ActiveTrainingJobs
-}
-
-// GetFailedTrainingJobs24h returns the value of FailedTrainingJobs24h.
-func (s *DashboardSummary) GetFailedTrainingJobs24h() int64 {
-	return s.FailedTrainingJobs24h
 }
 
 // GetMetrics returns the value of Metrics.
@@ -679,21 +645,6 @@ func (s *DashboardSummary) SetItems(val int64) {
 // SetPublicItems sets the value of PublicItems.
 func (s *DashboardSummary) SetPublicItems(val int64) {
 	s.PublicItems = val
-}
-
-// SetActiveModels sets the value of ActiveModels.
-func (s *DashboardSummary) SetActiveModels(val int64) {
-	s.ActiveModels = val
-}
-
-// SetActiveTrainingJobs sets the value of ActiveTrainingJobs.
-func (s *DashboardSummary) SetActiveTrainingJobs(val int64) {
-	s.ActiveTrainingJobs = val
-}
-
-// SetFailedTrainingJobs24h sets the value of FailedTrainingJobs24h.
-func (s *DashboardSummary) SetFailedTrainingJobs24h(val int64) {
-	s.FailedTrainingJobs24h = val
 }
 
 // SetMetrics sets the value of Metrics.
@@ -759,14 +710,15 @@ func (s *DashboardWindow) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/Dataset
 type Dataset struct {
-	ID            uuid.UUID     `json:"id"`
-	Name          string        `json:"name"`
-	Policy        ServingPolicy `json:"policy"`
-	Revision      int64         `json:"revision"`
-	ActiveModelID NilUUID       `json:"active_model_id"`
-	LastTrainedAt NilDateTime   `json:"last_trained_at"`
-	CreatedAt     time.Time     `json:"created_at"`
-	UpdatedAt     time.Time     `json:"updated_at"`
+	ID                    uuid.UUID             `json:"id"`
+	Name                  string                `json:"name"`
+	Policy                ServingPolicy         `json:"policy"`
+	Revision              int64                 `json:"revision"`
+	PersonalizationStatus PersonalizationStatus `json:"personalization_status"`
+	// Timestamp of the most recent automatic personalization refresh, or null before the first refresh.
+	LastTrainedAt NilDateTime `json:"last_trained_at"`
+	CreatedAt     time.Time   `json:"created_at"`
+	UpdatedAt     time.Time   `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -789,9 +741,9 @@ func (s *Dataset) GetRevision() int64 {
 	return s.Revision
 }
 
-// GetActiveModelID returns the value of ActiveModelID.
-func (s *Dataset) GetActiveModelID() NilUUID {
-	return s.ActiveModelID
+// GetPersonalizationStatus returns the value of PersonalizationStatus.
+func (s *Dataset) GetPersonalizationStatus() PersonalizationStatus {
+	return s.PersonalizationStatus
 }
 
 // GetLastTrainedAt returns the value of LastTrainedAt.
@@ -829,9 +781,9 @@ func (s *Dataset) SetRevision(val int64) {
 	s.Revision = val
 }
 
-// SetActiveModelID sets the value of ActiveModelID.
-func (s *Dataset) SetActiveModelID(val NilUUID) {
-	s.ActiveModelID = val
+// SetPersonalizationStatus sets the value of PersonalizationStatus.
+func (s *Dataset) SetPersonalizationStatus(val PersonalizationStatus) {
+	s.PersonalizationStatus = val
 }
 
 // SetLastTrainedAt sets the value of LastTrainedAt.
@@ -879,10 +831,10 @@ func (s *DatasetList) SetPagination(val OffsetPagination) {
 type DatasetQuery struct {
 	Ids []uuid.UUID `json:"ids"`
 	// Case-insensitive literal substring.
-	NameContains   OptString         `json:"name_contains"`
-	HasActiveModel OptBool           `json:"has_active_model"`
-	CreatedAt      OptTimestampRange `json:"created_at"`
-	OrderBy        []DatasetSort     `json:"order_by"`
+	NameContains          OptString                `json:"name_contains"`
+	PersonalizationStatus OptPersonalizationStatus `json:"personalization_status"`
+	CreatedAt             OptTimestampRange        `json:"created_at"`
+	OrderBy               []DatasetSort            `json:"order_by"`
 }
 
 // GetIds returns the value of Ids.
@@ -895,9 +847,9 @@ func (s *DatasetQuery) GetNameContains() OptString {
 	return s.NameContains
 }
 
-// GetHasActiveModel returns the value of HasActiveModel.
-func (s *DatasetQuery) GetHasActiveModel() OptBool {
-	return s.HasActiveModel
+// GetPersonalizationStatus returns the value of PersonalizationStatus.
+func (s *DatasetQuery) GetPersonalizationStatus() OptPersonalizationStatus {
+	return s.PersonalizationStatus
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -920,9 +872,9 @@ func (s *DatasetQuery) SetNameContains(val OptString) {
 	s.NameContains = val
 }
 
-// SetHasActiveModel sets the value of HasActiveModel.
-func (s *DatasetQuery) SetHasActiveModel(val OptBool) {
-	s.HasActiveModel = val
+// SetPersonalizationStatus sets the value of PersonalizationStatus.
+func (s *DatasetQuery) SetPersonalizationStatus(val OptPersonalizationStatus) {
+	s.PersonalizationStatus = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -1012,16 +964,16 @@ func (s *DatasetSortField) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/DatasetStatus
 type DatasetStatus struct {
-	ID           uuid.UUID             `json:"id"`
-	Name         string                `json:"name"`
-	Revision     int64                 `json:"revision"`
-	Items        int64                 `json:"items"`
-	PublicItems  int64                 `json:"public_items"`
-	LatestItemAt NilDateTime           `json:"latest_item_at"`
-	ActiveModel  NilModelSummary       `json:"active_model"`
-	LatestJob    NilTrainingJobSummary `json:"latest_job"`
-	Metrics      DashboardMetrics      `json:"metrics"`
-	TopTrending  []TrendingItem        `json:"top_trending"`
+	ID                    uuid.UUID             `json:"id"`
+	Name                  string                `json:"name"`
+	Revision              int64                 `json:"revision"`
+	Items                 int64                 `json:"items"`
+	PublicItems           int64                 `json:"public_items"`
+	LatestItemAt          NilDateTime           `json:"latest_item_at"`
+	PersonalizationStatus PersonalizationStatus `json:"personalization_status"`
+	LastTrainedAt         NilDateTime           `json:"last_trained_at"`
+	Metrics               DashboardMetrics      `json:"metrics"`
+	TopTrending           []TrendingItem        `json:"top_trending"`
 }
 
 // GetID returns the value of ID.
@@ -1054,14 +1006,14 @@ func (s *DatasetStatus) GetLatestItemAt() NilDateTime {
 	return s.LatestItemAt
 }
 
-// GetActiveModel returns the value of ActiveModel.
-func (s *DatasetStatus) GetActiveModel() NilModelSummary {
-	return s.ActiveModel
+// GetPersonalizationStatus returns the value of PersonalizationStatus.
+func (s *DatasetStatus) GetPersonalizationStatus() PersonalizationStatus {
+	return s.PersonalizationStatus
 }
 
-// GetLatestJob returns the value of LatestJob.
-func (s *DatasetStatus) GetLatestJob() NilTrainingJobSummary {
-	return s.LatestJob
+// GetLastTrainedAt returns the value of LastTrainedAt.
+func (s *DatasetStatus) GetLastTrainedAt() NilDateTime {
+	return s.LastTrainedAt
 }
 
 // GetMetrics returns the value of Metrics.
@@ -1104,14 +1056,14 @@ func (s *DatasetStatus) SetLatestItemAt(val NilDateTime) {
 	s.LatestItemAt = val
 }
 
-// SetActiveModel sets the value of ActiveModel.
-func (s *DatasetStatus) SetActiveModel(val NilModelSummary) {
-	s.ActiveModel = val
+// SetPersonalizationStatus sets the value of PersonalizationStatus.
+func (s *DatasetStatus) SetPersonalizationStatus(val PersonalizationStatus) {
+	s.PersonalizationStatus = val
 }
 
-// SetLatestJob sets the value of LatestJob.
-func (s *DatasetStatus) SetLatestJob(val NilTrainingJobSummary) {
-	s.LatestJob = val
+// SetLastTrainedAt sets the value of LastTrainedAt.
+func (s *DatasetStatus) SetLastTrainedAt(val NilDateTime) {
+	s.LastTrainedAt = val
 }
 
 // SetMetrics sets the value of Metrics.
@@ -2693,139 +2645,6 @@ func (s *ItemStats) SetVelocity(val float64) {
 	s.Velocity = val
 }
 
-// Ref: #/components/schemas/Model
-type Model struct {
-	ID           uuid.UUID    `json:"id"`
-	Samples      int64        `json:"samples"`
-	TrainedUntil time.Time    `json:"trained_until"`
-	Metrics      ModelMetrics `json:"metrics"`
-	CreatedAt    time.Time    `json:"created_at"`
-}
-
-// GetID returns the value of ID.
-func (s *Model) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetSamples returns the value of Samples.
-func (s *Model) GetSamples() int64 {
-	return s.Samples
-}
-
-// GetTrainedUntil returns the value of TrainedUntil.
-func (s *Model) GetTrainedUntil() time.Time {
-	return s.TrainedUntil
-}
-
-// GetMetrics returns the value of Metrics.
-func (s *Model) GetMetrics() ModelMetrics {
-	return s.Metrics
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *Model) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *Model) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetSamples sets the value of Samples.
-func (s *Model) SetSamples(val int64) {
-	s.Samples = val
-}
-
-// SetTrainedUntil sets the value of TrainedUntil.
-func (s *Model) SetTrainedUntil(val time.Time) {
-	s.TrainedUntil = val
-}
-
-// SetMetrics sets the value of Metrics.
-func (s *Model) SetMetrics(val ModelMetrics) {
-	s.Metrics = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *Model) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// Ref: #/components/schemas/ModelList
-type ModelList struct {
-	Items []Model `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *ModelList) GetItems() []Model {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *ModelList) SetItems(val []Model) {
-	s.Items = val
-}
-
-type ModelMetrics map[string]float64
-
-func (s *ModelMetrics) init() ModelMetrics {
-	m := *s
-	if m == nil {
-		m = map[string]float64{}
-		*s = m
-	}
-	return m
-}
-
-// Ref: #/components/schemas/ModelSummary
-type ModelSummary struct {
-	ID           uuid.UUID `json:"id"`
-	Samples      int64     `json:"samples"`
-	TrainedUntil time.Time `json:"trained_until"`
-	CreatedAt    time.Time `json:"created_at"`
-}
-
-// GetID returns the value of ID.
-func (s *ModelSummary) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetSamples returns the value of Samples.
-func (s *ModelSummary) GetSamples() int64 {
-	return s.Samples
-}
-
-// GetTrainedUntil returns the value of TrainedUntil.
-func (s *ModelSummary) GetTrainedUntil() time.Time {
-	return s.TrainedUntil
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *ModelSummary) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *ModelSummary) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetSamples sets the value of Samples.
-func (s *ModelSummary) SetSamples(val int64) {
-	s.Samples = val
-}
-
-// SetTrainedUntil sets the value of TrainedUntil.
-func (s *ModelSummary) SetTrainedUntil(val time.Time) {
-	s.TrainedUntil = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *ModelSummary) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
 // NewNilDateTime returns new NilDateTime with value set to v.
 func NewNilDateTime(v time.Time) NilDateTime {
 	return NilDateTime{
@@ -2865,96 +2684,6 @@ func (o NilDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilModelSummary returns new NilModelSummary with value set to v.
-func NewNilModelSummary(v ModelSummary) NilModelSummary {
-	return NilModelSummary{
-		Value: v,
-	}
-}
-
-// NilModelSummary is nullable ModelSummary.
-type NilModelSummary struct {
-	Value ModelSummary
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilModelSummary) SetTo(v ModelSummary) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilModelSummary) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilModelSummary) SetToNull() {
-	o.Null = true
-	var v ModelSummary
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilModelSummary) Get() (v ModelSummary, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilModelSummary) Or(d ModelSummary) ModelSummary {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilTrainingJobSummary returns new NilTrainingJobSummary with value set to v.
-func NewNilTrainingJobSummary(v TrainingJobSummary) NilTrainingJobSummary {
-	return NilTrainingJobSummary{
-		Value: v,
-	}
-}
-
-// NilTrainingJobSummary is nullable TrainingJobSummary.
-type NilTrainingJobSummary struct {
-	Value TrainingJobSummary
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilTrainingJobSummary) SetTo(v TrainingJobSummary) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilTrainingJobSummary) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilTrainingJobSummary) SetToNull() {
-	o.Null = true
-	var v TrainingJobSummary
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilTrainingJobSummary) Get() (v TrainingJobSummary, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilTrainingJobSummary) Or(d TrainingJobSummary) TrainingJobSummary {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -3617,6 +3346,52 @@ func (o OptNilUUID) Or(d uuid.UUID) uuid.UUID {
 	return d
 }
 
+// NewOptPersonalizationStatus returns new OptPersonalizationStatus with value set to v.
+func NewOptPersonalizationStatus(v PersonalizationStatus) OptPersonalizationStatus {
+	return OptPersonalizationStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPersonalizationStatus is optional PersonalizationStatus.
+type OptPersonalizationStatus struct {
+	Value PersonalizationStatus
+	Set   bool
+}
+
+// IsSet returns true if OptPersonalizationStatus was set.
+func (o OptPersonalizationStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPersonalizationStatus) Reset() {
+	var v PersonalizationStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPersonalizationStatus) SetTo(v PersonalizationStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPersonalizationStatus) Get() (v PersonalizationStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPersonalizationStatus) Or(d PersonalizationStatus) PersonalizationStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptProfileWindow returns new OptProfileWindow with value set to v.
 func NewOptProfileWindow(v ProfileWindow) OptProfileWindow {
 	return OptProfileWindow{
@@ -3937,6 +3712,95 @@ func (o OptTrendingType) Or(d TrendingType) TrendingType {
 		return v
 	}
 	return d
+}
+
+// NewOptViewerListSort returns new OptViewerListSort with value set to v.
+func NewOptViewerListSort(v ViewerListSort) OptViewerListSort {
+	return OptViewerListSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptViewerListSort is optional ViewerListSort.
+type OptViewerListSort struct {
+	Value ViewerListSort
+	Set   bool
+}
+
+// IsSet returns true if OptViewerListSort was set.
+func (o OptViewerListSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptViewerListSort) Reset() {
+	var v ViewerListSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptViewerListSort) SetTo(v ViewerListSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptViewerListSort) Get() (v ViewerListSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptViewerListSort) Or(d ViewerListSort) ViewerListSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// Whether automatic personalization is warming up on early traffic (`warming`) or active (`ready`).
+// Ref: #/components/schemas/PersonalizationStatus
+type PersonalizationStatus string
+
+const (
+	PersonalizationStatusWarming PersonalizationStatus = "warming"
+	PersonalizationStatusReady   PersonalizationStatus = "ready"
+)
+
+// AllValues returns all PersonalizationStatus values.
+func (PersonalizationStatus) AllValues() []PersonalizationStatus {
+	return []PersonalizationStatus{
+		PersonalizationStatusWarming,
+		PersonalizationStatusReady,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PersonalizationStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case PersonalizationStatusWarming:
+		return []byte(s), nil
+	case PersonalizationStatusReady:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PersonalizationStatus) UnmarshalText(data []byte) error {
+	switch PersonalizationStatus(data) {
+	case PersonalizationStatusWarming:
+		*s = PersonalizationStatusWarming
+		return nil
+	case PersonalizationStatusReady:
+		*s = PersonalizationStatusReady
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/ProfileWindow
@@ -4905,343 +4769,6 @@ func (s *TopicAffinity) SetLastInteractedAt(val time.Time) {
 	s.LastInteractedAt = val
 }
 
-// Ref: #/components/schemas/TrainingJob
-type TrainingJob struct {
-	ID           uuid.UUID          `json:"id"`
-	DatasetID    uuid.UUID          `json:"dataset_id"`
-	Trigger      TrainingJobTrigger `json:"trigger"`
-	Status       TrainingJobStatus  `json:"status"`
-	ModelID      NilUUID            `json:"model_id"`
-	ErrorCode    string             `json:"error_code"`
-	ErrorMessage string             `json:"error_message"`
-	StartedAt    NilDateTime        `json:"started_at"`
-	FinishedAt   NilDateTime        `json:"finished_at"`
-	CreatedAt    time.Time          `json:"created_at"`
-	UpdatedAt    time.Time          `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *TrainingJob) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetDatasetID returns the value of DatasetID.
-func (s *TrainingJob) GetDatasetID() uuid.UUID {
-	return s.DatasetID
-}
-
-// GetTrigger returns the value of Trigger.
-func (s *TrainingJob) GetTrigger() TrainingJobTrigger {
-	return s.Trigger
-}
-
-// GetStatus returns the value of Status.
-func (s *TrainingJob) GetStatus() TrainingJobStatus {
-	return s.Status
-}
-
-// GetModelID returns the value of ModelID.
-func (s *TrainingJob) GetModelID() NilUUID {
-	return s.ModelID
-}
-
-// GetErrorCode returns the value of ErrorCode.
-func (s *TrainingJob) GetErrorCode() string {
-	return s.ErrorCode
-}
-
-// GetErrorMessage returns the value of ErrorMessage.
-func (s *TrainingJob) GetErrorMessage() string {
-	return s.ErrorMessage
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *TrainingJob) GetStartedAt() NilDateTime {
-	return s.StartedAt
-}
-
-// GetFinishedAt returns the value of FinishedAt.
-func (s *TrainingJob) GetFinishedAt() NilDateTime {
-	return s.FinishedAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *TrainingJob) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *TrainingJob) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *TrainingJob) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetDatasetID sets the value of DatasetID.
-func (s *TrainingJob) SetDatasetID(val uuid.UUID) {
-	s.DatasetID = val
-}
-
-// SetTrigger sets the value of Trigger.
-func (s *TrainingJob) SetTrigger(val TrainingJobTrigger) {
-	s.Trigger = val
-}
-
-// SetStatus sets the value of Status.
-func (s *TrainingJob) SetStatus(val TrainingJobStatus) {
-	s.Status = val
-}
-
-// SetModelID sets the value of ModelID.
-func (s *TrainingJob) SetModelID(val NilUUID) {
-	s.ModelID = val
-}
-
-// SetErrorCode sets the value of ErrorCode.
-func (s *TrainingJob) SetErrorCode(val string) {
-	s.ErrorCode = val
-}
-
-// SetErrorMessage sets the value of ErrorMessage.
-func (s *TrainingJob) SetErrorMessage(val string) {
-	s.ErrorMessage = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *TrainingJob) SetStartedAt(val NilDateTime) {
-	s.StartedAt = val
-}
-
-// SetFinishedAt sets the value of FinishedAt.
-func (s *TrainingJob) SetFinishedAt(val NilDateTime) {
-	s.FinishedAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *TrainingJob) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *TrainingJob) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/TrainingJobList
-type TrainingJobList struct {
-	Items      []TrainingJob    `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *TrainingJobList) GetItems() []TrainingJob {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *TrainingJobList) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *TrainingJobList) SetItems(val []TrainingJob) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *TrainingJobList) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/TrainingJobStatus
-type TrainingJobStatus string
-
-const (
-	TrainingJobStatusQueued    TrainingJobStatus = "queued"
-	TrainingJobStatusRunning   TrainingJobStatus = "running"
-	TrainingJobStatusSucceeded TrainingJobStatus = "succeeded"
-	TrainingJobStatusFailed    TrainingJobStatus = "failed"
-	TrainingJobStatusCanceled  TrainingJobStatus = "canceled"
-)
-
-// AllValues returns all TrainingJobStatus values.
-func (TrainingJobStatus) AllValues() []TrainingJobStatus {
-	return []TrainingJobStatus{
-		TrainingJobStatusQueued,
-		TrainingJobStatusRunning,
-		TrainingJobStatusSucceeded,
-		TrainingJobStatusFailed,
-		TrainingJobStatusCanceled,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TrainingJobStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case TrainingJobStatusQueued:
-		return []byte(s), nil
-	case TrainingJobStatusRunning:
-		return []byte(s), nil
-	case TrainingJobStatusSucceeded:
-		return []byte(s), nil
-	case TrainingJobStatusFailed:
-		return []byte(s), nil
-	case TrainingJobStatusCanceled:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TrainingJobStatus) UnmarshalText(data []byte) error {
-	switch TrainingJobStatus(data) {
-	case TrainingJobStatusQueued:
-		*s = TrainingJobStatusQueued
-		return nil
-	case TrainingJobStatusRunning:
-		*s = TrainingJobStatusRunning
-		return nil
-	case TrainingJobStatusSucceeded:
-		*s = TrainingJobStatusSucceeded
-		return nil
-	case TrainingJobStatusFailed:
-		*s = TrainingJobStatusFailed
-		return nil
-	case TrainingJobStatusCanceled:
-		*s = TrainingJobStatusCanceled
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/TrainingJobSummary
-type TrainingJobSummary struct {
-	ID         uuid.UUID          `json:"id"`
-	Status     TrainingJobStatus  `json:"status"`
-	Trigger    TrainingJobTrigger `json:"trigger"`
-	ModelID    NilUUID            `json:"model_id"`
-	ErrorCode  string             `json:"error_code"`
-	CreatedAt  time.Time          `json:"created_at"`
-	FinishedAt NilDateTime        `json:"finished_at"`
-}
-
-// GetID returns the value of ID.
-func (s *TrainingJobSummary) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetStatus returns the value of Status.
-func (s *TrainingJobSummary) GetStatus() TrainingJobStatus {
-	return s.Status
-}
-
-// GetTrigger returns the value of Trigger.
-func (s *TrainingJobSummary) GetTrigger() TrainingJobTrigger {
-	return s.Trigger
-}
-
-// GetModelID returns the value of ModelID.
-func (s *TrainingJobSummary) GetModelID() NilUUID {
-	return s.ModelID
-}
-
-// GetErrorCode returns the value of ErrorCode.
-func (s *TrainingJobSummary) GetErrorCode() string {
-	return s.ErrorCode
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *TrainingJobSummary) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetFinishedAt returns the value of FinishedAt.
-func (s *TrainingJobSummary) GetFinishedAt() NilDateTime {
-	return s.FinishedAt
-}
-
-// SetID sets the value of ID.
-func (s *TrainingJobSummary) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetStatus sets the value of Status.
-func (s *TrainingJobSummary) SetStatus(val TrainingJobStatus) {
-	s.Status = val
-}
-
-// SetTrigger sets the value of Trigger.
-func (s *TrainingJobSummary) SetTrigger(val TrainingJobTrigger) {
-	s.Trigger = val
-}
-
-// SetModelID sets the value of ModelID.
-func (s *TrainingJobSummary) SetModelID(val NilUUID) {
-	s.ModelID = val
-}
-
-// SetErrorCode sets the value of ErrorCode.
-func (s *TrainingJobSummary) SetErrorCode(val string) {
-	s.ErrorCode = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *TrainingJobSummary) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetFinishedAt sets the value of FinishedAt.
-func (s *TrainingJobSummary) SetFinishedAt(val NilDateTime) {
-	s.FinishedAt = val
-}
-
-// Ref: #/components/schemas/TrainingJobTrigger
-type TrainingJobTrigger string
-
-const (
-	TrainingJobTriggerManual    TrainingJobTrigger = "manual"
-	TrainingJobTriggerScheduled TrainingJobTrigger = "scheduled"
-)
-
-// AllValues returns all TrainingJobTrigger values.
-func (TrainingJobTrigger) AllValues() []TrainingJobTrigger {
-	return []TrainingJobTrigger{
-		TrainingJobTriggerManual,
-		TrainingJobTriggerScheduled,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TrainingJobTrigger) MarshalText() ([]byte, error) {
-	switch s {
-	case TrainingJobTriggerManual:
-		return []byte(s), nil
-	case TrainingJobTriggerScheduled:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TrainingJobTrigger) UnmarshalText(data []byte) error {
-	switch TrainingJobTrigger(data) {
-	case TrainingJobTriggerManual:
-		*s = TrainingJobTriggerManual
-		return nil
-	case TrainingJobTriggerScheduled:
-		*s = TrainingJobTriggerScheduled
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/TrendingItem
 type TrendingItem struct {
 	ItemID      string    `json:"item_id"`
@@ -5785,6 +5312,92 @@ func (s *ViewerInteractionList) SetPagination(val CursorPagination) {
 	s.Pagination = val
 }
 
+// Ref: #/components/schemas/ViewerList
+type ViewerList struct {
+	Window     ProfileWindow    `json:"window"`
+	Items      []ViewerSummary  `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetWindow returns the value of Window.
+func (s *ViewerList) GetWindow() ProfileWindow {
+	return s.Window
+}
+
+// GetItems returns the value of Items.
+func (s *ViewerList) GetItems() []ViewerSummary {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *ViewerList) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetWindow sets the value of Window.
+func (s *ViewerList) SetWindow(val ProfileWindow) {
+	s.Window = val
+}
+
+// SetItems sets the value of Items.
+func (s *ViewerList) SetItems(val []ViewerSummary) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *ViewerList) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Ref: #/components/schemas/ViewerListSort
+type ViewerListSort string
+
+const (
+	ViewerListSortLastActive ViewerListSort = "last_active"
+	ViewerListSortEvents     ViewerListSort = "events"
+	ViewerListSortLikes      ViewerListSort = "likes"
+)
+
+// AllValues returns all ViewerListSort values.
+func (ViewerListSort) AllValues() []ViewerListSort {
+	return []ViewerListSort{
+		ViewerListSortLastActive,
+		ViewerListSortEvents,
+		ViewerListSortLikes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ViewerListSort) MarshalText() ([]byte, error) {
+	switch s {
+	case ViewerListSortLastActive:
+		return []byte(s), nil
+	case ViewerListSortEvents:
+		return []byte(s), nil
+	case ViewerListSortLikes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ViewerListSort) UnmarshalText(data []byte) error {
+	switch ViewerListSort(data) {
+	case ViewerListSortLastActive:
+		*s = ViewerListSortLastActive
+		return nil
+	case ViewerListSortEvents:
+		*s = ViewerListSortEvents
+		return nil
+	case ViewerListSortLikes:
+		*s = ViewerListSortLikes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ViewerMaturity
 type ViewerMaturity string
 
@@ -6053,4 +5666,53 @@ func (s *ViewerProfileList) GetItems() []ViewerProfile {
 // SetItems sets the value of Items.
 func (s *ViewerProfileList) SetItems(val []ViewerProfile) {
 	s.Items = val
+}
+
+// Ref: #/components/schemas/ViewerSummary
+type ViewerSummary struct {
+	ViewerID string         `json:"viewer_id"`
+	Maturity ViewerMaturity `json:"maturity"`
+	Activity ViewerActivity `json:"activity"`
+	// Whether explicit interests or mute filters are saved for this viewer.
+	HasPreferences bool `json:"has_preferences"`
+}
+
+// GetViewerID returns the value of ViewerID.
+func (s *ViewerSummary) GetViewerID() string {
+	return s.ViewerID
+}
+
+// GetMaturity returns the value of Maturity.
+func (s *ViewerSummary) GetMaturity() ViewerMaturity {
+	return s.Maturity
+}
+
+// GetActivity returns the value of Activity.
+func (s *ViewerSummary) GetActivity() ViewerActivity {
+	return s.Activity
+}
+
+// GetHasPreferences returns the value of HasPreferences.
+func (s *ViewerSummary) GetHasPreferences() bool {
+	return s.HasPreferences
+}
+
+// SetViewerID sets the value of ViewerID.
+func (s *ViewerSummary) SetViewerID(val string) {
+	s.ViewerID = val
+}
+
+// SetMaturity sets the value of Maturity.
+func (s *ViewerSummary) SetMaturity(val ViewerMaturity) {
+	s.Maturity = val
+}
+
+// SetActivity sets the value of Activity.
+func (s *ViewerSummary) SetActivity(val ViewerActivity) {
+	s.Activity = val
+}
+
+// SetHasPreferences sets the value of HasPreferences.
+func (s *ViewerSummary) SetHasPreferences(val bool) {
+	s.HasPreferences = val
 }

@@ -13,16 +13,6 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// ActivateModel implements activate-model operation.
-//
-// Activates a retained model version for personalized ranking, or passes `model_id: null` to revert to
-// baseline ranking. Does not alter dataset serving policy.
-//
-// PUT /api/v1/datasets/{datasetId}/active-model
-func (UnimplementedHandler) ActivateModel(ctx context.Context, req *ActivateModelRequest, params ActivateModelParams) (r *Dataset, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // BatchGetViewerProfiles implements batch-get-viewer-profiles operation.
 //
 // Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
@@ -80,20 +70,10 @@ func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnab
 	return r, ht.ErrNotImplemented
 }
 
-// CreateTrainingJob implements create-training-job operation.
-//
-// Schedules an asynchronous training job for the dataset. If a job is already queued or running for
-// this dataset, that active job is returned instead of creating a duplicate.
-//
-// POST /api/v1/datasets/{datasetId}/training-jobs
-func (UnimplementedHandler) CreateTrainingJob(ctx context.Context, params CreateTrainingJobParams) (r *TrainingJob, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // DeleteDataset implements delete-dataset operation.
 //
-// Deletes the dataset and its associated items, models, and metrics. Supply the current `revision`
-// (`RECOMMENDATION_REVISION_CONFLICT`).
+// Deletes the dataset and its associated items, viewer state, and metrics. Supply the current
+// `revision` (`RECOMMENDATION_REVISION_CONFLICT`).
 //
 // DELETE /api/v1/datasets/{datasetId}
 func (UnimplementedHandler) DeleteDataset(ctx context.Context, params DeleteDatasetParams) error {
@@ -136,8 +116,8 @@ func (UnimplementedHandler) DeleteViewer(ctx context.Context, params DeleteViewe
 
 // GetDashboard implements get-dashboard operation.
 //
-// Returns a project overview covering dataset totals, catalog counts, active models, training
-// activity, interaction metrics over the requested window, and top trending items.
+// Returns a project overview covering dataset totals, catalog counts, personalization readiness,
+// interaction metrics over the requested window, and top trending items.
 //
 // GET /api/v1/dashboard
 func (UnimplementedHandler) GetDashboard(ctx context.Context, params GetDashboardParams) (r *Dashboard, _ error) {
@@ -146,7 +126,7 @@ func (UnimplementedHandler) GetDashboard(ctx context.Context, params GetDashboar
 
 // GetDataset implements get-dataset operation.
 //
-// Returns dataset settings, serving policy, and active model metadata.
+// Returns dataset settings, serving policy, and personalization readiness.
 //
 // GET /api/v1/datasets/{datasetId}
 func (UnimplementedHandler) GetDataset(ctx context.Context, params GetDatasetParams) (r *Dataset, _ error) {
@@ -193,15 +173,6 @@ func (UnimplementedHandler) GetItemStats(ctx context.Context, params GetItemStat
 	return r, ht.ErrNotImplemented
 }
 
-// GetTrainingJob implements get-training-job operation.
-//
-// Returns the current status, timing, produced model version, or failure reason of a training job.
-//
-// GET /api/v1/datasets/{datasetId}/training-jobs/{jobId}
-func (UnimplementedHandler) GetTrainingJob(ctx context.Context, params GetTrainingJobParams) (r *TrainingJob, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetTrending implements get-trending operation.
 //
 // Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
@@ -244,15 +215,6 @@ func (UnimplementedHandler) ListItems(ctx context.Context, params ListItemsParam
 	return r, ht.ErrNotImplemented
 }
 
-// ListModels implements list-models operation.
-//
-// Lists retained model versions for the dataset, newest first.
-//
-// GET /api/v1/datasets/{datasetId}/models
-func (UnimplementedHandler) ListModels(ctx context.Context, params ListModelsParams) (r *ModelList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListSimilarItems implements list-similar-items operation.
 //
 // Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
@@ -275,15 +237,6 @@ func (UnimplementedHandler) ListSimilarViewers(ctx context.Context, params ListS
 	return r, ht.ErrNotImplemented
 }
 
-// ListTrainingJobs implements list-training-jobs operation.
-//
-// Lists recent training jobs for the dataset, newest first.
-//
-// GET /api/v1/datasets/{datasetId}/training-jobs
-func (UnimplementedHandler) ListTrainingJobs(ctx context.Context, params ListTrainingJobsParams) (r *TrainingJobList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListViewerInteractions implements list-viewer-interactions operation.
 //
 // Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
@@ -292,6 +245,16 @@ func (UnimplementedHandler) ListTrainingJobs(ctx context.Context, params ListTra
 //
 // GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
 func (UnimplementedHandler) ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (r *ViewerInteractionList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListViewers implements list-viewers operation.
+//
+// Lists viewers with recorded activity or saved preferences in the dataset over the requested window.
+// Supports substring filtering on `viewer_id` and sorting by recency or engagement volume.
+//
+// GET /api/v1/datasets/{datasetId}/viewers
+func (UnimplementedHandler) ListViewers(ctx context.Context, params ListViewersParams) (r *ViewerList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
