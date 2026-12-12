@@ -159,7 +159,10 @@ func (UnimplementedHandler) ExchangeServiceAccountToken(ctx context.Context, req
 // status from the token claims.
 //
 // `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account
-// answers 410 `USER_DELETED`.
+// answers 410 `USER_DELETED`. Provisioning a new account with a disposable email domain, or changing
+// an existing account's email address to one, answers 403 `USER_EMAIL_DISPOSABLE` with
+// `metadata.domain` naming the rejected domain; existing accounts whose email address has not changed
+// are unaffected.
 //
 // GET /api/v1/me
 func (UnimplementedHandler) GetAccount(ctx context.Context) (r *AccountResource, _ error) {

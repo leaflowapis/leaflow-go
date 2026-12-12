@@ -263,6 +263,9 @@ func (UnimplementedHandler) GetServiceAccount(ctx context.Context, params GetSer
 // An invitation stands for 14 days. The roles it carries are validated against the project as it stood
 // when the invitation was sent, so it expires rather than outliving the arrangement it rests on.
 //
+// Invitations to disposable email domains are refused with 403 `PROJECT_INVITATION_EMAIL_DISPOSABLE`,
+// with `metadata.domain` naming the rejected domain.
+//
 // POST /api/v1/invitations
 func (UnimplementedHandler) IssueInvitation(ctx context.Context, req *IssueInvitationRequestBody) (r *IssuedInvitationResponseBody, _ error) {
 	return r, ht.ErrNotImplemented

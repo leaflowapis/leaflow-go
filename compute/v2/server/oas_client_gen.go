@@ -813,6 +813,18 @@ type Invoker interface {
 	//
 	// GET /api/v2/instances/{instanceId}
 	GetInstance(ctx context.Context, params GetInstanceParams) (*Instance, error)
+	// GetInstanceConsoleOutput invokes get-instance-console-output operation.
+	//
+	// The raw text the instance wrote to its serial console during boot and from the kernel. Useful for
+	// diagnosing boot failures and `cloud-init` user-data output without logging in.
+	//
+	// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
+	// output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
+	// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
+	// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+	//
+	// GET /api/v2/instances/{instanceId}/console-output
+	GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (*ConsoleOutputResponseBody, error)
 	// GetInstanceFamily invokes get-instance-family operation.
 	//
 	// Returns an instance family under the same rule as listing; a family with no instance type on sale or
@@ -8806,6 +8818,168 @@ func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) 
 
 	stage = "DecodeResponse"
 	result, err := decodeGetInstanceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetInstanceConsoleOutput invokes get-instance-console-output operation.
+//
+// The raw text the instance wrote to its serial console during boot and from the kernel. Useful for
+// diagnosing boot failures and `cloud-init` user-data output without logging in.
+//
+// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
+// output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
+// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
+// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+//
+// GET /api/v2/instances/{instanceId}/console-output
+func (c *Client) GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (*ConsoleOutputResponseBody, error) {
+	res, err := c.sendGetInstanceConsoleOutput(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (res *ConsoleOutputResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-instance-console-output"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v2/instances/{instanceId}/console-output"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetInstanceConsoleOutputOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v2/instances/"
+	{
+		// Encode "instanceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "instanceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InstanceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/console-output"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "lines" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "lines",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Lines.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, GetInstanceConsoleOutputOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetInstanceConsoleOutputResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

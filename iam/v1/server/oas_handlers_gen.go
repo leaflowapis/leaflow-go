@@ -4298,6 +4298,9 @@ func (s *Server) handleGetServiceAccountRequest(args [1]string, argsEscaped bool
 // An invitation stands for 14 days. The roles it carries are validated against the project as it stood
 // when the invitation was sent, so it expires rather than outliving the arrangement it rests on.
 //
+// Invitations to disposable email domains are refused with 403 `PROJECT_INVITATION_EMAIL_DISPOSABLE`,
+// with `metadata.domain` naming the rejected domain.
+//
 // POST /api/v1/invitations
 func (s *Server) handleIssueInvitationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}

@@ -1212,6 +1212,22 @@ func (s *ChangeElasticIpChargeTypeRequestBody) SetInternetChargeType(val Interne
 	s.InternetChargeType = val
 }
 
+// Ref: #/components/schemas/ConsoleOutputResponseBody
+type ConsoleOutputResponseBody struct {
+	// The console output as raw text, in the order the instance wrote it.
+	Output string `json:"output"`
+}
+
+// GetOutput returns the value of Output.
+func (s *ConsoleOutputResponseBody) GetOutput() string {
+	return s.Output
+}
+
+// SetOutput sets the value of Output.
+func (s *ConsoleOutputResponseBody) SetOutput(val string) {
+	s.Output = val
+}
+
 // Ref: #/components/schemas/ConsoleResponseBody
 type ConsoleResponseBody struct {
 	// The WebSocket address a noVNC client connects to; single-use and expires within minutes.
@@ -1375,6 +1391,23 @@ type CreateInstanceRequestBody struct {
 	// The login account's password. Omitted, only SSH keys log in, those the project shares and those of
 	// the caller's account.
 	Password OptPasswordChoice `json:"password"`
+	// Custom cloud-init configuration or shell script run on first boot for every instance created by this
+	// request.
+	//
+	// Accepts UTF-8 plain text up to 16 KiB (16,384 bytes): a `#cloud-config` YAML document, a shell
+	// script starting with `#!`, or a `multipart/mixed` archive containing parts of those two types
+	// (including `base64` or `quoted-printable` encoded parts within the 16 KiB limit). Content not
+	// recognized by cloud-init, invalid or multi-document `#cloud-config` YAML, YAML anchors or aliases,
+	// `merge_how`/`merge_type` overrides, unsupported MIME part types, or payloads over the limit are
+	// refused before an order is placed with 422 `INSTANCE_USER_DATA_INVALID`.
+	//
+	// Runs after the platform's own initialization (which installs SSH keys and any requested login
+	// password); a `#cloud-config` part extends it rather than replacing its keys or lists. The payload is
+	// delivered once at launch and is neither stored nor readable through the API afterwards, and is not
+	// executed when booting into rescue mode. Do not embed long-lived secrets in `user_data`, as it
+	// remains readable by root inside the instance. When booting from an existing volume, cloud-init may
+	// re-run per-instance scripts because the new instance has a new identity.
+	UserData OptString `json:"user_data"`
 	// Your own classification of each instance, as key-value pairs. A key may not contain a colon,
 	// whitespace or control characters.
 	Labels OptCreateInstanceRequestBodyLabels `json:"labels"`
@@ -1437,6 +1470,11 @@ func (s *CreateInstanceRequestBody) GetPassword() OptPasswordChoice {
 	return s.Password
 }
 
+// GetUserData returns the value of UserData.
+func (s *CreateInstanceRequestBody) GetUserData() OptString {
+	return s.UserData
+}
+
 // GetLabels returns the value of Labels.
 func (s *CreateInstanceRequestBody) GetLabels() OptCreateInstanceRequestBodyLabels {
 	return s.Labels
@@ -1495,6 +1533,11 @@ func (s *CreateInstanceRequestBody) SetElasticIP(val OptInstanceElasticIp) {
 // SetPassword sets the value of Password.
 func (s *CreateInstanceRequestBody) SetPassword(val OptPasswordChoice) {
 	s.Password = val
+}
+
+// SetUserData sets the value of UserData.
+func (s *CreateInstanceRequestBody) SetUserData(val OptString) {
+	s.UserData = val
 }
 
 // SetLabels sets the value of Labels.
@@ -12812,6 +12855,13 @@ type RebuildInstanceRequestBody struct {
 	// The login account's password on the reinstalled system. Omitted, only SSH keys log in, those the
 	// project shares and those of the caller's account.
 	Password OptPasswordChoice `json:"password"`
+	// Custom cloud-init configuration or shell script run on first boot after the rebuild, with the same
+	// formats and 16 KiB limit as `CreateInstanceRequestBody.user_data`.
+	//
+	// Previous `user_data` from creation or an earlier rebuild is never retained: omit this field (or send
+	// an empty string) to reinstall with only the platform's initialization. Delivered once and never
+	// stored or readable afterwards. Invalid payloads are refused with 422 `INSTANCE_USER_DATA_INVALID`.
+	UserData OptString `json:"user_data"`
 	// Whether the rebuilt instance joins Leaflow Fleet. If omitted, the instance's current value is
 	// retained. Because a rebuild replaces the operating system, the instance enrolls as a new Fleet
 	// machine and the previous machine is removed from Fleet. Setting the value to `true` for an image
@@ -12829,6 +12879,11 @@ func (s *RebuildInstanceRequestBody) GetPassword() OptPasswordChoice {
 	return s.Password
 }
 
+// GetUserData returns the value of UserData.
+func (s *RebuildInstanceRequestBody) GetUserData() OptString {
+	return s.UserData
+}
+
 // GetJoinFleet returns the value of JoinFleet.
 func (s *RebuildInstanceRequestBody) GetJoinFleet() OptBool {
 	return s.JoinFleet
@@ -12842,6 +12897,11 @@ func (s *RebuildInstanceRequestBody) SetImageID(val ImageId) {
 // SetPassword sets the value of Password.
 func (s *RebuildInstanceRequestBody) SetPassword(val OptPasswordChoice) {
 	s.Password = val
+}
+
+// SetUserData sets the value of UserData.
+func (s *RebuildInstanceRequestBody) SetUserData(val OptString) {
+	s.UserData = val
 }
 
 // SetJoinFleet sets the value of JoinFleet.

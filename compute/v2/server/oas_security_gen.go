@@ -93,6 +93,7 @@ var operationRolesScopedTokenAuth = map[string][]string{
 	GetElasticIPOperation:                                 []string{},
 	GetElasticIPAssociationOperation:                      []string{},
 	GetInstanceOperation:                                  []string{},
+	GetInstanceConsoleOutputOperation:                     []string{},
 	GetInstanceFamilyOperation:                            []string{},
 	GetInstanceTypeOperation:                              []string{},
 	GetInternetLineOperation:                              []string{},

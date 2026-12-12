@@ -3535,6 +3535,169 @@ func decodeGetInstanceParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
+// GetInstanceConsoleOutputParams is parameters of get-instance-console-output operation.
+type GetInstanceConsoleOutputParams struct {
+	InstanceId InstanceId
+	// Number of trailing lines to return; 200 when omitted.
+	Lines OptInt64 `json:",omitempty,omitzero"`
+}
+
+func unpackGetInstanceConsoleOutputParams(packed middleware.Parameters) (params GetInstanceConsoleOutputParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "instanceId",
+			In:   "path",
+		}
+		params.InstanceId = packed[key].(InstanceId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "lines",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Lines = v.(OptInt64)
+		}
+	}
+	return params
+}
+
+func decodeGetInstanceConsoleOutputParams(args [1]string, argsEscaped bool, r *http.Request) (params GetInstanceConsoleOutputParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: instanceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "instanceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotInstanceIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotInstanceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.InstanceId = InstanceId(paramsDotInstanceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.InstanceId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "instanceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Set default value for query: lines.
+	{
+		val := int64(200)
+		params.Lines.SetTo(val)
+	}
+	// Decode query: lines.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "lines",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLinesVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLinesVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Lines.SetTo(paramsDotLinesVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Lines.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           1000,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "lines",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetInstanceFamilyParams is parameters of get-instance-family operation.
 type GetInstanceFamilyParams struct {
 	InstanceFamilyId InstanceFamilyId

@@ -944,6 +944,21 @@ func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceP
 	return r, ht.ErrNotImplemented
 }
 
+// GetInstanceConsoleOutput implements get-instance-console-output operation.
+//
+// The raw text the instance wrote to its serial console during boot and from the kernel. Useful for
+// diagnosing boot failures and `cloud-init` user-data output without logging in.
+//
+// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
+// output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
+// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
+// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+//
+// GET /api/v2/instances/{instanceId}/console-output
+func (UnimplementedHandler) GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (r *ConsoleOutputResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetInstanceFamily implements get-instance-family operation.
 //
 // Returns an instance family under the same rule as listing; a family with no instance type on sale or

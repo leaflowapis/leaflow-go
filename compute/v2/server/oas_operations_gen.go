@@ -55,6 +55,7 @@ const (
 	GetElasticIPOperation                                 OperationName = "GetElasticIP"
 	GetElasticIPAssociationOperation                      OperationName = "GetElasticIPAssociation"
 	GetInstanceOperation                                  OperationName = "GetInstance"
+	GetInstanceConsoleOutputOperation                     OperationName = "GetInstanceConsoleOutput"
 	GetInstanceFamilyOperation                            OperationName = "GetInstanceFamily"
 	GetInstanceTypeOperation                              OperationName = "GetInstanceType"
 	GetInternetLineOperation                              OperationName = "GetInternetLine"

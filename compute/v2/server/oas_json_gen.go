@@ -2745,6 +2745,102 @@ func (s *ChangeElasticIpChargeTypeRequestBody) UnmarshalJSON(data []byte) error 
 }
 
 // Encode implements json.Marshaler.
+func (s *ConsoleOutputResponseBody) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConsoleOutputResponseBody) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("output")
+		e.Str(s.Output)
+	}
+}
+
+var jsonFieldsNameOfConsoleOutputResponseBody = [1]string{
+	0: "output",
+}
+
+// Decode decodes ConsoleOutputResponseBody from json.
+func (s *ConsoleOutputResponseBody) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConsoleOutputResponseBody to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "output":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Output = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"output\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConsoleOutputResponseBody")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConsoleOutputResponseBody) {
+					name = jsonFieldsNameOfConsoleOutputResponseBody[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConsoleOutputResponseBody) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConsoleOutputResponseBody) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ConsoleResponseBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -3208,6 +3304,12 @@ func (s *CreateInstanceRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.UserData.Set {
+			e.FieldStart("user_data")
+			s.UserData.Encode(e)
+		}
+	}
+	{
 		if s.Labels.Set {
 			e.FieldStart("labels")
 			s.Labels.Encode(e)
@@ -3227,7 +3329,7 @@ func (s *CreateInstanceRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateInstanceRequestBody = [12]string{
+var jsonFieldsNameOfCreateInstanceRequestBody = [13]string{
 	0:  "launch_template",
 	1:  "name",
 	2:  "count",
@@ -3237,9 +3339,10 @@ var jsonFieldsNameOfCreateInstanceRequestBody = [12]string{
 	6:  "network_interface",
 	7:  "elastic_ip",
 	8:  "password",
-	9:  "labels",
-	10: "description",
-	11: "join_fleet",
+	9:  "user_data",
+	10: "labels",
+	11: "description",
+	12: "join_fleet",
 }
 
 // Decode decodes CreateInstanceRequestBody from json.
@@ -3350,6 +3453,16 @@ func (s *CreateInstanceRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"password\"")
+			}
+		case "user_data":
+			if err := func() error {
+				s.UserData.Reset()
+				if err := s.UserData.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"user_data\"")
 			}
 		case "labels":
 			if err := func() error {
@@ -22176,6 +22289,12 @@ func (s *RebuildInstanceRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.UserData.Set {
+			e.FieldStart("user_data")
+			s.UserData.Encode(e)
+		}
+	}
+	{
 		if s.JoinFleet.Set {
 			e.FieldStart("join_fleet")
 			s.JoinFleet.Encode(e)
@@ -22183,10 +22302,11 @@ func (s *RebuildInstanceRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfRebuildInstanceRequestBody = [3]string{
+var jsonFieldsNameOfRebuildInstanceRequestBody = [4]string{
 	0: "image_id",
 	1: "password",
-	2: "join_fleet",
+	2: "user_data",
+	3: "join_fleet",
 }
 
 // Decode decodes RebuildInstanceRequestBody from json.
@@ -22217,6 +22337,16 @@ func (s *RebuildInstanceRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"password\"")
+			}
+		case "user_data":
+			if err := func() error {
+				s.UserData.Reset()
+				if err := s.UserData.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"user_data\"")
 			}
 		case "join_fleet":
 			if err := func() error {
