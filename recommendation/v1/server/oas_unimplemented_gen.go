@@ -56,11 +56,16 @@ func (UnimplementedHandler) CreateDataset(ctx context.Context, req *CreateDatase
 
 // CreateEnablement implements create-enablement operation.
 //
-// Enables Recommendation for the current project. Returns 409 `ENABLEMENT_ALREADY_EXISTS` if already
-// active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+// Initiates Recommendation enablement for the authenticated project through Billing with no upfront
+// charge. Returns the enablement as `pending` together with an open Checkout Session to complete in
+// Billing; the enablement becomes `active` once checkout completes and Billing accepts the order.
+//
+// Refused with 409 `ENABLEMENT_ALREADY_EXISTS` while pending or active, or 403 `ENABLEMENT_SUSPENDED`
+// while suspended. Billing refusals (such as `BILLING_PRICE_UNAVAILABLE`) are returned with Billing's
+// error code.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *Enablement, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnablementResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -86,12 +91,12 @@ func (UnimplementedHandler) DeleteDataset(ctx context.Context, params DeleteData
 
 // DeleteEnablement implements delete-enablement operation.
 //
-// Disables Recommendation for the current project. Existing datasets are preserved; API calls are
-// refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED` if inactive, or 403
-// `ENABLEMENT_SUSPENDED` if suspended.
+// Immediately disables Recommendation for the authenticated project and cancels its Billing
+// subscription. Existing datasets are preserved; API calls are refused until re-enabled. Returns 409
+// `ENABLEMENT_NOT_ENABLED` if not active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
 //
 // DELETE /api/v1/enablement
-func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *Enablement, _ error) {
+func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnablementResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -214,11 +219,12 @@ func (UnimplementedHandler) Recommend(ctx context.Context, req *FeedRequest, par
 
 // RecordFeedback implements record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `like`, `unlike`, `skip`, or `hide`). `id` must
-// be unique within the dataset; replaying an identical payload is idempotent while reusing `id` with a
-// different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-// increasing `revision` per viewer and item. Include `attribution_token` from `recommend` for feed
-// attribution; omit it for organic interactions outside a feed.
+// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
+// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
+// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
+// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
+// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
+// `recommend` for feed attribution; omit it for organic interactions outside a feed.
 //
 // POST /api/v1/datasets/{datasetId}/feedback
 func (UnimplementedHandler) RecordFeedback(ctx context.Context, req *FeedbackRequest, params RecordFeedbackParams) error {

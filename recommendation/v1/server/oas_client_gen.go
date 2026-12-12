@@ -60,11 +60,16 @@ type Invoker interface {
 	CreateDataset(ctx context.Context, request *CreateDatasetRequest) (*Dataset, error)
 	// CreateEnablement invokes create-enablement operation.
 	//
-	// Enables Recommendation for the current project. Returns 409 `ENABLEMENT_ALREADY_EXISTS` if already
-	// active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+	// Initiates Recommendation enablement for the authenticated project through Billing with no upfront
+	// charge. Returns the enablement as `pending` together with an open Checkout Session to complete in
+	// Billing; the enablement becomes `active` once checkout completes and Billing accepts the order.
+	//
+	// Refused with 409 `ENABLEMENT_ALREADY_EXISTS` while pending or active, or 403 `ENABLEMENT_SUSPENDED`
+	// while suspended. Billing refusals (such as `BILLING_PRICE_UNAVAILABLE`) are returned with Billing's
+	// error code.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (*Enablement, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponse, error)
 	// CreateTrainingJob invokes create-training-job operation.
 	//
 	// Schedules an asynchronous training job for the dataset. If a job is already queued or running for
@@ -81,12 +86,12 @@ type Invoker interface {
 	DeleteDataset(ctx context.Context, params DeleteDatasetParams) error
 	// DeleteEnablement invokes delete-enablement operation.
 	//
-	// Disables Recommendation for the current project. Existing datasets are preserved; API calls are
-	// refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED` if inactive, or 403
-	// `ENABLEMENT_SUSPENDED` if suspended.
+	// Immediately disables Recommendation for the authenticated project and cancels its Billing
+	// subscription. Existing datasets are preserved; API calls are refused until re-enabled. Returns 409
+	// `ENABLEMENT_NOT_ENABLED` if not active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
 	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (*Enablement, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponse, error)
 	// GetDashboard invokes get-dashboard operation.
 	//
 	// Returns a project overview covering dataset totals, catalog counts, active models, training
@@ -170,11 +175,12 @@ type Invoker interface {
 	Recommend(ctx context.Context, request *FeedRequest, params RecommendParams) (*FeedPage, error)
 	// RecordFeedback invokes record-feedback operation.
 	//
-	// Records a single viewer interaction (`impression`, `like`, `unlike`, `skip`, or `hide`). `id` must
-	// be unique within the dataset; replaying an identical payload is idempotent while reusing `id` with a
-	// different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-	// increasing `revision` per viewer and item. Include `attribution_token` from `recommend` for feed
-	// attribution; omit it for organic interactions outside a feed.
+	// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
+	// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
+	// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
+	// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
+	// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
+	// `recommend` for feed attribution; omit it for organic interactions outside a feed.
 	//
 	// POST /api/v1/datasets/{datasetId}/feedback
 	RecordFeedback(ctx context.Context, request *FeedbackRequest, params RecordFeedbackParams) error
@@ -791,16 +797,21 @@ func (c *Client) sendCreateDataset(ctx context.Context, request *CreateDatasetRe
 
 // CreateEnablement invokes create-enablement operation.
 //
-// Enables Recommendation for the current project. Returns 409 `ENABLEMENT_ALREADY_EXISTS` if already
-// active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+// Initiates Recommendation enablement for the authenticated project through Billing with no upfront
+// charge. Returns the enablement as `pending` together with an open Checkout Session to complete in
+// Billing; the enablement becomes `active` once checkout completes and Billing accepts the order.
+//
+// Refused with 409 `ENABLEMENT_ALREADY_EXISTS` while pending or active, or 403 `ENABLEMENT_SUSPENDED`
+// while suspended. Billing refusals (such as `BILLING_PRICE_UNAVAILABLE`) are returned with Billing's
+// error code.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context) (*Enablement, error) {
+func (c *Client) CreateEnablement(ctx context.Context) (*CreateEnablementResponse, error) {
 	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context) (res *Enablement, err error) {
+func (c *Client) sendCreateEnablement(ctx context.Context) (res *CreateEnablementResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1188,17 +1199,17 @@ func (c *Client) sendDeleteDataset(ctx context.Context, params DeleteDatasetPara
 
 // DeleteEnablement invokes delete-enablement operation.
 //
-// Disables Recommendation for the current project. Existing datasets are preserved; API calls are
-// refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED` if inactive, or 403
-// `ENABLEMENT_SUSPENDED` if suspended.
+// Immediately disables Recommendation for the authenticated project and cancels its Billing
+// subscription. Existing datasets are preserved; API calls are refused until re-enabled. Returns 409
+// `ENABLEMENT_NOT_ENABLED` if not active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
 //
 // DELETE /api/v1/enablement
-func (c *Client) DeleteEnablement(ctx context.Context) (*Enablement, error) {
+func (c *Client) DeleteEnablement(ctx context.Context) (*DeleteEnablementResponse, error) {
 	res, err := c.sendDeleteEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendDeleteEnablement(ctx context.Context) (res *Enablement, err error) {
+func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablementResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-enablement"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -3107,11 +3118,12 @@ func (c *Client) sendRecommend(ctx context.Context, request *FeedRequest, params
 
 // RecordFeedback invokes record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `like`, `unlike`, `skip`, or `hide`). `id` must
-// be unique within the dataset; replaying an identical payload is idempotent while reusing `id` with a
-// different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-// increasing `revision` per viewer and item. Include `attribution_token` from `recommend` for feed
-// attribution; omit it for organic interactions outside a feed.
+// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
+// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
+// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
+// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
+// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
+// `recommend` for feed attribution; omit it for organic interactions outside a feed.
 //
 // POST /api/v1/datasets/{datasetId}/feedback
 func (c *Client) RecordFeedback(ctx context.Context, request *FeedbackRequest, params RecordFeedbackParams) error {

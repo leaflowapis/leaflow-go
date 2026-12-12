@@ -299,10 +299,10 @@ func decodeCreateDatasetResponse(resp *http.Response) (res *Dataset, _ error) {
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateEnablementResponse(resp *http.Response) (res *Enablement, _ error) {
+func decodeCreateEnablementResponse(resp *http.Response) (res *CreateEnablementResponse, _ error) {
 	switch resp.StatusCode {
-	case 200:
-		// Code 200.
+	case 202:
+		// Code 202.
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
@@ -315,7 +315,7 @@ func decodeCreateEnablementResponse(resp *http.Response) (res *Enablement, _ err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response Enablement
+			var response CreateEnablementResponse
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -534,7 +534,7 @@ func decodeDeleteDatasetResponse(resp *http.Response) (res *DeleteDatasetNoConte
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteEnablementResponse(resp *http.Response) (res *Enablement, _ error) {
+func decodeDeleteEnablementResponse(resp *http.Response) (res *DeleteEnablementResponse, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -550,7 +550,7 @@ func decodeDeleteEnablementResponse(resp *http.Response) (res *Enablement, _ err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response Enablement
+			var response DeleteEnablementResponse
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

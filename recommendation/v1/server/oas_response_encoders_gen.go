@@ -50,9 +50,9 @@ func encodeCreateDatasetResponse(response *Dataset, w http.ResponseWriter, span 
 	return nil
 }
 
-func encodeCreateEnablementResponse(response *Enablement, w http.ResponseWriter, span trace.Span) error {
+func encodeCreateEnablementResponse(response *CreateEnablementResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -82,7 +82,7 @@ func encodeDeleteDatasetResponse(response *DeleteDatasetNoContent, w http.Respon
 	return nil
 }
 
-func encodeDeleteEnablementResponse(response *Enablement, w http.ResponseWriter, span trace.Span) error {
+func encodeDeleteEnablementResponse(response *DeleteEnablementResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

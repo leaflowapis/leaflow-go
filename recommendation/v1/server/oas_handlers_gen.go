@@ -885,8 +885,13 @@ func (s *Server) handleCreateDatasetRequest(args [0]string, argsEscaped bool, w 
 
 // handleCreateEnablementRequest handles create-enablement operation.
 //
-// Enables Recommendation for the current project. Returns 409 `ENABLEMENT_ALREADY_EXISTS` if already
-// active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+// Initiates Recommendation enablement for the authenticated project through Billing with no upfront
+// charge. Returns the enablement as `pending` together with an open Checkout Session to complete in
+// Billing; the enablement becomes `active` once checkout completes and Billing accepts the order.
+//
+// Refused with 409 `ENABLEMENT_ALREADY_EXISTS` while pending or active, or 403 `ENABLEMENT_SUSPENDED`
+// while suspended. Billing refusals (such as `BILLING_PRICE_UNAVAILABLE`) are returned with Billing's
+// error code.
 //
 // POST /api/v1/enablement
 func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1009,7 +1014,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *Enablement
+	var response *CreateEnablementResponse
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1025,7 +1030,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *Enablement
+			Response = *CreateEnablementResponse
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1477,9 +1482,9 @@ func (s *Server) handleDeleteDatasetRequest(args [1]string, argsEscaped bool, w 
 
 // handleDeleteEnablementRequest handles delete-enablement operation.
 //
-// Disables Recommendation for the current project. Existing datasets are preserved; API calls are
-// refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED` if inactive, or 403
-// `ENABLEMENT_SUSPENDED` if suspended.
+// Immediately disables Recommendation for the authenticated project and cancels its Billing
+// subscription. Existing datasets are preserved; API calls are refused until re-enabled. Returns 409
+// `ENABLEMENT_NOT_ENABLED` if not active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
 //
 // DELETE /api/v1/enablement
 func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1602,7 +1607,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *Enablement
+	var response *DeleteEnablementResponse
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1618,7 +1623,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *Enablement
+			Response = *DeleteEnablementResponse
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4132,11 +4137,12 @@ func (s *Server) handleRecommendRequest(args [1]string, argsEscaped bool, w http
 
 // handleRecordFeedbackRequest handles record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `like`, `unlike`, `skip`, or `hide`). `id` must
-// be unique within the dataset; replaying an identical payload is idempotent while reusing `id` with a
-// different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-// increasing `revision` per viewer and item. Include `attribution_token` from `recommend` for feed
-// attribution; omit it for organic interactions outside a feed.
+// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
+// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
+// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
+// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
+// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
+// `recommend` for feed attribution; omit it for organic interactions outside a feed.
 //
 // POST /api/v1/datasets/{datasetId}/feedback
 func (s *Server) handleRecordFeedbackRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

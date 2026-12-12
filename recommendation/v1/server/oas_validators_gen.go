@@ -256,7 +256,7 @@ func (s *BatchSyncItemEntry) Validate() error {
 				if err := (validate.String{
 					MinLength:     0,
 					MinLengthSet:  false,
-					MaxLength:     2000,
+					MaxLength:     4000,
 					MaxLengthSet:  true,
 					Email:         false,
 					Hostname:      false,
@@ -399,6 +399,29 @@ func (s *CreateDatasetRequest) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "policy",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *CreateEnablementResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Enablement.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enablement",
 			Error: err,
 		})
 	}
@@ -1257,6 +1280,29 @@ func (s *DatasetStatus) Validate() error {
 	return nil
 }
 
+func (s *DeleteEnablementResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Enablement.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enablement",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *Enablement) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -1274,19 +1320,56 @@ func (s *Enablement) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.FailureReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "failure_reason",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
 }
 
+func (s EnablementFailureReason) Validate() error {
+	switch s {
+	case "checkout_expired":
+		return nil
+	case "order_declined":
+		return nil
+	case "order_canceled":
+		return nil
+	case "order_expired":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s EnablementStatus) Validate() error {
 	switch s {
 	case "inactive":
 		return nil
+	case "pending":
+		return nil
 	case "active":
 		return nil
 	case "suspended":
+		return nil
+	case "failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1859,6 +1942,34 @@ func (s *FeedbackRequest) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.DwellMs.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           0,
+					MaxSet:        true,
+					Max:           86400000,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "dwell_ms",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1869,9 +1980,15 @@ func (s FeedbackType) Validate() error {
 	switch s {
 	case "impression":
 		return nil
+	case "click":
+		return nil
 	case "like":
 		return nil
 	case "unlike":
+		return nil
+	case "bookmark":
+		return nil
+	case "share":
 		return nil
 	case "skip":
 		return nil
@@ -2620,7 +2737,7 @@ func (s *SyncItemRequest) Validate() error {
 				if err := (validate.String{
 					MinLength:     0,
 					MinLengthSet:  false,
-					MaxLength:     2000,
+					MaxLength:     4000,
 					MaxLengthSet:  true,
 					Email:         false,
 					Hostname:      false,

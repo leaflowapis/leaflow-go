@@ -58,7 +58,8 @@ type BatchSyncItemEntry struct {
 	URL   OptString `json:"url"`
 	Topic OptString `json:"topic"`
 	Tags  []string  `json:"tags"`
-	// Optional short text summary used to improve content matching; never stored or returned on reads.
+	// Optional bounded text summary retained solely for semantic indexing, model training, and
+	// recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
 	Text        OptString `json:"text"`
 	PublishedAt time.Time `json:"published_at"`
 	Public      bool      `json:"public"`
@@ -232,6 +233,46 @@ func (s *CreateDatasetRequest) SetName(val string) {
 // SetPolicy sets the value of Policy.
 func (s *CreateDatasetRequest) SetPolicy(val OptServingPolicy) {
 	s.Policy = val
+}
+
+// The pending enablement and its Billing Checkout Session.
+// Ref: #/components/schemas/CreateEnablementResponse
+type CreateEnablementResponse struct {
+	Enablement Enablement `json:"enablement"`
+	// The open Billing Checkout Session to complete in Billing.
+	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
+	// The Billing order created when checkout completes; null until then.
+	OrderID NilUUID `json:"order_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *CreateEnablementResponse) GetEnablement() Enablement {
+	return s.Enablement
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *CreateEnablementResponse) GetCheckoutSessionID() uuid.UUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *CreateEnablementResponse) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *CreateEnablementResponse) SetEnablement(val Enablement) {
+	s.Enablement = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *CreateEnablementResponse) SetCheckoutSessionID(val uuid.UUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *CreateEnablementResponse) SetOrderID(val NilUUID) {
+	s.OrderID = val
 }
 
 // Ref: #/components/schemas/Dashboard
@@ -928,16 +969,84 @@ func (s *DatasetStatus) SetTopTrending(val []TrendingItem) {
 // DeleteDatasetNoContent is response for DeleteDataset operation.
 type DeleteDatasetNoContent struct{}
 
+// The disabled enablement and its Billing cancellation ID.
+// Ref: #/components/schemas/DeleteEnablementResponse
+type DeleteEnablementResponse struct {
+	Enablement Enablement `json:"enablement"`
+	// The Billing cancellation ID started for the subscription, or null if none was created.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *DeleteEnablementResponse) GetEnablement() Enablement {
+	return s.Enablement
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteEnablementResponse) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *DeleteEnablementResponse) SetEnablement(val Enablement) {
+	s.Enablement = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteEnablementResponse) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
 // Ref: #/components/schemas/Enablement
 type Enablement struct {
-	Status      EnablementStatus `json:"status"`
-	ActivatedAt NilDateTime      `json:"activated_at"`
-	EndedAt     NilDateTime      `json:"ended_at"`
+	Status EnablementStatus `json:"status"`
+	// The Billing plan Recommendation is sold under; null when Billing is unavailable. Price enabling it
+	// with Billing's `query-quotes`, passing this plan with the `recurring` price type, `metered` usage
+	// type, and a quantity of 1.
+	PlanID OptNilUUID `json:"plan_id"`
+	// Why the enablement failed; null unless `status` is `failed`. `checkout_expired` means checkout was
+	// not completed before its session expired; `order_declined` means Billing did not accept the order;
+	// `order_canceled` means the order was withdrawn; `order_expired` means the order expired before
+	// completion.
+	FailureReason OptNilEnablementFailureReason `json:"failure_reason"`
+	// The Billing Checkout Session of the latest enablement attempt; null before any enablement.
+	CheckoutSessionID OptNilUUID `json:"checkout_session_id"`
+	// The Billing order created when checkout completed; null until checkout completes.
+	OrderID OptNilUUID `json:"order_id"`
+	// The Billing subscription backing this enablement; null until checkout completes.
+	SubscriptionID OptNilUUID  `json:"subscription_id"`
+	ActivatedAt    NilDateTime `json:"activated_at"`
+	EndedAt        NilDateTime `json:"ended_at"`
 }
 
 // GetStatus returns the value of Status.
 func (s *Enablement) GetStatus() EnablementStatus {
 	return s.Status
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *Enablement) GetPlanID() OptNilUUID {
+	return s.PlanID
+}
+
+// GetFailureReason returns the value of FailureReason.
+func (s *Enablement) GetFailureReason() OptNilEnablementFailureReason {
+	return s.FailureReason
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *Enablement) GetCheckoutSessionID() OptNilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *Enablement) GetOrderID() OptNilUUID {
+	return s.OrderID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *Enablement) GetSubscriptionID() OptNilUUID {
+	return s.SubscriptionID
 }
 
 // GetActivatedAt returns the value of ActivatedAt.
@@ -955,6 +1064,31 @@ func (s *Enablement) SetStatus(val EnablementStatus) {
 	s.Status = val
 }
 
+// SetPlanID sets the value of PlanID.
+func (s *Enablement) SetPlanID(val OptNilUUID) {
+	s.PlanID = val
+}
+
+// SetFailureReason sets the value of FailureReason.
+func (s *Enablement) SetFailureReason(val OptNilEnablementFailureReason) {
+	s.FailureReason = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *Enablement) SetCheckoutSessionID(val OptNilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *Enablement) SetOrderID(val OptNilUUID) {
+	s.OrderID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *Enablement) SetSubscriptionID(val OptNilUUID) {
+	s.SubscriptionID = val
+}
+
 // SetActivatedAt sets the value of ActivatedAt.
 func (s *Enablement) SetActivatedAt(val NilDateTime) {
 	s.ActivatedAt = val
@@ -965,21 +1099,84 @@ func (s *Enablement) SetEndedAt(val NilDateTime) {
 	s.EndedAt = val
 }
 
+// Why the enablement failed; null unless `status` is `failed`. `checkout_expired` means checkout was
+// not completed before its session expired; `order_declined` means Billing did not accept the order;
+// `order_canceled` means the order was withdrawn; `order_expired` means the order expired before
+// completion.
+type EnablementFailureReason string
+
+const (
+	EnablementFailureReasonCheckoutExpired EnablementFailureReason = "checkout_expired"
+	EnablementFailureReasonOrderDeclined   EnablementFailureReason = "order_declined"
+	EnablementFailureReasonOrderCanceled   EnablementFailureReason = "order_canceled"
+	EnablementFailureReasonOrderExpired    EnablementFailureReason = "order_expired"
+)
+
+// AllValues returns all EnablementFailureReason values.
+func (EnablementFailureReason) AllValues() []EnablementFailureReason {
+	return []EnablementFailureReason{
+		EnablementFailureReasonCheckoutExpired,
+		EnablementFailureReasonOrderDeclined,
+		EnablementFailureReasonOrderCanceled,
+		EnablementFailureReasonOrderExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnablementFailureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case EnablementFailureReasonCheckoutExpired:
+		return []byte(s), nil
+	case EnablementFailureReasonOrderDeclined:
+		return []byte(s), nil
+	case EnablementFailureReasonOrderCanceled:
+		return []byte(s), nil
+	case EnablementFailureReasonOrderExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnablementFailureReason) UnmarshalText(data []byte) error {
+	switch EnablementFailureReason(data) {
+	case EnablementFailureReasonCheckoutExpired:
+		*s = EnablementFailureReasonCheckoutExpired
+		return nil
+	case EnablementFailureReasonOrderDeclined:
+		*s = EnablementFailureReasonOrderDeclined
+		return nil
+	case EnablementFailureReasonOrderCanceled:
+		*s = EnablementFailureReasonOrderCanceled
+		return nil
+	case EnablementFailureReasonOrderExpired:
+		*s = EnablementFailureReasonOrderExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/EnablementStatus
 type EnablementStatus string
 
 const (
 	EnablementStatusInactive  EnablementStatus = "inactive"
+	EnablementStatusPending   EnablementStatus = "pending"
 	EnablementStatusActive    EnablementStatus = "active"
 	EnablementStatusSuspended EnablementStatus = "suspended"
+	EnablementStatusFailed    EnablementStatus = "failed"
 )
 
 // AllValues returns all EnablementStatus values.
 func (EnablementStatus) AllValues() []EnablementStatus {
 	return []EnablementStatus{
 		EnablementStatusInactive,
+		EnablementStatusPending,
 		EnablementStatusActive,
 		EnablementStatusSuspended,
+		EnablementStatusFailed,
 	}
 }
 
@@ -988,9 +1185,13 @@ func (s EnablementStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case EnablementStatusInactive:
 		return []byte(s), nil
+	case EnablementStatusPending:
+		return []byte(s), nil
 	case EnablementStatusActive:
 		return []byte(s), nil
 	case EnablementStatusSuspended:
+		return []byte(s), nil
+	case EnablementStatusFailed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1003,11 +1204,17 @@ func (s *EnablementStatus) UnmarshalText(data []byte) error {
 	case EnablementStatusInactive:
 		*s = EnablementStatusInactive
 		return nil
+	case EnablementStatusPending:
+		*s = EnablementStatusPending
+		return nil
 	case EnablementStatusActive:
 		*s = EnablementStatusActive
 		return nil
 	case EnablementStatusSuspended:
 		*s = EnablementStatusSuspended
+		return nil
+	case EnablementStatusFailed:
+		*s = EnablementStatusFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1421,6 +1628,9 @@ type FeedbackRequest struct {
 	AttributionToken OptString `json:"attribution_token"`
 	// Required and strictly increasing for `like` and `unlike`; omit for other event types.
 	Revision OptInt64 `json:"revision"`
+	// Optional viewer dwell duration in milliseconds; accepted for `impression` and `click`, omit for
+	// other event types.
+	DwellMs OptInt32 `json:"dwell_ms"`
 }
 
 // GetID returns the value of ID.
@@ -1453,6 +1663,11 @@ func (s *FeedbackRequest) GetRevision() OptInt64 {
 	return s.Revision
 }
 
+// GetDwellMs returns the value of DwellMs.
+func (s *FeedbackRequest) GetDwellMs() OptInt32 {
+	return s.DwellMs
+}
+
 // SetID sets the value of ID.
 func (s *FeedbackRequest) SetID(val string) {
 	s.ID = val
@@ -1483,13 +1698,21 @@ func (s *FeedbackRequest) SetRevision(val OptInt64) {
 	s.Revision = val
 }
 
+// SetDwellMs sets the value of DwellMs.
+func (s *FeedbackRequest) SetDwellMs(val OptInt32) {
+	s.DwellMs = val
+}
+
 // Ref: #/components/schemas/FeedbackType
 type FeedbackType string
 
 const (
 	FeedbackTypeImpression FeedbackType = "impression"
+	FeedbackTypeClick      FeedbackType = "click"
 	FeedbackTypeLike       FeedbackType = "like"
 	FeedbackTypeUnlike     FeedbackType = "unlike"
+	FeedbackTypeBookmark   FeedbackType = "bookmark"
+	FeedbackTypeShare      FeedbackType = "share"
 	FeedbackTypeSkip       FeedbackType = "skip"
 	FeedbackTypeHide       FeedbackType = "hide"
 )
@@ -1498,8 +1721,11 @@ const (
 func (FeedbackType) AllValues() []FeedbackType {
 	return []FeedbackType{
 		FeedbackTypeImpression,
+		FeedbackTypeClick,
 		FeedbackTypeLike,
 		FeedbackTypeUnlike,
+		FeedbackTypeBookmark,
+		FeedbackTypeShare,
 		FeedbackTypeSkip,
 		FeedbackTypeHide,
 	}
@@ -1510,9 +1736,15 @@ func (s FeedbackType) MarshalText() ([]byte, error) {
 	switch s {
 	case FeedbackTypeImpression:
 		return []byte(s), nil
+	case FeedbackTypeClick:
+		return []byte(s), nil
 	case FeedbackTypeLike:
 		return []byte(s), nil
 	case FeedbackTypeUnlike:
+		return []byte(s), nil
+	case FeedbackTypeBookmark:
+		return []byte(s), nil
+	case FeedbackTypeShare:
 		return []byte(s), nil
 	case FeedbackTypeSkip:
 		return []byte(s), nil
@@ -1529,11 +1761,20 @@ func (s *FeedbackType) UnmarshalText(data []byte) error {
 	case FeedbackTypeImpression:
 		*s = FeedbackTypeImpression
 		return nil
+	case FeedbackTypeClick:
+		*s = FeedbackTypeClick
+		return nil
 	case FeedbackTypeLike:
 		*s = FeedbackTypeLike
 		return nil
 	case FeedbackTypeUnlike:
 		*s = FeedbackTypeUnlike
+		return nil
+	case FeedbackTypeBookmark:
+		*s = FeedbackTypeBookmark
+		return nil
+	case FeedbackTypeShare:
+		*s = FeedbackTypeShare
 		return nil
 	case FeedbackTypeSkip:
 		*s = FeedbackTypeSkip
@@ -2235,6 +2476,52 @@ func (o OptErrorStatusMetadata) Or(d ErrorStatusMetadata) ErrorStatusMetadata {
 	return d
 }
 
+// NewOptInt32 returns new OptInt32 with value set to v.
+func NewOptInt32(v int32) OptInt32 {
+	return OptInt32{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt32 is optional int32.
+type OptInt32 struct {
+	Value int32
+	Set   bool
+}
+
+// IsSet returns true if OptInt32 was set.
+func (o OptInt32) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt32) Reset() {
+	var v int32
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt32) SetTo(v int32) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt32) Get() (v int32, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptInt64 returns new OptInt64 with value set to v.
 func NewOptInt64(v int64) OptInt64 {
 	return OptInt64{
@@ -2275,6 +2562,142 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilEnablementFailureReason returns new OptNilEnablementFailureReason with value set to v.
+func NewOptNilEnablementFailureReason(v EnablementFailureReason) OptNilEnablementFailureReason {
+	return OptNilEnablementFailureReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilEnablementFailureReason is optional nullable EnablementFailureReason.
+type OptNilEnablementFailureReason struct {
+	Value EnablementFailureReason
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilEnablementFailureReason was set.
+func (o OptNilEnablementFailureReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilEnablementFailureReason) Reset() {
+	var v EnablementFailureReason
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilEnablementFailureReason) SetTo(v EnablementFailureReason) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilEnablementFailureReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilEnablementFailureReason) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v EnablementFailureReason
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilEnablementFailureReason) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilEnablementFailureReason) Get() (v EnablementFailureReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilEnablementFailureReason) Or(d EnablementFailureReason) EnablementFailureReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilUUID returns new OptNilUUID with value set to v.
+func NewOptNilUUID(v uuid.UUID) OptNilUUID {
+	return OptNilUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilUUID is optional nullable uuid.UUID.
+type OptNilUUID struct {
+	Value uuid.UUID
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilUUID was set.
+func (o OptNilUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilUUID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilUUID) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v uuid.UUID
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilUUID) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilUUID) Get() (v uuid.UUID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilUUID) Or(d uuid.UUID) uuid.UUID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2693,7 +3116,8 @@ type SyncItemRequest struct {
 	URL   OptString `json:"url"`
 	Topic OptString `json:"topic"`
 	Tags  []string  `json:"tags"`
-	// Optional short text summary used to improve content matching; never stored or returned on reads.
+	// Optional bounded text summary retained solely for semantic indexing, model training, and
+	// recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
 	Text        OptString `json:"text"`
 	PublishedAt time.Time `json:"published_at"`
 	Public      bool      `json:"public"`
