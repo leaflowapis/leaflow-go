@@ -24,6 +24,20 @@ func encodeActivateModelRequest(
 	return nil
 }
 
+func encodeBatchGetViewerProfilesRequest(
+	req *BatchGetViewerProfilesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeBatchRecordFeedbackRequest(
 	req *BatchRecordFeedbackRequest,
 	r *http.Request,
@@ -80,6 +94,34 @@ func encodeQueryDatasetsRequest(
 	return nil
 }
 
+func encodeQueryItemsRequest(
+	req *ItemQuery,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeRankItemsRequest(
+	req *RankRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeRecommendRequest(
 	req *FeedRequest,
 	r *http.Request,
@@ -96,6 +138,20 @@ func encodeRecommendRequest(
 
 func encodeRecordFeedbackRequest(
 	req *FeedbackRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSetViewerPreferencesRequest(
+	req *SetViewerPreferencesRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

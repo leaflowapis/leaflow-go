@@ -36,6 +36,14 @@ type Invoker interface {
 	//
 	// PUT /api/v1/datasets/{datasetId}/active-model
 	ActivateModel(ctx context.Context, request *ActivateModelRequest, params ActivateModelParams) (*Dataset, error)
+	// BatchGetViewerProfiles invokes batch-get-viewer-profiles operation.
+	//
+	// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+	// interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
+	// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+	//
+	// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
+	BatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (*ViewerProfileList, error)
 	// BatchRecordFeedback invokes batch-record-feedback operation.
 	//
 	// Records up to 100 interaction events in one request. Each event follows the same validation,
@@ -92,6 +100,23 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/enablement
 	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponse, error)
+	// DeleteItem invokes delete-item operation.
+	//
+	// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
+	// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
+	// `public: false` instead when you want to keep draft or withdrawn revision history.
+	//
+	// DELETE /api/v1/datasets/{datasetId}/items/{itemId}
+	DeleteItem(ctx context.Context, params DeleteItemParams) error
+	// DeleteViewer invokes delete-viewer operation.
+	//
+	// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
+	// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+	// subsequent training runs; archived event records are purged asynchronously. Reusing the same
+	// `viewer_id` afterwards starts cleanly as a cold viewer.
+	//
+	// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
+	DeleteViewer(ctx context.Context, params DeleteViewerParams) error
 	// GetDashboard invokes get-dashboard operation.
 	//
 	// Returns a project overview covering dataset totals, catalog counts, active models, training
@@ -125,6 +150,14 @@ type Invoker interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}
 	GetItem(ctx context.Context, params GetItemParams) (*Item, error)
+	// GetItemStats invokes get-item-stats operation.
+	//
+	// Returns engagement metrics for a single item over the requested window together with its rolling
+	// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
+	// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+	//
+	// GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
+	GetItemStats(ctx context.Context, params GetItemStatsParams) (*ItemStats, error)
 	// GetTrainingJob invokes get-training-job operation.
 	//
 	// Returns the current status, timing, produced model version, or failure reason of a training job.
@@ -133,31 +166,70 @@ type Invoker interface {
 	GetTrainingJob(ctx context.Context, params GetTrainingJobParams) (*TrainingJob, error)
 	// GetTrending invokes get-trending operation.
 	//
-	// Returns the public site-wide (or topic-scoped) leaderboard for the dataset without requiring a
+	// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
 	// viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
 	// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-	// `topic` is supplied, results are filtered from the dataset's top 500 trending pool.
+	// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 	//
 	// GET /api/v1/datasets/{datasetId}/trending
 	GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error)
+	// GetViewerProfile invokes get-viewer-profile operation.
+	//
+	// Returns a viewer's aggregated interest profile over the requested window blended with real-time
+	// recent interactions, together with explicit preferences and engagement statistics. Always returns
+	// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+	//
+	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
+	GetViewerProfile(ctx context.Context, params GetViewerProfileParams) (*ViewerProfile, error)
 	// ListDatasets invokes list-datasets operation.
 	//
 	// Lists active datasets owned by the authenticated project, newest first.
 	//
 	// GET /api/v1/datasets
 	ListDatasets(ctx context.Context, params ListDatasetsParams) (*DatasetList, error)
+	// ListItems invokes list-items operation.
+	//
+	// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
+	// including non-public items.
+	//
+	// GET /api/v1/datasets/{datasetId}/items
+	ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error)
 	// ListModels invokes list-models operation.
 	//
 	// Lists retained model versions for the dataset, newest first.
 	//
 	// GET /api/v1/datasets/{datasetId}/models
 	ListModels(ctx context.Context, params ListModelsParams) (*ModelList, error)
+	// ListSimilarItems invokes list-similar-items operation.
+	//
+	// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+	// session. Strictly excludes non-public and future-dated items. Returns
+	// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
+	// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+	//
+	// GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
+	ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error)
+	// ListSimilarViewers invokes list-similar-viewers operation.
+	//
+	// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+	// with an empty `items` array for cold viewers or datasets without a trained model.
+	//
+	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
+	ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (*SimilarViewerList, error)
 	// ListTrainingJobs invokes list-training-jobs operation.
 	//
 	// Lists recent training jobs for the dataset, newest first.
 	//
 	// GET /api/v1/datasets/{datasetId}/training-jobs
 	ListTrainingJobs(ctx context.Context, params ListTrainingJobsParams) (*TrainingJobList, error)
+	// ListViewerInteractions invokes list-viewer-interactions operation.
+	//
+	// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+	// first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
+	// explicit signals without impression volume.
+	//
+	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
+	ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (*ViewerInteractionList, error)
 	// QueryDatasets invokes query-datasets operation.
 	//
 	// Filters datasets owned by the authenticated project. Different fields combine with AND; values
@@ -165,25 +237,56 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/datasets
 	QueryDatasets(ctx context.Context, request *DatasetQuery, params QueryDatasetsParams) (*DatasetList, error)
+	// QueryItems invokes query-items operation.
+	//
+	// Filters items in the dataset. Different fields combine with AND; values within a list match any
+	// member (including `tags`). Each sort field may appear at most once.
+	//
+	// QUERY /api/v1/datasets/{datasetId}/items
+	QueryItems(ctx context.Context, request *ItemQuery, params QueryItemsParams) (*ItemList, error)
+	// RankItems invokes rank-items operation.
+	//
+	// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+	// personalizing search results, following timelines, or curated collections). Does not require a
+	// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
+	// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+	// with `score: 0` and `revision: 0` rather than failing the request.
+	//
+	// POST /api/v1/datasets/{datasetId}/rank
+	RankItems(ctx context.Context, request *RankRequest, params RankItemsParams) (*RankResponse, error)
 	// Recommend invokes recommend operation.
 	//
 	// Returns a ranked page of item identifiers for `home`, `next`, or `hot`. Use a stable `session_id`
-	// for pagination and rotate it on pull-to-refresh. Pass each item's `attribution_token` back when
-	// reporting attributed feedback. Only report impressions once an item becomes visible.
+	// for pagination and rotate it on pull-to-refresh. `home` and `next` share session deduplication so
+	// inline "more like this" splicing avoids duplicating items already shown in the main feed; pass a
+	// separate `session_id` when independent detail-page deduplication is desired. Pass each item's
+	// `attribution_token` back when reporting attributed feedback. Only report impressions once an item
+	// becomes visible.
 	//
 	// POST /api/v1/datasets/{datasetId}/feed
 	Recommend(ctx context.Context, request *FeedRequest, params RecommendParams) (*FeedPage, error)
 	// RecordFeedback invokes record-feedback operation.
 	//
-	// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
-	// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
-	// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
-	// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
-	// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
-	// `recommend` for feed attribution; omit it for organic interactions outside a feed.
+	// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+	// `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
+	// within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
+	// payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
+	// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+	// and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
+	// the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
+	// `rank-items` for attribution; omit it for organic interactions outside a feed.
 	//
 	// POST /api/v1/datasets/{datasetId}/feedback
 	RecordFeedback(ctx context.Context, request *FeedbackRequest, params RecordFeedbackParams) error
+	// SetViewerPreferences invokes set-viewer-preferences operation.
+	//
+	// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+	// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
+	// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
+	// corresponding preferences.
+	//
+	// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
+	SetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (*ViewerPreferences, error)
 	// SyncItem invokes sync-item operation.
 	//
 	// Upserts an item. Replaying the same revision with identical fields is idempotent. Sending a stale
@@ -371,6 +474,152 @@ func (c *Client) sendActivateModel(ctx context.Context, request *ActivateModelRe
 
 	stage = "DecodeResponse"
 	result, err := decodeActivateModelResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// BatchGetViewerProfiles invokes batch-get-viewer-profiles operation.
+//
+// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+// interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
+// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+//
+// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
+func (c *Client) BatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (*ViewerProfileList, error) {
+	res, err := c.sendBatchGetViewerProfiles(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (res *ViewerProfileList, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("batch-get-viewer-profiles"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers:batchGetProfiles"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BatchGetViewerProfilesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers:batchGetProfiles"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBatchGetViewerProfilesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, BatchGetViewerProfilesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBatchGetViewerProfilesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1312,6 +1561,311 @@ func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablemen
 	return result, nil
 }
 
+// DeleteItem invokes delete-item operation.
+//
+// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
+// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
+// `public: false` instead when you want to keep draft or withdrawn revision history.
+//
+// DELETE /api/v1/datasets/{datasetId}/items/{itemId}
+func (c *Client) DeleteItem(ctx context.Context, params DeleteItemParams) error {
+	_, err := c.sendDeleteItem(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteItem(ctx context.Context, params DeleteItemParams) (res *DeleteItemNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-item"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/items/{itemId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteItemOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/items/"
+	{
+		// Encode "itemId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "itemId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ItemId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteItemOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteItemResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteViewer invokes delete-viewer operation.
+//
+// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
+// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+// subsequent training runs; archived event records are purged asynchronously. Reusing the same
+// `viewer_id` afterwards starts cleanly as a cold viewer.
+//
+// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
+func (c *Client) DeleteViewer(ctx context.Context, params DeleteViewerParams) error {
+	_, err := c.sendDeleteViewer(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams) (res *DeleteViewerNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-viewer"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteViewerOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers/"
+	{
+		// Encode "viewerId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "viewerId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ViewerId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteViewerOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteViewerResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetDashboard invokes get-dashboard operation.
 //
 // Returns a project overview covering dataset totals, catalog counts, active models, training
@@ -2013,6 +2567,180 @@ func (c *Client) sendGetItem(ctx context.Context, params GetItemParams) (res *It
 	return result, nil
 }
 
+// GetItemStats invokes get-item-stats operation.
+//
+// Returns engagement metrics for a single item over the requested window together with its rolling
+// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
+// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+//
+// GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
+func (c *Client) GetItemStats(ctx context.Context, params GetItemStatsParams) (*ItemStats, error) {
+	res, err := c.sendGetItemStats(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetItemStats(ctx context.Context, params GetItemStatsParams) (res *ItemStats, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-item-stats"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/items/{itemId}/stats"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetItemStatsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/items/"
+	{
+		// Encode "itemId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "itemId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ItemId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/stats"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "window" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "window",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Window.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetItemStatsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetItemStatsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetTrainingJob invokes get-training-job operation.
 //
 // Returns the current status, timing, produced model version, or failure reason of a training job.
@@ -2165,10 +2893,10 @@ func (c *Client) sendGetTrainingJob(ctx context.Context, params GetTrainingJobPa
 
 // GetTrending invokes get-trending operation.
 //
-// Returns the public site-wide (or topic-scoped) leaderboard for the dataset without requiring a
+// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
 // viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
 // relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-// `topic` is supplied, results are filtered from the dataset's top 500 trending pool.
+// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (c *Client) GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error) {
@@ -2273,6 +3001,23 @@ func (c *Client) sendGetTrending(ctx context.Context, params GetTrendingParams) 
 		}
 	}
 	{
+		// Encode "tag" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "tag",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Tag.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "limit",
@@ -2346,6 +3091,197 @@ func (c *Client) sendGetTrending(ctx context.Context, params GetTrendingParams) 
 
 	stage = "DecodeResponse"
 	result, err := decodeGetTrendingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetViewerProfile invokes get-viewer-profile operation.
+//
+// Returns a viewer's aggregated interest profile over the requested window blended with real-time
+// recent interactions, together with explicit preferences and engagement statistics. Always returns
+// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
+func (c *Client) GetViewerProfile(ctx context.Context, params GetViewerProfileParams) (*ViewerProfile, error) {
+	res, err := c.sendGetViewerProfile(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfileParams) (res *ViewerProfile, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-viewer-profile"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/profile"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetViewerProfileOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers/"
+	{
+		// Encode "viewerId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "viewerId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ViewerId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/profile"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "window" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "window",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Window.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetViewerProfileOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetViewerProfileResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2504,6 +3440,177 @@ func (c *Client) sendListDatasets(ctx context.Context, params ListDatasetsParams
 	return result, nil
 }
 
+// ListItems invokes list-items operation.
+//
+// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
+// including non-public items.
+//
+// GET /api/v1/datasets/{datasetId}/items
+func (c *Client) ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error) {
+	res, err := c.sendListItems(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListItems(ctx context.Context, params ListItemsParams) (res *ItemList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-items"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/items"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListItemsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/items"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListItemsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListItemsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListModels invokes list-models operation.
 //
 // Lists retained model versions for the dataset, newest first.
@@ -2629,6 +3736,422 @@ func (c *Client) sendListModels(ctx context.Context, params ListModelsParams) (r
 
 	stage = "DecodeResponse"
 	result, err := decodeListModelsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListSimilarItems invokes list-similar-items operation.
+//
+// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+// session. Strictly excludes non-public and future-dated items. Returns
+// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
+// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+//
+// GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
+func (c *Client) ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error) {
+	res, err := c.sendListSimilarItems(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (res *SimilarItemList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-similar-items"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/items/{itemId}/similar"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSimilarItemsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/items/"
+	{
+		// Encode "itemId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "itemId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ItemId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/similar"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "topic" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "topic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Topic.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "tag" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "tag",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Tag.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "min_score" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "min_score",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.MinScore.Get(); ok {
+				return e.EncodeValue(conv.Float64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListSimilarItemsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListSimilarItemsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListSimilarViewers invokes list-similar-viewers operation.
+//
+// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+// with an empty `items` array for cold viewers or datasets without a trained model.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
+func (c *Client) ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (*SimilarViewerList, error) {
+	res, err := c.sendListSimilarViewers(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (res *SimilarViewerList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-similar-viewers"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/similar"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSimilarViewersOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers/"
+	{
+		// Encode "viewerId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "viewerId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ViewerId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/similar"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "min_score" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "min_score",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.MinScore.Get(); ok {
+				return e.EncodeValue(conv.Float64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListSimilarViewersOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListSimilarViewersResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2806,6 +4329,248 @@ func (c *Client) sendListTrainingJobs(ctx context.Context, params ListTrainingJo
 	return result, nil
 }
 
+// ListViewerInteractions invokes list-viewer-interactions operation.
+//
+// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+// first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
+// explicit signals without impression volume.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
+func (c *Client) ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (*ViewerInteractionList, error) {
+	res, err := c.sendListViewerInteractions(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (res *ViewerInteractionList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-viewer-interactions"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListViewerInteractionsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers/"
+	{
+		// Encode "viewerId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "viewerId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ViewerId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/interactions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "window" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "window",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Window.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "type" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "type",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Type.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "item_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "item_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ItemID.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListViewerInteractionsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListViewerInteractionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // QueryDatasets invokes query-datasets operation.
 //
 // Filters datasets owned by the authenticated project. Different fields combine with AND; values
@@ -2970,11 +4735,345 @@ func (c *Client) sendQueryDatasets(ctx context.Context, request *DatasetQuery, p
 	return result, nil
 }
 
+// QueryItems invokes query-items operation.
+//
+// Filters items in the dataset. Different fields combine with AND; values within a list match any
+// member (including `tags`). Each sort field may appear at most once.
+//
+// QUERY /api/v1/datasets/{datasetId}/items
+func (c *Client) QueryItems(ctx context.Context, request *ItemQuery, params QueryItemsParams) (*ItemList, error) {
+	res, err := c.sendQueryItems(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendQueryItems(ctx context.Context, request *ItemQuery, params QueryItemsParams) (res *ItemList, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("query-items"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/items"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, QueryItemsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/items"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeQueryItemsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, QueryItemsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeQueryItemsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RankItems invokes rank-items operation.
+//
+// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+// personalizing search results, following timelines, or curated collections). Does not require a
+// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
+// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+// with `score: 0` and `revision: 0` rather than failing the request.
+//
+// POST /api/v1/datasets/{datasetId}/rank
+func (c *Client) RankItems(ctx context.Context, request *RankRequest, params RankItemsParams) (*RankResponse, error) {
+	res, err := c.sendRankItems(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendRankItems(ctx context.Context, request *RankRequest, params RankItemsParams) (res *RankResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("rank-items"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/rank"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, RankItemsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/rank"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeRankItemsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, RankItemsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeRankItemsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // Recommend invokes recommend operation.
 //
 // Returns a ranked page of item identifiers for `home`, `next`, or `hot`. Use a stable `session_id`
-// for pagination and rotate it on pull-to-refresh. Pass each item's `attribution_token` back when
-// reporting attributed feedback. Only report impressions once an item becomes visible.
+// for pagination and rotate it on pull-to-refresh. `home` and `next` share session deduplication so
+// inline "more like this" splicing avoids duplicating items already shown in the main feed; pass a
+// separate `session_id` when independent detail-page deduplication is desired. Pass each item's
+// `attribution_token` back when reporting attributed feedback. Only report impressions once an item
+// becomes visible.
 //
 // POST /api/v1/datasets/{datasetId}/feed
 func (c *Client) Recommend(ctx context.Context, request *FeedRequest, params RecommendParams) (*FeedPage, error) {
@@ -3118,12 +5217,14 @@ func (c *Client) sendRecommend(ctx context.Context, request *FeedRequest, params
 
 // RecordFeedback invokes record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
-// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
-// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
-// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
-// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
-// `recommend` for feed attribution; omit it for organic interactions outside a feed.
+// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+// `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
+// within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
+// payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
+// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+// and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
+// the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
+// `rank-items` for attribution; omit it for organic interactions outside a feed.
 //
 // POST /api/v1/datasets/{datasetId}/feedback
 func (c *Client) RecordFeedback(ctx context.Context, request *FeedbackRequest, params RecordFeedbackParams) error {
@@ -3258,6 +5359,172 @@ func (c *Client) sendRecordFeedback(ctx context.Context, request *FeedbackReques
 
 	stage = "DecodeResponse"
 	result, err := decodeRecordFeedbackResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SetViewerPreferences invokes set-viewer-preferences operation.
+//
+// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
+// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
+// corresponding preferences.
+//
+// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
+func (c *Client) SetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (*ViewerPreferences, error) {
+	res, err := c.sendSetViewerPreferences(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (res *ViewerPreferences, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-viewer-preferences"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetViewerPreferencesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/viewers/"
+	{
+		// Encode "viewerId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "viewerId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ViewerId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/preferences"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetViewerPreferencesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetViewerPreferencesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetViewerPreferencesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

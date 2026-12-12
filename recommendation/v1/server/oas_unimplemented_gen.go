@@ -23,6 +23,17 @@ func (UnimplementedHandler) ActivateModel(ctx context.Context, req *ActivateMode
 	return r, ht.ErrNotImplemented
 }
 
+// BatchGetViewerProfiles implements batch-get-viewer-profiles operation.
+//
+// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+// interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
+// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+//
+// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
+func (UnimplementedHandler) BatchGetViewerProfiles(ctx context.Context, req *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (r *ViewerProfileList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // BatchRecordFeedback implements batch-record-feedback operation.
 //
 // Records up to 100 interaction events in one request. Each event follows the same validation,
@@ -100,6 +111,29 @@ func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnab
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteItem implements delete-item operation.
+//
+// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
+// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
+// `public: false` instead when you want to keep draft or withdrawn revision history.
+//
+// DELETE /api/v1/datasets/{datasetId}/items/{itemId}
+func (UnimplementedHandler) DeleteItem(ctx context.Context, params DeleteItemParams) error {
+	return ht.ErrNotImplemented
+}
+
+// DeleteViewer implements delete-viewer operation.
+//
+// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
+// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+// subsequent training runs; archived event records are purged asynchronously. Reusing the same
+// `viewer_id` afterwards starts cleanly as a cold viewer.
+//
+// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
+func (UnimplementedHandler) DeleteViewer(ctx context.Context, params DeleteViewerParams) error {
+	return ht.ErrNotImplemented
+}
+
 // GetDashboard implements get-dashboard operation.
 //
 // Returns a project overview covering dataset totals, catalog counts, active models, training
@@ -148,6 +182,17 @@ func (UnimplementedHandler) GetItem(ctx context.Context, params GetItemParams) (
 	return r, ht.ErrNotImplemented
 }
 
+// GetItemStats implements get-item-stats operation.
+//
+// Returns engagement metrics for a single item over the requested window together with its rolling
+// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
+// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+//
+// GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
+func (UnimplementedHandler) GetItemStats(ctx context.Context, params GetItemStatsParams) (r *ItemStats, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetTrainingJob implements get-training-job operation.
 //
 // Returns the current status, timing, produced model version, or failure reason of a training job.
@@ -159,13 +204,24 @@ func (UnimplementedHandler) GetTrainingJob(ctx context.Context, params GetTraini
 
 // GetTrending implements get-trending operation.
 //
-// Returns the public site-wide (or topic-scoped) leaderboard for the dataset without requiring a
+// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
 // viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
 // relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-// `topic` is supplied, results are filtered from the dataset's top 500 trending pool.
+// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (UnimplementedHandler) GetTrending(ctx context.Context, params GetTrendingParams) (r *TrendingList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetViewerProfile implements get-viewer-profile operation.
+//
+// Returns a viewer's aggregated interest profile over the requested window blended with real-time
+// recent interactions, together with explicit preferences and engagement statistics. Always returns
+// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
+func (UnimplementedHandler) GetViewerProfile(ctx context.Context, params GetViewerProfileParams) (r *ViewerProfile, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -178,6 +234,16 @@ func (UnimplementedHandler) ListDatasets(ctx context.Context, params ListDataset
 	return r, ht.ErrNotImplemented
 }
 
+// ListItems implements list-items operation.
+//
+// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
+// including non-public items.
+//
+// GET /api/v1/datasets/{datasetId}/items
+func (UnimplementedHandler) ListItems(ctx context.Context, params ListItemsParams) (r *ItemList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListModels implements list-models operation.
 //
 // Lists retained model versions for the dataset, newest first.
@@ -187,12 +253,45 @@ func (UnimplementedHandler) ListModels(ctx context.Context, params ListModelsPar
 	return r, ht.ErrNotImplemented
 }
 
+// ListSimilarItems implements list-similar-items operation.
+//
+// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+// session. Strictly excludes non-public and future-dated items. Returns
+// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
+// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+//
+// GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
+func (UnimplementedHandler) ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (r *SimilarItemList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListSimilarViewers implements list-similar-viewers operation.
+//
+// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+// with an empty `items` array for cold viewers or datasets without a trained model.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
+func (UnimplementedHandler) ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (r *SimilarViewerList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListTrainingJobs implements list-training-jobs operation.
 //
 // Lists recent training jobs for the dataset, newest first.
 //
 // GET /api/v1/datasets/{datasetId}/training-jobs
 func (UnimplementedHandler) ListTrainingJobs(ctx context.Context, params ListTrainingJobsParams) (r *TrainingJobList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListViewerInteractions implements list-viewer-interactions operation.
+//
+// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+// first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
+// explicit signals without impression volume.
+//
+// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
+func (UnimplementedHandler) ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (r *ViewerInteractionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -206,11 +305,37 @@ func (UnimplementedHandler) QueryDatasets(ctx context.Context, req *DatasetQuery
 	return r, ht.ErrNotImplemented
 }
 
+// QueryItems implements query-items operation.
+//
+// Filters items in the dataset. Different fields combine with AND; values within a list match any
+// member (including `tags`). Each sort field may appear at most once.
+//
+// QUERY /api/v1/datasets/{datasetId}/items
+func (UnimplementedHandler) QueryItems(ctx context.Context, req *ItemQuery, params QueryItemsParams) (r *ItemList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RankItems implements rank-items operation.
+//
+// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+// personalizing search results, following timelines, or curated collections). Does not require a
+// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
+// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+// with `score: 0` and `revision: 0` rather than failing the request.
+//
+// POST /api/v1/datasets/{datasetId}/rank
+func (UnimplementedHandler) RankItems(ctx context.Context, req *RankRequest, params RankItemsParams) (r *RankResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // Recommend implements recommend operation.
 //
 // Returns a ranked page of item identifiers for `home`, `next`, or `hot`. Use a stable `session_id`
-// for pagination and rotate it on pull-to-refresh. Pass each item's `attribution_token` back when
-// reporting attributed feedback. Only report impressions once an item becomes visible.
+// for pagination and rotate it on pull-to-refresh. `home` and `next` share session deduplication so
+// inline "more like this" splicing avoids duplicating items already shown in the main feed; pass a
+// separate `session_id` when independent detail-page deduplication is desired. Pass each item's
+// `attribution_token` back when reporting attributed feedback. Only report impressions once an item
+// becomes visible.
 //
 // POST /api/v1/datasets/{datasetId}/feed
 func (UnimplementedHandler) Recommend(ctx context.Context, req *FeedRequest, params RecommendParams) (r *FeedPage, _ error) {
@@ -219,16 +344,30 @@ func (UnimplementedHandler) Recommend(ctx context.Context, req *FeedRequest, par
 
 // RecordFeedback implements record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`,
-// `skip`, or `hide`). `id` must be unique within the dataset; replaying an identical payload is
-// idempotent while reusing `id` with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`.
-// `like` and `unlike` require a strictly increasing `revision` per viewer and item. Optional
-// `dwell_ms` is accepted on `impression` and `click` events. Include `attribution_token` from
-// `recommend` for feed attribution; omit it for organic interactions outside a feed.
+// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+// `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
+// within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
+// payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
+// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+// and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
+// the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
+// `rank-items` for attribution; omit it for organic interactions outside a feed.
 //
 // POST /api/v1/datasets/{datasetId}/feedback
 func (UnimplementedHandler) RecordFeedback(ctx context.Context, req *FeedbackRequest, params RecordFeedbackParams) error {
 	return ht.ErrNotImplemented
+}
+
+// SetViewerPreferences implements set-viewer-preferences operation.
+//
+// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
+// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
+// corresponding preferences.
+//
+// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
+func (UnimplementedHandler) SetViewerPreferences(ctx context.Context, req *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (r *ViewerPreferences, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SyncItem implements sync-item operation.
