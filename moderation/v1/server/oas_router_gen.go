@@ -14,6 +14,7 @@ var (
 	rn7AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type",
 		"POST":   "Authorization",
 	}
 	rn2AllowedHeaders = map[string]string{
@@ -138,14 +139,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						s.handleDeleteEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					case "GET":
 						s.handleGetEnablementRequest([0]string{}, elemIsEscaped, w, r)
+					case "PATCH":
+						s.handleUpdateEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					case "POST":
 						s.handleCreateEnablementRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "DELETE,GET,POST",
+							allowedMethods: "DELETE,GET,PATCH,POST",
 							allowedHeaders: rn7AllowedHeaders,
 							acceptPost:     "",
-							acceptPatch:    "",
+							acceptPatch:    "application/json",
 						})
 					}
 
@@ -808,6 +811,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						r.name = GetEnablementOperation
 						r.summary = "Get project Content Moderation enablement status"
 						r.operationID = "get-enablement"
+						r.operationGroup = ""
+						r.pathPattern = "/api/v1/enablement"
+						r.args = args
+						r.count = 0
+						return r, true
+					case "PATCH":
+						r.name = UpdateEnablementOperation
+						r.summary = "Update project data improvement settings"
+						r.operationID = "update-enablement"
 						r.operationGroup = ""
 						r.pathPattern = "/api/v1/enablement"
 						r.args = args

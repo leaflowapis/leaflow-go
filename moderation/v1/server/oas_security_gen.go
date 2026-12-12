@@ -67,6 +67,7 @@ var operationRolesBearerAuth = map[string][]string{
 	PreviewPolicyOperation:       []string{},
 	PutCheckFeedbackOperation:    []string{},
 	ReplacePolicyOperation:       []string{},
+	UpdateEnablementOperation:    []string{},
 }
 
 // GetRolesForBearerAuth returns the required roles for the given operation.

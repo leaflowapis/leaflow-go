@@ -29,4 +29,5 @@ const (
 	PreviewPolicyOperation       OperationName = "PreviewPolicy"
 	PutCheckFeedbackOperation    OperationName = "PutCheckFeedback"
 	ReplacePolicyOperation       OperationName = "ReplacePolicy"
+	UpdateEnablementOperation    OperationName = "UpdateEnablement"
 )

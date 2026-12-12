@@ -997,6 +997,43 @@ func (s *ContentInputRules) init() ContentInputRules {
 
 type Count int64
 
+// Ref: #/components/schemas/CreateEnablementResponseBody
+type CreateEnablementResponseBody struct {
+	Enablement        EnablementResource `json:"enablement"`
+	CheckoutSessionID uuid.UUID          `json:"checkout_session_id"`
+	OrderID           OptNilUUID         `json:"order_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *CreateEnablementResponseBody) GetEnablement() EnablementResource {
+	return s.Enablement
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *CreateEnablementResponseBody) GetCheckoutSessionID() uuid.UUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *CreateEnablementResponseBody) GetOrderID() OptNilUUID {
+	return s.OrderID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *CreateEnablementResponseBody) SetEnablement(val EnablementResource) {
+	s.Enablement = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *CreateEnablementResponseBody) SetCheckoutSessionID(val uuid.UUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *CreateEnablementResponseBody) SetOrderID(val OptNilUUID) {
+	s.OrderID = val
+}
+
 // CreateJobAcceptedHeaders wraps JobReceipt with response headers.
 type CreateJobAcceptedHeaders struct {
 	Location   string
@@ -1036,14 +1073,97 @@ func (s *CreateJobAcceptedHeaders) SetResponse(val JobReceipt) {
 
 func (*CreateJobAcceptedHeaders) createJobRes() {}
 
+// Project-level data retention and quality improvement preference.
+// Ref: #/components/schemas/DataImprovementMode
+type DataImprovementMode string
+
+const (
+	DataImprovementModeNone           DataImprovementMode = "none"
+	DataImprovementModeProjectPrivate DataImprovementMode = "project_private"
+	DataImprovementModePlatformOptIn  DataImprovementMode = "platform_opt_in"
+)
+
+// AllValues returns all DataImprovementMode values.
+func (DataImprovementMode) AllValues() []DataImprovementMode {
+	return []DataImprovementMode{
+		DataImprovementModeNone,
+		DataImprovementModeProjectPrivate,
+		DataImprovementModePlatformOptIn,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DataImprovementMode) MarshalText() ([]byte, error) {
+	switch s {
+	case DataImprovementModeNone:
+		return []byte(s), nil
+	case DataImprovementModeProjectPrivate:
+		return []byte(s), nil
+	case DataImprovementModePlatformOptIn:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DataImprovementMode) UnmarshalText(data []byte) error {
+	switch DataImprovementMode(data) {
+	case DataImprovementModeNone:
+		*s = DataImprovementModeNone
+		return nil
+	case DataImprovementModeProjectPrivate:
+		*s = DataImprovementModeProjectPrivate
+		return nil
+	case DataImprovementModePlatformOptIn:
+		*s = DataImprovementModePlatformOptIn
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // DeleteCheckFeedbackNoContent is response for DeleteCheckFeedback operation.
 type DeleteCheckFeedbackNoContent struct{}
 
+// Ref: #/components/schemas/DeleteEnablementResponseBody
+type DeleteEnablementResponseBody struct {
+	Enablement     EnablementResource `json:"enablement"`
+	CancellationID OptNilUUID         `json:"cancellation_id"`
+}
+
+// GetEnablement returns the value of Enablement.
+func (s *DeleteEnablementResponseBody) GetEnablement() EnablementResource {
+	return s.Enablement
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteEnablementResponseBody) GetCancellationID() OptNilUUID {
+	return s.CancellationID
+}
+
+// SetEnablement sets the value of Enablement.
+func (s *DeleteEnablementResponseBody) SetEnablement(val EnablementResource) {
+	s.Enablement = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteEnablementResponseBody) SetCancellationID(val OptNilUUID) {
+	s.CancellationID = val
+}
+
 // Ref: #/components/schemas/EnablementResource
 type EnablementResource struct {
-	Status      EnablementStatus `json:"status"`
-	ActivatedAt OptDateTime      `json:"activated_at"`
-	EndedAt     OptDateTime      `json:"ended_at"`
+	Status                   EnablementStatus                      `json:"status"`
+	FailureReason            OptNilEnablementResourceFailureReason `json:"failure_reason"`
+	PlanID                   OptNilUUID                            `json:"plan_id"`
+	CheckoutSessionID        OptNilUUID                            `json:"checkout_session_id"`
+	OrderID                  OptNilUUID                            `json:"order_id"`
+	SubscriptionID           OptNilUUID                            `json:"subscription_id"`
+	ActivatedAt              OptNilDateTime                        `json:"activated_at"`
+	EndedAt                  OptNilDateTime                        `json:"ended_at"`
+	DataImprovementMode      OptDataImprovementMode                `json:"data_improvement_mode"`
+	DataImprovementUpdatedAt OptNilDateTime                        `json:"data_improvement_updated_at"`
 }
 
 // GetStatus returns the value of Status.
@@ -1051,14 +1171,49 @@ func (s *EnablementResource) GetStatus() EnablementStatus {
 	return s.Status
 }
 
+// GetFailureReason returns the value of FailureReason.
+func (s *EnablementResource) GetFailureReason() OptNilEnablementResourceFailureReason {
+	return s.FailureReason
+}
+
+// GetPlanID returns the value of PlanID.
+func (s *EnablementResource) GetPlanID() OptNilUUID {
+	return s.PlanID
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *EnablementResource) GetCheckoutSessionID() OptNilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *EnablementResource) GetOrderID() OptNilUUID {
+	return s.OrderID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *EnablementResource) GetSubscriptionID() OptNilUUID {
+	return s.SubscriptionID
+}
+
 // GetActivatedAt returns the value of ActivatedAt.
-func (s *EnablementResource) GetActivatedAt() OptDateTime {
+func (s *EnablementResource) GetActivatedAt() OptNilDateTime {
 	return s.ActivatedAt
 }
 
 // GetEndedAt returns the value of EndedAt.
-func (s *EnablementResource) GetEndedAt() OptDateTime {
+func (s *EnablementResource) GetEndedAt() OptNilDateTime {
 	return s.EndedAt
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *EnablementResource) GetDataImprovementMode() OptDataImprovementMode {
+	return s.DataImprovementMode
+}
+
+// GetDataImprovementUpdatedAt returns the value of DataImprovementUpdatedAt.
+func (s *EnablementResource) GetDataImprovementUpdatedAt() OptNilDateTime {
+	return s.DataImprovementUpdatedAt
 }
 
 // SetStatus sets the value of Status.
@@ -1066,14 +1221,104 @@ func (s *EnablementResource) SetStatus(val EnablementStatus) {
 	s.Status = val
 }
 
+// SetFailureReason sets the value of FailureReason.
+func (s *EnablementResource) SetFailureReason(val OptNilEnablementResourceFailureReason) {
+	s.FailureReason = val
+}
+
+// SetPlanID sets the value of PlanID.
+func (s *EnablementResource) SetPlanID(val OptNilUUID) {
+	s.PlanID = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *EnablementResource) SetCheckoutSessionID(val OptNilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *EnablementResource) SetOrderID(val OptNilUUID) {
+	s.OrderID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *EnablementResource) SetSubscriptionID(val OptNilUUID) {
+	s.SubscriptionID = val
+}
+
 // SetActivatedAt sets the value of ActivatedAt.
-func (s *EnablementResource) SetActivatedAt(val OptDateTime) {
+func (s *EnablementResource) SetActivatedAt(val OptNilDateTime) {
 	s.ActivatedAt = val
 }
 
 // SetEndedAt sets the value of EndedAt.
-func (s *EnablementResource) SetEndedAt(val OptDateTime) {
+func (s *EnablementResource) SetEndedAt(val OptNilDateTime) {
 	s.EndedAt = val
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *EnablementResource) SetDataImprovementMode(val OptDataImprovementMode) {
+	s.DataImprovementMode = val
+}
+
+// SetDataImprovementUpdatedAt sets the value of DataImprovementUpdatedAt.
+func (s *EnablementResource) SetDataImprovementUpdatedAt(val OptNilDateTime) {
+	s.DataImprovementUpdatedAt = val
+}
+
+type EnablementResourceFailureReason string
+
+const (
+	EnablementResourceFailureReasonCheckoutExpired EnablementResourceFailureReason = "checkout_expired"
+	EnablementResourceFailureReasonOrderDeclined   EnablementResourceFailureReason = "order_declined"
+	EnablementResourceFailureReasonOrderCanceled   EnablementResourceFailureReason = "order_canceled"
+	EnablementResourceFailureReasonOrderExpired    EnablementResourceFailureReason = "order_expired"
+)
+
+// AllValues returns all EnablementResourceFailureReason values.
+func (EnablementResourceFailureReason) AllValues() []EnablementResourceFailureReason {
+	return []EnablementResourceFailureReason{
+		EnablementResourceFailureReasonCheckoutExpired,
+		EnablementResourceFailureReasonOrderDeclined,
+		EnablementResourceFailureReasonOrderCanceled,
+		EnablementResourceFailureReasonOrderExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnablementResourceFailureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case EnablementResourceFailureReasonCheckoutExpired:
+		return []byte(s), nil
+	case EnablementResourceFailureReasonOrderDeclined:
+		return []byte(s), nil
+	case EnablementResourceFailureReasonOrderCanceled:
+		return []byte(s), nil
+	case EnablementResourceFailureReasonOrderExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnablementResourceFailureReason) UnmarshalText(data []byte) error {
+	switch EnablementResourceFailureReason(data) {
+	case EnablementResourceFailureReasonCheckoutExpired:
+		*s = EnablementResourceFailureReasonCheckoutExpired
+		return nil
+	case EnablementResourceFailureReasonOrderDeclined:
+		*s = EnablementResourceFailureReasonOrderDeclined
+		return nil
+	case EnablementResourceFailureReasonOrderCanceled:
+		*s = EnablementResourceFailureReasonOrderCanceled
+		return nil
+	case EnablementResourceFailureReasonOrderExpired:
+		*s = EnablementResourceFailureReasonOrderExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/EnablementStatus
@@ -1081,16 +1326,20 @@ type EnablementStatus string
 
 const (
 	EnablementStatusInactive  EnablementStatus = "inactive"
+	EnablementStatusPending   EnablementStatus = "pending"
 	EnablementStatusActive    EnablementStatus = "active"
 	EnablementStatusSuspended EnablementStatus = "suspended"
+	EnablementStatusFailed    EnablementStatus = "failed"
 )
 
 // AllValues returns all EnablementStatus values.
 func (EnablementStatus) AllValues() []EnablementStatus {
 	return []EnablementStatus{
 		EnablementStatusInactive,
+		EnablementStatusPending,
 		EnablementStatusActive,
 		EnablementStatusSuspended,
+		EnablementStatusFailed,
 	}
 }
 
@@ -1099,9 +1348,13 @@ func (s EnablementStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case EnablementStatusInactive:
 		return []byte(s), nil
+	case EnablementStatusPending:
+		return []byte(s), nil
 	case EnablementStatusActive:
 		return []byte(s), nil
 	case EnablementStatusSuspended:
+		return []byte(s), nil
+	case EnablementStatusFailed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1114,11 +1367,17 @@ func (s *EnablementStatus) UnmarshalText(data []byte) error {
 	case EnablementStatusInactive:
 		*s = EnablementStatusInactive
 		return nil
+	case EnablementStatusPending:
+		*s = EnablementStatusPending
+		return nil
 	case EnablementStatusActive:
 		*s = EnablementStatusActive
 		return nil
 	case EnablementStatusSuspended:
 		*s = EnablementStatusSuspended
+		return nil
+	case EnablementStatusFailed:
+		*s = EnablementStatusFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -3272,6 +3531,52 @@ func (o OptCount) Or(d Count) Count {
 	return d
 }
 
+// NewOptDataImprovementMode returns new OptDataImprovementMode with value set to v.
+func NewOptDataImprovementMode(v DataImprovementMode) OptDataImprovementMode {
+	return OptDataImprovementMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDataImprovementMode is optional DataImprovementMode.
+type OptDataImprovementMode struct {
+	Value DataImprovementMode
+	Set   bool
+}
+
+// IsSet returns true if OptDataImprovementMode was set.
+func (o OptDataImprovementMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDataImprovementMode) Reset() {
+	var v DataImprovementMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDataImprovementMode) SetTo(v DataImprovementMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDataImprovementMode) Get() (v DataImprovementMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDataImprovementMode) Or(d DataImprovementMode) DataImprovementMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptDateTime returns new OptDateTime with value set to v.
 func NewOptDateTime(v time.Time) OptDateTime {
 	return OptDateTime{
@@ -4002,6 +4307,210 @@ func (o OptModerationSignals) Get() (v ModerationSignals, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptModerationSignals) Or(d ModerationSignals) ModerationSignals {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilDateTime returns new OptNilDateTime with value set to v.
+func NewOptNilDateTime(v time.Time) OptNilDateTime {
+	return OptNilDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilDateTime is optional nullable time.Time.
+type OptNilDateTime struct {
+	Value time.Time
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilDateTime was set.
+func (o OptNilDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilDateTime) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilDateTime) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilDateTime) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilDateTime) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilEnablementResourceFailureReason returns new OptNilEnablementResourceFailureReason with value set to v.
+func NewOptNilEnablementResourceFailureReason(v EnablementResourceFailureReason) OptNilEnablementResourceFailureReason {
+	return OptNilEnablementResourceFailureReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilEnablementResourceFailureReason is optional nullable EnablementResourceFailureReason.
+type OptNilEnablementResourceFailureReason struct {
+	Value EnablementResourceFailureReason
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilEnablementResourceFailureReason was set.
+func (o OptNilEnablementResourceFailureReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilEnablementResourceFailureReason) Reset() {
+	var v EnablementResourceFailureReason
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilEnablementResourceFailureReason) SetTo(v EnablementResourceFailureReason) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilEnablementResourceFailureReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilEnablementResourceFailureReason) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v EnablementResourceFailureReason
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilEnablementResourceFailureReason) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilEnablementResourceFailureReason) Get() (v EnablementResourceFailureReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilEnablementResourceFailureReason) Or(d EnablementResourceFailureReason) EnablementResourceFailureReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilUUID returns new OptNilUUID with value set to v.
+func NewOptNilUUID(v uuid.UUID) OptNilUUID {
+	return OptNilUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilUUID is optional nullable uuid.UUID.
+type OptNilUUID struct {
+	Value uuid.UUID
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilUUID was set.
+func (o OptNilUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilUUID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilUUID) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v uuid.UUID
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilUUID) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilUUID) Get() (v uuid.UUID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilUUID) Or(d uuid.UUID) uuid.UUID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5549,6 +6058,21 @@ func (s *UncertaintyReason) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/UpdateEnablementRequest
+type UpdateEnablementRequest struct {
+	DataImprovementMode DataImprovementMode `json:"data_improvement_mode"`
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *UpdateEnablementRequest) GetDataImprovementMode() DataImprovementMode {
+	return s.DataImprovementMode
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *UpdateEnablementRequest) SetDataImprovementMode(val DataImprovementMode) {
+	s.DataImprovementMode = val
 }
 
 // Ref: #/components/schemas/Usage

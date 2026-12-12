@@ -40,9 +40,9 @@ func encodeCancelJobResponse(response *Job, w http.ResponseWriter, span trace.Sp
 	return nil
 }
 
-func encodeCreateEnablementResponse(response *EnablementResource, w http.ResponseWriter, span trace.Span) error {
+func encodeCreateEnablementResponse(response *CreateEnablementResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
+	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -149,7 +149,7 @@ func encodeDeleteCheckFeedbackResponse(response *DeleteCheckFeedbackNoContent, w
 	return nil
 }
 
-func encodeDeleteEnablementResponse(response *EnablementResource, w http.ResponseWriter, span trace.Span) error {
+func encodeDeleteEnablementResponse(response *DeleteEnablementResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -417,6 +417,19 @@ func encodeReplacePolicyResponse(response *PolicyHeaders, w http.ResponseWriter,
 
 	e := new(jx.Encoder)
 	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdateEnablementResponse(response *EnablementResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}

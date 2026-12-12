@@ -439,9 +439,11 @@ func (s *Server) handleCancelJobRequest(args [1]string, argsEscaped bool, w http
 
 // handleCreateEnablementRequest handles create-enablement operation.
 //
-// Requires `moderation:enablement.create`. Activates Content Moderation for the authenticated project
-// so synchronous assessments and asynchronous jobs can be submitted. Returns `409`
-// (`ENABLEMENT_ALREADY_EXISTS`) when already active or suspended.
+// Requires `moderation:enablement.create`. Initiates Content Moderation enablement for the
+// authenticated project by creating a zero-upfront Billing Checkout Session under the project's
+// billing account. Returns `202` with `status: pending` and `checkout_session_id`; the enablement
+// becomes `active` once checkout completes and Billing accepts the order. Returns `409`
+// (`ENABLEMENT_ALREADY_EXISTS`) when already pending, active, or suspended.
 //
 // POST /api/v1/enablement
 func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -564,7 +566,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *EnablementResource
+	var response *CreateEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -580,7 +582,7 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *EnablementResource
+			Response = *CreateEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1270,11 +1272,11 @@ func (s *Server) handleDeleteCheckFeedbackRequest(args [3]string, argsEscaped bo
 // handleDeleteEnablementRequest handles delete-enablement operation.
 //
 // Requires `moderation:enablement.create`. Immediately disables an active Content Moderation
-// enablement for the authenticated project. New synchronous assessments and asynchronous job
-// submissions return `403` (`ENABLEMENT_REQUIRED`), and queued asynchronous jobs fail with
-// `AUTHORIZATION_REVOKED`, while existing history, analytics, policy, feedback, and job cancellation
-// endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform
-// operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently active.
+// enablement and cancels its Billing subscription. New synchronous assessments and asynchronous job
+// submissions return `403` (`ENABLEMENT_REQUIRED`), while existing history, analytics, policy,
+// feedback, and job cancellation endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`)
+// when suspended by platform operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently
+// active.
 //
 // DELETE /api/v1/enablement
 func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1397,7 +1399,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *EnablementResource
+	var response *DeleteEnablementResponseBody
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1413,7 +1415,7 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *EnablementResource
+			Response = *DeleteEnablementResponseBody
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1459,8 +1461,9 @@ func (s *Server) handleDeleteEnablementRequest(args [0]string, argsEscaped bool,
 
 // handleGetEnablementRequest handles get-enablement operation.
 //
-// Returns the current activation state of Content Moderation for the authenticated project. Read-only
-// operation available to any member of the project.
+// Returns the current activation state, Billing subscription linkage, and data improvement setting of
+// Content Moderation for the authenticated project. Read-only operation available to any member of the
+// project.
 //
 // GET /api/v1/enablement
 func (s *Server) handleGetEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4913,6 +4916,212 @@ func (s *Server) handleReplacePolicyRequest(args [0]string, argsEscaped bool, w 
 	}
 
 	if err := encodeReplacePolicyResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleUpdateEnablementRequest handles update-enablement operation.
+//
+// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
+// Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
+// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
+// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
+// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
+// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
+// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+//
+// PATCH /api/v1/enablement
+func (s *Server) handleUpdateEnablementRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-enablement"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/api/v1/enablement"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateEnablementOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: UpdateEnablementOperation,
+			ID:   "update-enablement",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateEnablementOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeUpdateEnablementRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *EnablementResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    UpdateEnablementOperation,
+			OperationSummary: "Update project data improvement settings",
+			OperationID:      "update-enablement",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			Raw:              r,
+		}
+
+		type (
+			Request  = *UpdateEnablementRequest
+			Params   = struct{}
+			Response = *EnablementResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.UpdateEnablement(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.UpdateEnablement(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeUpdateEnablementResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

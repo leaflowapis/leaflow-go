@@ -48,12 +48,14 @@ type Invoker interface {
 	CancelJob(ctx context.Context, params CancelJobParams) (*Job, error)
 	// CreateEnablement invokes create-enablement operation.
 	//
-	// Requires `moderation:enablement.create`. Activates Content Moderation for the authenticated project
-	// so synchronous assessments and asynchronous jobs can be submitted. Returns `409`
-	// (`ENABLEMENT_ALREADY_EXISTS`) when already active or suspended.
+	// Requires `moderation:enablement.create`. Initiates Content Moderation enablement for the
+	// authenticated project by creating a zero-upfront Billing Checkout Session under the project's
+	// billing account. Returns `202` with `status: pending` and `checkout_session_id`; the enablement
+	// becomes `active` once checkout completes and Billing accepts the order. Returns `409`
+	// (`ENABLEMENT_ALREADY_EXISTS`) when already pending, active, or suspended.
 	//
 	// POST /api/v1/enablement
-	CreateEnablement(ctx context.Context) (*EnablementResource, error)
+	CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error)
 	// CreateJob invokes create-job operation.
 	//
 	// Requires `moderation:content.check` (plus `moderation:policy.override` when supplying
@@ -80,18 +82,19 @@ type Invoker interface {
 	// DeleteEnablement invokes delete-enablement operation.
 	//
 	// Requires `moderation:enablement.create`. Immediately disables an active Content Moderation
-	// enablement for the authenticated project. New synchronous assessments and asynchronous job
-	// submissions return `403` (`ENABLEMENT_REQUIRED`), and queued asynchronous jobs fail with
-	// `AUTHORIZATION_REVOKED`, while existing history, analytics, policy, feedback, and job cancellation
-	// endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform
-	// operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently active.
+	// enablement and cancels its Billing subscription. New synchronous assessments and asynchronous job
+	// submissions return `403` (`ENABLEMENT_REQUIRED`), while existing history, analytics, policy,
+	// feedback, and job cancellation endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`)
+	// when suspended by platform operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently
+	// active.
 	//
 	// DELETE /api/v1/enablement
-	DeleteEnablement(ctx context.Context) (*EnablementResource, error)
+	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
 	// GetEnablement invokes get-enablement operation.
 	//
-	// Returns the current activation state of Content Moderation for the authenticated project. Read-only
-	// operation available to any member of the project.
+	// Returns the current activation state, Billing subscription linkage, and data improvement setting of
+	// Content Moderation for the authenticated project. Read-only operation available to any member of the
+	// project.
 	//
 	// GET /api/v1/enablement
 	GetEnablement(ctx context.Context) (*EnablementResource, error)
@@ -197,6 +200,18 @@ type Invoker interface {
 	//
 	// PUT /api/v1/policy
 	ReplacePolicy(ctx context.Context, request *PolicySettings, params ReplacePolicyParams) (*PolicyHeaders, error)
+	// UpdateEnablement invokes update-enablement operation.
+	//
+	// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
+	// Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
+	// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
+	// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
+	// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
+	// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
+	// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+	//
+	// PATCH /api/v1/enablement
+	UpdateEnablement(ctx context.Context, request *UpdateEnablementRequest) (*EnablementResource, error)
 }
 
 // Client implements OAS client.
@@ -506,17 +521,19 @@ func (c *Client) sendCancelJob(ctx context.Context, params CancelJobParams) (res
 
 // CreateEnablement invokes create-enablement operation.
 //
-// Requires `moderation:enablement.create`. Activates Content Moderation for the authenticated project
-// so synchronous assessments and asynchronous jobs can be submitted. Returns `409`
-// (`ENABLEMENT_ALREADY_EXISTS`) when already active or suspended.
+// Requires `moderation:enablement.create`. Initiates Content Moderation enablement for the
+// authenticated project by creating a zero-upfront Billing Checkout Session under the project's
+// billing account. Returns `202` with `status: pending` and `checkout_session_id`; the enablement
+// becomes `active` once checkout completes and Billing accepts the order. Returns `409`
+// (`ENABLEMENT_ALREADY_EXISTS`) when already pending, active, or suspended.
 //
 // POST /api/v1/enablement
-func (c *Client) CreateEnablement(ctx context.Context) (*EnablementResource, error) {
+func (c *Client) CreateEnablement(ctx context.Context) (*CreateEnablementResponseBody, error) {
 	res, err := c.sendCreateEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendCreateEnablement(ctx context.Context) (res *EnablementResource, err error) {
+func (c *Client) sendCreateEnablement(ctx context.Context) (res *CreateEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("create-enablement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1083,19 +1100,19 @@ func (c *Client) sendDeleteCheckFeedback(ctx context.Context, params DeleteCheck
 // DeleteEnablement invokes delete-enablement operation.
 //
 // Requires `moderation:enablement.create`. Immediately disables an active Content Moderation
-// enablement for the authenticated project. New synchronous assessments and asynchronous job
-// submissions return `403` (`ENABLEMENT_REQUIRED`), and queued asynchronous jobs fail with
-// `AUTHORIZATION_REVOKED`, while existing history, analytics, policy, feedback, and job cancellation
-// endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform
-// operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently active.
+// enablement and cancels its Billing subscription. New synchronous assessments and asynchronous job
+// submissions return `403` (`ENABLEMENT_REQUIRED`), while existing history, analytics, policy,
+// feedback, and job cancellation endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`)
+// when suspended by platform operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently
+// active.
 //
 // DELETE /api/v1/enablement
-func (c *Client) DeleteEnablement(ctx context.Context) (*EnablementResource, error) {
+func (c *Client) DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error) {
 	res, err := c.sendDeleteEnablement(ctx)
 	return res, err
 }
 
-func (c *Client) sendDeleteEnablement(ctx context.Context) (res *EnablementResource, err error) {
+func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablementResponseBody, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-enablement"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -1200,8 +1217,9 @@ func (c *Client) sendDeleteEnablement(ctx context.Context) (res *EnablementResou
 
 // GetEnablement invokes get-enablement operation.
 //
-// Returns the current activation state of Content Moderation for the authenticated project. Read-only
-// operation available to any member of the project.
+// Returns the current activation state, Billing subscription linkage, and data improvement setting of
+// Content Moderation for the authenticated project. Read-only operation available to any member of the
+// project.
 //
 // GET /api/v1/enablement
 func (c *Client) GetEnablement(ctx context.Context) (*EnablementResource, error) {
@@ -4347,6 +4365,137 @@ func (c *Client) sendReplacePolicy(ctx context.Context, request *PolicySettings,
 
 	stage = "DecodeResponse"
 	result, err := decodeReplacePolicyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateEnablement invokes update-enablement operation.
+//
+// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
+// Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
+// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
+// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
+// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
+// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
+// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+//
+// PATCH /api/v1/enablement
+func (c *Client) UpdateEnablement(ctx context.Context, request *UpdateEnablementRequest) (*EnablementResource, error) {
+	res, err := c.sendUpdateEnablement(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendUpdateEnablement(ctx context.Context, request *UpdateEnablementRequest) (res *EnablementResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-enablement"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/enablement"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateEnablementOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/enablement"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateEnablementRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateEnablementOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateEnablementResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

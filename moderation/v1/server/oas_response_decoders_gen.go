@@ -199,10 +199,10 @@ func decodeCancelJobResponse(resp *http.Response) (res *Job, _ error) {
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCreateEnablementResponse(resp *http.Response) (res *EnablementResource, _ error) {
+func decodeCreateEnablementResponse(resp *http.Response) (res *CreateEnablementResponseBody, _ error) {
 	switch resp.StatusCode {
-	case 200:
-		// Code 200.
+	case 202:
+		// Code 202.
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
@@ -215,7 +215,7 @@ func decodeCreateEnablementResponse(resp *http.Response) (res *EnablementResourc
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EnablementResource
+			var response CreateEnablementResponseBody
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -690,7 +690,7 @@ func decodeDeleteCheckFeedbackResponse(resp *http.Response) (res *DeleteCheckFee
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeDeleteEnablementResponse(resp *http.Response) (res *EnablementResource, _ error) {
+func decodeDeleteEnablementResponse(resp *http.Response) (res *DeleteEnablementResponseBody, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -706,7 +706,7 @@ func decodeDeleteEnablementResponse(resp *http.Response) (res *EnablementResourc
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EnablementResource
+			var response DeleteEnablementResponseBody
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2380,6 +2380,98 @@ func decodeReplacePolicyResponse(resp *http.Response) (res *PolicyHeaders, _ err
 				}
 			}
 			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ErrorStatusCode, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response Error
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			return &ErrorStatusCode{
+				StatusCode: resp.StatusCode,
+				Response:   response,
+			}, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeUpdateEnablementResponse(resp *http.Response) (res *EnablementResource, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response EnablementResource
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			return &response, nil
 		default:
 			return res, validate.InvalidContentType(ct)
 		}

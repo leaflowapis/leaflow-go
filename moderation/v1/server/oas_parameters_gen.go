@@ -4806,8 +4806,8 @@ func decodeListUsageBreakdownParams(args [0]string, argsEscaped bool, r *http.Re
 
 // PreviewPolicyParams is parameters of preview-policy operation.
 type PreviewPolicyParams struct {
-	// Required strong policy ETag (such as `"policy-1"`). Returns 428 PRECONDITION_REQUIRED when omitted
-	// and 412 POLICY_VERSION_CONFLICT when stale.
+	// Required policy ETag (such as `"policy-1"`, or weak `W/"policy-1"` when downgraded by a proxy).
+	// Returns 428 PRECONDITION_REQUIRED when omitted and 412 POLICY_VERSION_CONFLICT when stale.
 	IfMatch OptString `json:",omitempty,omitzero"`
 }
 
@@ -5098,8 +5098,8 @@ func decodePutCheckFeedbackParams(args [3]string, argsEscaped bool, r *http.Requ
 
 // ReplacePolicyParams is parameters of replace-policy operation.
 type ReplacePolicyParams struct {
-	// Required strong policy ETag (such as `"policy-1"`). Returns 428 PRECONDITION_REQUIRED when omitted
-	// and 412 POLICY_VERSION_CONFLICT when stale.
+	// Required policy ETag (such as `"policy-1"`, or weak `W/"policy-1"` when downgraded by a proxy).
+	// Returns 428 PRECONDITION_REQUIRED when omitted and 412 POLICY_VERSION_CONFLICT when stale.
 	IfMatch OptString `json:",omitempty,omitzero"`
 }
 

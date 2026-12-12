@@ -37,12 +37,14 @@ func (UnimplementedHandler) CancelJob(ctx context.Context, params CancelJobParam
 
 // CreateEnablement implements create-enablement operation.
 //
-// Requires `moderation:enablement.create`. Activates Content Moderation for the authenticated project
-// so synchronous assessments and asynchronous jobs can be submitted. Returns `409`
-// (`ENABLEMENT_ALREADY_EXISTS`) when already active or suspended.
+// Requires `moderation:enablement.create`. Initiates Content Moderation enablement for the
+// authenticated project by creating a zero-upfront Billing Checkout Session under the project's
+// billing account. Returns `202` with `status: pending` and `checkout_session_id`; the enablement
+// becomes `active` once checkout completes and Billing accepts the order. Returns `409`
+// (`ENABLEMENT_ALREADY_EXISTS`) when already pending, active, or suspended.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *EnablementResource, _ error) {
+func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -81,21 +83,22 @@ func (UnimplementedHandler) DeleteCheckFeedback(ctx context.Context, params Dele
 // DeleteEnablement implements delete-enablement operation.
 //
 // Requires `moderation:enablement.create`. Immediately disables an active Content Moderation
-// enablement for the authenticated project. New synchronous assessments and asynchronous job
-// submissions return `403` (`ENABLEMENT_REQUIRED`), and queued asynchronous jobs fail with
-// `AUTHORIZATION_REVOKED`, while existing history, analytics, policy, feedback, and job cancellation
-// endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform
-// operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently active.
+// enablement and cancels its Billing subscription. New synchronous assessments and asynchronous job
+// submissions return `403` (`ENABLEMENT_REQUIRED`), while existing history, analytics, policy,
+// feedback, and job cancellation endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`)
+// when suspended by platform operations and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently
+// active.
 //
 // DELETE /api/v1/enablement
-func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *EnablementResource, _ error) {
+func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnablementResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // GetEnablement implements get-enablement operation.
 //
-// Returns the current activation state of Content Moderation for the authenticated project. Read-only
-// operation available to any member of the project.
+// Returns the current activation state, Billing subscription linkage, and data improvement setting of
+// Content Moderation for the authenticated project. Read-only operation available to any member of the
+// project.
 //
 // GET /api/v1/enablement
 func (UnimplementedHandler) GetEnablement(ctx context.Context) (r *EnablementResource, _ error) {
@@ -246,6 +249,21 @@ func (UnimplementedHandler) PutCheckFeedback(ctx context.Context, req *FeedbackI
 //
 // PUT /api/v1/policy
 func (UnimplementedHandler) ReplacePolicy(ctx context.Context, req *PolicySettings, params ReplacePolicyParams) (r *PolicyHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateEnablement implements update-enablement operation.
+//
+// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
+// Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
+// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
+// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
+// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
+// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
+// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+//
+// PATCH /api/v1/enablement
+func (UnimplementedHandler) UpdateEnablement(ctx context.Context, req *UpdateEnablementRequest) (r *EnablementResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
