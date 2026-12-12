@@ -6651,6 +6651,9 @@ type NetworkInterface struct {
 	// IPv4 addresses.
 	Addresses  []NetworkInterfaceAddress     `json:"addresses"`
 	Attachment NilNetworkInterfaceAttachment `json:"attachment"`
+	// Platform service currently using this network interface; absent or null when not managed by another
+	// service.
+	Lease OptNilResourceLease `json:"lease"`
 	// `pending` until the interface is created, then `available`. `error` means its creation failed or it
 	// is broken; delete it and create another. A value naming an operation in progress (`attaching`,
 	// `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`,
@@ -6701,6 +6704,11 @@ func (s *NetworkInterface) GetAttachment() NilNetworkInterfaceAttachment {
 	return s.Attachment
 }
 
+// GetLease returns the value of Lease.
+func (s *NetworkInterface) GetLease() OptNilResourceLease {
+	return s.Lease
+}
+
 // GetStatus returns the value of Status.
 func (s *NetworkInterface) GetStatus() NetworkInterfaceStatus {
 	return s.Status
@@ -6749,6 +6757,11 @@ func (s *NetworkInterface) SetAddresses(val []NetworkInterfaceAddress) {
 // SetAttachment sets the value of Attachment.
 func (s *NetworkInterface) SetAttachment(val NilNetworkInterfaceAttachment) {
 	s.Attachment = val
+}
+
+// SetLease sets the value of Lease.
+func (s *NetworkInterface) SetLease(val OptNilResourceLease) {
+	s.Lease = val
 }
 
 // SetStatus sets the value of Status.
@@ -11051,6 +11064,74 @@ func (o OptNewLaunchTemplateVersionLabels) Or(d NewLaunchTemplateVersionLabels) 
 	return d
 }
 
+// NewOptNilResourceLease returns new OptNilResourceLease with value set to v.
+func NewOptNilResourceLease(v ResourceLease) OptNilResourceLease {
+	return OptNilResourceLease{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilResourceLease is optional nullable ResourceLease.
+type OptNilResourceLease struct {
+	Value ResourceLease
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilResourceLease was set.
+func (o OptNilResourceLease) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilResourceLease) Reset() {
+	var v ResourceLease
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilResourceLease) SetTo(v ResourceLease) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilResourceLease) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilResourceLease) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ResourceLease
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilResourceLease) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilResourceLease) Get() (v ResourceLease, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilResourceLease) Or(d ResourceLease) ResourceLease {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPasswordChoice returns new OptPasswordChoice with value set to v.
 func NewOptPasswordChoice(v PasswordChoice) OptPasswordChoice {
 	return OptPasswordChoice{
@@ -13297,6 +13378,46 @@ func (s *ResizeVolumeRequestBody) GetSizeGib() int64 {
 // SetSizeGib sets the value of SizeGib.
 func (s *ResizeVolumeRequestBody) SetSizeGib(val int64) {
 	s.SizeGib = val
+}
+
+// Read-only reference to the platform service currently using this Compute resource.
+// Ref: #/components/schemas/ResourceLease
+type ResourceLease struct {
+	// Name of the platform service using this resource.
+	Service string `json:"service"`
+	// Identifier of the resource using this resource.
+	ResourceID string    `json:"resource_id"`
+	LeasedAt   time.Time `json:"leased_at"`
+}
+
+// GetService returns the value of Service.
+func (s *ResourceLease) GetService() string {
+	return s.Service
+}
+
+// GetResourceID returns the value of ResourceID.
+func (s *ResourceLease) GetResourceID() string {
+	return s.ResourceID
+}
+
+// GetLeasedAt returns the value of LeasedAt.
+func (s *ResourceLease) GetLeasedAt() time.Time {
+	return s.LeasedAt
+}
+
+// SetService sets the value of Service.
+func (s *ResourceLease) SetService(val string) {
+	s.Service = val
+}
+
+// SetResourceID sets the value of ResourceID.
+func (s *ResourceLease) SetResourceID(val string) {
+	s.ResourceID = val
+}
+
+// SetLeasedAt sets the value of LeasedAt.
+func (s *ResourceLease) SetLeasedAt(val time.Time) {
+	s.LeasedAt = val
 }
 
 // Ref: #/components/schemas/RetypeVolumeRequestBody
