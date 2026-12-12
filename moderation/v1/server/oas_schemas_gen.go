@@ -65,8 +65,6 @@ type AssessmentTotals struct {
 	NoMatch   Count `json:"no_match"`
 	Uncertain Count `json:"uncertain"`
 	Images    Count `json:"images"`
-	AudioMs   Count `json:"audio_ms"`
-	VideoMs   Count `json:"video_ms"`
 }
 
 // GetCompleted returns the value of Completed.
@@ -104,16 +102,6 @@ func (s *AssessmentTotals) GetImages() Count {
 	return s.Images
 }
 
-// GetAudioMs returns the value of AudioMs.
-func (s *AssessmentTotals) GetAudioMs() Count {
-	return s.AudioMs
-}
-
-// GetVideoMs returns the value of VideoMs.
-func (s *AssessmentTotals) GetVideoMs() Count {
-	return s.VideoMs
-}
-
 // SetCompleted sets the value of Completed.
 func (s *AssessmentTotals) SetCompleted(val Count) {
 	s.Completed = val
@@ -147,16 +135,6 @@ func (s *AssessmentTotals) SetUncertain(val Count) {
 // SetImages sets the value of Images.
 func (s *AssessmentTotals) SetImages(val Count) {
 	s.Images = val
-}
-
-// SetAudioMs sets the value of AudioMs.
-func (s *AssessmentTotals) SetAudioMs(val Count) {
-	s.AudioMs = val
-}
-
-// SetVideoMs sets the value of VideoMs.
-func (s *AssessmentTotals) SetVideoMs(val Count) {
-	s.VideoMs = val
 }
 
 // Ref: #/components/schemas/Attempt
@@ -282,118 +260,6 @@ func (s *Attempt) SetVerdict(val OptVerdict) {
 // SetErrorCode sets the value of ErrorCode.
 func (s *Attempt) SetErrorCode(val OptString) {
 	s.ErrorCode = val
-}
-
-// Ref: #/components/schemas/AudioPart
-type AudioPart struct {
-	Type      AudioPartType      `json:"type"`
-	MediaType AudioPartMediaType `json:"media_type"`
-	Data      string             `json:"data"`
-}
-
-// GetType returns the value of Type.
-func (s *AudioPart) GetType() AudioPartType {
-	return s.Type
-}
-
-// GetMediaType returns the value of MediaType.
-func (s *AudioPart) GetMediaType() AudioPartMediaType {
-	return s.MediaType
-}
-
-// GetData returns the value of Data.
-func (s *AudioPart) GetData() string {
-	return s.Data
-}
-
-// SetType sets the value of Type.
-func (s *AudioPart) SetType(val AudioPartType) {
-	s.Type = val
-}
-
-// SetMediaType sets the value of MediaType.
-func (s *AudioPart) SetMediaType(val AudioPartMediaType) {
-	s.MediaType = val
-}
-
-// SetData sets the value of Data.
-func (s *AudioPart) SetData(val string) {
-	s.Data = val
-}
-
-type AudioPartMediaType string
-
-const (
-	AudioPartMediaTypeAudioWav  AudioPartMediaType = "audio/wav"
-	AudioPartMediaTypeAudioMpeg AudioPartMediaType = "audio/mpeg"
-)
-
-// AllValues returns all AudioPartMediaType values.
-func (AudioPartMediaType) AllValues() []AudioPartMediaType {
-	return []AudioPartMediaType{
-		AudioPartMediaTypeAudioWav,
-		AudioPartMediaTypeAudioMpeg,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AudioPartMediaType) MarshalText() ([]byte, error) {
-	switch s {
-	case AudioPartMediaTypeAudioWav:
-		return []byte(s), nil
-	case AudioPartMediaTypeAudioMpeg:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AudioPartMediaType) UnmarshalText(data []byte) error {
-	switch AudioPartMediaType(data) {
-	case AudioPartMediaTypeAudioWav:
-		*s = AudioPartMediaTypeAudioWav
-		return nil
-	case AudioPartMediaTypeAudioMpeg:
-		*s = AudioPartMediaTypeAudioMpeg
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type AudioPartType string
-
-const (
-	AudioPartTypeAudio AudioPartType = "audio"
-)
-
-// AllValues returns all AudioPartType values.
-func (AudioPartType) AllValues() []AudioPartType {
-	return []AudioPartType{
-		AudioPartTypeAudio,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AudioPartType) MarshalText() ([]byte, error) {
-	switch s {
-	case AudioPartTypeAudio:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AudioPartType) UnmarshalText(data []byte) error {
-	switch AudioPartType(data) {
-	case AudioPartTypeAudio:
-		*s = AudioPartTypeAudio
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/BatchGetJobsRequest
@@ -2698,9 +2564,7 @@ func (s *JobSummary) SetCompletionP95Ms(val OptCount) {
 
 // Ref: #/components/schemas/MediaUsage
 type MediaUsage struct {
-	Images  Count `json:"images"`
-	AudioMs Count `json:"audio_ms"`
-	VideoMs Count `json:"video_ms"`
+	Images Count `json:"images"`
 }
 
 // GetImages returns the value of Images.
@@ -2708,29 +2572,9 @@ func (s *MediaUsage) GetImages() Count {
 	return s.Images
 }
 
-// GetAudioMs returns the value of AudioMs.
-func (s *MediaUsage) GetAudioMs() Count {
-	return s.AudioMs
-}
-
-// GetVideoMs returns the value of VideoMs.
-func (s *MediaUsage) GetVideoMs() Count {
-	return s.VideoMs
-}
-
 // SetImages sets the value of Images.
 func (s *MediaUsage) SetImages(val Count) {
 	s.Images = val
-}
-
-// SetAudioMs sets the value of AudioMs.
-func (s *MediaUsage) SetAudioMs(val Count) {
-	s.AudioMs = val
-}
-
-// SetVideoMs sets the value of VideoMs.
-func (s *MediaUsage) SetVideoMs(val Count) {
-	s.VideoMs = val
 }
 
 // Ref: #/components/schemas/Modality
@@ -2739,8 +2583,6 @@ type Modality string
 const (
 	ModalityText  Modality = "text"
 	ModalityImage Modality = "image"
-	ModalityAudio Modality = "audio"
-	ModalityVideo Modality = "video"
 )
 
 // AllValues returns all Modality values.
@@ -2748,8 +2590,6 @@ func (Modality) AllValues() []Modality {
 	return []Modality{
 		ModalityText,
 		ModalityImage,
-		ModalityAudio,
-		ModalityVideo,
 	}
 }
 
@@ -2759,10 +2599,6 @@ func (s Modality) MarshalText() ([]byte, error) {
 	case ModalityText:
 		return []byte(s), nil
 	case ModalityImage:
-		return []byte(s), nil
-	case ModalityAudio:
-		return []byte(s), nil
-	case ModalityVideo:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2777,12 +2613,6 @@ func (s *Modality) UnmarshalText(data []byte) error {
 		return nil
 	case ModalityImage:
 		*s = ModalityImage
-		return nil
-	case ModalityAudio:
-		*s = ModalityAudio
-		return nil
-	case ModalityVideo:
-		*s = ModalityVideo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4747,8 +4577,6 @@ type Part struct {
 	Type      PartType
 	TextPart  TextPart
 	ImagePart ImagePart
-	AudioPart AudioPart
-	VideoPart VideoPart
 }
 
 // PartType is oneOf type of Part.
@@ -4758,8 +4586,6 @@ type PartType string
 const (
 	TextPartPart  PartType = "text"
 	ImagePartPart PartType = "image"
-	AudioPartPart PartType = "audio"
-	VideoPartPart PartType = "video"
 )
 
 // IsTextPart reports whether Part is TextPart.
@@ -4767,12 +4593,6 @@ func (s Part) IsTextPart() bool { return s.Type == TextPartPart }
 
 // IsImagePart reports whether Part is ImagePart.
 func (s Part) IsImagePart() bool { return s.Type == ImagePartPart }
-
-// IsAudioPart reports whether Part is AudioPart.
-func (s Part) IsAudioPart() bool { return s.Type == AudioPartPart }
-
-// IsVideoPart reports whether Part is VideoPart.
-func (s Part) IsVideoPart() bool { return s.Type == VideoPartPart }
 
 // SetTextPart sets Part to TextPart.
 func (s *Part) SetTextPart(v TextPart) {
@@ -4813,48 +4633,6 @@ func (s Part) GetImagePart() (v ImagePart, ok bool) {
 func NewImagePartPart(v ImagePart) Part {
 	var s Part
 	s.SetImagePart(v)
-	return s
-}
-
-// SetAudioPart sets Part to AudioPart.
-func (s *Part) SetAudioPart(v AudioPart) {
-	s.Type = AudioPartPart
-	s.AudioPart = v
-}
-
-// GetAudioPart returns AudioPart and true boolean if Part is AudioPart.
-func (s Part) GetAudioPart() (v AudioPart, ok bool) {
-	if !s.IsAudioPart() {
-		return v, false
-	}
-	return s.AudioPart, true
-}
-
-// NewAudioPartPart returns new Part from AudioPart.
-func NewAudioPartPart(v AudioPart) Part {
-	var s Part
-	s.SetAudioPart(v)
-	return s
-}
-
-// SetVideoPart sets Part to VideoPart.
-func (s *Part) SetVideoPart(v VideoPart) {
-	s.Type = VideoPartPart
-	s.VideoPart = v
-}
-
-// GetVideoPart returns VideoPart and true boolean if Part is VideoPart.
-func (s Part) GetVideoPart() (v VideoPart, ok bool) {
-	if !s.IsVideoPart() {
-		return v, false
-	}
-	return s.VideoPart, true
-}
-
-// NewVideoPartPart returns new Part from VideoPart.
-func NewVideoPartPart(v VideoPart) Part {
-	var s Part
-	s.SetVideoPart(v)
 	return s
 }
 
@@ -5784,8 +5562,6 @@ type Usage struct {
 	NoMatch   Count    `json:"no_match"`
 	Uncertain Count    `json:"uncertain"`
 	Images    Count    `json:"images"`
-	AudioMs   Count    `json:"audio_ms"`
-	VideoMs   Count    `json:"video_ms"`
 	P95Ms     NilInt64 `json:"p95_ms"`
 }
 
@@ -5832,16 +5608,6 @@ func (s *Usage) GetUncertain() Count {
 // GetImages returns the value of Images.
 func (s *Usage) GetImages() Count {
 	return s.Images
-}
-
-// GetAudioMs returns the value of AudioMs.
-func (s *Usage) GetAudioMs() Count {
-	return s.AudioMs
-}
-
-// GetVideoMs returns the value of VideoMs.
-func (s *Usage) GetVideoMs() Count {
-	return s.VideoMs
 }
 
 // GetP95Ms returns the value of P95Ms.
@@ -5892,16 +5658,6 @@ func (s *Usage) SetUncertain(val Count) {
 // SetImages sets the value of Images.
 func (s *Usage) SetImages(val Count) {
 	s.Images = val
-}
-
-// SetAudioMs sets the value of AudioMs.
-func (s *Usage) SetAudioMs(val Count) {
-	s.AudioMs = val
-}
-
-// SetVideoMs sets the value of VideoMs.
-func (s *Usage) SetVideoMs(val Count) {
-	s.VideoMs = val
 }
 
 // SetP95Ms sets the value of P95Ms.
@@ -6188,108 +5944,3 @@ func (s *Verdict) UnmarshalText(data []byte) error {
 }
 
 type Version int64
-
-// Ref: #/components/schemas/VideoPart
-type VideoPart struct {
-	Type      VideoPartType      `json:"type"`
-	MediaType VideoPartMediaType `json:"media_type"`
-	Data      string             `json:"data"`
-}
-
-// GetType returns the value of Type.
-func (s *VideoPart) GetType() VideoPartType {
-	return s.Type
-}
-
-// GetMediaType returns the value of MediaType.
-func (s *VideoPart) GetMediaType() VideoPartMediaType {
-	return s.MediaType
-}
-
-// GetData returns the value of Data.
-func (s *VideoPart) GetData() string {
-	return s.Data
-}
-
-// SetType sets the value of Type.
-func (s *VideoPart) SetType(val VideoPartType) {
-	s.Type = val
-}
-
-// SetMediaType sets the value of MediaType.
-func (s *VideoPart) SetMediaType(val VideoPartMediaType) {
-	s.MediaType = val
-}
-
-// SetData sets the value of Data.
-func (s *VideoPart) SetData(val string) {
-	s.Data = val
-}
-
-type VideoPartMediaType string
-
-const (
-	VideoPartMediaTypeVideoMP4 VideoPartMediaType = "video/mp4"
-)
-
-// AllValues returns all VideoPartMediaType values.
-func (VideoPartMediaType) AllValues() []VideoPartMediaType {
-	return []VideoPartMediaType{
-		VideoPartMediaTypeVideoMP4,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VideoPartMediaType) MarshalText() ([]byte, error) {
-	switch s {
-	case VideoPartMediaTypeVideoMP4:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VideoPartMediaType) UnmarshalText(data []byte) error {
-	switch VideoPartMediaType(data) {
-	case VideoPartMediaTypeVideoMP4:
-		*s = VideoPartMediaTypeVideoMP4
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type VideoPartType string
-
-const (
-	VideoPartTypeVideo VideoPartType = "video"
-)
-
-// AllValues returns all VideoPartType values.
-func (VideoPartType) AllValues() []VideoPartType {
-	return []VideoPartType{
-		VideoPartTypeVideo,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VideoPartType) MarshalText() ([]byte, error) {
-	switch s {
-	case VideoPartTypeVideo:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VideoPartType) UnmarshalText(data []byte) error {
-	switch VideoPartType(data) {
-	case VideoPartTypeVideo:
-		*s = VideoPartTypeVideo
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}

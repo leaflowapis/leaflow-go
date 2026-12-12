@@ -4267,7 +4267,7 @@ func (s *Server) handleListUsageBreakdownRequest(args [0]string, argsEscaped boo
 // Requires `moderation:policy.read` and `moderation:analytics.read`. Simulates review workload over
 // retained graded assessments completed in `[from, to)` (max 30 days), excluding per-request overrides
 // and incompatible rubrics. Requires `If-Match` strong ETag (returns 428 PRECONDITION_REQUIRED when
-// omitted and 412 POLICY_CONFLICT when stale).
+// omitted and 412 POLICY_VERSION_CONFLICT when stale).
 //
 // POST /api/v1/policy:preview
 func (s *Server) handlePreviewPolicyRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4708,7 +4708,7 @@ func (s *Server) handlePutCheckFeedbackRequest(args [3]string, argsEscaped bool,
 // handleReplacePolicyRequest handles replace-policy operation.
 //
 // Requires `moderation:policy.manage`. Must provide the current strong `ETag` in `If-Match`. Returns
-// 428 PRECONDITION_REQUIRED when missing and 412 POLICY_CONFLICT when stale.
+// 428 PRECONDITION_REQUIRED when missing and 412 POLICY_VERSION_CONFLICT when stale.
 //
 // PUT /api/v1/policy
 func (s *Server) handleReplacePolicyRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

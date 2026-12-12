@@ -156,7 +156,7 @@ type Handler interface {
 	// Requires `moderation:policy.read` and `moderation:analytics.read`. Simulates review workload over
 	// retained graded assessments completed in `[from, to)` (max 30 days), excluding per-request overrides
 	// and incompatible rubrics. Requires `If-Match` strong ETag (returns 428 PRECONDITION_REQUIRED when
-	// omitted and 412 POLICY_CONFLICT when stale).
+	// omitted and 412 POLICY_VERSION_CONFLICT when stale).
 	//
 	// POST /api/v1/policy:preview
 	PreviewPolicy(ctx context.Context, req *PolicyPreviewRequest, params PreviewPolicyParams) (*PolicyPreviewResponse, error)
@@ -171,7 +171,7 @@ type Handler interface {
 	// ReplacePolicy implements replace-policy operation.
 	//
 	// Requires `moderation:policy.manage`. Must provide the current strong `ETag` in `If-Match`. Returns
-	// 428 PRECONDITION_REQUIRED when missing and 412 POLICY_CONFLICT when stale.
+	// 428 PRECONDITION_REQUIRED when missing and 412 POLICY_VERSION_CONFLICT when stale.
 	//
 	// PUT /api/v1/policy
 	ReplacePolicy(ctx context.Context, req *PolicySettings, params ReplacePolicyParams) (*PolicyHeaders, error)

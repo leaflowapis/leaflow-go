@@ -103,28 +103,6 @@ func (s *AssessmentTotals) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if err := s.AudioMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "audio_ms",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.VideoMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "video_ms",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -275,83 +253,6 @@ func (s *Attempt) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *AudioPart) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Type.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.MediaType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "media_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := (validate.String{
-			MinLength:     4,
-			MinLengthSet:  true,
-			MaxLength:     11184812,
-			MaxLengthSet:  true,
-			Email:         false,
-			Hostname:      false,
-			Regex:         nil,
-			MinNumeric:    0,
-			MinNumericSet: false,
-			MaxNumeric:    0,
-			MaxNumericSet: false,
-		}).Validate(string(s.Data)); err != nil {
-			return errors.Wrap(err, "string")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "data",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s AudioPartMediaType) Validate() error {
-	switch s {
-	case "audio/wav":
-		return nil
-	case "audio/mpeg":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s AudioPartType) Validate() error {
-	switch s {
-	case "audio":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *BatchGetJobsRequest) Validate() error {
@@ -2289,28 +2190,6 @@ func (s *MediaUsage) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if err := s.AudioMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "audio_ms",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.VideoMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "video_ms",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -2322,10 +2201,6 @@ func (s Modality) Validate() error {
 	case "text":
 		return nil
 	case "image":
-		return nil
-	case "audio":
-		return nil
-	case "video":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -2899,16 +2774,6 @@ func (s Part) Validate() error {
 		return nil
 	case ImagePartPart:
 		if err := s.ImagePart.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case AudioPartPart:
-		if err := s.AudioPart.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case VideoPartPart:
-		if err := s.VideoPart.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -3670,28 +3535,6 @@ func (s *Usage) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.AudioMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "audio_ms",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.VideoMs.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "video_ms",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.P95Ms.Get(); ok {
 			if err := func() error {
 				if err := (validate.Int{
@@ -3914,79 +3757,4 @@ func (s Version) Validate() error {
 		return errors.Wrap(err, "int")
 	}
 	return nil
-}
-
-func (s *VideoPart) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Type.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.MediaType.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "media_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := (validate.String{
-			MinLength:     4,
-			MinLengthSet:  true,
-			MaxLength:     11184812,
-			MaxLengthSet:  true,
-			Email:         false,
-			Hostname:      false,
-			Regex:         nil,
-			MinNumeric:    0,
-			MinNumericSet: false,
-			MaxNumeric:    0,
-			MaxNumericSet: false,
-		}).Validate(string(s.Data)); err != nil {
-			return errors.Wrap(err, "string")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "data",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s VideoPartMediaType) Validate() error {
-	switch s {
-	case "video/mp4":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s VideoPartType) Validate() error {
-	switch s {
-	case "video":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }

@@ -91,17 +91,9 @@ func (s *AssessmentTotals) encodeFields(e *jx.Encoder) {
 		e.FieldStart("images")
 		s.Images.Encode(e)
 	}
-	{
-		e.FieldStart("audio_ms")
-		s.AudioMs.Encode(e)
-	}
-	{
-		e.FieldStart("video_ms")
-		s.VideoMs.Encode(e)
-	}
 }
 
-var jsonFieldsNameOfAssessmentTotals = [9]string{
+var jsonFieldsNameOfAssessmentTotals = [7]string{
 	0: "completed",
 	1: "sync",
 	2: "async",
@@ -109,8 +101,6 @@ var jsonFieldsNameOfAssessmentTotals = [9]string{
 	4: "no_match",
 	5: "uncertain",
 	6: "images",
-	7: "audio_ms",
-	8: "video_ms",
 }
 
 // Decode decodes AssessmentTotals from json.
@@ -118,7 +108,7 @@ func (s *AssessmentTotals) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode AssessmentTotals to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -192,26 +182,6 @@ func (s *AssessmentTotals) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"images\"")
 			}
-		case "audio_ms":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				if err := s.AudioMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"audio_ms\"")
-			}
-		case "video_ms":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				if err := s.VideoMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"video_ms\"")
-			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -221,9 +191,8 @@ func (s *AssessmentTotals) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00000001,
+	for i, mask := range [1]uint8{
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -535,210 +504,6 @@ func (s *Attempt) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Attempt) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *AudioPart) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *AudioPart) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("type")
-		s.Type.Encode(e)
-	}
-	{
-		e.FieldStart("media_type")
-		s.MediaType.Encode(e)
-	}
-	{
-		e.FieldStart("data")
-		e.Str(s.Data)
-	}
-}
-
-var jsonFieldsNameOfAudioPart = [3]string{
-	0: "type",
-	1: "media_type",
-	2: "data",
-}
-
-// Decode decodes AudioPart from json.
-func (s *AudioPart) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AudioPart to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "type":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Type.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"type\"")
-			}
-		case "media_type":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.MediaType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"media_type\"")
-			}
-		case "data":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Data = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"data\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode AudioPart")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfAudioPart) {
-					name = jsonFieldsNameOfAudioPart[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *AudioPart) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AudioPart) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes AudioPartMediaType as json.
-func (s AudioPartMediaType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes AudioPartMediaType from json.
-func (s *AudioPartMediaType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AudioPartMediaType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch AudioPartMediaType(v) {
-	case AudioPartMediaTypeAudioWav:
-		*s = AudioPartMediaTypeAudioWav
-	case AudioPartMediaTypeAudioMpeg:
-		*s = AudioPartMediaTypeAudioMpeg
-	default:
-		*s = AudioPartMediaType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s AudioPartMediaType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AudioPartMediaType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes AudioPartType as json.
-func (s AudioPartType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes AudioPartType from json.
-func (s *AudioPartType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AudioPartType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch AudioPartType(v) {
-	case AudioPartTypeAudio:
-		*s = AudioPartTypeAudio
-	default:
-		*s = AudioPartType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s AudioPartType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AudioPartType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -5413,20 +5178,10 @@ func (s *MediaUsage) encodeFields(e *jx.Encoder) {
 		e.FieldStart("images")
 		s.Images.Encode(e)
 	}
-	{
-		e.FieldStart("audio_ms")
-		s.AudioMs.Encode(e)
-	}
-	{
-		e.FieldStart("video_ms")
-		s.VideoMs.Encode(e)
-	}
 }
 
-var jsonFieldsNameOfMediaUsage = [3]string{
+var jsonFieldsNameOfMediaUsage = [1]string{
 	0: "images",
-	1: "audio_ms",
-	2: "video_ms",
 }
 
 // Decode decodes MediaUsage from json.
@@ -5448,26 +5203,6 @@ func (s *MediaUsage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"images\"")
 			}
-		case "audio_ms":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.AudioMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"audio_ms\"")
-			}
-		case "video_ms":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.VideoMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"video_ms\"")
-			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -5478,7 +5213,7 @@ func (s *MediaUsage) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5544,10 +5279,6 @@ func (s *Modality) Decode(d *jx.Decoder) error {
 		*s = ModalityText
 	case ModalityImage:
 		*s = ModalityImage
-	case ModalityAudio:
-		*s = ModalityAudio
-	case ModalityVideo:
-		*s = ModalityVideo
 	default:
 		*s = Modality(v)
 	}
@@ -7611,34 +7342,6 @@ func (s Part) encodeFields(e *jx.Encoder) {
 				e.Str(s.Data)
 			}
 		}
-	case AudioPartPart:
-		e.FieldStart("type")
-		e.Str("audio")
-		{
-			s := s.AudioPart
-			{
-				e.FieldStart("media_type")
-				s.MediaType.Encode(e)
-			}
-			{
-				e.FieldStart("data")
-				e.Str(s.Data)
-			}
-		}
-	case VideoPartPart:
-		e.FieldStart("type")
-		e.Str("video")
-		{
-			s := s.VideoPart
-			{
-				e.FieldStart("media_type")
-				s.MediaType.Encode(e)
-			}
-			{
-				e.FieldStart("data")
-				e.Str(s.Data)
-			}
-		}
 	}
 }
 
@@ -7671,12 +7374,6 @@ func (s *Part) Decode(d *jx.Decoder) error {
 				case "image":
 					s.Type = ImagePartPart
 					found = true
-				case "audio":
-					s.Type = AudioPartPart
-					found = true
-				case "video":
-					s.Type = VideoPartPart
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -7697,14 +7394,6 @@ func (s *Part) Decode(d *jx.Decoder) error {
 		}
 	case ImagePartPart:
 		if err := s.ImagePart.Decode(d); err != nil {
-			return err
-		}
-	case AudioPartPart:
-		if err := s.AudioPart.Decode(d); err != nil {
-			return err
-		}
-	case VideoPartPart:
-		if err := s.VideoPart.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -9594,32 +9283,22 @@ func (s *Usage) encodeFields(e *jx.Encoder) {
 		s.Images.Encode(e)
 	}
 	{
-		e.FieldStart("audio_ms")
-		s.AudioMs.Encode(e)
-	}
-	{
-		e.FieldStart("video_ms")
-		s.VideoMs.Encode(e)
-	}
-	{
 		e.FieldStart("p95_ms")
 		s.P95Ms.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfUsage = [12]string{
-	0:  "calls",
-	1:  "completed",
-	2:  "replayed",
-	3:  "rejected",
-	4:  "failed",
-	5:  "matched",
-	6:  "no_match",
-	7:  "uncertain",
-	8:  "images",
-	9:  "audio_ms",
-	10: "video_ms",
-	11: "p95_ms",
+var jsonFieldsNameOfUsage = [10]string{
+	0: "calls",
+	1: "completed",
+	2: "replayed",
+	3: "rejected",
+	4: "failed",
+	5: "matched",
+	6: "no_match",
+	7: "uncertain",
+	8: "images",
+	9: "p95_ms",
 }
 
 // Decode decodes Usage from json.
@@ -9721,28 +9400,8 @@ func (s *Usage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"images\"")
 			}
-		case "audio_ms":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				if err := s.AudioMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"audio_ms\"")
-			}
-		case "video_ms":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.VideoMs.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"video_ms\"")
-			}
 		case "p95_ms":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.P95Ms.Decode(d); err != nil {
 					return err
@@ -9762,7 +9421,7 @@ func (s *Usage) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00001111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -10614,208 +10273,6 @@ func (s Version) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Version) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *VideoPart) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *VideoPart) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("type")
-		s.Type.Encode(e)
-	}
-	{
-		e.FieldStart("media_type")
-		s.MediaType.Encode(e)
-	}
-	{
-		e.FieldStart("data")
-		e.Str(s.Data)
-	}
-}
-
-var jsonFieldsNameOfVideoPart = [3]string{
-	0: "type",
-	1: "media_type",
-	2: "data",
-}
-
-// Decode decodes VideoPart from json.
-func (s *VideoPart) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode VideoPart to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "type":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Type.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"type\"")
-			}
-		case "media_type":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.MediaType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"media_type\"")
-			}
-		case "data":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Data = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"data\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode VideoPart")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfVideoPart) {
-					name = jsonFieldsNameOfVideoPart[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *VideoPart) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *VideoPart) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes VideoPartMediaType as json.
-func (s VideoPartMediaType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes VideoPartMediaType from json.
-func (s *VideoPartMediaType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode VideoPartMediaType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch VideoPartMediaType(v) {
-	case VideoPartMediaTypeVideoMP4:
-		*s = VideoPartMediaTypeVideoMP4
-	default:
-		*s = VideoPartMediaType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s VideoPartMediaType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *VideoPartMediaType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes VideoPartType as json.
-func (s VideoPartType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes VideoPartType from json.
-func (s *VideoPartType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode VideoPartType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch VideoPartType(v) {
-	case VideoPartTypeVideo:
-		*s = VideoPartTypeVideo
-	default:
-		*s = VideoPartType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s VideoPartType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *VideoPartType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
