@@ -284,13 +284,25 @@ type ClearUserFollowingNoContent struct{}
 
 // Ref: #/components/schemas/CreateDatasetRequest
 type CreateDatasetRequest struct {
-	Name   string           `json:"name"`
-	Policy OptServingPolicy `json:"policy"`
+	Name                string                 `json:"name"`
+	Domain              OptDatasetDomain       `json:"domain"`
+	DataImprovementMode OptDataImprovementMode `json:"data_improvement_mode"`
+	Policy              OptServingPolicy       `json:"policy"`
 }
 
 // GetName returns the value of Name.
 func (s *CreateDatasetRequest) GetName() string {
 	return s.Name
+}
+
+// GetDomain returns the value of Domain.
+func (s *CreateDatasetRequest) GetDomain() OptDatasetDomain {
+	return s.Domain
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *CreateDatasetRequest) GetDataImprovementMode() OptDataImprovementMode {
+	return s.DataImprovementMode
 }
 
 // GetPolicy returns the value of Policy.
@@ -301,6 +313,16 @@ func (s *CreateDatasetRequest) GetPolicy() OptServingPolicy {
 // SetName sets the value of Name.
 func (s *CreateDatasetRequest) SetName(val string) {
 	s.Name = val
+}
+
+// SetDomain sets the value of Domain.
+func (s *CreateDatasetRequest) SetDomain(val OptDatasetDomain) {
+	s.Domain = val
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *CreateDatasetRequest) SetDataImprovementMode(val OptDataImprovementMode) {
+	s.DataImprovementMode = val
 }
 
 // SetPolicy sets the value of Policy.
@@ -712,13 +734,60 @@ func (s *DashboardWindow) UnmarshalText(data []byte) error {
 	}
 }
 
+// Controls whether de-identified numerical signals from this dataset may contribute to improving
+// Leaflow's shared recommendation quality. Defaults to `project_private`, keeping all signals strictly
+// isolated to the project.
+// Ref: #/components/schemas/DataImprovementMode
+type DataImprovementMode string
+
+const (
+	DataImprovementModeProjectPrivate DataImprovementMode = "project_private"
+	DataImprovementModePlatformOptIn  DataImprovementMode = "platform_opt_in"
+)
+
+// AllValues returns all DataImprovementMode values.
+func (DataImprovementMode) AllValues() []DataImprovementMode {
+	return []DataImprovementMode{
+		DataImprovementModeProjectPrivate,
+		DataImprovementModePlatformOptIn,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DataImprovementMode) MarshalText() ([]byte, error) {
+	switch s {
+	case DataImprovementModeProjectPrivate:
+		return []byte(s), nil
+	case DataImprovementModePlatformOptIn:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DataImprovementMode) UnmarshalText(data []byte) error {
+	switch DataImprovementMode(data) {
+	case DataImprovementModeProjectPrivate:
+		*s = DataImprovementModeProjectPrivate
+		return nil
+	case DataImprovementModePlatformOptIn:
+		*s = DataImprovementModePlatformOptIn
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/Dataset
 type Dataset struct {
-	ID                    uuid.UUID             `json:"id"`
-	Name                  string                `json:"name"`
-	Policy                ServingPolicy         `json:"policy"`
-	Revision              int64                 `json:"revision"`
-	PersonalizationStatus PersonalizationStatus `json:"personalization_status"`
+	ID                    uuid.UUID              `json:"id"`
+	Name                  string                 `json:"name"`
+	Domain                OptDatasetDomain       `json:"domain"`
+	DataImprovementMode   OptDataImprovementMode `json:"data_improvement_mode"`
+	Policy                ServingPolicy          `json:"policy"`
+	Revision              int64                  `json:"revision"`
+	PersonalizationStatus PersonalizationStatus  `json:"personalization_status"`
 	// Timestamp of the most recent automatic personalization refresh, or null before the first refresh.
 	LastTrainedAt NilDateTime `json:"last_trained_at"`
 	CreatedAt     time.Time   `json:"created_at"`
@@ -733,6 +802,16 @@ func (s *Dataset) GetID() uuid.UUID {
 // GetName returns the value of Name.
 func (s *Dataset) GetName() string {
 	return s.Name
+}
+
+// GetDomain returns the value of Domain.
+func (s *Dataset) GetDomain() OptDatasetDomain {
+	return s.Domain
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *Dataset) GetDataImprovementMode() OptDataImprovementMode {
+	return s.DataImprovementMode
 }
 
 // GetPolicy returns the value of Policy.
@@ -775,6 +854,16 @@ func (s *Dataset) SetName(val string) {
 	s.Name = val
 }
 
+// SetDomain sets the value of Domain.
+func (s *Dataset) SetDomain(val OptDatasetDomain) {
+	s.Domain = val
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *Dataset) SetDataImprovementMode(val OptDataImprovementMode) {
+	s.DataImprovementMode = val
+}
+
 // SetPolicy sets the value of Policy.
 func (s *Dataset) SetPolicy(val ServingPolicy) {
 	s.Policy = val
@@ -803,6 +892,78 @@ func (s *Dataset) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *Dataset) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// Optional content vertical hint that tailors default ranking behavior for the dataset. Defaults to
+// `general`.
+// Ref: #/components/schemas/DatasetDomain
+type DatasetDomain string
+
+const (
+	DatasetDomainGeneral  DatasetDomain = "general"
+	DatasetDomainForum    DatasetDomain = "forum"
+	DatasetDomainMedia    DatasetDomain = "media"
+	DatasetDomainCommerce DatasetDomain = "commerce"
+	DatasetDomainNews     DatasetDomain = "news"
+	DatasetDomainSocial   DatasetDomain = "social"
+)
+
+// AllValues returns all DatasetDomain values.
+func (DatasetDomain) AllValues() []DatasetDomain {
+	return []DatasetDomain{
+		DatasetDomainGeneral,
+		DatasetDomainForum,
+		DatasetDomainMedia,
+		DatasetDomainCommerce,
+		DatasetDomainNews,
+		DatasetDomainSocial,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DatasetDomain) MarshalText() ([]byte, error) {
+	switch s {
+	case DatasetDomainGeneral:
+		return []byte(s), nil
+	case DatasetDomainForum:
+		return []byte(s), nil
+	case DatasetDomainMedia:
+		return []byte(s), nil
+	case DatasetDomainCommerce:
+		return []byte(s), nil
+	case DatasetDomainNews:
+		return []byte(s), nil
+	case DatasetDomainSocial:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DatasetDomain) UnmarshalText(data []byte) error {
+	switch DatasetDomain(data) {
+	case DatasetDomainGeneral:
+		*s = DatasetDomainGeneral
+		return nil
+	case DatasetDomainForum:
+		*s = DatasetDomainForum
+		return nil
+	case DatasetDomainMedia:
+		*s = DatasetDomainMedia
+		return nil
+	case DatasetDomainCommerce:
+		*s = DatasetDomainCommerce
+		return nil
+	case DatasetDomainNews:
+		*s = DatasetDomainNews
+		return nil
+	case DatasetDomainSocial:
+		*s = DatasetDomainSocial
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/DatasetList
@@ -837,6 +998,8 @@ type DatasetQuery struct {
 	// Case-insensitive literal substring.
 	NameContains          OptString                `json:"name_contains"`
 	PersonalizationStatus OptPersonalizationStatus `json:"personalization_status"`
+	Domain                OptDatasetDomain         `json:"domain"`
+	DataImprovementMode   OptDataImprovementMode   `json:"data_improvement_mode"`
 	CreatedAt             OptTimestampRange        `json:"created_at"`
 	OrderBy               []DatasetSort            `json:"order_by"`
 }
@@ -854,6 +1017,16 @@ func (s *DatasetQuery) GetNameContains() OptString {
 // GetPersonalizationStatus returns the value of PersonalizationStatus.
 func (s *DatasetQuery) GetPersonalizationStatus() OptPersonalizationStatus {
 	return s.PersonalizationStatus
+}
+
+// GetDomain returns the value of Domain.
+func (s *DatasetQuery) GetDomain() OptDatasetDomain {
+	return s.Domain
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *DatasetQuery) GetDataImprovementMode() OptDataImprovementMode {
+	return s.DataImprovementMode
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -879,6 +1052,16 @@ func (s *DatasetQuery) SetNameContains(val OptString) {
 // SetPersonalizationStatus sets the value of PersonalizationStatus.
 func (s *DatasetQuery) SetPersonalizationStatus(val OptPersonalizationStatus) {
 	s.PersonalizationStatus = val
+}
+
+// SetDomain sets the value of Domain.
+func (s *DatasetQuery) SetDomain(val OptDatasetDomain) {
+	s.Domain = val
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *DatasetQuery) SetDataImprovementMode(val OptDataImprovementMode) {
+	s.DataImprovementMode = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -3109,6 +3292,98 @@ func (o OptDashboardWindow) Get() (v DashboardWindow, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDashboardWindow) Or(d DashboardWindow) DashboardWindow {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDataImprovementMode returns new OptDataImprovementMode with value set to v.
+func NewOptDataImprovementMode(v DataImprovementMode) OptDataImprovementMode {
+	return OptDataImprovementMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDataImprovementMode is optional DataImprovementMode.
+type OptDataImprovementMode struct {
+	Value DataImprovementMode
+	Set   bool
+}
+
+// IsSet returns true if OptDataImprovementMode was set.
+func (o OptDataImprovementMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDataImprovementMode) Reset() {
+	var v DataImprovementMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDataImprovementMode) SetTo(v DataImprovementMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDataImprovementMode) Get() (v DataImprovementMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDataImprovementMode) Or(d DataImprovementMode) DataImprovementMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDatasetDomain returns new OptDatasetDomain with value set to v.
+func NewOptDatasetDomain(v DatasetDomain) OptDatasetDomain {
+	return OptDatasetDomain{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDatasetDomain is optional DatasetDomain.
+type OptDatasetDomain struct {
+	Value DatasetDomain
+	Set   bool
+}
+
+// IsSet returns true if OptDatasetDomain was set.
+func (o OptDatasetDomain) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDatasetDomain) Reset() {
+	var v DatasetDomain
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDatasetDomain) SetTo(v DatasetDomain) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDatasetDomain) Get() (v DatasetDomain, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDatasetDomain) Or(d DatasetDomain) DatasetDomain {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5373,9 +5648,11 @@ func (s *TrendingType) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/UpdateDatasetRequest
 type UpdateDatasetRequest struct {
 	// Current dataset revision for concurrency control.
-	Revision int64            `json:"revision"`
-	Name     OptString        `json:"name"`
-	Policy   OptServingPolicy `json:"policy"`
+	Revision            int64                  `json:"revision"`
+	Name                OptString              `json:"name"`
+	Domain              OptDatasetDomain       `json:"domain"`
+	DataImprovementMode OptDataImprovementMode `json:"data_improvement_mode"`
+	Policy              OptServingPolicy       `json:"policy"`
 }
 
 // GetRevision returns the value of Revision.
@@ -5386,6 +5663,16 @@ func (s *UpdateDatasetRequest) GetRevision() int64 {
 // GetName returns the value of Name.
 func (s *UpdateDatasetRequest) GetName() OptString {
 	return s.Name
+}
+
+// GetDomain returns the value of Domain.
+func (s *UpdateDatasetRequest) GetDomain() OptDatasetDomain {
+	return s.Domain
+}
+
+// GetDataImprovementMode returns the value of DataImprovementMode.
+func (s *UpdateDatasetRequest) GetDataImprovementMode() OptDataImprovementMode {
+	return s.DataImprovementMode
 }
 
 // GetPolicy returns the value of Policy.
@@ -5401,6 +5688,16 @@ func (s *UpdateDatasetRequest) SetRevision(val int64) {
 // SetName sets the value of Name.
 func (s *UpdateDatasetRequest) SetName(val OptString) {
 	s.Name = val
+}
+
+// SetDomain sets the value of Domain.
+func (s *UpdateDatasetRequest) SetDomain(val OptDatasetDomain) {
+	s.Domain = val
+}
+
+// SetDataImprovementMode sets the value of DataImprovementMode.
+func (s *UpdateDatasetRequest) SetDataImprovementMode(val OptDataImprovementMode) {
+	s.DataImprovementMode = val
 }
 
 // SetPolicy sets the value of Policy.

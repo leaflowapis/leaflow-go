@@ -792,6 +792,18 @@ func (s *CreateDatasetRequest) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
+		if s.Domain.Set {
+			e.FieldStart("domain")
+			s.Domain.Encode(e)
+		}
+	}
+	{
+		if s.DataImprovementMode.Set {
+			e.FieldStart("data_improvement_mode")
+			s.DataImprovementMode.Encode(e)
+		}
+	}
+	{
 		if s.Policy.Set {
 			e.FieldStart("policy")
 			s.Policy.Encode(e)
@@ -799,9 +811,11 @@ func (s *CreateDatasetRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateDatasetRequest = [2]string{
+var jsonFieldsNameOfCreateDatasetRequest = [4]string{
 	0: "name",
-	1: "policy",
+	1: "domain",
+	2: "data_improvement_mode",
+	3: "policy",
 }
 
 // Decode decodes CreateDatasetRequest from json.
@@ -824,6 +838,26 @@ func (s *CreateDatasetRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "domain":
+			if err := func() error {
+				s.Domain.Reset()
+				if err := s.Domain.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"domain\"")
+			}
+		case "data_improvement_mode":
+			if err := func() error {
+				s.DataImprovementMode.Reset()
+				if err := s.DataImprovementMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_improvement_mode\"")
 			}
 		case "policy":
 			if err := func() error {
@@ -1824,6 +1858,46 @@ func (s *DashboardWindow) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes DataImprovementMode as json.
+func (s DataImprovementMode) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes DataImprovementMode from json.
+func (s *DataImprovementMode) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DataImprovementMode to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch DataImprovementMode(v) {
+	case DataImprovementModeProjectPrivate:
+		*s = DataImprovementModeProjectPrivate
+	case DataImprovementModePlatformOptIn:
+		*s = DataImprovementModePlatformOptIn
+	default:
+		*s = DataImprovementMode(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DataImprovementMode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DataImprovementMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *Dataset) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -1840,6 +1914,18 @@ func (s *Dataset) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("name")
 		e.Str(s.Name)
+	}
+	{
+		if s.Domain.Set {
+			e.FieldStart("domain")
+			s.Domain.Encode(e)
+		}
+	}
+	{
+		if s.DataImprovementMode.Set {
+			e.FieldStart("data_improvement_mode")
+			s.DataImprovementMode.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("policy")
@@ -1867,15 +1953,17 @@ func (s *Dataset) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDataset = [8]string{
+var jsonFieldsNameOfDataset = [10]string{
 	0: "id",
 	1: "name",
-	2: "policy",
-	3: "revision",
-	4: "personalization_status",
-	5: "last_trained_at",
-	6: "created_at",
-	7: "updated_at",
+	2: "domain",
+	3: "data_improvement_mode",
+	4: "policy",
+	5: "revision",
+	6: "personalization_status",
+	7: "last_trained_at",
+	8: "created_at",
+	9: "updated_at",
 }
 
 // Decode decodes Dataset from json.
@@ -1883,7 +1971,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode Dataset to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -1911,8 +1999,28 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
+		case "domain":
+			if err := func() error {
+				s.Domain.Reset()
+				if err := s.Domain.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"domain\"")
+			}
+		case "data_improvement_mode":
+			if err := func() error {
+				s.DataImprovementMode.Reset()
+				if err := s.DataImprovementMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_improvement_mode\"")
+			}
 		case "policy":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Policy.Decode(d); err != nil {
 					return err
@@ -1922,7 +2030,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"policy\"")
 			}
 		case "revision":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -1934,7 +2042,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "personalization_status":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.PersonalizationStatus.Decode(d); err != nil {
 					return err
@@ -1944,7 +2052,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"personalization_status\"")
 			}
 		case "last_trained_at":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.LastTrainedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -1954,7 +2062,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"last_trained_at\"")
 			}
 		case "created_at":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -1966,7 +2074,7 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -1986,8 +2094,9 @@ func (s *Dataset) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b11111111,
+	for i, mask := range [2]uint8{
+		0b11110011,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2029,6 +2138,54 @@ func (s *Dataset) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Dataset) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DatasetDomain as json.
+func (s DatasetDomain) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes DatasetDomain from json.
+func (s *DatasetDomain) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DatasetDomain to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch DatasetDomain(v) {
+	case DatasetDomainGeneral:
+		*s = DatasetDomainGeneral
+	case DatasetDomainForum:
+		*s = DatasetDomainForum
+	case DatasetDomainMedia:
+		*s = DatasetDomainMedia
+	case DatasetDomainCommerce:
+		*s = DatasetDomainCommerce
+	case DatasetDomainNews:
+		*s = DatasetDomainNews
+	case DatasetDomainSocial:
+		*s = DatasetDomainSocial
+	default:
+		*s = DatasetDomain(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DatasetDomain) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DatasetDomain) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2186,6 +2343,18 @@ func (s *DatasetQuery) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.Domain.Set {
+			e.FieldStart("domain")
+			s.Domain.Encode(e)
+		}
+	}
+	{
+		if s.DataImprovementMode.Set {
+			e.FieldStart("data_improvement_mode")
+			s.DataImprovementMode.Encode(e)
+		}
+	}
+	{
 		if s.CreatedAt.Set {
 			e.FieldStart("created_at")
 			s.CreatedAt.Encode(e)
@@ -2203,12 +2372,14 @@ func (s *DatasetQuery) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatasetQuery = [5]string{
+var jsonFieldsNameOfDatasetQuery = [7]string{
 	0: "ids",
 	1: "name_contains",
 	2: "personalization_status",
-	3: "created_at",
-	4: "order_by",
+	3: "domain",
+	4: "data_improvement_mode",
+	5: "created_at",
+	6: "order_by",
 }
 
 // Decode decodes DatasetQuery from json.
@@ -2257,6 +2428,26 @@ func (s *DatasetQuery) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"personalization_status\"")
+			}
+		case "domain":
+			if err := func() error {
+				s.Domain.Reset()
+				if err := s.Domain.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"domain\"")
+			}
+		case "data_improvement_mode":
+			if err := func() error {
+				s.DataImprovementMode.Reset()
+				if err := s.DataImprovementMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_improvement_mode\"")
 			}
 		case "created_at":
 			if err := func() error {
@@ -6707,6 +6898,72 @@ func (s *OptBool) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes DataImprovementMode as json.
+func (o OptDataImprovementMode) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes DataImprovementMode from json.
+func (o *OptDataImprovementMode) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptDataImprovementMode to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptDataImprovementMode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptDataImprovementMode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DatasetDomain as json.
+func (o OptDatasetDomain) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes DatasetDomain from json.
+func (o *OptDatasetDomain) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptDatasetDomain to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptDatasetDomain) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptDatasetDomain) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes time.Time as json.
 func (o OptDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
 	if !o.Set {
@@ -10459,6 +10716,18 @@ func (s *UpdateDatasetRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.Domain.Set {
+			e.FieldStart("domain")
+			s.Domain.Encode(e)
+		}
+	}
+	{
+		if s.DataImprovementMode.Set {
+			e.FieldStart("data_improvement_mode")
+			s.DataImprovementMode.Encode(e)
+		}
+	}
+	{
 		if s.Policy.Set {
 			e.FieldStart("policy")
 			s.Policy.Encode(e)
@@ -10466,10 +10735,12 @@ func (s *UpdateDatasetRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateDatasetRequest = [3]string{
+var jsonFieldsNameOfUpdateDatasetRequest = [5]string{
 	0: "revision",
 	1: "name",
-	2: "policy",
+	2: "domain",
+	3: "data_improvement_mode",
+	4: "policy",
 }
 
 // Decode decodes UpdateDatasetRequest from json.
@@ -10502,6 +10773,26 @@ func (s *UpdateDatasetRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "domain":
+			if err := func() error {
+				s.Domain.Reset()
+				if err := s.Domain.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"domain\"")
+			}
+		case "data_improvement_mode":
+			if err := func() error {
+				s.DataImprovementMode.Reset()
+				if err := s.DataImprovementMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"data_improvement_mode\"")
 			}
 		case "policy":
 			if err := func() error {
