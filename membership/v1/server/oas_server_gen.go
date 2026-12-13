@@ -83,6 +83,27 @@ type Handler interface {
 	//
 	// GET /api/v1/plans
 	ListPlans(ctx context.Context, params ListPlansParams) (*PlanList, error)
+	// PreviewMembershipRedemption implements preview-membership-redemption operation.
+	//
+	// Resolves a redemption code for the specified billing account and returns the membership tier, period
+	// price, and benefits that redeeming it will activate, without modifying any state. Works for both
+	// publicly listed and redemption-only tiers. Returns 404 MEMBERSHIP_REDEMPTION_CODE_INVALID when the
+	// code does not exist, is disabled, or does not target a membership tier, or 422
+	// MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE when the code is expired, exhausted, not 100% off,
+	// incompatible with the account currency, or its tier is inactive.
+	//
+	// POST /api/v1/memberships:previewRedemption
+	PreviewMembershipRedemption(ctx context.Context, req *MembershipRedemptionRequest) (*MembershipRedemptionPreview, error)
+	// RedeemMembership implements redeem-membership operation.
+	//
+	// Creates a deferred Billing Checkout Session for the tier and price unlocked by a 100%-off redemption
+	// code and returns the membership with it. Works for both publicly listed and redemption-only tiers.
+	// The customer completes the zero-amount checkout in Billing with the code applied. Returns 404
+	// MEMBERSHIP_REDEMPTION_CODE_INVALID, 422 MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE, 409
+	// MEMBERSHIP_EXISTS, 403 MEMBERSHIP_ACCOUNT_DELETING, or 403 MEMBERSHIP_ACCOUNT_UNUSABLE.
+	//
+	// POST /api/v1/memberships:redeem
+	RedeemMembership(ctx context.Context, req *MembershipRedemptionRequest) (*MembershipPurchase, error)
 	// ScheduleMembershipDowngrade implements schedule-membership-downgrade operation.
 	//
 	// Schedules a lower tier for the next period. Current benefits remain valid. Returns 409

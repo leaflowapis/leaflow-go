@@ -1236,6 +1236,84 @@ func (s *MembershipPurchase) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
+// Preview of the membership tier and entitlements unlocked by a redemption code.
+// Ref: #/components/schemas/MembershipRedemptionPreview
+type MembershipRedemptionPreview struct {
+	// Canonical redemption code.
+	Code     string    `json:"code"`
+	Plan     Plan      `json:"plan"`
+	Price    PlanPrice `json:"price"`
+	Currency Currency  `json:"currency"`
+}
+
+// GetCode returns the value of Code.
+func (s *MembershipRedemptionPreview) GetCode() string {
+	return s.Code
+}
+
+// GetPlan returns the value of Plan.
+func (s *MembershipRedemptionPreview) GetPlan() Plan {
+	return s.Plan
+}
+
+// GetPrice returns the value of Price.
+func (s *MembershipRedemptionPreview) GetPrice() PlanPrice {
+	return s.Price
+}
+
+// GetCurrency returns the value of Currency.
+func (s *MembershipRedemptionPreview) GetCurrency() Currency {
+	return s.Currency
+}
+
+// SetCode sets the value of Code.
+func (s *MembershipRedemptionPreview) SetCode(val string) {
+	s.Code = val
+}
+
+// SetPlan sets the value of Plan.
+func (s *MembershipRedemptionPreview) SetPlan(val Plan) {
+	s.Plan = val
+}
+
+// SetPrice sets the value of Price.
+func (s *MembershipRedemptionPreview) SetPrice(val PlanPrice) {
+	s.Price = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *MembershipRedemptionPreview) SetCurrency(val Currency) {
+	s.Currency = val
+}
+
+// Request to preview or redeem a membership code for a billing account.
+// Ref: #/components/schemas/MembershipRedemptionRequest
+type MembershipRedemptionRequest struct {
+	BillingAccountID int64 `json:"billing_account_id"`
+	// Redemption code issued for a membership tier. Case and hyphen insensitive.
+	Code string `json:"code"`
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *MembershipRedemptionRequest) GetBillingAccountID() int64 {
+	return s.BillingAccountID
+}
+
+// GetCode returns the value of Code.
+func (s *MembershipRedemptionRequest) GetCode() string {
+	return s.Code
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *MembershipRedemptionRequest) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
+// SetCode sets the value of Code.
+func (s *MembershipRedemptionRequest) SetCode(val string) {
+	s.Code = val
+}
+
 // Pending until delivery is confirmed; active afterwards; ended when terminated.
 type MembershipStatus string
 

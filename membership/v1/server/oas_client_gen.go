@@ -104,6 +104,27 @@ type Invoker interface {
 	//
 	// GET /api/v1/plans
 	ListPlans(ctx context.Context, params ListPlansParams) (*PlanList, error)
+	// PreviewMembershipRedemption invokes preview-membership-redemption operation.
+	//
+	// Resolves a redemption code for the specified billing account and returns the membership tier, period
+	// price, and benefits that redeeming it will activate, without modifying any state. Works for both
+	// publicly listed and redemption-only tiers. Returns 404 MEMBERSHIP_REDEMPTION_CODE_INVALID when the
+	// code does not exist, is disabled, or does not target a membership tier, or 422
+	// MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE when the code is expired, exhausted, not 100% off,
+	// incompatible with the account currency, or its tier is inactive.
+	//
+	// POST /api/v1/memberships:previewRedemption
+	PreviewMembershipRedemption(ctx context.Context, request *MembershipRedemptionRequest) (*MembershipRedemptionPreview, error)
+	// RedeemMembership invokes redeem-membership operation.
+	//
+	// Creates a deferred Billing Checkout Session for the tier and price unlocked by a 100%-off redemption
+	// code and returns the membership with it. Works for both publicly listed and redemption-only tiers.
+	// The customer completes the zero-amount checkout in Billing with the code applied. Returns 404
+	// MEMBERSHIP_REDEMPTION_CODE_INVALID, 422 MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE, 409
+	// MEMBERSHIP_EXISTS, 403 MEMBERSHIP_ACCOUNT_DELETING, or 403 MEMBERSHIP_ACCOUNT_UNUSABLE.
+	//
+	// POST /api/v1/memberships:redeem
+	RedeemMembership(ctx context.Context, request *MembershipRedemptionRequest) (*MembershipPurchase, error)
 	// ScheduleMembershipDowngrade invokes schedule-membership-downgrade operation.
 	//
 	// Schedules a lower tier for the next period. Current benefits remain valid. Returns 409
@@ -1464,6 +1485,265 @@ func (c *Client) sendListPlans(ctx context.Context, params ListPlansParams) (res
 
 	stage = "DecodeResponse"
 	result, err := decodeListPlansResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PreviewMembershipRedemption invokes preview-membership-redemption operation.
+//
+// Resolves a redemption code for the specified billing account and returns the membership tier, period
+// price, and benefits that redeeming it will activate, without modifying any state. Works for both
+// publicly listed and redemption-only tiers. Returns 404 MEMBERSHIP_REDEMPTION_CODE_INVALID when the
+// code does not exist, is disabled, or does not target a membership tier, or 422
+// MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE when the code is expired, exhausted, not 100% off,
+// incompatible with the account currency, or its tier is inactive.
+//
+// POST /api/v1/memberships:previewRedemption
+func (c *Client) PreviewMembershipRedemption(ctx context.Context, request *MembershipRedemptionRequest) (*MembershipRedemptionPreview, error) {
+	res, err := c.sendPreviewMembershipRedemption(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendPreviewMembershipRedemption(ctx context.Context, request *MembershipRedemptionRequest) (res *MembershipRedemptionPreview, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("preview-membership-redemption"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/memberships:previewRedemption"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PreviewMembershipRedemptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/memberships:previewRedemption"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePreviewMembershipRedemptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, PreviewMembershipRedemptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePreviewMembershipRedemptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RedeemMembership invokes redeem-membership operation.
+//
+// Creates a deferred Billing Checkout Session for the tier and price unlocked by a 100%-off redemption
+// code and returns the membership with it. Works for both publicly listed and redemption-only tiers.
+// The customer completes the zero-amount checkout in Billing with the code applied. Returns 404
+// MEMBERSHIP_REDEMPTION_CODE_INVALID, 422 MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE, 409
+// MEMBERSHIP_EXISTS, 403 MEMBERSHIP_ACCOUNT_DELETING, or 403 MEMBERSHIP_ACCOUNT_UNUSABLE.
+//
+// POST /api/v1/memberships:redeem
+func (c *Client) RedeemMembership(ctx context.Context, request *MembershipRedemptionRequest) (*MembershipPurchase, error) {
+	res, err := c.sendRedeemMembership(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendRedeemMembership(ctx context.Context, request *MembershipRedemptionRequest) (res *MembershipPurchase, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("redeem-membership"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/memberships:redeem"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, RedeemMembershipOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/memberships:redeem"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeRedeemMembershipRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, RedeemMembershipOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeRedeemMembershipResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

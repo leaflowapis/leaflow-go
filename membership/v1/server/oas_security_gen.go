@@ -44,6 +44,8 @@ var operationRolesAccessTokenAuth = map[string][]string{
 	ListMembershipPeriodsOperation:        []string{},
 	ListMembershipUpgradeOptionsOperation: []string{},
 	ListMembershipsOperation:              []string{},
+	PreviewMembershipRedemptionOperation:  []string{},
+	RedeemMembershipOperation:             []string{},
 	ScheduleMembershipDowngradeOperation:  []string{},
 	UpgradeMembershipOperation:            []string{},
 }

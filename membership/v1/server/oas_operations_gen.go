@@ -15,6 +15,8 @@ const (
 	ListMembershipUpgradeOptionsOperation OperationName = "ListMembershipUpgradeOptions"
 	ListMembershipsOperation              OperationName = "ListMemberships"
 	ListPlansOperation                    OperationName = "ListPlans"
+	PreviewMembershipRedemptionOperation  OperationName = "PreviewMembershipRedemption"
+	RedeemMembershipOperation             OperationName = "RedeemMembership"
 	ScheduleMembershipDowngradeOperation  OperationName = "ScheduleMembershipDowngrade"
 	UpgradeMembershipOperation            OperationName = "UpgradeMembership"
 )

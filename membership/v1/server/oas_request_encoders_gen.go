@@ -24,6 +24,34 @@ func encodeCreateMembershipRequest(
 	return nil
 }
 
+func encodePreviewMembershipRedemptionRequest(
+	req *MembershipRedemptionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeRedeemMembershipRequest(
+	req *MembershipRedemptionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeScheduleMembershipDowngradeRequest(
 	req *MembershipDowngrade,
 	r *http.Request,
