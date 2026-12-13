@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	rn17AllowedHeaders = map[string]string{
+	rn18AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn7AllowedHeaders = map[string]string{
+	rn11AllowedHeaders = map[string]string{
 		"GET":   "Authorization",
 		"POST":  "Authorization,Content-Type",
 		"QUERY": "Authorization,Content-Type",
@@ -24,64 +24,74 @@ var (
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn28AllowedHeaders = map[string]string{
+	rn33AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn29AllowedHeaders = map[string]string{
+	rn34AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
 	rn5AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn10AllowedHeaders = map[string]string{
+	rn14AllowedHeaders = map[string]string{
 		"GET":   "Authorization",
 		"QUERY": "Authorization,Content-Type",
 	}
-	rn12AllowedHeaders = map[string]string{
+	rn16AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PUT":    "Authorization,Content-Type",
 	}
-	rn23AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn19AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn6AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
 	rn27AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
-	rn18AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn20AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn13AllowedHeaders = map[string]string{
+	rn6AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn32AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn19AllowedHeaders = map[string]string{
 		"GET": "Authorization",
-	}
-	rn15AllowedHeaders = map[string]string{
-		"DELETE": "Authorization",
-	}
-	rn26AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn31AllowedHeaders = map[string]string{
-		"PUT": "Authorization,Content-Type",
 	}
 	rn21AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
+	rn7AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn9AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+	}
+	rn10AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type",
+		"PUT":    "Authorization,Content-Type",
+	}
+	rn29AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn23AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+		"PUT": "Authorization,Content-Type",
+	}
 	rn25AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn28AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn3AllowedHeaders = map[string]string{
 		"QUERY": "Authorization,Content-Type",
 	}
-	rn9AllowedHeaders = map[string]string{
+	rn31AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn13AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"POST":   "Authorization",
@@ -167,7 +177,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn17AllowedHeaders,
+								allowedHeaders: rn18AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -195,7 +205,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST,QUERY",
-								allowedHeaders: rn7AllowedHeaders,
+								allowedHeaders: rn11AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -276,7 +286,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn28AllowedHeaders,
+											allowedHeaders: rn33AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -302,7 +312,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn29AllowedHeaders,
+												allowedHeaders: rn34AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -363,7 +373,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,QUERY",
-											allowedHeaders: rn10AllowedHeaders,
+											allowedHeaders: rn14AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -409,7 +419,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,GET,PUT",
-												allowedHeaders: rn12AllowedHeaders,
+												allowedHeaders: rn16AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -449,7 +459,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn23AllowedHeaders,
+														allowedHeaders: rn27AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -477,7 +487,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn19AllowedHeaders,
+														allowedHeaders: rn20AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -537,7 +547,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn27AllowedHeaders,
+											allowedHeaders: rn32AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -564,7 +574,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn18AllowedHeaders,
+											allowedHeaders: rn19AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -591,7 +601,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn20AllowedHeaders,
+											allowedHeaders: rn21AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -600,9 +610,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							case 'v': // Prefix: "viewers"
+							case 'u': // Prefix: "users"
 
-								if l := len("viewers"); len(elem) >= l && elem[0:l] == "viewers" {
+								if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 									elem = elem[l:]
 								} else {
 									break
@@ -611,13 +621,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									switch r.Method {
 									case "GET":
-										s.handleListViewersRequest([1]string{
+										s.handleListUsersRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn13AllowedHeaders,
+											allowedHeaders: rn7AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -634,7 +644,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										break
 									}
 
-									// Param: "viewerId"
+									// Param: "userId"
 									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
 									if idx < 0 {
@@ -646,14 +656,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									if len(elem) == 0 {
 										switch r.Method {
 										case "DELETE":
-											s.handleDeleteViewerRequest([2]string{
+											s.handleDeleteUserRequest([2]string{
 												args[0],
 												args[1],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE",
-												allowedHeaders: rn15AllowedHeaders,
+												allowedHeaders: rn9AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -674,6 +684,49 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 										switch elem[0] {
+										case 'f': // Prefix: "following"
+
+											if l := len("following"); len(elem) >= l && elem[0:l] == "following" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "DELETE":
+													s.handleClearUserFollowingRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "GET":
+													s.handleGetUserFollowingRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "PATCH":
+													s.handlePatchUserFollowingRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "PUT":
+													s.handleSetUserFollowingRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "DELETE,GET,PATCH,PUT",
+														allowedHeaders: rn10AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "application/json",
+													})
+												}
+
+												return
+											}
+
 										case 'i': // Prefix: "interactions"
 
 											if l := len("interactions"); len(elem) >= l && elem[0:l] == "interactions" {
@@ -686,14 +739,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												// Leaf node.
 												switch r.Method {
 												case "GET":
-													s.handleListViewerInteractionsRequest([2]string{
+													s.handleListUserInteractionsRequest([2]string{
 														args[0],
 														args[1],
 													}, elemIsEscaped, w, r)
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn26AllowedHeaders,
+														allowedHeaders: rn29AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -725,15 +778,20 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												if len(elem) == 0 {
 													// Leaf node.
 													switch r.Method {
+													case "GET":
+														s.handleGetUserPreferencesRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
 													case "PUT":
-														s.handleSetViewerPreferencesRequest([2]string{
+														s.handleSetUserPreferencesRequest([2]string{
 															args[0],
 															args[1],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "PUT",
-															allowedHeaders: rn31AllowedHeaders,
+															allowedMethods: "GET,PUT",
+															allowedHeaders: rn23AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -754,14 +812,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													// Leaf node.
 													switch r.Method {
 													case "GET":
-														s.handleGetViewerProfileRequest([2]string{
+														s.handleGetUserProfileRequest([2]string{
 															args[0],
 															args[1],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET",
-															allowedHeaders: rn21AllowedHeaders,
+															allowedHeaders: rn25AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -784,14 +842,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												// Leaf node.
 												switch r.Method {
 												case "GET":
-													s.handleListSimilarViewersRequest([2]string{
+													s.handleListSimilarUsersRequest([2]string{
 														args[0],
 														args[1],
 													}, elemIsEscaped, w, r)
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET",
-														allowedHeaders: rn25AllowedHeaders,
+														allowedHeaders: rn28AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -804,31 +862,72 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
-								case ':': // Prefix: ":batchGetProfiles"
+								case ':': // Prefix: ":"
 
-									if l := len(":batchGetProfiles"); len(elem) >= l && elem[0:l] == ":batchGetProfiles" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "QUERY":
-											s.handleBatchGetViewerProfilesRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "QUERY",
-												allowedHeaders: rn3AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
+										break
+									}
+									switch elem[0] {
+									case 'b': // Prefix: "batchGetProfiles"
+
+										if l := len("batchGetProfiles"); len(elem) >= l && elem[0:l] == "batchGetProfiles" {
+											elem = elem[l:]
+										} else {
+											break
 										}
 
-										return
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "QUERY":
+												s.handleBatchGetUserProfilesRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "QUERY",
+													allowedHeaders: rn3AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'm': // Prefix: "merge"
+
+										if l := len("merge"); len(elem) >= l && elem[0:l] == "merge" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "POST":
+												s.handleMergeUsersRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "POST",
+													allowedHeaders: rn31AllowedHeaders,
+													acceptPost:     "application/json",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
 									}
 
 								}
@@ -861,7 +960,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "DELETE,GET,POST",
-							allowedHeaders: rn9AllowedHeaders,
+							allowedHeaders: rn13AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -1379,7 +1478,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = RankItemsOperation
-										r.summary = "Rerank candidate items for a viewer"
+										r.summary = "Rerank candidate items for a user"
 										r.operationID = "rank-items"
 										r.operationGroup = ""
 										r.pathPattern = "/api/v1/datasets/{datasetId}/rank"
@@ -1441,9 +1540,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							case 'v': // Prefix: "viewers"
+							case 'u': // Prefix: "users"
 
-								if l := len("viewers"); len(elem) >= l && elem[0:l] == "viewers" {
+								if l := len("users"); len(elem) >= l && elem[0:l] == "users" {
 									elem = elem[l:]
 								} else {
 									break
@@ -1452,11 +1551,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									switch method {
 									case "GET":
-										r.name = ListViewersOperation
-										r.summary = "List active viewers"
-										r.operationID = "list-viewers"
+										r.name = ListUsersOperation
+										r.summary = "List active users"
+										r.operationID = "list-users"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/datasets/{datasetId}/viewers"
+										r.pathPattern = "/api/v1/datasets/{datasetId}/users"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -1473,7 +1572,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										break
 									}
 
-									// Param: "viewerId"
+									// Param: "userId"
 									// Match until "/"
 									idx := strings.IndexByte(elem, '/')
 									if idx < 0 {
@@ -1485,11 +1584,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									if len(elem) == 0 {
 										switch method {
 										case "DELETE":
-											r.name = DeleteViewerOperation
-											r.summary = "Reset and erase a viewer profile"
-											r.operationID = "delete-viewer"
+											r.name = DeleteUserOperation
+											r.summary = "Reset and erase a user profile"
+											r.operationID = "delete-user"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/datasets/{datasetId}/viewers/{viewerId}"
+											r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}"
 											r.args = args
 											r.count = 2
 											return r, true
@@ -1510,6 +1609,58 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 										switch elem[0] {
+										case 'f': // Prefix: "following"
+
+											if l := len("following"); len(elem) >= l && elem[0:l] == "following" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "DELETE":
+													r.name = ClearUserFollowingOperation
+													r.summary = "Clear user following projection"
+													r.operationID = "clear-user-following"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/following"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "GET":
+													r.name = GetUserFollowingOperation
+													r.summary = "Get user following projection"
+													r.operationID = "get-user-following"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/following"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "PATCH":
+													r.name = PatchUserFollowingOperation
+													r.summary = "Incrementally update user following projection"
+													r.operationID = "patch-user-following"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/following"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "PUT":
+													r.name = SetUserFollowingOperation
+													r.summary = "Replace user following projection"
+													r.operationID = "set-user-following"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/following"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
 										case 'i': // Prefix: "interactions"
 
 											if l := len("interactions"); len(elem) >= l && elem[0:l] == "interactions" {
@@ -1522,11 +1673,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												// Leaf node.
 												switch method {
 												case "GET":
-													r.name = ListViewerInteractionsOperation
-													r.summary = "List viewer interaction history"
-													r.operationID = "list-viewer-interactions"
+													r.name = ListUserInteractionsOperation
+													r.summary = "List user interaction history"
+													r.operationID = "list-user-interactions"
 													r.operationGroup = ""
-													r.pathPattern = "/api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions"
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/interactions"
 													r.args = args
 													r.count = 2
 													return r, true
@@ -1558,12 +1709,21 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												if len(elem) == 0 {
 													// Leaf node.
 													switch method {
-													case "PUT":
-														r.name = SetViewerPreferencesOperation
-														r.summary = "Set explicit viewer preferences"
-														r.operationID = "set-viewer-preferences"
+													case "GET":
+														r.name = GetUserPreferencesOperation
+														r.summary = "Get explicit user preferences"
+														r.operationID = "get-user-preferences"
 														r.operationGroup = ""
-														r.pathPattern = "/api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences"
+														r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/preferences"
+														r.args = args
+														r.count = 2
+														return r, true
+													case "PUT":
+														r.name = SetUserPreferencesOperation
+														r.summary = "Set explicit user preferences"
+														r.operationID = "set-user-preferences"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/preferences"
 														r.args = args
 														r.count = 2
 														return r, true
@@ -1584,11 +1744,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													// Leaf node.
 													switch method {
 													case "GET":
-														r.name = GetViewerProfileOperation
-														r.summary = "Get viewer interest profile"
-														r.operationID = "get-viewer-profile"
+														r.name = GetUserProfileOperation
+														r.summary = "Get user interest profile"
+														r.operationID = "get-user-profile"
 														r.operationGroup = ""
-														r.pathPattern = "/api/v1/datasets/{datasetId}/viewers/{viewerId}/profile"
+														r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/profile"
 														r.args = args
 														r.count = 2
 														return r, true
@@ -1611,11 +1771,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												// Leaf node.
 												switch method {
 												case "GET":
-													r.name = ListSimilarViewersOperation
-													r.summary = "List viewers with similar interests"
-													r.operationID = "list-similar-viewers"
+													r.name = ListSimilarUsersOperation
+													r.summary = "List users with similar interests"
+													r.operationID = "list-similar-users"
 													r.operationGroup = ""
-													r.pathPattern = "/api/v1/datasets/{datasetId}/viewers/{viewerId}/similar"
+													r.pathPattern = "/api/v1/datasets/{datasetId}/users/{userId}/similar"
 													r.args = args
 													r.count = 2
 													return r, true
@@ -1628,29 +1788,68 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 									}
 
-								case ':': // Prefix: ":batchGetProfiles"
+								case ':': // Prefix: ":"
 
-									if l := len(":batchGetProfiles"); len(elem) >= l && elem[0:l] == ":batchGetProfiles" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "QUERY":
-											r.name = BatchGetViewerProfilesOperation
-											r.summary = "Batch get viewer interest profiles"
-											r.operationID = "batch-get-viewer-profiles"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/datasets/{datasetId}/viewers:batchGetProfiles"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
+										break
+									}
+									switch elem[0] {
+									case 'b': // Prefix: "batchGetProfiles"
+
+										if l := len("batchGetProfiles"); len(elem) >= l && elem[0:l] == "batchGetProfiles" {
+											elem = elem[l:]
+										} else {
+											break
 										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "QUERY":
+												r.name = BatchGetUserProfilesOperation
+												r.summary = "Batch get user interest profiles"
+												r.operationID = "batch-get-user-profiles"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/datasets/{datasetId}/users:batchGetProfiles"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'm': // Prefix: "merge"
+
+										if l := len("merge"); len(elem) >= l && elem[0:l] == "merge" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "POST":
+												r.name = MergeUsersOperation
+												r.summary = "Merge an anonymous or temporary user into a target user"
+												r.operationID = "merge-users"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/datasets/{datasetId}/users:merge"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
 									}
 
 								}

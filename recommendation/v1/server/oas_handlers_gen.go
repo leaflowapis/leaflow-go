@@ -33,26 +33,26 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 	return c.ResponseWriter
 }
 
-// handleBatchGetViewerProfilesRequest handles batch-get-viewer-profiles operation.
+// handleBatchGetUserProfilesRequest handles batch-get-user-profiles operation.
 //
-// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+// Returns interest profiles for up to 50 unique users in a single request. Users without recorded
 // interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
-// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+// `user_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
 //
-// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
-func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// QUERY /api/v1/datasets/{datasetId}/users:batchGetProfiles
+func (s *Server) handleBatchGetUserProfilesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-get-viewer-profiles"),
+		otelogen.OperationID("batch-get-user-profiles"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers:batchGetProfiles"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users:batchGetProfiles"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchGetViewerProfilesOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), BatchGetUserProfilesOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -107,15 +107,15 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: BatchGetViewerProfilesOperation,
-			ID:   "batch-get-viewer-profiles",
+			Name: BatchGetUserProfilesOperation,
+			ID:   "batch-get-user-profiles",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, BatchGetViewerProfilesOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, BatchGetUserProfilesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -157,7 +157,7 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 			return
 		}
 	}
-	params, err := decodeBatchGetViewerProfilesParams(args, argsEscaped, r)
+	params, err := decodeBatchGetUserProfilesParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -169,7 +169,7 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeBatchGetViewerProfilesRequest(r)
+	request, rawBody, close, err := s.decodeBatchGetUserProfilesRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -185,13 +185,13 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 		}
 	}()
 
-	var response *ViewerProfileList
+	var response *UserProfileList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    BatchGetViewerProfilesOperation,
-			OperationSummary: "Batch get viewer interest profiles",
-			OperationID:      "batch-get-viewer-profiles",
+			OperationName:    BatchGetUserProfilesOperation,
+			OperationSummary: "Batch get user interest profiles",
+			OperationID:      "batch-get-user-profiles",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -204,9 +204,9 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 		}
 
 		type (
-			Request  = *BatchGetViewerProfilesRequest
-			Params   = BatchGetViewerProfilesParams
-			Response = *ViewerProfileList
+			Request  = *BatchGetUserProfilesRequest
+			Params   = BatchGetUserProfilesParams
+			Response = *UserProfileList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -215,14 +215,14 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 		](
 			m,
 			mreq,
-			unpackBatchGetViewerProfilesParams,
+			unpackBatchGetUserProfilesParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.BatchGetViewerProfiles(ctx, request, params)
+				response, err = s.h.BatchGetUserProfiles(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.BatchGetViewerProfiles(ctx, request, params)
+		response, err = s.h.BatchGetUserProfiles(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -241,7 +241,7 @@ func (s *Server) handleBatchGetViewerProfilesRequest(args [1]string, argsEscaped
 		return
 	}
 
-	if err := encodeBatchGetViewerProfilesResponse(response, w, span); err != nil {
+	if err := encodeBatchGetUserProfilesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -684,6 +684,210 @@ func (s *Server) handleBatchSyncItemsRequest(args [1]string, argsEscaped bool, w
 	}
 }
 
+// handleClearUserFollowingRequest handles clear-user-following operation.
+//
+// Removes all stored following entries for this user within the dataset.
+//
+// DELETE /api/v1/datasets/{datasetId}/users/{userId}/following
+func (s *Server) handleClearUserFollowingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("clear-user-following"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ClearUserFollowingOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: ClearUserFollowingOperation,
+			ID:   "clear-user-following",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, ClearUserFollowingOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeClearUserFollowingParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response *ClearUserFollowingNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    ClearUserFollowingOperation,
+			OperationSummary: "Clear user following projection",
+			OperationID:      "clear-user-following",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+				{
+					Name: "userId",
+					In:   "path",
+				}: params.UserId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = ClearUserFollowingParams
+			Response = *ClearUserFollowingNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackClearUserFollowingParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				err = s.h.ClearUserFollowing(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		err = s.h.ClearUserFollowing(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeClearUserFollowingResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleCreateDatasetRequest handles create-dataset operation.
 //
 // Creates a new dataset in the authenticated project with a server-assigned UUID.
@@ -1077,8 +1281,8 @@ func (s *Server) handleCreateEnablementRequest(args [0]string, argsEscaped bool,
 
 // handleDeleteDatasetRequest handles delete-dataset operation.
 //
-// Deletes the dataset and its associated items, viewer state, and metrics. Supply the current
-// `revision` (`RECOMMENDATION_REVISION_CONFLICT`).
+// Deletes the dataset and its associated items, user state, and metrics. Supply the current `revision`
+// (`RECOMMENDATION_REVISION_CONFLICT`).
 //
 // DELETE /api/v1/datasets/{datasetId}
 func (s *Server) handleDeleteDatasetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1673,27 +1877,27 @@ func (s *Server) handleDeleteItemRequest(args [2]string, argsEscaped bool, w htt
 	}
 }
 
-// handleDeleteViewerRequest handles delete-viewer operation.
+// handleDeleteUserRequest handles delete-user operation.
 //
-// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
-// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+// Idempotently clears a user's online personalization state, explicit preferences, hidden-item state,
+// and historical profile baseline. Takes effect immediately for serving, profile queries, and
 // subsequent training runs; archived event records are purged asynchronously. Reusing the same
-// `viewer_id` afterwards starts cleanly as a cold viewer.
+// `user_id` afterwards starts cleanly as a cold user.
 //
-// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
-func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /api/v1/datasets/{datasetId}/users/{userId}
+func (s *Server) handleDeleteUserRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-viewer"),
+		otelogen.OperationID("delete-user"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteViewerOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteUserOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -1748,15 +1952,15 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: DeleteViewerOperation,
-			ID:   "delete-viewer",
+			Name: DeleteUserOperation,
+			ID:   "delete-user",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, DeleteViewerOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteUserOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -1798,7 +2002,7 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 			return
 		}
 	}
-	params, err := decodeDeleteViewerParams(args, argsEscaped, r)
+	params, err := decodeDeleteUserParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -1811,13 +2015,13 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *DeleteViewerNoContent
+	var response *DeleteUserNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    DeleteViewerOperation,
-			OperationSummary: "Reset and erase a viewer profile",
-			OperationID:      "delete-viewer",
+			OperationName:    DeleteUserOperation,
+			OperationSummary: "Reset and erase a user profile",
+			OperationID:      "delete-user",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -1826,17 +2030,17 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 					In:   "path",
 				}: params.DatasetId,
 				{
-					Name: "viewerId",
+					Name: "userId",
 					In:   "path",
-				}: params.ViewerId,
+				}: params.UserId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = DeleteViewerParams
-			Response = *DeleteViewerNoContent
+			Params   = DeleteUserParams
+			Response = *DeleteUserNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1845,14 +2049,14 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 		](
 			m,
 			mreq,
-			unpackDeleteViewerParams,
+			unpackDeleteUserParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.DeleteViewer(ctx, params)
+				err = s.h.DeleteUser(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.DeleteViewer(ctx, params)
+		err = s.h.DeleteUser(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -1871,7 +2075,7 @@ func (s *Server) handleDeleteViewerRequest(args [2]string, argsEscaped bool, w h
 		return
 	}
 
-	if err := encodeDeleteViewerResponse(response, w, span); err != nil {
+	if err := encodeDeleteUserResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -2283,8 +2487,8 @@ func (s *Server) handleGetDatasetRequest(args [1]string, argsEscaped bool, w htt
 
 // handleGetDatasetStatsRequest handles get-dataset-stats operation.
 //
-// Returns deduplicated event and unique viewer counts grouped by event type, scene, and policy.
-// Defaults to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
+// Returns deduplicated event and unique user counts grouped by event type, scene, and policy. Defaults
+// to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
 //
 // GET /api/v1/datasets/{datasetId}/stats
 func (s *Server) handleGetDatasetStatsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -3093,9 +3297,9 @@ func (s *Server) handleGetItemStatsRequest(args [2]string, argsEscaped bool, w h
 // handleGetTrendingRequest handles get-trending operation.
 //
 // Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-// viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
-// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
+// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
+// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (s *Server) handleGetTrendingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -3309,26 +3513,25 @@ func (s *Server) handleGetTrendingRequest(args [1]string, argsEscaped bool, w ht
 	}
 }
 
-// handleGetViewerProfileRequest handles get-viewer-profile operation.
+// handleGetUserFollowingRequest handles get-user-following operation.
 //
-// Returns a viewer's aggregated interest profile over the requested window blended with real-time
-// recent interactions, together with explicit preferences and engagement statistics. Always returns
-// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+// Returns the user's stored following set used by `following` feeds and personalized boosts. Always
+// returns `200 OK`, with empty arrays and `updated_at: null` when nothing is stored.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
-func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/datasets/{datasetId}/users/{userId}/following
+func (s *Server) handleGetUserFollowingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-viewer-profile"),
+		otelogen.OperationID("get-user-following"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/profile"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetViewerProfileOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetUserFollowingOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -3383,15 +3586,15 @@ func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetViewerProfileOperation,
-			ID:   "get-viewer-profile",
+			Name: GetUserFollowingOperation,
+			ID:   "get-user-following",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetViewerProfileOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, GetUserFollowingOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -3433,7 +3636,7 @@ func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool,
 			return
 		}
 	}
-	params, err := decodeGetViewerProfileParams(args, argsEscaped, r)
+	params, err := decodeGetUserFollowingParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -3446,40 +3649,32 @@ func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *ViewerProfile
+	var response *UserFollowing
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetViewerProfileOperation,
-			OperationSummary: "Get viewer interest profile",
-			OperationID:      "get-viewer-profile",
+			OperationName:    GetUserFollowingOperation,
+			OperationSummary: "Get user following projection",
+			OperationID:      "get-user-following",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
-				{
-					Name: "window",
-					In:   "query",
-				}: params.Window,
-				{
-					Name: "limit",
-					In:   "query",
-				}: params.Limit,
 				{
 					Name: "datasetId",
 					In:   "path",
 				}: params.DatasetId,
 				{
-					Name: "viewerId",
+					Name: "userId",
 					In:   "path",
-				}: params.ViewerId,
+				}: params.UserId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = GetViewerProfileParams
-			Response = *ViewerProfile
+			Params   = GetUserFollowingParams
+			Response = *UserFollowing
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3488,14 +3683,14 @@ func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool,
 		](
 			m,
 			mreq,
-			unpackGetViewerProfileParams,
+			unpackGetUserFollowingParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetViewerProfile(ctx, params)
+				response, err = s.h.GetUserFollowing(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetViewerProfile(ctx, params)
+		response, err = s.h.GetUserFollowing(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -3514,7 +3709,426 @@ func (s *Server) handleGetViewerProfileRequest(args [2]string, argsEscaped bool,
 		return
 	}
 
-	if err := encodeGetViewerProfileResponse(response, w, span); err != nil {
+	if err := encodeGetUserFollowingResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleGetUserPreferencesRequest handles get-user-preferences operation.
+//
+// Returns a user's saved explicit onboarding interests and persistent mute filters. Always returns
+// `200 OK`, with empty arrays and `updated_at: null` for users without saved preferences.
+//
+// GET /api/v1/datasets/{datasetId}/users/{userId}/preferences
+func (s *Server) handleGetUserPreferencesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-user-preferences"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/preferences"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetUserPreferencesOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: GetUserPreferencesOperation,
+			ID:   "get-user-preferences",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, GetUserPreferencesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeGetUserPreferencesParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response *UserPreferences
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    GetUserPreferencesOperation,
+			OperationSummary: "Get explicit user preferences",
+			OperationID:      "get-user-preferences",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+				{
+					Name: "userId",
+					In:   "path",
+				}: params.UserId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = GetUserPreferencesParams
+			Response = *UserPreferences
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackGetUserPreferencesParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.GetUserPreferences(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.GetUserPreferences(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeGetUserPreferencesResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleGetUserProfileRequest handles get-user-profile operation.
+//
+// Returns a user's aggregated interest profile over the requested window blended with real-time recent
+// interactions, together with explicit preferences and engagement statistics. Always returns `200 OK`;
+// unseen users return `maturity: "cold"` with zeroed activity and empty affinity lists.
+//
+// GET /api/v1/datasets/{datasetId}/users/{userId}/profile
+func (s *Server) handleGetUserProfileRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-user-profile"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/profile"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetUserProfileOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: GetUserProfileOperation,
+			ID:   "get-user-profile",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, GetUserProfileOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeGetUserProfileParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response *UserProfile
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    GetUserProfileOperation,
+			OperationSummary: "Get user interest profile",
+			OperationID:      "get-user-profile",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "window",
+					In:   "query",
+				}: params.Window,
+				{
+					Name: "limit",
+					In:   "query",
+				}: params.Limit,
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+				{
+					Name: "userId",
+					In:   "path",
+				}: params.UserId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = GetUserProfileParams
+			Response = *UserProfile
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackGetUserProfileParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.GetUserProfile(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.GetUserProfile(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeGetUserProfileResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -3938,10 +4552,10 @@ func (s *Server) handleListItemsRequest(args [1]string, argsEscaped bool, w http
 
 // handleListSimilarItemsRequest handles list-similar-items operation.
 //
-// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+// Returns stateless, cacheable similar public items for a seed item without requiring a user or
 // session. Strictly excludes non-public and future-dated items. Returns
 // `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 func (s *Server) handleListSimilarItemsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4159,25 +4773,25 @@ func (s *Server) handleListSimilarItemsRequest(args [2]string, argsEscaped bool,
 	}
 }
 
-// handleListSimilarViewersRequest handles list-similar-viewers operation.
+// handleListSimilarUsersRequest handles list-similar-users operation.
 //
-// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
-// with an empty `items` array for cold viewers or datasets without a trained model.
+// Returns users with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+// with an empty `items` array for cold users or datasets without a trained model.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
-func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/datasets/{datasetId}/users/{userId}/similar
+func (s *Server) handleListSimilarUsersRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-similar-viewers"),
+		otelogen.OperationID("list-similar-users"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/similar"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/similar"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListSimilarViewersOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListSimilarUsersOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -4232,15 +4846,15 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListSimilarViewersOperation,
-			ID:   "list-similar-viewers",
+			Name: ListSimilarUsersOperation,
+			ID:   "list-similar-users",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListSimilarViewersOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListSimilarUsersOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -4282,7 +4896,7 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 			return
 		}
 	}
-	params, err := decodeListSimilarViewersParams(args, argsEscaped, r)
+	params, err := decodeListSimilarUsersParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -4295,13 +4909,13 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *SimilarViewerList
+	var response *SimilarUserList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListSimilarViewersOperation,
-			OperationSummary: "List viewers with similar interests",
-			OperationID:      "list-similar-viewers",
+			OperationName:    ListSimilarUsersOperation,
+			OperationSummary: "List users with similar interests",
+			OperationID:      "list-similar-users",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -4318,17 +4932,17 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.DatasetId,
 				{
-					Name: "viewerId",
+					Name: "userId",
 					In:   "path",
-				}: params.ViewerId,
+				}: params.UserId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = ListSimilarViewersParams
-			Response = *SimilarViewerList
+			Params   = ListSimilarUsersParams
+			Response = *SimilarUserList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4337,14 +4951,14 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 		](
 			m,
 			mreq,
-			unpackListSimilarViewersParams,
+			unpackListSimilarUsersParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListSimilarViewers(ctx, params)
+				response, err = s.h.ListSimilarUsers(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListSimilarViewers(ctx, params)
+		response, err = s.h.ListSimilarUsers(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -4363,7 +4977,7 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 		return
 	}
 
-	if err := encodeListSimilarViewersResponse(response, w, span); err != nil {
+	if err := encodeListSimilarUsersResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -4372,26 +4986,26 @@ func (s *Server) handleListSimilarViewersRequest(args [2]string, argsEscaped boo
 	}
 }
 
-// handleListViewerInteractionsRequest handles list-viewer-interactions operation.
+// handleListUserInteractionsRequest handles list-user-interactions operation.
 //
-// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+// Lists a user's recent item interactions within the dataset, aggregated per item and ordered newest
 // first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
 // explicit signals without impression volume.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
-func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/datasets/{datasetId}/users/{userId}/interactions
+func (s *Server) handleListUserInteractionsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-viewer-interactions"),
+		otelogen.OperationID("list-user-interactions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/interactions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListViewerInteractionsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListUserInteractionsOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -4446,15 +5060,15 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListViewerInteractionsOperation,
-			ID:   "list-viewer-interactions",
+			Name: ListUserInteractionsOperation,
+			ID:   "list-user-interactions",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListViewerInteractionsOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListUserInteractionsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -4496,7 +5110,7 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 			return
 		}
 	}
-	params, err := decodeListViewerInteractionsParams(args, argsEscaped, r)
+	params, err := decodeListUserInteractionsParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -4509,13 +5123,13 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *ViewerInteractionList
+	var response *UserInteractionList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListViewerInteractionsOperation,
-			OperationSummary: "List viewer interaction history",
-			OperationID:      "list-viewer-interactions",
+			OperationName:    ListUserInteractionsOperation,
+			OperationSummary: "List user interaction history",
+			OperationID:      "list-user-interactions",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -4544,17 +5158,17 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.DatasetId,
 				{
-					Name: "viewerId",
+					Name: "userId",
 					In:   "path",
-				}: params.ViewerId,
+				}: params.UserId,
 			},
 			Raw: r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = ListViewerInteractionsParams
-			Response = *ViewerInteractionList
+			Params   = ListUserInteractionsParams
+			Response = *UserInteractionList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4563,14 +5177,14 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 		](
 			m,
 			mreq,
-			unpackListViewerInteractionsParams,
+			unpackListUserInteractionsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListViewerInteractions(ctx, params)
+				response, err = s.h.ListUserInteractions(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListViewerInteractions(ctx, params)
+		response, err = s.h.ListUserInteractions(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -4589,7 +5203,7 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 		return
 	}
 
-	if err := encodeListViewerInteractionsResponse(response, w, span); err != nil {
+	if err := encodeListUserInteractionsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -4598,25 +5212,25 @@ func (s *Server) handleListViewerInteractionsRequest(args [2]string, argsEscaped
 	}
 }
 
-// handleListViewersRequest handles list-viewers operation.
+// handleListUsersRequest handles list-users operation.
 //
-// Lists viewers with recorded activity or saved preferences in the dataset over the requested window.
-// Supports substring filtering on `viewer_id` and sorting by recency or engagement volume.
+// Lists users with recorded activity or saved preferences in the dataset over the requested window.
+// Supports substring filtering on `user_id` and sorting by recency or engagement volume.
 //
-// GET /api/v1/datasets/{datasetId}/viewers
-func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/datasets/{datasetId}/users
+func (s *Server) handleListUsersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-viewers"),
+		otelogen.OperationID("list-users"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), ListViewersOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListUsersOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -4671,15 +5285,15 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: ListViewersOperation,
-			ID:   "list-viewers",
+			Name: ListUsersOperation,
+			ID:   "list-users",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, ListViewersOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, ListUsersOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -4721,7 +5335,7 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 			return
 		}
 	}
-	params, err := decodeListViewersParams(args, argsEscaped, r)
+	params, err := decodeListUsersParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -4734,13 +5348,13 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *ViewerList
+	var response *UserList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    ListViewersOperation,
-			OperationSummary: "List active viewers",
-			OperationID:      "list-viewers",
+			OperationName:    ListUsersOperation,
+			OperationSummary: "List active users",
+			OperationID:      "list-users",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -4774,8 +5388,8 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 
 		type (
 			Request  = struct{}
-			Params   = ListViewersParams
-			Response = *ViewerList
+			Params   = ListUsersParams
+			Response = *UserList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4784,14 +5398,14 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 		](
 			m,
 			mreq,
-			unpackListViewersParams,
+			unpackListUsersParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.ListViewers(ctx, params)
+				response, err = s.h.ListUsers(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.ListViewers(ctx, params)
+		response, err = s.h.ListUsers(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -4810,7 +5424,446 @@ func (s *Server) handleListViewersRequest(args [1]string, argsEscaped bool, w ht
 		return
 	}
 
-	if err := encodeListViewersResponse(response, w, span); err != nil {
+	if err := encodeListUsersResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleMergeUsersRequest handles merge-users operation.
+//
+// Idempotently transfers real-time interactions, durable likes and hides, explicit preferences, and
+// stored following entries from `source_user_id` (such as an unauthenticated visitor or device
+// identifier) into `target_user_id` (such as an authenticated account identifier), then retires
+// `source_user_id`. Safe to retry; rejects `source_user_id == target_user_id`.
+//
+// POST /api/v1/datasets/{datasetId}/users:merge
+func (s *Server) handleMergeUsersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("merge-users"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users:merge"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), MergeUsersOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: MergeUsersOperation,
+			ID:   "merge-users",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, MergeUsersOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeMergeUsersParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeMergeUsersRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *MergeUsersResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    MergeUsersOperation,
+			OperationSummary: "Merge an anonymous or temporary user into a target user",
+			OperationID:      "merge-users",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = *MergeUsersRequest
+			Params   = MergeUsersParams
+			Response = *MergeUsersResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackMergeUsersParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.MergeUsers(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.MergeUsers(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeMergeUsersResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handlePatchUserFollowingRequest handles patch-user-following operation.
+//
+// Adds and/or removes entries from the user's stored following set without resending the full list.
+// Rejects empty patches, items present in both `add` and `remove`, or updates that would exceed
+// per-dimension limits.
+//
+// PATCH /api/v1/datasets/{datasetId}/users/{userId}/following
+func (s *Server) handlePatchUserFollowingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("patch-user-following"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), PatchUserFollowingOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: PatchUserFollowingOperation,
+			ID:   "patch-user-following",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, PatchUserFollowingOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodePatchUserFollowingParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodePatchUserFollowingRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *UserFollowing
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    PatchUserFollowingOperation,
+			OperationSummary: "Incrementally update user following projection",
+			OperationID:      "patch-user-following",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+				{
+					Name: "userId",
+					In:   "path",
+				}: params.UserId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = *PatchUserFollowingRequest
+			Params   = PatchUserFollowingParams
+			Response = *UserFollowing
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackPatchUserFollowingParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.PatchUserFollowing(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.PatchUserFollowing(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodePatchUserFollowingResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -5265,7 +6318,7 @@ func (s *Server) handleQueryItemsRequest(args [1]string, argsEscaped bool, w htt
 
 // handleRankItemsRequest handles rank-items operation.
 //
-// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 // personalizing search results, following timelines, or curated collections). Does not require a
 // session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
 // blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
@@ -5422,7 +6475,7 @@ func (s *Server) handleRankItemsRequest(args [1]string, argsEscaped bool, w http
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RankItemsOperation,
-			OperationSummary: "Rerank candidate items for a viewer",
+			OperationSummary: "Rerank candidate items for a user",
 			OperationID:      "rank-items",
 			Body:             request,
 			RawBody:          rawBody,
@@ -5704,11 +6757,11 @@ func (s *Server) handleRecommendRequest(args [1]string, argsEscaped bool, w http
 
 // handleRecordFeedbackRequest handles record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+// Records a single user interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
 // `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
 // within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
 // payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+// increasing `revision` per user and item. Optional `dwell_ms` is accepted on `impression`, `click`,
 // and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
 // the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
 // `rank-items` for attribution; omit it for organic interactions outside a feed.
@@ -5924,27 +6977,26 @@ func (s *Server) handleRecordFeedbackRequest(args [1]string, argsEscaped bool, w
 	}
 }
 
-// handleSetViewerPreferencesRequest handles set-viewer-preferences operation.
+// handleSetUserFollowingRequest handles set-user-following operation.
 //
-// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
-// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
-// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
-// corresponding preferences.
+// Replaces the user's stored following set (`author_ids`, `topics`, `tags`). Intended as an optional
+// recommendation projection synced from your application's authoritative relationship store. Passing
+// empty arrays clears the corresponding dimensions.
 //
-// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
-func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /api/v1/datasets/{datasetId}/users/{userId}/following
+func (s *Server) handleSetUserFollowingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("set-viewer-preferences"),
+		otelogen.OperationID("set-user-following"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SetViewerPreferencesOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SetUserFollowingOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -5999,15 +7051,15 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SetViewerPreferencesOperation,
-			ID:   "set-viewer-preferences",
+			Name: SetUserFollowingOperation,
+			ID:   "set-user-following",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SetViewerPreferencesOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, SetUserFollowingOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -6049,7 +7101,7 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 			return
 		}
 	}
-	params, err := decodeSetViewerPreferencesParams(args, argsEscaped, r)
+	params, err := decodeSetUserFollowingParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -6061,7 +7113,7 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSetViewerPreferencesRequest(r)
+	request, rawBody, close, err := s.decodeSetUserFollowingRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -6077,13 +7129,13 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 		}
 	}()
 
-	var response *ViewerPreferences
+	var response *UserFollowing
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SetViewerPreferencesOperation,
-			OperationSummary: "Set explicit viewer preferences",
-			OperationID:      "set-viewer-preferences",
+			OperationName:    SetUserFollowingOperation,
+			OperationSummary: "Replace user following projection",
+			OperationID:      "set-user-following",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -6092,17 +7144,17 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.DatasetId,
 				{
-					Name: "viewerId",
+					Name: "userId",
 					In:   "path",
-				}: params.ViewerId,
+				}: params.UserId,
 			},
 			Raw: r,
 		}
 
 		type (
-			Request  = *SetViewerPreferencesRequest
-			Params   = SetViewerPreferencesParams
-			Response = *ViewerPreferences
+			Request  = *FollowingSet
+			Params   = SetUserFollowingParams
+			Response = *UserFollowing
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6111,14 +7163,14 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 		](
 			m,
 			mreq,
-			unpackSetViewerPreferencesParams,
+			unpackSetUserFollowingParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SetViewerPreferences(ctx, request, params)
+				response, err = s.h.SetUserFollowing(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SetViewerPreferences(ctx, request, params)
+		response, err = s.h.SetUserFollowing(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -6137,7 +7189,229 @@ func (s *Server) handleSetViewerPreferencesRequest(args [2]string, argsEscaped b
 		return
 	}
 
-	if err := encodeSetViewerPreferencesResponse(response, w, span); err != nil {
+	if err := encodeSetUserFollowingResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSetUserPreferencesRequest handles set-user-preferences operation.
+//
+// Replaces a user's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+// persistent mute filters (`blocked_topics`, `blocked_tags`, `blocked_authors`). Optional: users never
+// need to be pre-registered before calling `recommend` or `record-feedback`. Passing empty lists
+// clears the corresponding preferences.
+//
+// PUT /api/v1/datasets/{datasetId}/users/{userId}/preferences
+func (s *Server) handleSetUserPreferencesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-user-preferences"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRouteKey.String("/api/v1/datasets/{datasetId}/users/{userId}/preferences"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SetUserPreferencesOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SetUserPreferencesOperation,
+			ID:   "set-user-preferences",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SetUserPreferencesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSetUserPreferencesParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSetUserPreferencesRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *UserPreferences
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SetUserPreferencesOperation,
+			OperationSummary: "Set explicit user preferences",
+			OperationID:      "set-user-preferences",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "datasetId",
+					In:   "path",
+				}: params.DatasetId,
+				{
+					Name: "userId",
+					In:   "path",
+				}: params.UserId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = *SetUserPreferencesRequest
+			Params   = SetUserPreferencesParams
+			Response = *UserPreferences
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSetUserPreferencesParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SetUserPreferences(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SetUserPreferences(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSetUserPreferencesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

@@ -12,7 +12,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeBatchGetViewerProfilesResponse(response *ViewerProfileList, w http.ResponseWriter, span trace.Span) error {
+func encodeBatchGetUserProfilesResponse(response *UserProfileList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -32,6 +32,12 @@ func encodeBatchRecordFeedbackResponse(response *BatchRecordFeedbackNoContent, w
 }
 
 func encodeBatchSyncItemsResponse(response *BatchSyncItemsNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeClearUserFollowingResponse(response *ClearUserFollowingNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -88,7 +94,7 @@ func encodeDeleteItemResponse(response *DeleteItemNoContent, w http.ResponseWrit
 	return nil
 }
 
-func encodeDeleteViewerResponse(response *DeleteViewerNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeDeleteUserResponse(response *DeleteUserNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -185,7 +191,33 @@ func encodeGetTrendingResponse(response *TrendingList, w http.ResponseWriter, sp
 	return nil
 }
 
-func encodeGetViewerProfileResponse(response *ViewerProfile, w http.ResponseWriter, span trace.Span) error {
+func encodeGetUserFollowingResponse(response *UserFollowing, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetUserPreferencesResponse(response *UserPreferences, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetUserProfileResponse(response *UserProfile, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -237,7 +269,7 @@ func encodeListSimilarItemsResponse(response *SimilarItemList, w http.ResponseWr
 	return nil
 }
 
-func encodeListSimilarViewersResponse(response *SimilarViewerList, w http.ResponseWriter, span trace.Span) error {
+func encodeListSimilarUsersResponse(response *SimilarUserList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -250,7 +282,7 @@ func encodeListSimilarViewersResponse(response *SimilarViewerList, w http.Respon
 	return nil
 }
 
-func encodeListViewerInteractionsResponse(response *ViewerInteractionList, w http.ResponseWriter, span trace.Span) error {
+func encodeListUserInteractionsResponse(response *UserInteractionList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -263,7 +295,33 @@ func encodeListViewerInteractionsResponse(response *ViewerInteractionList, w htt
 	return nil
 }
 
-func encodeListViewersResponse(response *ViewerList, w http.ResponseWriter, span trace.Span) error {
+func encodeListUsersResponse(response *UserList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeMergeUsersResponse(response *MergeUsersResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodePatchUserFollowingResponse(response *UserFollowing, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -334,7 +392,20 @@ func encodeRecordFeedbackResponse(response *RecordFeedbackNoContent, w http.Resp
 	return nil
 }
 
-func encodeSetViewerPreferencesResponse(response *ViewerPreferences, w http.ResponseWriter, span trace.Span) error {
+func encodeSetUserFollowingResponse(response *UserFollowing, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSetUserPreferencesResponse(response *UserPreferences, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

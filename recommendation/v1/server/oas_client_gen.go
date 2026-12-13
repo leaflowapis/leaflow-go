@@ -29,14 +29,14 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// BatchGetViewerProfiles invokes batch-get-viewer-profiles operation.
+	// BatchGetUserProfiles invokes batch-get-user-profiles operation.
 	//
-	// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+	// Returns interest profiles for up to 50 unique users in a single request. Users without recorded
 	// interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
-	// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+	// `user_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
 	//
-	// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
-	BatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (*ViewerProfileList, error)
+	// QUERY /api/v1/datasets/{datasetId}/users:batchGetProfiles
+	BatchGetUserProfiles(ctx context.Context, request *BatchGetUserProfilesRequest, params BatchGetUserProfilesParams) (*UserProfileList, error)
 	// BatchRecordFeedback invokes batch-record-feedback operation.
 	//
 	// Records up to 100 interaction events in one request. Each event follows the same validation,
@@ -53,6 +53,12 @@ type Invoker interface {
 	//
 	// POST /api/v1/datasets/{datasetId}/items:batchSync
 	BatchSyncItems(ctx context.Context, request *BatchSyncItemsRequest, params BatchSyncItemsParams) error
+	// ClearUserFollowing invokes clear-user-following operation.
+	//
+	// Removes all stored following entries for this user within the dataset.
+	//
+	// DELETE /api/v1/datasets/{datasetId}/users/{userId}/following
+	ClearUserFollowing(ctx context.Context, params ClearUserFollowingParams) error
 	// CreateDataset invokes create-dataset operation.
 	//
 	// Creates a new dataset in the authenticated project with a server-assigned UUID.
@@ -73,8 +79,8 @@ type Invoker interface {
 	CreateEnablement(ctx context.Context) (*CreateEnablementResponse, error)
 	// DeleteDataset invokes delete-dataset operation.
 	//
-	// Deletes the dataset and its associated items, viewer state, and metrics. Supply the current
-	// `revision` (`RECOMMENDATION_REVISION_CONFLICT`).
+	// Deletes the dataset and its associated items, user state, and metrics. Supply the current `revision`
+	// (`RECOMMENDATION_REVISION_CONFLICT`).
 	//
 	// DELETE /api/v1/datasets/{datasetId}
 	DeleteDataset(ctx context.Context, params DeleteDatasetParams) error
@@ -94,15 +100,15 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/datasets/{datasetId}/items/{itemId}
 	DeleteItem(ctx context.Context, params DeleteItemParams) error
-	// DeleteViewer invokes delete-viewer operation.
+	// DeleteUser invokes delete-user operation.
 	//
-	// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
-	// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+	// Idempotently clears a user's online personalization state, explicit preferences, hidden-item state,
+	// and historical profile baseline. Takes effect immediately for serving, profile queries, and
 	// subsequent training runs; archived event records are purged asynchronously. Reusing the same
-	// `viewer_id` afterwards starts cleanly as a cold viewer.
+	// `user_id` afterwards starts cleanly as a cold user.
 	//
-	// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
-	DeleteViewer(ctx context.Context, params DeleteViewerParams) error
+	// DELETE /api/v1/datasets/{datasetId}/users/{userId}
+	DeleteUser(ctx context.Context, params DeleteUserParams) error
 	// GetDashboard invokes get-dashboard operation.
 	//
 	// Returns a project overview covering dataset totals, catalog counts, personalization readiness,
@@ -118,8 +124,8 @@ type Invoker interface {
 	GetDataset(ctx context.Context, params GetDatasetParams) (*Dataset, error)
 	// GetDatasetStats invokes get-dataset-stats operation.
 	//
-	// Returns deduplicated event and unique viewer counts grouped by event type, scene, and policy.
-	// Defaults to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
+	// Returns deduplicated event and unique user counts grouped by event type, scene, and policy. Defaults
+	// to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
 	//
 	// GET /api/v1/datasets/{datasetId}/stats
 	GetDatasetStats(ctx context.Context, params GetDatasetStatsParams) (*StatList, error)
@@ -147,20 +153,34 @@ type Invoker interface {
 	// GetTrending invokes get-trending operation.
 	//
 	// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-	// viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
-	// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-	// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+	// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
+	// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
+	// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 	//
 	// GET /api/v1/datasets/{datasetId}/trending
 	GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error)
-	// GetViewerProfile invokes get-viewer-profile operation.
+	// GetUserFollowing invokes get-user-following operation.
 	//
-	// Returns a viewer's aggregated interest profile over the requested window blended with real-time
-	// recent interactions, together with explicit preferences and engagement statistics. Always returns
-	// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+	// Returns the user's stored following set used by `following` feeds and personalized boosts. Always
+	// returns `200 OK`, with empty arrays and `updated_at: null` when nothing is stored.
 	//
-	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
-	GetViewerProfile(ctx context.Context, params GetViewerProfileParams) (*ViewerProfile, error)
+	// GET /api/v1/datasets/{datasetId}/users/{userId}/following
+	GetUserFollowing(ctx context.Context, params GetUserFollowingParams) (*UserFollowing, error)
+	// GetUserPreferences invokes get-user-preferences operation.
+	//
+	// Returns a user's saved explicit onboarding interests and persistent mute filters. Always returns
+	// `200 OK`, with empty arrays and `updated_at: null` for users without saved preferences.
+	//
+	// GET /api/v1/datasets/{datasetId}/users/{userId}/preferences
+	GetUserPreferences(ctx context.Context, params GetUserPreferencesParams) (*UserPreferences, error)
+	// GetUserProfile invokes get-user-profile operation.
+	//
+	// Returns a user's aggregated interest profile over the requested window blended with real-time recent
+	// interactions, together with explicit preferences and engagement statistics. Always returns `200 OK`;
+	// unseen users return `maturity: "cold"` with zeroed activity and empty affinity lists.
+	//
+	// GET /api/v1/datasets/{datasetId}/users/{userId}/profile
+	GetUserProfile(ctx context.Context, params GetUserProfileParams) (*UserProfile, error)
 	// ListDatasets invokes list-datasets operation.
 	//
 	// Lists active datasets owned by the authenticated project, newest first.
@@ -176,35 +196,52 @@ type Invoker interface {
 	ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error)
 	// ListSimilarItems invokes list-similar-items operation.
 	//
-	// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+	// Returns stateless, cacheable similar public items for a seed item without requiring a user or
 	// session. Strictly excludes non-public and future-dated items. Returns
 	// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-	// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+	// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 	ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error)
-	// ListSimilarViewers invokes list-similar-viewers operation.
+	// ListSimilarUsers invokes list-similar-users operation.
 	//
-	// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
-	// with an empty `items` array for cold viewers or datasets without a trained model.
+	// Returns users with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+	// with an empty `items` array for cold users or datasets without a trained model.
 	//
-	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
-	ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (*SimilarViewerList, error)
-	// ListViewerInteractions invokes list-viewer-interactions operation.
+	// GET /api/v1/datasets/{datasetId}/users/{userId}/similar
+	ListSimilarUsers(ctx context.Context, params ListSimilarUsersParams) (*SimilarUserList, error)
+	// ListUserInteractions invokes list-user-interactions operation.
 	//
-	// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+	// Lists a user's recent item interactions within the dataset, aggregated per item and ordered newest
 	// first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
 	// explicit signals without impression volume.
 	//
-	// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
-	ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (*ViewerInteractionList, error)
-	// ListViewers invokes list-viewers operation.
+	// GET /api/v1/datasets/{datasetId}/users/{userId}/interactions
+	ListUserInteractions(ctx context.Context, params ListUserInteractionsParams) (*UserInteractionList, error)
+	// ListUsers invokes list-users operation.
 	//
-	// Lists viewers with recorded activity or saved preferences in the dataset over the requested window.
-	// Supports substring filtering on `viewer_id` and sorting by recency or engagement volume.
+	// Lists users with recorded activity or saved preferences in the dataset over the requested window.
+	// Supports substring filtering on `user_id` and sorting by recency or engagement volume.
 	//
-	// GET /api/v1/datasets/{datasetId}/viewers
-	ListViewers(ctx context.Context, params ListViewersParams) (*ViewerList, error)
+	// GET /api/v1/datasets/{datasetId}/users
+	ListUsers(ctx context.Context, params ListUsersParams) (*UserList, error)
+	// MergeUsers invokes merge-users operation.
+	//
+	// Idempotently transfers real-time interactions, durable likes and hides, explicit preferences, and
+	// stored following entries from `source_user_id` (such as an unauthenticated visitor or device
+	// identifier) into `target_user_id` (such as an authenticated account identifier), then retires
+	// `source_user_id`. Safe to retry; rejects `source_user_id == target_user_id`.
+	//
+	// POST /api/v1/datasets/{datasetId}/users:merge
+	MergeUsers(ctx context.Context, request *MergeUsersRequest, params MergeUsersParams) (*MergeUsersResponse, error)
+	// PatchUserFollowing invokes patch-user-following operation.
+	//
+	// Adds and/or removes entries from the user's stored following set without resending the full list.
+	// Rejects empty patches, items present in both `add` and `remove`, or updates that would exceed
+	// per-dimension limits.
+	//
+	// PATCH /api/v1/datasets/{datasetId}/users/{userId}/following
+	PatchUserFollowing(ctx context.Context, request *PatchUserFollowingRequest, params PatchUserFollowingParams) (*UserFollowing, error)
 	// QueryDatasets invokes query-datasets operation.
 	//
 	// Filters datasets owned by the authenticated project. Different fields combine with AND; values
@@ -221,7 +258,7 @@ type Invoker interface {
 	QueryItems(ctx context.Context, request *ItemQuery, params QueryItemsParams) (*ItemList, error)
 	// RankItems invokes rank-items operation.
 	//
-	// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+	// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 	// personalizing search results, following timelines, or curated collections). Does not require a
 	// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
 	// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
@@ -242,26 +279,34 @@ type Invoker interface {
 	Recommend(ctx context.Context, request *FeedRequest, params RecommendParams) (*FeedPage, error)
 	// RecordFeedback invokes record-feedback operation.
 	//
-	// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+	// Records a single user interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
 	// `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
 	// within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
 	// payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-	// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+	// increasing `revision` per user and item. Optional `dwell_ms` is accepted on `impression`, `click`,
 	// and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
 	// the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
 	// `rank-items` for attribution; omit it for organic interactions outside a feed.
 	//
 	// POST /api/v1/datasets/{datasetId}/feedback
 	RecordFeedback(ctx context.Context, request *FeedbackRequest, params RecordFeedbackParams) error
-	// SetViewerPreferences invokes set-viewer-preferences operation.
+	// SetUserFollowing invokes set-user-following operation.
 	//
-	// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
-	// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
-	// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
-	// corresponding preferences.
+	// Replaces the user's stored following set (`author_ids`, `topics`, `tags`). Intended as an optional
+	// recommendation projection synced from your application's authoritative relationship store. Passing
+	// empty arrays clears the corresponding dimensions.
 	//
-	// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
-	SetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (*ViewerPreferences, error)
+	// PUT /api/v1/datasets/{datasetId}/users/{userId}/following
+	SetUserFollowing(ctx context.Context, request *FollowingSet, params SetUserFollowingParams) (*UserFollowing, error)
+	// SetUserPreferences invokes set-user-preferences operation.
+	//
+	// Replaces a user's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+	// persistent mute filters (`blocked_topics`, `blocked_tags`, `blocked_authors`). Optional: users never
+	// need to be pre-registered before calling `recommend` or `record-feedback`. Passing empty lists
+	// clears the corresponding preferences.
+	//
+	// PUT /api/v1/datasets/{datasetId}/users/{userId}/preferences
+	SetUserPreferences(ctx context.Context, request *SetUserPreferencesRequest, params SetUserPreferencesParams) (*UserPreferences, error)
 	// SyncItem invokes sync-item operation.
 	//
 	// Upserts an item. Replaying the same revision with identical fields is idempotent. Sending a stale
@@ -320,19 +365,19 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
-// BatchGetViewerProfiles invokes batch-get-viewer-profiles operation.
+// BatchGetUserProfiles invokes batch-get-user-profiles operation.
 //
-// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without recorded
+// Returns interest profiles for up to 50 unique users in a single request. Users without recorded
 // interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted. Duplicate
-// `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+// `user_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
 //
-// QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles
-func (c *Client) BatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (*ViewerProfileList, error) {
-	res, err := c.sendBatchGetViewerProfiles(ctx, request, params)
+// QUERY /api/v1/datasets/{datasetId}/users:batchGetProfiles
+func (c *Client) BatchGetUserProfiles(ctx context.Context, request *BatchGetUserProfilesRequest, params BatchGetUserProfilesParams) (*UserProfileList, error) {
+	res, err := c.sendBatchGetUserProfiles(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchGetViewerProfilesRequest, params BatchGetViewerProfilesParams) (res *ViewerProfileList, err error) {
+func (c *Client) sendBatchGetUserProfiles(ctx context.Context, request *BatchGetUserProfilesRequest, params BatchGetUserProfilesParams) (res *UserProfileList, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -343,9 +388,9 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("batch-get-viewer-profiles"),
+		otelogen.OperationID("batch-get-user-profiles"),
 		semconv.HTTPRequestMethodKey.String("QUERY"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers:batchGetProfiles"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users:batchGetProfiles"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -361,7 +406,7 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BatchGetViewerProfilesOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, BatchGetUserProfilesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -398,7 +443,7 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers:batchGetProfiles"
+	pathParts[2] = "/users:batchGetProfiles"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -406,7 +451,7 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeBatchGetViewerProfilesRequest(request, r); err != nil {
+	if err := encodeBatchGetUserProfilesRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -415,7 +460,7 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BatchGetViewerProfilesOperation, r); {
+			switch err := c.securityBearerAuth(ctx, BatchGetUserProfilesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -458,7 +503,7 @@ func (c *Client) sendBatchGetViewerProfiles(ctx context.Context, request *BatchG
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeBatchGetViewerProfilesResponse(resp)
+	result, err := decodeBatchGetUserProfilesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -758,6 +803,157 @@ func (c *Client) sendBatchSyncItems(ctx context.Context, request *BatchSyncItems
 	return result, nil
 }
 
+// ClearUserFollowing invokes clear-user-following operation.
+//
+// Removes all stored following entries for this user within the dataset.
+//
+// DELETE /api/v1/datasets/{datasetId}/users/{userId}/following
+func (c *Client) ClearUserFollowing(ctx context.Context, params ClearUserFollowingParams) error {
+	_, err := c.sendClearUserFollowing(ctx, params)
+	return err
+}
+
+func (c *Client) sendClearUserFollowing(ctx context.Context, params ClearUserFollowingParams) (res *ClearUserFollowingNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("clear-user-following"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ClearUserFollowingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/following"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ClearUserFollowingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeClearUserFollowingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateDataset invokes create-dataset operation.
 //
 // Creates a new dataset in the authenticated project with a server-assigned UUID.
@@ -1004,8 +1200,8 @@ func (c *Client) sendCreateEnablement(ctx context.Context) (res *CreateEnablemen
 
 // DeleteDataset invokes delete-dataset operation.
 //
-// Deletes the dataset and its associated items, viewer state, and metrics. Supply the current
-// `revision` (`RECOMMENDATION_REVISION_CONFLICT`).
+// Deletes the dataset and its associated items, user state, and metrics. Supply the current `revision`
+// (`RECOMMENDATION_REVISION_CONFLICT`).
 //
 // DELETE /api/v1/datasets/{datasetId}
 func (c *Client) DeleteDataset(ctx context.Context, params DeleteDatasetParams) error {
@@ -1419,24 +1615,24 @@ func (c *Client) sendDeleteItem(ctx context.Context, params DeleteItemParams) (r
 	return result, nil
 }
 
-// DeleteViewer invokes delete-viewer operation.
+// DeleteUser invokes delete-user operation.
 //
-// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
-// state, and historical profile baseline. Takes effect immediately for serving, profile queries, and
+// Idempotently clears a user's online personalization state, explicit preferences, hidden-item state,
+// and historical profile baseline. Takes effect immediately for serving, profile queries, and
 // subsequent training runs; archived event records are purged asynchronously. Reusing the same
-// `viewer_id` afterwards starts cleanly as a cold viewer.
+// `user_id` afterwards starts cleanly as a cold user.
 //
-// DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}
-func (c *Client) DeleteViewer(ctx context.Context, params DeleteViewerParams) error {
-	_, err := c.sendDeleteViewer(ctx, params)
+// DELETE /api/v1/datasets/{datasetId}/users/{userId}
+func (c *Client) DeleteUser(ctx context.Context, params DeleteUserParams) error {
+	_, err := c.sendDeleteUser(ctx, params)
 	return err
 }
 
-func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams) (res *DeleteViewerNoContent, err error) {
+func (c *Client) sendDeleteUser(ctx context.Context, params DeleteUserParams) (res *DeleteUserNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("delete-viewer"),
+		otelogen.OperationID("delete-user"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1452,7 +1648,7 @@ func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DeleteViewerOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteUserOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -1489,16 +1685,16 @@ func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers/"
+	pathParts[2] = "/users/"
 	{
-		// Encode "viewerId" parameter.
+		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "viewerId",
+			Param:   "userId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ViewerId))
+			return e.EncodeValue(conv.StringToString(params.UserId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1521,7 +1717,7 @@ func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, DeleteViewerOperation, r); {
+			switch err := c.securityBearerAuth(ctx, DeleteUserOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -1564,7 +1760,7 @@ func (c *Client) sendDeleteViewer(ctx context.Context, params DeleteViewerParams
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeDeleteViewerResponse(resp)
+	result, err := decodeDeleteUserResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1840,8 +2036,8 @@ func (c *Client) sendGetDataset(ctx context.Context, params GetDatasetParams) (r
 
 // GetDatasetStats invokes get-dataset-stats operation.
 //
-// Returns deduplicated event and unique viewer counts grouped by event type, scene, and policy.
-// Defaults to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
+// Returns deduplicated event and unique user counts grouped by event type, scene, and policy. Defaults
+// to the last 24 hours when `from` and `to` are omitted. Maximum window span is 90 days.
 //
 // GET /api/v1/datasets/{datasetId}/stats
 func (c *Client) GetDatasetStats(ctx context.Context, params GetDatasetStatsParams) (*StatList, error) {
@@ -2450,9 +2646,9 @@ func (c *Client) sendGetItemStats(ctx context.Context, params GetItemStatsParams
 // GetTrending invokes get-trending operation.
 //
 // Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-// viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
-// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When
-// `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
+// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
+// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (c *Client) GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error) {
@@ -2654,23 +2850,22 @@ func (c *Client) sendGetTrending(ctx context.Context, params GetTrendingParams) 
 	return result, nil
 }
 
-// GetViewerProfile invokes get-viewer-profile operation.
+// GetUserFollowing invokes get-user-following operation.
 //
-// Returns a viewer's aggregated interest profile over the requested window blended with real-time
-// recent interactions, together with explicit preferences and engagement statistics. Always returns
-// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+// Returns the user's stored following set used by `following` feeds and personalized boosts. Always
+// returns `200 OK`, with empty arrays and `updated_at: null` when nothing is stored.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile
-func (c *Client) GetViewerProfile(ctx context.Context, params GetViewerProfileParams) (*ViewerProfile, error) {
-	res, err := c.sendGetViewerProfile(ctx, params)
+// GET /api/v1/datasets/{datasetId}/users/{userId}/following
+func (c *Client) GetUserFollowing(ctx context.Context, params GetUserFollowingParams) (*UserFollowing, error) {
+	res, err := c.sendGetUserFollowing(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfileParams) (res *ViewerProfile, err error) {
+func (c *Client) sendGetUserFollowing(ctx context.Context, params GetUserFollowingParams) (res *UserFollowing, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-viewer-profile"),
+		otelogen.OperationID("get-user-following"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/profile"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2686,7 +2881,7 @@ func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfi
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetViewerProfileOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetUserFollowingOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -2723,16 +2918,321 @@ func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfi
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers/"
+	pathParts[2] = "/users/"
 	{
-		// Encode "viewerId" parameter.
+		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "viewerId",
+			Param:   "userId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ViewerId))
+			return e.EncodeValue(conv.StringToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/following"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetUserFollowingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetUserFollowingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetUserPreferences invokes get-user-preferences operation.
+//
+// Returns a user's saved explicit onboarding interests and persistent mute filters. Always returns
+// `200 OK`, with empty arrays and `updated_at: null` for users without saved preferences.
+//
+// GET /api/v1/datasets/{datasetId}/users/{userId}/preferences
+func (c *Client) GetUserPreferences(ctx context.Context, params GetUserPreferencesParams) (*UserPreferences, error) {
+	res, err := c.sendGetUserPreferences(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetUserPreferences(ctx context.Context, params GetUserPreferencesParams) (res *UserPreferences, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-user-preferences"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/preferences"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetUserPreferencesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/preferences"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, GetUserPreferencesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetUserPreferencesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetUserProfile invokes get-user-profile operation.
+//
+// Returns a user's aggregated interest profile over the requested window blended with real-time recent
+// interactions, together with explicit preferences and engagement statistics. Always returns `200 OK`;
+// unseen users return `maturity: "cold"` with zeroed activity and empty affinity lists.
+//
+// GET /api/v1/datasets/{datasetId}/users/{userId}/profile
+func (c *Client) GetUserProfile(ctx context.Context, params GetUserProfileParams) (*UserProfile, error) {
+	res, err := c.sendGetUserProfile(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetUserProfile(ctx context.Context, params GetUserProfileParams) (res *UserProfile, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-user-profile"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/profile"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetUserProfileOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2794,7 +3294,7 @@ func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfi
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetViewerProfileOperation, r); {
+			switch err := c.securityBearerAuth(ctx, GetUserProfileOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -2837,7 +3337,7 @@ func (c *Client) sendGetViewerProfile(ctx context.Context, params GetViewerProfi
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetViewerProfileResponse(resp)
+	result, err := decodeGetUserProfileResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3169,10 +3669,10 @@ func (c *Client) sendListItems(ctx context.Context, params ListItemsParams) (res
 
 // ListSimilarItems invokes list-similar-items operation.
 //
-// Returns stateless, cacheable similar public items for a seed item without requiring a viewer or
+// Returns stateless, cacheable similar public items for a seed item without requiring a user or
 // session. Strictly excludes non-public and future-dated items. Returns
 // `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-// viewer-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 func (c *Client) ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error) {
@@ -3393,22 +3893,22 @@ func (c *Client) sendListSimilarItems(ctx context.Context, params ListSimilarIte
 	return result, nil
 }
 
-// ListSimilarViewers invokes list-similar-viewers operation.
+// ListSimilarUsers invokes list-similar-users operation.
 //
-// Returns viewers with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
-// with an empty `items` array for cold viewers or datasets without a trained model.
+// Returns users with closely aligned interaction tastes within the dataset. Always returns `200 OK`,
+// with an empty `items` array for cold users or datasets without a trained model.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar
-func (c *Client) ListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (*SimilarViewerList, error) {
-	res, err := c.sendListSimilarViewers(ctx, params)
+// GET /api/v1/datasets/{datasetId}/users/{userId}/similar
+func (c *Client) ListSimilarUsers(ctx context.Context, params ListSimilarUsersParams) (*SimilarUserList, error) {
+	res, err := c.sendListSimilarUsers(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarViewersParams) (res *SimilarViewerList, err error) {
+func (c *Client) sendListSimilarUsers(ctx context.Context, params ListSimilarUsersParams) (res *SimilarUserList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-similar-viewers"),
+		otelogen.OperationID("list-similar-users"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/similar"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/similar"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3424,7 +3924,7 @@ func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarV
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListSimilarViewersOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSimilarUsersOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3461,16 +3961,16 @@ func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarV
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers/"
+	pathParts[2] = "/users/"
 	{
-		// Encode "viewerId" parameter.
+		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "viewerId",
+			Param:   "userId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ViewerId))
+			return e.EncodeValue(conv.StringToString(params.UserId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3532,7 +4032,7 @@ func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarV
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListSimilarViewersOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListSimilarUsersOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -3575,7 +4075,7 @@ func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarV
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListSimilarViewersResponse(resp)
+	result, err := decodeListSimilarUsersResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3583,23 +4083,23 @@ func (c *Client) sendListSimilarViewers(ctx context.Context, params ListSimilarV
 	return result, nil
 }
 
-// ListViewerInteractions invokes list-viewer-interactions operation.
+// ListUserInteractions invokes list-user-interactions operation.
 //
-// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered newest
+// Lists a user's recent item interactions within the dataset, aggregated per item and ordered newest
 // first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to inspect
 // explicit signals without impression volume.
 //
-// GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions
-func (c *Client) ListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (*ViewerInteractionList, error) {
-	res, err := c.sendListViewerInteractions(ctx, params)
+// GET /api/v1/datasets/{datasetId}/users/{userId}/interactions
+func (c *Client) ListUserInteractions(ctx context.Context, params ListUserInteractionsParams) (*UserInteractionList, error) {
+	res, err := c.sendListUserInteractions(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListViewerInteractions(ctx context.Context, params ListViewerInteractionsParams) (res *ViewerInteractionList, err error) {
+func (c *Client) sendListUserInteractions(ctx context.Context, params ListUserInteractionsParams) (res *UserInteractionList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-viewer-interactions"),
+		otelogen.OperationID("list-user-interactions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/interactions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3615,7 +4115,7 @@ func (c *Client) sendListViewerInteractions(ctx context.Context, params ListView
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListViewerInteractionsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListUserInteractionsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3652,16 +4152,16 @@ func (c *Client) sendListViewerInteractions(ctx context.Context, params ListView
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers/"
+	pathParts[2] = "/users/"
 	{
-		// Encode "viewerId" parameter.
+		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "viewerId",
+			Param:   "userId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ViewerId))
+			return e.EncodeValue(conv.StringToString(params.UserId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3774,7 +4274,7 @@ func (c *Client) sendListViewerInteractions(ctx context.Context, params ListView
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListViewerInteractionsOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListUserInteractionsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -3817,7 +4317,7 @@ func (c *Client) sendListViewerInteractions(ctx context.Context, params ListView
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListViewerInteractionsResponse(resp)
+	result, err := decodeListUserInteractionsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3825,22 +4325,22 @@ func (c *Client) sendListViewerInteractions(ctx context.Context, params ListView
 	return result, nil
 }
 
-// ListViewers invokes list-viewers operation.
+// ListUsers invokes list-users operation.
 //
-// Lists viewers with recorded activity or saved preferences in the dataset over the requested window.
-// Supports substring filtering on `viewer_id` and sorting by recency or engagement volume.
+// Lists users with recorded activity or saved preferences in the dataset over the requested window.
+// Supports substring filtering on `user_id` and sorting by recency or engagement volume.
 //
-// GET /api/v1/datasets/{datasetId}/viewers
-func (c *Client) ListViewers(ctx context.Context, params ListViewersParams) (*ViewerList, error) {
-	res, err := c.sendListViewers(ctx, params)
+// GET /api/v1/datasets/{datasetId}/users
+func (c *Client) ListUsers(ctx context.Context, params ListUsersParams) (*UserList, error) {
+	res, err := c.sendListUsers(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendListViewers(ctx context.Context, params ListViewersParams) (res *ViewerList, err error) {
+func (c *Client) sendListUsers(ctx context.Context, params ListUsersParams) (res *UserList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-viewers"),
+		otelogen.OperationID("list-users"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3856,7 +4356,7 @@ func (c *Client) sendListViewers(ctx context.Context, params ListViewersParams) 
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListViewersOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ListUsersOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3893,7 +4393,7 @@ func (c *Client) sendListViewers(ctx context.Context, params ListViewersParams) 
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers"
+	pathParts[2] = "/users"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -3996,7 +4496,7 @@ func (c *Client) sendListViewers(ctx context.Context, params ListViewersParams) 
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ListViewersOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ListUsersOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4039,7 +4539,319 @@ func (c *Client) sendListViewers(ctx context.Context, params ListViewersParams) 
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeListViewersResponse(resp)
+	result, err := decodeListUsersResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// MergeUsers invokes merge-users operation.
+//
+// Idempotently transfers real-time interactions, durable likes and hides, explicit preferences, and
+// stored following entries from `source_user_id` (such as an unauthenticated visitor or device
+// identifier) into `target_user_id` (such as an authenticated account identifier), then retires
+// `source_user_id`. Safe to retry; rejects `source_user_id == target_user_id`.
+//
+// POST /api/v1/datasets/{datasetId}/users:merge
+func (c *Client) MergeUsers(ctx context.Context, request *MergeUsersRequest, params MergeUsersParams) (*MergeUsersResponse, error) {
+	res, err := c.sendMergeUsers(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendMergeUsers(ctx context.Context, request *MergeUsersRequest, params MergeUsersParams) (res *MergeUsersResponse, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("merge-users"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users:merge"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, MergeUsersOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users:merge"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeMergeUsersRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, MergeUsersOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeMergeUsersResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PatchUserFollowing invokes patch-user-following operation.
+//
+// Adds and/or removes entries from the user's stored following set without resending the full list.
+// Rejects empty patches, items present in both `add` and `remove`, or updates that would exceed
+// per-dimension limits.
+//
+// PATCH /api/v1/datasets/{datasetId}/users/{userId}/following
+func (c *Client) PatchUserFollowing(ctx context.Context, request *PatchUserFollowingRequest, params PatchUserFollowingParams) (*UserFollowing, error) {
+	res, err := c.sendPatchUserFollowing(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPatchUserFollowing(ctx context.Context, request *PatchUserFollowingRequest, params PatchUserFollowingParams) (res *UserFollowing, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("patch-user-following"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PatchUserFollowingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/following"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePatchUserFollowingRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, PatchUserFollowingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePatchUserFollowingResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4396,7 +5208,7 @@ func (c *Client) sendQueryItems(ctx context.Context, request *ItemQuery, params 
 
 // RankItems invokes rank-items operation.
 //
-// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 // personalizing search results, following timelines, or curated collections). Does not require a
 // session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
 // blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
@@ -4693,11 +5505,11 @@ func (c *Client) sendRecommend(ctx context.Context, request *FeedRequest, params
 
 // RecordFeedback invokes record-feedback operation.
 //
-// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
+// Records a single user interaction (`impression`, `click`, `like`, `unlike`, `bookmark`,
 // `unbookmark`, `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique
 // within the dataset; replaying an identical payload is idempotent while reusing `id` with a different
 // payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly
-// increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`,
+// increasing `revision` per user and item. Optional `dwell_ms` is accepted on `impression`, `click`,
 // and `complete` events. Optional `occurred_at` records historical event timestamps (up to 90 days in
 // the past) for backfill or offline batching. Include `attribution_token` from `recommend` or
 // `rank-items` for attribution; omit it for organic interactions outside a feed.
@@ -4842,20 +5654,19 @@ func (c *Client) sendRecordFeedback(ctx context.Context, request *FeedbackReques
 	return result, nil
 }
 
-// SetViewerPreferences invokes set-viewer-preferences operation.
+// SetUserFollowing invokes set-user-following operation.
 //
-// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
-// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
-// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
-// corresponding preferences.
+// Replaces the user's stored following set (`author_ids`, `topics`, `tags`). Intended as an optional
+// recommendation projection synced from your application's authoritative relationship store. Passing
+// empty arrays clears the corresponding dimensions.
 //
-// PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences
-func (c *Client) SetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (*ViewerPreferences, error) {
-	res, err := c.sendSetViewerPreferences(ctx, request, params)
+// PUT /api/v1/datasets/{datasetId}/users/{userId}/following
+func (c *Client) SetUserFollowing(ctx context.Context, request *FollowingSet, params SetUserFollowingParams) (*UserFollowing, error) {
+	res, err := c.sendSetUserFollowing(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewerPreferencesRequest, params SetViewerPreferencesParams) (res *ViewerPreferences, err error) {
+func (c *Client) sendSetUserFollowing(ctx context.Context, request *FollowingSet, params SetUserFollowingParams) (res *UserFollowing, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -4866,9 +5677,9 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("set-viewer-preferences"),
+		otelogen.OperationID("set-user-following"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/following"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4884,7 +5695,7 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SetViewerPreferencesOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SetUserFollowingOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -4921,16 +5732,16 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/viewers/"
+	pathParts[2] = "/users/"
 	{
-		// Encode "viewerId" parameter.
+		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "viewerId",
+			Param:   "userId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ViewerId))
+			return e.EncodeValue(conv.StringToString(params.UserId))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4940,7 +5751,7 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/preferences"
+	pathParts[4] = "/following"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4948,7 +5759,7 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSetViewerPreferencesRequest(request, r); err != nil {
+	if err := encodeSetUserFollowingRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -4957,7 +5768,7 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SetViewerPreferencesOperation, r); {
+			switch err := c.securityBearerAuth(ctx, SetUserFollowingOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -5000,7 +5811,173 @@ func (c *Client) sendSetViewerPreferences(ctx context.Context, request *SetViewe
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSetViewerPreferencesResponse(resp)
+	result, err := decodeSetUserFollowingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SetUserPreferences invokes set-user-preferences operation.
+//
+// Replaces a user's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+// persistent mute filters (`blocked_topics`, `blocked_tags`, `blocked_authors`). Optional: users never
+// need to be pre-registered before calling `recommend` or `record-feedback`. Passing empty lists
+// clears the corresponding preferences.
+//
+// PUT /api/v1/datasets/{datasetId}/users/{userId}/preferences
+func (c *Client) SetUserPreferences(ctx context.Context, request *SetUserPreferencesRequest, params SetUserPreferencesParams) (*UserPreferences, error) {
+	res, err := c.sendSetUserPreferences(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetUserPreferences(ctx context.Context, request *SetUserPreferencesRequest, params SetUserPreferencesParams) (res *UserPreferences, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("set-user-preferences"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/datasets/{datasetId}/users/{userId}/preferences"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SetUserPreferencesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v1/datasets/"
+	{
+		// Encode "datasetId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "datasetId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DatasetId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "userId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "userId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/preferences"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetUserPreferencesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SetUserPreferencesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSetUserPreferencesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

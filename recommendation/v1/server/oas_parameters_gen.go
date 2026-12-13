@@ -16,13 +16,13 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-// BatchGetViewerProfilesParams is parameters of batch-get-viewer-profiles operation.
-type BatchGetViewerProfilesParams struct {
+// BatchGetUserProfilesParams is parameters of batch-get-user-profiles operation.
+type BatchGetUserProfilesParams struct {
 	// Dataset UUID.
 	DatasetId uuid.UUID
 }
 
-func unpackBatchGetViewerProfilesParams(packed middleware.Parameters) (params BatchGetViewerProfilesParams) {
+func unpackBatchGetUserProfilesParams(packed middleware.Parameters) (params BatchGetUserProfilesParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "datasetId",
@@ -33,7 +33,7 @@ func unpackBatchGetViewerProfilesParams(packed middleware.Parameters) (params Ba
 	return params
 }
 
-func decodeBatchGetViewerProfilesParams(args [1]string, argsEscaped bool, r *http.Request) (params BatchGetViewerProfilesParams, _ error) {
+func decodeBatchGetUserProfilesParams(args [1]string, argsEscaped bool, r *http.Request) (params BatchGetUserProfilesParams, _ error) {
 	// Decode path: datasetId.
 	if err := func() error {
 		param := args[0]
@@ -207,6 +207,147 @@ func decodeBatchSyncItemsParams(args [1]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ClearUserFollowingParams is parameters of clear-user-following operation.
+type ClearUserFollowingParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
+}
+
+func unpackClearUserFollowingParams(packed middleware.Parameters) (params ClearUserFollowingParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "userId",
+			In:   "path",
+		}
+		params.UserId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeClearUserFollowingParams(args [2]string, argsEscaped bool, r *http.Request) (params ClearUserFollowingParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: userId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "userId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.UserId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     200,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.UserId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -483,15 +624,16 @@ func decodeDeleteItemParams(args [2]string, argsEscaped bool, r *http.Request) (
 	return params, nil
 }
 
-// DeleteViewerParams is parameters of delete-viewer operation.
-type DeleteViewerParams struct {
+// DeleteUserParams is parameters of delete-user operation.
+type DeleteUserParams struct {
 	// Dataset UUID.
 	DatasetId uuid.UUID
-	// Application-scoped viewer identifier (URL-encoded; must not contain raw `/`).
-	ViewerId string
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
 }
 
-func unpackDeleteViewerParams(packed middleware.Parameters) (params DeleteViewerParams) {
+func unpackDeleteUserParams(packed middleware.Parameters) (params DeleteUserParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "datasetId",
@@ -501,15 +643,15 @@ func unpackDeleteViewerParams(packed middleware.Parameters) (params DeleteViewer
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 		}
-		params.ViewerId = packed[key].(string)
+		params.UserId = packed[key].(string)
 	}
 	return params
 }
 
-func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteViewerParams, _ error) {
+func decodeDeleteUserParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteUserParams, _ error) {
 	// Decode path: datasetId.
 	if err := func() error {
 		param := args[0]
@@ -555,7 +697,7 @@ func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request)
 			Err:  err,
 		}
 	}
-	// Decode path: viewerId.
+	// Decode path: userId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -567,7 +709,7 @@ func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request)
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "viewerId",
+				Param:   "userId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -584,7 +726,7 @@ func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 
-				params.ViewerId = c
+				params.UserId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -602,7 +744,7 @@ func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request)
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.ViewerId)); err != nil {
+				}).Validate(string(params.UserId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -615,7 +757,7 @@ func decodeDeleteViewerParams(args [2]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1657,19 +1799,302 @@ func decodeGetTrendingParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
-// GetViewerProfileParams is parameters of get-viewer-profile operation.
-type GetViewerProfileParams struct {
+// GetUserFollowingParams is parameters of get-user-following operation.
+type GetUserFollowingParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
+}
+
+func unpackGetUserFollowingParams(packed middleware.Parameters) (params GetUserFollowingParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "userId",
+			In:   "path",
+		}
+		params.UserId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetUserFollowingParams(args [2]string, argsEscaped bool, r *http.Request) (params GetUserFollowingParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: userId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "userId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.UserId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     200,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.UserId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "userId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetUserPreferencesParams is parameters of get-user-preferences operation.
+type GetUserPreferencesParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
+}
+
+func unpackGetUserPreferencesParams(packed middleware.Parameters) (params GetUserPreferencesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "userId",
+			In:   "path",
+		}
+		params.UserId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetUserPreferencesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetUserPreferencesParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: userId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "userId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.UserId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     200,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.UserId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "userId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetUserProfileParams is parameters of get-user-profile operation.
+type GetUserProfileParams struct {
 	// Lookback window (`7d`, `30d`, or `90d`). Defaults to `30d`.
 	Window OptProfileWindow `json:",omitempty,omitzero"`
 	// Maximum number of entries per affinity list (`topics`, `tags`, `authors`). Defaults to 20 (1-50).
 	Limit OptInt64 `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
-	// Application-scoped viewer identifier (URL-encoded; must not contain raw `/`).
-	ViewerId string
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
 }
 
-func unpackGetViewerProfileParams(packed middleware.Parameters) (params GetViewerProfileParams) {
+func unpackGetUserProfileParams(packed middleware.Parameters) (params GetUserProfileParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "window",
@@ -1697,15 +2122,15 @@ func unpackGetViewerProfileParams(packed middleware.Parameters) (params GetViewe
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 		}
-		params.ViewerId = packed[key].(string)
+		params.UserId = packed[key].(string)
 	}
 	return params
 }
 
-func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Request) (params GetViewerProfileParams, _ error) {
+func decodeGetUserProfileParams(args [2]string, argsEscaped bool, r *http.Request) (params GetUserProfileParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode query: window.
 	if err := func() error {
@@ -1874,7 +2299,7 @@ func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Requ
 			Err:  err,
 		}
 	}
-	// Decode path: viewerId.
+	// Decode path: userId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -1886,7 +2311,7 @@ func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Requ
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "viewerId",
+				Param:   "userId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -1903,7 +2328,7 @@ func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 
-				params.ViewerId = c
+				params.UserId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -1921,7 +2346,7 @@ func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Requ
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.ViewerId)); err != nil {
+				}).Validate(string(params.UserId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -1934,7 +2359,7 @@ func decodeGetViewerProfileParams(args [2]string, argsEscaped bool, r *http.Requ
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -2803,19 +3228,20 @@ func decodeListSimilarItemsParams(args [2]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
-// ListSimilarViewersParams is parameters of list-similar-viewers operation.
-type ListSimilarViewersParams struct {
-	// Maximum number of similar viewers to return (1-50). Defaults to 20.
+// ListSimilarUsersParams is parameters of list-similar-users operation.
+type ListSimilarUsersParams struct {
+	// Maximum number of similar users to return (1-50). Defaults to 20.
 	Limit OptInt64 `json:",omitempty,omitzero"`
 	// Optional minimum normalized similarity score in `[0, 1]`. Defaults to 0.
 	MinScore OptFloat64 `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
-	// Application-scoped viewer identifier (URL-encoded; must not contain raw `/`).
-	ViewerId string
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
 }
 
-func unpackListSimilarViewersParams(packed middleware.Parameters) (params ListSimilarViewersParams) {
+func unpackListSimilarUsersParams(packed middleware.Parameters) (params ListSimilarUsersParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "limit",
@@ -2843,15 +3269,15 @@ func unpackListSimilarViewersParams(packed middleware.Parameters) (params ListSi
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 		}
-		params.ViewerId = packed[key].(string)
+		params.UserId = packed[key].(string)
 	}
 	return params
 }
 
-func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Request) (params ListSimilarViewersParams, _ error) {
+func decodeListSimilarUsersParams(args [2]string, argsEscaped bool, r *http.Request) (params ListSimilarUsersParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode query: limit.
 	if err := func() error {
@@ -3030,7 +3456,7 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode path: viewerId.
+	// Decode path: userId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -3042,7 +3468,7 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "viewerId",
+				Param:   "userId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -3059,7 +3485,7 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 					return err
 				}
 
-				params.ViewerId = c
+				params.UserId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -3077,7 +3503,7 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.ViewerId)); err != nil {
+				}).Validate(string(params.UserId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -3090,7 +3516,7 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -3098,8 +3524,8 @@ func decodeListSimilarViewersParams(args [2]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
-// ListViewerInteractionsParams is parameters of list-viewer-interactions operation.
-type ListViewerInteractionsParams struct {
+// ListUserInteractionsParams is parameters of list-user-interactions operation.
+type ListUserInteractionsParams struct {
 	// Lookback window (`7d`, `30d`, or `90d`). Defaults to `30d`.
 	Window OptProfileWindow `json:",omitempty,omitzero"`
 	// Optional interaction type filter.
@@ -3112,11 +3538,12 @@ type ListViewerInteractionsParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
-	// Application-scoped viewer identifier (URL-encoded; must not contain raw `/`).
-	ViewerId string
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
 }
 
-func unpackListViewerInteractionsParams(packed middleware.Parameters) (params ListViewerInteractionsParams) {
+func unpackListUserInteractionsParams(packed middleware.Parameters) (params ListUserInteractionsParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "window",
@@ -3171,15 +3598,15 @@ func unpackListViewerInteractionsParams(packed middleware.Parameters) (params Li
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 		}
-		params.ViewerId = packed[key].(string)
+		params.UserId = packed[key].(string)
 	}
 	return params
 }
 
-func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *http.Request) (params ListViewerInteractionsParams, _ error) {
+func decodeListUserInteractionsParams(args [2]string, argsEscaped bool, r *http.Request) (params ListUserInteractionsParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode query: window.
 	if err := func() error {
@@ -3540,7 +3967,7 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
-	// Decode path: viewerId.
+	// Decode path: userId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -3552,7 +3979,7 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "viewerId",
+				Param:   "userId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -3569,7 +3996,7 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 					return err
 				}
 
-				params.ViewerId = c
+				params.UserId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -3587,7 +4014,7 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.ViewerId)); err != nil {
+				}).Validate(string(params.UserId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -3600,7 +4027,7 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -3608,14 +4035,14 @@ func decodeListViewerInteractionsParams(args [2]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// ListViewersParams is parameters of list-viewers operation.
-type ListViewersParams struct {
+// ListUsersParams is parameters of list-users operation.
+type ListUsersParams struct {
 	// Lookback window (`7d`, `30d`, or `90d`). Defaults to `30d`.
 	Window OptProfileWindow `json:",omitempty,omitzero"`
-	// Optional case-insensitive substring filter applied to `viewer_id`.
+	// Optional case-insensitive substring filter applied to `user_id`.
 	Search OptString `json:",omitempty,omitzero"`
 	// Sort order (`last_active`, `events`, or `likes`). Defaults to `last_active`.
-	Sort OptViewerListSort `json:",omitempty,omitzero"`
+	Sort OptUserListSort `json:",omitempty,omitzero"`
 	// 1-based page number. Defaults to 1.
 	Page OptInt64 `json:",omitempty,omitzero"`
 	// Items per page. Defaults to 50; at most 200.
@@ -3624,7 +4051,7 @@ type ListViewersParams struct {
 	DatasetId uuid.UUID
 }
 
-func unpackListViewersParams(packed middleware.Parameters) (params ListViewersParams) {
+func unpackListUsersParams(packed middleware.Parameters) (params ListUsersParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "window",
@@ -3649,7 +4076,7 @@ func unpackListViewersParams(packed middleware.Parameters) (params ListViewersPa
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Sort = v.(OptViewerListSort)
+			params.Sort = v.(OptUserListSort)
 		}
 	}
 	{
@@ -3680,7 +4107,7 @@ func unpackListViewersParams(packed middleware.Parameters) (params ListViewersPa
 	return params
 }
 
-func decodeListViewersParams(args [1]string, argsEscaped bool, r *http.Request) (params ListViewersParams, _ error) {
+func decodeListUsersParams(args [1]string, argsEscaped bool, r *http.Request) (params ListUsersParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode query: window.
 	if err := func() error {
@@ -3816,7 +4243,7 @@ func decodeListViewersParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotSortVal ViewerListSort
+				var paramsDotSortVal UserListSort
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3828,7 +4255,7 @@ func decodeListViewersParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotSortVal = ViewerListSort(c)
+					paramsDotSortVal = UserListSort(c)
 					return nil
 				}(); err != nil {
 					return err
@@ -4045,6 +4472,213 @@ func decodeListViewersParams(args [1]string, argsEscaped bool, r *http.Request) 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// MergeUsersParams is parameters of merge-users operation.
+type MergeUsersParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+}
+
+func unpackMergeUsersParams(packed middleware.Parameters) (params MergeUsersParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeMergeUsersParams(args [1]string, argsEscaped bool, r *http.Request) (params MergeUsersParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PatchUserFollowingParams is parameters of patch-user-following operation.
+type PatchUserFollowingParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
+}
+
+func unpackPatchUserFollowingParams(packed middleware.Parameters) (params PatchUserFollowingParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "userId",
+			In:   "path",
+		}
+		params.UserId = packed[key].(string)
+	}
+	return params
+}
+
+func decodePatchUserFollowingParams(args [2]string, argsEscaped bool, r *http.Request) (params PatchUserFollowingParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: userId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "userId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.UserId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     200,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.UserId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}
@@ -4658,15 +5292,16 @@ func decodeRecordFeedbackParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
-// SetViewerPreferencesParams is parameters of set-viewer-preferences operation.
-type SetViewerPreferencesParams struct {
+// SetUserFollowingParams is parameters of set-user-following operation.
+type SetUserFollowingParams struct {
 	// Dataset UUID.
 	DatasetId uuid.UUID
-	// Application-scoped viewer identifier (URL-encoded; must not contain raw `/`).
-	ViewerId string
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
 }
 
-func unpackSetViewerPreferencesParams(packed middleware.Parameters) (params SetViewerPreferencesParams) {
+func unpackSetUserFollowingParams(packed middleware.Parameters) (params SetUserFollowingParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "datasetId",
@@ -4676,15 +5311,15 @@ func unpackSetViewerPreferencesParams(packed middleware.Parameters) (params SetV
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "viewerId",
+			Name: "userId",
 			In:   "path",
 		}
-		params.ViewerId = packed[key].(string)
+		params.UserId = packed[key].(string)
 	}
 	return params
 }
 
-func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.Request) (params SetViewerPreferencesParams, _ error) {
+func decodeSetUserFollowingParams(args [2]string, argsEscaped bool, r *http.Request) (params SetUserFollowingParams, _ error) {
 	// Decode path: datasetId.
 	if err := func() error {
 		param := args[0]
@@ -4730,7 +5365,7 @@ func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.
 			Err:  err,
 		}
 	}
-	// Decode path: viewerId.
+	// Decode path: userId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -4742,7 +5377,7 @@ func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "viewerId",
+				Param:   "userId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -4759,7 +5394,7 @@ func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.
 					return err
 				}
 
-				params.ViewerId = c
+				params.UserId = c
 				return nil
 			}(); err != nil {
 				return err
@@ -4777,7 +5412,7 @@ func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.ViewerId)); err != nil {
+				}).Validate(string(params.UserId)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -4790,7 +5425,148 @@ func decodeSetViewerPreferencesParams(args [2]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "viewerId",
+			Name: "userId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SetUserPreferencesParams is parameters of set-user-preferences operation.
+type SetUserPreferencesParams struct {
+	// Dataset UUID.
+	DatasetId uuid.UUID
+	// Application-scoped user identifier (authenticated user ID, or an anonymous cookie/device/session ID;
+	// URL-encoded, must not contain raw `/`).
+	UserId string
+}
+
+func unpackSetUserPreferencesParams(packed middleware.Parameters) (params SetUserPreferencesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "datasetId",
+			In:   "path",
+		}
+		params.DatasetId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "userId",
+			In:   "path",
+		}
+		params.UserId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSetUserPreferencesParams(args [2]string, argsEscaped bool, r *http.Request) (params SetUserPreferencesParams, _ error) {
+	// Decode path: datasetId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "datasetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatasetId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "datasetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: userId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "userId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.UserId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     1,
+					MinLengthSet:  true,
+					MaxLength:     200,
+					MaxLengthSet:  true,
+					Email:         false,
+					Hostname:      false,
+					Regex:         nil,
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.UserId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "userId",
 			In:   "path",
 			Err:  err,
 		}

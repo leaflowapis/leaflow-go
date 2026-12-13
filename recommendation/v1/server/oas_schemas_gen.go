@@ -62,40 +62,40 @@ func (s *AuthorAffinity) SetLastInteractedAt(val time.Time) {
 	s.LastInteractedAt = val
 }
 
-// Ref: #/components/schemas/BatchGetViewerProfilesRequest
-type BatchGetViewerProfilesRequest struct {
-	ViewerIds []string         `json:"viewer_ids"`
-	Window    OptProfileWindow `json:"window"`
-	Limit     OptInt64         `json:"limit"`
+// Ref: #/components/schemas/BatchGetUserProfilesRequest
+type BatchGetUserProfilesRequest struct {
+	UserIds []string         `json:"user_ids"`
+	Window  OptProfileWindow `json:"window"`
+	Limit   OptInt64         `json:"limit"`
 }
 
-// GetViewerIds returns the value of ViewerIds.
-func (s *BatchGetViewerProfilesRequest) GetViewerIds() []string {
-	return s.ViewerIds
+// GetUserIds returns the value of UserIds.
+func (s *BatchGetUserProfilesRequest) GetUserIds() []string {
+	return s.UserIds
 }
 
 // GetWindow returns the value of Window.
-func (s *BatchGetViewerProfilesRequest) GetWindow() OptProfileWindow {
+func (s *BatchGetUserProfilesRequest) GetWindow() OptProfileWindow {
 	return s.Window
 }
 
 // GetLimit returns the value of Limit.
-func (s *BatchGetViewerProfilesRequest) GetLimit() OptInt64 {
+func (s *BatchGetUserProfilesRequest) GetLimit() OptInt64 {
 	return s.Limit
 }
 
-// SetViewerIds sets the value of ViewerIds.
-func (s *BatchGetViewerProfilesRequest) SetViewerIds(val []string) {
-	s.ViewerIds = val
+// SetUserIds sets the value of UserIds.
+func (s *BatchGetUserProfilesRequest) SetUserIds(val []string) {
+	s.UserIds = val
 }
 
 // SetWindow sets the value of Window.
-func (s *BatchGetViewerProfilesRequest) SetWindow(val OptProfileWindow) {
+func (s *BatchGetUserProfilesRequest) SetWindow(val OptProfileWindow) {
 	s.Window = val
 }
 
 // SetLimit sets the value of Limit.
-func (s *BatchGetViewerProfilesRequest) SetLimit(val OptInt64) {
+func (s *BatchGetUserProfilesRequest) SetLimit(val OptInt64) {
 	s.Limit = val
 }
 
@@ -119,8 +119,9 @@ func (s *BatchRecordFeedbackRequest) SetEvents(val []FeedbackRequest) {
 
 // Ref: #/components/schemas/BatchSyncItemEntry
 type BatchSyncItemEntry struct {
-	ItemID   string `json:"item_id"`
-	AuthorID string `json:"author_id"`
+	ItemID string `json:"item_id"`
+	// Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
+	AuthorID OptString `json:"author_id"`
 	// Optional display title.
 	Title OptString `json:"title"`
 	// Optional canonical http(s) URL.
@@ -141,7 +142,7 @@ func (s *BatchSyncItemEntry) GetItemID() string {
 }
 
 // GetAuthorID returns the value of AuthorID.
-func (s *BatchSyncItemEntry) GetAuthorID() string {
+func (s *BatchSyncItemEntry) GetAuthorID() OptString {
 	return s.AuthorID
 }
 
@@ -191,7 +192,7 @@ func (s *BatchSyncItemEntry) SetItemID(val string) {
 }
 
 // SetAuthorID sets the value of AuthorID.
-func (s *BatchSyncItemEntry) SetAuthorID(val string) {
+func (s *BatchSyncItemEntry) SetAuthorID(val OptString) {
 	s.AuthorID = val
 }
 
@@ -277,6 +278,9 @@ func (s *BearerAuth) SetToken(val string) {
 func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
 }
+
+// ClearUserFollowingNoContent is response for ClearUserFollowing operation.
+type ClearUserFollowingNoContent struct{}
 
 // Ref: #/components/schemas/CreateDatasetRequest
 type CreateDatasetRequest struct {
@@ -456,16 +460,16 @@ func (s *Dashboard) SetDatasets(val []DatasetStatus) {
 
 // Ref: #/components/schemas/DashboardMetrics
 type DashboardMetrics struct {
-	Served        int64    `json:"served"`
-	Impressions   int64    `json:"impressions"`
-	Clicks        OptInt64 `json:"clicks"`
-	Likes         int64    `json:"likes"`
-	Unlikes       int64    `json:"unlikes"`
-	Bookmarks     OptInt64 `json:"bookmarks"`
-	Shares        OptInt64 `json:"shares"`
-	Skips         int64    `json:"skips"`
-	Hides         int64    `json:"hides"`
-	UniqueViewers int64    `json:"unique_viewers"`
+	Served      int64    `json:"served"`
+	Impressions int64    `json:"impressions"`
+	Clicks      OptInt64 `json:"clicks"`
+	Likes       int64    `json:"likes"`
+	Unlikes     int64    `json:"unlikes"`
+	Bookmarks   OptInt64 `json:"bookmarks"`
+	Shares      OptInt64 `json:"shares"`
+	Skips       int64    `json:"skips"`
+	Hides       int64    `json:"hides"`
+	UniqueUsers int64    `json:"unique_users"`
 	// Ratio of clicks to impressions (0 when impressions is 0).
 	Ctr OptFloat64 `json:"ctr"`
 	// Ratio of likes to impressions (0 when impressions is 0).
@@ -519,9 +523,9 @@ func (s *DashboardMetrics) GetHides() int64 {
 	return s.Hides
 }
 
-// GetUniqueViewers returns the value of UniqueViewers.
-func (s *DashboardMetrics) GetUniqueViewers() int64 {
-	return s.UniqueViewers
+// GetUniqueUsers returns the value of UniqueUsers.
+func (s *DashboardMetrics) GetUniqueUsers() int64 {
+	return s.UniqueUsers
 }
 
 // GetCtr returns the value of Ctr.
@@ -584,9 +588,9 @@ func (s *DashboardMetrics) SetHides(val int64) {
 	s.Hides = val
 }
 
-// SetUniqueViewers sets the value of UniqueViewers.
-func (s *DashboardMetrics) SetUniqueViewers(val int64) {
-	s.UniqueViewers = val
+// SetUniqueUsers sets the value of UniqueUsers.
+func (s *DashboardMetrics) SetUniqueUsers(val int64) {
+	s.UniqueUsers = val
 }
 
 // SetCtr sets the value of Ctr.
@@ -1110,8 +1114,8 @@ func (s *DeleteEnablementResponse) SetCancellationID(val NilUUID) {
 // DeleteItemNoContent is response for DeleteItem operation.
 type DeleteItemNoContent struct{}
 
-// DeleteViewerNoContent is response for DeleteViewer operation.
-type DeleteViewerNoContent struct{}
+// DeleteUserNoContent is response for DeleteUser operation.
+type DeleteUserNoContent struct{}
 
 // Ref: #/components/schemas/Enablement
 type Enablement struct {
@@ -1553,11 +1557,56 @@ func (s *FeedItem) SetAttributionToken(val string) {
 	s.AttributionToken = val
 }
 
+// Ref: #/components/schemas/FeedOrder
+type FeedOrder string
+
+const (
+	FeedOrderRecommended FeedOrder = "recommended"
+	FeedOrderLatest      FeedOrder = "latest"
+)
+
+// AllValues returns all FeedOrder values.
+func (FeedOrder) AllValues() []FeedOrder {
+	return []FeedOrder{
+		FeedOrderRecommended,
+		FeedOrderLatest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FeedOrder) MarshalText() ([]byte, error) {
+	switch s {
+	case FeedOrderRecommended:
+		return []byte(s), nil
+	case FeedOrderLatest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FeedOrder) UnmarshalText(data []byte) error {
+	switch FeedOrder(data) {
+	case FeedOrderRecommended:
+		*s = FeedOrderRecommended
+		return nil
+	case FeedOrderLatest:
+		*s = FeedOrderLatest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/FeedPage
 type FeedPage struct {
 	RequestID string     `json:"request_id"`
 	Policy    string     `json:"policy"`
 	Items     []FeedItem `json:"items"`
+	// Opaque cursor for fetching the next chronological page. Present only when `order` is `latest` and
+	// more items may be available.
+	NextCursor OptNilString `json:"next_cursor"`
 }
 
 // GetRequestID returns the value of RequestID.
@@ -1575,6 +1624,11 @@ func (s *FeedPage) GetItems() []FeedItem {
 	return s.Items
 }
 
+// GetNextCursor returns the value of NextCursor.
+func (s *FeedPage) GetNextCursor() OptNilString {
+	return s.NextCursor
+}
+
 // SetRequestID sets the value of RequestID.
 func (s *FeedPage) SetRequestID(val string) {
 	s.RequestID = val
@@ -1590,12 +1644,25 @@ func (s *FeedPage) SetItems(val []FeedItem) {
 	s.Items = val
 }
 
+// SetNextCursor sets the value of NextCursor.
+func (s *FeedPage) SetNextCursor(val OptNilString) {
+	s.NextCursor = val
+}
+
 // Ref: #/components/schemas/FeedRequest
 type FeedRequest struct {
-	ViewerID  string    `json:"viewer_id"`
+	// Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset.
+	// Pair with `POST /users:merge` to transfer anonymous state on sign-in.
+	UserID string `json:"user_id"`
+	// Caller session identifier for pagination deduplication (`recommended`) and attribution analytics.
 	SessionID string    `json:"session_id"`
 	Scene     FeedScene `json:"scene"`
-	Limit     int64     `json:"limit"`
+	// Ranking strategy. Defaults to `recommended`. `latest` returns a strictly chronological stream with
+	// cursor pagination and is supported for `home` and `following` scenes.
+	Order OptFeedOrder `json:"order"`
+	Limit int64        `json:"limit"`
+	// Opaque pagination cursor returned by the previous response. Only valid when `order` is `latest`.
+	Cursor OptString `json:"cursor"`
 	// Required when `scene` is `next`; must be omitted otherwise.
 	CurrentItemID OptString `json:"current_item_id"`
 	// Optional single-topic include filter. Mutually exclusive with `topics`.
@@ -1611,14 +1678,18 @@ type FeedRequest struct {
 	// Optional item IDs to exclude from this response without recording impressions.
 	ExcludeItemIds []string `json:"exclude_item_ids"`
 	// Optional UTC freshness floor; only items published at or after this timestamp are returned.
-	PublishedAfter     OptDateTime `json:"published_after"`
-	FollowingAuthorIds []string    `json:"following_author_ids"`
-	BlockedAuthorIds   []string    `json:"blocked_author_ids"`
+	PublishedAfter OptDateTime `json:"published_after"`
+	// Optional inline followed author IDs. Mutually exclusive with `following`.
+	FollowingAuthorIds []string `json:"following_author_ids"`
+	// Optional per-request subscription set overriding stored user following entries for this request.
+	// Mutually exclusive with `following_author_ids`.
+	Following        OptFollowingSet `json:"following"`
+	BlockedAuthorIds []string        `json:"blocked_author_ids"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *FeedRequest) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *FeedRequest) GetUserID() string {
+	return s.UserID
 }
 
 // GetSessionID returns the value of SessionID.
@@ -1631,9 +1702,19 @@ func (s *FeedRequest) GetScene() FeedScene {
 	return s.Scene
 }
 
+// GetOrder returns the value of Order.
+func (s *FeedRequest) GetOrder() OptFeedOrder {
+	return s.Order
+}
+
 // GetLimit returns the value of Limit.
 func (s *FeedRequest) GetLimit() int64 {
 	return s.Limit
+}
+
+// GetCursor returns the value of Cursor.
+func (s *FeedRequest) GetCursor() OptString {
+	return s.Cursor
 }
 
 // GetCurrentItemID returns the value of CurrentItemID.
@@ -1681,14 +1762,19 @@ func (s *FeedRequest) GetFollowingAuthorIds() []string {
 	return s.FollowingAuthorIds
 }
 
+// GetFollowing returns the value of Following.
+func (s *FeedRequest) GetFollowing() OptFollowingSet {
+	return s.Following
+}
+
 // GetBlockedAuthorIds returns the value of BlockedAuthorIds.
 func (s *FeedRequest) GetBlockedAuthorIds() []string {
 	return s.BlockedAuthorIds
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *FeedRequest) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *FeedRequest) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetSessionID sets the value of SessionID.
@@ -1701,9 +1787,19 @@ func (s *FeedRequest) SetScene(val FeedScene) {
 	s.Scene = val
 }
 
+// SetOrder sets the value of Order.
+func (s *FeedRequest) SetOrder(val OptFeedOrder) {
+	s.Order = val
+}
+
 // SetLimit sets the value of Limit.
 func (s *FeedRequest) SetLimit(val int64) {
 	s.Limit = val
+}
+
+// SetCursor sets the value of Cursor.
+func (s *FeedRequest) SetCursor(val OptString) {
+	s.Cursor = val
 }
 
 // SetCurrentItemID sets the value of CurrentItemID.
@@ -1751,6 +1847,11 @@ func (s *FeedRequest) SetFollowingAuthorIds(val []string) {
 	s.FollowingAuthorIds = val
 }
 
+// SetFollowing sets the value of Following.
+func (s *FeedRequest) SetFollowing(val OptFollowingSet) {
+	s.Following = val
+}
+
 // SetBlockedAuthorIds sets the value of BlockedAuthorIds.
 func (s *FeedRequest) SetBlockedAuthorIds(val []string) {
 	s.BlockedAuthorIds = val
@@ -1760,15 +1861,17 @@ func (s *FeedRequest) SetBlockedAuthorIds(val []string) {
 type FeedScene string
 
 const (
-	FeedSceneHome FeedScene = "home"
-	FeedSceneNext FeedScene = "next"
-	FeedSceneHot  FeedScene = "hot"
+	FeedSceneHome      FeedScene = "home"
+	FeedSceneFollowing FeedScene = "following"
+	FeedSceneNext      FeedScene = "next"
+	FeedSceneHot       FeedScene = "hot"
 )
 
 // AllValues returns all FeedScene values.
 func (FeedScene) AllValues() []FeedScene {
 	return []FeedScene{
 		FeedSceneHome,
+		FeedSceneFollowing,
 		FeedSceneNext,
 		FeedSceneHot,
 	}
@@ -1778,6 +1881,8 @@ func (FeedScene) AllValues() []FeedScene {
 func (s FeedScene) MarshalText() ([]byte, error) {
 	switch s {
 	case FeedSceneHome:
+		return []byte(s), nil
+	case FeedSceneFollowing:
 		return []byte(s), nil
 	case FeedSceneNext:
 		return []byte(s), nil
@@ -1794,6 +1899,9 @@ func (s *FeedScene) UnmarshalText(data []byte) error {
 	case FeedSceneHome:
 		*s = FeedSceneHome
 		return nil
+	case FeedSceneFollowing:
+		*s = FeedSceneFollowing
+		return nil
 	case FeedSceneNext:
 		*s = FeedSceneNext
 		return nil
@@ -1808,18 +1916,19 @@ func (s *FeedScene) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/FeedbackRequest
 type FeedbackRequest struct {
 	// Caller-supplied unique event identifier within the dataset.
-	ID       string       `json:"id"`
-	ViewerID string       `json:"viewer_id"`
-	ItemID   string       `json:"item_id"`
-	Type     FeedbackType `json:"type"`
-	// Optional viewer session identifier for organic interactions outside a feed. When `attribution_token`
+	ID string `json:"id"`
+	// Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset.
+	UserID string       `json:"user_id"`
+	ItemID string       `json:"item_id"`
+	Type   FeedbackType `json:"type"`
+	// Optional user session identifier for organic interactions outside a feed. When `attribution_token`
 	// is supplied, the feed session is inherited automatically.
 	SessionID OptString `json:"session_id"`
 	// Opaque token returned by `recommend` or `rank-items`. Omit for organic interactions outside a feed.
 	AttributionToken OptString `json:"attribution_token"`
 	// Required and strictly increasing for `like` and `unlike`; optional for other stateful types.
 	Revision OptInt64 `json:"revision"`
-	// Optional viewer dwell duration in milliseconds; accepted for `impression`, `click`, and `complete`.
+	// Optional user dwell duration in milliseconds; accepted for `impression`, `click`, and `complete`.
 	DwellMs OptInt32 `json:"dwell_ms"`
 	// Optional UTC timestamp when the interaction occurred (defaults to server receive time; up to 90 days
 	// in the past).
@@ -1831,9 +1940,9 @@ func (s *FeedbackRequest) GetID() string {
 	return s.ID
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *FeedbackRequest) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *FeedbackRequest) GetUserID() string {
+	return s.UserID
 }
 
 // GetItemID returns the value of ItemID.
@@ -1876,9 +1985,9 @@ func (s *FeedbackRequest) SetID(val string) {
 	s.ID = val
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *FeedbackRequest) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *FeedbackRequest) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetItemID sets the value of ItemID.
@@ -2056,9 +2165,47 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
+// Ref: #/components/schemas/FollowingSet
+type FollowingSet struct {
+	AuthorIds []string `json:"author_ids"`
+	Topics    []string `json:"topics"`
+	Tags      []string `json:"tags"`
+}
+
+// GetAuthorIds returns the value of AuthorIds.
+func (s *FollowingSet) GetAuthorIds() []string {
+	return s.AuthorIds
+}
+
+// GetTopics returns the value of Topics.
+func (s *FollowingSet) GetTopics() []string {
+	return s.Topics
+}
+
+// GetTags returns the value of Tags.
+func (s *FollowingSet) GetTags() []string {
+	return s.Tags
+}
+
+// SetAuthorIds sets the value of AuthorIds.
+func (s *FollowingSet) SetAuthorIds(val []string) {
+	s.AuthorIds = val
+}
+
+// SetTopics sets the value of Topics.
+func (s *FollowingSet) SetTopics(val []string) {
+	s.Topics = val
+}
+
+// SetTags sets the value of Tags.
+func (s *FollowingSet) SetTags(val []string) {
+	s.Tags = val
+}
+
 // Ref: #/components/schemas/Item
 type Item struct {
-	ItemID      string    `json:"item_id"`
+	ItemID string `json:"item_id"`
+	// Optional content creator, publisher, or owner identifier (empty string when unattributed).
 	AuthorID    string    `json:"author_id"`
 	Title       string    `json:"title"`
 	URL         string    `json:"url"`
@@ -2407,22 +2554,22 @@ func (s *ItemSortField) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ItemStats
 type ItemStats struct {
-	ItemID        string      `json:"item_id"`
-	Window        StatsWindow `json:"window"`
-	WindowStart   time.Time   `json:"window_start"`
-	WindowEnd     time.Time   `json:"window_end"`
-	GeneratedAt   time.Time   `json:"generated_at"`
-	Impressions   int64       `json:"impressions"`
-	Clicks        int64       `json:"clicks"`
-	Likes         int64       `json:"likes"`
-	Unlikes       int64       `json:"unlikes"`
-	Bookmarks     int64       `json:"bookmarks"`
-	Shares        int64       `json:"shares"`
-	Comments      int64       `json:"comments"`
-	Completes     int64       `json:"completes"`
-	Skips         int64       `json:"skips"`
-	Hides         int64       `json:"hides"`
-	UniqueViewers int64       `json:"unique_viewers"`
+	ItemID      string      `json:"item_id"`
+	Window      StatsWindow `json:"window"`
+	WindowStart time.Time   `json:"window_start"`
+	WindowEnd   time.Time   `json:"window_end"`
+	GeneratedAt time.Time   `json:"generated_at"`
+	Impressions int64       `json:"impressions"`
+	Clicks      int64       `json:"clicks"`
+	Likes       int64       `json:"likes"`
+	Unlikes     int64       `json:"unlikes"`
+	Bookmarks   int64       `json:"bookmarks"`
+	Shares      int64       `json:"shares"`
+	Comments    int64       `json:"comments"`
+	Completes   int64       `json:"completes"`
+	Skips       int64       `json:"skips"`
+	Hides       int64       `json:"hides"`
+	UniqueUsers int64       `json:"unique_users"`
 	// Ratio of clicks to impressions (0 when impressions is 0).
 	Ctr float64 `json:"ctr"`
 	// Ratio of positive engagements (`clicks + likes + bookmarks + shares + comments + completes`) to
@@ -2513,9 +2660,9 @@ func (s *ItemStats) GetHides() int64 {
 	return s.Hides
 }
 
-// GetUniqueViewers returns the value of UniqueViewers.
-func (s *ItemStats) GetUniqueViewers() int64 {
-	return s.UniqueViewers
+// GetUniqueUsers returns the value of UniqueUsers.
+func (s *ItemStats) GetUniqueUsers() int64 {
+	return s.UniqueUsers
 }
 
 // GetCtr returns the value of Ctr.
@@ -2623,9 +2770,9 @@ func (s *ItemStats) SetHides(val int64) {
 	s.Hides = val
 }
 
-// SetUniqueViewers sets the value of UniqueViewers.
-func (s *ItemStats) SetUniqueViewers(val int64) {
-	s.UniqueViewers = val
+// SetUniqueUsers sets the value of UniqueUsers.
+func (s *ItemStats) SetUniqueUsers(val int64) {
+	s.UniqueUsers = val
 }
 
 // SetCtr sets the value of Ctr.
@@ -2656,6 +2803,95 @@ func (s *ItemStats) SetPreviousReaders24h(val int64) {
 // SetVelocity sets the value of Velocity.
 func (s *ItemStats) SetVelocity(val float64) {
 	s.Velocity = val
+}
+
+// Ref: #/components/schemas/MergeUsersRequest
+type MergeUsersRequest struct {
+	// Temporary or anonymous user identifier whose state will be merged and retired.
+	SourceUserID string `json:"source_user_id"`
+	// Permanent destination user identifier receiving the merged state.
+	TargetUserID string `json:"target_user_id"`
+}
+
+// GetSourceUserID returns the value of SourceUserID.
+func (s *MergeUsersRequest) GetSourceUserID() string {
+	return s.SourceUserID
+}
+
+// GetTargetUserID returns the value of TargetUserID.
+func (s *MergeUsersRequest) GetTargetUserID() string {
+	return s.TargetUserID
+}
+
+// SetSourceUserID sets the value of SourceUserID.
+func (s *MergeUsersRequest) SetSourceUserID(val string) {
+	s.SourceUserID = val
+}
+
+// SetTargetUserID sets the value of TargetUserID.
+func (s *MergeUsersRequest) SetTargetUserID(val string) {
+	s.TargetUserID = val
+}
+
+// Ref: #/components/schemas/MergeUsersResponse
+type MergeUsersResponse struct {
+	SourceUserID string `json:"source_user_id"`
+	TargetUserID string `json:"target_user_id"`
+	// Number of durable item interaction states merged from source to target.
+	MergedItemStates int64 `json:"merged_item_states"`
+	// Number of following entries merged from source to target.
+	MergedFollows int64     `json:"merged_follows"`
+	MergedAt      time.Time `json:"merged_at"`
+}
+
+// GetSourceUserID returns the value of SourceUserID.
+func (s *MergeUsersResponse) GetSourceUserID() string {
+	return s.SourceUserID
+}
+
+// GetTargetUserID returns the value of TargetUserID.
+func (s *MergeUsersResponse) GetTargetUserID() string {
+	return s.TargetUserID
+}
+
+// GetMergedItemStates returns the value of MergedItemStates.
+func (s *MergeUsersResponse) GetMergedItemStates() int64 {
+	return s.MergedItemStates
+}
+
+// GetMergedFollows returns the value of MergedFollows.
+func (s *MergeUsersResponse) GetMergedFollows() int64 {
+	return s.MergedFollows
+}
+
+// GetMergedAt returns the value of MergedAt.
+func (s *MergeUsersResponse) GetMergedAt() time.Time {
+	return s.MergedAt
+}
+
+// SetSourceUserID sets the value of SourceUserID.
+func (s *MergeUsersResponse) SetSourceUserID(val string) {
+	s.SourceUserID = val
+}
+
+// SetTargetUserID sets the value of TargetUserID.
+func (s *MergeUsersResponse) SetTargetUserID(val string) {
+	s.TargetUserID = val
+}
+
+// SetMergedItemStates sets the value of MergedItemStates.
+func (s *MergeUsersResponse) SetMergedItemStates(val int64) {
+	s.MergedItemStates = val
+}
+
+// SetMergedFollows sets the value of MergedFollows.
+func (s *MergeUsersResponse) SetMergedFollows(val int64) {
+	s.MergedFollows = val
+}
+
+// SetMergedAt sets the value of MergedAt.
+func (s *MergeUsersResponse) SetMergedAt(val time.Time) {
+	s.MergedAt = val
 }
 
 // NewNilDateTime returns new NilDateTime with value set to v.
@@ -2971,6 +3207,52 @@ func (o OptErrorStatusMetadata) Or(d ErrorStatusMetadata) ErrorStatusMetadata {
 	return d
 }
 
+// NewOptFeedOrder returns new OptFeedOrder with value set to v.
+func NewOptFeedOrder(v FeedOrder) OptFeedOrder {
+	return OptFeedOrder{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFeedOrder is optional FeedOrder.
+type OptFeedOrder struct {
+	Value FeedOrder
+	Set   bool
+}
+
+// IsSet returns true if OptFeedOrder was set.
+func (o OptFeedOrder) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFeedOrder) Reset() {
+	var v FeedOrder
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFeedOrder) SetTo(v FeedOrder) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFeedOrder) Get() (v FeedOrder, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFeedOrder) Or(d FeedOrder) FeedOrder {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptFeedbackType returns new OptFeedbackType with value set to v.
 func NewOptFeedbackType(v FeedbackType) OptFeedbackType {
 	return OptFeedbackType{
@@ -3057,6 +3339,52 @@ func (o OptFloat64) Get() (v float64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptFloat64) Or(d float64) float64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFollowingSet returns new OptFollowingSet with value set to v.
+func NewOptFollowingSet(v FollowingSet) OptFollowingSet {
+	return OptFollowingSet{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFollowingSet is optional FollowingSet.
+type OptFollowingSet struct {
+	Value FollowingSet
+	Set   bool
+}
+
+// IsSet returns true if OptFollowingSet was set.
+func (o OptFollowingSet) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFollowingSet) Reset() {
+	var v FollowingSet
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFollowingSet) SetTo(v FollowingSet) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFollowingSet) Get() (v FollowingSet, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFollowingSet) Or(d FollowingSet) FollowingSet {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -3727,38 +4055,38 @@ func (o OptTrendingType) Or(d TrendingType) TrendingType {
 	return d
 }
 
-// NewOptViewerListSort returns new OptViewerListSort with value set to v.
-func NewOptViewerListSort(v ViewerListSort) OptViewerListSort {
-	return OptViewerListSort{
+// NewOptUserListSort returns new OptUserListSort with value set to v.
+func NewOptUserListSort(v UserListSort) OptUserListSort {
+	return OptUserListSort{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptViewerListSort is optional ViewerListSort.
-type OptViewerListSort struct {
-	Value ViewerListSort
+// OptUserListSort is optional UserListSort.
+type OptUserListSort struct {
+	Value UserListSort
 	Set   bool
 }
 
-// IsSet returns true if OptViewerListSort was set.
-func (o OptViewerListSort) IsSet() bool { return o.Set }
+// IsSet returns true if OptUserListSort was set.
+func (o OptUserListSort) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptViewerListSort) Reset() {
-	var v ViewerListSort
+func (o *OptUserListSort) Reset() {
+	var v UserListSort
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptViewerListSort) SetTo(v ViewerListSort) {
+func (o *OptUserListSort) SetTo(v UserListSort) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptViewerListSort) Get() (v ViewerListSort, ok bool) {
+func (o OptUserListSort) Get() (v UserListSort, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -3766,11 +4094,37 @@ func (o OptViewerListSort) Get() (v ViewerListSort, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptViewerListSort) Or(d ViewerListSort) ViewerListSort {
+func (o OptUserListSort) Or(d UserListSort) UserListSort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
+}
+
+// Ref: #/components/schemas/PatchUserFollowingRequest
+type PatchUserFollowingRequest struct {
+	Add    OptFollowingSet `json:"add"`
+	Remove OptFollowingSet `json:"remove"`
+}
+
+// GetAdd returns the value of Add.
+func (s *PatchUserFollowingRequest) GetAdd() OptFollowingSet {
+	return s.Add
+}
+
+// GetRemove returns the value of Remove.
+func (s *PatchUserFollowingRequest) GetRemove() OptFollowingSet {
+	return s.Remove
+}
+
+// SetAdd sets the value of Add.
+func (s *PatchUserFollowingRequest) SetAdd(val OptFollowingSet) {
+	s.Add = val
+}
+
+// SetRemove sets the value of Remove.
+func (s *PatchUserFollowingRequest) SetRemove(val OptFollowingSet) {
+	s.Remove = val
 }
 
 // Whether automatic personalization is warming up on early traffic (`warming`) or active (`ready`).
@@ -3867,21 +4221,26 @@ func (s *ProfileWindow) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/RankRequest
 type RankRequest struct {
-	ViewerID string   `json:"viewer_id"`
-	ItemIds  []string `json:"item_ids"`
+	// Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset.
+	UserID  string   `json:"user_id"`
+	ItemIds []string `json:"item_ids"`
 	// Optional cap on returned items after scoring. Defaults to all eligible candidates.
 	Limit OptInt64 `json:"limit"`
 	// Optional caller session identifier for attribution analytics.
 	SessionID OptString `json:"session_id"`
 	// Optional seed item identifier when reranking detail-page candidates.
-	ContextItemID      OptString `json:"context_item_id"`
-	FollowingAuthorIds []string  `json:"following_author_ids"`
-	BlockedAuthorIds   []string  `json:"blocked_author_ids"`
+	ContextItemID OptString `json:"context_item_id"`
+	// Optional inline followed author IDs. Mutually exclusive with `following`.
+	FollowingAuthorIds []string `json:"following_author_ids"`
+	// Optional per-request subscription set overriding stored user following entries. Mutually exclusive
+	// with `following_author_ids`.
+	Following        OptFollowingSet `json:"following"`
+	BlockedAuthorIds []string        `json:"blocked_author_ids"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *RankRequest) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *RankRequest) GetUserID() string {
+	return s.UserID
 }
 
 // GetItemIds returns the value of ItemIds.
@@ -3909,14 +4268,19 @@ func (s *RankRequest) GetFollowingAuthorIds() []string {
 	return s.FollowingAuthorIds
 }
 
+// GetFollowing returns the value of Following.
+func (s *RankRequest) GetFollowing() OptFollowingSet {
+	return s.Following
+}
+
 // GetBlockedAuthorIds returns the value of BlockedAuthorIds.
 func (s *RankRequest) GetBlockedAuthorIds() []string {
 	return s.BlockedAuthorIds
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *RankRequest) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *RankRequest) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetItemIds sets the value of ItemIds.
@@ -3942,6 +4306,11 @@ func (s *RankRequest) SetContextItemID(val OptString) {
 // SetFollowingAuthorIds sets the value of FollowingAuthorIds.
 func (s *RankRequest) SetFollowingAuthorIds(val []string) {
 	s.FollowingAuthorIds = val
+}
+
+// SetFollowing sets the value of Following.
+func (s *RankRequest) SetFollowing(val OptFollowingSet) {
+	s.Following = val
 }
 
 // SetBlockedAuthorIds sets the value of BlockedAuthorIds.
@@ -4079,52 +4448,63 @@ func (s *ServingPolicy) SetAuthorDiversity(val OptBool) {
 	s.AuthorDiversity = val
 }
 
-// Ref: #/components/schemas/SetViewerPreferencesRequest
-type SetViewerPreferencesRequest struct {
+// Ref: #/components/schemas/SetUserPreferencesRequest
+type SetUserPreferencesRequest struct {
 	PreferredTopics []string `json:"preferred_topics"`
 	PreferredTags   []string `json:"preferred_tags"`
 	BlockedTopics   []string `json:"blocked_topics"`
 	BlockedTags     []string `json:"blocked_tags"`
+	BlockedAuthors  []string `json:"blocked_authors"`
 }
 
 // GetPreferredTopics returns the value of PreferredTopics.
-func (s *SetViewerPreferencesRequest) GetPreferredTopics() []string {
+func (s *SetUserPreferencesRequest) GetPreferredTopics() []string {
 	return s.PreferredTopics
 }
 
 // GetPreferredTags returns the value of PreferredTags.
-func (s *SetViewerPreferencesRequest) GetPreferredTags() []string {
+func (s *SetUserPreferencesRequest) GetPreferredTags() []string {
 	return s.PreferredTags
 }
 
 // GetBlockedTopics returns the value of BlockedTopics.
-func (s *SetViewerPreferencesRequest) GetBlockedTopics() []string {
+func (s *SetUserPreferencesRequest) GetBlockedTopics() []string {
 	return s.BlockedTopics
 }
 
 // GetBlockedTags returns the value of BlockedTags.
-func (s *SetViewerPreferencesRequest) GetBlockedTags() []string {
+func (s *SetUserPreferencesRequest) GetBlockedTags() []string {
 	return s.BlockedTags
 }
 
+// GetBlockedAuthors returns the value of BlockedAuthors.
+func (s *SetUserPreferencesRequest) GetBlockedAuthors() []string {
+	return s.BlockedAuthors
+}
+
 // SetPreferredTopics sets the value of PreferredTopics.
-func (s *SetViewerPreferencesRequest) SetPreferredTopics(val []string) {
+func (s *SetUserPreferencesRequest) SetPreferredTopics(val []string) {
 	s.PreferredTopics = val
 }
 
 // SetPreferredTags sets the value of PreferredTags.
-func (s *SetViewerPreferencesRequest) SetPreferredTags(val []string) {
+func (s *SetUserPreferencesRequest) SetPreferredTags(val []string) {
 	s.PreferredTags = val
 }
 
 // SetBlockedTopics sets the value of BlockedTopics.
-func (s *SetViewerPreferencesRequest) SetBlockedTopics(val []string) {
+func (s *SetUserPreferencesRequest) SetBlockedTopics(val []string) {
 	s.BlockedTopics = val
 }
 
 // SetBlockedTags sets the value of BlockedTags.
-func (s *SetViewerPreferencesRequest) SetBlockedTags(val []string) {
+func (s *SetUserPreferencesRequest) SetBlockedTags(val []string) {
 	s.BlockedTags = val
+}
+
+// SetBlockedAuthors sets the value of BlockedAuthors.
+func (s *SetUserPreferencesRequest) SetBlockedAuthors(val []string) {
+	s.BlockedAuthors = val
 }
 
 // Ref: #/components/schemas/SimilarItem
@@ -4268,67 +4648,67 @@ func (s *SimilarItemList) SetItems(val []SimilarItem) {
 	s.Items = val
 }
 
-// Ref: #/components/schemas/SimilarViewer
-type SimilarViewer struct {
-	ViewerID string `json:"viewer_id"`
+// Ref: #/components/schemas/SimilarUser
+type SimilarUser struct {
+	UserID string `json:"user_id"`
 	// Normalized taste similarity score in `[0, 1]`.
 	Score float64 `json:"score"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *SimilarViewer) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *SimilarUser) GetUserID() string {
+	return s.UserID
 }
 
 // GetScore returns the value of Score.
-func (s *SimilarViewer) GetScore() float64 {
+func (s *SimilarUser) GetScore() float64 {
 	return s.Score
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *SimilarViewer) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *SimilarUser) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetScore sets the value of Score.
-func (s *SimilarViewer) SetScore(val float64) {
+func (s *SimilarUser) SetScore(val float64) {
 	s.Score = val
 }
 
-// Ref: #/components/schemas/SimilarViewerList
-type SimilarViewerList struct {
-	ViewerID    string          `json:"viewer_id"`
-	GeneratedAt time.Time       `json:"generated_at"`
-	Items       []SimilarViewer `json:"items"`
+// Ref: #/components/schemas/SimilarUserList
+type SimilarUserList struct {
+	UserID      string        `json:"user_id"`
+	GeneratedAt time.Time     `json:"generated_at"`
+	Items       []SimilarUser `json:"items"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *SimilarViewerList) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *SimilarUserList) GetUserID() string {
+	return s.UserID
 }
 
 // GetGeneratedAt returns the value of GeneratedAt.
-func (s *SimilarViewerList) GetGeneratedAt() time.Time {
+func (s *SimilarUserList) GetGeneratedAt() time.Time {
 	return s.GeneratedAt
 }
 
 // GetItems returns the value of Items.
-func (s *SimilarViewerList) GetItems() []SimilarViewer {
+func (s *SimilarUserList) GetItems() []SimilarUser {
 	return s.Items
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *SimilarViewerList) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *SimilarUserList) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetGeneratedAt sets the value of GeneratedAt.
-func (s *SimilarViewerList) SetGeneratedAt(val time.Time) {
+func (s *SimilarUserList) SetGeneratedAt(val time.Time) {
 	s.GeneratedAt = val
 }
 
 // SetItems sets the value of Items.
-func (s *SimilarViewerList) SetItems(val []SimilarViewer) {
+func (s *SimilarUserList) SetItems(val []SimilarUser) {
 	s.Items = val
 }
 
@@ -4414,11 +4794,11 @@ func (s *StatList) SetItems(val []Statistic) {
 
 // Ref: #/components/schemas/Statistic
 type Statistic struct {
-	Type    string `json:"type"`
-	Scene   string `json:"scene"`
-	Policy  string `json:"policy"`
-	Events  int64  `json:"events"`
-	Viewers int64  `json:"viewers"`
+	Type   string `json:"type"`
+	Scene  string `json:"scene"`
+	Policy string `json:"policy"`
+	Events int64  `json:"events"`
+	Users  int64  `json:"users"`
 }
 
 // GetType returns the value of Type.
@@ -4441,9 +4821,9 @@ func (s *Statistic) GetEvents() int64 {
 	return s.Events
 }
 
-// GetViewers returns the value of Viewers.
-func (s *Statistic) GetViewers() int64 {
-	return s.Viewers
+// GetUsers returns the value of Users.
+func (s *Statistic) GetUsers() int64 {
+	return s.Users
 }
 
 // SetType sets the value of Type.
@@ -4466,9 +4846,9 @@ func (s *Statistic) SetEvents(val int64) {
 	s.Events = val
 }
 
-// SetViewers sets the value of Viewers.
-func (s *Statistic) SetViewers(val int64) {
-	s.Viewers = val
+// SetUsers sets the value of Users.
+func (s *Statistic) SetUsers(val int64) {
+	s.Users = val
 }
 
 // Ref: #/components/schemas/StatsWindow
@@ -4532,7 +4912,8 @@ type SyncItemNoContent struct{}
 
 // Ref: #/components/schemas/SyncItemRequest
 type SyncItemRequest struct {
-	AuthorID string `json:"author_id"`
+	// Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
+	AuthorID OptString `json:"author_id"`
 	// Optional display title.
 	Title OptString `json:"title"`
 	// Optional canonical http(s) URL.
@@ -4548,7 +4929,7 @@ type SyncItemRequest struct {
 }
 
 // GetAuthorID returns the value of AuthorID.
-func (s *SyncItemRequest) GetAuthorID() string {
+func (s *SyncItemRequest) GetAuthorID() OptString {
 	return s.AuthorID
 }
 
@@ -4593,7 +4974,7 @@ func (s *SyncItemRequest) GetRevision() int64 {
 }
 
 // SetAuthorID sets the value of AuthorID.
-func (s *SyncItemRequest) SetAuthorID(val string) {
+func (s *SyncItemRequest) SetAuthorID(val OptString) {
 	s.AuthorID = val
 }
 
@@ -5027,8 +5408,8 @@ func (s *UpdateDatasetRequest) SetPolicy(val OptServingPolicy) {
 	s.Policy = val
 }
 
-// Ref: #/components/schemas/ViewerActivity
-type ViewerActivity struct {
+// Ref: #/components/schemas/UserActivity
+type UserActivity struct {
 	Impressions  int64       `json:"impressions"`
 	Clicks       int64       `json:"clicks"`
 	Likes        int64       `json:"likes"`
@@ -5046,147 +5427,195 @@ type ViewerActivity struct {
 }
 
 // GetImpressions returns the value of Impressions.
-func (s *ViewerActivity) GetImpressions() int64 {
+func (s *UserActivity) GetImpressions() int64 {
 	return s.Impressions
 }
 
 // GetClicks returns the value of Clicks.
-func (s *ViewerActivity) GetClicks() int64 {
+func (s *UserActivity) GetClicks() int64 {
 	return s.Clicks
 }
 
 // GetLikes returns the value of Likes.
-func (s *ViewerActivity) GetLikes() int64 {
+func (s *UserActivity) GetLikes() int64 {
 	return s.Likes
 }
 
 // GetBookmarks returns the value of Bookmarks.
-func (s *ViewerActivity) GetBookmarks() int64 {
+func (s *UserActivity) GetBookmarks() int64 {
 	return s.Bookmarks
 }
 
 // GetShares returns the value of Shares.
-func (s *ViewerActivity) GetShares() int64 {
+func (s *UserActivity) GetShares() int64 {
 	return s.Shares
 }
 
 // GetComments returns the value of Comments.
-func (s *ViewerActivity) GetComments() int64 {
+func (s *UserActivity) GetComments() int64 {
 	return s.Comments
 }
 
 // GetCompletes returns the value of Completes.
-func (s *ViewerActivity) GetCompletes() int64 {
+func (s *UserActivity) GetCompletes() int64 {
 	return s.Completes
 }
 
 // GetSkips returns the value of Skips.
-func (s *ViewerActivity) GetSkips() int64 {
+func (s *UserActivity) GetSkips() int64 {
 	return s.Skips
 }
 
 // GetHides returns the value of Hides.
-func (s *ViewerActivity) GetHides() int64 {
+func (s *UserActivity) GetHides() int64 {
 	return s.Hides
 }
 
 // GetTotalDwellMs returns the value of TotalDwellMs.
-func (s *ViewerActivity) GetTotalDwellMs() int64 {
+func (s *UserActivity) GetTotalDwellMs() int64 {
 	return s.TotalDwellMs
 }
 
 // GetAvgDwellMs returns the value of AvgDwellMs.
-func (s *ViewerActivity) GetAvgDwellMs() float64 {
+func (s *UserActivity) GetAvgDwellMs() float64 {
 	return s.AvgDwellMs
 }
 
 // GetActiveDays returns the value of ActiveDays.
-func (s *ViewerActivity) GetActiveDays() int64 {
+func (s *UserActivity) GetActiveDays() int64 {
 	return s.ActiveDays
 }
 
 // GetFirstSeenAt returns the value of FirstSeenAt.
-func (s *ViewerActivity) GetFirstSeenAt() NilDateTime {
+func (s *UserActivity) GetFirstSeenAt() NilDateTime {
 	return s.FirstSeenAt
 }
 
 // GetLastActiveAt returns the value of LastActiveAt.
-func (s *ViewerActivity) GetLastActiveAt() NilDateTime {
+func (s *UserActivity) GetLastActiveAt() NilDateTime {
 	return s.LastActiveAt
 }
 
 // SetImpressions sets the value of Impressions.
-func (s *ViewerActivity) SetImpressions(val int64) {
+func (s *UserActivity) SetImpressions(val int64) {
 	s.Impressions = val
 }
 
 // SetClicks sets the value of Clicks.
-func (s *ViewerActivity) SetClicks(val int64) {
+func (s *UserActivity) SetClicks(val int64) {
 	s.Clicks = val
 }
 
 // SetLikes sets the value of Likes.
-func (s *ViewerActivity) SetLikes(val int64) {
+func (s *UserActivity) SetLikes(val int64) {
 	s.Likes = val
 }
 
 // SetBookmarks sets the value of Bookmarks.
-func (s *ViewerActivity) SetBookmarks(val int64) {
+func (s *UserActivity) SetBookmarks(val int64) {
 	s.Bookmarks = val
 }
 
 // SetShares sets the value of Shares.
-func (s *ViewerActivity) SetShares(val int64) {
+func (s *UserActivity) SetShares(val int64) {
 	s.Shares = val
 }
 
 // SetComments sets the value of Comments.
-func (s *ViewerActivity) SetComments(val int64) {
+func (s *UserActivity) SetComments(val int64) {
 	s.Comments = val
 }
 
 // SetCompletes sets the value of Completes.
-func (s *ViewerActivity) SetCompletes(val int64) {
+func (s *UserActivity) SetCompletes(val int64) {
 	s.Completes = val
 }
 
 // SetSkips sets the value of Skips.
-func (s *ViewerActivity) SetSkips(val int64) {
+func (s *UserActivity) SetSkips(val int64) {
 	s.Skips = val
 }
 
 // SetHides sets the value of Hides.
-func (s *ViewerActivity) SetHides(val int64) {
+func (s *UserActivity) SetHides(val int64) {
 	s.Hides = val
 }
 
 // SetTotalDwellMs sets the value of TotalDwellMs.
-func (s *ViewerActivity) SetTotalDwellMs(val int64) {
+func (s *UserActivity) SetTotalDwellMs(val int64) {
 	s.TotalDwellMs = val
 }
 
 // SetAvgDwellMs sets the value of AvgDwellMs.
-func (s *ViewerActivity) SetAvgDwellMs(val float64) {
+func (s *UserActivity) SetAvgDwellMs(val float64) {
 	s.AvgDwellMs = val
 }
 
 // SetActiveDays sets the value of ActiveDays.
-func (s *ViewerActivity) SetActiveDays(val int64) {
+func (s *UserActivity) SetActiveDays(val int64) {
 	s.ActiveDays = val
 }
 
 // SetFirstSeenAt sets the value of FirstSeenAt.
-func (s *ViewerActivity) SetFirstSeenAt(val NilDateTime) {
+func (s *UserActivity) SetFirstSeenAt(val NilDateTime) {
 	s.FirstSeenAt = val
 }
 
 // SetLastActiveAt sets the value of LastActiveAt.
-func (s *ViewerActivity) SetLastActiveAt(val NilDateTime) {
+func (s *UserActivity) SetLastActiveAt(val NilDateTime) {
 	s.LastActiveAt = val
 }
 
-// Ref: #/components/schemas/ViewerInteraction
-type ViewerInteraction struct {
+// Ref: #/components/schemas/UserFollowing
+type UserFollowing struct {
+	AuthorIds []string    `json:"author_ids"`
+	Topics    []string    `json:"topics"`
+	Tags      []string    `json:"tags"`
+	UpdatedAt NilDateTime `json:"updated_at"`
+}
+
+// GetAuthorIds returns the value of AuthorIds.
+func (s *UserFollowing) GetAuthorIds() []string {
+	return s.AuthorIds
+}
+
+// GetTopics returns the value of Topics.
+func (s *UserFollowing) GetTopics() []string {
+	return s.Topics
+}
+
+// GetTags returns the value of Tags.
+func (s *UserFollowing) GetTags() []string {
+	return s.Tags
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *UserFollowing) GetUpdatedAt() NilDateTime {
+	return s.UpdatedAt
+}
+
+// SetAuthorIds sets the value of AuthorIds.
+func (s *UserFollowing) SetAuthorIds(val []string) {
+	s.AuthorIds = val
+}
+
+// SetTopics sets the value of Topics.
+func (s *UserFollowing) SetTopics(val []string) {
+	s.Topics = val
+}
+
+// SetTags sets the value of Tags.
+func (s *UserFollowing) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *UserFollowing) SetUpdatedAt(val NilDateTime) {
+	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/UserInteraction
+type UserInteraction struct {
 	ItemID           string         `json:"item_id"`
 	AuthorID         string         `json:"author_id"`
 	Title            string         `json:"title"`
@@ -5198,196 +5627,196 @@ type ViewerInteraction struct {
 }
 
 // GetItemID returns the value of ItemID.
-func (s *ViewerInteraction) GetItemID() string {
+func (s *UserInteraction) GetItemID() string {
 	return s.ItemID
 }
 
 // GetAuthorID returns the value of AuthorID.
-func (s *ViewerInteraction) GetAuthorID() string {
+func (s *UserInteraction) GetAuthorID() string {
 	return s.AuthorID
 }
 
 // GetTitle returns the value of Title.
-func (s *ViewerInteraction) GetTitle() string {
+func (s *UserInteraction) GetTitle() string {
 	return s.Title
 }
 
 // GetURL returns the value of URL.
-func (s *ViewerInteraction) GetURL() string {
+func (s *UserInteraction) GetURL() string {
 	return s.URL
 }
 
 // GetTopic returns the value of Topic.
-func (s *ViewerInteraction) GetTopic() string {
+func (s *UserInteraction) GetTopic() string {
 	return s.Topic
 }
 
 // GetTypes returns the value of Types.
-func (s *ViewerInteraction) GetTypes() []FeedbackType {
+func (s *UserInteraction) GetTypes() []FeedbackType {
 	return s.Types
 }
 
 // GetDwellMs returns the value of DwellMs.
-func (s *ViewerInteraction) GetDwellMs() int64 {
+func (s *UserInteraction) GetDwellMs() int64 {
 	return s.DwellMs
 }
 
 // GetLastInteractedAt returns the value of LastInteractedAt.
-func (s *ViewerInteraction) GetLastInteractedAt() time.Time {
+func (s *UserInteraction) GetLastInteractedAt() time.Time {
 	return s.LastInteractedAt
 }
 
 // SetItemID sets the value of ItemID.
-func (s *ViewerInteraction) SetItemID(val string) {
+func (s *UserInteraction) SetItemID(val string) {
 	s.ItemID = val
 }
 
 // SetAuthorID sets the value of AuthorID.
-func (s *ViewerInteraction) SetAuthorID(val string) {
+func (s *UserInteraction) SetAuthorID(val string) {
 	s.AuthorID = val
 }
 
 // SetTitle sets the value of Title.
-func (s *ViewerInteraction) SetTitle(val string) {
+func (s *UserInteraction) SetTitle(val string) {
 	s.Title = val
 }
 
 // SetURL sets the value of URL.
-func (s *ViewerInteraction) SetURL(val string) {
+func (s *UserInteraction) SetURL(val string) {
 	s.URL = val
 }
 
 // SetTopic sets the value of Topic.
-func (s *ViewerInteraction) SetTopic(val string) {
+func (s *UserInteraction) SetTopic(val string) {
 	s.Topic = val
 }
 
 // SetTypes sets the value of Types.
-func (s *ViewerInteraction) SetTypes(val []FeedbackType) {
+func (s *UserInteraction) SetTypes(val []FeedbackType) {
 	s.Types = val
 }
 
 // SetDwellMs sets the value of DwellMs.
-func (s *ViewerInteraction) SetDwellMs(val int64) {
+func (s *UserInteraction) SetDwellMs(val int64) {
 	s.DwellMs = val
 }
 
 // SetLastInteractedAt sets the value of LastInteractedAt.
-func (s *ViewerInteraction) SetLastInteractedAt(val time.Time) {
+func (s *UserInteraction) SetLastInteractedAt(val time.Time) {
 	s.LastInteractedAt = val
 }
 
-// Ref: #/components/schemas/ViewerInteractionList
-type ViewerInteractionList struct {
-	ViewerID   string              `json:"viewer_id"`
-	Window     ProfileWindow       `json:"window"`
-	Items      []ViewerInteraction `json:"items"`
-	Pagination CursorPagination    `json:"pagination"`
+// Ref: #/components/schemas/UserInteractionList
+type UserInteractionList struct {
+	UserID     string            `json:"user_id"`
+	Window     ProfileWindow     `json:"window"`
+	Items      []UserInteraction `json:"items"`
+	Pagination CursorPagination  `json:"pagination"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *ViewerInteractionList) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *UserInteractionList) GetUserID() string {
+	return s.UserID
 }
 
 // GetWindow returns the value of Window.
-func (s *ViewerInteractionList) GetWindow() ProfileWindow {
+func (s *UserInteractionList) GetWindow() ProfileWindow {
 	return s.Window
 }
 
 // GetItems returns the value of Items.
-func (s *ViewerInteractionList) GetItems() []ViewerInteraction {
+func (s *UserInteractionList) GetItems() []UserInteraction {
 	return s.Items
 }
 
 // GetPagination returns the value of Pagination.
-func (s *ViewerInteractionList) GetPagination() CursorPagination {
+func (s *UserInteractionList) GetPagination() CursorPagination {
 	return s.Pagination
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *ViewerInteractionList) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *UserInteractionList) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetWindow sets the value of Window.
-func (s *ViewerInteractionList) SetWindow(val ProfileWindow) {
+func (s *UserInteractionList) SetWindow(val ProfileWindow) {
 	s.Window = val
 }
 
 // SetItems sets the value of Items.
-func (s *ViewerInteractionList) SetItems(val []ViewerInteraction) {
+func (s *UserInteractionList) SetItems(val []UserInteraction) {
 	s.Items = val
 }
 
 // SetPagination sets the value of Pagination.
-func (s *ViewerInteractionList) SetPagination(val CursorPagination) {
+func (s *UserInteractionList) SetPagination(val CursorPagination) {
 	s.Pagination = val
 }
 
-// Ref: #/components/schemas/ViewerList
-type ViewerList struct {
+// Ref: #/components/schemas/UserList
+type UserList struct {
 	Window     ProfileWindow    `json:"window"`
-	Items      []ViewerSummary  `json:"items"`
+	Items      []UserSummary    `json:"items"`
 	Pagination OffsetPagination `json:"pagination"`
 }
 
 // GetWindow returns the value of Window.
-func (s *ViewerList) GetWindow() ProfileWindow {
+func (s *UserList) GetWindow() ProfileWindow {
 	return s.Window
 }
 
 // GetItems returns the value of Items.
-func (s *ViewerList) GetItems() []ViewerSummary {
+func (s *UserList) GetItems() []UserSummary {
 	return s.Items
 }
 
 // GetPagination returns the value of Pagination.
-func (s *ViewerList) GetPagination() OffsetPagination {
+func (s *UserList) GetPagination() OffsetPagination {
 	return s.Pagination
 }
 
 // SetWindow sets the value of Window.
-func (s *ViewerList) SetWindow(val ProfileWindow) {
+func (s *UserList) SetWindow(val ProfileWindow) {
 	s.Window = val
 }
 
 // SetItems sets the value of Items.
-func (s *ViewerList) SetItems(val []ViewerSummary) {
+func (s *UserList) SetItems(val []UserSummary) {
 	s.Items = val
 }
 
 // SetPagination sets the value of Pagination.
-func (s *ViewerList) SetPagination(val OffsetPagination) {
+func (s *UserList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
-// Ref: #/components/schemas/ViewerListSort
-type ViewerListSort string
+// Ref: #/components/schemas/UserListSort
+type UserListSort string
 
 const (
-	ViewerListSortLastActive ViewerListSort = "last_active"
-	ViewerListSortEvents     ViewerListSort = "events"
-	ViewerListSortLikes      ViewerListSort = "likes"
+	UserListSortLastActive UserListSort = "last_active"
+	UserListSortEvents     UserListSort = "events"
+	UserListSortLikes      UserListSort = "likes"
 )
 
-// AllValues returns all ViewerListSort values.
-func (ViewerListSort) AllValues() []ViewerListSort {
-	return []ViewerListSort{
-		ViewerListSortLastActive,
-		ViewerListSortEvents,
-		ViewerListSortLikes,
+// AllValues returns all UserListSort values.
+func (UserListSort) AllValues() []UserListSort {
+	return []UserListSort{
+		UserListSortLastActive,
+		UserListSortEvents,
+		UserListSortLikes,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ViewerListSort) MarshalText() ([]byte, error) {
+func (s UserListSort) MarshalText() ([]byte, error) {
 	switch s {
-	case ViewerListSortLastActive:
+	case UserListSortLastActive:
 		return []byte(s), nil
-	case ViewerListSortEvents:
+	case UserListSortEvents:
 		return []byte(s), nil
-	case ViewerListSortLikes:
+	case UserListSortLikes:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5395,48 +5824,48 @@ func (s ViewerListSort) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ViewerListSort) UnmarshalText(data []byte) error {
-	switch ViewerListSort(data) {
-	case ViewerListSortLastActive:
-		*s = ViewerListSortLastActive
+func (s *UserListSort) UnmarshalText(data []byte) error {
+	switch UserListSort(data) {
+	case UserListSortLastActive:
+		*s = UserListSortLastActive
 		return nil
-	case ViewerListSortEvents:
-		*s = ViewerListSortEvents
+	case UserListSortEvents:
+		*s = UserListSortEvents
 		return nil
-	case ViewerListSortLikes:
-		*s = ViewerListSortLikes
+	case UserListSortLikes:
+		*s = UserListSortLikes
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Ref: #/components/schemas/ViewerMaturity
-type ViewerMaturity string
+// Ref: #/components/schemas/UserMaturity
+type UserMaturity string
 
 const (
-	ViewerMaturityCold        ViewerMaturity = "cold"
-	ViewerMaturityWarming     ViewerMaturity = "warming"
-	ViewerMaturityEstablished ViewerMaturity = "established"
+	UserMaturityCold        UserMaturity = "cold"
+	UserMaturityWarming     UserMaturity = "warming"
+	UserMaturityEstablished UserMaturity = "established"
 )
 
-// AllValues returns all ViewerMaturity values.
-func (ViewerMaturity) AllValues() []ViewerMaturity {
-	return []ViewerMaturity{
-		ViewerMaturityCold,
-		ViewerMaturityWarming,
-		ViewerMaturityEstablished,
+// AllValues returns all UserMaturity values.
+func (UserMaturity) AllValues() []UserMaturity {
+	return []UserMaturity{
+		UserMaturityCold,
+		UserMaturityWarming,
+		UserMaturityEstablished,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ViewerMaturity) MarshalText() ([]byte, error) {
+func (s UserMaturity) MarshalText() ([]byte, error) {
 	switch s {
-	case ViewerMaturityCold:
+	case UserMaturityCold:
 		return []byte(s), nil
-	case ViewerMaturityWarming:
+	case UserMaturityWarming:
 		return []byte(s), nil
-	case ViewerMaturityEstablished:
+	case UserMaturityEstablished:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5444,288 +5873,299 @@ func (s ViewerMaturity) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ViewerMaturity) UnmarshalText(data []byte) error {
-	switch ViewerMaturity(data) {
-	case ViewerMaturityCold:
-		*s = ViewerMaturityCold
+func (s *UserMaturity) UnmarshalText(data []byte) error {
+	switch UserMaturity(data) {
+	case UserMaturityCold:
+		*s = UserMaturityCold
 		return nil
-	case ViewerMaturityWarming:
-		*s = ViewerMaturityWarming
+	case UserMaturityWarming:
+		*s = UserMaturityWarming
 		return nil
-	case ViewerMaturityEstablished:
-		*s = ViewerMaturityEstablished
+	case UserMaturityEstablished:
+		*s = UserMaturityEstablished
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Ref: #/components/schemas/ViewerPreferences
-type ViewerPreferences struct {
+// Ref: #/components/schemas/UserPreferences
+type UserPreferences struct {
 	PreferredTopics []string    `json:"preferred_topics"`
 	PreferredTags   []string    `json:"preferred_tags"`
 	BlockedTopics   []string    `json:"blocked_topics"`
 	BlockedTags     []string    `json:"blocked_tags"`
+	BlockedAuthors  []string    `json:"blocked_authors"`
 	UpdatedAt       NilDateTime `json:"updated_at"`
 }
 
 // GetPreferredTopics returns the value of PreferredTopics.
-func (s *ViewerPreferences) GetPreferredTopics() []string {
+func (s *UserPreferences) GetPreferredTopics() []string {
 	return s.PreferredTopics
 }
 
 // GetPreferredTags returns the value of PreferredTags.
-func (s *ViewerPreferences) GetPreferredTags() []string {
+func (s *UserPreferences) GetPreferredTags() []string {
 	return s.PreferredTags
 }
 
 // GetBlockedTopics returns the value of BlockedTopics.
-func (s *ViewerPreferences) GetBlockedTopics() []string {
+func (s *UserPreferences) GetBlockedTopics() []string {
 	return s.BlockedTopics
 }
 
 // GetBlockedTags returns the value of BlockedTags.
-func (s *ViewerPreferences) GetBlockedTags() []string {
+func (s *UserPreferences) GetBlockedTags() []string {
 	return s.BlockedTags
 }
 
+// GetBlockedAuthors returns the value of BlockedAuthors.
+func (s *UserPreferences) GetBlockedAuthors() []string {
+	return s.BlockedAuthors
+}
+
 // GetUpdatedAt returns the value of UpdatedAt.
-func (s *ViewerPreferences) GetUpdatedAt() NilDateTime {
+func (s *UserPreferences) GetUpdatedAt() NilDateTime {
 	return s.UpdatedAt
 }
 
 // SetPreferredTopics sets the value of PreferredTopics.
-func (s *ViewerPreferences) SetPreferredTopics(val []string) {
+func (s *UserPreferences) SetPreferredTopics(val []string) {
 	s.PreferredTopics = val
 }
 
 // SetPreferredTags sets the value of PreferredTags.
-func (s *ViewerPreferences) SetPreferredTags(val []string) {
+func (s *UserPreferences) SetPreferredTags(val []string) {
 	s.PreferredTags = val
 }
 
 // SetBlockedTopics sets the value of BlockedTopics.
-func (s *ViewerPreferences) SetBlockedTopics(val []string) {
+func (s *UserPreferences) SetBlockedTopics(val []string) {
 	s.BlockedTopics = val
 }
 
 // SetBlockedTags sets the value of BlockedTags.
-func (s *ViewerPreferences) SetBlockedTags(val []string) {
+func (s *UserPreferences) SetBlockedTags(val []string) {
 	s.BlockedTags = val
 }
 
+// SetBlockedAuthors sets the value of BlockedAuthors.
+func (s *UserPreferences) SetBlockedAuthors(val []string) {
+	s.BlockedAuthors = val
+}
+
 // SetUpdatedAt sets the value of UpdatedAt.
-func (s *ViewerPreferences) SetUpdatedAt(val NilDateTime) {
+func (s *UserPreferences) SetUpdatedAt(val NilDateTime) {
 	s.UpdatedAt = val
 }
 
-// Ref: #/components/schemas/ViewerProfile
-type ViewerProfile struct {
-	ViewerID        string            `json:"viewer_id"`
-	Window          ProfileWindow     `json:"window"`
-	WindowStart     time.Time         `json:"window_start"`
-	WindowEnd       time.Time         `json:"window_end"`
-	GeneratedAt     time.Time         `json:"generated_at"`
-	Maturity        ViewerMaturity    `json:"maturity"`
-	Activity        ViewerActivity    `json:"activity"`
-	Preferences     ViewerPreferences `json:"preferences"`
-	Topics          []TopicAffinity   `json:"topics"`
-	Tags            []TagAffinity     `json:"tags"`
-	Authors         []AuthorAffinity  `json:"authors"`
-	DislikedTopics  []TopicAffinity   `json:"disliked_topics"`
-	DislikedAuthors []AuthorAffinity  `json:"disliked_authors"`
+// Ref: #/components/schemas/UserProfile
+type UserProfile struct {
+	UserID          string           `json:"user_id"`
+	Window          ProfileWindow    `json:"window"`
+	WindowStart     time.Time        `json:"window_start"`
+	WindowEnd       time.Time        `json:"window_end"`
+	GeneratedAt     time.Time        `json:"generated_at"`
+	Maturity        UserMaturity     `json:"maturity"`
+	Activity        UserActivity     `json:"activity"`
+	Preferences     UserPreferences  `json:"preferences"`
+	Topics          []TopicAffinity  `json:"topics"`
+	Tags            []TagAffinity    `json:"tags"`
+	Authors         []AuthorAffinity `json:"authors"`
+	DislikedTopics  []TopicAffinity  `json:"disliked_topics"`
+	DislikedAuthors []AuthorAffinity `json:"disliked_authors"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *ViewerProfile) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *UserProfile) GetUserID() string {
+	return s.UserID
 }
 
 // GetWindow returns the value of Window.
-func (s *ViewerProfile) GetWindow() ProfileWindow {
+func (s *UserProfile) GetWindow() ProfileWindow {
 	return s.Window
 }
 
 // GetWindowStart returns the value of WindowStart.
-func (s *ViewerProfile) GetWindowStart() time.Time {
+func (s *UserProfile) GetWindowStart() time.Time {
 	return s.WindowStart
 }
 
 // GetWindowEnd returns the value of WindowEnd.
-func (s *ViewerProfile) GetWindowEnd() time.Time {
+func (s *UserProfile) GetWindowEnd() time.Time {
 	return s.WindowEnd
 }
 
 // GetGeneratedAt returns the value of GeneratedAt.
-func (s *ViewerProfile) GetGeneratedAt() time.Time {
+func (s *UserProfile) GetGeneratedAt() time.Time {
 	return s.GeneratedAt
 }
 
 // GetMaturity returns the value of Maturity.
-func (s *ViewerProfile) GetMaturity() ViewerMaturity {
+func (s *UserProfile) GetMaturity() UserMaturity {
 	return s.Maturity
 }
 
 // GetActivity returns the value of Activity.
-func (s *ViewerProfile) GetActivity() ViewerActivity {
+func (s *UserProfile) GetActivity() UserActivity {
 	return s.Activity
 }
 
 // GetPreferences returns the value of Preferences.
-func (s *ViewerProfile) GetPreferences() ViewerPreferences {
+func (s *UserProfile) GetPreferences() UserPreferences {
 	return s.Preferences
 }
 
 // GetTopics returns the value of Topics.
-func (s *ViewerProfile) GetTopics() []TopicAffinity {
+func (s *UserProfile) GetTopics() []TopicAffinity {
 	return s.Topics
 }
 
 // GetTags returns the value of Tags.
-func (s *ViewerProfile) GetTags() []TagAffinity {
+func (s *UserProfile) GetTags() []TagAffinity {
 	return s.Tags
 }
 
 // GetAuthors returns the value of Authors.
-func (s *ViewerProfile) GetAuthors() []AuthorAffinity {
+func (s *UserProfile) GetAuthors() []AuthorAffinity {
 	return s.Authors
 }
 
 // GetDislikedTopics returns the value of DislikedTopics.
-func (s *ViewerProfile) GetDislikedTopics() []TopicAffinity {
+func (s *UserProfile) GetDislikedTopics() []TopicAffinity {
 	return s.DislikedTopics
 }
 
 // GetDislikedAuthors returns the value of DislikedAuthors.
-func (s *ViewerProfile) GetDislikedAuthors() []AuthorAffinity {
+func (s *UserProfile) GetDislikedAuthors() []AuthorAffinity {
 	return s.DislikedAuthors
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *ViewerProfile) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *UserProfile) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetWindow sets the value of Window.
-func (s *ViewerProfile) SetWindow(val ProfileWindow) {
+func (s *UserProfile) SetWindow(val ProfileWindow) {
 	s.Window = val
 }
 
 // SetWindowStart sets the value of WindowStart.
-func (s *ViewerProfile) SetWindowStart(val time.Time) {
+func (s *UserProfile) SetWindowStart(val time.Time) {
 	s.WindowStart = val
 }
 
 // SetWindowEnd sets the value of WindowEnd.
-func (s *ViewerProfile) SetWindowEnd(val time.Time) {
+func (s *UserProfile) SetWindowEnd(val time.Time) {
 	s.WindowEnd = val
 }
 
 // SetGeneratedAt sets the value of GeneratedAt.
-func (s *ViewerProfile) SetGeneratedAt(val time.Time) {
+func (s *UserProfile) SetGeneratedAt(val time.Time) {
 	s.GeneratedAt = val
 }
 
 // SetMaturity sets the value of Maturity.
-func (s *ViewerProfile) SetMaturity(val ViewerMaturity) {
+func (s *UserProfile) SetMaturity(val UserMaturity) {
 	s.Maturity = val
 }
 
 // SetActivity sets the value of Activity.
-func (s *ViewerProfile) SetActivity(val ViewerActivity) {
+func (s *UserProfile) SetActivity(val UserActivity) {
 	s.Activity = val
 }
 
 // SetPreferences sets the value of Preferences.
-func (s *ViewerProfile) SetPreferences(val ViewerPreferences) {
+func (s *UserProfile) SetPreferences(val UserPreferences) {
 	s.Preferences = val
 }
 
 // SetTopics sets the value of Topics.
-func (s *ViewerProfile) SetTopics(val []TopicAffinity) {
+func (s *UserProfile) SetTopics(val []TopicAffinity) {
 	s.Topics = val
 }
 
 // SetTags sets the value of Tags.
-func (s *ViewerProfile) SetTags(val []TagAffinity) {
+func (s *UserProfile) SetTags(val []TagAffinity) {
 	s.Tags = val
 }
 
 // SetAuthors sets the value of Authors.
-func (s *ViewerProfile) SetAuthors(val []AuthorAffinity) {
+func (s *UserProfile) SetAuthors(val []AuthorAffinity) {
 	s.Authors = val
 }
 
 // SetDislikedTopics sets the value of DislikedTopics.
-func (s *ViewerProfile) SetDislikedTopics(val []TopicAffinity) {
+func (s *UserProfile) SetDislikedTopics(val []TopicAffinity) {
 	s.DislikedTopics = val
 }
 
 // SetDislikedAuthors sets the value of DislikedAuthors.
-func (s *ViewerProfile) SetDislikedAuthors(val []AuthorAffinity) {
+func (s *UserProfile) SetDislikedAuthors(val []AuthorAffinity) {
 	s.DislikedAuthors = val
 }
 
-// Ref: #/components/schemas/ViewerProfileList
-type ViewerProfileList struct {
-	Items []ViewerProfile `json:"items"`
+// Ref: #/components/schemas/UserProfileList
+type UserProfileList struct {
+	Items []UserProfile `json:"items"`
 }
 
 // GetItems returns the value of Items.
-func (s *ViewerProfileList) GetItems() []ViewerProfile {
+func (s *UserProfileList) GetItems() []UserProfile {
 	return s.Items
 }
 
 // SetItems sets the value of Items.
-func (s *ViewerProfileList) SetItems(val []ViewerProfile) {
+func (s *UserProfileList) SetItems(val []UserProfile) {
 	s.Items = val
 }
 
-// Ref: #/components/schemas/ViewerSummary
-type ViewerSummary struct {
-	ViewerID string         `json:"viewer_id"`
-	Maturity ViewerMaturity `json:"maturity"`
-	Activity ViewerActivity `json:"activity"`
-	// Whether explicit interests or mute filters are saved for this viewer.
+// Ref: #/components/schemas/UserSummary
+type UserSummary struct {
+	UserID   string       `json:"user_id"`
+	Maturity UserMaturity `json:"maturity"`
+	Activity UserActivity `json:"activity"`
+	// Whether explicit interests or mute filters are saved for this user.
 	HasPreferences bool `json:"has_preferences"`
 }
 
-// GetViewerID returns the value of ViewerID.
-func (s *ViewerSummary) GetViewerID() string {
-	return s.ViewerID
+// GetUserID returns the value of UserID.
+func (s *UserSummary) GetUserID() string {
+	return s.UserID
 }
 
 // GetMaturity returns the value of Maturity.
-func (s *ViewerSummary) GetMaturity() ViewerMaturity {
+func (s *UserSummary) GetMaturity() UserMaturity {
 	return s.Maturity
 }
 
 // GetActivity returns the value of Activity.
-func (s *ViewerSummary) GetActivity() ViewerActivity {
+func (s *UserSummary) GetActivity() UserActivity {
 	return s.Activity
 }
 
 // GetHasPreferences returns the value of HasPreferences.
-func (s *ViewerSummary) GetHasPreferences() bool {
+func (s *UserSummary) GetHasPreferences() bool {
 	return s.HasPreferences
 }
 
-// SetViewerID sets the value of ViewerID.
-func (s *ViewerSummary) SetViewerID(val string) {
-	s.ViewerID = val
+// SetUserID sets the value of UserID.
+func (s *UserSummary) SetUserID(val string) {
+	s.UserID = val
 }
 
 // SetMaturity sets the value of Maturity.
-func (s *ViewerSummary) SetMaturity(val ViewerMaturity) {
+func (s *UserSummary) SetMaturity(val UserMaturity) {
 	s.Maturity = val
 }
 
 // SetActivity sets the value of Activity.
-func (s *ViewerSummary) SetActivity(val ViewerActivity) {
+func (s *UserSummary) SetActivity(val UserActivity) {
 	s.Activity = val
 }
 
 // SetHasPreferences sets the value of HasPreferences.
-func (s *ViewerSummary) SetHasPreferences(val bool) {
+func (s *UserSummary) SetHasPreferences(val bool) {
 	s.HasPreferences = val
 }

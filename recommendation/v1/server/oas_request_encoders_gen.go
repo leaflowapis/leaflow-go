@@ -10,8 +10,8 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeBatchGetViewerProfilesRequest(
-	req *BatchGetViewerProfilesRequest,
+func encodeBatchGetUserProfilesRequest(
+	req *BatchGetUserProfilesRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -54,6 +54,34 @@ func encodeBatchSyncItemsRequest(
 
 func encodeCreateDatasetRequest(
 	req *CreateDatasetRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeMergeUsersRequest(
+	req *MergeUsersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePatchUserFollowingRequest(
+	req *PatchUserFollowingRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -136,8 +164,22 @@ func encodeRecordFeedbackRequest(
 	return nil
 }
 
-func encodeSetViewerPreferencesRequest(
-	req *SetViewerPreferencesRequest,
+func encodeSetUserFollowingRequest(
+	req *FollowingSet,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSetUserPreferencesRequest(
+	req *SetUserPreferencesRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
