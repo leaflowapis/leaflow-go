@@ -31,6 +31,22 @@ func (s *BatchGetXUsersRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *CheckAllTextsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateAlibaba1688ImageRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CreateWechatChannelsVideoShareLinkRequest) setDefaults() {
 	{
 		val := View("standard")
@@ -131,6 +147,70 @@ func (s *SearchAirbnbListingsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchAlibaba1688CrossBorderProductsByImageRequest) setDefaults() {
+	{
+		val := SearchAlibaba1688CrossBorderProductsByImageRequestLanguage("en")
+		s.Language.SetTo(val)
+	}
+	{
+		val := SearchAlibaba1688CrossBorderProductsByImageRequestSort("default")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchAlibaba1688CrossBorderProductsRequest) setDefaults() {
+	{
+		val := SearchAlibaba1688CrossBorderProductsRequestLanguage("en")
+		s.Language.SetTo(val)
+	}
+	{
+		val := SearchAlibaba1688CrossBorderProductsRequestSort("default")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.Dropshipping.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.FreeShipping.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchAlibaba1688FactoriesRequest) setDefaults() {
+	{
+		val := SearchAlibaba1688FactoriesRequestSort("default")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchAlibaba1688ProductsByImageRequest) setDefaults() {
+	{
+		val := SearchAlibaba1688ProductsByImageRequestSort("default")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchAlibaba1688ProductsRequest) setDefaults() {
 	{
 		val := SearchAlibaba1688ProductsRequestSort("default")
@@ -169,6 +249,10 @@ func (s *SearchAmazonProductsRequest) setDefaults() {
 		s.Sort.SetTo(val)
 	}
 	{
+		val := bool(false)
+		s.DiscountedOnly.SetTo(val)
+	}
+	{
 		val := View("standard")
 		s.View.SetTo(val)
 	}
@@ -196,6 +280,26 @@ func (s *SearchBaijiahaoPostsRequest) setDefaults() {
 
 // setDefaults set default value of fields.
 func (s *SearchBaijiahaoUsersRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchBilibiliHuahuoCreatorsRequest) setDefaults() {
+	{
+		val := SearchBilibiliHuahuoCreatorsRequestBy("content")
+		s.By.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchBilibiliUsersRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -259,11 +363,15 @@ func (s *SearchDongchediUsersRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *SearchDouyinBackupVideosRequest) setDefaults() {
+func (s *SearchDouyinHashtagsRequest) setDefaults() {
 	{
-		val := SearchDouyinBackupVideosRequestSort("relevance")
-		s.Sort.SetTo(val)
+		val := View("standard")
+		s.View.SetTo(val)
 	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchDouyinImagePostsRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -272,6 +380,22 @@ func (s *SearchDouyinBackupVideosRequest) setDefaults() {
 
 // setDefaults set default value of fields.
 func (s *SearchDouyinIndexVideosRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchDouyinLiveRoomsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchDouyinMusicRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -383,6 +507,54 @@ func (s *SearchGoogleAdvertisersRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchGoogleImagesRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleJobsRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.RemoteOnly.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleMapsPlacesRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleNewsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGooglePatentsRequest) setDefaults() {
+	{
+		val := int64(1)
+		s.Page.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchGooglePlayAppsRequest) setDefaults() {
 	{
 		val := SearchGooglePlayAppsRequestCountry("us")
@@ -395,7 +567,67 @@ func (s *SearchGooglePlayAppsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchGoogleScholarRequest) setDefaults() {
+	{
+		val := int64(1)
+		s.Page.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleShoppingRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleVideosRequest) setDefaults() {
+	{
+		val := int64(1)
+		s.Page.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchGoogleWebRequest) setDefaults() {
+	{
+		val := int64(1)
+		s.Page.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchIndeedJobsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchInstagramHashtagsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchInstagramReelsRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -527,6 +759,14 @@ func (s *SearchMetaAdsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchMetaAdvertisersRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchNaverPostsRequest) setDefaults() {
 	{
 		val := View("standard")
@@ -599,6 +839,18 @@ func (s *SearchRedditPostsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchRedditSubredditPostsRequest) setDefaults() {
+	{
+		val := SearchRedditSubredditPostsRequestSort("relevance")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchShopeeProductsRequest) setDefaults() {
 	{
 		val := SearchShopeeProductsRequestCountry("id")
@@ -648,6 +900,14 @@ func (s *SearchTaobaoProductsRequest) setDefaults() {
 		val := bool(false)
 		s.TmallOnly.SetTo(val)
 	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchTelegramChannelMessagesRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -711,6 +971,22 @@ func (s *SearchTiktokCreativeCenterAdsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchTiktokHashtagsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchTiktokMusicRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchTiktokShopProductsRequest) setDefaults() {
 	{
 		val := View("standard")
@@ -763,23 +1039,7 @@ func (s *SearchWechatAccountsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *SearchWechatBackupPostsRequest) setDefaults() {
-	{
-		val := SearchWechatBackupPostsRequestSort("relevance")
-		s.Sort.SetTo(val)
-	}
-	{
-		val := View("standard")
-		s.View.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *SearchWechatChannelsBackupVideosRequest) setDefaults() {
-	{
-		val := SearchWechatChannelsBackupVideosRequestSort("relevance")
-		s.Sort.SetTo(val)
-	}
+func (s *SearchWechatChannelsHuxuanCreatorsRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -823,6 +1083,14 @@ func (s *SearchWechatMpAccountsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchWechatMpHuxuanCreatorsRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchWechatPostsRequest) setDefaults() {
 	{
 		val := SearchWechatPostsRequestSort("relevance")
@@ -835,11 +1103,35 @@ func (s *SearchWechatPostsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchWeiboAiAnswersRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchWeiboPostsByDateRequest) setDefaults() {
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchWeiboPostsRequest) setDefaults() {
 	{
 		val := SearchWeiboPostsRequestSort("hot")
 		s.Sort.SetTo(val)
 	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchWeiboTopicsRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)
@@ -903,6 +1195,10 @@ func (s *SearchXiaohongshuNotesRequest) setDefaults() {
 	{
 		val := SearchXiaohongshuNotesRequestType("all")
 		s.Type.SetTo(val)
+	}
+	{
+		val := SearchXiaohongshuNotesRequestTime("all")
+		s.Time.SetTo(val)
 	}
 	{
 		val := View("standard")
@@ -999,6 +1295,18 @@ func (s *SearchYoutubeChannelsRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SearchYoutubeShortsRequest) setDefaults() {
+	{
+		val := SearchYoutubeShortsRequestSort("relevance")
+		s.Sort.SetTo(val)
+	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SearchYoutubeVideosRequest) setDefaults() {
 	{
 		val := SearchYoutubeVideosRequestSort("relevance")
@@ -1016,6 +1324,14 @@ func (s *SearchZhihuPostsRequest) setDefaults() {
 		val := SearchZhihuPostsRequestSort("relevance")
 		s.Sort.SetTo(val)
 	}
+	{
+		val := View("standard")
+		s.View.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SearchZhihuTopicsRequest) setDefaults() {
 	{
 		val := View("standard")
 		s.View.SetTo(val)

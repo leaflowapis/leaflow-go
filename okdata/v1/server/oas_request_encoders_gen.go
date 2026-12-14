@@ -52,6 +52,34 @@ func encodeBatchGetXUsersRequest(
 	return nil
 }
 
+func encodeCheckAllTextsRequest(
+	req *CheckAllTextsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateAlibaba1688ImageRequest(
+	req *CreateAlibaba1688ImageRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateWechatChannelsVideoShareLinkRequest(
 	req *CreateWechatChannelsVideoShareLinkRequest,
 	r *http.Request,
@@ -206,8 +234,64 @@ func encodeSearchAirbnbListingsRequest(
 	return nil
 }
 
+func encodeSearchAlibaba1688CrossBorderProductsRequest(
+	req *SearchAlibaba1688CrossBorderProductsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchAlibaba1688CrossBorderProductsByImageRequest(
+	req *SearchAlibaba1688CrossBorderProductsByImageRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchAlibaba1688FactoriesRequest(
+	req *SearchAlibaba1688FactoriesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchAlibaba1688ProductsRequest(
 	req *SearchAlibaba1688ProductsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchAlibaba1688ProductsByImageRequest(
+	req *SearchAlibaba1688ProductsByImageRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -278,6 +362,34 @@ func encodeSearchBaijiahaoPostsRequest(
 
 func encodeSearchBaijiahaoUsersRequest(
 	req *SearchBaijiahaoUsersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchBilibiliHuahuoCreatorsRequest(
+	req *SearchBilibiliHuahuoCreatorsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchBilibiliUsersRequest(
+	req *SearchBilibiliUsersRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -374,8 +486,22 @@ func encodeSearchDongchediUsersRequest(
 	return nil
 }
 
-func encodeSearchDouyinBackupVideosRequest(
-	req *SearchDouyinBackupVideosRequest,
+func encodeSearchDouyinHashtagsRequest(
+	req *SearchDouyinHashtagsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchDouyinImagePostsRequest(
+	req *SearchDouyinImagePostsRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -390,6 +516,34 @@ func encodeSearchDouyinBackupVideosRequest(
 
 func encodeSearchDouyinIndexVideosRequest(
 	req *SearchDouyinIndexVideosRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchDouyinLiveRoomsRequest(
+	req *SearchDouyinLiveRoomsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchDouyinMusicRequest(
+	req *SearchDouyinMusicRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -556,6 +710,76 @@ func encodeSearchGoogleAdvertisersRequest(
 	return nil
 }
 
+func encodeSearchGoogleImagesRequest(
+	req *SearchGoogleImagesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleJobsRequest(
+	req *SearchGoogleJobsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleMapsPlacesRequest(
+	req *SearchGoogleMapsPlacesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleNewsRequest(
+	req *SearchGoogleNewsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGooglePatentsRequest(
+	req *SearchGooglePatentsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchGooglePlayAppsRequest(
 	req *SearchGooglePlayAppsRequest,
 	r *http.Request,
@@ -570,8 +794,92 @@ func encodeSearchGooglePlayAppsRequest(
 	return nil
 }
 
+func encodeSearchGoogleScholarRequest(
+	req *SearchGoogleScholarRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleShoppingRequest(
+	req *SearchGoogleShoppingRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleVideosRequest(
+	req *SearchGoogleVideosRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchGoogleWebRequest(
+	req *SearchGoogleWebRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchIndeedJobsRequest(
 	req *SearchIndeedJobsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchInstagramHashtagsRequest(
+	req *SearchInstagramHashtagsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchInstagramReelsRequest(
+	req *SearchInstagramReelsRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -724,6 +1032,20 @@ func encodeSearchMetaAdsRequest(
 	return nil
 }
 
+func encodeSearchMetaAdvertisersRequest(
+	req *SearchMetaAdvertisersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchNaverPostsRequest(
 	req *SearchNaverPostsRequest,
 	r *http.Request,
@@ -822,6 +1144,20 @@ func encodeSearchRedditPostsRequest(
 	return nil
 }
 
+func encodeSearchRedditSubredditPostsRequest(
+	req *SearchRedditSubredditPostsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchShopeeProductsRequest(
 	req *SearchShopeeProductsRequest,
 	r *http.Request,
@@ -892,6 +1228,20 @@ func encodeSearchTaobaoProductsRequest(
 	return nil
 }
 
+func encodeSearchTelegramChannelMessagesRequest(
+	req *SearchTelegramChannelMessagesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchTemuProductsRequest(
 	req *SearchTemuProductsRequest,
 	r *http.Request,
@@ -950,6 +1300,34 @@ func encodeSearchTiktokAdsRequest(
 
 func encodeSearchTiktokCreativeCenterAdsRequest(
 	req *SearchTiktokCreativeCenterAdsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchTiktokHashtagsRequest(
+	req *SearchTiktokHashtagsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchTiktokMusicRequest(
+	req *SearchTiktokMusicRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1046,22 +1424,8 @@ func encodeSearchWechatAccountsRequest(
 	return nil
 }
 
-func encodeSearchWechatBackupPostsRequest(
-	req *SearchWechatBackupPostsRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSearchWechatChannelsBackupVideosRequest(
-	req *SearchWechatChannelsBackupVideosRequest,
+func encodeSearchWechatChannelsHuxuanCreatorsRequest(
+	req *SearchWechatChannelsHuxuanCreatorsRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1130,6 +1494,20 @@ func encodeSearchWechatMpAccountsRequest(
 	return nil
 }
 
+func encodeSearchWechatMpHuxuanCreatorsRequest(
+	req *SearchWechatMpHuxuanCreatorsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchWechatPostsRequest(
 	req *SearchWechatPostsRequest,
 	r *http.Request,
@@ -1144,8 +1522,50 @@ func encodeSearchWechatPostsRequest(
 	return nil
 }
 
+func encodeSearchWeiboAiAnswersRequest(
+	req *SearchWeiboAiAnswersRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchWeiboPostsRequest(
 	req *SearchWeiboPostsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchWeiboPostsByDateRequest(
+	req *SearchWeiboPostsByDateRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchWeiboTopicsRequest(
+	req *SearchWeiboTopicsRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1368,6 +1788,20 @@ func encodeSearchYoutubeChannelsRequest(
 	return nil
 }
 
+func encodeSearchYoutubeShortsRequest(
+	req *SearchYoutubeShortsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSearchYoutubeVideosRequest(
 	req *SearchYoutubeVideosRequest,
 	r *http.Request,
@@ -1384,6 +1818,20 @@ func encodeSearchYoutubeVideosRequest(
 
 func encodeSearchZhihuPostsRequest(
 	req *SearchZhihuPostsRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSearchZhihuTopicsRequest(
+	req *SearchZhihuTopicsRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
