@@ -163,7 +163,10 @@ type Invoker interface {
 	// Both users must be current project members. The current account owner invites another member with
 	// billing:finance.manage to choose their own account. Only one invitation can be active. It expires
 	// after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
-	// original accounts.
+	// original accounts. A change after the preview can still prevent creation. For
+	// BILLING_ASSIGNMENT_SWITCH_BLOCKED, error.metadata.blocker identifies the reason. When it is
+	// metered_usage, blocker_detail can further identify active_metered_resource, metered_subscription,
+	// pending_usage_settlement or pending_statement.
 	//
 	// POST /api/v1/assignments/{projectId}/invitations
 	CreateProjectAssignmentInvitation(ctx context.Context, request *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (*ProjectAssignmentInvitation, error)
@@ -798,6 +801,15 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/assignments/{projectId}
 	PreviewProjectAssignment(ctx context.Context, request *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (*ProjectAssignmentPreview, error)
+	// PreviewProjectAssignmentInvitation invokes preview-project-assignment-invitation operation.
+	//
+	// The current billing account owner can check the project before selecting a member. Supply
+	// preview.recipient_user_id to also check the intended recipient. An empty blockers list covers only
+	// the checks requested. No invitation is sent, no account is changed and no funds are reserved.
+	// Creating an invitation checks again.
+	//
+	// QUERY /api/v1/assignments/{projectId}/invitations
+	PreviewProjectAssignmentInvitation(ctx context.Context, request *PreviewProjectAssignmentInvitationRequest, params PreviewProjectAssignmentInvitationParams) (*ProjectAssignmentInvitationPreview, error)
 	// PreviewWithdrawal invokes preview-withdrawal operation.
 	//
 	// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
@@ -2320,7 +2332,10 @@ func (c *Client) sendCreatePaymentMethodSetup(ctx context.Context, request *Paym
 // Both users must be current project members. The current account owner invites another member with
 // billing:finance.manage to choose their own account. Only one invitation can be active. It expires
 // after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
-// original accounts.
+// original accounts. A change after the preview can still prevent creation. For
+// BILLING_ASSIGNMENT_SWITCH_BLOCKED, error.metadata.blocker identifies the reason. When it is
+// metered_usage, blocker_detail can further identify active_metered_resource, metered_subscription,
+// pending_usage_settlement or pending_statement.
 //
 // POST /api/v1/assignments/{projectId}/invitations
 func (c *Client) CreateProjectAssignmentInvitation(ctx context.Context, request *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (*ProjectAssignmentInvitation, error) {
@@ -15855,6 +15870,144 @@ func (c *Client) sendPreviewProjectAssignment(ctx context.Context, request *Prev
 
 	stage = "DecodeResponse"
 	result, err := decodePreviewProjectAssignmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PreviewProjectAssignmentInvitation invokes preview-project-assignment-invitation operation.
+//
+// The current billing account owner can check the project before selecting a member. Supply
+// preview.recipient_user_id to also check the intended recipient. An empty blockers list covers only
+// the checks requested. No invitation is sent, no account is changed and no funds are reserved.
+// Creating an invitation checks again.
+//
+// QUERY /api/v1/assignments/{projectId}/invitations
+func (c *Client) PreviewProjectAssignmentInvitation(ctx context.Context, request *PreviewProjectAssignmentInvitationRequest, params PreviewProjectAssignmentInvitationParams) (*ProjectAssignmentInvitationPreview, error) {
+	res, err := c.sendPreviewProjectAssignmentInvitation(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPreviewProjectAssignmentInvitation(ctx context.Context, request *PreviewProjectAssignmentInvitationRequest, params PreviewProjectAssignmentInvitationParams) (res *ProjectAssignmentInvitationPreview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("preview-project-assignment-invitation"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/assignments/{projectId}/invitations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PreviewProjectAssignmentInvitationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/assignments/"
+	{
+		// Encode "projectId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "projectId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ProjectId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/invitations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePreviewProjectAssignmentInvitationRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, PreviewProjectAssignmentInvitationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePreviewProjectAssignmentInvitationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

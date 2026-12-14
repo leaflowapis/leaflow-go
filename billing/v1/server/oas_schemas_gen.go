@@ -17396,6 +17396,35 @@ func (s *PolicyInterval) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/PreviewProjectAssignmentInvitationRequest
+type PreviewProjectAssignmentInvitationRequest struct {
+	Preview PreviewProjectAssignmentInvitationRequestPreview `json:"preview"`
+}
+
+// GetPreview returns the value of Preview.
+func (s *PreviewProjectAssignmentInvitationRequest) GetPreview() PreviewProjectAssignmentInvitationRequestPreview {
+	return s.Preview
+}
+
+// SetPreview sets the value of Preview.
+func (s *PreviewProjectAssignmentInvitationRequest) SetPreview(val PreviewProjectAssignmentInvitationRequestPreview) {
+	s.Preview = val
+}
+
+type PreviewProjectAssignmentInvitationRequestPreview struct {
+	RecipientUserID OptUUID `json:"recipient_user_id"`
+}
+
+// GetRecipientUserID returns the value of RecipientUserID.
+func (s *PreviewProjectAssignmentInvitationRequestPreview) GetRecipientUserID() OptUUID {
+	return s.RecipientUserID
+}
+
+// SetRecipientUserID sets the value of RecipientUserID.
+func (s *PreviewProjectAssignmentInvitationRequestPreview) SetRecipientUserID(val OptUUID) {
+	s.RecipientUserID = val
+}
+
 // Ref: #/components/schemas/PreviewProjectAssignmentRequest
 type PreviewProjectAssignmentRequest struct {
 	BillingAccountID int64 `json:"billing_account_id"`
@@ -18642,6 +18671,25 @@ func (s *ProjectAssignmentInvitationList) SetItems(val []ProjectAssignmentInvita
 // SetPagination sets the value of Pagination.
 func (s *ProjectAssignmentInvitationList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
+}
+
+// Ref: #/components/schemas/ProjectAssignmentInvitationPreview
+type ProjectAssignmentInvitationPreview struct {
+	// Reasons that prevent sending an invitation. Possible values include pending_order, open_checkout,
+	// active_metered_resource, metered_subscription, pending_usage_settlement, pending_statement,
+	// ineligible_subscription, assignment_changed, source_unavailable, invitation_exists and
+	// recipient_permission_denied. Unknown reasons also prevent sending.
+	Blockers []string `json:"blockers"`
+}
+
+// GetBlockers returns the value of Blockers.
+func (s *ProjectAssignmentInvitationPreview) GetBlockers() []string {
+	return s.Blockers
+}
+
+// SetBlockers sets the value of Blockers.
+func (s *ProjectAssignmentInvitationPreview) SetBlockers(val []string) {
+	s.Blockers = val
 }
 
 // Ref: #/components/schemas/ProjectAssignmentList

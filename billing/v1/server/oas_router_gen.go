@@ -30,8 +30,9 @@ var (
 		"QUERY":  "Authorization,Content-Type",
 	}
 	rn21AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
+		"GET":   "Authorization",
+		"POST":  "Authorization,Content-Type",
+		"QUERY": "Authorization,Content-Type",
 	}
 	rn29AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
@@ -521,9 +522,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									s.handleCreateProjectAssignmentInvitationRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
+								case "QUERY":
+									s.handlePreviewProjectAssignmentInvitationRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET,POST",
+										allowedMethods: "GET,POST,QUERY",
 										allowedHeaders: rn21AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
@@ -3369,6 +3374,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.name = CreateProjectAssignmentInvitationOperation
 									r.summary = "Invite a project member to take over billing"
 									r.operationID = "create-project-assignment-invitation"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/assignments/{projectId}/invitations"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "QUERY":
+									r.name = PreviewProjectAssignmentInvitationOperation
+									r.summary = "Preview a project billing invitation"
+									r.operationID = "preview-project-assignment-invitation"
 									r.operationGroup = ""
 									r.pathPattern = "/api/v1/assignments/{projectId}/invitations"
 									r.args = args

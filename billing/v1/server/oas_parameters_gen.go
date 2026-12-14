@@ -17916,6 +17916,71 @@ func decodePreviewProjectAssignmentParams(args [1]string, argsEscaped bool, r *h
 	return params, nil
 }
 
+// PreviewProjectAssignmentInvitationParams is parameters of preview-project-assignment-invitation operation.
+type PreviewProjectAssignmentInvitationParams struct {
+	ProjectId uuid.UUID
+}
+
+func unpackPreviewProjectAssignmentInvitationParams(packed middleware.Parameters) (params PreviewProjectAssignmentInvitationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "projectId",
+			In:   "path",
+		}
+		params.ProjectId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodePreviewProjectAssignmentInvitationParams(args [1]string, argsEscaped bool, r *http.Request) (params PreviewProjectAssignmentInvitationParams, _ error) {
+	// Decode path: projectId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "projectId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ProjectId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "projectId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // PreviewWithdrawalParams is parameters of preview-withdrawal operation.
 type PreviewWithdrawalParams struct {
 	BillingAccountID int64

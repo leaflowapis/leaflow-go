@@ -266,6 +266,20 @@ func encodePreviewProjectAssignmentRequest(
 	return nil
 }
 
+func encodePreviewProjectAssignmentInvitationRequest(
+	req *PreviewProjectAssignmentInvitationRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeQueryQuotesRequest(
 	req *QuoteBatchRequest,
 	r *http.Request,

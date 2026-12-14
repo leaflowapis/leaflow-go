@@ -174,7 +174,10 @@ func (UnimplementedHandler) CreatePaymentMethodSetup(ctx context.Context, req *P
 // Both users must be current project members. The current account owner invites another member with
 // billing:finance.manage to choose their own account. Only one invitation can be active. It expires
 // after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
-// original accounts.
+// original accounts. A change after the preview can still prevent creation. For
+// BILLING_ASSIGNMENT_SWITCH_BLOCKED, error.metadata.blocker identifies the reason. When it is
+// metered_usage, blocker_detail can further identify active_metered_resource, metered_subscription,
+// pending_usage_settlement or pending_statement.
 //
 // POST /api/v1/assignments/{projectId}/invitations
 func (UnimplementedHandler) CreateProjectAssignmentInvitation(ctx context.Context, req *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (r *ProjectAssignmentInvitation, _ error) {
@@ -1040,6 +1043,18 @@ func (UnimplementedHandler) PreviewOrderRefund(ctx context.Context, req OptOrder
 //
 // QUERY /api/v1/assignments/{projectId}
 func (UnimplementedHandler) PreviewProjectAssignment(ctx context.Context, req *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (r *ProjectAssignmentPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PreviewProjectAssignmentInvitation implements preview-project-assignment-invitation operation.
+//
+// The current billing account owner can check the project before selecting a member. Supply
+// preview.recipient_user_id to also check the intended recipient. An empty blockers list covers only
+// the checks requested. No invitation is sent, no account is changed and no funds are reserved.
+// Creating an invitation checks again.
+//
+// QUERY /api/v1/assignments/{projectId}/invitations
+func (UnimplementedHandler) PreviewProjectAssignmentInvitation(ctx context.Context, req *PreviewProjectAssignmentInvitationRequest, params PreviewProjectAssignmentInvitationParams) (r *ProjectAssignmentInvitationPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
