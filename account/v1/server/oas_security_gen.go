@@ -60,7 +60,6 @@ var operationRolesBearerAuth = map[string][]string{
 	RevokeAuthorizedApplicationOperation: []string{},
 	RevokeSSHKeyOperation:                []string{},
 	SearchProjectsOperation:              []string{},
-	SubmitKycVerificationOperation:       []string{},
 	UpdateAccountOperation:               []string{},
 }
 

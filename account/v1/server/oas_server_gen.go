@@ -317,14 +317,6 @@ type Handler interface {
 	//
 	// QUERY /api/v1/projects
 	SearchProjects(ctx context.Context, req *SearchProjectsRequestBody) (*ProjectAccessList, error)
-	// SubmitKycVerification implements submit-kyc-verification operation.
-	//
-	// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending
-	// submission or an already verified profile is refused; a rejected or revoked account may submit
-	// again.
-	//
-	// POST /api/v1/kyc/verifications
-	SubmitKycVerification(ctx context.Context, req *SubmitKYCVerificationRequestBody) (*AccountKYCVerificationResource, error)
 	// UpdateAccount implements update-account operation.
 	//
 	// The name and email address cannot be changed here. They come from the identity provider, and a

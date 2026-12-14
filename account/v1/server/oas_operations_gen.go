@@ -33,6 +33,5 @@ const (
 	RevokeAuthorizedApplicationOperation OperationName = "RevokeAuthorizedApplication"
 	RevokeSSHKeyOperation                OperationName = "RevokeSSHKey"
 	SearchProjectsOperation              OperationName = "SearchProjects"
-	SubmitKycVerificationOperation       OperationName = "SubmitKycVerification"
 	UpdateAccountOperation               OperationName = "UpdateAccount"
 )
