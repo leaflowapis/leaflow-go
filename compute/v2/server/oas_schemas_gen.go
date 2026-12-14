@@ -3942,6 +3942,251 @@ func (s *GeneratedPasswordType) UnmarshalText(data []byte) error {
 
 type ImageId string
 
+// Summary of an image referenced by an instance or launch template, including withdrawn or deleted
+// images so existing resources keep displaying their operating system.
+// Ref: #/components/schemas/ImageSummary
+type ImageSummary struct {
+	ID ImageId `json:"id"`
+	// Which collection the image belongs to. `public` means `/public-images`, `private` means
+	// `/private-images`.
+	Type         ImageSummaryType `json:"type"`
+	Name         string           `json:"name"`
+	OsFamily     string           `json:"os_family"`
+	OsVersion    string           `json:"os_version"`
+	Architecture string           `json:"architecture"`
+	// The account this image lets you log in as.
+	LoginUsername string `json:"login_username"`
+	// The minimum boot volume size, in GiB, required by this image.
+	MinVolumeSizeGib int64 `json:"min_volume_size_gib"`
+	// The minimum memory, in MiB, required by this image.
+	MinMemoryMib int64 `json:"min_memory_mib"`
+	// False means a new password can only be set by rebuilding an instance created from this image.
+	SupportsPasswordReset bool `json:"supports_password_reset"`
+	// Whether instances created from this image can join Leaflow Fleet (`join_fleet`).
+	SupportsFleet bool `json:"supports_fleet"`
+	// Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+	SaleStatus NilImageSummarySaleStatus `json:"sale_status"`
+	// Whether this image is currently usable to boot or rebuild an instance. True for an `off_sale` public
+	// image whose backing image is intact, because instances already running it can still rebuild onto it;
+	// false when the image was deleted, suspended, or its backing image is no longer usable.
+	Available bool `json:"available"`
+}
+
+// GetID returns the value of ID.
+func (s *ImageSummary) GetID() ImageId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ImageSummary) GetType() ImageSummaryType {
+	return s.Type
+}
+
+// GetName returns the value of Name.
+func (s *ImageSummary) GetName() string {
+	return s.Name
+}
+
+// GetOsFamily returns the value of OsFamily.
+func (s *ImageSummary) GetOsFamily() string {
+	return s.OsFamily
+}
+
+// GetOsVersion returns the value of OsVersion.
+func (s *ImageSummary) GetOsVersion() string {
+	return s.OsVersion
+}
+
+// GetArchitecture returns the value of Architecture.
+func (s *ImageSummary) GetArchitecture() string {
+	return s.Architecture
+}
+
+// GetLoginUsername returns the value of LoginUsername.
+func (s *ImageSummary) GetLoginUsername() string {
+	return s.LoginUsername
+}
+
+// GetMinVolumeSizeGib returns the value of MinVolumeSizeGib.
+func (s *ImageSummary) GetMinVolumeSizeGib() int64 {
+	return s.MinVolumeSizeGib
+}
+
+// GetMinMemoryMib returns the value of MinMemoryMib.
+func (s *ImageSummary) GetMinMemoryMib() int64 {
+	return s.MinMemoryMib
+}
+
+// GetSupportsPasswordReset returns the value of SupportsPasswordReset.
+func (s *ImageSummary) GetSupportsPasswordReset() bool {
+	return s.SupportsPasswordReset
+}
+
+// GetSupportsFleet returns the value of SupportsFleet.
+func (s *ImageSummary) GetSupportsFleet() bool {
+	return s.SupportsFleet
+}
+
+// GetSaleStatus returns the value of SaleStatus.
+func (s *ImageSummary) GetSaleStatus() NilImageSummarySaleStatus {
+	return s.SaleStatus
+}
+
+// GetAvailable returns the value of Available.
+func (s *ImageSummary) GetAvailable() bool {
+	return s.Available
+}
+
+// SetID sets the value of ID.
+func (s *ImageSummary) SetID(val ImageId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ImageSummary) SetType(val ImageSummaryType) {
+	s.Type = val
+}
+
+// SetName sets the value of Name.
+func (s *ImageSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetOsFamily sets the value of OsFamily.
+func (s *ImageSummary) SetOsFamily(val string) {
+	s.OsFamily = val
+}
+
+// SetOsVersion sets the value of OsVersion.
+func (s *ImageSummary) SetOsVersion(val string) {
+	s.OsVersion = val
+}
+
+// SetArchitecture sets the value of Architecture.
+func (s *ImageSummary) SetArchitecture(val string) {
+	s.Architecture = val
+}
+
+// SetLoginUsername sets the value of LoginUsername.
+func (s *ImageSummary) SetLoginUsername(val string) {
+	s.LoginUsername = val
+}
+
+// SetMinVolumeSizeGib sets the value of MinVolumeSizeGib.
+func (s *ImageSummary) SetMinVolumeSizeGib(val int64) {
+	s.MinVolumeSizeGib = val
+}
+
+// SetMinMemoryMib sets the value of MinMemoryMib.
+func (s *ImageSummary) SetMinMemoryMib(val int64) {
+	s.MinMemoryMib = val
+}
+
+// SetSupportsPasswordReset sets the value of SupportsPasswordReset.
+func (s *ImageSummary) SetSupportsPasswordReset(val bool) {
+	s.SupportsPasswordReset = val
+}
+
+// SetSupportsFleet sets the value of SupportsFleet.
+func (s *ImageSummary) SetSupportsFleet(val bool) {
+	s.SupportsFleet = val
+}
+
+// SetSaleStatus sets the value of SaleStatus.
+func (s *ImageSummary) SetSaleStatus(val NilImageSummarySaleStatus) {
+	s.SaleStatus = val
+}
+
+// SetAvailable sets the value of Available.
+func (s *ImageSummary) SetAvailable(val bool) {
+	s.Available = val
+}
+
+// Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+type ImageSummarySaleStatus string
+
+const (
+	ImageSummarySaleStatusOnSale  ImageSummarySaleStatus = "on_sale"
+	ImageSummarySaleStatusOffSale ImageSummarySaleStatus = "off_sale"
+)
+
+// AllValues returns all ImageSummarySaleStatus values.
+func (ImageSummarySaleStatus) AllValues() []ImageSummarySaleStatus {
+	return []ImageSummarySaleStatus{
+		ImageSummarySaleStatusOnSale,
+		ImageSummarySaleStatusOffSale,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ImageSummarySaleStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ImageSummarySaleStatusOnSale:
+		return []byte(s), nil
+	case ImageSummarySaleStatusOffSale:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ImageSummarySaleStatus) UnmarshalText(data []byte) error {
+	switch ImageSummarySaleStatus(data) {
+	case ImageSummarySaleStatusOnSale:
+		*s = ImageSummarySaleStatusOnSale
+		return nil
+	case ImageSummarySaleStatusOffSale:
+		*s = ImageSummarySaleStatusOffSale
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Which collection the image belongs to. `public` means `/public-images`, `private` means
+// `/private-images`.
+type ImageSummaryType string
+
+const (
+	ImageSummaryTypePublic  ImageSummaryType = "public"
+	ImageSummaryTypePrivate ImageSummaryType = "private"
+)
+
+// AllValues returns all ImageSummaryType values.
+func (ImageSummaryType) AllValues() []ImageSummaryType {
+	return []ImageSummaryType{
+		ImageSummaryTypePublic,
+		ImageSummaryTypePrivate,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ImageSummaryType) MarshalText() ([]byte, error) {
+	switch s {
+	case ImageSummaryTypePublic:
+		return []byte(s), nil
+	case ImageSummaryTypePrivate:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ImageSummaryType) UnmarshalText(data []byte) error {
+	switch ImageSummaryType(data) {
+	case ImageSummaryTypePublic:
+		*s = ImageSummaryTypePublic
+		return nil
+	case ImageSummaryTypePrivate:
+		*s = ImageSummaryTypePrivate
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/Instance
 type Instance struct {
 	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
@@ -3955,6 +4200,10 @@ type Instance struct {
 	// Which collection `image_id` belongs to. `public` means `/public-images`, `private` means
 	// `/private-images`. Null when the instance boots from a volume and therefore has no image.
 	ImageType NilInstanceImageType `json:"image_type"`
+	// Summary of the image referenced by `image_id`, including withdrawn or deleted images so existing
+	// instances keep displaying their operating system. Null when the instance boots from a volume and
+	// therefore has no image, or when the image record is absent.
+	Image OptNilImageSummary `json:"image"`
 	// The instance type in effect, and the basis for billing.
 	InstanceTypeID InstanceTypeId `json:"instance_type_id"`
 	// IPv6 address of the primary network interface; null when no IPv6 address is assigned. Assigned
@@ -4060,6 +4309,11 @@ func (s *Instance) GetImageID() NilImageId {
 // GetImageType returns the value of ImageType.
 func (s *Instance) GetImageType() NilInstanceImageType {
 	return s.ImageType
+}
+
+// GetImage returns the value of Image.
+func (s *Instance) GetImage() OptNilImageSummary {
+	return s.Image
 }
 
 // GetInstanceTypeID returns the value of InstanceTypeID.
@@ -4235,6 +4489,11 @@ func (s *Instance) SetImageID(val NilImageId) {
 // SetImageType sets the value of ImageType.
 func (s *Instance) SetImageType(val NilInstanceImageType) {
 	s.ImageType = val
+}
+
+// SetImage sets the value of Image.
+func (s *Instance) SetImage(val OptNilImageSummary) {
+	s.Image = val
 }
 
 // SetInstanceTypeID sets the value of InstanceTypeID.
@@ -6419,14 +6678,18 @@ func (s *LaunchTemplateReference) SetVersionNumber(val OptInt64) {
 
 // Ref: #/components/schemas/LaunchTemplateVersion
 type LaunchTemplateVersion struct {
-	LaunchTemplateID   LaunchTemplateId                  `json:"launch_template_id"`
-	VersionNumber      int64                             `json:"version_number"`
-	VersionDescription string                            `json:"version_description"`
-	InstanceTypeID     NilInstanceTypeId                 `json:"instance_type_id"`
-	BootVolume         NilLaunchTemplateBootVolume       `json:"boot_volume"`
-	DataVolumes        []LaunchTemplateDataVolume        `json:"data_volumes"`
-	NetworkInterface   NilLaunchTemplateNetworkInterface `json:"network_interface"`
-	ElasticIP          NilLaunchTemplateElasticIp        `json:"elastic_ip"`
+	LaunchTemplateID   LaunchTemplateId            `json:"launch_template_id"`
+	VersionNumber      int64                       `json:"version_number"`
+	VersionDescription string                      `json:"version_description"`
+	InstanceTypeID     NilInstanceTypeId           `json:"instance_type_id"`
+	BootVolume         NilLaunchTemplateBootVolume `json:"boot_volume"`
+	// Summary of the image referenced by `boot_volume.image_id`, including withdrawn or deleted images so
+	// saved versions keep displaying their operating system. Null when `boot_volume` is null or the
+	// referenced image is not accessible to this project.
+	BootImage        OptNilImageSummary                `json:"boot_image"`
+	DataVolumes      []LaunchTemplateDataVolume        `json:"data_volumes"`
+	NetworkInterface NilLaunchTemplateNetworkInterface `json:"network_interface"`
+	ElasticIP        NilLaunchTemplateElasticIp        `json:"elastic_ip"`
 	// Null when the version describes no labels.
 	Labels NilLaunchTemplateVersionLabels `json:"labels"`
 	// Null when the version describes no note.
@@ -6459,6 +6722,11 @@ func (s *LaunchTemplateVersion) GetInstanceTypeID() NilInstanceTypeId {
 // GetBootVolume returns the value of BootVolume.
 func (s *LaunchTemplateVersion) GetBootVolume() NilLaunchTemplateBootVolume {
 	return s.BootVolume
+}
+
+// GetBootImage returns the value of BootImage.
+func (s *LaunchTemplateVersion) GetBootImage() OptNilImageSummary {
+	return s.BootImage
 }
 
 // GetDataVolumes returns the value of DataVolumes.
@@ -6519,6 +6787,11 @@ func (s *LaunchTemplateVersion) SetInstanceTypeID(val NilInstanceTypeId) {
 // SetBootVolume sets the value of BootVolume.
 func (s *LaunchTemplateVersion) SetBootVolume(val NilLaunchTemplateBootVolume) {
 	s.BootVolume = val
+}
+
+// SetBootImage sets the value of BootImage.
+func (s *LaunchTemplateVersion) SetBootImage(val OptNilImageSummary) {
+	s.BootImage = val
 }
 
 // SetDataVolumes sets the value of DataVolumes.
@@ -8468,6 +8741,51 @@ func (o NilImageId) Get() (v ImageId, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilImageId) Or(d ImageId) ImageId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilImageSummarySaleStatus returns new NilImageSummarySaleStatus with value set to v.
+func NewNilImageSummarySaleStatus(v ImageSummarySaleStatus) NilImageSummarySaleStatus {
+	return NilImageSummarySaleStatus{
+		Value: v,
+	}
+}
+
+// NilImageSummarySaleStatus is nullable ImageSummarySaleStatus.
+type NilImageSummarySaleStatus struct {
+	Value ImageSummarySaleStatus
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilImageSummarySaleStatus) SetTo(v ImageSummarySaleStatus) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilImageSummarySaleStatus) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilImageSummarySaleStatus) SetToNull() {
+	o.Null = true
+	var v ImageSummarySaleStatus
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilImageSummarySaleStatus) Get() (v ImageSummarySaleStatus, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilImageSummarySaleStatus) Or(d ImageSummarySaleStatus) ImageSummarySaleStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11107,6 +11425,74 @@ func (o OptNewLaunchTemplateVersionLabels) Or(d NewLaunchTemplateVersionLabels) 
 	return d
 }
 
+// NewOptNilImageSummary returns new OptNilImageSummary with value set to v.
+func NewOptNilImageSummary(v ImageSummary) OptNilImageSummary {
+	return OptNilImageSummary{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilImageSummary is optional nullable ImageSummary.
+type OptNilImageSummary struct {
+	Value ImageSummary
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilImageSummary was set.
+func (o OptNilImageSummary) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilImageSummary) Reset() {
+	var v ImageSummary
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilImageSummary) SetTo(v ImageSummary) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilImageSummary) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilImageSummary) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ImageSummary
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilImageSummary) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilImageSummary) Get() (v ImageSummary, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilImageSummary) Or(d ImageSummary) ImageSummary {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilResourceLease returns new OptNilResourceLease with value set to v.
 func NewOptNilResourceLease(v ResourceLease) OptNilResourceLease {
 	return OptNilResourceLease{
@@ -12477,7 +12863,11 @@ type PublicImageResource struct {
 	// stops new purchases only, and instances already running it keep running and can still be rebuilt
 	// onto it.
 	SaleStatus PublicImageResourceSaleStatus `json:"sale_status"`
-	CreatedAt  time.Time                     `json:"created_at"`
+	// Whether this public image is currently usable to boot or rebuild instances. True for an `off_sale`
+	// image whose backing image is intact, because instances already running it can still rebuild onto it;
+	// false when the backing image is no longer usable.
+	Available OptBool   `json:"available"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // GetID returns the value of ID.
@@ -12538,6 +12928,11 @@ func (s *PublicImageResource) GetSupportsFleet() bool {
 // GetSaleStatus returns the value of SaleStatus.
 func (s *PublicImageResource) GetSaleStatus() PublicImageResourceSaleStatus {
 	return s.SaleStatus
+}
+
+// GetAvailable returns the value of Available.
+func (s *PublicImageResource) GetAvailable() OptBool {
+	return s.Available
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -12603,6 +12998,11 @@ func (s *PublicImageResource) SetSupportsFleet(val bool) {
 // SetSaleStatus sets the value of SaleStatus.
 func (s *PublicImageResource) SetSaleStatus(val PublicImageResourceSaleStatus) {
 	s.SaleStatus = val
+}
+
+// SetAvailable sets the value of Available.
+func (s *PublicImageResource) SetAvailable(val OptBool) {
+	s.Available = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

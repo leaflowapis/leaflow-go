@@ -9510,6 +9510,381 @@ func (s *ImageId) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ImageSummary) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ImageSummary) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("os_family")
+		e.Str(s.OsFamily)
+	}
+	{
+		e.FieldStart("os_version")
+		e.Str(s.OsVersion)
+	}
+	{
+		e.FieldStart("architecture")
+		e.Str(s.Architecture)
+	}
+	{
+		e.FieldStart("login_username")
+		e.Str(s.LoginUsername)
+	}
+	{
+		e.FieldStart("min_volume_size_gib")
+		e.Int64(s.MinVolumeSizeGib)
+	}
+	{
+		e.FieldStart("min_memory_mib")
+		e.Int64(s.MinMemoryMib)
+	}
+	{
+		e.FieldStart("supports_password_reset")
+		e.Bool(s.SupportsPasswordReset)
+	}
+	{
+		e.FieldStart("supports_fleet")
+		e.Bool(s.SupportsFleet)
+	}
+	{
+		e.FieldStart("sale_status")
+		s.SaleStatus.Encode(e)
+	}
+	{
+		e.FieldStart("available")
+		e.Bool(s.Available)
+	}
+}
+
+var jsonFieldsNameOfImageSummary = [13]string{
+	0:  "id",
+	1:  "type",
+	2:  "name",
+	3:  "os_family",
+	4:  "os_version",
+	5:  "architecture",
+	6:  "login_username",
+	7:  "min_volume_size_gib",
+	8:  "min_memory_mib",
+	9:  "supports_password_reset",
+	10: "supports_fleet",
+	11: "sale_status",
+	12: "available",
+}
+
+// Decode decodes ImageSummary from json.
+func (s *ImageSummary) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ImageSummary to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "type":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "os_family":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.OsFamily = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"os_family\"")
+			}
+		case "os_version":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.OsVersion = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"os_version\"")
+			}
+		case "architecture":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Str()
+				s.Architecture = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"architecture\"")
+			}
+		case "login_username":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.LoginUsername = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"login_username\"")
+			}
+		case "min_volume_size_gib":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int64()
+				s.MinVolumeSizeGib = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"min_volume_size_gib\"")
+			}
+		case "min_memory_mib":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int64()
+				s.MinMemoryMib = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"min_memory_mib\"")
+			}
+		case "supports_password_reset":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsPasswordReset = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_password_reset\"")
+			}
+		case "supports_fleet":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.SupportsFleet = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"supports_fleet\"")
+			}
+		case "sale_status":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.SaleStatus.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sale_status\"")
+			}
+		case "available":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.Available = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"available\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ImageSummary")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfImageSummary) {
+					name = jsonFieldsNameOfImageSummary[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ImageSummary) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ImageSummary) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ImageSummarySaleStatus as json.
+func (s ImageSummarySaleStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ImageSummarySaleStatus from json.
+func (s *ImageSummarySaleStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ImageSummarySaleStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ImageSummarySaleStatus(v) {
+	case ImageSummarySaleStatusOnSale:
+		*s = ImageSummarySaleStatusOnSale
+	case ImageSummarySaleStatusOffSale:
+		*s = ImageSummarySaleStatusOffSale
+	default:
+		*s = ImageSummarySaleStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ImageSummarySaleStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ImageSummarySaleStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ImageSummaryType as json.
+func (s ImageSummaryType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ImageSummaryType from json.
+func (s *ImageSummaryType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ImageSummaryType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ImageSummaryType(v) {
+	case ImageSummaryTypePublic:
+		*s = ImageSummaryTypePublic
+	case ImageSummaryTypePrivate:
+		*s = ImageSummaryTypePrivate
+	default:
+		*s = ImageSummaryType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ImageSummaryType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ImageSummaryType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *Instance) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -9541,6 +9916,12 @@ func (s *Instance) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("image_type")
 		s.ImageType.Encode(e)
+	}
+	{
+		if s.Image.Set {
+			e.FieldStart("image")
+			s.Image.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("instance_type_id")
@@ -9672,42 +10053,43 @@ func (s *Instance) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfInstance = [35]string{
+var jsonFieldsNameOfInstance = [36]string{
 	0:  "availability_zone_id",
 	1:  "created_at",
 	2:  "hostname",
 	3:  "id",
 	4:  "image_id",
 	5:  "image_type",
-	6:  "instance_type_id",
-	7:  "ipv6_address",
-	8:  "labels",
-	9:  "login_username",
-	10: "name",
-	11: "description",
-	12: "private_ip",
-	13: "virtual_private_cloud_id",
-	14: "elastic_ip_addresses",
-	15: "region_id",
-	16: "status",
-	17: "subnet_id",
-	18: "updated_at",
-	19: "restrictions",
-	20: "failure_reason",
-	21: "checkout_session_id",
-	22: "order_id",
-	23: "order_item_id",
-	24: "subscription_id",
-	25: "subscription_item_id",
-	26: "release_set",
-	27: "access_state",
-	28: "source_volume_id",
-	29: "launch_template_id",
-	30: "launch_template_version_number",
-	31: "latest_operation",
-	32: "join_fleet",
-	33: "supports_fleet",
-	34: "fleet_machine_id",
+	6:  "image",
+	7:  "instance_type_id",
+	8:  "ipv6_address",
+	9:  "labels",
+	10: "login_username",
+	11: "name",
+	12: "description",
+	13: "private_ip",
+	14: "virtual_private_cloud_id",
+	15: "elastic_ip_addresses",
+	16: "region_id",
+	17: "status",
+	18: "subnet_id",
+	19: "updated_at",
+	20: "restrictions",
+	21: "failure_reason",
+	22: "checkout_session_id",
+	23: "order_id",
+	24: "order_item_id",
+	25: "subscription_id",
+	26: "subscription_item_id",
+	27: "release_set",
+	28: "access_state",
+	29: "source_volume_id",
+	30: "launch_template_id",
+	31: "launch_template_version_number",
+	32: "latest_operation",
+	33: "join_fleet",
+	34: "supports_fleet",
+	35: "fleet_machine_id",
 }
 
 // Decode decodes Instance from json.
@@ -9783,8 +10165,18 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"image_type\"")
 			}
+		case "image":
+			if err := func() error {
+				s.Image.Reset()
+				if err := s.Image.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"image\"")
+			}
 		case "instance_type_id":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.InstanceTypeID.Decode(d); err != nil {
 					return err
@@ -9794,7 +10186,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"instance_type_id\"")
 			}
 		case "ipv6_address":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Ipv6Address.Decode(d); err != nil {
 					return err
@@ -9804,7 +10196,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"ipv6_address\"")
 			}
 		case "labels":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -9814,7 +10206,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "login_username":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.LoginUsername = string(v)
@@ -9826,7 +10218,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"login_username\"")
 			}
 		case "name":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Name = string(v)
@@ -9838,7 +10230,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "description":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.Description = string(v)
@@ -9850,7 +10242,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"description\"")
 			}
 		case "private_ip":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.PrivateIP.Decode(d); err != nil {
 					return err
@@ -9860,7 +10252,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"private_ip\"")
 			}
 		case "virtual_private_cloud_id":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.VirtualPrivateCloudID.Decode(d); err != nil {
 					return err
@@ -9870,7 +10262,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"virtual_private_cloud_id\"")
 			}
 		case "elastic_ip_addresses":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.ElasticIPAddresses = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -9890,7 +10282,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"elastic_ip_addresses\"")
 			}
 		case "region_id":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.RegionID.Decode(d); err != nil {
 					return err
@@ -9900,7 +10292,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"region_id\"")
 			}
 		case "status":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -9910,7 +10302,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "subnet_id":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.SubnetID.Decode(d); err != nil {
 					return err
@@ -9920,7 +10312,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -9932,7 +10324,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updated_at\"")
 			}
 		case "restrictions":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				s.Restrictions = make([]InstanceRestriction, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -9950,7 +10342,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"restrictions\"")
 			}
 		case "failure_reason":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.FailureReason.Decode(d); err != nil {
 					return err
@@ -9960,7 +10352,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure_reason\"")
 			}
 		case "checkout_session_id":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.CheckoutSessionID.Decode(d); err != nil {
 					return err
@@ -9970,7 +10362,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"checkout_session_id\"")
 			}
 		case "order_id":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.OrderID.Decode(d); err != nil {
 					return err
@@ -9980,7 +10372,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"order_id\"")
 			}
 		case "order_item_id":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.OrderItemID.Decode(d); err != nil {
 					return err
@@ -9990,7 +10382,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"order_item_id\"")
 			}
 		case "subscription_id":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.SubscriptionID.Decode(d); err != nil {
 					return err
@@ -10000,7 +10392,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
 		case "subscription_item_id":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.SubscriptionItemID.Decode(d); err != nil {
 					return err
@@ -10010,7 +10402,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscription_item_id\"")
 			}
 		case "release_set":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				s.ReleaseSet = make([]ReleaseSetItem, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -10028,7 +10420,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"release_set\"")
 			}
 		case "access_state":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.AccessState.Decode(d); err != nil {
 					return err
@@ -10038,7 +10430,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"access_state\"")
 			}
 		case "source_volume_id":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				if err := s.SourceVolumeID.Decode(d); err != nil {
 					return err
@@ -10048,7 +10440,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"source_volume_id\"")
 			}
 		case "launch_template_id":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.LaunchTemplateID.Decode(d); err != nil {
 					return err
@@ -10058,7 +10450,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"launch_template_id\"")
 			}
 		case "launch_template_version_number":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.LaunchTemplateVersionNumber.Decode(d); err != nil {
 					return err
@@ -10068,7 +10460,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"launch_template_version_number\"")
 			}
 		case "latest_operation":
-			requiredBitSet[3] |= 1 << 7
+			requiredBitSet[4] |= 1 << 0
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -10078,7 +10470,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "join_fleet":
-			requiredBitSet[4] |= 1 << 0
+			requiredBitSet[4] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.JoinFleet = bool(v)
@@ -10090,7 +10482,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"join_fleet\"")
 			}
 		case "supports_fleet":
-			requiredBitSet[4] |= 1 << 1
+			requiredBitSet[4] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsFleet = bool(v)
@@ -10102,7 +10494,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_fleet\"")
 			}
 		case "fleet_machine_id":
-			requiredBitSet[4] |= 1 << 2
+			requiredBitSet[4] |= 1 << 3
 			if err := func() error {
 				if err := s.FleetMachineID.Decode(d); err != nil {
 					return err
@@ -10121,11 +10513,11 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [5]uint8{
+		0b10111111,
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -14132,6 +14524,12 @@ func (s *LaunchTemplateVersion) encodeFields(e *jx.Encoder) {
 		s.BootVolume.Encode(e)
 	}
 	{
+		if s.BootImage.Set {
+			e.FieldStart("boot_image")
+			s.BootImage.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("data_volumes")
 		e.ArrStart()
 		for _, elem := range s.DataVolumes {
@@ -14165,19 +14563,20 @@ func (s *LaunchTemplateVersion) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfLaunchTemplateVersion = [12]string{
+var jsonFieldsNameOfLaunchTemplateVersion = [13]string{
 	0:  "launch_template_id",
 	1:  "version_number",
 	2:  "version_description",
 	3:  "instance_type_id",
 	4:  "boot_volume",
-	5:  "data_volumes",
-	6:  "network_interface",
-	7:  "elastic_ip",
-	8:  "labels",
-	9:  "description",
-	10: "join_fleet",
-	11: "created_at",
+	5:  "boot_image",
+	6:  "data_volumes",
+	7:  "network_interface",
+	8:  "elastic_ip",
+	9:  "labels",
+	10: "description",
+	11: "join_fleet",
+	12: "created_at",
 }
 
 // Decode decodes LaunchTemplateVersion from json.
@@ -14243,8 +14642,18 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"boot_volume\"")
 			}
+		case "boot_image":
+			if err := func() error {
+				s.BootImage.Reset()
+				if err := s.BootImage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"boot_image\"")
+			}
 		case "data_volumes":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				s.DataVolumes = make([]LaunchTemplateDataVolume, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -14262,7 +14671,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"data_volumes\"")
 			}
 		case "network_interface":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.NetworkInterface.Decode(d); err != nil {
 					return err
@@ -14272,7 +14681,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"network_interface\"")
 			}
 		case "elastic_ip":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ElasticIP.Decode(d); err != nil {
 					return err
@@ -14282,7 +14691,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"elastic_ip\"")
 			}
 		case "labels":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -14292,7 +14701,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "description":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Description.Decode(d); err != nil {
 					return err
@@ -14302,7 +14711,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"description\"")
 			}
 		case "join_fleet":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.JoinFleet.Decode(d); err != nil {
 					return err
@@ -14312,7 +14721,7 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"join_fleet\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -14333,8 +14742,8 @@ func (s *LaunchTemplateVersion) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00001111,
+		0b11011111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17607,6 +18016,50 @@ func (s *NilImageId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ImageSummarySaleStatus as json.
+func (o NilImageSummarySaleStatus) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ImageSummarySaleStatus from json.
+func (o *NilImageSummarySaleStatus) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilImageSummarySaleStatus to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ImageSummarySaleStatus
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilImageSummarySaleStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilImageSummarySaleStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes InstanceAccessState as json.
 func (o NilInstanceAccessState) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -19808,6 +20261,55 @@ func (s *OptNewLaunchTemplateVersionLabels) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ImageSummary as json.
+func (o OptNilImageSummary) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes ImageSummary from json.
+func (o *OptNilImageSummary) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilImageSummary to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ImageSummary
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilImageSummary) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilImageSummary) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ResourceLease as json.
 func (o OptNilResourceLease) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -21825,12 +22327,18 @@ func (s *PublicImageResource) encodeFields(e *jx.Encoder) {
 		s.SaleStatus.Encode(e)
 	}
 	{
+		if s.Available.Set {
+			e.FieldStart("available")
+			s.Available.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("created_at")
 		json.EncodeDateTime(e, s.CreatedAt)
 	}
 }
 
-var jsonFieldsNameOfPublicImageResource = [13]string{
+var jsonFieldsNameOfPublicImageResource = [14]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "name",
@@ -21843,7 +22351,8 @@ var jsonFieldsNameOfPublicImageResource = [13]string{
 	9:  "supports_password_reset",
 	10: "supports_fleet",
 	11: "sale_status",
-	12: "created_at",
+	12: "available",
+	13: "created_at",
 }
 
 // Decode decodes PublicImageResource from json.
@@ -21993,8 +22502,18 @@ func (s *PublicImageResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sale_status\"")
 			}
+		case "available":
+			if err := func() error {
+				s.Available.Reset()
+				if err := s.Available.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"available\"")
+			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -22016,7 +22535,7 @@ func (s *PublicImageResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011111,
+		0b00101111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
