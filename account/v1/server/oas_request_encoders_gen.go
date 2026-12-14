@@ -165,8 +165,8 @@ func encodeSearchProjectsRequest(
 	return nil
 }
 
-func encodeSubmitIdentityVerificationRequest(
-	req *SubmitIdentityVerificationRequestBody,
+func encodeSubmitKycVerificationRequest(
+	req *SubmitKYCVerificationRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

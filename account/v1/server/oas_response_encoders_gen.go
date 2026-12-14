@@ -168,7 +168,7 @@ func encodeGetApplicationResponse(response *ApplicationResource, w http.Response
 	return nil
 }
 
-func encodeGetIdentityVerificationResponse(response *IdentityVerificationResource, w http.ResponseWriter, span trace.Span) error {
+func encodeGetKycResponse(response *AccountKYCResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -363,7 +363,7 @@ func encodeSearchProjectsResponse(response *ProjectAccessList, w http.ResponseWr
 	return nil
 }
 
-func encodeSubmitIdentityVerificationResponse(response *IdentityVerificationResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSubmitKycVerificationResponse(response *AccountKYCVerificationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
 

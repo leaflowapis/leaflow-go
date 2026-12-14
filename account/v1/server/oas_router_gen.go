@@ -18,12 +18,8 @@ var (
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn33AllowedHeaders = map[string]string{
+	rn32AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
-	}
-	rn22AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
 	}
 	rn4AllowedHeaders = map[string]string{
 		"GET": "Authorization",
@@ -34,8 +30,14 @@ var (
 	rn5AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn29AllowedHeaders = map[string]string{
+	rn28AllowedHeaders = map[string]string{
 		"QUERY": "Content-Type",
+	}
+	rn21AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn33AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
 	}
 	rn16AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
@@ -64,14 +66,14 @@ var (
 	rn9AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn31AllowedHeaders = map[string]string{
+	rn30AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn11AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn24AllowedHeaders = map[string]string{
+	rn23AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
@@ -230,7 +232,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "DELETE",
-									allowedHeaders: rn33AllowedHeaders,
+									allowedHeaders: rn32AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -243,21 +245,173 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 				}
 
-			case 'i': // Prefix: "i"
+			case 'i': // Prefix: "invitations"
 
-				if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+				if l := len("invitations"); len(elem) >= l && elem[0:l] == "invitations" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					break
+					switch r.Method {
+					case "GET":
+						s.handleListInvitationsRequest([0]string{}, elemIsEscaped, w, r)
+					default:
+						s.notAllowed(w, r, notAllowedParams{
+							allowedMethods: "GET",
+							allowedHeaders: rn4AllowedHeaders,
+							acceptPost:     "",
+							acceptPatch:    "",
+						})
+					}
+
+					return
 				}
 				switch elem[0] {
-				case 'd': // Prefix: "dentity-verification"
+				case '/': // Prefix: "/"
 
-					if l := len("dentity-verification"); len(elem) >= l && elem[0:l] == "dentity-verification" {
+					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "invitationId"
+					// Match until ":"
+					idx := strings.IndexByte(elem, ':')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case ':': // Prefix: ":accept"
+
+						if l := len(":accept"); len(elem) >= l && elem[0:l] == ":accept" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "POST":
+								s.handleAcceptInvitationRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "POST",
+									allowedHeaders: rn3AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				case ':': // Prefix: ":"
+
+					if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "accept"
+
+						if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "POST":
+								s.handleAcceptInvitationByTokenRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "POST",
+									allowedHeaders: rn5AllowedHeaders,
+									acceptPost:     "application/json",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 'l': // Prefix: "lookup"
+
+						if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "QUERY":
+								s.handleLookupInvitationRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "QUERY",
+									allowedHeaders: rn28AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					}
+
+				}
+
+			case 'k': // Prefix: "kyc"
+
+				if l := len("kyc"); len(elem) >= l && elem[0:l] == "kyc" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					switch r.Method {
+					case "GET":
+						s.handleGetKycRequest([0]string{}, elemIsEscaped, w, r)
+					default:
+						s.notAllowed(w, r, notAllowedParams{
+							allowedMethods: "GET",
+							allowedHeaders: rn21AllowedHeaders,
+							acceptPost:     "",
+							acceptPatch:    "",
+						})
+					}
+
+					return
+				}
+				switch elem[0] {
+				case '/': // Prefix: "/verifications"
+
+					if l := len("/verifications"); len(elem) >= l && elem[0:l] == "/verifications" {
 						elem = elem[l:]
 					} else {
 						break
@@ -266,160 +420,18 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch r.Method {
-						case "GET":
-							s.handleGetIdentityVerificationRequest([0]string{}, elemIsEscaped, w, r)
 						case "POST":
-							s.handleSubmitIdentityVerificationRequest([0]string{}, elemIsEscaped, w, r)
+							s.handleSubmitKycVerificationRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET,POST",
-								allowedHeaders: rn22AllowedHeaders,
+								allowedMethods: "POST",
+								allowedHeaders: rn33AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
 						}
 
 						return
-					}
-
-				case 'n': // Prefix: "nvitations"
-
-					if l := len("nvitations"); len(elem) >= l && elem[0:l] == "nvitations" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						switch r.Method {
-						case "GET":
-							s.handleListInvitationsRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET",
-								allowedHeaders: rn4AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "",
-							})
-						}
-
-						return
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "invitationId"
-						// Match until ":"
-						idx := strings.IndexByte(elem, ':')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case ':': // Prefix: ":accept"
-
-							if l := len(":accept"); len(elem) >= l && elem[0:l] == ":accept" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "POST":
-									s.handleAcceptInvitationRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "POST",
-										allowedHeaders: rn3AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
-					case ':': // Prefix: ":"
-
-						if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'a': // Prefix: "accept"
-
-							if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "POST":
-									s.handleAcceptInvitationByTokenRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "POST",
-										allowedHeaders: rn5AllowedHeaders,
-										acceptPost:     "application/json",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'l': // Prefix: "lookup"
-
-							if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "QUERY":
-									s.handleLookupInvitationRequest([0]string{}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "QUERY",
-										allowedHeaders: rn29AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						}
-
 					}
 
 				}
@@ -697,7 +709,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn31AllowedHeaders,
+									allowedHeaders: rn30AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -808,7 +820,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "DELETE,GET,PATCH",
-									allowedHeaders: rn24AllowedHeaders,
+									allowedHeaders: rn23AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "application/json",
 								})
@@ -1038,21 +1050,171 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 				}
 
-			case 'i': // Prefix: "i"
+			case 'i': // Prefix: "invitations"
 
-				if l := len("i"); len(elem) >= l && elem[0:l] == "i" {
+				if l := len("invitations"); len(elem) >= l && elem[0:l] == "invitations" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					break
+					switch method {
+					case "GET":
+						r.name = ListInvitationsOperation
+						r.summary = "List invitations addressed to the caller"
+						r.operationID = "list-invitations"
+						r.operationGroup = ""
+						r.pathPattern = "/api/v1/invitations"
+						r.args = args
+						r.count = 0
+						return r, true
+					default:
+						return
+					}
 				}
 				switch elem[0] {
-				case 'd': // Prefix: "dentity-verification"
+				case '/': // Prefix: "/"
 
-					if l := len("dentity-verification"); len(elem) >= l && elem[0:l] == "dentity-verification" {
+					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					// Param: "invitationId"
+					// Match until ":"
+					idx := strings.IndexByte(elem, ':')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case ':': // Prefix: ":accept"
+
+						if l := len(":accept"); len(elem) >= l && elem[0:l] == ":accept" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "POST":
+								r.name = AcceptInvitationOperation
+								r.summary = "Accept an invitation listed against the caller"
+								r.operationID = "accept-invitation"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/invitations/{invitationId}:accept"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				case ':': // Prefix: ":"
+
+					if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'a': // Prefix: "accept"
+
+						if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "POST":
+								r.name = AcceptInvitationByTokenOperation
+								r.summary = "Accept an invitation by its token"
+								r.operationID = "accept-invitation-by-token"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/invitations:accept"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'l': // Prefix: "lookup"
+
+						if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "QUERY":
+								r.name = LookupInvitationOperation
+								r.summary = "Look up an invitation by its token"
+								r.operationID = "lookup-invitation"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/invitations:lookup"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					}
+
+				}
+
+			case 'k': // Prefix: "kyc"
+
+				if l := len("kyc"); len(elem) >= l && elem[0:l] == "kyc" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					switch method {
+					case "GET":
+						r.name = GetKycOperation
+						r.summary = "Get KYC profile and latest verification"
+						r.operationID = "get-kyc"
+						r.operationGroup = ""
+						r.pathPattern = "/api/v1/kyc"
+						r.args = args
+						r.count = 0
+						return r, true
+					default:
+						return
+					}
+				}
+				switch elem[0] {
+				case '/': // Prefix: "/verifications"
+
+					if l := len("/verifications"); len(elem) >= l && elem[0:l] == "/verifications" {
 						elem = elem[l:]
 					} else {
 						break
@@ -1061,165 +1223,18 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch method {
-						case "GET":
-							r.name = GetIdentityVerificationOperation
-							r.summary = "Get identity verification status"
-							r.operationID = "get-identity-verification"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v1/identity-verification"
-							r.args = args
-							r.count = 0
-							return r, true
 						case "POST":
-							r.name = SubmitIdentityVerificationOperation
-							r.summary = "Submit identity verification"
-							r.operationID = "submit-identity-verification"
+							r.name = SubmitKycVerificationOperation
+							r.summary = "Submit a manual KYC verification"
+							r.operationID = "submit-kyc-verification"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/identity-verification"
+							r.pathPattern = "/api/v1/kyc/verifications"
 							r.args = args
 							r.count = 0
 							return r, true
 						default:
 							return
 						}
-					}
-
-				case 'n': // Prefix: "nvitations"
-
-					if l := len("nvitations"); len(elem) >= l && elem[0:l] == "nvitations" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						switch method {
-						case "GET":
-							r.name = ListInvitationsOperation
-							r.summary = "List invitations addressed to the caller"
-							r.operationID = "list-invitations"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v1/invitations"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
-					}
-					switch elem[0] {
-					case '/': // Prefix: "/"
-
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						// Param: "invitationId"
-						// Match until ":"
-						idx := strings.IndexByte(elem, ':')
-						if idx < 0 {
-							idx = len(elem)
-						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case ':': // Prefix: ":accept"
-
-							if l := len(":accept"); len(elem) >= l && elem[0:l] == ":accept" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "POST":
-									r.name = AcceptInvitationOperation
-									r.summary = "Accept an invitation listed against the caller"
-									r.operationID = "accept-invitation"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/invitations/{invitationId}:accept"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
-					case ':': // Prefix: ":"
-
-						if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'a': // Prefix: "accept"
-
-							if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "POST":
-									r.name = AcceptInvitationByTokenOperation
-									r.summary = "Accept an invitation by its token"
-									r.operationID = "accept-invitation-by-token"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/invitations:accept"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'l': // Prefix: "lookup"
-
-							if l := len("lookup"); len(elem) >= l && elem[0:l] == "lookup" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "QUERY":
-									r.name = LookupInvitationOperation
-									r.summary = "Look up an invitation by its token"
-									r.operationID = "lookup-invitation"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/invitations:lookup"
-									r.args = args
-									r.count = 0
-									return r, true
-								default:
-									return
-								}
-							}
-
-						}
-
 					}
 
 				}

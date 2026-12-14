@@ -571,6 +571,711 @@ func (s *AccountDeletionState) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AccountKYCProfileResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccountKYCProfileResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("document_country")
+		e.Str(s.DocumentCountry)
+	}
+	{
+		e.FieldStart("document_number_masked")
+		e.Str(s.DocumentNumberMasked)
+	}
+	{
+		e.FieldStart("document_type")
+		s.DocumentType.Encode(e)
+	}
+	{
+		e.FieldStart("latin_name")
+		e.Str(s.LatinName)
+	}
+	{
+		e.FieldStart("legal_name")
+		e.Str(s.LegalName)
+	}
+	{
+		e.FieldStart("provider")
+		s.Provider.Encode(e)
+	}
+	{
+		e.FieldStart("representative_name")
+		e.Str(s.RepresentativeName)
+	}
+	{
+		e.FieldStart("representative_role")
+		s.RepresentativeRole.Encode(e)
+	}
+	{
+		e.FieldStart("revoke_reason")
+		e.Str(s.RevokeReason)
+	}
+	{
+		e.FieldStart("revoked_at")
+		s.RevokedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("subject_type")
+		s.SubjectType.Encode(e)
+	}
+	{
+		e.FieldStart("verified_at")
+		json.EncodeDateTime(e, s.VerifiedAt)
+	}
+}
+
+var jsonFieldsNameOfAccountKYCProfileResource = [13]string{
+	0:  "document_country",
+	1:  "document_number_masked",
+	2:  "document_type",
+	3:  "latin_name",
+	4:  "legal_name",
+	5:  "provider",
+	6:  "representative_name",
+	7:  "representative_role",
+	8:  "revoke_reason",
+	9:  "revoked_at",
+	10: "status",
+	11: "subject_type",
+	12: "verified_at",
+}
+
+// Decode decodes AccountKYCProfileResource from json.
+func (s *AccountKYCProfileResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccountKYCProfileResource to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "document_country":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.DocumentCountry = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_country\"")
+			}
+		case "document_number_masked":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.DocumentNumberMasked = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_number_masked\"")
+			}
+		case "document_type":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.DocumentType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_type\"")
+			}
+		case "latin_name":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.LatinName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latin_name\"")
+			}
+		case "legal_name":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.LegalName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"legal_name\"")
+			}
+		case "provider":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Provider.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"provider\"")
+			}
+		case "representative_name":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.RepresentativeName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_name\"")
+			}
+		case "representative_role":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.RepresentativeRole.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_role\"")
+			}
+		case "revoke_reason":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.RevokeReason = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revoke_reason\"")
+			}
+		case "revoked_at":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.RevokedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revoked_at\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "subject_type":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.SubjectType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subject_type\"")
+			}
+		case "verified_at":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.VerifiedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verified_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccountKYCProfileResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAccountKYCProfileResource) {
+					name = jsonFieldsNameOfAccountKYCProfileResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccountKYCProfileResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccountKYCProfileResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AccountKYCResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccountKYCResource) encodeFields(e *jx.Encoder) {
+	{
+		if s.LatestVerification.Set {
+			e.FieldStart("latest_verification")
+			s.LatestVerification.Encode(e)
+		}
+	}
+	{
+		if s.Profile.Set {
+			e.FieldStart("profile")
+			s.Profile.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfAccountKYCResource = [2]string{
+	0: "latest_verification",
+	1: "profile",
+}
+
+// Decode decodes AccountKYCResource from json.
+func (s *AccountKYCResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccountKYCResource to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "latest_verification":
+			if err := func() error {
+				s.LatestVerification.Reset()
+				if err := s.LatestVerification.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latest_verification\"")
+			}
+		case "profile":
+			if err := func() error {
+				s.Profile.Reset()
+				if err := s.Profile.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"profile\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccountKYCResource")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccountKYCResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccountKYCResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AccountKYCVerificationResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccountKYCVerificationResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+	{
+		e.FieldStart("decided_at")
+		s.DecidedAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("document_country")
+		e.Str(s.DocumentCountry)
+	}
+	{
+		e.FieldStart("document_number_masked")
+		e.Str(s.DocumentNumberMasked)
+	}
+	{
+		e.FieldStart("document_type")
+		s.DocumentType.Encode(e)
+	}
+	{
+		e.FieldStart("expires_at")
+		s.ExpiresAt.Encode(e, json.EncodeDateTime)
+	}
+	{
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("latin_name")
+		e.Str(s.LatinName)
+	}
+	{
+		e.FieldStart("legal_name")
+		e.Str(s.LegalName)
+	}
+	{
+		e.FieldStart("provider")
+		s.Provider.Encode(e)
+	}
+	{
+		e.FieldStart("reject_reason")
+		e.Str(s.RejectReason)
+	}
+	{
+		e.FieldStart("representative_name")
+		e.Str(s.RepresentativeName)
+	}
+	{
+		e.FieldStart("representative_role")
+		s.RepresentativeRole.Encode(e)
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("subject_type")
+		s.SubjectType.Encode(e)
+	}
+	{
+		e.FieldStart("submitted_at")
+		s.SubmittedAt.Encode(e, json.EncodeDateTime)
+	}
+}
+
+var jsonFieldsNameOfAccountKYCVerificationResource = [16]string{
+	0:  "created_at",
+	1:  "decided_at",
+	2:  "document_country",
+	3:  "document_number_masked",
+	4:  "document_type",
+	5:  "expires_at",
+	6:  "id",
+	7:  "latin_name",
+	8:  "legal_name",
+	9:  "provider",
+	10: "reject_reason",
+	11: "representative_name",
+	12: "representative_role",
+	13: "status",
+	14: "subject_type",
+	15: "submitted_at",
+}
+
+// Decode decodes AccountKYCVerificationResource from json.
+func (s *AccountKYCVerificationResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccountKYCVerificationResource to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "created_at":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		case "decided_at":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.DecidedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"decided_at\"")
+			}
+		case "document_country":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.DocumentCountry = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_country\"")
+			}
+		case "document_number_masked":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.DocumentNumberMasked = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_number_masked\"")
+			}
+		case "document_type":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.DocumentType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_type\"")
+			}
+		case "expires_at":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "id":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "latin_name":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Str()
+				s.LatinName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latin_name\"")
+			}
+		case "legal_name":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.LegalName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"legal_name\"")
+			}
+		case "provider":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.Provider.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"provider\"")
+			}
+		case "reject_reason":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.RejectReason = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reject_reason\"")
+			}
+		case "representative_name":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.RepresentativeName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_name\"")
+			}
+		case "representative_role":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.RepresentativeRole.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_role\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "subject_type":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.SubjectType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subject_type\"")
+			}
+		case "submitted_at":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.SubmittedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"submitted_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccountKYCVerificationResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b11111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAccountKYCVerificationResource) {
+					name = jsonFieldsNameOfAccountKYCVerificationResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccountKYCVerificationResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccountKYCVerificationResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AccountResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -2579,193 +3284,6 @@ func (s *GrantResource) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *IdentityVerificationResource) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *IdentityVerificationResource) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("reject_reason")
-		e.Str(s.RejectReason)
-	}
-	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
-		e.FieldStart("submitted_at")
-		s.SubmittedAt.Encode(e, json.EncodeDateTime)
-	}
-	{
-		e.FieldStart("verified_at")
-		s.VerifiedAt.Encode(e, json.EncodeDateTime)
-	}
-}
-
-var jsonFieldsNameOfIdentityVerificationResource = [4]string{
-	0: "reject_reason",
-	1: "status",
-	2: "submitted_at",
-	3: "verified_at",
-}
-
-// Decode decodes IdentityVerificationResource from json.
-func (s *IdentityVerificationResource) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IdentityVerificationResource to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "reject_reason":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.RejectReason = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reject_reason\"")
-			}
-		case "status":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "submitted_at":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.SubmittedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"submitted_at\"")
-			}
-		case "verified_at":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.VerifiedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"verified_at\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode IdentityVerificationResource")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfIdentityVerificationResource) {
-					name = jsonFieldsNameOfIdentityVerificationResource[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *IdentityVerificationResource) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IdentityVerificationResource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes IdentityVerificationResourceStatus as json.
-func (s IdentityVerificationResourceStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes IdentityVerificationResourceStatus from json.
-func (s *IdentityVerificationResourceStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IdentityVerificationResourceStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch IdentityVerificationResourceStatus(v) {
-	case IdentityVerificationResourceStatusUNVERIFIED:
-		*s = IdentityVerificationResourceStatusUNVERIFIED
-	case IdentityVerificationResourceStatusPENDING:
-		*s = IdentityVerificationResourceStatusPENDING
-	case IdentityVerificationResourceStatusPERSONAL:
-		*s = IdentityVerificationResourceStatusPERSONAL
-	case IdentityVerificationResourceStatusENTERPRISE:
-		*s = IdentityVerificationResourceStatusENTERPRISE
-	case IdentityVerificationResourceStatusREJECTED:
-		*s = IdentityVerificationResourceStatusREJECTED
-	default:
-		*s = IdentityVerificationResourceStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s IdentityVerificationResourceStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IdentityVerificationResourceStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *InvitationPreviewResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -3244,6 +3762,270 @@ func (s *InvitationResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *InvitationResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCDocumentType as json.
+func (s KYCDocumentType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes KYCDocumentType from json.
+func (s *KYCDocumentType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCDocumentType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch KYCDocumentType(v) {
+	case KYCDocumentTypeNationalID:
+		*s = KYCDocumentTypeNationalID
+	case KYCDocumentTypePassport:
+		*s = KYCDocumentTypePassport
+	case KYCDocumentTypeHkMacauID:
+		*s = KYCDocumentTypeHkMacauID
+	case KYCDocumentTypeTaiwanID:
+		*s = KYCDocumentTypeTaiwanID
+	case KYCDocumentTypeBusinessLicense:
+		*s = KYCDocumentTypeBusinessLicense
+	case KYCDocumentTypeCompanyRegistration:
+		*s = KYCDocumentTypeCompanyRegistration
+	case KYCDocumentTypeOrgCertificate:
+		*s = KYCDocumentTypeOrgCertificate
+	case KYCDocumentTypeOther:
+		*s = KYCDocumentTypeOther
+	default:
+		*s = KYCDocumentType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCDocumentType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCDocumentType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCProfileStatus as json.
+func (s KYCProfileStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes KYCProfileStatus from json.
+func (s *KYCProfileStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCProfileStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch KYCProfileStatus(v) {
+	case KYCProfileStatusVerified:
+		*s = KYCProfileStatusVerified
+	case KYCProfileStatusRevoked:
+		*s = KYCProfileStatusRevoked
+	default:
+		*s = KYCProfileStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCProfileStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCProfileStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCProvider as json.
+func (s KYCProvider) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes KYCProvider from json.
+func (s *KYCProvider) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCProvider to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = KYCProvider(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCProvider) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCProvider) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCRepresentativeRole as json.
+func (s KYCRepresentativeRole) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes KYCRepresentativeRole from json.
+func (s *KYCRepresentativeRole) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCRepresentativeRole to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch KYCRepresentativeRole(v) {
+	case KYCRepresentativeRoleNone:
+		*s = KYCRepresentativeRoleNone
+	case KYCRepresentativeRoleLegalRepresentative:
+		*s = KYCRepresentativeRoleLegalRepresentative
+	case KYCRepresentativeRoleAuthorizedAgent:
+		*s = KYCRepresentativeRoleAuthorizedAgent
+	default:
+		*s = KYCRepresentativeRole(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCRepresentativeRole) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCRepresentativeRole) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCSubjectType as json.
+func (s KYCSubjectType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes KYCSubjectType from json.
+func (s *KYCSubjectType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCSubjectType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch KYCSubjectType(v) {
+	case KYCSubjectTypeIndividual:
+		*s = KYCSubjectTypeIndividual
+	case KYCSubjectTypeEnterprise:
+		*s = KYCSubjectTypeEnterprise
+	case KYCSubjectTypeOrganization:
+		*s = KYCSubjectTypeOrganization
+	default:
+		*s = KYCSubjectType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCSubjectType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCSubjectType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCVerificationStatus as json.
+func (s KYCVerificationStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes KYCVerificationStatus from json.
+func (s *KYCVerificationStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KYCVerificationStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch KYCVerificationStatus(v) {
+	case KYCVerificationStatusInitiated:
+		*s = KYCVerificationStatusInitiated
+	case KYCVerificationStatusPendingReview:
+		*s = KYCVerificationStatusPendingReview
+	case KYCVerificationStatusApproved:
+		*s = KYCVerificationStatusApproved
+	case KYCVerificationStatusRejected:
+		*s = KYCVerificationStatusRejected
+	case KYCVerificationStatusExpired:
+		*s = KYCVerificationStatusExpired
+	case KYCVerificationStatusCanceled:
+		*s = KYCVerificationStatusCanceled
+	default:
+		*s = KYCVerificationStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KYCVerificationStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KYCVerificationStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -4424,6 +5206,72 @@ func (s *OffsetPagination) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AccountKYCProfileResource as json.
+func (o OptAccountKYCProfileResource) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes AccountKYCProfileResource from json.
+func (o *OptAccountKYCProfileResource) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptAccountKYCProfileResource to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptAccountKYCProfileResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptAccountKYCProfileResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AccountKYCVerificationResource as json.
+func (o OptAccountKYCVerificationResource) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes AccountKYCVerificationResource from json.
+func (o *OptAccountKYCVerificationResource) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptAccountKYCVerificationResource to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptAccountKYCVerificationResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptAccountKYCVerificationResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ErrorStatusMetadata as json.
 func (o OptErrorStatusMetadata) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -4489,6 +5337,39 @@ func (s OptInt64) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptInt64) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KYCRepresentativeRole as json.
+func (o OptKYCRepresentativeRole) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes KYCRepresentativeRole from json.
+func (o *OptKYCRepresentativeRole) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptKYCRepresentativeRole to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptKYCRepresentativeRole) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptKYCRepresentativeRole) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -6572,73 +7453,171 @@ func (s *SettingsResourceProjectCreationMode) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SubmitIdentityVerificationRequestBody) Encode(e *jx.Encoder) {
+func (s *SubmitKYCVerificationRequestBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *SubmitIdentityVerificationRequestBody) encodeFields(e *jx.Encoder) {
+func (s *SubmitKYCVerificationRequestBody) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("id_number")
-		e.Str(s.IDNumber)
+		e.FieldStart("document_country")
+		e.Str(s.DocumentCountry)
 	}
 	{
-		e.FieldStart("real_name")
-		e.Str(s.RealName)
+		e.FieldStart("document_number")
+		e.Str(s.DocumentNumber)
+	}
+	{
+		e.FieldStart("document_type")
+		s.DocumentType.Encode(e)
+	}
+	{
+		if s.LatinName.Set {
+			e.FieldStart("latin_name")
+			s.LatinName.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("legal_name")
+		e.Str(s.LegalName)
+	}
+	{
+		if s.RepresentativeName.Set {
+			e.FieldStart("representative_name")
+			s.RepresentativeName.Encode(e)
+		}
+	}
+	{
+		if s.RepresentativeRole.Set {
+			e.FieldStart("representative_role")
+			s.RepresentativeRole.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("subject_type")
+		s.SubjectType.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSubmitIdentityVerificationRequestBody = [2]string{
-	0: "id_number",
-	1: "real_name",
+var jsonFieldsNameOfSubmitKYCVerificationRequestBody = [8]string{
+	0: "document_country",
+	1: "document_number",
+	2: "document_type",
+	3: "latin_name",
+	4: "legal_name",
+	5: "representative_name",
+	6: "representative_role",
+	7: "subject_type",
 }
 
-// Decode decodes SubmitIdentityVerificationRequestBody from json.
-func (s *SubmitIdentityVerificationRequestBody) Decode(d *jx.Decoder) error {
+// Decode decodes SubmitKYCVerificationRequestBody from json.
+func (s *SubmitKYCVerificationRequestBody) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SubmitIdentityVerificationRequestBody to nil")
+		return errors.New("invalid: unable to decode SubmitKYCVerificationRequestBody to nil")
 	}
 	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "id_number":
+		case "document_country":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.IDNumber = string(v)
+				s.DocumentCountry = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id_number\"")
+				return errors.Wrap(err, "decode field \"document_country\"")
 			}
-		case "real_name":
+		case "document_number":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
-				s.RealName = string(v)
+				s.DocumentNumber = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"real_name\"")
+				return errors.Wrap(err, "decode field \"document_number\"")
+			}
+		case "document_type":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.DocumentType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"document_type\"")
+			}
+		case "latin_name":
+			if err := func() error {
+				s.LatinName.Reset()
+				if err := s.LatinName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latin_name\"")
+			}
+		case "legal_name":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.LegalName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"legal_name\"")
+			}
+		case "representative_name":
+			if err := func() error {
+				s.RepresentativeName.Reset()
+				if err := s.RepresentativeName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_name\"")
+			}
+		case "representative_role":
+			if err := func() error {
+				s.RepresentativeRole.Reset()
+				if err := s.RepresentativeRole.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"representative_role\"")
+			}
+		case "subject_type":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.SubjectType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subject_type\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode SubmitIdentityVerificationRequestBody")
+		return errors.Wrap(err, "decode SubmitKYCVerificationRequestBody")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b10010111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6650,8 +7629,8 @@ func (s *SubmitIdentityVerificationRequestBody) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfSubmitIdentityVerificationRequestBody) {
-					name = jsonFieldsNameOfSubmitIdentityVerificationRequestBody[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfSubmitKYCVerificationRequestBody) {
+					name = jsonFieldsNameOfSubmitKYCVerificationRequestBody[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -6672,14 +7651,14 @@ func (s *SubmitIdentityVerificationRequestBody) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *SubmitIdentityVerificationRequestBody) MarshalJSON() ([]byte, error) {
+func (s *SubmitKYCVerificationRequestBody) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SubmitIdentityVerificationRequestBody) UnmarshalJSON(data []byte) error {
+func (s *SubmitKYCVerificationRequestBody) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

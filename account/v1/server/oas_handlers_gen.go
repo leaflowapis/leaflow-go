@@ -2422,25 +2422,25 @@ func (s *Server) handleGetApplicationRequest(args [1]string, argsEscaped bool, w
 	}
 }
 
-// handleGetIdentityVerificationRequest handles get-identity-verification operation.
+// handleGetKycRequest handles get-kyc operation.
 //
-// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
-// document number appear in no response.
+// Returns the account's current KYC profile (if verified or revoked) and its latest verification
+// attempt. Full document numbers are never returned.
 //
-// GET /api/v1/identity-verification
-func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /api/v1/kyc
+func (s *Server) handleGetKycRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-identity-verification"),
+		otelogen.OperationID("get-kyc"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/api/v1/identity-verification"),
+		semconv.HTTPRouteKey.String("/api/v1/kyc"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), GetIdentityVerificationOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetKycOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -2495,15 +2495,15 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: GetIdentityVerificationOperation,
-			ID:   "get-identity-verification",
+			Name: GetKycOperation,
+			ID:   "get-kyc",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, GetIdentityVerificationOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, GetKycOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -2548,13 +2548,13 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 
 	var rawBody []byte
 
-	var response *IdentityVerificationResource
+	var response *AccountKYCResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    GetIdentityVerificationOperation,
-			OperationSummary: "Get identity verification status",
-			OperationID:      "get-identity-verification",
+			OperationName:    GetKycOperation,
+			OperationSummary: "Get KYC profile and latest verification",
+			OperationID:      "get-kyc",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -2564,7 +2564,7 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *IdentityVerificationResource
+			Response = *AccountKYCResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2575,12 +2575,12 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.GetIdentityVerification(ctx)
+				response, err = s.h.GetKyc(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.GetIdentityVerification(ctx)
+		response, err = s.h.GetKyc(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -2599,7 +2599,7 @@ func (s *Server) handleGetIdentityVerificationRequest(args [0]string, argsEscape
 		return
 	}
 
-	if err := encodeGetIdentityVerificationResponse(response, w, span); err != nil {
+	if err := encodeGetKycResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -5329,25 +5329,26 @@ func (s *Server) handleSearchProjectsRequest(args [0]string, argsEscaped bool, w
 	}
 }
 
-// handleSubmitIdentityVerificationRequest handles submit-identity-verification operation.
+// handleSubmitKycVerificationRequest handles submit-kyc-verification operation.
 //
-// A submission awaiting review, and an account already verified, are both refused. A rejected
-// submission may be corrected and sent again.
+// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending
+// submission or an already verified profile is refused; a rejected or revoked account may submit
+// again.
 //
-// POST /api/v1/identity-verification
-func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /api/v1/kyc/verifications
+func (s *Server) handleSubmitKycVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("submit-identity-verification"),
+		otelogen.OperationID("submit-kyc-verification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/api/v1/identity-verification"),
+		semconv.HTTPRouteKey.String("/api/v1/kyc/verifications"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SubmitIdentityVerificationOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SubmitKycVerificationOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -5402,15 +5403,15 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SubmitIdentityVerificationOperation,
-			ID:   "submit-identity-verification",
+			Name: SubmitKycVerificationOperation,
+			ID:   "submit-kyc-verification",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SubmitIdentityVerificationOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, SubmitKycVerificationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -5454,7 +5455,7 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSubmitIdentityVerificationRequest(r)
+	request, rawBody, close, err := s.decodeSubmitKycVerificationRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -5470,13 +5471,13 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *IdentityVerificationResource
+	var response *AccountKYCVerificationResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SubmitIdentityVerificationOperation,
-			OperationSummary: "Submit identity verification",
-			OperationID:      "submit-identity-verification",
+			OperationName:    SubmitKycVerificationOperation,
+			OperationSummary: "Submit a manual KYC verification",
+			OperationID:      "submit-kyc-verification",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -5484,9 +5485,9 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 		}
 
 		type (
-			Request  = *SubmitIdentityVerificationRequestBody
+			Request  = *SubmitKYCVerificationRequestBody
 			Params   = struct{}
-			Response = *IdentityVerificationResource
+			Response = *AccountKYCVerificationResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5497,12 +5498,12 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SubmitIdentityVerification(ctx, request)
+				response, err = s.h.SubmitKycVerification(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SubmitIdentityVerification(ctx, request)
+		response, err = s.h.SubmitKycVerification(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
@@ -5521,7 +5522,7 @@ func (s *Server) handleSubmitIdentityVerificationRequest(args [0]string, argsEsc
 		return
 	}
 
-	if err := encodeSubmitIdentityVerificationResponse(response, w, span); err != nil {
+	if err := encodeSubmitKycVerificationResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

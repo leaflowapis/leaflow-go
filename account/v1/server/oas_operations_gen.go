@@ -18,7 +18,7 @@ const (
 	GetAccountOperation                  OperationName = "GetAccount"
 	GetAccountDeletionOperation          OperationName = "GetAccountDeletion"
 	GetApplicationOperation              OperationName = "GetApplication"
-	GetIdentityVerificationOperation     OperationName = "GetIdentityVerification"
+	GetKycOperation                      OperationName = "GetKyc"
 	GetProjectOperation                  OperationName = "GetProject"
 	GetSSHKeyOperation                   OperationName = "GetSSHKey"
 	GetSettingsOperation                 OperationName = "GetSettings"
@@ -33,6 +33,6 @@ const (
 	RevokeAuthorizedApplicationOperation OperationName = "RevokeAuthorizedApplication"
 	RevokeSSHKeyOperation                OperationName = "RevokeSSHKey"
 	SearchProjectsOperation              OperationName = "SearchProjects"
-	SubmitIdentityVerificationOperation  OperationName = "SubmitIdentityVerification"
+	SubmitKycVerificationOperation       OperationName = "SubmitKycVerification"
 	UpdateAccountOperation               OperationName = "UpdateAccount"
 )

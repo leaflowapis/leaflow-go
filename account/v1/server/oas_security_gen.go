@@ -48,7 +48,7 @@ var operationRolesBearerAuth = map[string][]string{
 	GetAccountOperation:                  []string{},
 	GetAccountDeletionOperation:          []string{},
 	GetApplicationOperation:              []string{},
-	GetIdentityVerificationOperation:     []string{},
+	GetKycOperation:                      []string{},
 	GetProjectOperation:                  []string{},
 	GetSSHKeyOperation:                   []string{},
 	ListAuthorizedApplicationsOperation:  []string{},
@@ -60,7 +60,7 @@ var operationRolesBearerAuth = map[string][]string{
 	RevokeAuthorizedApplicationOperation: []string{},
 	RevokeSSHKeyOperation:                []string{},
 	SearchProjectsOperation:              []string{},
-	SubmitIdentityVerificationOperation:  []string{},
+	SubmitKycVerificationOperation:       []string{},
 	UpdateAccountOperation:               []string{},
 }
 

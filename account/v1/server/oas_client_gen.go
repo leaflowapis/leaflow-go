@@ -181,13 +181,13 @@ type Invoker interface {
 	//
 	// GET /api/v1/applications/{clientId}
 	GetApplication(ctx context.Context, params GetApplicationParams) (*ApplicationResource, error)
-	// GetIdentityVerification invokes get-identity-verification operation.
+	// GetKyc invokes get-kyc operation.
 	//
-	// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
-	// document number appear in no response.
+	// Returns the account's current KYC profile (if verified or revoked) and its latest verification
+	// attempt. Full document numbers are never returned.
 	//
-	// GET /api/v1/identity-verification
-	GetIdentityVerification(ctx context.Context) (*IdentityVerificationResource, error)
+	// GET /api/v1/kyc
+	GetKyc(ctx context.Context) (*AccountKYCResource, error)
 	// GetProject invokes get-project operation.
 	//
 	// Returns a project the caller belongs to. A deleted project is returned, answering that it is gone.
@@ -338,13 +338,14 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/projects
 	SearchProjects(ctx context.Context, request *SearchProjectsRequestBody) (*ProjectAccessList, error)
-	// SubmitIdentityVerification invokes submit-identity-verification operation.
+	// SubmitKycVerification invokes submit-kyc-verification operation.
 	//
-	// A submission awaiting review, and an account already verified, are both refused. A rejected
-	// submission may be corrected and sent again.
+	// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending
+	// submission or an already verified profile is refused; a rejected or revoked account may submit
+	// again.
 	//
-	// POST /api/v1/identity-verification
-	SubmitIdentityVerification(ctx context.Context, request *SubmitIdentityVerificationRequestBody) (*IdentityVerificationResource, error)
+	// POST /api/v1/kyc/verifications
+	SubmitKycVerification(ctx context.Context, request *SubmitKYCVerificationRequestBody) (*AccountKYCVerificationResource, error)
 	// UpdateAccount invokes update-account operation.
 	//
 	// The name and email address cannot be changed here. They come from the identity provider, and a
@@ -1946,22 +1947,22 @@ func (c *Client) sendGetApplication(ctx context.Context, params GetApplicationPa
 	return result, nil
 }
 
-// GetIdentityVerification invokes get-identity-verification operation.
+// GetKyc invokes get-kyc operation.
 //
-// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
-// document number appear in no response.
+// Returns the account's current KYC profile (if verified or revoked) and its latest verification
+// attempt. Full document numbers are never returned.
 //
-// GET /api/v1/identity-verification
-func (c *Client) GetIdentityVerification(ctx context.Context) (*IdentityVerificationResource, error) {
-	res, err := c.sendGetIdentityVerification(ctx)
+// GET /api/v1/kyc
+func (c *Client) GetKyc(ctx context.Context) (*AccountKYCResource, error) {
+	res, err := c.sendGetKyc(ctx)
 	return res, err
 }
 
-func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *IdentityVerificationResource, err error) {
+func (c *Client) sendGetKyc(ctx context.Context) (res *AccountKYCResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("get-identity-verification"),
+		otelogen.OperationID("get-kyc"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/identity-verification"),
+		semconv.URLTemplateKey.String("/api/v1/kyc"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1977,7 +1978,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, GetIdentityVerificationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, GetKycOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -1995,7 +1996,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/identity-verification"
+	pathParts[0] = "/api/v1/kyc"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -2009,7 +2010,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, GetIdentityVerificationOperation, r); {
+			switch err := c.securityBearerAuth(ctx, GetKycOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -2052,7 +2053,7 @@ func (c *Client) sendGetIdentityVerification(ctx context.Context) (res *Identity
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeGetIdentityVerificationResponse(resp)
+	result, err := decodeGetKycResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3902,18 +3903,19 @@ func (c *Client) sendSearchProjects(ctx context.Context, request *SearchProjects
 	return result, nil
 }
 
-// SubmitIdentityVerification invokes submit-identity-verification operation.
+// SubmitKycVerification invokes submit-kyc-verification operation.
 //
-// A submission awaiting review, and an account already verified, are both refused. A rejected
-// submission may be corrected and sent again.
+// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending
+// submission or an already verified profile is refused; a rejected or revoked account may submit
+// again.
 //
-// POST /api/v1/identity-verification
-func (c *Client) SubmitIdentityVerification(ctx context.Context, request *SubmitIdentityVerificationRequestBody) (*IdentityVerificationResource, error) {
-	res, err := c.sendSubmitIdentityVerification(ctx, request)
+// POST /api/v1/kyc/verifications
+func (c *Client) SubmitKycVerification(ctx context.Context, request *SubmitKYCVerificationRequestBody) (*AccountKYCVerificationResource, error) {
+	res, err := c.sendSubmitKycVerification(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *SubmitIdentityVerificationRequestBody) (res *IdentityVerificationResource, err error) {
+func (c *Client) sendSubmitKycVerification(ctx context.Context, request *SubmitKYCVerificationRequestBody) (res *AccountKYCVerificationResource, err error) {
 	// Validate request before sending.
 	if err := func() error {
 		if err := request.Validate(); err != nil {
@@ -3924,9 +3926,9 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 		return res, errors.Wrap(err, "validate")
 	}
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("submit-identity-verification"),
+		otelogen.OperationID("submit-kyc-verification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/identity-verification"),
+		semconv.URLTemplateKey.String("/api/v1/kyc/verifications"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -3942,7 +3944,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SubmitIdentityVerificationOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SubmitKycVerificationOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3960,7 +3962,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/api/v1/identity-verification"
+	pathParts[0] = "/api/v1/kyc/verifications"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -3968,7 +3970,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSubmitIdentityVerificationRequest(request, r); err != nil {
+	if err := encodeSubmitKycVerificationRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -3977,7 +3979,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SubmitIdentityVerificationOperation, r); {
+			switch err := c.securityBearerAuth(ctx, SubmitKycVerificationOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4020,7 +4022,7 @@ func (c *Client) sendSubmitIdentityVerification(ctx context.Context, request *Su
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSubmitIdentityVerificationResponse(resp)
+	result, err := decodeSubmitKycVerificationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

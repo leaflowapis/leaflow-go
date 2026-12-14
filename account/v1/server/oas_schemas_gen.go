@@ -223,6 +223,366 @@ func (s *AccountDeletionState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/AccountKYCProfileResource
+type AccountKYCProfileResource struct {
+	// ISO 3166-1 alpha-2 issuing country or region code, or empty when unclassified.
+	DocumentCountry string `json:"document_country"`
+	// Masked document number safe for display.
+	DocumentNumberMasked string          `json:"document_number_masked"`
+	DocumentType         KYCDocumentType `json:"document_type"`
+	// Optional Latin or romanized legal name.
+	LatinName string `json:"latin_name"`
+	// Verified legal name of the individual, enterprise, or organization.
+	LegalName string      `json:"legal_name"`
+	Provider  KYCProvider `json:"provider"`
+	// Name of the representative for enterprise or organization subjects; empty for individuals.
+	RepresentativeName string                `json:"representative_name"`
+	RepresentativeRole KYCRepresentativeRole `json:"representative_role"`
+	RevokeReason       string                `json:"revoke_reason"`
+	RevokedAt          NilDateTime           `json:"revoked_at"`
+	Status             KYCProfileStatus      `json:"status"`
+	SubjectType        KYCSubjectType        `json:"subject_type"`
+	VerifiedAt         time.Time             `json:"verified_at"`
+}
+
+// GetDocumentCountry returns the value of DocumentCountry.
+func (s *AccountKYCProfileResource) GetDocumentCountry() string {
+	return s.DocumentCountry
+}
+
+// GetDocumentNumberMasked returns the value of DocumentNumberMasked.
+func (s *AccountKYCProfileResource) GetDocumentNumberMasked() string {
+	return s.DocumentNumberMasked
+}
+
+// GetDocumentType returns the value of DocumentType.
+func (s *AccountKYCProfileResource) GetDocumentType() KYCDocumentType {
+	return s.DocumentType
+}
+
+// GetLatinName returns the value of LatinName.
+func (s *AccountKYCProfileResource) GetLatinName() string {
+	return s.LatinName
+}
+
+// GetLegalName returns the value of LegalName.
+func (s *AccountKYCProfileResource) GetLegalName() string {
+	return s.LegalName
+}
+
+// GetProvider returns the value of Provider.
+func (s *AccountKYCProfileResource) GetProvider() KYCProvider {
+	return s.Provider
+}
+
+// GetRepresentativeName returns the value of RepresentativeName.
+func (s *AccountKYCProfileResource) GetRepresentativeName() string {
+	return s.RepresentativeName
+}
+
+// GetRepresentativeRole returns the value of RepresentativeRole.
+func (s *AccountKYCProfileResource) GetRepresentativeRole() KYCRepresentativeRole {
+	return s.RepresentativeRole
+}
+
+// GetRevokeReason returns the value of RevokeReason.
+func (s *AccountKYCProfileResource) GetRevokeReason() string {
+	return s.RevokeReason
+}
+
+// GetRevokedAt returns the value of RevokedAt.
+func (s *AccountKYCProfileResource) GetRevokedAt() NilDateTime {
+	return s.RevokedAt
+}
+
+// GetStatus returns the value of Status.
+func (s *AccountKYCProfileResource) GetStatus() KYCProfileStatus {
+	return s.Status
+}
+
+// GetSubjectType returns the value of SubjectType.
+func (s *AccountKYCProfileResource) GetSubjectType() KYCSubjectType {
+	return s.SubjectType
+}
+
+// GetVerifiedAt returns the value of VerifiedAt.
+func (s *AccountKYCProfileResource) GetVerifiedAt() time.Time {
+	return s.VerifiedAt
+}
+
+// SetDocumentCountry sets the value of DocumentCountry.
+func (s *AccountKYCProfileResource) SetDocumentCountry(val string) {
+	s.DocumentCountry = val
+}
+
+// SetDocumentNumberMasked sets the value of DocumentNumberMasked.
+func (s *AccountKYCProfileResource) SetDocumentNumberMasked(val string) {
+	s.DocumentNumberMasked = val
+}
+
+// SetDocumentType sets the value of DocumentType.
+func (s *AccountKYCProfileResource) SetDocumentType(val KYCDocumentType) {
+	s.DocumentType = val
+}
+
+// SetLatinName sets the value of LatinName.
+func (s *AccountKYCProfileResource) SetLatinName(val string) {
+	s.LatinName = val
+}
+
+// SetLegalName sets the value of LegalName.
+func (s *AccountKYCProfileResource) SetLegalName(val string) {
+	s.LegalName = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *AccountKYCProfileResource) SetProvider(val KYCProvider) {
+	s.Provider = val
+}
+
+// SetRepresentativeName sets the value of RepresentativeName.
+func (s *AccountKYCProfileResource) SetRepresentativeName(val string) {
+	s.RepresentativeName = val
+}
+
+// SetRepresentativeRole sets the value of RepresentativeRole.
+func (s *AccountKYCProfileResource) SetRepresentativeRole(val KYCRepresentativeRole) {
+	s.RepresentativeRole = val
+}
+
+// SetRevokeReason sets the value of RevokeReason.
+func (s *AccountKYCProfileResource) SetRevokeReason(val string) {
+	s.RevokeReason = val
+}
+
+// SetRevokedAt sets the value of RevokedAt.
+func (s *AccountKYCProfileResource) SetRevokedAt(val NilDateTime) {
+	s.RevokedAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AccountKYCProfileResource) SetStatus(val KYCProfileStatus) {
+	s.Status = val
+}
+
+// SetSubjectType sets the value of SubjectType.
+func (s *AccountKYCProfileResource) SetSubjectType(val KYCSubjectType) {
+	s.SubjectType = val
+}
+
+// SetVerifiedAt sets the value of VerifiedAt.
+func (s *AccountKYCProfileResource) SetVerifiedAt(val time.Time) {
+	s.VerifiedAt = val
+}
+
+// Ref: #/components/schemas/AccountKYCResource
+type AccountKYCResource struct {
+	LatestVerification OptAccountKYCVerificationResource `json:"latest_verification"`
+	Profile            OptAccountKYCProfileResource      `json:"profile"`
+}
+
+// GetLatestVerification returns the value of LatestVerification.
+func (s *AccountKYCResource) GetLatestVerification() OptAccountKYCVerificationResource {
+	return s.LatestVerification
+}
+
+// GetProfile returns the value of Profile.
+func (s *AccountKYCResource) GetProfile() OptAccountKYCProfileResource {
+	return s.Profile
+}
+
+// SetLatestVerification sets the value of LatestVerification.
+func (s *AccountKYCResource) SetLatestVerification(val OptAccountKYCVerificationResource) {
+	s.LatestVerification = val
+}
+
+// SetProfile sets the value of Profile.
+func (s *AccountKYCResource) SetProfile(val OptAccountKYCProfileResource) {
+	s.Profile = val
+}
+
+// Ref: #/components/schemas/AccountKYCVerificationResource
+type AccountKYCVerificationResource struct {
+	CreatedAt time.Time   `json:"created_at"`
+	DecidedAt NilDateTime `json:"decided_at"`
+	// ISO 3166-1 alpha-2 issuing country or region code, or empty when unclassified.
+	DocumentCountry string `json:"document_country"`
+	// Masked document number safe for display.
+	DocumentNumberMasked string                `json:"document_number_masked"`
+	DocumentType         KYCDocumentType       `json:"document_type"`
+	ExpiresAt            NilDateTime           `json:"expires_at"`
+	ID                   uuid.UUID             `json:"id"`
+	LatinName            string                `json:"latin_name"`
+	LegalName            string                `json:"legal_name"`
+	Provider             KYCProvider           `json:"provider"`
+	RejectReason         string                `json:"reject_reason"`
+	RepresentativeName   string                `json:"representative_name"`
+	RepresentativeRole   KYCRepresentativeRole `json:"representative_role"`
+	Status               KYCVerificationStatus `json:"status"`
+	SubjectType          KYCSubjectType        `json:"subject_type"`
+	SubmittedAt          NilDateTime           `json:"submitted_at"`
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AccountKYCVerificationResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetDecidedAt returns the value of DecidedAt.
+func (s *AccountKYCVerificationResource) GetDecidedAt() NilDateTime {
+	return s.DecidedAt
+}
+
+// GetDocumentCountry returns the value of DocumentCountry.
+func (s *AccountKYCVerificationResource) GetDocumentCountry() string {
+	return s.DocumentCountry
+}
+
+// GetDocumentNumberMasked returns the value of DocumentNumberMasked.
+func (s *AccountKYCVerificationResource) GetDocumentNumberMasked() string {
+	return s.DocumentNumberMasked
+}
+
+// GetDocumentType returns the value of DocumentType.
+func (s *AccountKYCVerificationResource) GetDocumentType() KYCDocumentType {
+	return s.DocumentType
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *AccountKYCVerificationResource) GetExpiresAt() NilDateTime {
+	return s.ExpiresAt
+}
+
+// GetID returns the value of ID.
+func (s *AccountKYCVerificationResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetLatinName returns the value of LatinName.
+func (s *AccountKYCVerificationResource) GetLatinName() string {
+	return s.LatinName
+}
+
+// GetLegalName returns the value of LegalName.
+func (s *AccountKYCVerificationResource) GetLegalName() string {
+	return s.LegalName
+}
+
+// GetProvider returns the value of Provider.
+func (s *AccountKYCVerificationResource) GetProvider() KYCProvider {
+	return s.Provider
+}
+
+// GetRejectReason returns the value of RejectReason.
+func (s *AccountKYCVerificationResource) GetRejectReason() string {
+	return s.RejectReason
+}
+
+// GetRepresentativeName returns the value of RepresentativeName.
+func (s *AccountKYCVerificationResource) GetRepresentativeName() string {
+	return s.RepresentativeName
+}
+
+// GetRepresentativeRole returns the value of RepresentativeRole.
+func (s *AccountKYCVerificationResource) GetRepresentativeRole() KYCRepresentativeRole {
+	return s.RepresentativeRole
+}
+
+// GetStatus returns the value of Status.
+func (s *AccountKYCVerificationResource) GetStatus() KYCVerificationStatus {
+	return s.Status
+}
+
+// GetSubjectType returns the value of SubjectType.
+func (s *AccountKYCVerificationResource) GetSubjectType() KYCSubjectType {
+	return s.SubjectType
+}
+
+// GetSubmittedAt returns the value of SubmittedAt.
+func (s *AccountKYCVerificationResource) GetSubmittedAt() NilDateTime {
+	return s.SubmittedAt
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AccountKYCVerificationResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetDecidedAt sets the value of DecidedAt.
+func (s *AccountKYCVerificationResource) SetDecidedAt(val NilDateTime) {
+	s.DecidedAt = val
+}
+
+// SetDocumentCountry sets the value of DocumentCountry.
+func (s *AccountKYCVerificationResource) SetDocumentCountry(val string) {
+	s.DocumentCountry = val
+}
+
+// SetDocumentNumberMasked sets the value of DocumentNumberMasked.
+func (s *AccountKYCVerificationResource) SetDocumentNumberMasked(val string) {
+	s.DocumentNumberMasked = val
+}
+
+// SetDocumentType sets the value of DocumentType.
+func (s *AccountKYCVerificationResource) SetDocumentType(val KYCDocumentType) {
+	s.DocumentType = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *AccountKYCVerificationResource) SetExpiresAt(val NilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetID sets the value of ID.
+func (s *AccountKYCVerificationResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetLatinName sets the value of LatinName.
+func (s *AccountKYCVerificationResource) SetLatinName(val string) {
+	s.LatinName = val
+}
+
+// SetLegalName sets the value of LegalName.
+func (s *AccountKYCVerificationResource) SetLegalName(val string) {
+	s.LegalName = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *AccountKYCVerificationResource) SetProvider(val KYCProvider) {
+	s.Provider = val
+}
+
+// SetRejectReason sets the value of RejectReason.
+func (s *AccountKYCVerificationResource) SetRejectReason(val string) {
+	s.RejectReason = val
+}
+
+// SetRepresentativeName sets the value of RepresentativeName.
+func (s *AccountKYCVerificationResource) SetRepresentativeName(val string) {
+	s.RepresentativeName = val
+}
+
+// SetRepresentativeRole sets the value of RepresentativeRole.
+func (s *AccountKYCVerificationResource) SetRepresentativeRole(val KYCRepresentativeRole) {
+	s.RepresentativeRole = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AccountKYCVerificationResource) SetStatus(val KYCVerificationStatus) {
+	s.Status = val
+}
+
+// SetSubjectType sets the value of SubjectType.
+func (s *AccountKYCVerificationResource) SetSubjectType(val KYCSubjectType) {
+	s.SubjectType = val
+}
+
+// SetSubmittedAt sets the value of SubmittedAt.
+func (s *AccountKYCVerificationResource) SetSubmittedAt(val NilDateTime) {
+	s.SubmittedAt = val
+}
+
 // Ref: #/components/schemas/AccountResource
 type AccountResource struct {
 	CreatedAt       time.Time   `json:"created_at"`
@@ -1017,118 +1377,6 @@ func (s *GrantResource) SetRules(val []RuleResource) {
 	s.Rules = val
 }
 
-// Ref: #/components/schemas/IdentityVerificationResource
-type IdentityVerificationResource struct {
-	RejectReason string `json:"reject_reason"`
-	// PERSONAL and ENTERPRISE are two kinds of subject rather than two levels, and are not ordered.
-	Status      IdentityVerificationResourceStatus `json:"status"`
-	SubmittedAt NilDateTime                        `json:"submitted_at"`
-	VerifiedAt  NilDateTime                        `json:"verified_at"`
-}
-
-// GetRejectReason returns the value of RejectReason.
-func (s *IdentityVerificationResource) GetRejectReason() string {
-	return s.RejectReason
-}
-
-// GetStatus returns the value of Status.
-func (s *IdentityVerificationResource) GetStatus() IdentityVerificationResourceStatus {
-	return s.Status
-}
-
-// GetSubmittedAt returns the value of SubmittedAt.
-func (s *IdentityVerificationResource) GetSubmittedAt() NilDateTime {
-	return s.SubmittedAt
-}
-
-// GetVerifiedAt returns the value of VerifiedAt.
-func (s *IdentityVerificationResource) GetVerifiedAt() NilDateTime {
-	return s.VerifiedAt
-}
-
-// SetRejectReason sets the value of RejectReason.
-func (s *IdentityVerificationResource) SetRejectReason(val string) {
-	s.RejectReason = val
-}
-
-// SetStatus sets the value of Status.
-func (s *IdentityVerificationResource) SetStatus(val IdentityVerificationResourceStatus) {
-	s.Status = val
-}
-
-// SetSubmittedAt sets the value of SubmittedAt.
-func (s *IdentityVerificationResource) SetSubmittedAt(val NilDateTime) {
-	s.SubmittedAt = val
-}
-
-// SetVerifiedAt sets the value of VerifiedAt.
-func (s *IdentityVerificationResource) SetVerifiedAt(val NilDateTime) {
-	s.VerifiedAt = val
-}
-
-// PERSONAL and ENTERPRISE are two kinds of subject rather than two levels, and are not ordered.
-type IdentityVerificationResourceStatus string
-
-const (
-	IdentityVerificationResourceStatusUNVERIFIED IdentityVerificationResourceStatus = "UNVERIFIED"
-	IdentityVerificationResourceStatusPENDING    IdentityVerificationResourceStatus = "PENDING"
-	IdentityVerificationResourceStatusPERSONAL   IdentityVerificationResourceStatus = "PERSONAL"
-	IdentityVerificationResourceStatusENTERPRISE IdentityVerificationResourceStatus = "ENTERPRISE"
-	IdentityVerificationResourceStatusREJECTED   IdentityVerificationResourceStatus = "REJECTED"
-)
-
-// AllValues returns all IdentityVerificationResourceStatus values.
-func (IdentityVerificationResourceStatus) AllValues() []IdentityVerificationResourceStatus {
-	return []IdentityVerificationResourceStatus{
-		IdentityVerificationResourceStatusUNVERIFIED,
-		IdentityVerificationResourceStatusPENDING,
-		IdentityVerificationResourceStatusPERSONAL,
-		IdentityVerificationResourceStatusENTERPRISE,
-		IdentityVerificationResourceStatusREJECTED,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s IdentityVerificationResourceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case IdentityVerificationResourceStatusUNVERIFIED:
-		return []byte(s), nil
-	case IdentityVerificationResourceStatusPENDING:
-		return []byte(s), nil
-	case IdentityVerificationResourceStatusPERSONAL:
-		return []byte(s), nil
-	case IdentityVerificationResourceStatusENTERPRISE:
-		return []byte(s), nil
-	case IdentityVerificationResourceStatusREJECTED:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *IdentityVerificationResourceStatus) UnmarshalText(data []byte) error {
-	switch IdentityVerificationResourceStatus(data) {
-	case IdentityVerificationResourceStatusUNVERIFIED:
-		*s = IdentityVerificationResourceStatusUNVERIFIED
-		return nil
-	case IdentityVerificationResourceStatusPENDING:
-		*s = IdentityVerificationResourceStatusPENDING
-		return nil
-	case IdentityVerificationResourceStatusPERSONAL:
-		*s = IdentityVerificationResourceStatusPERSONAL
-		return nil
-	case IdentityVerificationResourceStatusENTERPRISE:
-		*s = IdentityVerificationResourceStatusENTERPRISE
-		return nil
-	case IdentityVerificationResourceStatusREJECTED:
-		*s = IdentityVerificationResourceStatusREJECTED
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // What an invitation states before it is accepted. It carries neither the invitation id nor the full
 // recipient address; the invitations listed against the current account are returned by
 // `list-invitations`.
@@ -1312,6 +1560,307 @@ func (s *InvitationResource) SetRoles(val []string) {
 // SetRoleNames sets the value of RoleNames.
 func (s *InvitationResource) SetRoleNames(val []string) {
 	s.RoleNames = val
+}
+
+// Type of official identity or registration document.
+// Ref: #/components/schemas/KYCDocumentType
+type KYCDocumentType string
+
+const (
+	KYCDocumentTypeNationalID          KYCDocumentType = "national_id"
+	KYCDocumentTypePassport            KYCDocumentType = "passport"
+	KYCDocumentTypeHkMacauID           KYCDocumentType = "hk_macau_id"
+	KYCDocumentTypeTaiwanID            KYCDocumentType = "taiwan_id"
+	KYCDocumentTypeBusinessLicense     KYCDocumentType = "business_license"
+	KYCDocumentTypeCompanyRegistration KYCDocumentType = "company_registration"
+	KYCDocumentTypeOrgCertificate      KYCDocumentType = "org_certificate"
+	KYCDocumentTypeOther               KYCDocumentType = "other"
+)
+
+// AllValues returns all KYCDocumentType values.
+func (KYCDocumentType) AllValues() []KYCDocumentType {
+	return []KYCDocumentType{
+		KYCDocumentTypeNationalID,
+		KYCDocumentTypePassport,
+		KYCDocumentTypeHkMacauID,
+		KYCDocumentTypeTaiwanID,
+		KYCDocumentTypeBusinessLicense,
+		KYCDocumentTypeCompanyRegistration,
+		KYCDocumentTypeOrgCertificate,
+		KYCDocumentTypeOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s KYCDocumentType) MarshalText() ([]byte, error) {
+	switch s {
+	case KYCDocumentTypeNationalID:
+		return []byte(s), nil
+	case KYCDocumentTypePassport:
+		return []byte(s), nil
+	case KYCDocumentTypeHkMacauID:
+		return []byte(s), nil
+	case KYCDocumentTypeTaiwanID:
+		return []byte(s), nil
+	case KYCDocumentTypeBusinessLicense:
+		return []byte(s), nil
+	case KYCDocumentTypeCompanyRegistration:
+		return []byte(s), nil
+	case KYCDocumentTypeOrgCertificate:
+		return []byte(s), nil
+	case KYCDocumentTypeOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *KYCDocumentType) UnmarshalText(data []byte) error {
+	switch KYCDocumentType(data) {
+	case KYCDocumentTypeNationalID:
+		*s = KYCDocumentTypeNationalID
+		return nil
+	case KYCDocumentTypePassport:
+		*s = KYCDocumentTypePassport
+		return nil
+	case KYCDocumentTypeHkMacauID:
+		*s = KYCDocumentTypeHkMacauID
+		return nil
+	case KYCDocumentTypeTaiwanID:
+		*s = KYCDocumentTypeTaiwanID
+		return nil
+	case KYCDocumentTypeBusinessLicense:
+		*s = KYCDocumentTypeBusinessLicense
+		return nil
+	case KYCDocumentTypeCompanyRegistration:
+		*s = KYCDocumentTypeCompanyRegistration
+		return nil
+	case KYCDocumentTypeOrgCertificate:
+		*s = KYCDocumentTypeOrgCertificate
+		return nil
+	case KYCDocumentTypeOther:
+		*s = KYCDocumentTypeOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Lifecycle status of the account's authoritative KYC profile.
+// Ref: #/components/schemas/KYCProfileStatus
+type KYCProfileStatus string
+
+const (
+	KYCProfileStatusVerified KYCProfileStatus = "verified"
+	KYCProfileStatusRevoked  KYCProfileStatus = "revoked"
+)
+
+// AllValues returns all KYCProfileStatus values.
+func (KYCProfileStatus) AllValues() []KYCProfileStatus {
+	return []KYCProfileStatus{
+		KYCProfileStatusVerified,
+		KYCProfileStatusRevoked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s KYCProfileStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case KYCProfileStatusVerified:
+		return []byte(s), nil
+	case KYCProfileStatusRevoked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *KYCProfileStatus) UnmarshalText(data []byte) error {
+	switch KYCProfileStatus(data) {
+	case KYCProfileStatusVerified:
+		*s = KYCProfileStatusVerified
+		return nil
+	case KYCProfileStatusRevoked:
+		*s = KYCProfileStatusRevoked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type KYCProvider string
+
+// Role of the natural person representing an enterprise or organization.
+// Ref: #/components/schemas/KYCRepresentativeRole
+type KYCRepresentativeRole string
+
+const (
+	KYCRepresentativeRoleNone                KYCRepresentativeRole = "none"
+	KYCRepresentativeRoleLegalRepresentative KYCRepresentativeRole = "legal_representative"
+	KYCRepresentativeRoleAuthorizedAgent     KYCRepresentativeRole = "authorized_agent"
+)
+
+// AllValues returns all KYCRepresentativeRole values.
+func (KYCRepresentativeRole) AllValues() []KYCRepresentativeRole {
+	return []KYCRepresentativeRole{
+		KYCRepresentativeRoleNone,
+		KYCRepresentativeRoleLegalRepresentative,
+		KYCRepresentativeRoleAuthorizedAgent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s KYCRepresentativeRole) MarshalText() ([]byte, error) {
+	switch s {
+	case KYCRepresentativeRoleNone:
+		return []byte(s), nil
+	case KYCRepresentativeRoleLegalRepresentative:
+		return []byte(s), nil
+	case KYCRepresentativeRoleAuthorizedAgent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *KYCRepresentativeRole) UnmarshalText(data []byte) error {
+	switch KYCRepresentativeRole(data) {
+	case KYCRepresentativeRoleNone:
+		*s = KYCRepresentativeRoleNone
+		return nil
+	case KYCRepresentativeRoleLegalRepresentative:
+		*s = KYCRepresentativeRoleLegalRepresentative
+		return nil
+	case KYCRepresentativeRoleAuthorizedAgent:
+		*s = KYCRepresentativeRoleAuthorizedAgent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Kind of legal subject verified for the account.
+// Ref: #/components/schemas/KYCSubjectType
+type KYCSubjectType string
+
+const (
+	KYCSubjectTypeIndividual   KYCSubjectType = "individual"
+	KYCSubjectTypeEnterprise   KYCSubjectType = "enterprise"
+	KYCSubjectTypeOrganization KYCSubjectType = "organization"
+)
+
+// AllValues returns all KYCSubjectType values.
+func (KYCSubjectType) AllValues() []KYCSubjectType {
+	return []KYCSubjectType{
+		KYCSubjectTypeIndividual,
+		KYCSubjectTypeEnterprise,
+		KYCSubjectTypeOrganization,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s KYCSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case KYCSubjectTypeIndividual:
+		return []byte(s), nil
+	case KYCSubjectTypeEnterprise:
+		return []byte(s), nil
+	case KYCSubjectTypeOrganization:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *KYCSubjectType) UnmarshalText(data []byte) error {
+	switch KYCSubjectType(data) {
+	case KYCSubjectTypeIndividual:
+		*s = KYCSubjectTypeIndividual
+		return nil
+	case KYCSubjectTypeEnterprise:
+		*s = KYCSubjectTypeEnterprise
+		return nil
+	case KYCSubjectTypeOrganization:
+		*s = KYCSubjectTypeOrganization
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Lifecycle status of an individual KYC verification attempt.
+// Ref: #/components/schemas/KYCVerificationStatus
+type KYCVerificationStatus string
+
+const (
+	KYCVerificationStatusInitiated     KYCVerificationStatus = "initiated"
+	KYCVerificationStatusPendingReview KYCVerificationStatus = "pending_review"
+	KYCVerificationStatusApproved      KYCVerificationStatus = "approved"
+	KYCVerificationStatusRejected      KYCVerificationStatus = "rejected"
+	KYCVerificationStatusExpired       KYCVerificationStatus = "expired"
+	KYCVerificationStatusCanceled      KYCVerificationStatus = "canceled"
+)
+
+// AllValues returns all KYCVerificationStatus values.
+func (KYCVerificationStatus) AllValues() []KYCVerificationStatus {
+	return []KYCVerificationStatus{
+		KYCVerificationStatusInitiated,
+		KYCVerificationStatusPendingReview,
+		KYCVerificationStatusApproved,
+		KYCVerificationStatusRejected,
+		KYCVerificationStatusExpired,
+		KYCVerificationStatusCanceled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s KYCVerificationStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case KYCVerificationStatusInitiated:
+		return []byte(s), nil
+	case KYCVerificationStatusPendingReview:
+		return []byte(s), nil
+	case KYCVerificationStatusApproved:
+		return []byte(s), nil
+	case KYCVerificationStatusRejected:
+		return []byte(s), nil
+	case KYCVerificationStatusExpired:
+		return []byte(s), nil
+	case KYCVerificationStatusCanceled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *KYCVerificationStatus) UnmarshalText(data []byte) error {
+	switch KYCVerificationStatus(data) {
+	case KYCVerificationStatusInitiated:
+		*s = KYCVerificationStatusInitiated
+		return nil
+	case KYCVerificationStatusPendingReview:
+		*s = KYCVerificationStatusPendingReview
+		return nil
+	case KYCVerificationStatusApproved:
+		*s = KYCVerificationStatusApproved
+		return nil
+	case KYCVerificationStatusRejected:
+		*s = KYCVerificationStatusRejected
+		return nil
+	case KYCVerificationStatusExpired:
+		*s = KYCVerificationStatusExpired
+		return nil
+	case KYCVerificationStatusCanceled:
+		*s = KYCVerificationStatusCanceled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/LanguageOption
@@ -1768,6 +2317,98 @@ func (s *OffsetPagination) SetTotalCount(val OptInt64) {
 	s.TotalCount = val
 }
 
+// NewOptAccountKYCProfileResource returns new OptAccountKYCProfileResource with value set to v.
+func NewOptAccountKYCProfileResource(v AccountKYCProfileResource) OptAccountKYCProfileResource {
+	return OptAccountKYCProfileResource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAccountKYCProfileResource is optional AccountKYCProfileResource.
+type OptAccountKYCProfileResource struct {
+	Value AccountKYCProfileResource
+	Set   bool
+}
+
+// IsSet returns true if OptAccountKYCProfileResource was set.
+func (o OptAccountKYCProfileResource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAccountKYCProfileResource) Reset() {
+	var v AccountKYCProfileResource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAccountKYCProfileResource) SetTo(v AccountKYCProfileResource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAccountKYCProfileResource) Get() (v AccountKYCProfileResource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAccountKYCProfileResource) Or(d AccountKYCProfileResource) AccountKYCProfileResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAccountKYCVerificationResource returns new OptAccountKYCVerificationResource with value set to v.
+func NewOptAccountKYCVerificationResource(v AccountKYCVerificationResource) OptAccountKYCVerificationResource {
+	return OptAccountKYCVerificationResource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAccountKYCVerificationResource is optional AccountKYCVerificationResource.
+type OptAccountKYCVerificationResource struct {
+	Value AccountKYCVerificationResource
+	Set   bool
+}
+
+// IsSet returns true if OptAccountKYCVerificationResource was set.
+func (o OptAccountKYCVerificationResource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAccountKYCVerificationResource) Reset() {
+	var v AccountKYCVerificationResource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAccountKYCVerificationResource) SetTo(v AccountKYCVerificationResource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAccountKYCVerificationResource) Get() (v AccountKYCVerificationResource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAccountKYCVerificationResource) Or(d AccountKYCVerificationResource) AccountKYCVerificationResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -1854,6 +2495,52 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptKYCRepresentativeRole returns new OptKYCRepresentativeRole with value set to v.
+func NewOptKYCRepresentativeRole(v KYCRepresentativeRole) OptKYCRepresentativeRole {
+	return OptKYCRepresentativeRole{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptKYCRepresentativeRole is optional KYCRepresentativeRole.
+type OptKYCRepresentativeRole struct {
+	Value KYCRepresentativeRole
+	Set   bool
+}
+
+// IsSet returns true if OptKYCRepresentativeRole was set.
+func (o OptKYCRepresentativeRole) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptKYCRepresentativeRole) Reset() {
+	var v KYCRepresentativeRole
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptKYCRepresentativeRole) SetTo(v KYCRepresentativeRole) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptKYCRepresentativeRole) Get() (v KYCRepresentativeRole, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptKYCRepresentativeRole) Or(d KYCRepresentativeRole) KYCRepresentativeRole {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2869,33 +3556,101 @@ func (s *SettingsResourceProjectCreationMode) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/SubmitIdentityVerificationRequestBody
-type SubmitIdentityVerificationRequestBody struct {
-	// The document number. It is returned by no endpoint, and one number cannot be attached to two
-	// accounts.
-	IDNumber string `json:"id_number"`
-	// The legal name. It is returned by no endpoint.
-	RealName string `json:"real_name"`
+// Ref: #/components/schemas/SubmitKYCVerificationRequestBody
+type SubmitKYCVerificationRequestBody struct {
+	// ISO 3166-1 alpha-2 issuing country or region code.
+	DocumentCountry string `json:"document_country"`
+	// Official document or registration number; never returned in full by standard endpoints.
+	DocumentNumber string          `json:"document_number"`
+	DocumentType   KYCDocumentType `json:"document_type"`
+	// Optional Latin or romanized legal name.
+	LatinName OptString `json:"latin_name"`
+	// Legal name of the individual, enterprise, or organization.
+	LegalName string `json:"legal_name"`
+	// Required for enterprise and organization subjects; omitted for individuals.
+	RepresentativeName OptString                `json:"representative_name"`
+	RepresentativeRole OptKYCRepresentativeRole `json:"representative_role"`
+	SubjectType        KYCSubjectType           `json:"subject_type"`
 }
 
-// GetIDNumber returns the value of IDNumber.
-func (s *SubmitIdentityVerificationRequestBody) GetIDNumber() string {
-	return s.IDNumber
+// GetDocumentCountry returns the value of DocumentCountry.
+func (s *SubmitKYCVerificationRequestBody) GetDocumentCountry() string {
+	return s.DocumentCountry
 }
 
-// GetRealName returns the value of RealName.
-func (s *SubmitIdentityVerificationRequestBody) GetRealName() string {
-	return s.RealName
+// GetDocumentNumber returns the value of DocumentNumber.
+func (s *SubmitKYCVerificationRequestBody) GetDocumentNumber() string {
+	return s.DocumentNumber
 }
 
-// SetIDNumber sets the value of IDNumber.
-func (s *SubmitIdentityVerificationRequestBody) SetIDNumber(val string) {
-	s.IDNumber = val
+// GetDocumentType returns the value of DocumentType.
+func (s *SubmitKYCVerificationRequestBody) GetDocumentType() KYCDocumentType {
+	return s.DocumentType
 }
 
-// SetRealName sets the value of RealName.
-func (s *SubmitIdentityVerificationRequestBody) SetRealName(val string) {
-	s.RealName = val
+// GetLatinName returns the value of LatinName.
+func (s *SubmitKYCVerificationRequestBody) GetLatinName() OptString {
+	return s.LatinName
+}
+
+// GetLegalName returns the value of LegalName.
+func (s *SubmitKYCVerificationRequestBody) GetLegalName() string {
+	return s.LegalName
+}
+
+// GetRepresentativeName returns the value of RepresentativeName.
+func (s *SubmitKYCVerificationRequestBody) GetRepresentativeName() OptString {
+	return s.RepresentativeName
+}
+
+// GetRepresentativeRole returns the value of RepresentativeRole.
+func (s *SubmitKYCVerificationRequestBody) GetRepresentativeRole() OptKYCRepresentativeRole {
+	return s.RepresentativeRole
+}
+
+// GetSubjectType returns the value of SubjectType.
+func (s *SubmitKYCVerificationRequestBody) GetSubjectType() KYCSubjectType {
+	return s.SubjectType
+}
+
+// SetDocumentCountry sets the value of DocumentCountry.
+func (s *SubmitKYCVerificationRequestBody) SetDocumentCountry(val string) {
+	s.DocumentCountry = val
+}
+
+// SetDocumentNumber sets the value of DocumentNumber.
+func (s *SubmitKYCVerificationRequestBody) SetDocumentNumber(val string) {
+	s.DocumentNumber = val
+}
+
+// SetDocumentType sets the value of DocumentType.
+func (s *SubmitKYCVerificationRequestBody) SetDocumentType(val KYCDocumentType) {
+	s.DocumentType = val
+}
+
+// SetLatinName sets the value of LatinName.
+func (s *SubmitKYCVerificationRequestBody) SetLatinName(val OptString) {
+	s.LatinName = val
+}
+
+// SetLegalName sets the value of LegalName.
+func (s *SubmitKYCVerificationRequestBody) SetLegalName(val string) {
+	s.LegalName = val
+}
+
+// SetRepresentativeName sets the value of RepresentativeName.
+func (s *SubmitKYCVerificationRequestBody) SetRepresentativeName(val OptString) {
+	s.RepresentativeName = val
+}
+
+// SetRepresentativeRole sets the value of RepresentativeRole.
+func (s *SubmitKYCVerificationRequestBody) SetRepresentativeRole(val OptKYCRepresentativeRole) {
+	s.RepresentativeRole = val
+}
+
+// SetSubjectType sets the value of SubjectType.
+func (s *SubmitKYCVerificationRequestBody) SetSubjectType(val KYCSubjectType) {
+	s.SubjectType = val
 }
 
 // Both fields are optional, and an omitted field is left unchanged.

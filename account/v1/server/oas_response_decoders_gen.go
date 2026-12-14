@@ -1108,7 +1108,7 @@ func decodeGetApplicationResponse(resp *http.Response) (res *ApplicationResource
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeGetIdentityVerificationResponse(resp *http.Response) (res *IdentityVerificationResource, _ error) {
+func decodeGetKycResponse(resp *http.Response) (res *AccountKYCResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -1124,7 +1124,7 @@ func decodeGetIdentityVerificationResponse(resp *http.Response) (res *IdentityVe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response IdentityVerificationResource
+			var response AccountKYCResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2479,7 +2479,7 @@ func decodeSearchProjectsResponse(resp *http.Response) (res *ProjectAccessList, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSubmitIdentityVerificationResponse(resp *http.Response) (res *IdentityVerificationResource, _ error) {
+func decodeSubmitKycVerificationResponse(resp *http.Response) (res *AccountKYCVerificationResource, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2495,7 +2495,7 @@ func decodeSubmitIdentityVerificationResponse(resp *http.Response) (res *Identit
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response IdentityVerificationResource
+			var response AccountKYCVerificationResource
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

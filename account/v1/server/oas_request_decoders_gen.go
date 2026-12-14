@@ -777,8 +777,8 @@ func (s *Server) decodeSearchProjectsRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSubmitIdentityVerificationRequest(r *http.Request) (
-	req *SubmitIdentityVerificationRequestBody,
+func (s *Server) decodeSubmitKycVerificationRequest(r *http.Request) (
+	req *SubmitKYCVerificationRequestBody,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -825,7 +825,7 @@ func (s *Server) decodeSubmitIdentityVerificationRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SubmitIdentityVerificationRequestBody
+		var request SubmitKYCVerificationRequestBody
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

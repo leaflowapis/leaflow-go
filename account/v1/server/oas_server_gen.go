@@ -160,13 +160,13 @@ type Handler interface {
 	//
 	// GET /api/v1/applications/{clientId}
 	GetApplication(ctx context.Context, params GetApplicationParams) (*ApplicationResource, error)
-	// GetIdentityVerification implements get-identity-verification operation.
+	// GetKyc implements get-kyc operation.
 	//
-	// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the
-	// document number appear in no response.
+	// Returns the account's current KYC profile (if verified or revoked) and its latest verification
+	// attempt. Full document numbers are never returned.
 	//
-	// GET /api/v1/identity-verification
-	GetIdentityVerification(ctx context.Context) (*IdentityVerificationResource, error)
+	// GET /api/v1/kyc
+	GetKyc(ctx context.Context) (*AccountKYCResource, error)
 	// GetProject implements get-project operation.
 	//
 	// Returns a project the caller belongs to. A deleted project is returned, answering that it is gone.
@@ -317,13 +317,14 @@ type Handler interface {
 	//
 	// QUERY /api/v1/projects
 	SearchProjects(ctx context.Context, req *SearchProjectsRequestBody) (*ProjectAccessList, error)
-	// SubmitIdentityVerification implements submit-identity-verification operation.
+	// SubmitKycVerification implements submit-kyc-verification operation.
 	//
-	// A submission awaiting review, and an account already verified, are both refused. A rejected
-	// submission may be corrected and sent again.
+	// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending
+	// submission or an already verified profile is refused; a rejected or revoked account may submit
+	// again.
 	//
-	// POST /api/v1/identity-verification
-	SubmitIdentityVerification(ctx context.Context, req *SubmitIdentityVerificationRequestBody) (*IdentityVerificationResource, error)
+	// POST /api/v1/kyc/verifications
+	SubmitKycVerification(ctx context.Context, req *SubmitKYCVerificationRequestBody) (*AccountKYCVerificationResource, error)
 	// UpdateAccount implements update-account operation.
 	//
 	// The name and email address cannot be changed here. They come from the identity provider, and a
