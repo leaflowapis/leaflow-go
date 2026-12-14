@@ -564,6 +564,180 @@ func (s *Bucket) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CalibrationSample
+type CalibrationSample struct {
+	ID           UUID              `json:"id"`
+	ModerationID UUID              `json:"moderation_id"`
+	CallerID     UUID              `json:"caller_id"`
+	Type         CheckType         `json:"type"`
+	CheckID      RuleID            `json:"check_id"`
+	Verdict      Verdict           `json:"verdict"`
+	Expected     Expected          `json:"expected"`
+	Reason       OptFeedbackReason `json:"reason"`
+	Modality     Modality          `json:"modality"`
+	// Truncated text excerpt for text calibration samples. Omitted for image samples.
+	TextPreview OptString    `json:"text_preview"`
+	Status      SampleStatus `json:"status"`
+	CreatedAt   time.Time    `json:"created_at"`
+	ExpiresAt   time.Time    `json:"expires_at"`
+}
+
+// GetID returns the value of ID.
+func (s *CalibrationSample) GetID() UUID {
+	return s.ID
+}
+
+// GetModerationID returns the value of ModerationID.
+func (s *CalibrationSample) GetModerationID() UUID {
+	return s.ModerationID
+}
+
+// GetCallerID returns the value of CallerID.
+func (s *CalibrationSample) GetCallerID() UUID {
+	return s.CallerID
+}
+
+// GetType returns the value of Type.
+func (s *CalibrationSample) GetType() CheckType {
+	return s.Type
+}
+
+// GetCheckID returns the value of CheckID.
+func (s *CalibrationSample) GetCheckID() RuleID {
+	return s.CheckID
+}
+
+// GetVerdict returns the value of Verdict.
+func (s *CalibrationSample) GetVerdict() Verdict {
+	return s.Verdict
+}
+
+// GetExpected returns the value of Expected.
+func (s *CalibrationSample) GetExpected() Expected {
+	return s.Expected
+}
+
+// GetReason returns the value of Reason.
+func (s *CalibrationSample) GetReason() OptFeedbackReason {
+	return s.Reason
+}
+
+// GetModality returns the value of Modality.
+func (s *CalibrationSample) GetModality() Modality {
+	return s.Modality
+}
+
+// GetTextPreview returns the value of TextPreview.
+func (s *CalibrationSample) GetTextPreview() OptString {
+	return s.TextPreview
+}
+
+// GetStatus returns the value of Status.
+func (s *CalibrationSample) GetStatus() SampleStatus {
+	return s.Status
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *CalibrationSample) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *CalibrationSample) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *CalibrationSample) SetID(val UUID) {
+	s.ID = val
+}
+
+// SetModerationID sets the value of ModerationID.
+func (s *CalibrationSample) SetModerationID(val UUID) {
+	s.ModerationID = val
+}
+
+// SetCallerID sets the value of CallerID.
+func (s *CalibrationSample) SetCallerID(val UUID) {
+	s.CallerID = val
+}
+
+// SetType sets the value of Type.
+func (s *CalibrationSample) SetType(val CheckType) {
+	s.Type = val
+}
+
+// SetCheckID sets the value of CheckID.
+func (s *CalibrationSample) SetCheckID(val RuleID) {
+	s.CheckID = val
+}
+
+// SetVerdict sets the value of Verdict.
+func (s *CalibrationSample) SetVerdict(val Verdict) {
+	s.Verdict = val
+}
+
+// SetExpected sets the value of Expected.
+func (s *CalibrationSample) SetExpected(val Expected) {
+	s.Expected = val
+}
+
+// SetReason sets the value of Reason.
+func (s *CalibrationSample) SetReason(val OptFeedbackReason) {
+	s.Reason = val
+}
+
+// SetModality sets the value of Modality.
+func (s *CalibrationSample) SetModality(val Modality) {
+	s.Modality = val
+}
+
+// SetTextPreview sets the value of TextPreview.
+func (s *CalibrationSample) SetTextPreview(val OptString) {
+	s.TextPreview = val
+}
+
+// SetStatus sets the value of Status.
+func (s *CalibrationSample) SetStatus(val SampleStatus) {
+	s.Status = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *CalibrationSample) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *CalibrationSample) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/CalibrationSamplePage
+type CalibrationSamplePage struct {
+	Items      []CalibrationSample `json:"items"`
+	Pagination OffsetPagination    `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *CalibrationSamplePage) GetItems() []CalibrationSample {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *CalibrationSamplePage) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *CalibrationSamplePage) SetItems(val []CalibrationSample) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *CalibrationSamplePage) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
 // Ref: #/components/schemas/Category
 type Category string
 
@@ -1151,6 +1325,9 @@ func (s *DeleteEnablementResponseBody) SetEnablement(val EnablementResource) {
 func (s *DeleteEnablementResponseBody) SetCancellationID(val OptNilUUID) {
 	s.CancellationID = val
 }
+
+// DeleteSampleNoContent is response for DeleteSample operation.
+type DeleteSampleNoContent struct{}
 
 // Ref: #/components/schemas/EnablementResource
 type EnablementResource struct {
@@ -3301,6 +3478,45 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
+// Pagination metadata for stable numbered pages. total_count is returned only when the operation can
+// determine it without an unbounded scan.
+// Ref: #/components/schemas/OffsetPagination
+type OffsetPagination struct {
+	Page       int64    `json:"page"`
+	PageSize   int64    `json:"page_size"`
+	TotalCount OptInt64 `json:"total_count"`
+}
+
+// GetPage returns the value of Page.
+func (s *OffsetPagination) GetPage() int64 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *OffsetPagination) GetPageSize() int64 {
+	return s.PageSize
+}
+
+// GetTotalCount returns the value of TotalCount.
+func (s *OffsetPagination) GetTotalCount() OptInt64 {
+	return s.TotalCount
+}
+
+// SetPage sets the value of Page.
+func (s *OffsetPagination) SetPage(val int64) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *OffsetPagination) SetPageSize(val int64) {
+	s.PageSize = val
+}
+
+// SetTotalCount sets the value of TotalCount.
+func (s *OffsetPagination) SetTotalCount(val OptInt64) {
+	s.TotalCount = val
+}
+
 // NewOptAssessmentSource returns new OptAssessmentSource with value set to v.
 func NewOptAssessmentSource(v AssessmentSource) OptAssessmentSource {
 	return OptAssessmentSource{
@@ -3985,6 +4201,52 @@ func (o OptInt) Get() (v int, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptInt64 returns new OptInt64 with value set to v.
+func NewOptInt64(v int64) OptInt64 {
+	return OptInt64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt64 is optional int64.
+type OptInt64 struct {
+	Value int64
+	Set   bool
+}
+
+// IsSet returns true if OptInt64 was set.
+func (o OptInt64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt64) Reset() {
+	var v int64
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt64) SetTo(v int64) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt64) Get() (v int64, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt64) Or(d int64) int64 {
 	if v, ok := o.Get(); ok {
 		return v
 	}

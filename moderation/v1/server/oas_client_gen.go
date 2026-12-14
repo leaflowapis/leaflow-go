@@ -90,6 +90,13 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/enablement
 	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponseBody, error)
+	// DeleteSample invokes delete-sample operation.
+	//
+	// Requires `moderation:samples.write`. Permanently removes a calibration sample from the authenticated
+	// project so it no longer influences future moderation assessments.
+	//
+	// DELETE /api/v1/samples/{sampleId}
+	DeleteSample(ctx context.Context, params DeleteSampleParams) error
 	// GetEnablement invokes get-enablement operation.
 	//
 	// Returns the current activation state, Billing subscription linkage, and data improvement setting of
@@ -170,6 +177,13 @@ type Invoker interface {
 	//
 	// GET /api/v1/requests
 	ListRequests(ctx context.Context, params ListRequestsParams) (*RequestPage, error)
+	// ListSamples invokes list-samples operation.
+	//
+	// Requires `moderation:samples.write`. Returns calibration samples saved under the authenticated
+	// project, ordered by creation time descending. Page offsets above 10000 are rejected.
+	//
+	// GET /api/v1/samples
+	ListSamples(ctx context.Context, params ListSamplesParams) (*CalibrationSamplePage, error)
 	// ListUsageBreakdown invokes list-usage-breakdown operation.
 	//
 	// Requires `moderation:analytics.read`. Range and lookback up to 90 days.
@@ -189,7 +203,8 @@ type Invoker interface {
 	//
 	// Requires `moderation:feedback.write`, plus `moderation:feedback.manage` when reviewing another
 	// caller's assessment in the same project, and `moderation:samples.write` when attaching an explicitly
-	// consented sample.
+	// consented calibration sample. Attached calibration samples activate automatically for the
+	// authenticated project only.
 	//
 	// PUT /api/v1/moderations/{moderationId}/feedback/{type}/{checkId}
 	PutCheckFeedback(ctx context.Context, request *FeedbackInput, params PutCheckFeedbackParams) (*Feedback, error)
@@ -204,11 +219,13 @@ type Invoker interface {
 	//
 	// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
 	// Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
-	// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
-	// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
-	// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
-	// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
-	// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+	// `project_private` lets human feedback save project-isolated calibration samples that activate
+	// automatically for this project only and can be listed or deleted anytime via `/api/v1/samples`.
+	// Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified text edge cases
+	// from new requests created after opt-in to contribute to platform quality evaluation; earlier
+	// calibration samples are never retroactively included. Switching back to `none` immediately removes
+	// all stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive and
+	// `403` (`ENABLEMENT_SUSPENDED`) when suspended.
 	//
 	// PATCH /api/v1/enablement
 	UpdateEnablement(ctx context.Context, request *UpdateEnablementRequest) (*EnablementResource, error)
@@ -1208,6 +1225,141 @@ func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablemen
 
 	stage = "DecodeResponse"
 	result, err := decodeDeleteEnablementResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteSample invokes delete-sample operation.
+//
+// Requires `moderation:samples.write`. Permanently removes a calibration sample from the authenticated
+// project so it no longer influences future moderation assessments.
+//
+// DELETE /api/v1/samples/{sampleId}
+func (c *Client) DeleteSample(ctx context.Context, params DeleteSampleParams) error {
+	_, err := c.sendDeleteSample(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteSample(ctx context.Context, params DeleteSampleParams) (res *DeleteSampleNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-sample"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/samples/{sampleId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteSampleOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/samples/"
+	{
+		// Encode "sampleId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "sampleId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := uuid.UUID(params.SampleId); true {
+				return e.EncodeValue(conv.UUIDToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DeleteSampleOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteSampleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3642,6 +3794,195 @@ func (c *Client) sendListRequests(ctx context.Context, params ListRequestsParams
 	return result, nil
 }
 
+// ListSamples invokes list-samples operation.
+//
+// Requires `moderation:samples.write`. Returns calibration samples saved under the authenticated
+// project, ordered by creation time descending. Page offsets above 10000 are rejected.
+//
+// GET /api/v1/samples
+func (c *Client) ListSamples(ctx context.Context, params ListSamplesParams) (*CalibrationSamplePage, error) {
+	res, err := c.sendListSamples(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListSamples(ctx context.Context, params ListSamplesParams) (res *CalibrationSamplePage, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-samples"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/samples"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSamplesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/samples"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "type" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "type",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Type.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "check_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "check_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CheckID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ListSamplesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListSamplesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListUsageBreakdown invokes list-usage-breakdown operation.
 //
 // Requires `moderation:analytics.read`. Range and lookback up to 90 days.
@@ -4044,7 +4385,8 @@ func (c *Client) sendPreviewPolicy(ctx context.Context, request *PolicyPreviewRe
 //
 // Requires `moderation:feedback.write`, plus `moderation:feedback.manage` when reviewing another
 // caller's assessment in the same project, and `moderation:samples.write` when attaching an explicitly
-// consented sample.
+// consented calibration sample. Attached calibration samples activate automatically for the
+// authenticated project only.
 //
 // PUT /api/v1/moderations/{moderationId}/feedback/{type}/{checkId}
 func (c *Client) PutCheckFeedback(ctx context.Context, request *FeedbackInput, params PutCheckFeedbackParams) (*Feedback, error) {
@@ -4376,11 +4718,13 @@ func (c *Client) sendReplacePolicy(ctx context.Context, request *PolicySettings,
 //
 // Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
 // Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
-// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
-// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
-// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
-// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
-// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+// `project_private` lets human feedback save project-isolated calibration samples that activate
+// automatically for this project only and can be listed or deleted anytime via `/api/v1/samples`.
+// Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified text edge cases
+// from new requests created after opt-in to contribute to platform quality evaluation; earlier
+// calibration samples are never retroactively included. Switching back to `none` immediately removes
+// all stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive and
+// `403` (`ENABLEMENT_SUSPENDED`) when suspended.
 //
 // PATCH /api/v1/enablement
 func (c *Client) UpdateEnablement(ctx context.Context, request *UpdateEnablementRequest) (*EnablementResource, error) {

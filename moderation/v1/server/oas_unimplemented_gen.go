@@ -94,6 +94,16 @@ func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnab
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteSample implements delete-sample operation.
+//
+// Requires `moderation:samples.write`. Permanently removes a calibration sample from the authenticated
+// project so it no longer influences future moderation assessments.
+//
+// DELETE /api/v1/samples/{sampleId}
+func (UnimplementedHandler) DeleteSample(ctx context.Context, params DeleteSampleParams) error {
+	return ht.ErrNotImplemented
+}
+
 // GetEnablement implements get-enablement operation.
 //
 // Returns the current activation state, Billing subscription linkage, and data improvement setting of
@@ -210,6 +220,16 @@ func (UnimplementedHandler) ListRequests(ctx context.Context, params ListRequest
 	return r, ht.ErrNotImplemented
 }
 
+// ListSamples implements list-samples operation.
+//
+// Requires `moderation:samples.write`. Returns calibration samples saved under the authenticated
+// project, ordered by creation time descending. Page offsets above 10000 are rejected.
+//
+// GET /api/v1/samples
+func (UnimplementedHandler) ListSamples(ctx context.Context, params ListSamplesParams) (r *CalibrationSamplePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListUsageBreakdown implements list-usage-breakdown operation.
 //
 // Requires `moderation:analytics.read`. Range and lookback up to 90 days.
@@ -235,7 +255,8 @@ func (UnimplementedHandler) PreviewPolicy(ctx context.Context, req *PolicyPrevie
 //
 // Requires `moderation:feedback.write`, plus `moderation:feedback.manage` when reviewing another
 // caller's assessment in the same project, and `moderation:samples.write` when attaching an explicitly
-// consented sample.
+// consented calibration sample. Attached calibration samples activate automatically for the
+// authenticated project only.
 //
 // PUT /api/v1/moderations/{moderationId}/feedback/{type}/{checkId}
 func (UnimplementedHandler) PutCheckFeedback(ctx context.Context, req *FeedbackInput, params PutCheckFeedbackParams) (r *Feedback, _ error) {
@@ -256,11 +277,13 @@ func (UnimplementedHandler) ReplacePolicy(ctx context.Context, req *PolicySettin
 //
 // Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content
 // Moderation is active. Defaults to `none` (zero raw-content retention). Switching to
-// `project_private` permits storing explicitly consented feedback samples solely for project-isolated
-// calibration. Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified
-// text edge cases to contribute to platform quality evaluation. Switching back to `none` immediately
-// removes any stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive
-// and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+// `project_private` lets human feedback save project-isolated calibration samples that activate
+// automatically for this project only and can be listed or deleted anytime via `/api/v1/samples`.
+// Switching to `platform_opt_in` additionally permits privacy-scrubbed, de-identified text edge cases
+// from new requests created after opt-in to contribute to platform quality evaluation; earlier
+// calibration samples are never retroactively included. Switching back to `none` immediately removes
+// all stored project calibration samples. Returns `403` (`ENABLEMENT_REQUIRED`) when inactive and
+// `403` (`ENABLEMENT_SUSPENDED`) when suspended.
 //
 // PATCH /api/v1/enablement
 func (UnimplementedHandler) UpdateEnablement(ctx context.Context, req *UpdateEnablementRequest) (r *EnablementResource, _ error) {
