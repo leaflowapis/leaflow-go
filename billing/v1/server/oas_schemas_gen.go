@@ -5853,6 +5853,21 @@ func (s *CoolingOffStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CreateProjectAssignmentInvitationRequest
+type CreateProjectAssignmentInvitationRequest struct {
+	RecipientUserID uuid.UUID `json:"recipient_user_id"`
+}
+
+// GetRecipientUserID returns the value of RecipientUserID.
+func (s *CreateProjectAssignmentInvitationRequest) GetRecipientUserID() uuid.UUID {
+	return s.RecipientUserID
+}
+
+// SetRecipientUserID sets the value of RecipientUserID.
+func (s *CreateProjectAssignmentInvitationRequest) SetRecipientUserID(val uuid.UUID) {
+	s.RecipientUserID = val
+}
+
 // Ref: #/components/schemas/CreditGrant
 type CreditGrant struct {
 	MinAmount        OptString `json:"min_amount"`
@@ -6612,6 +6627,9 @@ type DeleteContactNoContent struct{}
 
 // DeletePaymentMethodNoContent is response for DeletePaymentMethod operation.
 type DeletePaymentMethodNoContent struct{}
+
+// DeleteProjectAssignmentInvitationNoContent is response for DeleteProjectAssignmentInvitation operation.
+type DeleteProjectAssignmentInvitationNoContent struct{}
 
 // DeleteSubscriptionNoContent is response for DeleteSubscription operation.
 type DeleteSubscriptionNoContent struct{}
@@ -17378,6 +17396,21 @@ func (s *PolicyInterval) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/PreviewProjectAssignmentRequest
+type PreviewProjectAssignmentRequest struct {
+	BillingAccountID int64 `json:"billing_account_id"`
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *PreviewProjectAssignmentRequest) GetBillingAccountID() int64 {
+	return s.BillingAccountID
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *PreviewProjectAssignmentRequest) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
 // Ref: #/components/schemas/Price
 type Price struct {
 	// For a price that delegates to a rate card, the rates in effect now that it charges at, one for each
@@ -18537,6 +18570,80 @@ func (s *ProjectAssignment) SetEffectiveTo(val OptNilDateTime) {
 	s.EffectiveTo = val
 }
 
+// Ref: #/components/schemas/ProjectAssignmentInvitation
+type ProjectAssignmentInvitation struct {
+	ID              uuid.UUID `json:"id"`
+	ProjectID       uuid.UUID `json:"project_id"`
+	RecipientUserID uuid.UUID `json:"recipient_user_id"`
+	ExpiresAt       time.Time `json:"expires_at"`
+}
+
+// GetID returns the value of ID.
+func (s *ProjectAssignmentInvitation) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *ProjectAssignmentInvitation) GetProjectID() uuid.UUID {
+	return s.ProjectID
+}
+
+// GetRecipientUserID returns the value of RecipientUserID.
+func (s *ProjectAssignmentInvitation) GetRecipientUserID() uuid.UUID {
+	return s.RecipientUserID
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *ProjectAssignmentInvitation) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *ProjectAssignmentInvitation) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *ProjectAssignmentInvitation) SetProjectID(val uuid.UUID) {
+	s.ProjectID = val
+}
+
+// SetRecipientUserID sets the value of RecipientUserID.
+func (s *ProjectAssignmentInvitation) SetRecipientUserID(val uuid.UUID) {
+	s.RecipientUserID = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *ProjectAssignmentInvitation) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
+// Ref: #/components/schemas/ProjectAssignmentInvitationList
+type ProjectAssignmentInvitationList struct {
+	Items      []ProjectAssignmentInvitation `json:"items"`
+	Pagination OffsetPagination              `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *ProjectAssignmentInvitationList) GetItems() []ProjectAssignmentInvitation {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *ProjectAssignmentInvitationList) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *ProjectAssignmentInvitationList) SetItems(val []ProjectAssignmentInvitation) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *ProjectAssignmentInvitationList) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
 // Ref: #/components/schemas/ProjectAssignmentList
 type ProjectAssignmentList struct {
 	Items      []ProjectAssignment `json:"items"`
@@ -18561,6 +18668,116 @@ func (s *ProjectAssignmentList) SetItems(val []ProjectAssignment) {
 // SetPagination sets the value of Pagination.
 func (s *ProjectAssignmentList) SetPagination(val OffsetPagination) {
 	s.Pagination = val
+}
+
+// Ref: #/components/schemas/ProjectAssignmentPreview
+type ProjectAssignmentPreview struct {
+	ProjectID        uuid.UUID `json:"project_id"`
+	BillingAccountID int64     `json:"billing_account_id"`
+	Currency         string    `json:"currency"`
+	Eligible         bool      `json:"eligible"`
+	// Pass this value to set-project-assignment. Present only when eligible.
+	Revision OptString `json:"revision"`
+	// The larger of the minimum balance and one renewal per continuing prepaid subscription including tax,
+	// before optional discounts. No payment is made.
+	RequiredFunds Money `json:"required_funds"`
+	// Cash available after outstanding obligations and pending returns.
+	AvailableFunds Money `json:"available_funds"`
+	Shortfall      Money `json:"shortfall"`
+	// Empty when eligible. Possible reasons include pending_order, open_checkout, metered_usage,
+	// ineligible_subscription, assignment_changed, invitation_changed, currency_mismatch,
+	// source_unavailable, target_unavailable and insufficient_funds.
+	Blockers []string `json:"blockers"`
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *ProjectAssignmentPreview) GetProjectID() uuid.UUID {
+	return s.ProjectID
+}
+
+// GetBillingAccountID returns the value of BillingAccountID.
+func (s *ProjectAssignmentPreview) GetBillingAccountID() int64 {
+	return s.BillingAccountID
+}
+
+// GetCurrency returns the value of Currency.
+func (s *ProjectAssignmentPreview) GetCurrency() string {
+	return s.Currency
+}
+
+// GetEligible returns the value of Eligible.
+func (s *ProjectAssignmentPreview) GetEligible() bool {
+	return s.Eligible
+}
+
+// GetRevision returns the value of Revision.
+func (s *ProjectAssignmentPreview) GetRevision() OptString {
+	return s.Revision
+}
+
+// GetRequiredFunds returns the value of RequiredFunds.
+func (s *ProjectAssignmentPreview) GetRequiredFunds() Money {
+	return s.RequiredFunds
+}
+
+// GetAvailableFunds returns the value of AvailableFunds.
+func (s *ProjectAssignmentPreview) GetAvailableFunds() Money {
+	return s.AvailableFunds
+}
+
+// GetShortfall returns the value of Shortfall.
+func (s *ProjectAssignmentPreview) GetShortfall() Money {
+	return s.Shortfall
+}
+
+// GetBlockers returns the value of Blockers.
+func (s *ProjectAssignmentPreview) GetBlockers() []string {
+	return s.Blockers
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *ProjectAssignmentPreview) SetProjectID(val uuid.UUID) {
+	s.ProjectID = val
+}
+
+// SetBillingAccountID sets the value of BillingAccountID.
+func (s *ProjectAssignmentPreview) SetBillingAccountID(val int64) {
+	s.BillingAccountID = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *ProjectAssignmentPreview) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetEligible sets the value of Eligible.
+func (s *ProjectAssignmentPreview) SetEligible(val bool) {
+	s.Eligible = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *ProjectAssignmentPreview) SetRevision(val OptString) {
+	s.Revision = val
+}
+
+// SetRequiredFunds sets the value of RequiredFunds.
+func (s *ProjectAssignmentPreview) SetRequiredFunds(val Money) {
+	s.RequiredFunds = val
+}
+
+// SetAvailableFunds sets the value of AvailableFunds.
+func (s *ProjectAssignmentPreview) SetAvailableFunds(val Money) {
+	s.AvailableFunds = val
+}
+
+// SetShortfall sets the value of Shortfall.
+func (s *ProjectAssignmentPreview) SetShortfall(val Money) {
+	s.Shortfall = val
+}
+
+// SetBlockers sets the value of Blockers.
+func (s *ProjectAssignmentPreview) SetBlockers(val []string) {
+	s.Blockers = val
 }
 
 // The purchase operation covered. `new`: every new purchase, including zero-charge ones; it does not
@@ -21784,6 +22001,8 @@ func (s *ScheduledChangeInterval) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SetProjectAssignmentRequest
 type SetProjectAssignmentRequest struct {
 	BillingAccountID int64 `json:"billing_account_id"`
+	// Opaque revision from an eligible preview for this project and account.
+	Revision OptString `json:"revision"`
 }
 
 // GetBillingAccountID returns the value of BillingAccountID.
@@ -21791,9 +22010,19 @@ func (s *SetProjectAssignmentRequest) GetBillingAccountID() int64 {
 	return s.BillingAccountID
 }
 
+// GetRevision returns the value of Revision.
+func (s *SetProjectAssignmentRequest) GetRevision() OptString {
+	return s.Revision
+}
+
 // SetBillingAccountID sets the value of BillingAccountID.
 func (s *SetProjectAssignmentRequest) SetBillingAccountID(val int64) {
 	s.BillingAccountID = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SetProjectAssignmentRequest) SetRevision(val OptString) {
+	s.Revision = val
 }
 
 // Ref: #/components/schemas/SpendRow
@@ -22595,10 +22824,12 @@ type Subscription struct {
 	ID uuid.UUID `json:"id"`
 	// The billing account that made the purchase. Renewals of a project subscription are charged to the
 	// project's current billing account.
-	BillingAccountID int64           `json:"billing_account_id"`
-	Account          AccountIdentity `json:"account"`
-	ProductID        ProductId       `json:"product_id"`
-	Product          Product         `json:"product"`
+	BillingAccountID int64 `json:"billing_account_id"`
+	// The account currently responsible for this subscription. Absent for an unlinked project.
+	CurrentBillingAccountID OptInt64        `json:"current_billing_account_id"`
+	Account                 AccountIdentity `json:"account"`
+	ProductID               ProductId       `json:"product_id"`
+	Product                 Product         `json:"product"`
 	// The project it is for. Absent for an account-level purchase, such as a membership.
 	ProjectID OptNilUUID `json:"project_id"`
 	// The project and its current name. Absent for an account-level purchase or when the project cannot be
@@ -22655,6 +22886,11 @@ func (s *Subscription) GetID() uuid.UUID {
 // GetBillingAccountID returns the value of BillingAccountID.
 func (s *Subscription) GetBillingAccountID() int64 {
 	return s.BillingAccountID
+}
+
+// GetCurrentBillingAccountID returns the value of CurrentBillingAccountID.
+func (s *Subscription) GetCurrentBillingAccountID() OptInt64 {
+	return s.CurrentBillingAccountID
 }
 
 // GetAccount returns the value of Account.
@@ -22780,6 +23016,11 @@ func (s *Subscription) SetID(val uuid.UUID) {
 // SetBillingAccountID sets the value of BillingAccountID.
 func (s *Subscription) SetBillingAccountID(val int64) {
 	s.BillingAccountID = val
+}
+
+// SetCurrentBillingAccountID sets the value of CurrentBillingAccountID.
+func (s *Subscription) SetCurrentBillingAccountID(val OptInt64) {
+	s.CurrentBillingAccountID = val
 }
 
 // SetAccount sets the value of Account.

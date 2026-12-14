@@ -132,6 +132,19 @@ func encodeCreatePaymentMethodSetupResponse(response *PaymentMethodSetupResult, 
 	return nil
 }
 
+func encodeCreateProjectAssignmentInvitationResponse(response *ProjectAssignmentInvitation, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateTopUpResponse(response *TopUp, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -165,6 +178,12 @@ func encodeDeleteContactResponse(response *DeleteContactNoContent, w http.Respon
 }
 
 func encodeDeletePaymentMethodResponse(response *DeletePaymentMethodNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeDeleteProjectAssignmentInvitationResponse(response *DeleteProjectAssignmentInvitationNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1217,6 +1236,19 @@ func encodeListProductsResponse(response ListProductsRes, w http.ResponseWriter,
 	}
 }
 
+func encodeListProjectAssignmentInvitationsResponse(response *ProjectAssignmentInvitationList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeListProjectAssignmentsResponse(response *ProjectAssignmentList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1426,6 +1458,19 @@ func encodePreviewInvoicePaymentResponse(response *PaymentPreview, w http.Respon
 }
 
 func encodePreviewOrderRefundResponse(response *OrderRefundPreview, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodePreviewProjectAssignmentResponse(response *ProjectAssignmentPreview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

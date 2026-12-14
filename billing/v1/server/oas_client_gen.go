@@ -158,6 +158,15 @@ type Invoker interface {
 	//
 	// POST /api/v1/payment-methods/setup
 	CreatePaymentMethodSetup(ctx context.Context, request *PaymentMethodSetup) (*PaymentMethodSetupResult, error)
+	// CreateProjectAssignmentInvitation invokes create-project-assignment-invitation operation.
+	//
+	// Both users must be current project members. The current account owner invites another member with
+	// billing:finance.manage to choose their own account. Only one invitation can be active. It expires
+	// after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
+	// original accounts.
+	//
+	// POST /api/v1/assignments/{projectId}/invitations
+	CreateProjectAssignmentInvitation(ctx context.Context, request *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (*ProjectAssignmentInvitation, error)
 	// CreateTopUp invokes create-top-up operation.
 	//
 	// Creates a top-up for an account of the authenticated user and returns its payment information. The
@@ -187,6 +196,12 @@ type Invoker interface {
 	//
 	// DELETE /api/v1/payment-methods/{paymentMethodId}
 	DeletePaymentMethod(ctx context.Context, params DeletePaymentMethodParams) error
+	// DeleteProjectAssignmentInvitation invokes delete-project-assignment-invitation operation.
+	//
+	// Either the current account owner or the invited user can end this invitation.
+	//
+	// DELETE /api/v1/assignments/{projectId}/invitations/{invitationId}
+	DeleteProjectAssignmentInvitation(ctx context.Context, params DeleteProjectAssignmentInvitationParams) error
 	// DeleteSubscription invokes delete-subscription operation.
 	//
 	// Hides a canceled or terminated subscription from your subscription list and detail by setting
@@ -284,8 +299,8 @@ type Invoker interface {
 	// GetCancellation invokes get-cancellation operation.
 	//
 	// Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund
-	// splits. Open to the user who requested the cancellation, the owner of its current billing account,
-	// and members of its project with the project permission `billing:finance.manage`.
+	// splits. Open to the requester and the owner of the account recorded on the cancellation. Members
+	// with `billing:finance.manage` can also read it while the project is linked to that account.
 	//
 	// GET /api/v1/cancellations/{cancellationId}
 	GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error)
@@ -445,9 +460,9 @@ type Invoker interface {
 	ListBillingAccounts(ctx context.Context, params ListBillingAccountsParams) (*BillingAccountList, error)
 	// ListCancellations invokes list-cancellations operation.
 	//
-	// Cancellations of your billing accounts, newest first; members of a project list its cancellations
-	// with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's
-	// in-progress cancellation, or by `subscription_id` for every item of a subscription.
+	// Cancellations of your billing accounts, newest first; project members list cancellations under its
+	// current account with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find
+	// an item's in-progress cancellation, or by `subscription_id` for every item of a subscription.
 	//
 	// GET /api/v1/cancellations
 	ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error)
@@ -590,6 +605,12 @@ type Invoker interface {
 	//
 	// GET /api/v1/products
 	ListProducts(ctx context.Context, params ListProductsParams) (ListProductsRes, error)
+	// ListProjectAssignmentInvitations invokes list-project-assignment-invitations operation.
+	//
+	// Only the current account owner and the invited recipient can see an invitation.
+	//
+	// GET /api/v1/assignments/{projectId}/invitations
+	ListProjectAssignmentInvitations(ctx context.Context, params ListProjectAssignmentInvitationsParams) (*ProjectAssignmentInvitationList, error)
 	// ListProjectAssignments invokes list-project-assignments operation.
 	//
 	// Current project assignments to your billing accounts, filtered by billing_account_id or project_ids.
@@ -769,6 +790,14 @@ type Invoker interface {
 	//
 	// QUERY /api/v1/orders/{orderId}:previewRefund
 	PreviewOrderRefund(ctx context.Context, request OptOrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
+	// PreviewProjectAssignment invokes preview-project-assignment operation.
+	//
+	// Checks whether your chosen account can pay for this project. Requires billing:finance.manage. When
+	// another user pays now, you also need their invitation. A preview reserves no money, consumes no
+	// invitation and changes no assignment. Check eligible before submitting the revision.
+	//
+	// QUERY /api/v1/assignments/{projectId}
+	PreviewProjectAssignment(ctx context.Context, request *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (*ProjectAssignmentPreview, error)
 	// PreviewWithdrawal invokes preview-withdrawal operation.
 	//
 	// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
@@ -889,14 +918,12 @@ type Invoker interface {
 	SetInvoiceCollection(ctx context.Context, request *InvoiceCollection, params SetInvoiceCollectionParams) (*InvoiceCollection, error)
 	// SetProjectAssignment invokes set-project-assignment operation.
 	//
-	// Links the project to a billing account you own; you need the project permission
-	// `billing:finance.manage`. A project without one is linked directly. Moving it to another account has
-	// the same requirements as unlinking: you own both accounts, the project has no metered resources, no
-	// subscriptions that have not ended and no orders in progress, and the current account has no unpaid
-	// invoices. Nothing moves with the project; charges already incurred stay with the account linked when
-	// they occurred.
-	//
-	// Refused once the project no longer accepts purchases because it is being deleted.
+	// Links the project to your account. Requires billing:finance.manage. Repeating the current assignment
+	// leaves it unchanged. To take over from another owner or keep running subscriptions, preview the
+	// assignment first and submit its revision. Only the invited recipient may take over. The invitation
+	// and the account's funds are checked again before the change takes effect. Eligible prepaid
+	// subscriptions keep their paid periods. Saved payment methods do not move and automatic renewal is
+	// turned off. Past charges and refunds stay with the original accounts.
 	//
 	// PUT /api/v1/assignments/{projectId}
 	SetProjectAssignment(ctx context.Context, request *SetProjectAssignmentRequest, params SetProjectAssignmentParams) (*ProjectAssignment, error)
@@ -913,12 +940,12 @@ type Invoker interface {
 	// UnlinkProjectBillingAccount invokes unlink-project-billing-account operation.
 	//
 	// Ends the project's current assignment; the assignment history is kept. You need to own the account
-	// and hold the project permission `billing:finance.manage`. Allowed only when the project has no
-	// metered resources, no subscriptions that have not ended and no orders in progress, including
-	// period-end changes, and the billing account has no unpaid invoices; invoices of orders awaiting
-	// payment do not count. Orders are not modified, so wait for them to complete. Charges already
-	// incurred stay with the billing account and are invoiced as usual. The project cannot make purchases
-	// until a billing account is linked again.
+	// and the project must be available for changes. Allowed only when the project has no metered
+	// resources, no subscriptions that have not ended and no orders in progress, including period-end
+	// changes, and the billing account has no unpaid invoices; invoices of orders awaiting payment do not
+	// count. Orders are not modified, so wait for them to complete. Charges already incurred stay with the
+	// billing account and are invoiced as usual. The project cannot make purchases until a billing account
+	// is linked again.
 	//
 	// DELETE /api/v1/assignments/{projectId}
 	UnlinkProjectBillingAccount(ctx context.Context, params UnlinkProjectBillingAccountParams) error
@@ -2288,6 +2315,144 @@ func (c *Client) sendCreatePaymentMethodSetup(ctx context.Context, request *Paym
 	return result, nil
 }
 
+// CreateProjectAssignmentInvitation invokes create-project-assignment-invitation operation.
+//
+// Both users must be current project members. The current account owner invites another member with
+// billing:finance.manage to choose their own account. Only one invitation can be active. It expires
+// after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
+// original accounts.
+//
+// POST /api/v1/assignments/{projectId}/invitations
+func (c *Client) CreateProjectAssignmentInvitation(ctx context.Context, request *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (*ProjectAssignmentInvitation, error) {
+	res, err := c.sendCreateProjectAssignmentInvitation(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateProjectAssignmentInvitation(ctx context.Context, request *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (res *ProjectAssignmentInvitation, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-project-assignment-invitation"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/assignments/{projectId}/invitations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateProjectAssignmentInvitationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/assignments/"
+	{
+		// Encode "projectId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "projectId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ProjectId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/invitations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateProjectAssignmentInvitationRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, CreateProjectAssignmentInvitationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateProjectAssignmentInvitationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateTopUp invokes create-top-up operation.
 //
 // Creates a top-up for an account of the authenticated user and returns its payment information. The
@@ -2817,6 +2982,156 @@ func (c *Client) sendDeletePaymentMethod(ctx context.Context, params DeletePayme
 
 	stage = "DecodeResponse"
 	result, err := decodeDeletePaymentMethodResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteProjectAssignmentInvitation invokes delete-project-assignment-invitation operation.
+//
+// Either the current account owner or the invited user can end this invitation.
+//
+// DELETE /api/v1/assignments/{projectId}/invitations/{invitationId}
+func (c *Client) DeleteProjectAssignmentInvitation(ctx context.Context, params DeleteProjectAssignmentInvitationParams) error {
+	_, err := c.sendDeleteProjectAssignmentInvitation(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteProjectAssignmentInvitation(ctx context.Context, params DeleteProjectAssignmentInvitationParams) (res *DeleteProjectAssignmentInvitationNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-project-assignment-invitation"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v1/assignments/{projectId}/invitations/{invitationId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteProjectAssignmentInvitationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/assignments/"
+	{
+		// Encode "projectId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "projectId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ProjectId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/invitations/"
+	{
+		// Encode "invitationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "invitationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.InvitationId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, DeleteProjectAssignmentInvitationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteProjectAssignmentInvitationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4243,8 +4558,8 @@ func (c *Client) sendGetBillingAccount(ctx context.Context, params GetBillingAcc
 // GetCancellation invokes get-cancellation operation.
 //
 // Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund
-// splits. Open to the user who requested the cancellation, the owner of its current billing account,
-// and members of its project with the project permission `billing:finance.manage`.
+// splits. Open to the requester and the owner of the account recorded on the cancellation. Members
+// with `billing:finance.manage` can also read it while the project is linked to that account.
 //
 // GET /api/v1/cancellations/{cancellationId}
 func (c *Client) GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error) {
@@ -7623,9 +7938,9 @@ func (c *Client) sendListBillingAccounts(ctx context.Context, params ListBilling
 
 // ListCancellations invokes list-cancellations operation.
 //
-// Cancellations of your billing accounts, newest first; members of a project list its cancellations
-// with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's
-// in-progress cancellation, or by `subscription_id` for every item of a subscription.
+// Cancellations of your billing accounts, newest first; project members list cancellations under its
+// current account with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find
+// an item's in-progress cancellation, or by `subscription_id` for every item of a subscription.
 //
 // GET /api/v1/cancellations
 func (c *Client) ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error) {
@@ -11755,6 +12070,176 @@ func (c *Client) sendListProducts(ctx context.Context, params ListProductsParams
 	return result, nil
 }
 
+// ListProjectAssignmentInvitations invokes list-project-assignment-invitations operation.
+//
+// Only the current account owner and the invited recipient can see an invitation.
+//
+// GET /api/v1/assignments/{projectId}/invitations
+func (c *Client) ListProjectAssignmentInvitations(ctx context.Context, params ListProjectAssignmentInvitationsParams) (*ProjectAssignmentInvitationList, error) {
+	res, err := c.sendListProjectAssignmentInvitations(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListProjectAssignmentInvitations(ctx context.Context, params ListProjectAssignmentInvitationsParams) (res *ProjectAssignmentInvitationList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-project-assignment-invitations"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/assignments/{projectId}/invitations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListProjectAssignmentInvitationsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/assignments/"
+	{
+		// Encode "projectId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "projectId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ProjectId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/invitations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, ListProjectAssignmentInvitationsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListProjectAssignmentInvitationsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListProjectAssignments invokes list-project-assignments operation.
 //
 // Current project assignments to your billing accounts, filtered by billing_account_id or project_ids.
@@ -15232,6 +15717,151 @@ func (c *Client) sendPreviewOrderRefund(ctx context.Context, request OptOrderRef
 	return result, nil
 }
 
+// PreviewProjectAssignment invokes preview-project-assignment operation.
+//
+// Checks whether your chosen account can pay for this project. Requires billing:finance.manage. When
+// another user pays now, you also need their invitation. A preview reserves no money, consumes no
+// invitation and changes no assignment. Check eligible before submitting the revision.
+//
+// QUERY /api/v1/assignments/{projectId}
+func (c *Client) PreviewProjectAssignment(ctx context.Context, request *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (*ProjectAssignmentPreview, error) {
+	res, err := c.sendPreviewProjectAssignment(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPreviewProjectAssignment(ctx context.Context, request *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (res *ProjectAssignmentPreview, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("preview-project-assignment"),
+		semconv.HTTPRequestMethodKey.String("QUERY"),
+		semconv.URLTemplateKey.String("/api/v1/assignments/{projectId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PreviewProjectAssignmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v1/assignments/"
+	{
+		// Encode "projectId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "projectId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ProjectId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "QUERY", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePreviewProjectAssignmentRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AccessTokenAuth"
+			switch err := c.securityAccessTokenAuth(ctx, PreviewProjectAssignmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AccessTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePreviewProjectAssignmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PreviewWithdrawal invokes preview-withdrawal operation.
 //
 // Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
@@ -16347,14 +16977,12 @@ func (c *Client) sendSetInvoiceCollection(ctx context.Context, request *InvoiceC
 
 // SetProjectAssignment invokes set-project-assignment operation.
 //
-// Links the project to a billing account you own; you need the project permission
-// `billing:finance.manage`. A project without one is linked directly. Moving it to another account has
-// the same requirements as unlinking: you own both accounts, the project has no metered resources, no
-// subscriptions that have not ended and no orders in progress, and the current account has no unpaid
-// invoices. Nothing moves with the project; charges already incurred stay with the account linked when
-// they occurred.
-//
-// Refused once the project no longer accepts purchases because it is being deleted.
+// Links the project to your account. Requires billing:finance.manage. Repeating the current assignment
+// leaves it unchanged. To take over from another owner or keep running subscriptions, preview the
+// assignment first and submit its revision. Only the invited recipient may take over. The invitation
+// and the account's funds are checked again before the change takes effect. Eligible prepaid
+// subscriptions keep their paid periods. Saved payment methods do not move and automatic renewal is
+// turned off. Past charges and refunds stay with the original accounts.
 //
 // PUT /api/v1/assignments/{projectId}
 func (c *Client) SetProjectAssignment(ctx context.Context, request *SetProjectAssignmentRequest, params SetProjectAssignmentParams) (*ProjectAssignment, error) {
@@ -16363,6 +16991,15 @@ func (c *Client) SetProjectAssignment(ctx context.Context, request *SetProjectAs
 }
 
 func (c *Client) sendSetProjectAssignment(ctx context.Context, request *SetProjectAssignmentRequest, params SetProjectAssignmentParams) (res *ProjectAssignment, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("set-project-assignment"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -16625,12 +17262,12 @@ func (c *Client) sendSuspendBillingAccount(ctx context.Context, params SuspendBi
 // UnlinkProjectBillingAccount invokes unlink-project-billing-account operation.
 //
 // Ends the project's current assignment; the assignment history is kept. You need to own the account
-// and hold the project permission `billing:finance.manage`. Allowed only when the project has no
-// metered resources, no subscriptions that have not ended and no orders in progress, including
-// period-end changes, and the billing account has no unpaid invoices; invoices of orders awaiting
-// payment do not count. Orders are not modified, so wait for them to complete. Charges already
-// incurred stay with the billing account and are invoiced as usual. The project cannot make purchases
-// until a billing account is linked again.
+// and the project must be available for changes. Allowed only when the project has no metered
+// resources, no subscriptions that have not ended and no orders in progress, including period-end
+// changes, and the billing account has no unpaid invoices; invoices of orders awaiting payment do not
+// count. Orders are not modified, so wait for them to complete. Charges already incurred stay with the
+// billing account and are invoiced as usual. The project cannot make purchases until a billing account
+// is linked again.
 //
 // DELETE /api/v1/assignments/{projectId}
 func (c *Client) UnlinkProjectBillingAccount(ctx context.Context, params UnlinkProjectBillingAccountParams) error {

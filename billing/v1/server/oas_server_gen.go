@@ -137,6 +137,15 @@ type Handler interface {
 	//
 	// POST /api/v1/payment-methods/setup
 	CreatePaymentMethodSetup(ctx context.Context, req *PaymentMethodSetup) (*PaymentMethodSetupResult, error)
+	// CreateProjectAssignmentInvitation implements create-project-assignment-invitation operation.
+	//
+	// Both users must be current project members. The current account owner invites another member with
+	// billing:finance.manage to choose their own account. Only one invitation can be active. It expires
+	// after 24 hours or when the current assignment ends. Paid periods stay in place and refunds go to the
+	// original accounts.
+	//
+	// POST /api/v1/assignments/{projectId}/invitations
+	CreateProjectAssignmentInvitation(ctx context.Context, req *CreateProjectAssignmentInvitationRequest, params CreateProjectAssignmentInvitationParams) (*ProjectAssignmentInvitation, error)
 	// CreateTopUp implements create-top-up operation.
 	//
 	// Creates a top-up for an account of the authenticated user and returns its payment information. The
@@ -166,6 +175,12 @@ type Handler interface {
 	//
 	// DELETE /api/v1/payment-methods/{paymentMethodId}
 	DeletePaymentMethod(ctx context.Context, params DeletePaymentMethodParams) error
+	// DeleteProjectAssignmentInvitation implements delete-project-assignment-invitation operation.
+	//
+	// Either the current account owner or the invited user can end this invitation.
+	//
+	// DELETE /api/v1/assignments/{projectId}/invitations/{invitationId}
+	DeleteProjectAssignmentInvitation(ctx context.Context, params DeleteProjectAssignmentInvitationParams) error
 	// DeleteSubscription implements delete-subscription operation.
 	//
 	// Hides a canceled or terminated subscription from your subscription list and detail by setting
@@ -263,8 +278,8 @@ type Handler interface {
 	// GetCancellation implements get-cancellation operation.
 	//
 	// Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund
-	// splits. Open to the user who requested the cancellation, the owner of its current billing account,
-	// and members of its project with the project permission `billing:finance.manage`.
+	// splits. Open to the requester and the owner of the account recorded on the cancellation. Members
+	// with `billing:finance.manage` can also read it while the project is linked to that account.
 	//
 	// GET /api/v1/cancellations/{cancellationId}
 	GetCancellation(ctx context.Context, params GetCancellationParams) (*Cancellation, error)
@@ -424,9 +439,9 @@ type Handler interface {
 	ListBillingAccounts(ctx context.Context, params ListBillingAccountsParams) (*BillingAccountList, error)
 	// ListCancellations implements list-cancellations operation.
 	//
-	// Cancellations of your billing accounts, newest first; members of a project list its cancellations
-	// with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's
-	// in-progress cancellation, or by `subscription_id` for every item of a subscription.
+	// Cancellations of your billing accounts, newest first; project members list cancellations under its
+	// current account with `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find
+	// an item's in-progress cancellation, or by `subscription_id` for every item of a subscription.
 	//
 	// GET /api/v1/cancellations
 	ListCancellations(ctx context.Context, params ListCancellationsParams) (*CancellationList, error)
@@ -569,6 +584,12 @@ type Handler interface {
 	//
 	// GET /api/v1/products
 	ListProducts(ctx context.Context, params ListProductsParams) (ListProductsRes, error)
+	// ListProjectAssignmentInvitations implements list-project-assignment-invitations operation.
+	//
+	// Only the current account owner and the invited recipient can see an invitation.
+	//
+	// GET /api/v1/assignments/{projectId}/invitations
+	ListProjectAssignmentInvitations(ctx context.Context, params ListProjectAssignmentInvitationsParams) (*ProjectAssignmentInvitationList, error)
 	// ListProjectAssignments implements list-project-assignments operation.
 	//
 	// Current project assignments to your billing accounts, filtered by billing_account_id or project_ids.
@@ -748,6 +769,14 @@ type Handler interface {
 	//
 	// QUERY /api/v1/orders/{orderId}:previewRefund
 	PreviewOrderRefund(ctx context.Context, req OptOrderRefundPreviewRequest, params PreviewOrderRefundParams) (*OrderRefundPreview, error)
+	// PreviewProjectAssignment implements preview-project-assignment operation.
+	//
+	// Checks whether your chosen account can pay for this project. Requires billing:finance.manage. When
+	// another user pays now, you also need their invitation. A preview reserves no money, consumes no
+	// invitation and changes no assignment. Check eligible before submitting the revision.
+	//
+	// QUERY /api/v1/assignments/{projectId}
+	PreviewProjectAssignment(ctx context.Context, req *PreviewProjectAssignmentRequest, params PreviewProjectAssignmentParams) (*ProjectAssignmentPreview, error)
 	// PreviewWithdrawal implements preview-withdrawal operation.
 	//
 	// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all
@@ -868,14 +897,12 @@ type Handler interface {
 	SetInvoiceCollection(ctx context.Context, req *InvoiceCollection, params SetInvoiceCollectionParams) (*InvoiceCollection, error)
 	// SetProjectAssignment implements set-project-assignment operation.
 	//
-	// Links the project to a billing account you own; you need the project permission
-	// `billing:finance.manage`. A project without one is linked directly. Moving it to another account has
-	// the same requirements as unlinking: you own both accounts, the project has no metered resources, no
-	// subscriptions that have not ended and no orders in progress, and the current account has no unpaid
-	// invoices. Nothing moves with the project; charges already incurred stay with the account linked when
-	// they occurred.
-	//
-	// Refused once the project no longer accepts purchases because it is being deleted.
+	// Links the project to your account. Requires billing:finance.manage. Repeating the current assignment
+	// leaves it unchanged. To take over from another owner or keep running subscriptions, preview the
+	// assignment first and submit its revision. Only the invited recipient may take over. The invitation
+	// and the account's funds are checked again before the change takes effect. Eligible prepaid
+	// subscriptions keep their paid periods. Saved payment methods do not move and automatic renewal is
+	// turned off. Past charges and refunds stay with the original accounts.
 	//
 	// PUT /api/v1/assignments/{projectId}
 	SetProjectAssignment(ctx context.Context, req *SetProjectAssignmentRequest, params SetProjectAssignmentParams) (*ProjectAssignment, error)
@@ -892,12 +919,12 @@ type Handler interface {
 	// UnlinkProjectBillingAccount implements unlink-project-billing-account operation.
 	//
 	// Ends the project's current assignment; the assignment history is kept. You need to own the account
-	// and hold the project permission `billing:finance.manage`. Allowed only when the project has no
-	// metered resources, no subscriptions that have not ended and no orders in progress, including
-	// period-end changes, and the billing account has no unpaid invoices; invoices of orders awaiting
-	// payment do not count. Orders are not modified, so wait for them to complete. Charges already
-	// incurred stay with the billing account and are invoiced as usual. The project cannot make purchases
-	// until a billing account is linked again.
+	// and the project must be available for changes. Allowed only when the project has no metered
+	// resources, no subscriptions that have not ended and no orders in progress, including period-end
+	// changes, and the billing account has no unpaid invoices; invoices of orders awaiting payment do not
+	// count. Orders are not modified, so wait for them to complete. Charges already incurred stay with the
+	// billing account and are invoiced as usual. The project cannot make purchases until a billing account
+	// is linked again.
 	//
 	// DELETE /api/v1/assignments/{projectId}
 	UnlinkProjectBillingAccount(ctx context.Context, params UnlinkProjectBillingAccountParams) error

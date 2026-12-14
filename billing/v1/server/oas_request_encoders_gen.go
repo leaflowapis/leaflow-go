@@ -128,6 +128,20 @@ func encodeCreatePaymentMethodSetupRequest(
 	return nil
 }
 
+func encodeCreateProjectAssignmentInvitationRequest(
+	req *CreateProjectAssignmentInvitationRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateTopUpRequest(
 	req *TopUpCreate,
 	r *http.Request,
@@ -232,6 +246,20 @@ func encodePreviewOrderRefundRequest(
 		if req.Set {
 			req.Encode(e)
 		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePreviewProjectAssignmentRequest(
+	req *PreviewProjectAssignmentRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
 	}
 	encoded := e.Bytes()
 	ht.SetBody(r, bytes.NewReader(encoded), contentType)
