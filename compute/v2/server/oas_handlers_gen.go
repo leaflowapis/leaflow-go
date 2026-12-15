@@ -4677,9 +4677,9 @@ func (s *Server) handleCreateVirtualPrivateCloudSubnetRequest(args [1]string, ar
 // still resolves. Types that are off sale do not appear in the volume type listing; volumes already
 // bought on one keep working and can still be resized.
 //
-// A volume bought on its own is licensed, with a Billing subscription of its own: `billing.usage_type`
-// `metered` is refused with `VOLUME_USAGE_TYPE_UNAVAILABLE`. A volume created with an instance follows
-// the machine's terms instead and may be metered.
+// A volume bought on its own opens a Billing subscription of its own and accepts either a licensed or
+// a metered price (`billing.price_id`). A volume created with an instance follows the machine's terms
+// instead and may be licensed or metered.
 //
 // Buying for an instance. With `instance_id`, the volume is attached to that instance of the project
 // once created, and becomes an item of the instance's Billing subscription: it is charged up to the
