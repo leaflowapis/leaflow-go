@@ -121,6 +121,20 @@ func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *Attac
 	return r, ht.ErrNotImplemented
 }
 
+// BindVirtualIP implements bind-virtual-ip operation.
+//
+// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was
+// bound to another network interface, it is removed from the previous interface before being enabled
+// on the new one.
+//
+// Pass `expected_generation` for optimistic concurrency control during automated failover
+// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+//
+// POST /api/v2/virtual-ips/{virtualIpId}:bind
+func (UnimplementedHandler) BindVirtualIP(ctx context.Context, req *BindVirtualIpRequestBody, params BindVirtualIPParams) (r *VirtualIp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ChangeElasticIPBandwidth implements change-elastic-ip-bandwidth operation.
 //
 // Changes the bandwidth ceiling of this elastic IP, which limits the traffic the address sends. The
@@ -402,6 +416,20 @@ func (UnimplementedHandler) CreateSecurityGroup(ctx context.Context, req *Create
 //
 // POST /api/v2/security-groups/{securityGroupId}/rules
 func (UnimplementedHandler) CreateSecurityGroupRule(ctx context.Context, req *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (r *SecurityGroupRule, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateVirtualIP implements create-virtual-ip operation.
+//
+// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network
+// interfaces in the same subnet.
+//
+// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the
+// virtual IP inside the guest operating system with the subnet's prefix length as a secondary address
+// before accepting traffic.
+//
+// POST /api/v2/virtual-ips
+func (UnimplementedHandler) CreateVirtualIP(ctx context.Context, req *CreateVirtualIpRequestBody) (r *VirtualIp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -712,6 +740,18 @@ func (UnimplementedHandler) DeleteSecurityGroup(ctx context.Context, params Dele
 // DELETE /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
 func (UnimplementedHandler) DeleteSecurityGroupRule(ctx context.Context, params DeleteSecurityGroupRuleParams) error {
 	return ht.ErrNotImplemented
+}
+
+// DeleteVirtualIP implements delete-virtual-ip operation.
+//
+// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
+//
+// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform
+// service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
+//
+// DELETE /api/v2/virtual-ips/{virtualIpId}
+func (UnimplementedHandler) DeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (r *VirtualIp, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // DeleteVirtualPrivateCloud implements delete-virtual-private-cloud operation.
@@ -1076,6 +1116,15 @@ func (UnimplementedHandler) GetSecurityGroupRule(ctx context.Context, params Get
 	return r, ht.ErrNotImplemented
 }
 
+// GetVirtualIP implements get-virtual-ip operation.
+//
+// Returns the virtual IP.
+//
+// GET /api/v2/virtual-ips/{virtualIpId}
+func (UnimplementedHandler) GetVirtualIP(ctx context.Context, params GetVirtualIPParams) (r *VirtualIp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetVirtualPrivateCloud implements get-virtual-private-cloud operation.
 //
 // Retrieve a virtual private cloud.
@@ -1373,6 +1422,15 @@ func (UnimplementedHandler) ListSecurityGroupRules(ctx context.Context, params L
 //
 // GET /api/v2/security-groups
 func (UnimplementedHandler) ListSecurityGroups(ctx context.Context, params ListSecurityGroupsParams) (r *SecurityGroupListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListVirtualIps implements list-virtual-ips operation.
+//
+// Lists reserved private virtual IPv4 addresses in this project.
+//
+// GET /api/v2/virtual-ips
+func (UnimplementedHandler) ListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (r *VirtualIpListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1747,6 +1805,16 @@ func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanc
 	return r, ht.ErrNotImplemented
 }
 
+// UnbindVirtualIP implements unbind-virtual-ip operation.
+//
+// Detaches this virtual IP from its currently bound network interface. Idempotent when already
+// unbound.
+//
+// POST /api/v2/virtual-ips/{virtualIpId}:unbind
+func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (r *VirtualIp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UnrescueInstance implements unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
@@ -1818,6 +1886,16 @@ func (UnimplementedHandler) UpdatePrivateImage(ctx context.Context, req *UpdateP
 //
 // PATCH /api/v2/security-groups/{securityGroupId}
 func (UnimplementedHandler) UpdateSecurityGroup(ctx context.Context, req *UpdateSecurityGroupRequestBody, params UpdateSecurityGroupParams) (r *SecurityGroup, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateVirtualIP implements update-virtual-ip operation.
+//
+// Changes the display name. It is not an operation and is accepted at any time unless managed by
+// another platform service.
+//
+// PATCH /api/v2/virtual-ips/{virtualIpId}
+func (UnimplementedHandler) UpdateVirtualIP(ctx context.Context, req *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (r *VirtualIp, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

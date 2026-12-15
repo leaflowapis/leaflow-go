@@ -11,46 +11,11 @@ import (
 )
 
 var (
-	rn99AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn74AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn100AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn77AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn21AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
-	}
-	rn6AllowedHeaders = map[string]string{
-		"DELETE": "Authorization",
-		"GET":    "Authorization",
-	}
-	rn78AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn102AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
 	rn104AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn7AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
-	rn18AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
-	rn20AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
-	rn70AllowedHeaders = map[string]string{
-		"POST": "Authorization",
+	rn79AllowedHeaders = map[string]string{
+		"GET": "Authorization",
 	}
 	rn105AllowedHeaders = map[string]string{
 		"GET": "Authorization",
@@ -58,13 +23,48 @@ var (
 	rn82AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn106AllowedHeaders = map[string]string{
+	rn25AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
+		"POST": "Authorization,Content-Type",
+	}
+	rn6AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+	}
+	rn83AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn85AllowedHeaders = map[string]string{
+	rn107AllowedHeaders = map[string]string{
 		"GET": "Authorization",
+	}
+	rn109AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn7AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
 	}
 	rn22AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn24AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn75AllowedHeaders = map[string]string{
+		"POST": "Authorization",
+	}
+	rn110AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn87AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn111AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn90AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn26AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
@@ -73,75 +73,58 @@ var (
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn79AllowedHeaders = map[string]string{
+	rn84AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn14AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn67AllowedHeaders = map[string]string{
+	rn72AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 	}
 	rn16AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn69AllowedHeaders = map[string]string{
+	rn74AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 	}
-	rn23AllowedHeaders = map[string]string{
+	rn27AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn114AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
-	}
-	rn116AllowedHeaders = map[string]string{
+	rn119AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
 	rn121AllowedHeaders = map[string]string{
-		"POST": "Authorization",
-	}
-	rn123AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn124AllowedHeaders = map[string]string{
+	rn126AllowedHeaders = map[string]string{
+		"POST": "Authorization",
+	}
+	rn128AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn130AllowedHeaders = map[string]string{
+	rn129AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn131AllowedHeaders = map[string]string{
+	rn135AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn136AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn133AllowedHeaders = map[string]string{
+	rn138AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn134AllowedHeaders = map[string]string{
+	rn141AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn107AllowedHeaders = map[string]string{
+	rn112AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn88AllowedHeaders = map[string]string{
+	rn93AllowedHeaders = map[string]string{
 		"GET": "Authorization",
-	}
-	rn24AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
-	}
-	rn26AllowedHeaders = map[string]string{
-		"DELETE": "Authorization",
-		"GET":    "Authorization",
-		"PATCH":  "Authorization,Content-Type",
-	}
-	rn27AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
-	}
-	rn49AllowedHeaders = map[string]string{
-		"DELETE": "Authorization",
-		"GET":    "Authorization",
 	}
 	rn28AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
@@ -153,59 +136,91 @@ var (
 		"PATCH":  "Authorization,Content-Type",
 	}
 	rn31AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn51AllowedHeaders = map[string]string{
+	rn54AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
-	}
-	rn119AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type",
+		"GET":    "Authorization",
 	}
 	rn32AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn53AllowedHeaders = map[string]string{
+	rn34AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
-	}
-	rn108AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn91AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn110AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn93AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn109AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn95AllowedHeaders = map[string]string{
-		"GET": "Authorization",
-	}
-	rn33AllowedHeaders = map[string]string{
-		"GET":  "Authorization",
-		"POST": "Authorization,Content-Type",
 	}
 	rn35AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn56AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
-		"GET":    "Authorization",
-		"PATCH":  "Authorization,Content-Type",
+	}
+	rn124AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
 	}
 	rn36AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn55AllowedHeaders = map[string]string{
+	rn58AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type",
+	}
+	rn113AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn96AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn115AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn98AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn114AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn100AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn37AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
+		"POST": "Authorization,Content-Type",
+	}
+	rn39AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type",
+	}
+	rn40AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
+		"POST": "Authorization,Content-Type",
+	}
+	rn60AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 	}
-	rn38AllowedHeaders = map[string]string{
+	rn41AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
+		"POST": "Authorization,Content-Type",
+	}
+	rn19AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type",
+	}
+	rn20AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn140AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn43AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
@@ -216,10 +231,10 @@ var (
 	rn3AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn118AllowedHeaders = map[string]string{
+	rn123AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn37AllowedHeaders = map[string]string{
+	rn42AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
@@ -228,25 +243,25 @@ var (
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn96AllowedHeaders = map[string]string{
+	rn101AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn111AllowedHeaders = map[string]string{
+	rn116AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn39AllowedHeaders = map[string]string{
+	rn44AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn57AllowedHeaders = map[string]string{
+	rn62AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 	}
-	rn41AllowedHeaders = map[string]string{
+	rn46AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn59AllowedHeaders = map[string]string{
+	rn64AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
@@ -254,49 +269,49 @@ var (
 	rn11AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn72AllowedHeaders = map[string]string{
+	rn77AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn45AllowedHeaders = map[string]string{
+	rn50AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn63AllowedHeaders = map[string]string{
+	rn68AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn47AllowedHeaders = map[string]string{
+	rn52AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn65AllowedHeaders = map[string]string{
+	rn70AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn112AllowedHeaders = map[string]string{
+	rn117AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn98AllowedHeaders = map[string]string{
+	rn103AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn43AllowedHeaders = map[string]string{
+	rn48AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type",
 	}
-	rn61AllowedHeaders = map[string]string{
+	rn66AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn125AllowedHeaders = map[string]string{
+	rn130AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn127AllowedHeaders = map[string]string{
+	rn132AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn128AllowedHeaders = map[string]string{
+	rn133AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
 )
@@ -379,7 +394,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn99AllowedHeaders,
+								allowedHeaders: rn104AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -415,7 +430,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn74AllowedHeaders,
+									allowedHeaders: rn79AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -441,7 +456,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn100AllowedHeaders,
+								allowedHeaders: rn105AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -477,7 +492,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn77AllowedHeaders,
+									allowedHeaders: rn82AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -507,7 +522,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,POST",
-							allowedHeaders: rn21AllowedHeaders,
+							allowedHeaders: rn25AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -597,7 +612,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn78AllowedHeaders,
+											allowedHeaders: rn83AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -624,7 +639,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn102AllowedHeaders,
+											allowedHeaders: rn107AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -653,7 +668,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn104AllowedHeaders,
+										allowedHeaders: rn109AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -733,7 +748,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn18AllowedHeaders,
+											allowedHeaders: rn22AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -760,7 +775,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn20AllowedHeaders,
+											allowedHeaders: rn24AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -789,7 +804,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn70AllowedHeaders,
+										allowedHeaders: rn75AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -855,7 +870,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn105AllowedHeaders,
+										allowedHeaders: rn110AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -891,7 +906,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn82AllowedHeaders,
+											allowedHeaders: rn87AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -917,7 +932,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn106AllowedHeaders,
+										allowedHeaders: rn111AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -953,7 +968,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn85AllowedHeaders,
+											allowedHeaders: rn90AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -983,7 +998,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn22AllowedHeaders,
+									allowedHeaders: rn26AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1065,7 +1080,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn79AllowedHeaders,
+												allowedHeaders: rn84AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -1132,7 +1147,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE",
-													allowedHeaders: rn67AllowedHeaders,
+													allowedHeaders: rn72AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -1201,7 +1216,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE",
-													allowedHeaders: rn69AllowedHeaders,
+													allowedHeaders: rn74AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -1244,7 +1259,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn23AllowedHeaders,
+												allowedHeaders: rn27AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -1307,7 +1322,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn114AllowedHeaders,
+															allowedHeaders: rn119AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -1334,7 +1349,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn116AllowedHeaders,
+															allowedHeaders: rn121AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -1375,7 +1390,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn121AllowedHeaders,
+															allowedHeaders: rn126AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -1402,7 +1417,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn123AllowedHeaders,
+															allowedHeaders: rn128AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -1429,7 +1444,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn124AllowedHeaders,
+															allowedHeaders: rn129AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -1460,7 +1475,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn130AllowedHeaders,
+													allowedHeaders: rn135AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -1501,7 +1516,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn131AllowedHeaders,
+													allowedHeaders: rn136AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -1528,7 +1543,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn133AllowedHeaders,
+													allowedHeaders: rn138AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -1557,7 +1572,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn134AllowedHeaders,
+												allowedHeaders: rn141AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -1589,7 +1604,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn107AllowedHeaders,
+								allowedHeaders: rn112AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -1625,7 +1640,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn88AllowedHeaders,
+									allowedHeaders: rn93AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -1655,7 +1670,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,POST",
-							allowedHeaders: rn24AllowedHeaders,
+							allowedHeaders: rn28AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -1698,7 +1713,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn26AllowedHeaders,
+								allowedHeaders: rn30AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "application/json",
 							})
@@ -1728,7 +1743,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn27AllowedHeaders,
+									allowedHeaders: rn31AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1770,7 +1785,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,GET",
-										allowedHeaders: rn49AllowedHeaders,
+										allowedHeaders: rn54AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1802,7 +1817,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,POST",
-							allowedHeaders: rn28AllowedHeaders,
+							allowedHeaders: rn32AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -1845,7 +1860,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn30AllowedHeaders,
+								allowedHeaders: rn34AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "application/json",
 							})
@@ -1871,7 +1886,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn31AllowedHeaders,
+									allowedHeaders: rn35AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1908,7 +1923,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE",
-										allowedHeaders: rn51AllowedHeaders,
+										allowedHeaders: rn56AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -1937,7 +1952,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn119AllowedHeaders,
+									allowedHeaders: rn124AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1979,7 +1994,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn32AllowedHeaders,
+								allowedHeaders: rn36AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -2023,7 +2038,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "DELETE,GET,PATCH",
-									allowedHeaders: rn53AllowedHeaders,
+									allowedHeaders: rn58AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "application/json",
 								})
@@ -2049,7 +2064,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn108AllowedHeaders,
+								allowedHeaders: rn113AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -2085,7 +2100,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn91AllowedHeaders,
+									allowedHeaders: rn96AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -2113,7 +2128,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET",
-							allowedHeaders: rn110AllowedHeaders,
+							allowedHeaders: rn115AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -2148,7 +2163,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn93AllowedHeaders,
+								allowedHeaders: rn98AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -2174,7 +2189,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn109AllowedHeaders,
+									allowedHeaders: rn114AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -2211,7 +2226,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn95AllowedHeaders,
+										allowedHeaders: rn100AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2243,7 +2258,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET,POST",
-							allowedHeaders: rn33AllowedHeaders,
+							allowedHeaders: rn37AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -2286,7 +2301,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn35AllowedHeaders,
+								allowedHeaders: rn39AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "application/json",
 							})
@@ -2316,7 +2331,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn36AllowedHeaders,
+									allowedHeaders: rn40AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -2358,7 +2373,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,GET",
-										allowedHeaders: rn55AllowedHeaders,
+										allowedHeaders: rn60AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -2385,9 +2400,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'i': // Prefix: "irtual-private-cloud"
+				case 'i': // Prefix: "irtual-"
 
-					if l := len("irtual-private-cloud"); len(elem) >= l && elem[0:l] == "irtual-private-cloud" {
+					if l := len("irtual-"); len(elem) >= l && elem[0:l] == "irtual-" {
 						elem = elem[l:]
 					} else {
 						break
@@ -2397,9 +2412,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 					switch elem[0] {
-					case '-': // Prefix: "-peerings"
+					case 'i': // Prefix: "ips"
 
-						if l := len("-peerings"); len(elem) >= l && elem[0:l] == "-peerings" {
+						if l := len("ips"); len(elem) >= l && elem[0:l] == "ips" {
 							elem = elem[l:]
 						} else {
 							break
@@ -2408,13 +2423,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "GET":
-								s.handleListVirtualPrivateCloudPeeringsRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleListVirtualIpsRequest([0]string{}, elemIsEscaped, w, r)
 							case "POST":
-								s.handleCreateVirtualPrivateCloudPeeringRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleCreateVirtualIPRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn38AllowedHeaders,
+									allowedHeaders: rn41AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -2431,7 +2446,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
-							// Param: "virtualPrivateCloudPeeringId"
+							// Param: "virtualIpId"
 							// Match until ":"
 							idx := strings.IndexByte(elem, ':')
 							if idx < 0 {
@@ -2443,19 +2458,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								switch r.Method {
 								case "DELETE":
-									s.handleDeleteVirtualPrivateCloudPeeringRequest([1]string{
+									s.handleDeleteVirtualIPRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								case "GET":
-									s.handleGetVirtualPrivateCloudPeeringRequest([1]string{
+									s.handleGetVirtualIPRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "PATCH":
+									s.handleUpdateVirtualIPRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,GET",
-										allowedHeaders: rn2AllowedHeaders,
+										allowedMethods: "DELETE,GET,PATCH",
+										allowedHeaders: rn19AllowedHeaders,
 										acceptPost:     "",
-										acceptPatch:    "",
+										acceptPatch:    "application/json",
 									})
 								}
 
@@ -2474,9 +2493,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 								switch elem[0] {
-								case 'a': // Prefix: "accept"
+								case 'b': // Prefix: "bind"
 
-									if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
+									if l := len("bind"); len(elem) >= l && elem[0:l] == "bind" {
 										elem = elem[l:]
 									} else {
 										break
@@ -2486,14 +2505,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "POST":
-											s.handleAcceptVirtualPrivateCloudPeeringRequest([1]string{
+											s.handleBindVirtualIPRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn3AllowedHeaders,
-												acceptPost:     "",
+												allowedHeaders: rn20AllowedHeaders,
+												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
 										}
@@ -2501,9 +2520,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										return
 									}
 
-								case 'r': // Prefix: "reject"
+								case 'u': // Prefix: "unbind"
 
-									if l := len("reject"); len(elem) >= l && elem[0:l] == "reject" {
+									if l := len("unbind"); len(elem) >= l && elem[0:l] == "unbind" {
 										elem = elem[l:]
 									} else {
 										break
@@ -2513,14 +2532,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "POST":
-											s.handleRejectVirtualPrivateCloudPeeringRequest([1]string{
+											s.handleUnbindVirtualIPRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn118AllowedHeaders,
-												acceptPost:     "",
+												allowedHeaders: rn140AllowedHeaders,
+												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
 										}
@@ -2534,69 +2553,38 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 						}
 
-					case 's': // Prefix: "s"
+					case 'p': // Prefix: "private-cloud"
 
-						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+						if l := len("private-cloud"); len(elem) >= l && elem[0:l] == "private-cloud" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleListVirtualPrivateCloudsRequest([0]string{}, elemIsEscaped, w, r)
-							case "POST":
-								s.handleCreateVirtualPrivateCloudRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET,POST",
-									allowedHeaders: rn37AllowedHeaders,
-									acceptPost:     "application/json",
-									acceptPatch:    "",
-								})
-							}
-
-							return
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case '-': // Prefix: "-peerings"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("-peerings"); len(elem) >= l && elem[0:l] == "-peerings" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "virtualPrivateCloudId"
-							// Match until one of "/:"
-							idx := strings.IndexAny(elem, "/:")
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch r.Method {
-								case "DELETE":
-									s.handleDeleteVirtualPrivateCloudRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
 								case "GET":
-									s.handleGetVirtualPrivateCloudRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								case "PATCH":
-									s.handleUpdateVirtualPrivateCloudRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
+									s.handleListVirtualPrivateCloudPeeringsRequest([0]string{}, elemIsEscaped, w, r)
+								case "POST":
+									s.handleCreateVirtualPrivateCloudPeeringRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,GET,PATCH",
-										allowedHeaders: rn10AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "application/json",
+										allowedMethods: "GET,POST",
+										allowedHeaders: rn43AllowedHeaders,
+										acceptPost:     "application/json",
+										acceptPatch:    "",
 									})
 								}
 
@@ -2611,128 +2599,95 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									break
 								}
 
+								// Param: "virtualPrivateCloudPeeringId"
+								// Match until ":"
+								idx := strings.IndexByte(elem, ':')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									break
+									switch r.Method {
+									case "DELETE":
+										s.handleDeleteVirtualPrivateCloudPeeringRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									case "GET":
+										s.handleGetVirtualPrivateCloudPeeringRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "DELETE,GET",
+											allowedHeaders: rn2AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
 								}
 								switch elem[0] {
-								case 'f': // Prefix: "free-subnet-cidr"
+								case ':': // Prefix: ":"
 
-									if l := len("free-subnet-cidr"); len(elem) >= l && elem[0:l] == "free-subnet-cidr" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleGetVirtualPrivateCloudFreeSubnetCidrRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn96AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'i': // Prefix: "ipv6-traffic-usage"
-
-									if l := len("ipv6-traffic-usage"); len(elem) >= l && elem[0:l] == "ipv6-traffic-usage" {
-										elem = elem[l:]
-									} else {
 										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleListVirtualPrivateCloudIpv6TrafficUsageRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET",
-												allowedHeaders: rn111AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'r': // Prefix: "routes"
-
-									if l := len("routes"); len(elem) >= l && elem[0:l] == "routes" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleListVirtualPrivateCloudRoutesRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										case "POST":
-											s.handleCreateVirtualPrivateCloudRouteRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET,POST",
-												allowedHeaders: rn39AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
-										}
-
-										return
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case 'a': // Prefix: "accept"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										// Param: "virtualPrivateCloudRouteId"
-										// Leaf parameter, slashes are prohibited
-										idx := strings.IndexByte(elem, '/')
-										if idx >= 0 {
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "POST":
+												s.handleAcceptVirtualPrivateCloudPeeringRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "POST",
+													allowedHeaders: rn3AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'r': // Prefix: "reject"
+
+										if l := len("reject"); len(elem) >= l && elem[0:l] == "reject" {
+											elem = elem[l:]
+										} else {
 											break
 										}
-										args[1] = elem
-										elem = ""
 
 										if len(elem) == 0 {
 											// Leaf node.
 											switch r.Method {
-											case "DELETE":
-												s.handleDeleteVirtualPrivateCloudRouteRequest([2]string{
+											case "POST":
+												s.handleRejectVirtualPrivateCloudPeeringRequest([1]string{
 													args[0],
-													args[1],
-												}, elemIsEscaped, w, r)
-											case "GET":
-												s.handleGetVirtualPrivateCloudRouteRequest([2]string{
-													args[0],
-													args[1],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
-													allowedMethods: "DELETE,GET",
-													allowedHeaders: rn57AllowedHeaders,
+													allowedMethods: "POST",
+													allowedHeaders: rn123AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -2743,151 +2698,366 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
-								case 's': // Prefix: "subnets"
+								}
 
-									if l := len("subnets"); len(elem) >= l && elem[0:l] == "subnets" {
+							}
+
+						case 's': // Prefix: "s"
+
+							if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch r.Method {
+								case "GET":
+									s.handleListVirtualPrivateCloudsRequest([0]string{}, elemIsEscaped, w, r)
+								case "POST":
+									s.handleCreateVirtualPrivateCloudRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET,POST",
+										allowedHeaders: rn42AllowedHeaders,
+										acceptPost:     "application/json",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "virtualPrivateCloudId"
+								// Match until one of "/:"
+								idx := strings.IndexAny(elem, "/:")
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "DELETE":
+										s.handleDeleteVirtualPrivateCloudRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									case "GET":
+										s.handleGetVirtualPrivateCloudRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									case "PATCH":
+										s.handleUpdateVirtualPrivateCloudRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "DELETE,GET,PATCH",
+											allowedHeaders: rn10AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "application/json",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										switch r.Method {
-										case "GET":
-											s.handleListVirtualPrivateCloudSubnetsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										case "POST":
-											s.handleCreateVirtualPrivateCloudSubnetRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET,POST",
-												allowedHeaders: rn41AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
-										}
-
-										return
+										break
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case 'f': // Prefix: "free-subnet-cidr"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("free-subnet-cidr"); len(elem) >= l && elem[0:l] == "free-subnet-cidr" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										// Param: "subnetId"
-										// Leaf parameter, slashes are prohibited
-										idx := strings.IndexByte(elem, '/')
-										if idx >= 0 {
-											break
-										}
-										args[1] = elem
-										elem = ""
-
 										if len(elem) == 0 {
 											// Leaf node.
 											switch r.Method {
-											case "DELETE":
-												s.handleDeleteVirtualPrivateCloudSubnetRequest([2]string{
-													args[0],
-													args[1],
-												}, elemIsEscaped, w, r)
 											case "GET":
-												s.handleGetVirtualPrivateCloudSubnetRequest([2]string{
+												s.handleGetVirtualPrivateCloudFreeSubnetCidrRequest([1]string{
 													args[0],
-													args[1],
-												}, elemIsEscaped, w, r)
-											case "PATCH":
-												s.handleUpdateVirtualPrivateCloudSubnetRequest([2]string{
-													args[0],
-													args[1],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
-													allowedMethods: "DELETE,GET,PATCH",
-													allowedHeaders: rn59AllowedHeaders,
+													allowedMethods: "GET",
+													allowedHeaders: rn101AllowedHeaders,
 													acceptPost:     "",
-													acceptPatch:    "application/json",
+													acceptPatch:    "",
 												})
 											}
 
 											return
 										}
 
+									case 'i': // Prefix: "ipv6-traffic-usage"
+
+										if l := len("ipv6-traffic-usage"); len(elem) >= l && elem[0:l] == "ipv6-traffic-usage" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleListVirtualPrivateCloudIpv6TrafficUsageRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn116AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'r': // Prefix: "routes"
+
+										if l := len("routes"); len(elem) >= l && elem[0:l] == "routes" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleListVirtualPrivateCloudRoutesRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											case "POST":
+												s.handleCreateVirtualPrivateCloudRouteRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET,POST",
+													allowedHeaders: rn44AllowedHeaders,
+													acceptPost:     "application/json",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "virtualPrivateCloudRouteId"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[1] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "DELETE":
+													s.handleDeleteVirtualPrivateCloudRouteRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "GET":
+													s.handleGetVirtualPrivateCloudRouteRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "DELETE,GET",
+														allowedHeaders: rn62AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										}
+
+									case 's': // Prefix: "subnets"
+
+										if l := len("subnets"); len(elem) >= l && elem[0:l] == "subnets" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleListVirtualPrivateCloudSubnetsRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											case "POST":
+												s.handleCreateVirtualPrivateCloudSubnetRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET,POST",
+													allowedHeaders: rn46AllowedHeaders,
+													acceptPost:     "application/json",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "subnetId"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[1] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "DELETE":
+													s.handleDeleteVirtualPrivateCloudSubnetRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "GET":
+													s.handleGetVirtualPrivateCloudSubnetRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												case "PATCH":
+													s.handleUpdateVirtualPrivateCloudSubnetRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "DELETE,GET,PATCH",
+														allowedHeaders: rn64AllowedHeaders,
+														acceptPost:     "",
+														acceptPatch:    "application/json",
+													})
+												}
+
+												return
+											}
+
+										}
+
 									}
 
-								}
+								case ':': // Prefix: ":"
 
-							case ':': // Prefix: ":"
-
-								if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'a': // Prefix: "associateIpv6CidrBlock"
-
-									if l := len("associateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "associateIpv6CidrBlock" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "POST":
-											s.handleAssociateVirtualPrivateCloudIpv6CidrBlockRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "POST",
-												allowedHeaders: rn11AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'd': // Prefix: "disassociateIpv6CidrBlock"
-
-									if l := len("disassociateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "disassociateIpv6CidrBlock" {
-										elem = elem[l:]
-									} else {
 										break
 									}
+									switch elem[0] {
+									case 'a': // Prefix: "associateIpv6CidrBlock"
 
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "POST":
-											s.handleDisassociateVirtualPrivateCloudIpv6CidrBlockRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "POST",
-												allowedHeaders: rn72AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
+										if l := len("associateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "associateIpv6CidrBlock" {
+											elem = elem[l:]
+										} else {
+											break
 										}
 
-										return
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "POST":
+												s.handleAssociateVirtualPrivateCloudIpv6CidrBlockRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "POST",
+													allowedHeaders: rn11AllowedHeaders,
+													acceptPost:     "application/json",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									case 'd': // Prefix: "disassociateIpv6CidrBlock"
+
+										if l := len("disassociateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "disassociateIpv6CidrBlock" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "POST":
+												s.handleDisassociateVirtualPrivateCloudIpv6CidrBlockRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "POST",
+													allowedHeaders: rn77AllowedHeaders,
+													acceptPost:     "application/json",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
 									}
 
 								}
@@ -2939,7 +3109,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET,POST",
-										allowedHeaders: rn45AllowedHeaders,
+										allowedHeaders: rn50AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -2983,7 +3153,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "DELETE,GET,PATCH",
-											allowedHeaders: rn63AllowedHeaders,
+											allowedHeaders: rn68AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "application/json",
 										})
@@ -3011,7 +3181,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET,POST",
-										allowedHeaders: rn47AllowedHeaders,
+										allowedHeaders: rn52AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -3055,7 +3225,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "DELETE,GET,PATCH",
-											allowedHeaders: rn65AllowedHeaders,
+											allowedHeaders: rn70AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "application/json",
 										})
@@ -3081,7 +3251,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn112AllowedHeaders,
+										allowedHeaders: rn117AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -3117,7 +3287,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET",
-											allowedHeaders: rn98AllowedHeaders,
+											allowedHeaders: rn103AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -3147,7 +3317,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn43AllowedHeaders,
+									allowedHeaders: rn48AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -3190,7 +3360,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,GET,PATCH",
-										allowedHeaders: rn61AllowedHeaders,
+										allowedHeaders: rn66AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "application/json",
 									})
@@ -3229,7 +3399,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn125AllowedHeaders,
+												allowedHeaders: rn130AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -3256,7 +3426,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn127AllowedHeaders,
+												allowedHeaders: rn132AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -3283,7 +3453,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn128AllowedHeaders,
+												allowedHeaders: rn133AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -5466,9 +5636,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'i': // Prefix: "irtual-private-cloud"
+				case 'i': // Prefix: "irtual-"
 
-					if l := len("irtual-private-cloud"); len(elem) >= l && elem[0:l] == "irtual-private-cloud" {
+					if l := len("irtual-"); len(elem) >= l && elem[0:l] == "irtual-" {
 						elem = elem[l:]
 					} else {
 						break
@@ -5478,9 +5648,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 					switch elem[0] {
-					case '-': // Prefix: "-peerings"
+					case 'i': // Prefix: "ips"
 
-						if l := len("-peerings"); len(elem) >= l && elem[0:l] == "-peerings" {
+						if l := len("ips"); len(elem) >= l && elem[0:l] == "ips" {
 							elem = elem[l:]
 						} else {
 							break
@@ -5489,20 +5659,20 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "GET":
-								r.name = ListVirtualPrivateCloudPeeringsOperation
-								r.summary = "List peerings"
-								r.operationID = "list-virtual-private-cloud-peerings"
+								r.name = ListVirtualIpsOperation
+								r.summary = "List virtual IPs"
+								r.operationID = "list-virtual-ips"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v2/virtual-private-cloud-peerings"
+								r.pathPattern = "/api/v2/virtual-ips"
 								r.args = args
 								r.count = 0
 								return r, true
 							case "POST":
-								r.name = CreateVirtualPrivateCloudPeeringOperation
-								r.summary = "Create peering"
-								r.operationID = "create-virtual-private-cloud-peering"
+								r.name = CreateVirtualIPOperation
+								r.summary = "Create a virtual IP"
+								r.operationID = "create-virtual-ip"
 								r.operationGroup = ""
-								r.pathPattern = "/api/v2/virtual-private-cloud-peerings"
+								r.pathPattern = "/api/v2/virtual-ips"
 								r.args = args
 								r.count = 0
 								return r, true
@@ -5519,7 +5689,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
-							// Param: "virtualPrivateCloudPeeringId"
+							// Param: "virtualIpId"
 							// Match until ":"
 							idx := strings.IndexByte(elem, ':')
 							if idx < 0 {
@@ -5531,20 +5701,29 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								switch method {
 								case "DELETE":
-									r.name = DeleteVirtualPrivateCloudPeeringOperation
-									r.summary = "Delete peering"
-									r.operationID = "delete-virtual-private-cloud-peering"
+									r.name = DeleteVirtualIPOperation
+									r.summary = "Delete a virtual IP"
+									r.operationID = "delete-virtual-ip"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}"
+									r.pathPattern = "/api/v2/virtual-ips/{virtualIpId}"
 									r.args = args
 									r.count = 1
 									return r, true
 								case "GET":
-									r.name = GetVirtualPrivateCloudPeeringOperation
-									r.summary = "Get peering"
-									r.operationID = "get-virtual-private-cloud-peering"
+									r.name = GetVirtualIPOperation
+									r.summary = "Retrieve a virtual IP"
+									r.operationID = "get-virtual-ip"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}"
+									r.pathPattern = "/api/v2/virtual-ips/{virtualIpId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "PATCH":
+									r.name = UpdateVirtualIPOperation
+									r.summary = "Update a virtual IP"
+									r.operationID = "update-virtual-ip"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v2/virtual-ips/{virtualIpId}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -5565,9 +5744,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 								switch elem[0] {
-								case 'a': // Prefix: "accept"
+								case 'b': // Prefix: "bind"
 
-									if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
+									if l := len("bind"); len(elem) >= l && elem[0:l] == "bind" {
 										elem = elem[l:]
 									} else {
 										break
@@ -5577,11 +5756,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "POST":
-											r.name = AcceptVirtualPrivateCloudPeeringOperation
-											r.summary = "Accept a peering"
-											r.operationID = "accept-virtual-private-cloud-peering"
+											r.name = BindVirtualIPOperation
+											r.summary = "Bind a virtual IP to a network interface"
+											r.operationID = "bind-virtual-ip"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept"
+											r.pathPattern = "/api/v2/virtual-ips/{virtualIpId}:bind"
 											r.args = args
 											r.count = 1
 											return r, true
@@ -5590,9 +5769,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										}
 									}
 
-								case 'r': // Prefix: "reject"
+								case 'u': // Prefix: "unbind"
 
-									if l := len("reject"); len(elem) >= l && elem[0:l] == "reject" {
+									if l := len("unbind"); len(elem) >= l && elem[0:l] == "unbind" {
 										elem = elem[l:]
 									} else {
 										break
@@ -5602,11 +5781,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "POST":
-											r.name = RejectVirtualPrivateCloudPeeringOperation
-											r.summary = "Reject a peering"
-											r.operationID = "reject-virtual-private-cloud-peering"
+											r.name = UnbindVirtualIPOperation
+											r.summary = "Unbind a virtual IP from its network interface"
+											r.operationID = "unbind-virtual-ip"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject"
+											r.pathPattern = "/api/v2/virtual-ips/{virtualIpId}:unbind"
 											r.args = args
 											r.count = 1
 											return r, true
@@ -5621,84 +5800,45 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 						}
 
-					case 's': // Prefix: "s"
+					case 'p': // Prefix: "private-cloud"
 
-						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+						if l := len("private-cloud"); len(elem) >= l && elem[0:l] == "private-cloud" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = ListVirtualPrivateCloudsOperation
-								r.summary = "List virtual private clouds"
-								r.operationID = "list-virtual-private-clouds"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v2/virtual-private-clouds"
-								r.args = args
-								r.count = 0
-								return r, true
-							case "POST":
-								r.name = CreateVirtualPrivateCloudOperation
-								r.summary = "Create a virtual private cloud"
-								r.operationID = "create-virtual-private-cloud"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v2/virtual-private-clouds"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
-							}
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case '-': // Prefix: "-peerings"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("-peerings"); len(elem) >= l && elem[0:l] == "-peerings" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "virtualPrivateCloudId"
-							// Match until one of "/:"
-							idx := strings.IndexAny(elem, "/:")
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[0] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch method {
-								case "DELETE":
-									r.name = DeleteVirtualPrivateCloudOperation
-									r.summary = "Release a virtual private cloud"
-									r.operationID = "delete-virtual-private-cloud"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
-									r.args = args
-									r.count = 1
-									return r, true
 								case "GET":
-									r.name = GetVirtualPrivateCloudOperation
-									r.summary = "Retrieve a virtual private cloud"
-									r.operationID = "get-virtual-private-cloud"
+									r.name = ListVirtualPrivateCloudPeeringsOperation
+									r.summary = "List peerings"
+									r.operationID = "list-virtual-private-cloud-peerings"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
+									r.pathPattern = "/api/v2/virtual-private-cloud-peerings"
 									r.args = args
-									r.count = 1
+									r.count = 0
 									return r, true
-								case "PATCH":
-									r.name = UpdateVirtualPrivateCloudOperation
-									r.summary = "Update a virtual private cloud"
-									r.operationID = "update-virtual-private-cloud"
+								case "POST":
+									r.name = CreateVirtualPrivateCloudPeeringOperation
+									r.summary = "Create peering"
+									r.operationID = "create-virtual-private-cloud-peering"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
+									r.pathPattern = "/api/v2/virtual-private-cloud-peerings"
 									r.args = args
-									r.count = 1
+									r.count = 0
 									return r, true
 								default:
 									return
@@ -5713,217 +5853,96 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									break
 								}
 
+								// Param: "virtualPrivateCloudPeeringId"
+								// Match until ":"
+								idx := strings.IndexByte(elem, ':')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									break
+									switch method {
+									case "DELETE":
+										r.name = DeleteVirtualPrivateCloudPeeringOperation
+										r.summary = "Delete peering"
+										r.operationID = "delete-virtual-private-cloud-peering"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}"
+										r.args = args
+										r.count = 1
+										return r, true
+									case "GET":
+										r.name = GetVirtualPrivateCloudPeeringOperation
+										r.summary = "Get peering"
+										r.operationID = "get-virtual-private-cloud-peering"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
 								}
 								switch elem[0] {
-								case 'f': // Prefix: "free-subnet-cidr"
+								case ':': // Prefix: ":"
 
-									if l := len("free-subnet-cidr"); len(elem) >= l && elem[0:l] == "free-subnet-cidr" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = GetVirtualPrivateCloudFreeSubnetCidrOperation
-											r.summary = "Get a free subnet CIDR"
-											r.operationID = "get-virtual-private-cloud-free-subnet-cidr"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/free-subnet-cidr"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'i': // Prefix: "ipv6-traffic-usage"
-
-									if l := len("ipv6-traffic-usage"); len(elem) >= l && elem[0:l] == "ipv6-traffic-usage" {
-										elem = elem[l:]
-									} else {
 										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = ListVirtualPrivateCloudIpv6TrafficUsageOperation
-											r.summary = "List the IPv6 traffic a virtual private cloud sent"
-											r.operationID = "list-virtual-private-cloud-ipv6-traffic-usage"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/ipv6-traffic-usage"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'r': // Prefix: "routes"
-
-									if l := len("routes"); len(elem) >= l && elem[0:l] == "routes" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = ListVirtualPrivateCloudRoutesOperation
-											r.summary = "List routes"
-											r.operationID = "list-virtual-private-cloud-routes"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes"
-											r.args = args
-											r.count = 1
-											return r, true
-										case "POST":
-											r.name = CreateVirtualPrivateCloudRouteOperation
-											r.summary = "Create a static route"
-											r.operationID = "create-virtual-private-cloud-route"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
 									}
 									switch elem[0] {
-									case '/': // Prefix: "/"
+									case 'a': // Prefix: "accept"
 
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("accept"); len(elem) >= l && elem[0:l] == "accept" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										// Param: "virtualPrivateCloudRouteId"
-										// Leaf parameter, slashes are prohibited
-										idx := strings.IndexByte(elem, '/')
-										if idx >= 0 {
-											break
-										}
-										args[1] = elem
-										elem = ""
-
 										if len(elem) == 0 {
 											// Leaf node.
 											switch method {
-											case "DELETE":
-												r.name = DeleteVirtualPrivateCloudRouteOperation
-												r.summary = "Delete a static route"
-												r.operationID = "delete-virtual-private-cloud-route"
+											case "POST":
+												r.name = AcceptVirtualPrivateCloudPeeringOperation
+												r.summary = "Accept a peering"
+												r.operationID = "accept-virtual-private-cloud-peering"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}"
+												r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept"
 												r.args = args
-												r.count = 2
-												return r, true
-											case "GET":
-												r.name = GetVirtualPrivateCloudRouteOperation
-												r.summary = "Get a route"
-												r.operationID = "get-virtual-private-cloud-route"
-												r.operationGroup = ""
-												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}"
-												r.args = args
-												r.count = 2
+												r.count = 1
 												return r, true
 											default:
 												return
 											}
 										}
 
-									}
+									case 'r': // Prefix: "reject"
 
-								case 's': // Prefix: "subnets"
-
-									if l := len("subnets"); len(elem) >= l && elem[0:l] == "subnets" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = ListVirtualPrivateCloudSubnetsOperation
-											r.summary = "List subnets"
-											r.operationID = "list-virtual-private-cloud-subnets"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets"
-											r.args = args
-											r.count = 1
-											return r, true
-										case "POST":
-											r.name = CreateVirtualPrivateCloudSubnetOperation
-											r.summary = "Create a subnet"
-											r.operationID = "create-virtual-private-cloud-subnet"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case '/': // Prefix: "/"
-
-										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										if l := len("reject"); len(elem) >= l && elem[0:l] == "reject" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										// Param: "subnetId"
-										// Leaf parameter, slashes are prohibited
-										idx := strings.IndexByte(elem, '/')
-										if idx >= 0 {
-											break
-										}
-										args[1] = elem
-										elem = ""
-
 										if len(elem) == 0 {
 											// Leaf node.
 											switch method {
-											case "DELETE":
-												r.name = DeleteVirtualPrivateCloudSubnetOperation
-												r.summary = "Delete a subnet"
-												r.operationID = "delete-virtual-private-cloud-subnet"
+											case "POST":
+												r.name = RejectVirtualPrivateCloudPeeringOperation
+												r.summary = "Reject a peering"
+												r.operationID = "reject-virtual-private-cloud-peering"
 												r.operationGroup = ""
-												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
+												r.pathPattern = "/api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject"
 												r.args = args
-												r.count = 2
-												return r, true
-											case "GET":
-												r.name = GetVirtualPrivateCloudSubnetOperation
-												r.summary = "Get a subnet"
-												r.operationID = "get-virtual-private-cloud-subnet"
-												r.operationGroup = ""
-												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
-												r.args = args
-												r.count = 2
-												return r, true
-											case "PATCH":
-												r.name = UpdateVirtualPrivateCloudSubnetOperation
-												r.summary = "Update a subnet"
-												r.operationID = "update-virtual-private-cloud-subnet"
-												r.operationGroup = ""
-												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
-												r.args = args
-												r.count = 2
+												r.count = 1
 												return r, true
 											default:
 												return
@@ -5934,66 +5953,383 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 								}
 
-							case ':': // Prefix: ":"
+							}
 
-								if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+						case 's': // Prefix: "s"
+
+							if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								switch method {
+								case "GET":
+									r.name = ListVirtualPrivateCloudsOperation
+									r.summary = "List virtual private clouds"
+									r.operationID = "list-virtual-private-clouds"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v2/virtual-private-clouds"
+									r.args = args
+									r.count = 0
+									return r, true
+								case "POST":
+									r.name = CreateVirtualPrivateCloudOperation
+									r.summary = "Create a virtual private cloud"
+									r.operationID = "create-virtual-private-cloud"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v2/virtual-private-clouds"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
+								// Param: "virtualPrivateCloudId"
+								// Match until one of "/:"
+								idx := strings.IndexAny(elem, "/:")
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[0] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									break
+									switch method {
+									case "DELETE":
+										r.name = DeleteVirtualPrivateCloudOperation
+										r.summary = "Release a virtual private cloud"
+										r.operationID = "delete-virtual-private-cloud"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
+										r.args = args
+										r.count = 1
+										return r, true
+									case "GET":
+										r.name = GetVirtualPrivateCloudOperation
+										r.summary = "Retrieve a virtual private cloud"
+										r.operationID = "get-virtual-private-cloud"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
+										r.args = args
+										r.count = 1
+										return r, true
+									case "PATCH":
+										r.name = UpdateVirtualPrivateCloudOperation
+										r.summary = "Update a virtual private cloud"
+										r.operationID = "update-virtual-private-cloud"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
 								}
 								switch elem[0] {
-								case 'a': // Prefix: "associateIpv6CidrBlock"
+								case '/': // Prefix: "/"
 
-									if l := len("associateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "associateIpv6CidrBlock" {
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "POST":
-											r.name = AssociateVirtualPrivateCloudIpv6CidrBlockOperation
-											r.summary = "Associate an IPv6 CIDR block with a virtual private cloud"
-											r.operationID = "associate-virtual-private-cloud-ipv6-cidr-block"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
+										break
+									}
+									switch elem[0] {
+									case 'f': // Prefix: "free-subnet-cidr"
+
+										if l := len("free-subnet-cidr"); len(elem) >= l && elem[0:l] == "free-subnet-cidr" {
+											elem = elem[l:]
+										} else {
+											break
 										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = GetVirtualPrivateCloudFreeSubnetCidrOperation
+												r.summary = "Get a free subnet CIDR"
+												r.operationID = "get-virtual-private-cloud-free-subnet-cidr"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/free-subnet-cidr"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'i': // Prefix: "ipv6-traffic-usage"
+
+										if l := len("ipv6-traffic-usage"); len(elem) >= l && elem[0:l] == "ipv6-traffic-usage" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = ListVirtualPrivateCloudIpv6TrafficUsageOperation
+												r.summary = "List the IPv6 traffic a virtual private cloud sent"
+												r.operationID = "list-virtual-private-cloud-ipv6-traffic-usage"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/ipv6-traffic-usage"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'r': // Prefix: "routes"
+
+										if l := len("routes"); len(elem) >= l && elem[0:l] == "routes" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = ListVirtualPrivateCloudRoutesOperation
+												r.summary = "List routes"
+												r.operationID = "list-virtual-private-cloud-routes"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes"
+												r.args = args
+												r.count = 1
+												return r, true
+											case "POST":
+												r.name = CreateVirtualPrivateCloudRouteOperation
+												r.summary = "Create a static route"
+												r.operationID = "create-virtual-private-cloud-route"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "virtualPrivateCloudRouteId"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[1] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "DELETE":
+													r.name = DeleteVirtualPrivateCloudRouteOperation
+													r.summary = "Delete a static route"
+													r.operationID = "delete-virtual-private-cloud-route"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "GET":
+													r.name = GetVirtualPrivateCloudRouteOperation
+													r.summary = "Get a route"
+													r.operationID = "get-virtual-private-cloud-route"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
+									case 's': // Prefix: "subnets"
+
+										if l := len("subnets"); len(elem) >= l && elem[0:l] == "subnets" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = ListVirtualPrivateCloudSubnetsOperation
+												r.summary = "List subnets"
+												r.operationID = "list-virtual-private-cloud-subnets"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets"
+												r.args = args
+												r.count = 1
+												return r, true
+											case "POST":
+												r.name = CreateVirtualPrivateCloudSubnetOperation
+												r.summary = "Create a subnet"
+												r.operationID = "create-virtual-private-cloud-subnet"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case '/': // Prefix: "/"
+
+											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											// Param: "subnetId"
+											// Leaf parameter, slashes are prohibited
+											idx := strings.IndexByte(elem, '/')
+											if idx >= 0 {
+												break
+											}
+											args[1] = elem
+											elem = ""
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "DELETE":
+													r.name = DeleteVirtualPrivateCloudSubnetOperation
+													r.summary = "Delete a subnet"
+													r.operationID = "delete-virtual-private-cloud-subnet"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "GET":
+													r.name = GetVirtualPrivateCloudSubnetOperation
+													r.summary = "Get a subnet"
+													r.operationID = "get-virtual-private-cloud-subnet"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "PATCH":
+													r.name = UpdateVirtualPrivateCloudSubnetOperation
+													r.summary = "Update a subnet"
+													r.operationID = "update-virtual-private-cloud-subnet"
+													r.operationGroup = ""
+													r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
+										}
+
 									}
 
-								case 'd': // Prefix: "disassociateIpv6CidrBlock"
+								case ':': // Prefix: ":"
 
-									if l := len("disassociateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "disassociateIpv6CidrBlock" {
+									if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
 									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "POST":
-											r.name = DisassociateVirtualPrivateCloudIpv6CidrBlockOperation
-											r.summary = "Disassociate an IPv6 CIDR block from a virtual private cloud"
-											r.operationID = "disassociate-virtual-private-cloud-ipv6-cidr-block"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
+										break
+									}
+									switch elem[0] {
+									case 'a': // Prefix: "associateIpv6CidrBlock"
+
+										if l := len("associateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "associateIpv6CidrBlock" {
+											elem = elem[l:]
+										} else {
+											break
 										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "POST":
+												r.name = AssociateVirtualPrivateCloudIpv6CidrBlockOperation
+												r.summary = "Associate an IPv6 CIDR block with a virtual private cloud"
+												r.operationID = "associate-virtual-private-cloud-ipv6-cidr-block"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									case 'd': // Prefix: "disassociateIpv6CidrBlock"
+
+										if l := len("disassociateIpv6CidrBlock"); len(elem) >= l && elem[0:l] == "disassociateIpv6CidrBlock" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "POST":
+												r.name = DisassociateVirtualPrivateCloudIpv6CidrBlockOperation
+												r.summary = "Disassociate an IPv6 CIDR block from a virtual private cloud"
+												r.operationID = "disassociate-virtual-private-cloud-ipv6-cidr-block"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
 									}
 
 								}

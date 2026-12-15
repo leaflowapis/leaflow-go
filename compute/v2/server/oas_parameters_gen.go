@@ -416,6 +416,86 @@ func decodeAttachInstanceVolumeParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
+// BindVirtualIPParams is parameters of bind-virtual-ip operation.
+type BindVirtualIPParams struct {
+	VirtualIpId VirtualIpId
+}
+
+func unpackBindVirtualIPParams(packed middleware.Parameters) (params BindVirtualIPParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "virtualIpId",
+			In:   "path",
+		}
+		params.VirtualIpId = packed[key].(VirtualIpId)
+	}
+	return params
+}
+
+func decodeBindVirtualIPParams(args [1]string, argsEscaped bool, r *http.Request) (params BindVirtualIPParams, _ error) {
+	// Decode path: virtualIpId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "virtualIpId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotVirtualIpIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVirtualIpIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualIpId = VirtualIpId(paramsDotVirtualIpIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.VirtualIpId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtualIpId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ChangeElasticIPBandwidthParams is parameters of change-elastic-ip-bandwidth operation.
 type ChangeElasticIPBandwidthParams struct {
 	ElasticIpId ElasticIpId
@@ -1976,6 +2056,86 @@ func decodeDeleteSecurityGroupRuleParams(args [2]string, argsEscaped bool, r *ht
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "securityGroupRuleId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteVirtualIPParams is parameters of delete-virtual-ip operation.
+type DeleteVirtualIPParams struct {
+	VirtualIpId VirtualIpId
+}
+
+func unpackDeleteVirtualIPParams(packed middleware.Parameters) (params DeleteVirtualIPParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "virtualIpId",
+			In:   "path",
+		}
+		params.VirtualIpId = packed[key].(VirtualIpId)
+	}
+	return params
+}
+
+func decodeDeleteVirtualIPParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteVirtualIPParams, _ error) {
+	// Decode path: virtualIpId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "virtualIpId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotVirtualIpIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVirtualIpIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualIpId = VirtualIpId(paramsDotVirtualIpIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.VirtualIpId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtualIpId",
 			In:   "path",
 			Err:  err,
 		}
@@ -4851,6 +5011,86 @@ func decodeGetSecurityGroupRuleParams(args [2]string, argsEscaped bool, r *http.
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "securityGroupRuleId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetVirtualIPParams is parameters of get-virtual-ip operation.
+type GetVirtualIPParams struct {
+	VirtualIpId VirtualIpId
+}
+
+func unpackGetVirtualIPParams(packed middleware.Parameters) (params GetVirtualIPParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "virtualIpId",
+			In:   "path",
+		}
+		params.VirtualIpId = packed[key].(VirtualIpId)
+	}
+	return params
+}
+
+func decodeGetVirtualIPParams(args [1]string, argsEscaped bool, r *http.Request) (params GetVirtualIPParams, _ error) {
+	// Decode path: virtualIpId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "virtualIpId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotVirtualIpIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVirtualIpIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualIpId = VirtualIpId(paramsDotVirtualIpIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.VirtualIpId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtualIpId",
 			In:   "path",
 			Err:  err,
 		}
@@ -11856,6 +12096,331 @@ func decodeListSecurityGroupsParams(args [0]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
+// ListVirtualIpsParams is parameters of list-virtual-ips operation.
+type ListVirtualIpsParams struct {
+	// 1-based page number. Defaults to 1.
+	Page OptInt64 `json:",omitempty,omitzero"`
+	// Items per page. Defaults to 50; at most 200.
+	PageSize OptInt64 `json:",omitempty,omitzero"`
+	// Only virtual IPs in this virtual private cloud.
+	VirtualPrivateCloudID OptVirtualPrivateCloudId `json:",omitempty,omitzero"`
+	// Only virtual IPs in this subnet.
+	SubnetID OptSubnetId `json:",omitempty,omitzero"`
+}
+
+func unpackListVirtualIpsParams(packed middleware.Parameters) (params ListVirtualIpsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "page",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Page = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_size",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PageSize = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "virtual_private_cloud_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.VirtualPrivateCloudID = v.(OptVirtualPrivateCloudId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "subnet_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SubnetID = v.(OptSubnetId)
+		}
+	}
+	return params
+}
+
+func decodeListVirtualIpsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListVirtualIpsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Set default value for query: page.
+	{
+		val := int64(1)
+		params.Page.SetTo(val)
+	}
+	// Decode query: page.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Page.SetTo(paramsDotPageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           2147483647,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: page_size.
+	{
+		val := int64(50)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: page_size.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           200,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_size",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: virtual_private_cloud_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "virtual_private_cloud_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotVirtualPrivateCloudIDVal VirtualPrivateCloudId
+				if err := func() error {
+					var paramsDotVirtualPrivateCloudIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotVirtualPrivateCloudIDValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotVirtualPrivateCloudIDVal = VirtualPrivateCloudId(paramsDotVirtualPrivateCloudIDValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualPrivateCloudID.SetTo(paramsDotVirtualPrivateCloudIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.VirtualPrivateCloudID.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtual_private_cloud_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: subnet_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "subnet_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSubnetIDVal SubnetId
+				if err := func() error {
+					var paramsDotSubnetIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotSubnetIDValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotSubnetIDVal = SubnetId(paramsDotSubnetIDValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SubnetID.SetTo(paramsDotSubnetIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.SubnetID.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "subnet_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ListVirtualPrivateCloudIpv6TrafficUsageParams is parameters of list-virtual-private-cloud-ipv6-traffic-usage operation.
 type ListVirtualPrivateCloudIpv6TrafficUsageParams struct {
 	VirtualPrivateCloudId VirtualPrivateCloudId
@@ -15590,6 +16155,86 @@ func decodeStopInstanceParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// UnbindVirtualIPParams is parameters of unbind-virtual-ip operation.
+type UnbindVirtualIPParams struct {
+	VirtualIpId VirtualIpId
+}
+
+func unpackUnbindVirtualIPParams(packed middleware.Parameters) (params UnbindVirtualIPParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "virtualIpId",
+			In:   "path",
+		}
+		params.VirtualIpId = packed[key].(VirtualIpId)
+	}
+	return params
+}
+
+func decodeUnbindVirtualIPParams(args [1]string, argsEscaped bool, r *http.Request) (params UnbindVirtualIPParams, _ error) {
+	// Decode path: virtualIpId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "virtualIpId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotVirtualIpIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVirtualIpIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualIpId = VirtualIpId(paramsDotVirtualIpIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.VirtualIpId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtualIpId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UnrescueInstanceParams is parameters of unrescue-instance operation.
 type UnrescueInstanceParams struct {
 	InstanceId InstanceId
@@ -16063,6 +16708,86 @@ func decodeUpdateSecurityGroupParams(args [1]string, argsEscaped bool, r *http.R
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "securityGroupId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateVirtualIPParams is parameters of update-virtual-ip operation.
+type UpdateVirtualIPParams struct {
+	VirtualIpId VirtualIpId
+}
+
+func unpackUpdateVirtualIPParams(packed middleware.Parameters) (params UpdateVirtualIPParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "virtualIpId",
+			In:   "path",
+		}
+		params.VirtualIpId = packed[key].(VirtualIpId)
+	}
+	return params
+}
+
+func decodeUpdateVirtualIPParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateVirtualIPParams, _ error) {
+	// Decode path: virtualIpId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "virtualIpId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotVirtualIpIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVirtualIpIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.VirtualIpId = VirtualIpId(paramsDotVirtualIpIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.VirtualIpId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "virtualIpId",
 			In:   "path",
 			Err:  err,
 		}

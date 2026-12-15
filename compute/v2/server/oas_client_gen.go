@@ -122,6 +122,17 @@ type Invoker interface {
 	//
 	// POST /api/v2/instances/{instanceId}/volumes
 	AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error)
+	// BindVirtualIP invokes bind-virtual-ip operation.
+	//
+	// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was
+	// bound to another network interface, it is removed from the previous interface before being enabled
+	// on the new one.
+	//
+	// Pass `expected_generation` for optimistic concurrency control during automated failover
+	// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+	//
+	// POST /api/v2/virtual-ips/{virtualIpId}:bind
+	BindVirtualIP(ctx context.Context, request *BindVirtualIpRequestBody, params BindVirtualIPParams) (*VirtualIp, error)
 	// ChangeElasticIPBandwidth invokes change-elastic-ip-bandwidth operation.
 	//
 	// Changes the bandwidth ceiling of this elastic IP, which limits the traffic the address sends. The
@@ -370,6 +381,17 @@ type Invoker interface {
 	//
 	// POST /api/v2/security-groups/{securityGroupId}/rules
 	CreateSecurityGroupRule(ctx context.Context, request *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (*SecurityGroupRule, error)
+	// CreateVirtualIP invokes create-virtual-ip operation.
+	//
+	// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network
+	// interfaces in the same subnet.
+	//
+	// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the
+	// virtual IP inside the guest operating system with the subnet's prefix length as a secondary address
+	// before accepting traffic.
+	//
+	// POST /api/v2/virtual-ips
+	CreateVirtualIP(ctx context.Context, request *CreateVirtualIpRequestBody) (*VirtualIp, error)
 	// CreateVirtualPrivateCloud invokes create-virtual-private-cloud operation.
 	//
 	// Creates a virtual private cloud definition and its default security group. The default security
@@ -631,6 +653,15 @@ type Invoker interface {
 	//
 	// DELETE /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
 	DeleteSecurityGroupRule(ctx context.Context, params DeleteSecurityGroupRuleParams) error
+	// DeleteVirtualIP invokes delete-virtual-ip operation.
+	//
+	// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
+	//
+	// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform
+	// service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
+	//
+	// DELETE /api/v2/virtual-ips/{virtualIpId}
+	DeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (*VirtualIp, error)
 	// DeleteVirtualPrivateCloud invokes delete-virtual-private-cloud operation.
 	//
 	// Deletion is rejected while instances or network interfaces remain in the network. Its subnets,
@@ -906,6 +937,12 @@ type Invoker interface {
 	//
 	// GET /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
 	GetSecurityGroupRule(ctx context.Context, params GetSecurityGroupRuleParams) (*SecurityGroupRule, error)
+	// GetVirtualIP invokes get-virtual-ip operation.
+	//
+	// Returns the virtual IP.
+	//
+	// GET /api/v2/virtual-ips/{virtualIpId}
+	GetVirtualIP(ctx context.Context, params GetVirtualIPParams) (*VirtualIp, error)
 	// GetVirtualPrivateCloud invokes get-virtual-private-cloud operation.
 	//
 	// Retrieve a virtual private cloud.
@@ -1119,6 +1156,12 @@ type Invoker interface {
 	//
 	// GET /api/v2/security-groups
 	ListSecurityGroups(ctx context.Context, params ListSecurityGroupsParams) (*SecurityGroupListResponseBody, error)
+	// ListVirtualIps invokes list-virtual-ips operation.
+	//
+	// Lists reserved private virtual IPv4 addresses in this project.
+	//
+	// GET /api/v2/virtual-ips
+	ListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (*VirtualIpListResponseBody, error)
 	// ListVirtualPrivateCloudIpv6TrafficUsage invokes list-virtual-private-cloud-ipv6-traffic-usage operation.
 	//
 	// The bytes and packets the IPv6 addresses of the virtual private cloud sent to the internet, summed
@@ -1424,6 +1467,13 @@ type Invoker interface {
 	//
 	// POST /api/v2/instances/{instanceId}:stop
 	StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error)
+	// UnbindVirtualIP invokes unbind-virtual-ip operation.
+	//
+	// Detaches this virtual IP from its currently bound network interface. Idempotent when already
+	// unbound.
+	//
+	// POST /api/v2/virtual-ips/{virtualIpId}:unbind
+	UnbindVirtualIP(ctx context.Context, request OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (*VirtualIp, error)
 	// UnrescueInstance invokes unrescue-instance operation.
 	//
 	// Restores boot from the original boot volume. Completion is shown by the instance state, and the
@@ -1480,6 +1530,13 @@ type Invoker interface {
 	//
 	// PATCH /api/v2/security-groups/{securityGroupId}
 	UpdateSecurityGroup(ctx context.Context, request *UpdateSecurityGroupRequestBody, params UpdateSecurityGroupParams) (*SecurityGroup, error)
+	// UpdateVirtualIP invokes update-virtual-ip operation.
+	//
+	// Changes the display name. It is not an operation and is accepted at any time unless managed by
+	// another platform service.
+	//
+	// PATCH /api/v2/virtual-ips/{virtualIpId}
+	UpdateVirtualIP(ctx context.Context, request *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (*VirtualIp, error)
 	// UpdateVirtualPrivateCloud invokes update-virtual-private-cloud operation.
 	//
 	// Only the name can change. The CIDR is fixed for the network's life, because every subnet and address
@@ -2335,6 +2392,158 @@ func (c *Client) sendAttachInstanceVolume(ctx context.Context, request *AttachVo
 
 	stage = "DecodeResponse"
 	result, err := decodeAttachInstanceVolumeResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// BindVirtualIP invokes bind-virtual-ip operation.
+//
+// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was
+// bound to another network interface, it is removed from the previous interface before being enabled
+// on the new one.
+//
+// Pass `expected_generation` for optimistic concurrency control during automated failover
+// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+//
+// POST /api/v2/virtual-ips/{virtualIpId}:bind
+func (c *Client) BindVirtualIP(ctx context.Context, request *BindVirtualIpRequestBody, params BindVirtualIPParams) (*VirtualIp, error) {
+	res, err := c.sendBindVirtualIP(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendBindVirtualIP(ctx context.Context, request *BindVirtualIpRequestBody, params BindVirtualIPParams) (res *VirtualIp, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("bind-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips/{virtualIpId}:bind"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BindVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v2/virtual-ips/"
+	{
+		// Encode "virtualIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "virtualIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.VirtualIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":bind"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBindVirtualIPRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, BindVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBindVirtualIPResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4131,6 +4340,136 @@ func (c *Client) sendCreateSecurityGroupRule(ctx context.Context, request *Creat
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateSecurityGroupRuleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateVirtualIP invokes create-virtual-ip operation.
+//
+// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network
+// interfaces in the same subnet.
+//
+// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the
+// virtual IP inside the guest operating system with the subnet's prefix length as a secondary address
+// before accepting traffic.
+//
+// POST /api/v2/virtual-ips
+func (c *Client) CreateVirtualIP(ctx context.Context, request *CreateVirtualIpRequestBody) (*VirtualIp, error) {
+	res, err := c.sendCreateVirtualIP(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendCreateVirtualIP(ctx context.Context, request *CreateVirtualIpRequestBody) (res *VirtualIp, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v2/virtual-ips"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateVirtualIPRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, CreateVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateVirtualIPResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6484,6 +6823,143 @@ func (c *Client) sendDeleteSecurityGroupRule(ctx context.Context, params DeleteS
 
 	stage = "DecodeResponse"
 	result, err := decodeDeleteSecurityGroupRuleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteVirtualIP invokes delete-virtual-ip operation.
+//
+// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
+//
+// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform
+// service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
+//
+// DELETE /api/v2/virtual-ips/{virtualIpId}
+func (c *Client) DeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (*VirtualIp, error) {
+	res, err := c.sendDeleteVirtualIP(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (res *VirtualIp, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips/{virtualIpId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v2/virtual-ips/"
+	{
+		// Encode "virtualIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "virtualIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.VirtualIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, DeleteVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteVirtualIPResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10662,6 +11138,140 @@ func (c *Client) sendGetSecurityGroupRule(ctx context.Context, params GetSecurit
 
 	stage = "DecodeResponse"
 	result, err := decodeGetSecurityGroupRuleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetVirtualIP invokes get-virtual-ip operation.
+//
+// Returns the virtual IP.
+//
+// GET /api/v2/virtual-ips/{virtualIpId}
+func (c *Client) GetVirtualIP(ctx context.Context, params GetVirtualIPParams) (*VirtualIp, error) {
+	res, err := c.sendGetVirtualIP(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetVirtualIP(ctx context.Context, params GetVirtualIPParams) (res *VirtualIp, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips/{virtualIpId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v2/virtual-ips/"
+	{
+		// Encode "virtualIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "virtualIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.VirtualIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, GetVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetVirtualIPResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15731,6 +16341,197 @@ func (c *Client) sendListSecurityGroups(ctx context.Context, params ListSecurity
 	return result, nil
 }
 
+// ListVirtualIps invokes list-virtual-ips operation.
+//
+// Lists reserved private virtual IPv4 addresses in this project.
+//
+// GET /api/v2/virtual-ips
+func (c *Client) ListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (*VirtualIpListResponseBody, error) {
+	res, err := c.sendListVirtualIps(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (res *VirtualIpListResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-virtual-ips"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListVirtualIpsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v2/virtual-ips"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "virtual_private_cloud_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "virtual_private_cloud_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.VirtualPrivateCloudID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "subnet_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "subnet_id",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.SubnetID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, ListVirtualIpsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListVirtualIpsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListVirtualPrivateCloudIpv6TrafficUsage invokes list-virtual-private-cloud-ipv6-traffic-usage operation.
 //
 // The bytes and packets the IPv6 addresses of the virtual private cloud sent to the internet, summed
@@ -19447,6 +20248,161 @@ func (c *Client) sendStopInstance(ctx context.Context, params StopInstanceParams
 	return result, nil
 }
 
+// UnbindVirtualIP invokes unbind-virtual-ip operation.
+//
+// Detaches this virtual IP from its currently bound network interface. Idempotent when already
+// unbound.
+//
+// POST /api/v2/virtual-ips/{virtualIpId}:unbind
+func (c *Client) UnbindVirtualIP(ctx context.Context, request OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (*VirtualIp, error) {
+	res, err := c.sendUnbindVirtualIP(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUnbindVirtualIP(ctx context.Context, request OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (res *VirtualIp, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if value, ok := request.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("unbind-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips/{virtualIpId}:unbind"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnbindVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v2/virtual-ips/"
+	{
+		// Encode "virtualIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "virtualIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.VirtualIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":unbind"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUnbindVirtualIPRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, UnbindVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnbindVirtualIPResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UnrescueInstance invokes unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
@@ -20325,6 +21281,153 @@ func (c *Client) sendUpdateSecurityGroup(ctx context.Context, request *UpdateSec
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdateSecurityGroupResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateVirtualIP invokes update-virtual-ip operation.
+//
+// Changes the display name. It is not an operation and is accepted at any time unless managed by
+// another platform service.
+//
+// PATCH /api/v2/virtual-ips/{virtualIpId}
+func (c *Client) UpdateVirtualIP(ctx context.Context, request *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (*VirtualIp, error) {
+	res, err := c.sendUpdateVirtualIP(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateVirtualIP(ctx context.Context, request *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (res *VirtualIp, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-virtual-ip"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v2/virtual-ips/{virtualIpId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateVirtualIPOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/api/v2/virtual-ips/"
+	{
+		// Encode "virtualIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "virtualIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.VirtualIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateVirtualIPRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, UpdateVirtualIPOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateVirtualIPResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

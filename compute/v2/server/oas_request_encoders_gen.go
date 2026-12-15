@@ -66,6 +66,20 @@ func encodeAttachInstanceVolumeRequest(
 	return nil
 }
 
+func encodeBindVirtualIPRequest(
+	req *BindVirtualIpRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeChangeElasticIPBandwidthRequest(
 	req *ChangeElasticIpBandwidthRequestBody,
 	r *http.Request,
@@ -208,6 +222,20 @@ func encodeCreateSecurityGroupRequest(
 
 func encodeCreateSecurityGroupRuleRequest(
 	req *CreateSecurityGroupRuleRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateVirtualIPRequest(
+	req *CreateVirtualIpRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -458,6 +486,26 @@ func encodeRunInstanceCommandRequest(
 	return nil
 }
 
+func encodeUnbindVirtualIPRequest(
+	req OptUnbindVirtualIpRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	if !req.Set {
+		// Keep request with empty body if value is not set.
+		return nil
+	}
+	e := new(jx.Encoder)
+	{
+		if req.Set {
+			req.Encode(e)
+		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateInstanceRequest(
 	req *UpdateInstanceRequestBody,
 	r *http.Request,
@@ -516,6 +564,20 @@ func encodeUpdatePrivateImageRequest(
 
 func encodeUpdateSecurityGroupRequest(
 	req *UpdateSecurityGroupRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateVirtualIPRequest(
+	req *UpdateVirtualIpRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -77,6 +77,19 @@ func encodeAttachInstanceVolumeResponse(response *VolumeResource, w http.Respons
 	return nil
 }
 
+func encodeBindVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeChangeElasticIPBandwidthResponse(response *ElasticIpChangeResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
@@ -223,6 +236,19 @@ func encodeCreateSecurityGroupResponse(response *SecurityGroup, w http.ResponseW
 func encodeCreateSecurityGroupRuleResponse(response *SecurityGroupRule, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeCreateVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
 	response.Encode(e)
@@ -409,6 +435,19 @@ func encodeDeleteSecurityGroupResponse(response *DeleteSecurityGroupNoContent, w
 
 func encodeDeleteSecurityGroupRuleResponse(response *DeleteSecurityGroupRuleNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeDeleteVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(202)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
 }
@@ -764,6 +803,19 @@ func encodeGetSecurityGroupResponse(response *SecurityGroup, w http.ResponseWrit
 }
 
 func encodeGetSecurityGroupRuleResponse(response *SecurityGroupRule, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1153,6 +1205,19 @@ func encodeListSecurityGroupsResponse(response *SecurityGroupListResponseBody, w
 	return nil
 }
 
+func encodeListVirtualIpsResponse(response *VirtualIpListResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeListVirtualPrivateCloudIpv6TrafficUsageResponse(response *TrafficUsageListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1439,6 +1504,19 @@ func encodeStopInstanceResponse(response *Instance, w http.ResponseWriter, span 
 	return nil
 }
 
+func encodeUnbindVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeUnrescueInstanceResponse(response *Instance, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
@@ -1505,6 +1583,19 @@ func encodeUpdatePrivateImageResponse(response *PrivateImageResource, w http.Res
 }
 
 func encodeUpdateSecurityGroupResponse(response *SecurityGroup, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdateVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

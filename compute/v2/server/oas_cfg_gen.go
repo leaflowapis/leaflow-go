@@ -38,6 +38,7 @@ var regexMap = map[string]ogenregex.Regexp{
 	"^sg_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                       ogenregex.MustCompile("^sg_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^sgrule_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                   ogenregex.MustCompile("^sgrule_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^subnet_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                   ogenregex.MustCompile("^subnet_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
+	"^vip_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                      ogenregex.MustCompile("^vip_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^vol_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                      ogenregex.MustCompile("^vol_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^volbackup_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                ogenregex.MustCompile("^volbackup_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^volsnapshot_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                              ogenregex.MustCompile("^volsnapshot_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),

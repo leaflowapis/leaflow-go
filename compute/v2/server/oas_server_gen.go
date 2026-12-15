@@ -101,6 +101,17 @@ type Handler interface {
 	//
 	// POST /api/v2/instances/{instanceId}/volumes
 	AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error)
+	// BindVirtualIP implements bind-virtual-ip operation.
+	//
+	// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was
+	// bound to another network interface, it is removed from the previous interface before being enabled
+	// on the new one.
+	//
+	// Pass `expected_generation` for optimistic concurrency control during automated failover
+	// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+	//
+	// POST /api/v2/virtual-ips/{virtualIpId}:bind
+	BindVirtualIP(ctx context.Context, req *BindVirtualIpRequestBody, params BindVirtualIPParams) (*VirtualIp, error)
 	// ChangeElasticIPBandwidth implements change-elastic-ip-bandwidth operation.
 	//
 	// Changes the bandwidth ceiling of this elastic IP, which limits the traffic the address sends. The
@@ -349,6 +360,17 @@ type Handler interface {
 	//
 	// POST /api/v2/security-groups/{securityGroupId}/rules
 	CreateSecurityGroupRule(ctx context.Context, req *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (*SecurityGroupRule, error)
+	// CreateVirtualIP implements create-virtual-ip operation.
+	//
+	// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network
+	// interfaces in the same subnet.
+	//
+	// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the
+	// virtual IP inside the guest operating system with the subnet's prefix length as a secondary address
+	// before accepting traffic.
+	//
+	// POST /api/v2/virtual-ips
+	CreateVirtualIP(ctx context.Context, req *CreateVirtualIpRequestBody) (*VirtualIp, error)
 	// CreateVirtualPrivateCloud implements create-virtual-private-cloud operation.
 	//
 	// Creates a virtual private cloud definition and its default security group. The default security
@@ -610,6 +632,15 @@ type Handler interface {
 	//
 	// DELETE /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
 	DeleteSecurityGroupRule(ctx context.Context, params DeleteSecurityGroupRuleParams) error
+	// DeleteVirtualIP implements delete-virtual-ip operation.
+	//
+	// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
+	//
+	// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform
+	// service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
+	//
+	// DELETE /api/v2/virtual-ips/{virtualIpId}
+	DeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (*VirtualIp, error)
 	// DeleteVirtualPrivateCloud implements delete-virtual-private-cloud operation.
 	//
 	// Deletion is rejected while instances or network interfaces remain in the network. Its subnets,
@@ -885,6 +916,12 @@ type Handler interface {
 	//
 	// GET /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
 	GetSecurityGroupRule(ctx context.Context, params GetSecurityGroupRuleParams) (*SecurityGroupRule, error)
+	// GetVirtualIP implements get-virtual-ip operation.
+	//
+	// Returns the virtual IP.
+	//
+	// GET /api/v2/virtual-ips/{virtualIpId}
+	GetVirtualIP(ctx context.Context, params GetVirtualIPParams) (*VirtualIp, error)
 	// GetVirtualPrivateCloud implements get-virtual-private-cloud operation.
 	//
 	// Retrieve a virtual private cloud.
@@ -1098,6 +1135,12 @@ type Handler interface {
 	//
 	// GET /api/v2/security-groups
 	ListSecurityGroups(ctx context.Context, params ListSecurityGroupsParams) (*SecurityGroupListResponseBody, error)
+	// ListVirtualIps implements list-virtual-ips operation.
+	//
+	// Lists reserved private virtual IPv4 addresses in this project.
+	//
+	// GET /api/v2/virtual-ips
+	ListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (*VirtualIpListResponseBody, error)
 	// ListVirtualPrivateCloudIpv6TrafficUsage implements list-virtual-private-cloud-ipv6-traffic-usage operation.
 	//
 	// The bytes and packets the IPv6 addresses of the virtual private cloud sent to the internet, summed
@@ -1403,6 +1446,13 @@ type Handler interface {
 	//
 	// POST /api/v2/instances/{instanceId}:stop
 	StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error)
+	// UnbindVirtualIP implements unbind-virtual-ip operation.
+	//
+	// Detaches this virtual IP from its currently bound network interface. Idempotent when already
+	// unbound.
+	//
+	// POST /api/v2/virtual-ips/{virtualIpId}:unbind
+	UnbindVirtualIP(ctx context.Context, req OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (*VirtualIp, error)
 	// UnrescueInstance implements unrescue-instance operation.
 	//
 	// Restores boot from the original boot volume. Completion is shown by the instance state, and the
@@ -1459,6 +1509,13 @@ type Handler interface {
 	//
 	// PATCH /api/v2/security-groups/{securityGroupId}
 	UpdateSecurityGroup(ctx context.Context, req *UpdateSecurityGroupRequestBody, params UpdateSecurityGroupParams) (*SecurityGroup, error)
+	// UpdateVirtualIP implements update-virtual-ip operation.
+	//
+	// Changes the display name. It is not an operation and is accepted at any time unless managed by
+	// another platform service.
+	//
+	// PATCH /api/v2/virtual-ips/{virtualIpId}
+	UpdateVirtualIP(ctx context.Context, req *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (*VirtualIp, error)
 	// UpdateVirtualPrivateCloud implements update-virtual-private-cloud operation.
 	//
 	// Only the name can change. The CIDR is fixed for the network's life, because every subnet and address

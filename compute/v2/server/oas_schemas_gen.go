@@ -1113,6 +1113,33 @@ func (s *BillingQuantity) SetMetered(val OptBillingLineQuantity) {
 	s.Metered = val
 }
 
+// Ref: #/components/schemas/BindVirtualIpRequestBody
+type BindVirtualIpRequestBody struct {
+	NetworkInterfaceID NetworkInterfaceId `json:"network_interface_id"`
+	// Optional optimistic concurrency check against the current `generation`.
+	ExpectedGeneration OptInt64 `json:"expected_generation"`
+}
+
+// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
+func (s *BindVirtualIpRequestBody) GetNetworkInterfaceID() NetworkInterfaceId {
+	return s.NetworkInterfaceID
+}
+
+// GetExpectedGeneration returns the value of ExpectedGeneration.
+func (s *BindVirtualIpRequestBody) GetExpectedGeneration() OptInt64 {
+	return s.ExpectedGeneration
+}
+
+// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
+func (s *BindVirtualIpRequestBody) SetNetworkInterfaceID(val NetworkInterfaceId) {
+	s.NetworkInterfaceID = val
+}
+
+// SetExpectedGeneration sets the value of ExpectedGeneration.
+func (s *BindVirtualIpRequestBody) SetExpectedGeneration(val OptInt64) {
+	s.ExpectedGeneration = val
+}
+
 // Create a boot volume from an image, or use a prepared volume already held by this project. Using an
 // existing volume does not buy it again and always keeps it when the instance is released.
 // Ref: #/components/schemas/BootVolume
@@ -1971,6 +1998,44 @@ func (CreateSecurityGroupRuleRequestBodyIPVersion) AllValues() []CreateSecurityG
 		CreateSecurityGroupRuleRequestBodyIPVersion4,
 		CreateSecurityGroupRuleRequestBodyIPVersion6,
 	}
+}
+
+// Ref: #/components/schemas/CreateVirtualIpRequestBody
+type CreateVirtualIpRequestBody struct {
+	SubnetID SubnetId  `json:"subnet_id"`
+	Name     OptString `json:"name"`
+	// Optional private IPv4 address within the subnet; allocated automatically when omitted.
+	Address OptString `json:"address"`
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *CreateVirtualIpRequestBody) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetName returns the value of Name.
+func (s *CreateVirtualIpRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetAddress returns the value of Address.
+func (s *CreateVirtualIpRequestBody) GetAddress() OptString {
+	return s.Address
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *CreateVirtualIpRequestBody) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateVirtualIpRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetAddress sets the value of Address.
+func (s *CreateVirtualIpRequestBody) SetAddress(val OptString) {
+	s.Address = val
 }
 
 // Ref: #/components/schemas/CreateVirtualPrivateCloudPeeringRequestBody
@@ -9377,6 +9442,51 @@ func (o NilNetworkInterfaceAttachment) Or(d NetworkInterfaceAttachment) NetworkI
 	return d
 }
 
+// NewNilNetworkInterfaceId returns new NilNetworkInterfaceId with value set to v.
+func NewNilNetworkInterfaceId(v NetworkInterfaceId) NilNetworkInterfaceId {
+	return NilNetworkInterfaceId{
+		Value: v,
+	}
+}
+
+// NilNetworkInterfaceId is nullable NetworkInterfaceId.
+type NilNetworkInterfaceId struct {
+	Value NetworkInterfaceId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilNetworkInterfaceId) SetTo(v NetworkInterfaceId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilNetworkInterfaceId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilNetworkInterfaceId) SetToNull() {
+	o.Null = true
+	var v NetworkInterfaceId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilNetworkInterfaceId) Get() (v NetworkInterfaceId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilNetworkInterfaceId) Or(d NetworkInterfaceId) NetworkInterfaceId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilPrivateImageResourceFailureReason returns new NilPrivateImageResourceFailureReason with value set to v.
 func NewNilPrivateImageResourceFailureReason(v PrivateImageResourceFailureReason) NilPrivateImageResourceFailureReason {
 	return NilPrivateImageResourceFailureReason{
@@ -11739,6 +11849,98 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSubnetId returns new OptSubnetId with value set to v.
+func NewOptSubnetId(v SubnetId) OptSubnetId {
+	return OptSubnetId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSubnetId is optional SubnetId.
+type OptSubnetId struct {
+	Value SubnetId
+	Set   bool
+}
+
+// IsSet returns true if OptSubnetId was set.
+func (o OptSubnetId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSubnetId) Reset() {
+	var v SubnetId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSubnetId) SetTo(v SubnetId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSubnetId) Get() (v SubnetId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSubnetId) Or(d SubnetId) SubnetId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUnbindVirtualIpRequestBody returns new OptUnbindVirtualIpRequestBody with value set to v.
+func NewOptUnbindVirtualIpRequestBody(v UnbindVirtualIpRequestBody) OptUnbindVirtualIpRequestBody {
+	return OptUnbindVirtualIpRequestBody{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUnbindVirtualIpRequestBody is optional UnbindVirtualIpRequestBody.
+type OptUnbindVirtualIpRequestBody struct {
+	Value UnbindVirtualIpRequestBody
+	Set   bool
+}
+
+// IsSet returns true if OptUnbindVirtualIpRequestBody was set.
+func (o OptUnbindVirtualIpRequestBody) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUnbindVirtualIpRequestBody) Reset() {
+	var v UnbindVirtualIpRequestBody
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUnbindVirtualIpRequestBody) SetTo(v UnbindVirtualIpRequestBody) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUnbindVirtualIpRequestBody) Get() (v UnbindVirtualIpRequestBody, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUnbindVirtualIpRequestBody) Or(d UnbindVirtualIpRequestBody) UnbindVirtualIpRequestBody {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14473,6 +14675,22 @@ func (s *TrafficUsageListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
+// Ref: #/components/schemas/UnbindVirtualIpRequestBody
+type UnbindVirtualIpRequestBody struct {
+	// Optional optimistic concurrency check against the current `generation`.
+	ExpectedGeneration OptInt64 `json:"expected_generation"`
+}
+
+// GetExpectedGeneration returns the value of ExpectedGeneration.
+func (s *UnbindVirtualIpRequestBody) GetExpectedGeneration() OptInt64 {
+	return s.ExpectedGeneration
+}
+
+// SetExpectedGeneration sets the value of ExpectedGeneration.
+func (s *UnbindVirtualIpRequestBody) SetExpectedGeneration(val OptInt64) {
+	s.ExpectedGeneration = val
+}
+
 // The descriptive fields of an instance, all optional, at least one required.
 // Ref: #/components/schemas/UpdateInstanceRequestBody
 type UpdateInstanceRequestBody struct {
@@ -14623,6 +14841,22 @@ func (s *UpdateSecurityGroupRequestBody) SetDescription(val OptString) {
 	s.Description = val
 }
 
+// The descriptive fields of a virtual IP, all optional, at least one required.
+// Ref: #/components/schemas/UpdateVirtualIpRequestBody
+type UpdateVirtualIpRequestBody struct {
+	Name OptString `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateVirtualIpRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *UpdateVirtualIpRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
 // Ref: #/components/schemas/UpdateVirtualPrivateCloudRequestBody
 type UpdateVirtualPrivateCloudRequestBody struct {
 	Name OptString `json:"name"`
@@ -14699,6 +14933,245 @@ func (s *UpdateVolumeSnapshotRequestBody) GetName() OptString {
 // SetName sets the value of Name.
 func (s *UpdateVolumeSnapshotRequestBody) SetName(val OptString) {
 	s.Name = val
+}
+
+// Ref: #/components/schemas/VirtualIp
+type VirtualIp struct {
+	ID                    VirtualIpId           `json:"id"`
+	RegionID              RegionId              `json:"region_id"`
+	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
+	SubnetID              SubnetId              `json:"subnet_id"`
+	Name                  string                `json:"name"`
+	// Reserved private IPv4 address; null until allocated.
+	Address NilString `json:"address"`
+	// The network interface currently holding this virtual IP; null when unbound.
+	BoundNetworkInterfaceID NilNetworkInterfaceId `json:"bound_network_interface_id"`
+	// Monotonically increasing binding generation incremented on every bind and unbind.
+	Generation int64 `json:"generation"`
+	// Platform service currently managing this virtual IP; absent or null when user-managed.
+	Lease OptNilResourceLease `json:"lease"`
+	// `pending` until created, then `available`. `error` means creation failed; delete it and create
+	// another. `deleting` is shown while deletion runs.
+	Status VirtualIpStatus `json:"status"`
+	// The most recent operation started on the virtual IP; null when none has been recorded.
+	LatestOperation NilLatestOperation `json:"latest_operation"`
+	CreatedAt       time.Time          `json:"created_at"`
+	UpdatedAt       time.Time          `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *VirtualIp) GetID() VirtualIpId {
+	return s.ID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *VirtualIp) GetRegionID() RegionId {
+	return s.RegionID
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *VirtualIp) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *VirtualIp) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetName returns the value of Name.
+func (s *VirtualIp) GetName() string {
+	return s.Name
+}
+
+// GetAddress returns the value of Address.
+func (s *VirtualIp) GetAddress() NilString {
+	return s.Address
+}
+
+// GetBoundNetworkInterfaceID returns the value of BoundNetworkInterfaceID.
+func (s *VirtualIp) GetBoundNetworkInterfaceID() NilNetworkInterfaceId {
+	return s.BoundNetworkInterfaceID
+}
+
+// GetGeneration returns the value of Generation.
+func (s *VirtualIp) GetGeneration() int64 {
+	return s.Generation
+}
+
+// GetLease returns the value of Lease.
+func (s *VirtualIp) GetLease() OptNilResourceLease {
+	return s.Lease
+}
+
+// GetStatus returns the value of Status.
+func (s *VirtualIp) GetStatus() VirtualIpStatus {
+	return s.Status
+}
+
+// GetLatestOperation returns the value of LatestOperation.
+func (s *VirtualIp) GetLatestOperation() NilLatestOperation {
+	return s.LatestOperation
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *VirtualIp) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *VirtualIp) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *VirtualIp) SetID(val VirtualIpId) {
+	s.ID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *VirtualIp) SetRegionID(val RegionId) {
+	s.RegionID = val
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *VirtualIp) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *VirtualIp) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetName sets the value of Name.
+func (s *VirtualIp) SetName(val string) {
+	s.Name = val
+}
+
+// SetAddress sets the value of Address.
+func (s *VirtualIp) SetAddress(val NilString) {
+	s.Address = val
+}
+
+// SetBoundNetworkInterfaceID sets the value of BoundNetworkInterfaceID.
+func (s *VirtualIp) SetBoundNetworkInterfaceID(val NilNetworkInterfaceId) {
+	s.BoundNetworkInterfaceID = val
+}
+
+// SetGeneration sets the value of Generation.
+func (s *VirtualIp) SetGeneration(val int64) {
+	s.Generation = val
+}
+
+// SetLease sets the value of Lease.
+func (s *VirtualIp) SetLease(val OptNilResourceLease) {
+	s.Lease = val
+}
+
+// SetStatus sets the value of Status.
+func (s *VirtualIp) SetStatus(val VirtualIpStatus) {
+	s.Status = val
+}
+
+// SetLatestOperation sets the value of LatestOperation.
+func (s *VirtualIp) SetLatestOperation(val NilLatestOperation) {
+	s.LatestOperation = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *VirtualIp) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *VirtualIp) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type VirtualIpId string
+
+// Ref: #/components/schemas/VirtualIpListResponseBody
+type VirtualIpListResponseBody struct {
+	Items      []VirtualIp      `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *VirtualIpListResponseBody) GetItems() []VirtualIp {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *VirtualIpListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *VirtualIpListResponseBody) SetItems(val []VirtualIp) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *VirtualIpListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// `pending` until created, then `available`. `error` means creation failed; delete it and create
+// another. `deleting` is shown while deletion runs.
+type VirtualIpStatus string
+
+const (
+	VirtualIpStatusPending   VirtualIpStatus = "pending"
+	VirtualIpStatusAvailable VirtualIpStatus = "available"
+	VirtualIpStatusError     VirtualIpStatus = "error"
+	VirtualIpStatusDeleting  VirtualIpStatus = "deleting"
+)
+
+// AllValues returns all VirtualIpStatus values.
+func (VirtualIpStatus) AllValues() []VirtualIpStatus {
+	return []VirtualIpStatus{
+		VirtualIpStatusPending,
+		VirtualIpStatusAvailable,
+		VirtualIpStatusError,
+		VirtualIpStatusDeleting,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s VirtualIpStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case VirtualIpStatusPending:
+		return []byte(s), nil
+	case VirtualIpStatusAvailable:
+		return []byte(s), nil
+	case VirtualIpStatusError:
+		return []byte(s), nil
+	case VirtualIpStatusDeleting:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *VirtualIpStatus) UnmarshalText(data []byte) error {
+	switch VirtualIpStatus(data) {
+	case VirtualIpStatusPending:
+		*s = VirtualIpStatusPending
+		return nil
+	case VirtualIpStatusAvailable:
+		*s = VirtualIpStatusAvailable
+		return nil
+	case VirtualIpStatusError:
+		*s = VirtualIpStatusError
+		return nil
+	case VirtualIpStatusDeleting:
+		*s = VirtualIpStatusDeleting
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/VirtualPrivateCloud
