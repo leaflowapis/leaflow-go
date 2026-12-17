@@ -164,6 +164,20 @@ func encodeCreateElasticIPRequest(
 	return nil
 }
 
+func encodeCreateElasticIPPortForwardingRequest(
+	req *CreateElasticIpPortForwardingRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateInstanceRequest(
 	req *CreateInstanceRequestBody,
 	r *http.Request,
@@ -612,6 +626,20 @@ func encodeUnbindVirtualIPRequest(
 		if req.Set {
 			req.Encode(e)
 		}
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateElasticIPPortForwardingRequest(
+	req *UpdateElasticIpPortForwardingRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
 	}
 	encoded := e.Bytes()
 	ht.SetBody(r, bytes.NewReader(encoded), contentType)

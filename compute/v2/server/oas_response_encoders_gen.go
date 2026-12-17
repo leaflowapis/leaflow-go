@@ -168,6 +168,19 @@ func encodeCreateElasticIPResponse(response *CreateElasticIpResponseBody, w http
 	return nil
 }
 
+func encodeCreateElasticIPPortForwardingResponse(response *ElasticIpPortForwarding, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateInstanceResponse(response *CreateInstanceResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
@@ -450,6 +463,12 @@ func encodeDeleteElasticIPResponse(response *DeleteElasticIpResponseBody, w http
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeDeleteElasticIPPortForwardingResponse(response *DeleteElasticIPPortForwardingNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
@@ -764,6 +783,19 @@ func encodeGetElasticIPResponse(response *ElasticIp, w http.ResponseWriter, span
 }
 
 func encodeGetElasticIPAssociationResponse(response *ElasticIpAssociation, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetElasticIPPortForwardingResponse(response *ElasticIpPortForwarding, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1154,6 +1186,19 @@ func encodeListAvailabilityZonesResponse(response *AvailabilityZoneListResponseB
 }
 
 func encodeListElasticIPAttackIncidentsResponse(response *AttackIncidentListResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeListElasticIPPortForwardingsResponse(response *ElasticIpPortForwardingListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1780,6 +1825,19 @@ func encodeUnbindVirtualIPResponse(response *VirtualIp, w http.ResponseWriter, s
 func encodeUnrescueInstanceResponse(response *Instance, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdateElasticIPPortForwardingResponse(response *ElasticIpPortForwarding, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	response.Encode(e)

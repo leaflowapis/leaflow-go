@@ -49,7 +49,9 @@ func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context
 // IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher
 // limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together
 // with the internet lines already in use in the target's virtual private cloud is refused with 409
-// `INTERNET_LINE_MISMATCH`.
+// `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
+// `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
+// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
 func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req AssociateElasticIpRequestBody, params AssociateElasticIPParams) (r *ElasticIp, _ error) {
@@ -271,6 +273,26 @@ func (UnimplementedHandler) ConfigureLoadBalancerListener(ctx context.Context, r
 //
 // POST /api/v2/elastic-ips
 func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElasticIpRequestBody) (r *CreateElasticIpResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateElasticIPPortForwarding implements create-elastic-ip-port-forwarding operation.
+//
+// Maps an external TCP or UDP port (or contiguous port range) on this elastic IP to a private IPv4
+// address and port (or equal-width range) inside one virtual private cloud.
+//
+// Port forwarding is mutually exclusive with a 1:1 association on the same elastic IP
+// (`409 ELASTIC_IP_ALREADY_ASSOCIATED`) and on the same target private IPv4 address
+// (`409 ELASTIC_IP_PRIVATE_ADDRESS_ASSOCIATED`). All active rules on one elastic IP must target the
+// same virtual private cloud (`409 ELASTIC_IP_PORT_FORWARDING_VPC_MISMATCH`), with non-overlapping
+// external and internal port ranges and at most 50 rules / 100 total mapped ports per elastic IP.
+//
+// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
+// network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
+// for a single-port rule.
+//
+// POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+func (UnimplementedHandler) CreateElasticIPPortForwarding(ctx context.Context, req *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -710,6 +732,16 @@ func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteEl
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteElasticIPPortForwarding implements delete-elastic-ip-port-forwarding operation.
+//
+// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
+// virtual private cloud lock is released and address metering returns to idle.
+//
+// DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (UnimplementedHandler) DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteInstance implements delete-instance operation.
 //
 // Immediately releases the instance. The boot volume is deleted with the instance when its
@@ -1121,6 +1153,15 @@ func (UnimplementedHandler) GetElasticIPAssociation(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// GetElasticIPPortForwarding implements get-elastic-ip-port-forwarding operation.
+//
+// Retrieve an elastic IP port forwarding.
+//
+// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (UnimplementedHandler) GetElasticIPPortForwarding(ctx context.Context, params GetElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetInstance implements get-instance operation.
 //
 // Returns the instance. Use it to poll creation progress.
@@ -1408,6 +1449,16 @@ func (UnimplementedHandler) ListAvailabilityZones(ctx context.Context, params Li
 //
 // GET /api/v2/elastic-ips/{elasticIpId}/attack-incidents
 func (UnimplementedHandler) ListElasticIPAttackIncidents(ctx context.Context, params ListElasticIPAttackIncidentsParams) (r *AttackIncidentListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListElasticIPPortForwardings implements list-elastic-ip-port-forwardings operation.
+//
+// Lists active TCP/UDP port forwarding rules of the elastic IP, or with `-` those across every elastic
+// IP of the project.
+//
+// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+func (UnimplementedHandler) ListElasticIPPortForwardings(ctx context.Context, params ListElasticIPPortForwardingsParams) (r *ElasticIpPortForwardingListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2055,6 +2106,16 @@ func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVi
 //
 // POST /api/v2/instances/{instanceId}:unrescue
 func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (r *Instance, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateElasticIPPortForwarding implements update-elastic-ip-port-forwarding operation.
+//
+// Updates the description of an active port forwarding rule. Ports, protocol, and target are
+// immutable; create a new rule and delete the old one to change them.
+//
+// PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (UnimplementedHandler) UpdateElasticIPPortForwarding(ctx context.Context, req *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

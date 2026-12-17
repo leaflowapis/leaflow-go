@@ -62,7 +62,9 @@ type Invoker interface {
 	// IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher
 	// limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together
 	// with the internet lines already in use in the target's virtual private cloud is refused with 409
-	// `INTERNET_LINE_MISMATCH`.
+	// `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
+	// `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
+	// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:associate
 	AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error)
@@ -254,6 +256,23 @@ type Invoker interface {
 	//
 	// POST /api/v2/elastic-ips
 	CreateElasticIP(ctx context.Context, request *CreateElasticIpRequestBody) (*CreateElasticIpResponseBody, error)
+	// CreateElasticIPPortForwarding invokes create-elastic-ip-port-forwarding operation.
+	//
+	// Maps an external TCP or UDP port (or contiguous port range) on this elastic IP to a private IPv4
+	// address and port (or equal-width range) inside one virtual private cloud.
+	//
+	// Port forwarding is mutually exclusive with a 1:1 association on the same elastic IP
+	// (`409 ELASTIC_IP_ALREADY_ASSOCIATED`) and on the same target private IPv4 address
+	// (`409 ELASTIC_IP_PRIVATE_ADDRESS_ASSOCIATED`). All active rules on one elastic IP must target the
+	// same virtual private cloud (`409 ELASTIC_IP_PORT_FORWARDING_VPC_MISMATCH`), with non-overlapping
+	// external and internal port ranges and at most 50 rules / 100 total mapped ports per elastic IP.
+	//
+	// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
+	// network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
+	// for a single-port rule.
+	//
+	// POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+	CreateElasticIPPortForwarding(ctx context.Context, request *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error)
 	// CreateInstance invokes create-instance operation.
 	//
 	// Creates a Billing Checkout Session, including for metered terms, and returns one `pending` instance
@@ -624,6 +643,13 @@ type Invoker interface {
 	//
 	// DELETE /api/v2/elastic-ips/{elasticIpId}
 	DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (*DeleteElasticIpResponseBody, error)
+	// DeleteElasticIPPortForwarding invokes delete-elastic-ip-port-forwarding operation.
+	//
+	// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
+	// virtual private cloud lock is released and address metering returns to idle.
+	//
+	// DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+	DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error
 	// DeleteInstance invokes delete-instance operation.
 	//
 	// Immediately releases the instance. The boot volume is deleted with the instance when its
@@ -951,6 +977,12 @@ type Invoker interface {
 	//
 	// GET /api/v2/elastic-ips/{elasticIpId}/association
 	GetElasticIPAssociation(ctx context.Context, params GetElasticIPAssociationParams) (*ElasticIpAssociation, error)
+	// GetElasticIPPortForwarding invokes get-elastic-ip-port-forwarding operation.
+	//
+	// Retrieve an elastic IP port forwarding.
+	//
+	// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+	GetElasticIPPortForwarding(ctx context.Context, params GetElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error)
 	// GetInstance invokes get-instance operation.
 	//
 	// Returns the instance. Use it to poll creation progress.
@@ -1151,6 +1183,13 @@ type Invoker interface {
 	//
 	// GET /api/v2/elastic-ips/{elasticIpId}/attack-incidents
 	ListElasticIPAttackIncidents(ctx context.Context, params ListElasticIPAttackIncidentsParams) (*AttackIncidentListResponseBody, error)
+	// ListElasticIPPortForwardings invokes list-elastic-ip-port-forwardings operation.
+	//
+	// Lists active TCP/UDP port forwarding rules of the elastic IP, or with `-` those across every elastic
+	// IP of the project.
+	//
+	// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+	ListElasticIPPortForwardings(ctx context.Context, params ListElasticIPPortForwardingsParams) (*ElasticIpPortForwardingListResponseBody, error)
 	// ListElasticIPTrafficUsage invokes list-elastic-ip-traffic-usage operation.
 	//
 	// The bytes and packets the elastic IP's address sent to the internet while the elastic IP held it,
@@ -1654,6 +1693,13 @@ type Invoker interface {
 	//
 	// POST /api/v2/instances/{instanceId}:unrescue
 	UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (*Instance, error)
+	// UpdateElasticIPPortForwarding invokes update-elastic-ip-port-forwarding operation.
+	//
+	// Updates the description of an active port forwarding rule. Ports, protocol, and target are
+	// immutable; create a new rule and delete the old one to change them.
+	//
+	// PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+	UpdateElasticIPPortForwarding(ctx context.Context, request *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error)
 	// UpdateInstance invokes update-instance operation.
 	//
 	// Changes the descriptive fields `name`, `labels` and `description`; all are optional and at least one
@@ -1969,7 +2015,9 @@ func (c *Client) sendAcceptVirtualPrivateCloudPeering(ctx context.Context, param
 // IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher
 // limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together
 // with the internet lines already in use in the target's virtual private cloud is refused with 409
-// `INTERNET_LINE_MISMATCH`.
+// `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
+// `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
+// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
 func (c *Client) AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error) {
@@ -3705,6 +3753,164 @@ func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElastic
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateElasticIPResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateElasticIPPortForwarding invokes create-elastic-ip-port-forwarding operation.
+//
+// Maps an external TCP or UDP port (or contiguous port range) on this elastic IP to a private IPv4
+// address and port (or equal-width range) inside one virtual private cloud.
+//
+// Port forwarding is mutually exclusive with a 1:1 association on the same elastic IP
+// (`409 ELASTIC_IP_ALREADY_ASSOCIATED`) and on the same target private IPv4 address
+// (`409 ELASTIC_IP_PRIVATE_ADDRESS_ASSOCIATED`). All active rules on one elastic IP must target the
+// same virtual private cloud (`409 ELASTIC_IP_PORT_FORWARDING_VPC_MISMATCH`), with non-overlapping
+// external and internal port ranges and at most 50 rules / 100 total mapped ports per elastic IP.
+//
+// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
+// network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
+// for a single-port rule.
+//
+// POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+func (c *Client) CreateElasticIPPortForwarding(ctx context.Context, request *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error) {
+	res, err := c.sendCreateElasticIPPortForwarding(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateElasticIPPortForwarding(ctx context.Context, request *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (res *ElasticIpPortForwarding, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("create-elastic-ip-port-forwarding"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v2/elastic-ips/{elasticIpId}/port-forwardings"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateElasticIPPortForwardingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v2/elastic-ips/"
+	{
+		// Encode "elasticIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "elasticIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ElasticIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/port-forwardings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateElasticIPPortForwardingRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, CreateElasticIPPortForwardingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateElasticIPPortForwardingResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6888,6 +7094,163 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 
 	stage = "DecodeResponse"
 	result, err := decodeDeleteElasticIPResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteElasticIPPortForwarding invokes delete-elastic-ip-port-forwarding operation.
+//
+// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
+// virtual private cloud lock is released and address metering returns to idle.
+//
+// DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (c *Client) DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error {
+	_, err := c.sendDeleteElasticIPPortForwarding(ctx, params)
+	return err
+}
+
+func (c *Client) sendDeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) (res *DeleteElasticIPPortForwardingNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("delete-elastic-ip-port-forwarding"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteElasticIPPortForwardingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v2/elastic-ips/"
+	{
+		// Encode "elasticIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "elasticIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ElasticIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/port-forwardings/"
+	{
+		// Encode "portForwardingId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "portForwardingId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.PortForwardingId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, DeleteElasticIPPortForwardingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteElasticIPPortForwardingResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -11032,6 +11395,162 @@ func (c *Client) sendGetElasticIPAssociation(ctx context.Context, params GetElas
 
 	stage = "DecodeResponse"
 	result, err := decodeGetElasticIPAssociationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetElasticIPPortForwarding invokes get-elastic-ip-port-forwarding operation.
+//
+// Retrieve an elastic IP port forwarding.
+//
+// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (c *Client) GetElasticIPPortForwarding(ctx context.Context, params GetElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error) {
+	res, err := c.sendGetElasticIPPortForwarding(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetElasticIPPortForwarding(ctx context.Context, params GetElasticIPPortForwardingParams) (res *ElasticIpPortForwarding, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("get-elastic-ip-port-forwarding"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetElasticIPPortForwardingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v2/elastic-ips/"
+	{
+		// Encode "elasticIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "elasticIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ElasticIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/port-forwardings/"
+	{
+		// Encode "portForwardingId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "portForwardingId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.PortForwardingId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, GetElasticIPPortForwardingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetElasticIPPortForwardingResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15535,6 +16054,237 @@ func (c *Client) sendListElasticIPAttackIncidents(ctx context.Context, params Li
 
 	stage = "DecodeResponse"
 	result, err := decodeListElasticIPAttackIncidentsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListElasticIPPortForwardings invokes list-elastic-ip-port-forwardings operation.
+//
+// Lists active TCP/UDP port forwarding rules of the elastic IP, or with `-` those across every elastic
+// IP of the project.
+//
+// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings
+func (c *Client) ListElasticIPPortForwardings(ctx context.Context, params ListElasticIPPortForwardingsParams) (*ElasticIpPortForwardingListResponseBody, error) {
+	res, err := c.sendListElasticIPPortForwardings(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListElasticIPPortForwardings(ctx context.Context, params ListElasticIPPortForwardingsParams) (res *ElasticIpPortForwardingListResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-elastic-ip-port-forwardings"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v2/elastic-ips/{elasticIpId}/port-forwardings"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListElasticIPPortForwardingsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v2/elastic-ips/"
+	{
+		// Encode "elasticIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "elasticIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ElasticIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/port-forwardings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "virtual_private_cloud_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "virtual_private_cloud_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.VirtualPrivateCloudID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "network_interface_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "network_interface_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.NetworkInterfaceID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "protocol" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "protocol",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Protocol.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, ListElasticIPPortForwardingsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListElasticIPPortForwardingsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -24017,6 +24767,175 @@ func (c *Client) sendUnrescueInstance(ctx context.Context, params UnrescueInstan
 
 	stage = "DecodeResponse"
 	result, err := decodeUnrescueInstanceResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateElasticIPPortForwarding invokes update-elastic-ip-port-forwarding operation.
+//
+// Updates the description of an active port forwarding rule. Ports, protocol, and target are
+// immutable; create a new rule and delete the old one to change them.
+//
+// PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
+func (c *Client) UpdateElasticIPPortForwarding(ctx context.Context, request *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error) {
+	res, err := c.sendUpdateElasticIPPortForwarding(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateElasticIPPortForwarding(ctx context.Context, request *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (res *ElasticIpPortForwarding, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-elastic-ip-port-forwarding"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateElasticIPPortForwardingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v2/elastic-ips/"
+	{
+		// Encode "elasticIpId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "elasticIpId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ElasticIpId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/port-forwardings/"
+	{
+		// Encode "portForwardingId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "portForwardingId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.PortForwardingId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateElasticIPPortForwardingRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ScopedTokenAuth"
+			switch err := c.securityScopedTokenAuth(ctx, UpdateElasticIPPortForwardingOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ScopedTokenAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateElasticIPPortForwardingResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

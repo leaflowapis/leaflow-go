@@ -1370,6 +1370,107 @@ func (s *ConsoleResponseBody) SetConsoleURL(val string) {
 	s.ConsoleURL = val
 }
 
+// Specification for one TCP/UDP port forwarding rule. Supply exactly one of `instance_id` or
+// `network_interface_address_id`.
+// Ref: #/components/schemas/CreateElasticIpPortForwardingRequestBody
+type CreateElasticIpPortForwardingRequestBody struct {
+	Protocol        ElasticIpPortForwardingProtocol `json:"protocol"`
+	ExternalPortMin int64                           `json:"external_port_min"`
+	// Inclusive end of the external port range. Defaults to `external_port_min` when omitted.
+	ExternalPortMax OptInt64 `json:"external_port_max"`
+	InternalPortMin int64    `json:"internal_port_min"`
+	// Inclusive end of the internal port range. Defaults to `internal_port_min` when omitted. Must have
+	// the same width as the external range.
+	InternalPortMax OptInt64 `json:"internal_port_max"`
+	// Target instance; resolves to the primary private IPv4 address of its primary network interface.
+	// Mutually exclusive with `network_interface_address_id`.
+	InstanceID OptInstanceId `json:"instance_id"`
+	// Target private IPv4 address of a network interface in this project and region. Mutually exclusive
+	// with `instance_id`.
+	NetworkInterfaceAddressID OptNetworkInterfaceAddressId `json:"network_interface_address_id"`
+	Description               OptString                    `json:"description"`
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *CreateElasticIpPortForwardingRequestBody) GetProtocol() ElasticIpPortForwardingProtocol {
+	return s.Protocol
+}
+
+// GetExternalPortMin returns the value of ExternalPortMin.
+func (s *CreateElasticIpPortForwardingRequestBody) GetExternalPortMin() int64 {
+	return s.ExternalPortMin
+}
+
+// GetExternalPortMax returns the value of ExternalPortMax.
+func (s *CreateElasticIpPortForwardingRequestBody) GetExternalPortMax() OptInt64 {
+	return s.ExternalPortMax
+}
+
+// GetInternalPortMin returns the value of InternalPortMin.
+func (s *CreateElasticIpPortForwardingRequestBody) GetInternalPortMin() int64 {
+	return s.InternalPortMin
+}
+
+// GetInternalPortMax returns the value of InternalPortMax.
+func (s *CreateElasticIpPortForwardingRequestBody) GetInternalPortMax() OptInt64 {
+	return s.InternalPortMax
+}
+
+// GetInstanceID returns the value of InstanceID.
+func (s *CreateElasticIpPortForwardingRequestBody) GetInstanceID() OptInstanceId {
+	return s.InstanceID
+}
+
+// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
+func (s *CreateElasticIpPortForwardingRequestBody) GetNetworkInterfaceAddressID() OptNetworkInterfaceAddressId {
+	return s.NetworkInterfaceAddressID
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateElasticIpPortForwardingRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *CreateElasticIpPortForwardingRequestBody) SetProtocol(val ElasticIpPortForwardingProtocol) {
+	s.Protocol = val
+}
+
+// SetExternalPortMin sets the value of ExternalPortMin.
+func (s *CreateElasticIpPortForwardingRequestBody) SetExternalPortMin(val int64) {
+	s.ExternalPortMin = val
+}
+
+// SetExternalPortMax sets the value of ExternalPortMax.
+func (s *CreateElasticIpPortForwardingRequestBody) SetExternalPortMax(val OptInt64) {
+	s.ExternalPortMax = val
+}
+
+// SetInternalPortMin sets the value of InternalPortMin.
+func (s *CreateElasticIpPortForwardingRequestBody) SetInternalPortMin(val int64) {
+	s.InternalPortMin = val
+}
+
+// SetInternalPortMax sets the value of InternalPortMax.
+func (s *CreateElasticIpPortForwardingRequestBody) SetInternalPortMax(val OptInt64) {
+	s.InternalPortMax = val
+}
+
+// SetInstanceID sets the value of InstanceID.
+func (s *CreateElasticIpPortForwardingRequestBody) SetInstanceID(val OptInstanceId) {
+	s.InstanceID = val
+}
+
+// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
+func (s *CreateElasticIpPortForwardingRequestBody) SetNetworkInterfaceAddressID(val OptNetworkInterfaceAddressId) {
+	s.NetworkInterfaceAddressID = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateElasticIpPortForwardingRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
 // Ref: #/components/schemas/CreateElasticIpRequestBody
 type CreateElasticIpRequestBody struct {
 	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
@@ -2942,6 +3043,9 @@ func (s *CreateVolumeSnapshotResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
+// DeleteElasticIPPortForwardingNoContent is response for DeleteElasticIPPortForwarding operation.
+type DeleteElasticIPPortForwardingNoContent struct{}
+
 // The elastic IP as it is when the release is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeleteElasticIpResponseBody
@@ -3239,6 +3343,11 @@ type ElasticIp struct {
 	LatestOperation NilLatestOperation `json:"latest_operation"`
 	// The active attack or blackhole mitigation affecting this address; null when no attack is active.
 	ActiveAttack NilActiveAttackSummary `json:"active_attack"`
+	// Number of active port forwarding rules configured on this elastic IP.
+	PortForwardingCount OptInt64 `json:"port_forwarding_count"`
+	// Virtual private cloud locked by active port forwarding rules on this elastic IP; null when no port
+	// forwarding rule is active.
+	PortForwardingVirtualPrivateCloudID OptNilVirtualPrivateCloudId `json:"port_forwarding_virtual_private_cloud_id"`
 }
 
 // GetInternetChargeType returns the value of InternetChargeType.
@@ -3356,6 +3465,16 @@ func (s *ElasticIp) GetActiveAttack() NilActiveAttackSummary {
 	return s.ActiveAttack
 }
 
+// GetPortForwardingCount returns the value of PortForwardingCount.
+func (s *ElasticIp) GetPortForwardingCount() OptInt64 {
+	return s.PortForwardingCount
+}
+
+// GetPortForwardingVirtualPrivateCloudID returns the value of PortForwardingVirtualPrivateCloudID.
+func (s *ElasticIp) GetPortForwardingVirtualPrivateCloudID() OptNilVirtualPrivateCloudId {
+	return s.PortForwardingVirtualPrivateCloudID
+}
+
 // SetInternetChargeType sets the value of InternetChargeType.
 func (s *ElasticIp) SetInternetChargeType(val InternetChargeType) {
 	s.InternetChargeType = val
@@ -3469,6 +3588,16 @@ func (s *ElasticIp) SetLatestOperation(val NilLatestOperation) {
 // SetActiveAttack sets the value of ActiveAttack.
 func (s *ElasticIp) SetActiveAttack(val NilActiveAttackSummary) {
 	s.ActiveAttack = val
+}
+
+// SetPortForwardingCount sets the value of PortForwardingCount.
+func (s *ElasticIp) SetPortForwardingCount(val OptInt64) {
+	s.PortForwardingCount = val
+}
+
+// SetPortForwardingVirtualPrivateCloudID sets the value of PortForwardingVirtualPrivateCloudID.
+func (s *ElasticIp) SetPortForwardingVirtualPrivateCloudID(val OptNilVirtualPrivateCloudId) {
+	s.PortForwardingVirtualPrivateCloudID = val
 }
 
 type ElasticIpAccessState string
@@ -3808,6 +3937,8 @@ func (s *ElasticIpFailureReason) UnmarshalText(data []byte) error {
 
 type ElasticIpId string
 
+type ElasticIpIdOrWildcard string
+
 // Ref: #/components/schemas/ElasticIpListResponseBody
 type ElasticIpListResponseBody struct {
 	Items      []ElasticIp      `json:"items"`
@@ -3832,6 +3963,323 @@ func (s *ElasticIpListResponseBody) SetItems(val []ElasticIp) {
 // SetPagination sets the value of Pagination.
 func (s *ElasticIpListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
+}
+
+// Ref: #/components/schemas/ElasticIpPortForwarding
+type ElasticIpPortForwarding struct {
+	ID                        ElasticIpPortForwardingId       `json:"id"`
+	ElasticIPID               ElasticIpId                     `json:"elastic_ip_id"`
+	VirtualPrivateCloudID     VirtualPrivateCloudId           `json:"virtual_private_cloud_id"`
+	NetworkInterfaceID        NetworkInterfaceId              `json:"network_interface_id"`
+	NetworkInterfaceAddressID NetworkInterfaceAddressId       `json:"network_interface_address_id"`
+	PublicAddress             Ipv4HostAddress                 `json:"public_address"`
+	PrivateAddress            Ipv4HostAddress                 `json:"private_address"`
+	Protocol                  ElasticIpPortForwardingProtocol `json:"protocol"`
+	ExternalPortMin           int64                           `json:"external_port_min"`
+	ExternalPortMax           int64                           `json:"external_port_max"`
+	InternalPortMin           int64                           `json:"internal_port_min"`
+	InternalPortMax           int64                           `json:"internal_port_max"`
+	Description               string                          `json:"description"`
+	State                     ElasticIpPortForwardingState    `json:"state"`
+	ActivatedAt               NilDateTime                     `json:"activated_at"`
+	CreatedAt                 time.Time                       `json:"created_at"`
+	UpdatedAt                 time.Time                       `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *ElasticIpPortForwarding) GetID() ElasticIpPortForwardingId {
+	return s.ID
+}
+
+// GetElasticIPID returns the value of ElasticIPID.
+func (s *ElasticIpPortForwarding) GetElasticIPID() ElasticIpId {
+	return s.ElasticIPID
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *ElasticIpPortForwarding) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
+func (s *ElasticIpPortForwarding) GetNetworkInterfaceID() NetworkInterfaceId {
+	return s.NetworkInterfaceID
+}
+
+// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
+func (s *ElasticIpPortForwarding) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
+	return s.NetworkInterfaceAddressID
+}
+
+// GetPublicAddress returns the value of PublicAddress.
+func (s *ElasticIpPortForwarding) GetPublicAddress() Ipv4HostAddress {
+	return s.PublicAddress
+}
+
+// GetPrivateAddress returns the value of PrivateAddress.
+func (s *ElasticIpPortForwarding) GetPrivateAddress() Ipv4HostAddress {
+	return s.PrivateAddress
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *ElasticIpPortForwarding) GetProtocol() ElasticIpPortForwardingProtocol {
+	return s.Protocol
+}
+
+// GetExternalPortMin returns the value of ExternalPortMin.
+func (s *ElasticIpPortForwarding) GetExternalPortMin() int64 {
+	return s.ExternalPortMin
+}
+
+// GetExternalPortMax returns the value of ExternalPortMax.
+func (s *ElasticIpPortForwarding) GetExternalPortMax() int64 {
+	return s.ExternalPortMax
+}
+
+// GetInternalPortMin returns the value of InternalPortMin.
+func (s *ElasticIpPortForwarding) GetInternalPortMin() int64 {
+	return s.InternalPortMin
+}
+
+// GetInternalPortMax returns the value of InternalPortMax.
+func (s *ElasticIpPortForwarding) GetInternalPortMax() int64 {
+	return s.InternalPortMax
+}
+
+// GetDescription returns the value of Description.
+func (s *ElasticIpPortForwarding) GetDescription() string {
+	return s.Description
+}
+
+// GetState returns the value of State.
+func (s *ElasticIpPortForwarding) GetState() ElasticIpPortForwardingState {
+	return s.State
+}
+
+// GetActivatedAt returns the value of ActivatedAt.
+func (s *ElasticIpPortForwarding) GetActivatedAt() NilDateTime {
+	return s.ActivatedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ElasticIpPortForwarding) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *ElasticIpPortForwarding) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ElasticIpPortForwarding) SetID(val ElasticIpPortForwardingId) {
+	s.ID = val
+}
+
+// SetElasticIPID sets the value of ElasticIPID.
+func (s *ElasticIpPortForwarding) SetElasticIPID(val ElasticIpId) {
+	s.ElasticIPID = val
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *ElasticIpPortForwarding) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
+func (s *ElasticIpPortForwarding) SetNetworkInterfaceID(val NetworkInterfaceId) {
+	s.NetworkInterfaceID = val
+}
+
+// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
+func (s *ElasticIpPortForwarding) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
+	s.NetworkInterfaceAddressID = val
+}
+
+// SetPublicAddress sets the value of PublicAddress.
+func (s *ElasticIpPortForwarding) SetPublicAddress(val Ipv4HostAddress) {
+	s.PublicAddress = val
+}
+
+// SetPrivateAddress sets the value of PrivateAddress.
+func (s *ElasticIpPortForwarding) SetPrivateAddress(val Ipv4HostAddress) {
+	s.PrivateAddress = val
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *ElasticIpPortForwarding) SetProtocol(val ElasticIpPortForwardingProtocol) {
+	s.Protocol = val
+}
+
+// SetExternalPortMin sets the value of ExternalPortMin.
+func (s *ElasticIpPortForwarding) SetExternalPortMin(val int64) {
+	s.ExternalPortMin = val
+}
+
+// SetExternalPortMax sets the value of ExternalPortMax.
+func (s *ElasticIpPortForwarding) SetExternalPortMax(val int64) {
+	s.ExternalPortMax = val
+}
+
+// SetInternalPortMin sets the value of InternalPortMin.
+func (s *ElasticIpPortForwarding) SetInternalPortMin(val int64) {
+	s.InternalPortMin = val
+}
+
+// SetInternalPortMax sets the value of InternalPortMax.
+func (s *ElasticIpPortForwarding) SetInternalPortMax(val int64) {
+	s.InternalPortMax = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ElasticIpPortForwarding) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetState sets the value of State.
+func (s *ElasticIpPortForwarding) SetState(val ElasticIpPortForwardingState) {
+	s.State = val
+}
+
+// SetActivatedAt sets the value of ActivatedAt.
+func (s *ElasticIpPortForwarding) SetActivatedAt(val NilDateTime) {
+	s.ActivatedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ElasticIpPortForwarding) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *ElasticIpPortForwarding) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type ElasticIpPortForwardingId string
+
+// Ref: #/components/schemas/ElasticIpPortForwardingListResponseBody
+type ElasticIpPortForwardingListResponseBody struct {
+	Items      []ElasticIpPortForwarding `json:"items"`
+	Pagination OffsetPagination          `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *ElasticIpPortForwardingListResponseBody) GetItems() []ElasticIpPortForwarding {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *ElasticIpPortForwardingListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *ElasticIpPortForwardingListResponseBody) SetItems(val []ElasticIpPortForwarding) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *ElasticIpPortForwardingListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Ref: #/components/schemas/ElasticIpPortForwardingProtocol
+type ElasticIpPortForwardingProtocol string
+
+const (
+	ElasticIpPortForwardingProtocolTCP ElasticIpPortForwardingProtocol = "tcp"
+	ElasticIpPortForwardingProtocolUDP ElasticIpPortForwardingProtocol = "udp"
+)
+
+// AllValues returns all ElasticIpPortForwardingProtocol values.
+func (ElasticIpPortForwardingProtocol) AllValues() []ElasticIpPortForwardingProtocol {
+	return []ElasticIpPortForwardingProtocol{
+		ElasticIpPortForwardingProtocolTCP,
+		ElasticIpPortForwardingProtocolUDP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElasticIpPortForwardingProtocol) MarshalText() ([]byte, error) {
+	switch s {
+	case ElasticIpPortForwardingProtocolTCP:
+		return []byte(s), nil
+	case ElasticIpPortForwardingProtocolUDP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElasticIpPortForwardingProtocol) UnmarshalText(data []byte) error {
+	switch ElasticIpPortForwardingProtocol(data) {
+	case ElasticIpPortForwardingProtocolTCP:
+		*s = ElasticIpPortForwardingProtocolTCP
+		return nil
+	case ElasticIpPortForwardingProtocolUDP:
+		*s = ElasticIpPortForwardingProtocolUDP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ElasticIpPortForwardingState
+type ElasticIpPortForwardingState string
+
+const (
+	ElasticIpPortForwardingStatePending  ElasticIpPortForwardingState = "pending"
+	ElasticIpPortForwardingStateActive   ElasticIpPortForwardingState = "active"
+	ElasticIpPortForwardingStateDeleting ElasticIpPortForwardingState = "deleting"
+	ElasticIpPortForwardingStateReleased ElasticIpPortForwardingState = "released"
+)
+
+// AllValues returns all ElasticIpPortForwardingState values.
+func (ElasticIpPortForwardingState) AllValues() []ElasticIpPortForwardingState {
+	return []ElasticIpPortForwardingState{
+		ElasticIpPortForwardingStatePending,
+		ElasticIpPortForwardingStateActive,
+		ElasticIpPortForwardingStateDeleting,
+		ElasticIpPortForwardingStateReleased,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElasticIpPortForwardingState) MarshalText() ([]byte, error) {
+	switch s {
+	case ElasticIpPortForwardingStatePending:
+		return []byte(s), nil
+	case ElasticIpPortForwardingStateActive:
+		return []byte(s), nil
+	case ElasticIpPortForwardingStateDeleting:
+		return []byte(s), nil
+	case ElasticIpPortForwardingStateReleased:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElasticIpPortForwardingState) UnmarshalText(data []byte) error {
+	switch ElasticIpPortForwardingState(data) {
+	case ElasticIpPortForwardingStatePending:
+		*s = ElasticIpPortForwardingStatePending
+		return nil
+	case ElasticIpPortForwardingStateActive:
+		*s = ElasticIpPortForwardingStateActive
+		return nil
+	case ElasticIpPortForwardingStateDeleting:
+		*s = ElasticIpPortForwardingStateDeleting
+		return nil
+	case ElasticIpPortForwardingStateReleased:
+		*s = ElasticIpPortForwardingStateReleased
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A resource a release set releases.
@@ -13229,6 +13677,52 @@ func (o OptElasticIpId) Or(d ElasticIpId) ElasticIpId {
 	return d
 }
 
+// NewOptElasticIpPortForwardingProtocol returns new OptElasticIpPortForwardingProtocol with value set to v.
+func NewOptElasticIpPortForwardingProtocol(v ElasticIpPortForwardingProtocol) OptElasticIpPortForwardingProtocol {
+	return OptElasticIpPortForwardingProtocol{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptElasticIpPortForwardingProtocol is optional ElasticIpPortForwardingProtocol.
+type OptElasticIpPortForwardingProtocol struct {
+	Value ElasticIpPortForwardingProtocol
+	Set   bool
+}
+
+// IsSet returns true if OptElasticIpPortForwardingProtocol was set.
+func (o OptElasticIpPortForwardingProtocol) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptElasticIpPortForwardingProtocol) Reset() {
+	var v ElasticIpPortForwardingProtocol
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptElasticIpPortForwardingProtocol) SetTo(v ElasticIpPortForwardingProtocol) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptElasticIpPortForwardingProtocol) Get() (v ElasticIpPortForwardingProtocol, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptElasticIpPortForwardingProtocol) Or(d ElasticIpPortForwardingProtocol) ElasticIpPortForwardingProtocol {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -14149,6 +14643,98 @@ func (o OptLoadBalancerType) Or(d LoadBalancerType) LoadBalancerType {
 	return d
 }
 
+// NewOptNetworkInterfaceAddressId returns new OptNetworkInterfaceAddressId with value set to v.
+func NewOptNetworkInterfaceAddressId(v NetworkInterfaceAddressId) OptNetworkInterfaceAddressId {
+	return OptNetworkInterfaceAddressId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNetworkInterfaceAddressId is optional NetworkInterfaceAddressId.
+type OptNetworkInterfaceAddressId struct {
+	Value NetworkInterfaceAddressId
+	Set   bool
+}
+
+// IsSet returns true if OptNetworkInterfaceAddressId was set.
+func (o OptNetworkInterfaceAddressId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNetworkInterfaceAddressId) Reset() {
+	var v NetworkInterfaceAddressId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNetworkInterfaceAddressId) SetTo(v NetworkInterfaceAddressId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNetworkInterfaceAddressId) Get() (v NetworkInterfaceAddressId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNetworkInterfaceAddressId) Or(d NetworkInterfaceAddressId) NetworkInterfaceAddressId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNetworkInterfaceId returns new OptNetworkInterfaceId with value set to v.
+func NewOptNetworkInterfaceId(v NetworkInterfaceId) OptNetworkInterfaceId {
+	return OptNetworkInterfaceId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNetworkInterfaceId is optional NetworkInterfaceId.
+type OptNetworkInterfaceId struct {
+	Value NetworkInterfaceId
+	Set   bool
+}
+
+// IsSet returns true if OptNetworkInterfaceId was set.
+func (o OptNetworkInterfaceId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNetworkInterfaceId) Reset() {
+	var v NetworkInterfaceId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNetworkInterfaceId) SetTo(v NetworkInterfaceId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNetworkInterfaceId) Get() (v NetworkInterfaceId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNetworkInterfaceId) Or(d NetworkInterfaceId) NetworkInterfaceId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNewBootVolumeOnInstanceRelease returns new OptNewBootVolumeOnInstanceRelease with value set to v.
 func NewOptNewBootVolumeOnInstanceRelease(v NewBootVolumeOnInstanceRelease) OptNewBootVolumeOnInstanceRelease {
 	return OptNewBootVolumeOnInstanceRelease{
@@ -14553,6 +15139,74 @@ func (o OptNilResourceLease) Get() (v ResourceLease, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilResourceLease) Or(d ResourceLease) ResourceLease {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilVirtualPrivateCloudId returns new OptNilVirtualPrivateCloudId with value set to v.
+func NewOptNilVirtualPrivateCloudId(v VirtualPrivateCloudId) OptNilVirtualPrivateCloudId {
+	return OptNilVirtualPrivateCloudId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilVirtualPrivateCloudId is optional nullable VirtualPrivateCloudId.
+type OptNilVirtualPrivateCloudId struct {
+	Value VirtualPrivateCloudId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilVirtualPrivateCloudId was set.
+func (o OptNilVirtualPrivateCloudId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilVirtualPrivateCloudId) Reset() {
+	var v VirtualPrivateCloudId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilVirtualPrivateCloudId) SetTo(v VirtualPrivateCloudId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilVirtualPrivateCloudId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilVirtualPrivateCloudId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v VirtualPrivateCloudId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilVirtualPrivateCloudId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilVirtualPrivateCloudId) Get() (v VirtualPrivateCloudId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilVirtualPrivateCloudId) Or(d VirtualPrivateCloudId) VirtualPrivateCloudId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -17635,6 +18289,21 @@ func (s *UnbindVirtualIpRequestBody) GetExpectedGeneration() OptInt64 {
 // SetExpectedGeneration sets the value of ExpectedGeneration.
 func (s *UnbindVirtualIpRequestBody) SetExpectedGeneration(val OptInt64) {
 	s.ExpectedGeneration = val
+}
+
+// Ref: #/components/schemas/UpdateElasticIpPortForwardingRequestBody
+type UpdateElasticIpPortForwardingRequestBody struct {
+	Description string `json:"description"`
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateElasticIpPortForwardingRequestBody) GetDescription() string {
+	return s.Description
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateElasticIpPortForwardingRequestBody) SetDescription(val string) {
+	s.Description = val
 }
 
 // The descriptive fields of an instance, all optional, at least one required.
