@@ -18,8 +18,9 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
-	"^[0-9]+$":             ogenregex.MustCompile("^[0-9]+$"),
-	"^[0-9]+([.][0-9]+)?$": ogenregex.MustCompile("^[0-9]+([.][0-9]+)?$"),
+	"^(0|[1-9]\\d*)(\\.\\d{1,6})?$": ogenregex.MustCompile("^(0|[1-9]\\d*)(\\.\\d{1,6})?$"),
+	"^[0-9]+$":                      ogenregex.MustCompile("^[0-9]+$"),
+	"^[0-9]+([.][0-9]+)?$":          ogenregex.MustCompile("^[0-9]+([.][0-9]+)?$"),
 }
 var (
 	// Allocate option closure once.

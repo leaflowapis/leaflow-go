@@ -5282,6 +5282,71 @@ func decodeLookupModelParams(args [0]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
+// ResetAPIKeyBudgetParams is parameters of reset-api-key-budget operation.
+type ResetAPIKeyBudgetParams struct {
+	KeyId uuid.UUID
+}
+
+func unpackResetAPIKeyBudgetParams(packed middleware.Parameters) (params ResetAPIKeyBudgetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "keyId",
+			In:   "path",
+		}
+		params.KeyId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeResetAPIKeyBudgetParams(args [1]string, argsEscaped bool, r *http.Request) (params ResetAPIKeyBudgetParams, _ error) {
+	// Decode path: keyId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "keyId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.KeyId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RevokeAPIKeyParams is parameters of revoke-api-key operation.
 type RevokeAPIKeyParams struct {
 	KeyId uuid.UUID
@@ -5496,6 +5561,71 @@ func unpackUpdateAPIKeyParams(packed middleware.Parameters) (params UpdateAPIKey
 }
 
 func decodeUpdateAPIKeyParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateAPIKeyParams, _ error) {
+	// Decode path: keyId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "keyId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.KeyId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "keyId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateAPIKeyBudgetParams is parameters of update-api-key-budget operation.
+type UpdateAPIKeyBudgetParams struct {
+	KeyId uuid.UUID
+}
+
+func unpackUpdateAPIKeyBudgetParams(packed middleware.Parameters) (params UpdateAPIKeyBudgetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "keyId",
+			In:   "path",
+		}
+		params.KeyId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateAPIKeyBudgetParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateAPIKeyBudgetParams, _ error) {
 	// Decode path: keyId.
 	if err := func() error {
 		param := args[0]

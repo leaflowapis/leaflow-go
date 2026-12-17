@@ -82,9 +82,11 @@ var operationRolesBearerAuth = map[string][]string{
 	ListUsageBySourceOperation:         []string{},
 	ListUsageBySourceTimelineOperation: []string{},
 	LookupModelOperation:               []string{},
+	ResetAPIKeyBudgetOperation:         []string{},
 	RevokeAPIKeyOperation:              []string{},
 	StreamGenerateContentOperation:     []string{},
 	UpdateAPIKeyOperation:              []string{},
+	UpdateAPIKeyBudgetOperation:        []string{},
 }
 
 // GetRolesForBearerAuth returns the required roles for the given operation.

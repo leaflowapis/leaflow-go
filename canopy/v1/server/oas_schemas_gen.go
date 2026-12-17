@@ -12,6 +12,141 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+// Active spending budget policy and live spend snapshot for an API key.
+// Ref: #/components/schemas/APIKeyBudget
+type APIKeyBudget struct {
+	// Three-letter ISO 4217 currency code in which the budget limits and spend amounts are denominated.
+	Currency string `json:"currency"`
+	// True when the key's budget currency no longer matches the project's current billing currency. While
+	// true, billable inference with this key is rejected until the budget is reconfigured via
+	// `update-api-key-budget`.
+	CurrencyMismatch bool `json:"currency_mismatch"`
+	// IANA timezone name used for daily and monthly reset boundaries.
+	Timezone string               `json:"timezone"`
+	Daily    APIKeyPeriodicBudget `json:"daily"`
+	Monthly  APIKeyPeriodicBudget `json:"monthly"`
+	Total    APIKeyTotalBudget    `json:"total"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *APIKeyBudget) GetCurrency() string {
+	return s.Currency
+}
+
+// GetCurrencyMismatch returns the value of CurrencyMismatch.
+func (s *APIKeyBudget) GetCurrencyMismatch() bool {
+	return s.CurrencyMismatch
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *APIKeyBudget) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetDaily returns the value of Daily.
+func (s *APIKeyBudget) GetDaily() APIKeyPeriodicBudget {
+	return s.Daily
+}
+
+// GetMonthly returns the value of Monthly.
+func (s *APIKeyBudget) GetMonthly() APIKeyPeriodicBudget {
+	return s.Monthly
+}
+
+// GetTotal returns the value of Total.
+func (s *APIKeyBudget) GetTotal() APIKeyTotalBudget {
+	return s.Total
+}
+
+// SetCurrency sets the value of Currency.
+func (s *APIKeyBudget) SetCurrency(val string) {
+	s.Currency = val
+}
+
+// SetCurrencyMismatch sets the value of CurrencyMismatch.
+func (s *APIKeyBudget) SetCurrencyMismatch(val bool) {
+	s.CurrencyMismatch = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *APIKeyBudget) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetDaily sets the value of Daily.
+func (s *APIKeyBudget) SetDaily(val APIKeyPeriodicBudget) {
+	s.Daily = val
+}
+
+// SetMonthly sets the value of Monthly.
+func (s *APIKeyBudget) SetMonthly(val APIKeyPeriodicBudget) {
+	s.Monthly = val
+}
+
+// SetTotal sets the value of Total.
+func (s *APIKeyBudget) SetTotal(val APIKeyTotalBudget) {
+	s.Total = val
+}
+
+// Declarative spending limits for an API key, denominated in the project's billing currency. All three
+// limits are orthogonal and enforced simultaneously; omitted or null limits are unlimited. Sending all
+// three limits as null (or omitting them) removes the spending budget.
+// Ref: #/components/schemas/APIKeyBudgetInput
+type APIKeyBudgetInput struct {
+	// Maximum spend per calendar day in `timezone`, as a non-negative decimal string with up to 6
+	// fractional digits. Null or omitted means no daily limit.
+	Daily OptNilString `json:"daily"`
+	// Maximum spend per calendar month in `timezone`, as a non-negative decimal string with up to 6
+	// fractional digits. Null or omitted means no monthly limit.
+	Monthly OptNilString `json:"monthly"`
+	// Cumulative lifetime spend cap until manually reset via `reset-api-key-budget`, as a non-negative
+	// decimal string with up to 6 fractional digits. Null or omitted means no cumulative limit.
+	Total OptNilString `json:"total"`
+	// IANA timezone name (such as `UTC` or `Asia/Shanghai`) defining daily and monthly window boundaries.
+	// Defaults to `UTC` when omitted or null while at least one limit is set.
+	Timezone OptNilString `json:"timezone"`
+}
+
+// GetDaily returns the value of Daily.
+func (s *APIKeyBudgetInput) GetDaily() OptNilString {
+	return s.Daily
+}
+
+// GetMonthly returns the value of Monthly.
+func (s *APIKeyBudgetInput) GetMonthly() OptNilString {
+	return s.Monthly
+}
+
+// GetTotal returns the value of Total.
+func (s *APIKeyBudgetInput) GetTotal() OptNilString {
+	return s.Total
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *APIKeyBudgetInput) GetTimezone() OptNilString {
+	return s.Timezone
+}
+
+// SetDaily sets the value of Daily.
+func (s *APIKeyBudgetInput) SetDaily(val OptNilString) {
+	s.Daily = val
+}
+
+// SetMonthly sets the value of Monthly.
+func (s *APIKeyBudgetInput) SetMonthly(val OptNilString) {
+	s.Monthly = val
+}
+
+// SetTotal sets the value of Total.
+func (s *APIKeyBudgetInput) SetTotal(val OptNilString) {
+	s.Total = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *APIKeyBudgetInput) SetTimezone(val OptNilString) {
+	s.Timezone = val
+}
+
 // Ref: #/components/schemas/APIKeyList
 type APIKeyList struct {
 	// The items on this page.
@@ -41,6 +176,73 @@ func (s *APIKeyList) SetPagination(val OffsetPagination) {
 
 func (*APIKeyList) listAPIKeysRes() {}
 
+// Live spend state for a periodic (daily or monthly) API key budget window.
+// Ref: #/components/schemas/APIKeyPeriodicBudget
+type APIKeyPeriodicBudget struct {
+	// Configured spend limit for this window, or null when no cap is set on this dimension.
+	Limit NilString `json:"limit"`
+	// Settled spend accumulated in this window so far.
+	Spent string `json:"spent"`
+	// Spend currently held by in-flight requests, or null when live reservation data is temporarily
+	// unavailable.
+	Reserved NilString `json:"reserved"`
+	// Remaining available spend (`max(0, limit - spent - reserved)`), or null when `limit` is null or live
+	// reservation data is temporarily unavailable.
+	Remaining NilString `json:"remaining"`
+	// Next UTC time when this periodic window automatically resets.
+	ResetAt time.Time `json:"reset_at"`
+}
+
+// GetLimit returns the value of Limit.
+func (s *APIKeyPeriodicBudget) GetLimit() NilString {
+	return s.Limit
+}
+
+// GetSpent returns the value of Spent.
+func (s *APIKeyPeriodicBudget) GetSpent() string {
+	return s.Spent
+}
+
+// GetReserved returns the value of Reserved.
+func (s *APIKeyPeriodicBudget) GetReserved() NilString {
+	return s.Reserved
+}
+
+// GetRemaining returns the value of Remaining.
+func (s *APIKeyPeriodicBudget) GetRemaining() NilString {
+	return s.Remaining
+}
+
+// GetResetAt returns the value of ResetAt.
+func (s *APIKeyPeriodicBudget) GetResetAt() time.Time {
+	return s.ResetAt
+}
+
+// SetLimit sets the value of Limit.
+func (s *APIKeyPeriodicBudget) SetLimit(val NilString) {
+	s.Limit = val
+}
+
+// SetSpent sets the value of Spent.
+func (s *APIKeyPeriodicBudget) SetSpent(val string) {
+	s.Spent = val
+}
+
+// SetReserved sets the value of Reserved.
+func (s *APIKeyPeriodicBudget) SetReserved(val NilString) {
+	s.Reserved = val
+}
+
+// SetRemaining sets the value of Remaining.
+func (s *APIKeyPeriodicBudget) SetRemaining(val NilString) {
+	s.Remaining = val
+}
+
+// SetResetAt sets the value of ResetAt.
+func (s *APIKeyPeriodicBudget) SetResetAt(val time.Time) {
+	s.ResetAt = val
+}
+
 // Ref: #/components/schemas/APIKeyResource
 type APIKeyResource struct {
 	// Carries no meaning while `restrict_models` is false.
@@ -65,6 +267,8 @@ type APIKeyResource struct {
 	// True indicates that the key was disabled because its project is suspended, and that the project has
 	// to be restored before the key can be used again.
 	Suspended bool `json:"suspended"`
+	// Configured spending budget and live usage snapshot, or null when the key has no spending limits.
+	Budget OptNilAPIKeyBudget `json:"budget"`
 }
 
 // GetAllowedModels returns the value of AllowedModels.
@@ -132,6 +336,11 @@ func (s *APIKeyResource) GetSuspended() bool {
 	return s.Suspended
 }
 
+// GetBudget returns the value of Budget.
+func (s *APIKeyResource) GetBudget() OptNilAPIKeyBudget {
+	return s.Budget
+}
+
 // SetAllowedModels sets the value of AllowedModels.
 func (s *APIKeyResource) SetAllowedModels(val []string) {
 	s.AllowedModels = val
@@ -197,11 +406,18 @@ func (s *APIKeyResource) SetSuspended(val bool) {
 	s.Suspended = val
 }
 
-func (*APIKeyResource) disableAPIKeyRes() {}
-func (*APIKeyResource) enableAPIKeyRes()  {}
-func (*APIKeyResource) getAPIKeyRes()     {}
-func (*APIKeyResource) revokeAPIKeyRes()  {}
-func (*APIKeyResource) updateAPIKeyRes()  {}
+// SetBudget sets the value of Budget.
+func (s *APIKeyResource) SetBudget(val OptNilAPIKeyBudget) {
+	s.Budget = val
+}
+
+func (*APIKeyResource) disableAPIKeyRes()      {}
+func (*APIKeyResource) enableAPIKeyRes()       {}
+func (*APIKeyResource) getAPIKeyRes()          {}
+func (*APIKeyResource) resetAPIKeyBudgetRes()  {}
+func (*APIKeyResource) revokeAPIKeyRes()       {}
+func (*APIKeyResource) updateAPIKeyBudgetRes() {}
+func (*APIKeyResource) updateAPIKeyRes()       {}
 
 type APIKeyResourceStatus string
 
@@ -249,6 +465,73 @@ func (s *APIKeyResourceStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Live spend state for the cumulative (total) API key budget window.
+// Ref: #/components/schemas/APIKeyTotalBudget
+type APIKeyTotalBudget struct {
+	// Configured cumulative spend limit, or null when no total cap is set.
+	Limit NilString `json:"limit"`
+	// Settled spend accumulated since the key's budget was created or last manually reset.
+	Spent string `json:"spent"`
+	// Spend currently held by in-flight requests, or null when live reservation data is temporarily
+	// unavailable.
+	Reserved NilString `json:"reserved"`
+	// Remaining available spend (`max(0, limit - spent - reserved)`), or null when `limit` is null or live
+	// reservation data is temporarily unavailable.
+	Remaining NilString `json:"remaining"`
+	// UTC time of the most recent manual reset via `reset-api-key-budget`, or null if never reset.
+	ResetAt NilDateTime `json:"reset_at"`
+}
+
+// GetLimit returns the value of Limit.
+func (s *APIKeyTotalBudget) GetLimit() NilString {
+	return s.Limit
+}
+
+// GetSpent returns the value of Spent.
+func (s *APIKeyTotalBudget) GetSpent() string {
+	return s.Spent
+}
+
+// GetReserved returns the value of Reserved.
+func (s *APIKeyTotalBudget) GetReserved() NilString {
+	return s.Reserved
+}
+
+// GetRemaining returns the value of Remaining.
+func (s *APIKeyTotalBudget) GetRemaining() NilString {
+	return s.Remaining
+}
+
+// GetResetAt returns the value of ResetAt.
+func (s *APIKeyTotalBudget) GetResetAt() NilDateTime {
+	return s.ResetAt
+}
+
+// SetLimit sets the value of Limit.
+func (s *APIKeyTotalBudget) SetLimit(val NilString) {
+	s.Limit = val
+}
+
+// SetSpent sets the value of Spent.
+func (s *APIKeyTotalBudget) SetSpent(val string) {
+	s.Spent = val
+}
+
+// SetReserved sets the value of Reserved.
+func (s *APIKeyTotalBudget) SetReserved(val NilString) {
+	s.Reserved = val
+}
+
+// SetRemaining sets the value of Remaining.
+func (s *APIKeyTotalBudget) SetRemaining(val NilString) {
+	s.Remaining = val
+}
+
+// SetResetAt sets the value of ResetAt.
+func (s *APIKeyTotalBudget) SetResetAt(val NilDateTime) {
+	s.ResetAt = val
 }
 
 // Ref: #/components/schemas/APIKeyUsageBucketResource
@@ -875,6 +1158,8 @@ type CreateAPIKeyRequestBody struct {
 	// While true, only the models listed in `allowed_models` are permitted.
 	RestrictModels OptBool         `json:"restrict_models"`
 	ModelAliases   OptModelAliases `json:"model_aliases"`
+	// Optional spending limits to attach to the new API key. Omitted or null creates an unlimited key.
+	Budget OptNilAPIKeyBudgetInput `json:"budget"`
 }
 
 // GetAllowedModels returns the value of AllowedModels.
@@ -902,6 +1187,11 @@ func (s *CreateAPIKeyRequestBody) GetModelAliases() OptModelAliases {
 	return s.ModelAliases
 }
 
+// GetBudget returns the value of Budget.
+func (s *CreateAPIKeyRequestBody) GetBudget() OptNilAPIKeyBudgetInput {
+	return s.Budget
+}
+
 // SetAllowedModels sets the value of AllowedModels.
 func (s *CreateAPIKeyRequestBody) SetAllowedModels(val OptNilStringArray) {
 	s.AllowedModels = val
@@ -925,6 +1215,11 @@ func (s *CreateAPIKeyRequestBody) SetRestrictModels(val OptBool) {
 // SetModelAliases sets the value of ModelAliases.
 func (s *CreateAPIKeyRequestBody) SetModelAliases(val OptModelAliases) {
 	s.ModelAliases = val
+}
+
+// SetBudget sets the value of Budget.
+func (s *CreateAPIKeyRequestBody) SetBudget(val OptNilAPIKeyBudgetInput) {
+	s.Budget = val
 }
 
 type CreateAudioTranslationOKApplicationXSubrip struct {
@@ -2672,7 +2967,9 @@ func (*ErrorStatusCode) listUsageByModelRes()          {}
 func (*ErrorStatusCode) listUsageBySourceRes()         {}
 func (*ErrorStatusCode) listUsageBySourceTimelineRes() {}
 func (*ErrorStatusCode) lookupModelRes()               {}
+func (*ErrorStatusCode) resetAPIKeyBudgetRes()         {}
 func (*ErrorStatusCode) revokeAPIKeyRes()              {}
+func (*ErrorStatusCode) updateAPIKeyBudgetRes()        {}
 func (*ErrorStatusCode) updateAPIKeyRes()              {}
 
 // Values that belong to `reason`, one set per reason. Clients use them to fill in localized text and
@@ -3713,6 +4010,8 @@ type IssuedAPIKeyResource struct {
 	// True indicates that the key was disabled because its project is suspended, and that the project has
 	// to be restored before the key can be used again.
 	Suspended bool `json:"suspended"`
+	// Configured spending budget and live usage snapshot, or null when the key has no spending limits.
+	Budget OptNilAPIKeyBudget `json:"budget"`
 }
 
 // GetAllowedModels returns the value of AllowedModels.
@@ -3785,6 +4084,11 @@ func (s *IssuedAPIKeyResource) GetSuspended() bool {
 	return s.Suspended
 }
 
+// GetBudget returns the value of Budget.
+func (s *IssuedAPIKeyResource) GetBudget() OptNilAPIKeyBudget {
+	return s.Budget
+}
+
 // SetAllowedModels sets the value of AllowedModels.
 func (s *IssuedAPIKeyResource) SetAllowedModels(val []string) {
 	s.AllowedModels = val
@@ -3853,6 +4157,11 @@ func (s *IssuedAPIKeyResource) SetStatus(val IssuedAPIKeyResourceStatus) {
 // SetSuspended sets the value of Suspended.
 func (s *IssuedAPIKeyResource) SetSuspended(val bool) {
 	s.Suspended = val
+}
+
+// SetBudget sets the value of Budget.
+func (s *IssuedAPIKeyResource) SetBudget(val OptNilAPIKeyBudget) {
+	s.Budget = val
 }
 
 func (*IssuedAPIKeyResource) createAPIKeyRes() {}
@@ -7026,6 +7335,142 @@ func (o OptMultipartFile) Get() (v ht.MultipartFile, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptMultipartFile) Or(d ht.MultipartFile) ht.MultipartFile {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAPIKeyBudget returns new OptNilAPIKeyBudget with value set to v.
+func NewOptNilAPIKeyBudget(v APIKeyBudget) OptNilAPIKeyBudget {
+	return OptNilAPIKeyBudget{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAPIKeyBudget is optional nullable APIKeyBudget.
+type OptNilAPIKeyBudget struct {
+	Value APIKeyBudget
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAPIKeyBudget was set.
+func (o OptNilAPIKeyBudget) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAPIKeyBudget) Reset() {
+	var v APIKeyBudget
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAPIKeyBudget) SetTo(v APIKeyBudget) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAPIKeyBudget) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAPIKeyBudget) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v APIKeyBudget
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAPIKeyBudget) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAPIKeyBudget) Get() (v APIKeyBudget, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAPIKeyBudget) Or(d APIKeyBudget) APIKeyBudget {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAPIKeyBudgetInput returns new OptNilAPIKeyBudgetInput with value set to v.
+func NewOptNilAPIKeyBudgetInput(v APIKeyBudgetInput) OptNilAPIKeyBudgetInput {
+	return OptNilAPIKeyBudgetInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAPIKeyBudgetInput is optional nullable APIKeyBudgetInput.
+type OptNilAPIKeyBudgetInput struct {
+	Value APIKeyBudgetInput
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAPIKeyBudgetInput was set.
+func (o OptNilAPIKeyBudgetInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAPIKeyBudgetInput) Reset() {
+	var v APIKeyBudgetInput
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAPIKeyBudgetInput) SetTo(v APIKeyBudgetInput) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAPIKeyBudgetInput) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAPIKeyBudgetInput) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v APIKeyBudgetInput
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAPIKeyBudgetInput) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAPIKeyBudgetInput) Get() (v APIKeyBudgetInput, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAPIKeyBudgetInput) Or(d APIKeyBudgetInput) APIKeyBudgetInput {
 	if v, ok := o.Get(); ok {
 		return v
 	}

@@ -153,12 +153,20 @@ type LookupModelRes interface {
 	lookupModelRes()
 }
 
+type ResetAPIKeyBudgetRes interface {
+	resetAPIKeyBudgetRes()
+}
+
 type RevokeAPIKeyRes interface {
 	revokeAPIKeyRes()
 }
 
 type StreamGenerateContentRes interface {
 	streamGenerateContentRes()
+}
+
+type UpdateAPIKeyBudgetRes interface {
+	updateAPIKeyBudgetRes()
 }
 
 type UpdateAPIKeyRes interface {

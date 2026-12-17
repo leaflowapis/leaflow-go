@@ -43,6 +43,10 @@ type Invoker interface {
 	// `API_KEY_MODEL_ALIAS_TARGET_NOT_ALLOWED` for a model missing from `allowed_models` while
 	// `restrict_models` is true.
 	//
+	// When `budget` specifies one or more limits, it is refused with 400 `API_KEY_BUDGET_INVALID` for
+	// invalid amounts or timezones and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active
+	// billing currency.
+	//
 	// POST /api/v1/keys
 	CreateAPIKey(ctx context.Context, request *CreateAPIKeyRequestBody) (CreateAPIKeyRes, error)
 	// CreateAudioTranslation invokes create-audio-translation operation.
@@ -398,6 +402,19 @@ type Invoker interface {
 	//
 	// GET /api/v1/models:lookup
 	LookupModel(ctx context.Context, params LookupModelParams) (LookupModelRes, error)
+	// ResetAPIKeyBudget invokes reset-api-key-budget operation.
+	//
+	// Resets the key's cumulative `total` budget counter to zero and updates `budget.total.reset_at` to
+	// the current UTC time.
+	//
+	// Daily and monthly spend counters are unaffected; they reset automatically at midnight and the start
+	// of each calendar month in the key's configured `timezone`.
+	//
+	// Refused with 400 `API_KEY_BUDGET_INVALID` when the key has no spending budget configured, and 422
+	// `API_KEY_REVOKED` for a revoked key.
+	//
+	// POST /api/v1/keys/{keyId}/budget:reset
+	ResetAPIKeyBudget(ctx context.Context, params ResetAPIKeyBudgetParams) (ResetAPIKeyBudgetRes, error)
 	// RevokeAPIKey invokes revoke-api-key operation.
 	//
 	// Irreversible. It is intended for a key that has been exposed, such as one committed to a repository.
@@ -430,6 +447,27 @@ type Invoker interface {
 	//
 	// PATCH /api/v1/keys/{keyId}
 	UpdateAPIKey(ctx context.Context, request *UpdateAPIKeyRequestBody, params UpdateAPIKeyParams) (UpdateAPIKeyRes, error)
+	// UpdateAPIKeyBudget invokes update-api-key-budget operation.
+	//
+	// Replaces the key's spending budget declaratively. All three limits (`daily`, `monthly`, `total`) are
+	// orthogonal and enforced simultaneously in the project's billing currency; omitted or null dimensions
+	// have no cap. Sending all three limits as null (or omitting them) removes the spending budget
+	// altogether (`budget: null`).
+	//
+	// A limit of `"0"` is valid and immediately blocks billable inference. Updating or clearing limits
+	// preserves spend already accumulated in the current daily, monthly and total windows; use
+	// `reset-api-key-budget` to reset cumulative total spend to zero.
+	//
+	// If the project's billing currency changed after the budget was configured
+	// (`currency_mismatch: true`), calling this endpoint re-binds the budget to the project's current
+	// billing currency.
+	//
+	// Refused with 400 `API_KEY_BUDGET_INVALID` for invalid amounts, more than 6 fractional digits,
+	// unknown timezones or supplying `timezone` without any limit, 422 `API_KEY_REVOKED` for a revoked
+	// key, and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active billing currency.
+	//
+	// PUT /api/v1/keys/{keyId}/budget
+	UpdateAPIKeyBudget(ctx context.Context, request *APIKeyBudgetInput, params UpdateAPIKeyBudgetParams) (UpdateAPIKeyBudgetRes, error)
 }
 
 // Client implements OAS client.
@@ -486,6 +524,10 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // `API_KEY_MODEL_ALIAS_TARGET_UNKNOWN` for a model that does not exist, and 400
 // `API_KEY_MODEL_ALIAS_TARGET_NOT_ALLOWED` for a model missing from `allowed_models` while
 // `restrict_models` is true.
+//
+// When `budget` specifies one or more limits, it is refused with 400 `API_KEY_BUDGET_INVALID` for
+// invalid amounts or timezones and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active
+// billing currency.
 //
 // POST /api/v1/keys
 func (c *Client) CreateAPIKey(ctx context.Context, request *CreateAPIKeyRequestBody) (CreateAPIKeyRes, error) {
@@ -6396,6 +6438,145 @@ func (c *Client) sendLookupModel(ctx context.Context, params LookupModelParams) 
 	return result, nil
 }
 
+// ResetAPIKeyBudget invokes reset-api-key-budget operation.
+//
+// Resets the key's cumulative `total` budget counter to zero and updates `budget.total.reset_at` to
+// the current UTC time.
+//
+// Daily and monthly spend counters are unaffected; they reset automatically at midnight and the start
+// of each calendar month in the key's configured `timezone`.
+//
+// Refused with 400 `API_KEY_BUDGET_INVALID` when the key has no spending budget configured, and 422
+// `API_KEY_REVOKED` for a revoked key.
+//
+// POST /api/v1/keys/{keyId}/budget:reset
+func (c *Client) ResetAPIKeyBudget(ctx context.Context, params ResetAPIKeyBudgetParams) (ResetAPIKeyBudgetRes, error) {
+	res, err := c.sendResetAPIKeyBudget(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendResetAPIKeyBudget(ctx context.Context, params ResetAPIKeyBudgetParams) (res ResetAPIKeyBudgetRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("reset-api-key-budget"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/keys/{keyId}/budget:reset"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ResetAPIKeyBudgetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/keys/"
+	{
+		// Encode "keyId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "keyId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.KeyId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/budget:reset"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ResetAPIKeyBudgetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeResetAPIKeyBudgetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // RevokeAPIKey invokes revoke-api-key operation.
 //
 // Irreversible. It is intended for a key that has been exposed, such as one committed to a repository.
@@ -6834,6 +7015,165 @@ func (c *Client) sendUpdateAPIKey(ctx context.Context, request *UpdateAPIKeyRequ
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdateAPIKeyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateAPIKeyBudget invokes update-api-key-budget operation.
+//
+// Replaces the key's spending budget declaratively. All three limits (`daily`, `monthly`, `total`) are
+// orthogonal and enforced simultaneously in the project's billing currency; omitted or null dimensions
+// have no cap. Sending all three limits as null (or omitting them) removes the spending budget
+// altogether (`budget: null`).
+//
+// A limit of `"0"` is valid and immediately blocks billable inference. Updating or clearing limits
+// preserves spend already accumulated in the current daily, monthly and total windows; use
+// `reset-api-key-budget` to reset cumulative total spend to zero.
+//
+// If the project's billing currency changed after the budget was configured
+// (`currency_mismatch: true`), calling this endpoint re-binds the budget to the project's current
+// billing currency.
+//
+// Refused with 400 `API_KEY_BUDGET_INVALID` for invalid amounts, more than 6 fractional digits,
+// unknown timezones or supplying `timezone` without any limit, 422 `API_KEY_REVOKED` for a revoked
+// key, and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active billing currency.
+//
+// PUT /api/v1/keys/{keyId}/budget
+func (c *Client) UpdateAPIKeyBudget(ctx context.Context, request *APIKeyBudgetInput, params UpdateAPIKeyBudgetParams) (UpdateAPIKeyBudgetRes, error) {
+	res, err := c.sendUpdateAPIKeyBudget(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateAPIKeyBudget(ctx context.Context, request *APIKeyBudgetInput, params UpdateAPIKeyBudgetParams) (res UpdateAPIKeyBudgetRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-api-key-budget"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v1/keys/{keyId}/budget"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateAPIKeyBudgetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/keys/"
+	{
+		// Encode "keyId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "keyId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.KeyId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/budget"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateAPIKeyBudgetRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateAPIKeyBudgetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateAPIKeyBudgetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -44,7 +44,9 @@ const (
 	ListUsageBySourceOperation         OperationName = "ListUsageBySource"
 	ListUsageBySourceTimelineOperation OperationName = "ListUsageBySourceTimeline"
 	LookupModelOperation               OperationName = "LookupModel"
+	ResetAPIKeyBudgetOperation         OperationName = "ResetAPIKeyBudget"
 	RevokeAPIKeyOperation              OperationName = "RevokeAPIKey"
 	StreamGenerateContentOperation     OperationName = "StreamGenerateContent"
 	UpdateAPIKeyOperation              OperationName = "UpdateAPIKey"
+	UpdateAPIKeyBudgetOperation        OperationName = "UpdateAPIKeyBudget"
 )

@@ -22,6 +22,10 @@ type Handler interface {
 	// `API_KEY_MODEL_ALIAS_TARGET_NOT_ALLOWED` for a model missing from `allowed_models` while
 	// `restrict_models` is true.
 	//
+	// When `budget` specifies one or more limits, it is refused with 400 `API_KEY_BUDGET_INVALID` for
+	// invalid amounts or timezones and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active
+	// billing currency.
+	//
 	// POST /api/v1/keys
 	CreateAPIKey(ctx context.Context, req *CreateAPIKeyRequestBody) (CreateAPIKeyRes, error)
 	// CreateAudioTranslation implements create-audio-translation operation.
@@ -377,6 +381,19 @@ type Handler interface {
 	//
 	// GET /api/v1/models:lookup
 	LookupModel(ctx context.Context, params LookupModelParams) (LookupModelRes, error)
+	// ResetAPIKeyBudget implements reset-api-key-budget operation.
+	//
+	// Resets the key's cumulative `total` budget counter to zero and updates `budget.total.reset_at` to
+	// the current UTC time.
+	//
+	// Daily and monthly spend counters are unaffected; they reset automatically at midnight and the start
+	// of each calendar month in the key's configured `timezone`.
+	//
+	// Refused with 400 `API_KEY_BUDGET_INVALID` when the key has no spending budget configured, and 422
+	// `API_KEY_REVOKED` for a revoked key.
+	//
+	// POST /api/v1/keys/{keyId}/budget:reset
+	ResetAPIKeyBudget(ctx context.Context, params ResetAPIKeyBudgetParams) (ResetAPIKeyBudgetRes, error)
 	// RevokeAPIKey implements revoke-api-key operation.
 	//
 	// Irreversible. It is intended for a key that has been exposed, such as one committed to a repository.
@@ -409,6 +426,27 @@ type Handler interface {
 	//
 	// PATCH /api/v1/keys/{keyId}
 	UpdateAPIKey(ctx context.Context, req *UpdateAPIKeyRequestBody, params UpdateAPIKeyParams) (UpdateAPIKeyRes, error)
+	// UpdateAPIKeyBudget implements update-api-key-budget operation.
+	//
+	// Replaces the key's spending budget declaratively. All three limits (`daily`, `monthly`, `total`) are
+	// orthogonal and enforced simultaneously in the project's billing currency; omitted or null dimensions
+	// have no cap. Sending all three limits as null (or omitting them) removes the spending budget
+	// altogether (`budget: null`).
+	//
+	// A limit of `"0"` is valid and immediately blocks billable inference. Updating or clearing limits
+	// preserves spend already accumulated in the current daily, monthly and total windows; use
+	// `reset-api-key-budget` to reset cumulative total spend to zero.
+	//
+	// If the project's billing currency changed after the budget was configured
+	// (`currency_mismatch: true`), calling this endpoint re-binds the budget to the project's current
+	// billing currency.
+	//
+	// Refused with 400 `API_KEY_BUDGET_INVALID` for invalid amounts, more than 6 fractional digits,
+	// unknown timezones or supplying `timezone` without any limit, 422 `API_KEY_REVOKED` for a revoked
+	// key, and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active billing currency.
+	//
+	// PUT /api/v1/keys/{keyId}/budget
+	UpdateAPIKeyBudget(ctx context.Context, req *APIKeyBudgetInput, params UpdateAPIKeyBudgetParams) (UpdateAPIKeyBudgetRes, error)
 }
 
 // Server implements http server based on OpenAPI v3 specification and
