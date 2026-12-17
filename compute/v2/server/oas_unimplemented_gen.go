@@ -27,11 +27,12 @@ func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context
 
 // AssociateElasticIP implements associate-elastic-ip operation.
 //
-// Points the elastic IP at a target: an instance, which means the primary private IPv4 address of its
-// primary network interface, or a network interface address (`network_interface_address_id`) given
-// directly. Exactly one of `instance_id` and `network_interface_address_id`. A network interface
-// address must be an assigned, unreleased IPv4 address on a network interface in this project and
-// region; IPv6 addresses are rejected.
+// Points the elastic IP at a target: an instance (the primary private IPv4 address of its primary
+// network interface), a network interface address (`network_interface_address_id`) given directly, or
+// a load balancer (`load_balancer_id`). Exactly one of `instance_id`, `network_interface_address_id`,
+// and `load_balancer_id`. A network interface address must be an assigned, unreleased IPv4 address on
+// a network interface in this project and region; IPv6 addresses are rejected. A load balancer must be
+// available in this project and region without another elastic IP already associated.
 //
 // The target becomes what the elastic IP points at. Repeating the request for the target it already
 // points at changes nothing; an elastic IP associated with another target is refused with
@@ -181,6 +182,47 @@ func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *C
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
 func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (r *ElasticIp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ChangeNatGatewayBandwidth implements change-nat-gateway-bandwidth operation.
+//
+// Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by
+// another platform service (`NAT_GATEWAY_LEASED`) or while another operation runs
+// (`COMPUTE_RESOURCE_BUSY`).
+//
+//   - Prepaid dedicated gateway: creates a Billing Checkout Session to adjust the network subscription
+//     item.
+//   - Pay-as-you-go dedicated gateway or shared gateway: applies immediately without checkout
+//     (`checkout_session_id` and `order_id` are null).
+//
+// POST /api/v2/nat-gateways/{natGatewayId}:changeBandwidth
+func (UnimplementedHandler) ChangeNatGatewayBandwidth(ctx context.Context, req *ChangeNatGatewayBandwidthRequestBody, params ChangeNatGatewayBandwidthParams) (r *NatGatewayChangeResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ChangeNatGatewayChargeType implements change-nat-gateway-charge-type operation.
+//
+// Moves a pay-as-you-go dedicated NAT gateway between charging for its bandwidth ceiling (`bandwidth`)
+// and charging for the outbound traffic it sends (`traffic`), without checkout.
+//
+// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`), prepaid gateways
+// (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`), managed leases (`NAT_GATEWAY_LEASED`), or lines where traffic
+// billing is not on sale (`INTERNET_LINE_TRAFFIC_UNAVAILABLE`).
+//
+// POST /api/v2/nat-gateways/{natGatewayId}:changeChargeType
+func (UnimplementedHandler) ChangeNatGatewayChargeType(ctx context.Context, req *ChangeNatGatewayChargeTypeRequestBody, params ChangeNatGatewayChargeTypeParams) (r *NatGateway, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConfigureLoadBalancerListener implements configure-load-balancer-listener operation.
+//
+// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
+// `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
+// health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+//
+// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
+func (UnimplementedHandler) ConfigureLoadBalancerListener(ctx context.Context, req *ConfigureLoadBalancerListenerRequestBody, params ConfigureLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -338,6 +380,73 @@ func (UnimplementedHandler) CreateLaunchTemplate(ctx context.Context, req *Creat
 //
 // POST /api/v2/launch-templates/{launchTemplateId}/versions
 func (UnimplementedHandler) CreateLaunchTemplateVersion(ctx context.Context, req *NewLaunchTemplateVersion, params CreateLaunchTemplateVersionParams) (r *LaunchTemplateVersion, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateLoadBalancer implements create-load-balancer operation.
+//
+// Creates a Layer-4 network load balancer in a virtual private cloud subnet. It receives a private
+// IPv4 virtual IP (`vip_address`) inside `subnet_id`.
+//
+// To expose the load balancer to the public internet, associate an elastic IP with it through
+// `associate-elastic-ip`. Multiple listeners on different protocol/port combinations can forward
+// traffic from a single public elastic IP to multiple private backend instances and ports.
+//
+// POST /api/v2/load-balancers
+func (UnimplementedHandler) CreateLoadBalancer(ctx context.Context, req *CreateLoadBalancerRequestBody) (r *LoadBalancer, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateLoadBalancerListener implements create-load-balancer-listener operation.
+//
+// Adds a protocol/port listener with optional health checks to this load balancer.
+// `(protocol, protocol_port)` must be unique on the load balancer (409
+// `LOAD_BALANCER_LISTENER_CONFLICT`).
+//
+// The load balancer enters `updating` until the listener is ready.
+//
+// POST /api/v2/load-balancers/{loadBalancerId}/listeners
+func (UnimplementedHandler) CreateLoadBalancerListener(ctx context.Context, req *CreateLoadBalancerListenerRequestBody, params CreateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateLoadBalancerTarget implements create-load-balancer-target operation.
+//
+// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
+// listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
+// `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
+// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+//
+// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
+func (UnimplementedHandler) CreateLoadBalancerTarget(ctx context.Context, req CreateLoadBalancerTargetRequestBody, params CreateLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateNatGateway implements create-nat-gateway operation.
+//
+// Enables outbound IPv4 internet access (SNAT) for private instances inside a virtual private cloud
+// without assigning public IPv4 addresses to each instance. A virtual private cloud has at most one
+// active NAT gateway; creating a second is refused with 409 `NAT_GATEWAY_ALREADY_EXISTS`.
+//
+// Two egress modes are available via `egress_type`:
+//
+//   - `shared` (default): Uses shared regional outbound egress without consuming a dedicated public
+//     IPv4 address. Provisioning starts immediately without a Billing Checkout Session
+//     (`checkout_session_id` and `order_id` are null). `line_id` is optional and selects the internet
+//     line when multiple lines exist in the region; `bandwidth_mbps` optionally caps outbound
+//     throughput.
+//   - `dedicated`: Allocates a dedicated public IPv4 egress address from `line_id` and creates a
+//     Billing Checkout Session with two items: the address item (always pay-as-you-go) and the network
+//     item (`bandwidth` or `traffic`). Omit `billing` to automatically use the line's active
+//     pay-as-you-go recurring price, or pass `billing.price_id` to select a specific Billing price such
+//     as a prepaid period. A line whose pool is exhausted is refused with 409
+//     `INTERNET_LINE_EXHAUSTED`, and a line incompatible with internet resources already active in the
+//     virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`.
+//
+// Returns the NAT gateway as `pending` until provisioning finishes.
+//
+// POST /api/v2/nat-gateways
+func (UnimplementedHandler) CreateNatGateway(ctx context.Context, req *CreateNatGatewayRequestBody) (r *CreateNatGatewayResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -663,6 +772,53 @@ func (UnimplementedHandler) DeleteLaunchTemplate(ctx context.Context, params Del
 // DELETE /api/v2/launch-templates/{launchTemplateId}/versions/{versionNumber}
 func (UnimplementedHandler) DeleteLaunchTemplateVersion(ctx context.Context, params DeleteLaunchTemplateVersionParams) error {
 	return ht.ErrNotImplemented
+}
+
+// DeleteLoadBalancer implements delete-load-balancer operation.
+//
+// Deletes the load balancer along with all of its listeners and backend target registrations.
+//
+// Refused while an elastic IP is associated (`LOAD_BALANCER_ELASTIC_IP_ASSOCIATED`), while managed by
+// another platform service (`LOAD_BALANCER_LEASED`), or while another operation runs
+// (`COMPUTE_RESOURCE_BUSY`). Disassociate any elastic IP first.
+//
+// DELETE /api/v2/load-balancers/{loadBalancerId}
+func (UnimplementedHandler) DeleteLoadBalancer(ctx context.Context, params DeleteLoadBalancerParams) (r *LoadBalancer, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteLoadBalancerListener implements delete-load-balancer-listener operation.
+//
+// Deletes the listener, its health check, and its backend target registrations.
+//
+// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
+func (UnimplementedHandler) DeleteLoadBalancerListener(ctx context.Context, params DeleteLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteLoadBalancerTarget implements delete-load-balancer-target operation.
+//
+// Remove a backend target from a listener.
+//
+// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
+func (UnimplementedHandler) DeleteLoadBalancerTarget(ctx context.Context, params DeleteLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteNatGateway implements delete-nat-gateway operation.
+//
+// Disables outbound SNAT on the virtual private cloud and releases any dedicated public IPv4 address
+// held by this NAT gateway. Existing elastic IP associations and IPv6 connectivity on the virtual
+// private cloud are preserved.
+//
+// Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while a purchase awaits
+// checkout or payment (`COMPUTE_PURCHASE_PENDING`). When subscription items in `release_set` pay for a
+// dedicated NAT gateway, deleting it immediately starts a Billing cancellation and returns
+// `cancellation_id`.
+//
+// DELETE /api/v2/nat-gateways/{natGatewayId}
+func (UnimplementedHandler) DeleteNatGateway(ctx context.Context, params DeleteNatGatewayParams) (r *DeleteNatGatewayResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // DeleteNetworkInterface implements delete-network-interface operation.
@@ -1046,6 +1202,33 @@ func (UnimplementedHandler) GetLaunchTemplateVersion(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// GetLoadBalancer implements get-load-balancer operation.
+//
+// Retrieve a load balancer.
+//
+// GET /api/v2/load-balancers/{loadBalancerId}
+func (UnimplementedHandler) GetLoadBalancer(ctx context.Context, params GetLoadBalancerParams) (r *LoadBalancer, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetLoadBalancerListener implements get-load-balancer-listener operation.
+//
+// Retrieve a load balancer listener.
+//
+// GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
+func (UnimplementedHandler) GetLoadBalancerListener(ctx context.Context, params GetLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetNatGateway implements get-nat-gateway operation.
+//
+// Retrieve a NAT gateway.
+//
+// GET /api/v2/nat-gateways/{natGatewayId}
+func (UnimplementedHandler) GetNatGateway(ctx context.Context, params GetNatGatewayParams) (r *NatGateway, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetNetworkInterface implements get-network-interface operation.
 //
 // Returns the network interface.
@@ -1342,6 +1525,56 @@ func (UnimplementedHandler) ListLaunchTemplates(ctx context.Context, params List
 	return r, ht.ErrNotImplemented
 }
 
+// ListLoadBalancerListeners implements list-load-balancer-listeners operation.
+//
+// List listeners of a load balancer.
+//
+// GET /api/v2/load-balancers/{loadBalancerId}/listeners
+func (UnimplementedHandler) ListLoadBalancerListeners(ctx context.Context, params ListLoadBalancerListenersParams) (r *LoadBalancerListenerListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLoadBalancerTargets implements list-load-balancer-targets operation.
+//
+// List targets of a load balancer listener.
+//
+// GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
+func (UnimplementedHandler) ListLoadBalancerTargets(ctx context.Context, params ListLoadBalancerTargetsParams) (r *LoadBalancerTargetListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListLoadBalancers implements list-load-balancers operation.
+//
+// Lists load balancers in this project.
+//
+// GET /api/v2/load-balancers
+func (UnimplementedHandler) ListLoadBalancers(ctx context.Context, params ListLoadBalancersParams) (r *LoadBalancerListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListNatGatewayTrafficUsage implements list-nat-gateway-traffic-usage operation.
+//
+// The bytes and packets a dedicated NAT gateway's public IPv4 address sent to the internet while held,
+// summed by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are
+// listed. Inbound traffic is not measured.
+//
+// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`). A span longer than 31 days by hour,
+// or 366 days by day, is refused with `TRAFFIC_USAGE_QUERY_INVALID`.
+//
+// GET /api/v2/nat-gateways/{natGatewayId}/traffic-usage
+func (UnimplementedHandler) ListNatGatewayTrafficUsage(ctx context.Context, params ListNatGatewayTrafficUsageParams) (r *TrafficUsageListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListNatGateways implements list-nat-gateways operation.
+//
+// Lists NAT gateways in this project. Filter by region or virtual private cloud when needed.
+//
+// GET /api/v2/nat-gateways
+func (UnimplementedHandler) ListNatGateways(ctx context.Context, params ListNatGatewaysParams) (r *NatGatewayListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListNetworkInterfaces implements list-network-interfaces operation.
 //
 // List network interfaces.
@@ -1576,6 +1809,16 @@ func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildIns
 //
 // POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject
 func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ReplaceLoadBalancerListenerTargets implements replace-load-balancer-listener-targets operation.
+//
+// Declaratively replaces the full set of backend targets on this listener. Targets omitted from
+// `targets` are removed; new targets are added.
+//
+// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
+func (UnimplementedHandler) ReplaceLoadBalancerListenerTargets(ctx context.Context, req *ReplaceLoadBalancerListenerTargetsRequestBody, params ReplaceLoadBalancerListenerTargetsParams) (r *LoadBalancerListener, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1853,6 +2096,36 @@ func (UnimplementedHandler) UpdateInstance(ctx context.Context, req *UpdateInsta
 //
 // PATCH /api/v2/launch-templates/{launchTemplateId}
 func (UnimplementedHandler) UpdateLaunchTemplate(ctx context.Context, req *UpdateLaunchTemplateRequestBody, params UpdateLaunchTemplateParams) (r *LaunchTemplate, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateLoadBalancer implements update-load-balancer operation.
+//
+// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
+// platform service (`LOAD_BALANCER_LEASED`).
+//
+// PATCH /api/v2/load-balancers/{loadBalancerId}
+func (UnimplementedHandler) UpdateLoadBalancer(ctx context.Context, req *UpdateLoadBalancerRequestBody, params UpdateLoadBalancerParams) (r *LoadBalancer, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateLoadBalancerListener implements update-load-balancer-listener operation.
+//
+// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
+// `admin_state_up`, use `:configure`.
+//
+// PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
+func (UnimplementedHandler) UpdateLoadBalancerListener(ctx context.Context, req *UpdateLoadBalancerListenerRequestBody, params UpdateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateNatGateway implements update-nat-gateway operation.
+//
+// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
+// platform service (`NAT_GATEWAY_LEASED`).
+//
+// PATCH /api/v2/nat-gateways/{natGatewayId}
+func (UnimplementedHandler) UpdateNatGateway(ctx context.Context, req *UpdateNatGatewayRequestBody, params UpdateNatGatewayParams) (r *NatGateway, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

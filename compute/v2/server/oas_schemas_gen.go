@@ -96,7 +96,7 @@ func (s *ActiveAttackSummary) SetPeakAttackPps(val NilInt64) {
 	s.PeakAttackPps = val
 }
 
-// The target an elastic IP points at. Exactly one of the two forms.
+// The target an elastic IP points at. Exactly one of the three forms.
 // Ref: #/components/schemas/AssociateElasticIpRequestBody
 // AssociateElasticIpRequestBody represents sum type.
 type AssociateElasticIpRequestBody struct {
@@ -104,6 +104,7 @@ type AssociateElasticIpRequestBody struct {
 	Type                                     AssociateElasticIpRequestBodyType
 	InstanceAssociationTarget                InstanceAssociationTarget
 	NetworkInterfaceAddressAssociationTarget NetworkInterfaceAddressAssociationTarget
+	LoadBalancerAssociationTarget            LoadBalancerAssociationTarget
 }
 
 // AssociateElasticIpRequestBodyType is oneOf type of AssociateElasticIpRequestBody.
@@ -113,6 +114,7 @@ type AssociateElasticIpRequestBodyType string
 const (
 	InstanceAssociationTargetAssociateElasticIpRequestBody                AssociateElasticIpRequestBodyType = "InstanceAssociationTarget"
 	NetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody AssociateElasticIpRequestBodyType = "NetworkInterfaceAddressAssociationTarget"
+	LoadBalancerAssociationTargetAssociateElasticIpRequestBody            AssociateElasticIpRequestBodyType = "LoadBalancerAssociationTarget"
 )
 
 // IsInstanceAssociationTarget reports whether AssociateElasticIpRequestBody is InstanceAssociationTarget.
@@ -123,6 +125,11 @@ func (s AssociateElasticIpRequestBody) IsInstanceAssociationTarget() bool {
 // IsNetworkInterfaceAddressAssociationTarget reports whether AssociateElasticIpRequestBody is NetworkInterfaceAddressAssociationTarget.
 func (s AssociateElasticIpRequestBody) IsNetworkInterfaceAddressAssociationTarget() bool {
 	return s.Type == NetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody
+}
+
+// IsLoadBalancerAssociationTarget reports whether AssociateElasticIpRequestBody is LoadBalancerAssociationTarget.
+func (s AssociateElasticIpRequestBody) IsLoadBalancerAssociationTarget() bool {
+	return s.Type == LoadBalancerAssociationTargetAssociateElasticIpRequestBody
 }
 
 // SetInstanceAssociationTarget sets AssociateElasticIpRequestBody to InstanceAssociationTarget.
@@ -164,6 +171,27 @@ func (s AssociateElasticIpRequestBody) GetNetworkInterfaceAddressAssociationTarg
 func NewNetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody(v NetworkInterfaceAddressAssociationTarget) AssociateElasticIpRequestBody {
 	var s AssociateElasticIpRequestBody
 	s.SetNetworkInterfaceAddressAssociationTarget(v)
+	return s
+}
+
+// SetLoadBalancerAssociationTarget sets AssociateElasticIpRequestBody to LoadBalancerAssociationTarget.
+func (s *AssociateElasticIpRequestBody) SetLoadBalancerAssociationTarget(v LoadBalancerAssociationTarget) {
+	s.Type = LoadBalancerAssociationTargetAssociateElasticIpRequestBody
+	s.LoadBalancerAssociationTarget = v
+}
+
+// GetLoadBalancerAssociationTarget returns LoadBalancerAssociationTarget and true boolean if AssociateElasticIpRequestBody is LoadBalancerAssociationTarget.
+func (s AssociateElasticIpRequestBody) GetLoadBalancerAssociationTarget() (v LoadBalancerAssociationTarget, ok bool) {
+	if !s.IsLoadBalancerAssociationTarget() {
+		return v, false
+	}
+	return s.LoadBalancerAssociationTarget, true
+}
+
+// NewLoadBalancerAssociationTargetAssociateElasticIpRequestBody returns new AssociateElasticIpRequestBody from LoadBalancerAssociationTarget.
+func NewLoadBalancerAssociationTargetAssociateElasticIpRequestBody(v LoadBalancerAssociationTarget) AssociateElasticIpRequestBody {
+	var s AssociateElasticIpRequestBody
+	s.SetLoadBalancerAssociationTarget(v)
 	return s
 }
 
@@ -1239,6 +1267,77 @@ func (s *ChangeElasticIpChargeTypeRequestBody) SetInternetChargeType(val Interne
 	s.InternetChargeType = val
 }
 
+// Ref: #/components/schemas/ChangeNatGatewayBandwidthRequestBody
+type ChangeNatGatewayBandwidthRequestBody struct {
+	// New outbound bandwidth ceiling in Mbit/s.
+	BandwidthMbps int64 `json:"bandwidth_mbps"`
+}
+
+// GetBandwidthMbps returns the value of BandwidthMbps.
+func (s *ChangeNatGatewayBandwidthRequestBody) GetBandwidthMbps() int64 {
+	return s.BandwidthMbps
+}
+
+// SetBandwidthMbps sets the value of BandwidthMbps.
+func (s *ChangeNatGatewayBandwidthRequestBody) SetBandwidthMbps(val int64) {
+	s.BandwidthMbps = val
+}
+
+// Ref: #/components/schemas/ChangeNatGatewayChargeTypeRequestBody
+type ChangeNatGatewayChargeTypeRequestBody struct {
+	InternetChargeType InternetChargeType `json:"internet_charge_type"`
+}
+
+// GetInternetChargeType returns the value of InternetChargeType.
+func (s *ChangeNatGatewayChargeTypeRequestBody) GetInternetChargeType() InternetChargeType {
+	return s.InternetChargeType
+}
+
+// SetInternetChargeType sets the value of InternetChargeType.
+func (s *ChangeNatGatewayChargeTypeRequestBody) SetInternetChargeType(val InternetChargeType) {
+	s.InternetChargeType = val
+}
+
+// Data-plane settings to update on a listener; at least one field must be provided.
+// Ref: #/components/schemas/ConfigureLoadBalancerListenerRequestBody
+type ConfigureLoadBalancerListenerRequestBody struct {
+	// Replaces the source CIDR allowlist; pass an empty array to allow all sources.
+	AllowedCidrs []string `json:"allowed_cidrs"`
+	// Replaces the health check; pass null to disable health checking.
+	HealthCheck  OptNilLoadBalancerHealthCheck `json:"health_check"`
+	AdminStateUp OptBool                       `json:"admin_state_up"`
+}
+
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *ConfigureLoadBalancerListenerRequestBody) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetHealthCheck returns the value of HealthCheck.
+func (s *ConfigureLoadBalancerListenerRequestBody) GetHealthCheck() OptNilLoadBalancerHealthCheck {
+	return s.HealthCheck
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *ConfigureLoadBalancerListenerRequestBody) GetAdminStateUp() OptBool {
+	return s.AdminStateUp
+}
+
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *ConfigureLoadBalancerListenerRequestBody) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetHealthCheck sets the value of HealthCheck.
+func (s *ConfigureLoadBalancerListenerRequestBody) SetHealthCheck(val OptNilLoadBalancerHealthCheck) {
+	s.HealthCheck = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *ConfigureLoadBalancerListenerRequestBody) SetAdminStateUp(val OptBool) {
+	s.AdminStateUp = val
+}
+
 // Ref: #/components/schemas/ConsoleOutputResponseBody
 type ConsoleOutputResponseBody struct {
 	// The console output as raw text, in the order the instance wrote it.
@@ -1722,6 +1821,371 @@ func (s *CreateLaunchTemplateResponseBody) SetLaunchTemplate(val LaunchTemplate)
 // SetVersion sets the value of Version.
 func (s *CreateLaunchTemplateResponseBody) SetVersion(val LaunchTemplateVersion) {
 	s.Version = val
+}
+
+// Ref: #/components/schemas/CreateLoadBalancerListenerRequestBody
+type CreateLoadBalancerListenerRequestBody struct {
+	Name         OptString                `json:"name"`
+	Protocol     LoadBalancerProtocol     `json:"protocol"`
+	ProtocolPort int32                    `json:"protocol_port"`
+	Algorithm    OptLoadBalancerAlgorithm `json:"algorithm"`
+	// Optional source CIDR allowlist (for example `["203.0.113.0/24"]`); omit or pass empty to allow all
+	// sources.
+	AllowedCidrs []string                      `json:"allowed_cidrs"`
+	HealthCheck  OptNilLoadBalancerHealthCheck `json:"health_check"`
+	AdminStateUp OptBool                       `json:"admin_state_up"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateLoadBalancerListenerRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *CreateLoadBalancerListenerRequestBody) GetProtocol() LoadBalancerProtocol {
+	return s.Protocol
+}
+
+// GetProtocolPort returns the value of ProtocolPort.
+func (s *CreateLoadBalancerListenerRequestBody) GetProtocolPort() int32 {
+	return s.ProtocolPort
+}
+
+// GetAlgorithm returns the value of Algorithm.
+func (s *CreateLoadBalancerListenerRequestBody) GetAlgorithm() OptLoadBalancerAlgorithm {
+	return s.Algorithm
+}
+
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *CreateLoadBalancerListenerRequestBody) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetHealthCheck returns the value of HealthCheck.
+func (s *CreateLoadBalancerListenerRequestBody) GetHealthCheck() OptNilLoadBalancerHealthCheck {
+	return s.HealthCheck
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *CreateLoadBalancerListenerRequestBody) GetAdminStateUp() OptBool {
+	return s.AdminStateUp
+}
+
+// SetName sets the value of Name.
+func (s *CreateLoadBalancerListenerRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *CreateLoadBalancerListenerRequestBody) SetProtocol(val LoadBalancerProtocol) {
+	s.Protocol = val
+}
+
+// SetProtocolPort sets the value of ProtocolPort.
+func (s *CreateLoadBalancerListenerRequestBody) SetProtocolPort(val int32) {
+	s.ProtocolPort = val
+}
+
+// SetAlgorithm sets the value of Algorithm.
+func (s *CreateLoadBalancerListenerRequestBody) SetAlgorithm(val OptLoadBalancerAlgorithm) {
+	s.Algorithm = val
+}
+
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *CreateLoadBalancerListenerRequestBody) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetHealthCheck sets the value of HealthCheck.
+func (s *CreateLoadBalancerListenerRequestBody) SetHealthCheck(val OptNilLoadBalancerHealthCheck) {
+	s.HealthCheck = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *CreateLoadBalancerListenerRequestBody) SetAdminStateUp(val OptBool) {
+	s.AdminStateUp = val
+}
+
+// Ref: #/components/schemas/CreateLoadBalancerRequestBody
+type CreateLoadBalancerRequestBody struct {
+	SubnetID    SubnetId            `json:"subnet_id"`
+	Name        OptString           `json:"name"`
+	Description OptString           `json:"description"`
+	Type        OptLoadBalancerType `json:"type"`
+	// Optional private IPv4 virtual IP within `subnet_id`; allocated automatically when omitted.
+	VipAddress OptIpv4HostAddress `json:"vip_address"`
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *CreateLoadBalancerRequestBody) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetName returns the value of Name.
+func (s *CreateLoadBalancerRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateLoadBalancerRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// GetType returns the value of Type.
+func (s *CreateLoadBalancerRequestBody) GetType() OptLoadBalancerType {
+	return s.Type
+}
+
+// GetVipAddress returns the value of VipAddress.
+func (s *CreateLoadBalancerRequestBody) GetVipAddress() OptIpv4HostAddress {
+	return s.VipAddress
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *CreateLoadBalancerRequestBody) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateLoadBalancerRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateLoadBalancerRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetType sets the value of Type.
+func (s *CreateLoadBalancerRequestBody) SetType(val OptLoadBalancerType) {
+	s.Type = val
+}
+
+// SetVipAddress sets the value of VipAddress.
+func (s *CreateLoadBalancerRequestBody) SetVipAddress(val OptIpv4HostAddress) {
+	s.VipAddress = val
+}
+
+// Backend target specification; either a managed network interface address or an explicit subnet and
+// private IPv4 address.
+// Ref: #/components/schemas/CreateLoadBalancerTargetRequestBody
+// CreateLoadBalancerTargetRequestBody represents sum type.
+type CreateLoadBalancerTargetRequestBody struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                           CreateLoadBalancerTargetRequestBodyType
+	NetworkInterfaceAddressLoadBalancerTargetInput NetworkInterfaceAddressLoadBalancerTargetInput
+	IpAddressLoadBalancerTargetInput               IpAddressLoadBalancerTargetInput
+}
+
+// CreateLoadBalancerTargetRequestBodyType is oneOf type of CreateLoadBalancerTargetRequestBody.
+type CreateLoadBalancerTargetRequestBodyType string
+
+// Possible values for CreateLoadBalancerTargetRequestBodyType.
+const (
+	NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody CreateLoadBalancerTargetRequestBodyType = "NetworkInterfaceAddressLoadBalancerTargetInput"
+	IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody               CreateLoadBalancerTargetRequestBodyType = "IpAddressLoadBalancerTargetInput"
+)
+
+// IsNetworkInterfaceAddressLoadBalancerTargetInput reports whether CreateLoadBalancerTargetRequestBody is NetworkInterfaceAddressLoadBalancerTargetInput.
+func (s CreateLoadBalancerTargetRequestBody) IsNetworkInterfaceAddressLoadBalancerTargetInput() bool {
+	return s.Type == NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
+}
+
+// IsIpAddressLoadBalancerTargetInput reports whether CreateLoadBalancerTargetRequestBody is IpAddressLoadBalancerTargetInput.
+func (s CreateLoadBalancerTargetRequestBody) IsIpAddressLoadBalancerTargetInput() bool {
+	return s.Type == IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
+}
+
+// SetNetworkInterfaceAddressLoadBalancerTargetInput sets CreateLoadBalancerTargetRequestBody to NetworkInterfaceAddressLoadBalancerTargetInput.
+func (s *CreateLoadBalancerTargetRequestBody) SetNetworkInterfaceAddressLoadBalancerTargetInput(v NetworkInterfaceAddressLoadBalancerTargetInput) {
+	s.Type = NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
+	s.NetworkInterfaceAddressLoadBalancerTargetInput = v
+}
+
+// GetNetworkInterfaceAddressLoadBalancerTargetInput returns NetworkInterfaceAddressLoadBalancerTargetInput and true boolean if CreateLoadBalancerTargetRequestBody is NetworkInterfaceAddressLoadBalancerTargetInput.
+func (s CreateLoadBalancerTargetRequestBody) GetNetworkInterfaceAddressLoadBalancerTargetInput() (v NetworkInterfaceAddressLoadBalancerTargetInput, ok bool) {
+	if !s.IsNetworkInterfaceAddressLoadBalancerTargetInput() {
+		return v, false
+	}
+	return s.NetworkInterfaceAddressLoadBalancerTargetInput, true
+}
+
+// NewNetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody returns new CreateLoadBalancerTargetRequestBody from NetworkInterfaceAddressLoadBalancerTargetInput.
+func NewNetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody(v NetworkInterfaceAddressLoadBalancerTargetInput) CreateLoadBalancerTargetRequestBody {
+	var s CreateLoadBalancerTargetRequestBody
+	s.SetNetworkInterfaceAddressLoadBalancerTargetInput(v)
+	return s
+}
+
+// SetIpAddressLoadBalancerTargetInput sets CreateLoadBalancerTargetRequestBody to IpAddressLoadBalancerTargetInput.
+func (s *CreateLoadBalancerTargetRequestBody) SetIpAddressLoadBalancerTargetInput(v IpAddressLoadBalancerTargetInput) {
+	s.Type = IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
+	s.IpAddressLoadBalancerTargetInput = v
+}
+
+// GetIpAddressLoadBalancerTargetInput returns IpAddressLoadBalancerTargetInput and true boolean if CreateLoadBalancerTargetRequestBody is IpAddressLoadBalancerTargetInput.
+func (s CreateLoadBalancerTargetRequestBody) GetIpAddressLoadBalancerTargetInput() (v IpAddressLoadBalancerTargetInput, ok bool) {
+	if !s.IsIpAddressLoadBalancerTargetInput() {
+		return v, false
+	}
+	return s.IpAddressLoadBalancerTargetInput, true
+}
+
+// NewIpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody returns new CreateLoadBalancerTargetRequestBody from IpAddressLoadBalancerTargetInput.
+func NewIpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody(v IpAddressLoadBalancerTargetInput) CreateLoadBalancerTargetRequestBody {
+	var s CreateLoadBalancerTargetRequestBody
+	s.SetIpAddressLoadBalancerTargetInput(v)
+	return s
+}
+
+// Ref: #/components/schemas/CreateNatGatewayRequestBody
+type CreateNatGatewayRequestBody struct {
+	VirtualPrivateCloudID VirtualPrivateCloudId   `json:"virtual_private_cloud_id"`
+	Name                  OptString               `json:"name"`
+	Description           OptString               `json:"description"`
+	EgressType            OptNatGatewayEgressType `json:"egress_type"`
+	// Internet line TypeID. Required when `egress_type` is `dedicated`; optional for `shared`.
+	LineID OptInternetLineId `json:"line_id"`
+	// Outbound bandwidth ceiling in Mbit/s. Required for `dedicated` (within the line's range); optional
+	// for `shared`.
+	BandwidthMbps OptInt64 `json:"bandwidth_mbps"`
+	// Billing mode for `dedicated` egress; ignored for `shared`.
+	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
+	// Optional specific IPv4 address from the line's pool (`dedicated` only); selected automatically when
+	// omitted.
+	Address OptIpv4HostAddress `json:"address"`
+	// Optional Billing price selection for `dedicated` egress. Omit to automatically use the line's active
+	// pay-as-you-go recurring price.
+	Billing OptBillingChoice `json:"billing"`
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *CreateNatGatewayRequestBody) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetName returns the value of Name.
+func (s *CreateNatGatewayRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateNatGatewayRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// GetEgressType returns the value of EgressType.
+func (s *CreateNatGatewayRequestBody) GetEgressType() OptNatGatewayEgressType {
+	return s.EgressType
+}
+
+// GetLineID returns the value of LineID.
+func (s *CreateNatGatewayRequestBody) GetLineID() OptInternetLineId {
+	return s.LineID
+}
+
+// GetBandwidthMbps returns the value of BandwidthMbps.
+func (s *CreateNatGatewayRequestBody) GetBandwidthMbps() OptInt64 {
+	return s.BandwidthMbps
+}
+
+// GetInternetChargeType returns the value of InternetChargeType.
+func (s *CreateNatGatewayRequestBody) GetInternetChargeType() OptInternetChargeType {
+	return s.InternetChargeType
+}
+
+// GetAddress returns the value of Address.
+func (s *CreateNatGatewayRequestBody) GetAddress() OptIpv4HostAddress {
+	return s.Address
+}
+
+// GetBilling returns the value of Billing.
+func (s *CreateNatGatewayRequestBody) GetBilling() OptBillingChoice {
+	return s.Billing
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *CreateNatGatewayRequestBody) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateNatGatewayRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateNatGatewayRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetEgressType sets the value of EgressType.
+func (s *CreateNatGatewayRequestBody) SetEgressType(val OptNatGatewayEgressType) {
+	s.EgressType = val
+}
+
+// SetLineID sets the value of LineID.
+func (s *CreateNatGatewayRequestBody) SetLineID(val OptInternetLineId) {
+	s.LineID = val
+}
+
+// SetBandwidthMbps sets the value of BandwidthMbps.
+func (s *CreateNatGatewayRequestBody) SetBandwidthMbps(val OptInt64) {
+	s.BandwidthMbps = val
+}
+
+// SetInternetChargeType sets the value of InternetChargeType.
+func (s *CreateNatGatewayRequestBody) SetInternetChargeType(val OptInternetChargeType) {
+	s.InternetChargeType = val
+}
+
+// SetAddress sets the value of Address.
+func (s *CreateNatGatewayRequestBody) SetAddress(val OptIpv4HostAddress) {
+	s.Address = val
+}
+
+// SetBilling sets the value of Billing.
+func (s *CreateNatGatewayRequestBody) SetBilling(val OptBillingChoice) {
+	s.Billing = val
+}
+
+// Ref: #/components/schemas/CreateNatGatewayResponseBody
+type CreateNatGatewayResponseBody struct {
+	NatGateway NatGateway `json:"nat_gateway"`
+	// Billing Checkout Session for dedicated purchases; null for unbilled shared gateways.
+	CheckoutSessionID NilUUID `json:"checkout_session_id"`
+	// Order created when checkout completes; null until then or when unbilled.
+	OrderID NilUUID `json:"order_id"`
+}
+
+// GetNatGateway returns the value of NatGateway.
+func (s *CreateNatGatewayResponseBody) GetNatGateway() NatGateway {
+	return s.NatGateway
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *CreateNatGatewayResponseBody) GetCheckoutSessionID() NilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *CreateNatGatewayResponseBody) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// SetNatGateway sets the value of NatGateway.
+func (s *CreateNatGatewayResponseBody) SetNatGateway(val NatGateway) {
+	s.NatGateway = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *CreateNatGatewayResponseBody) SetCheckoutSessionID(val NilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *CreateNatGatewayResponseBody) SetOrderID(val NilUUID) {
+	s.OrderID = val
 }
 
 // Ref: #/components/schemas/CreateNetworkInterfaceAddressRequestBody
@@ -2557,6 +3021,33 @@ type DeleteLaunchTemplateNoContent struct{}
 // DeleteLaunchTemplateVersionNoContent is response for DeleteLaunchTemplateVersion operation.
 type DeleteLaunchTemplateVersionNoContent struct{}
 
+// Ref: #/components/schemas/DeleteNatGatewayResponseBody
+type DeleteNatGatewayResponseBody struct {
+	NatGateway NatGateway `json:"nat_gateway"`
+	// Billing cancellation ID started for the gateway's subscription items; null when unbilled.
+	CancellationID NilUUID `json:"cancellation_id"`
+}
+
+// GetNatGateway returns the value of NatGateway.
+func (s *DeleteNatGatewayResponseBody) GetNatGateway() NatGateway {
+	return s.NatGateway
+}
+
+// GetCancellationID returns the value of CancellationID.
+func (s *DeleteNatGatewayResponseBody) GetCancellationID() NilUUID {
+	return s.CancellationID
+}
+
+// SetNatGateway sets the value of NatGateway.
+func (s *DeleteNatGatewayResponseBody) SetNatGateway(val NatGateway) {
+	s.NatGateway = val
+}
+
+// SetCancellationID sets the value of CancellationID.
+func (s *DeleteNatGatewayResponseBody) SetCancellationID(val NilUUID) {
+	s.CancellationID = val
+}
+
 // The private image as it is when the deletion is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeletePrivateImageResponseBody
@@ -3049,15 +3540,17 @@ func (s *ElasticIpAccessState) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ElasticIpAssociation
 type ElasticIpAssociation struct {
-	ID                        ElasticIpAssociationId    `json:"id"`
-	ElasticIPID               ElasticIpId               `json:"elastic_ip_id"`
-	NetworkInterfaceAddressID NetworkInterfaceAddressId `json:"network_interface_address_id"`
-	PublicAddress             Ipv4HostAddress           `json:"public_address"`
-	PrivateAddress            Ipv4HostAddress           `json:"private_address"`
-	State                     ElasticIpAssociationState `json:"state"`
-	AssociatedAt              NilDateTime               `json:"associated_at"`
-	DisassociatedAt           NilDateTime               `json:"disassociated_at"`
-	ReleasedAt                NilDateTime               `json:"released_at"`
+	ID                        ElasticIpAssociationId       `json:"id"`
+	ElasticIPID               ElasticIpId                  `json:"elastic_ip_id"`
+	NetworkInterfaceAddressID NilNetworkInterfaceAddressId `json:"network_interface_address_id"`
+	// Load balancer holding this elastic IP; null when associated with a network interface address.
+	LoadBalancerID  OptNilLoadBalancerId      `json:"load_balancer_id"`
+	PublicAddress   Ipv4HostAddress           `json:"public_address"`
+	PrivateAddress  Ipv4HostAddress           `json:"private_address"`
+	State           ElasticIpAssociationState `json:"state"`
+	AssociatedAt    NilDateTime               `json:"associated_at"`
+	DisassociatedAt NilDateTime               `json:"disassociated_at"`
+	ReleasedAt      NilDateTime               `json:"released_at"`
 }
 
 // GetID returns the value of ID.
@@ -3071,8 +3564,13 @@ func (s *ElasticIpAssociation) GetElasticIPID() ElasticIpId {
 }
 
 // GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *ElasticIpAssociation) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
+func (s *ElasticIpAssociation) GetNetworkInterfaceAddressID() NilNetworkInterfaceAddressId {
 	return s.NetworkInterfaceAddressID
+}
+
+// GetLoadBalancerID returns the value of LoadBalancerID.
+func (s *ElasticIpAssociation) GetLoadBalancerID() OptNilLoadBalancerId {
+	return s.LoadBalancerID
 }
 
 // GetPublicAddress returns the value of PublicAddress.
@@ -3116,8 +3614,13 @@ func (s *ElasticIpAssociation) SetElasticIPID(val ElasticIpId) {
 }
 
 // SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *ElasticIpAssociation) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
+func (s *ElasticIpAssociation) SetNetworkInterfaceAddressID(val NilNetworkInterfaceAddressId) {
 	s.NetworkInterfaceAddressID = val
+}
+
+// SetLoadBalancerID sets the value of LoadBalancerID.
+func (s *ElasticIpAssociation) SetLoadBalancerID(val OptNilLoadBalancerId) {
+	s.LoadBalancerID = val
 }
 
 // SetPublicAddress sets the value of PublicAddress.
@@ -6260,6 +6763,78 @@ func (s *InternetLineTrafficSaleStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// A backend target referenced by an explicit private IPv4 address in a subnet of the same virtual
+// private cloud.
+// Ref: #/components/schemas/IpAddressLoadBalancerTargetInput
+type IpAddressLoadBalancerTargetInput struct {
+	Name         OptString       `json:"name"`
+	SubnetID     SubnetId        `json:"subnet_id"`
+	Address      Ipv4HostAddress `json:"address"`
+	ProtocolPort int32           `json:"protocol_port"`
+	Weight       OptInt32        `json:"weight"`
+	AdminStateUp OptBool         `json:"admin_state_up"`
+}
+
+// GetName returns the value of Name.
+func (s *IpAddressLoadBalancerTargetInput) GetName() OptString {
+	return s.Name
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *IpAddressLoadBalancerTargetInput) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetAddress returns the value of Address.
+func (s *IpAddressLoadBalancerTargetInput) GetAddress() Ipv4HostAddress {
+	return s.Address
+}
+
+// GetProtocolPort returns the value of ProtocolPort.
+func (s *IpAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
+	return s.ProtocolPort
+}
+
+// GetWeight returns the value of Weight.
+func (s *IpAddressLoadBalancerTargetInput) GetWeight() OptInt32 {
+	return s.Weight
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *IpAddressLoadBalancerTargetInput) GetAdminStateUp() OptBool {
+	return s.AdminStateUp
+}
+
+// SetName sets the value of Name.
+func (s *IpAddressLoadBalancerTargetInput) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *IpAddressLoadBalancerTargetInput) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetAddress sets the value of Address.
+func (s *IpAddressLoadBalancerTargetInput) SetAddress(val Ipv4HostAddress) {
+	s.Address = val
+}
+
+// SetProtocolPort sets the value of ProtocolPort.
+func (s *IpAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
+	s.ProtocolPort = val
+}
+
+// SetWeight sets the value of Weight.
+func (s *IpAddressLoadBalancerTargetInput) SetWeight(val OptInt32) {
+	s.Weight = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *IpAddressLoadBalancerTargetInput) SetAdminStateUp(val OptBool) {
+	s.AdminStateUp = val
+}
+
 type Ipv4HostAddress string
 
 // The most recent operation started on a resource and how it stands. It is replaced when the next
@@ -6973,6 +7548,47 @@ func (s *ListElasticIPTrafficUsageInterval) UnmarshalText(data []byte) error {
 	}
 }
 
+type ListNatGatewayTrafficUsageInterval string
+
+const (
+	ListNatGatewayTrafficUsageIntervalHour ListNatGatewayTrafficUsageInterval = "hour"
+	ListNatGatewayTrafficUsageIntervalDay  ListNatGatewayTrafficUsageInterval = "day"
+)
+
+// AllValues returns all ListNatGatewayTrafficUsageInterval values.
+func (ListNatGatewayTrafficUsageInterval) AllValues() []ListNatGatewayTrafficUsageInterval {
+	return []ListNatGatewayTrafficUsageInterval{
+		ListNatGatewayTrafficUsageIntervalHour,
+		ListNatGatewayTrafficUsageIntervalDay,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListNatGatewayTrafficUsageInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case ListNatGatewayTrafficUsageIntervalHour:
+		return []byte(s), nil
+	case ListNatGatewayTrafficUsageIntervalDay:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListNatGatewayTrafficUsageInterval) UnmarshalText(data []byte) error {
+	switch ListNatGatewayTrafficUsageInterval(data) {
+	case ListNatGatewayTrafficUsageIntervalHour:
+		*s = ListNatGatewayTrafficUsageIntervalHour
+		return nil
+	case ListNatGatewayTrafficUsageIntervalDay:
+		*s = ListNatGatewayTrafficUsageIntervalDay
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type ListVirtualPrivateCloudIpv6TrafficUsageInterval string
 
 const (
@@ -7008,6 +7624,1747 @@ func (s *ListVirtualPrivateCloudIpv6TrafficUsageInterval) UnmarshalText(data []b
 		return nil
 	case ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay:
 		*s = ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/LoadBalancer
+type LoadBalancer struct {
+	ID                    LoadBalancerId        `json:"id"`
+	RegionID              RegionId              `json:"region_id"`
+	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
+	SubnetID              SubnetId              `json:"subnet_id"`
+	Name                  string                `json:"name"`
+	Description           string                `json:"description"`
+	Type                  LoadBalancerType      `json:"type"`
+	// Private IPv4 virtual IP allocated in `subnet_id`; null until provisioned.
+	VipAddress NilIpv4HostAddress `json:"vip_address"`
+	// Associated elastic IP providing public access; null when internal-only.
+	ElasticIPID NilElasticIpId `json:"elastic_ip_id"`
+	// Public IPv4 address of the associated elastic IP; null when internal-only.
+	PublicAddress   NilIpv4HostAddress          `json:"public_address"`
+	AdminStateUp    bool                        `json:"admin_state_up"`
+	Status          LoadBalancerStatus          `json:"status"`
+	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
+	// Platform service currently managing this load balancer; null when user-managed.
+	Lease NilResourceLease `json:"lease"`
+	// Most recent operation started on this load balancer; null when none has been recorded.
+	LatestOperation NilLatestOperation `json:"latest_operation"`
+	CreatedAt       time.Time          `json:"created_at"`
+	UpdatedAt       time.Time          `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *LoadBalancer) GetID() LoadBalancerId {
+	return s.ID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *LoadBalancer) GetRegionID() RegionId {
+	return s.RegionID
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *LoadBalancer) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *LoadBalancer) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetName returns the value of Name.
+func (s *LoadBalancer) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *LoadBalancer) GetDescription() string {
+	return s.Description
+}
+
+// GetType returns the value of Type.
+func (s *LoadBalancer) GetType() LoadBalancerType {
+	return s.Type
+}
+
+// GetVipAddress returns the value of VipAddress.
+func (s *LoadBalancer) GetVipAddress() NilIpv4HostAddress {
+	return s.VipAddress
+}
+
+// GetElasticIPID returns the value of ElasticIPID.
+func (s *LoadBalancer) GetElasticIPID() NilElasticIpId {
+	return s.ElasticIPID
+}
+
+// GetPublicAddress returns the value of PublicAddress.
+func (s *LoadBalancer) GetPublicAddress() NilIpv4HostAddress {
+	return s.PublicAddress
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *LoadBalancer) GetAdminStateUp() bool {
+	return s.AdminStateUp
+}
+
+// GetStatus returns the value of Status.
+func (s *LoadBalancer) GetStatus() LoadBalancerStatus {
+	return s.Status
+}
+
+// GetOperatingStatus returns the value of OperatingStatus.
+func (s *LoadBalancer) GetOperatingStatus() LoadBalancerOperatingStatus {
+	return s.OperatingStatus
+}
+
+// GetLease returns the value of Lease.
+func (s *LoadBalancer) GetLease() NilResourceLease {
+	return s.Lease
+}
+
+// GetLatestOperation returns the value of LatestOperation.
+func (s *LoadBalancer) GetLatestOperation() NilLatestOperation {
+	return s.LatestOperation
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *LoadBalancer) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *LoadBalancer) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *LoadBalancer) SetID(val LoadBalancerId) {
+	s.ID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *LoadBalancer) SetRegionID(val RegionId) {
+	s.RegionID = val
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *LoadBalancer) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *LoadBalancer) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetName sets the value of Name.
+func (s *LoadBalancer) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *LoadBalancer) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetType sets the value of Type.
+func (s *LoadBalancer) SetType(val LoadBalancerType) {
+	s.Type = val
+}
+
+// SetVipAddress sets the value of VipAddress.
+func (s *LoadBalancer) SetVipAddress(val NilIpv4HostAddress) {
+	s.VipAddress = val
+}
+
+// SetElasticIPID sets the value of ElasticIPID.
+func (s *LoadBalancer) SetElasticIPID(val NilElasticIpId) {
+	s.ElasticIPID = val
+}
+
+// SetPublicAddress sets the value of PublicAddress.
+func (s *LoadBalancer) SetPublicAddress(val NilIpv4HostAddress) {
+	s.PublicAddress = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *LoadBalancer) SetAdminStateUp(val bool) {
+	s.AdminStateUp = val
+}
+
+// SetStatus sets the value of Status.
+func (s *LoadBalancer) SetStatus(val LoadBalancerStatus) {
+	s.Status = val
+}
+
+// SetOperatingStatus sets the value of OperatingStatus.
+func (s *LoadBalancer) SetOperatingStatus(val LoadBalancerOperatingStatus) {
+	s.OperatingStatus = val
+}
+
+// SetLease sets the value of Lease.
+func (s *LoadBalancer) SetLease(val NilResourceLease) {
+	s.Lease = val
+}
+
+// SetLatestOperation sets the value of LatestOperation.
+func (s *LoadBalancer) SetLatestOperation(val NilLatestOperation) {
+	s.LatestOperation = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *LoadBalancer) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *LoadBalancer) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+// Load distribution algorithm across healthy targets (`source_ip_port` uses 5-tuple hash affinity).
+// Ref: #/components/schemas/LoadBalancerAlgorithm
+type LoadBalancerAlgorithm string
+
+const (
+	LoadBalancerAlgorithmSourceIPPort LoadBalancerAlgorithm = "source_ip_port"
+)
+
+// AllValues returns all LoadBalancerAlgorithm values.
+func (LoadBalancerAlgorithm) AllValues() []LoadBalancerAlgorithm {
+	return []LoadBalancerAlgorithm{
+		LoadBalancerAlgorithmSourceIPPort,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerAlgorithm) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerAlgorithmSourceIPPort:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerAlgorithm) UnmarshalText(data []byte) error {
+	switch LoadBalancerAlgorithm(data) {
+	case LoadBalancerAlgorithmSourceIPPort:
+		*s = LoadBalancerAlgorithmSourceIPPort
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A load balancer; the elastic IP points at its virtual IP address.
+// Ref: #/components/schemas/LoadBalancerAssociationTarget
+type LoadBalancerAssociationTarget struct {
+	LoadBalancerID LoadBalancerId `json:"load_balancer_id"`
+}
+
+// GetLoadBalancerID returns the value of LoadBalancerID.
+func (s *LoadBalancerAssociationTarget) GetLoadBalancerID() LoadBalancerId {
+	return s.LoadBalancerID
+}
+
+// SetLoadBalancerID sets the value of LoadBalancerID.
+func (s *LoadBalancerAssociationTarget) SetLoadBalancerID(val LoadBalancerId) {
+	s.LoadBalancerID = val
+}
+
+// Active probe settings for monitoring backend targets on a listener.
+// Ref: #/components/schemas/LoadBalancerHealthCheck
+type LoadBalancerHealthCheck struct {
+	Type LoadBalancerHealthCheckType `json:"type"`
+	// Probe interval in seconds.
+	DelaySeconds OptInt32 `json:"delay_seconds"`
+	// Probe timeout in seconds; must not exceed `delay_seconds`.
+	TimeoutSeconds OptInt32 `json:"timeout_seconds"`
+	// Consecutive successful probes required before marking a target online.
+	MaxRetries OptInt32 `json:"max_retries"`
+	// Consecutive failed probes required before marking a target offline.
+	MaxRetriesDown OptInt32 `json:"max_retries_down"`
+}
+
+// GetType returns the value of Type.
+func (s *LoadBalancerHealthCheck) GetType() LoadBalancerHealthCheckType {
+	return s.Type
+}
+
+// GetDelaySeconds returns the value of DelaySeconds.
+func (s *LoadBalancerHealthCheck) GetDelaySeconds() OptInt32 {
+	return s.DelaySeconds
+}
+
+// GetTimeoutSeconds returns the value of TimeoutSeconds.
+func (s *LoadBalancerHealthCheck) GetTimeoutSeconds() OptInt32 {
+	return s.TimeoutSeconds
+}
+
+// GetMaxRetries returns the value of MaxRetries.
+func (s *LoadBalancerHealthCheck) GetMaxRetries() OptInt32 {
+	return s.MaxRetries
+}
+
+// GetMaxRetriesDown returns the value of MaxRetriesDown.
+func (s *LoadBalancerHealthCheck) GetMaxRetriesDown() OptInt32 {
+	return s.MaxRetriesDown
+}
+
+// SetType sets the value of Type.
+func (s *LoadBalancerHealthCheck) SetType(val LoadBalancerHealthCheckType) {
+	s.Type = val
+}
+
+// SetDelaySeconds sets the value of DelaySeconds.
+func (s *LoadBalancerHealthCheck) SetDelaySeconds(val OptInt32) {
+	s.DelaySeconds = val
+}
+
+// SetTimeoutSeconds sets the value of TimeoutSeconds.
+func (s *LoadBalancerHealthCheck) SetTimeoutSeconds(val OptInt32) {
+	s.TimeoutSeconds = val
+}
+
+// SetMaxRetries sets the value of MaxRetries.
+func (s *LoadBalancerHealthCheck) SetMaxRetries(val OptInt32) {
+	s.MaxRetries = val
+}
+
+// SetMaxRetriesDown sets the value of MaxRetriesDown.
+func (s *LoadBalancerHealthCheck) SetMaxRetriesDown(val OptInt32) {
+	s.MaxRetriesDown = val
+}
+
+// Ref: #/components/schemas/LoadBalancerHealthCheckType
+type LoadBalancerHealthCheckType string
+
+const (
+	LoadBalancerHealthCheckTypeTCP        LoadBalancerHealthCheckType = "tcp"
+	LoadBalancerHealthCheckTypeUDPConnect LoadBalancerHealthCheckType = "udp_connect"
+)
+
+// AllValues returns all LoadBalancerHealthCheckType values.
+func (LoadBalancerHealthCheckType) AllValues() []LoadBalancerHealthCheckType {
+	return []LoadBalancerHealthCheckType{
+		LoadBalancerHealthCheckTypeTCP,
+		LoadBalancerHealthCheckTypeUDPConnect,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerHealthCheckType) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerHealthCheckTypeTCP:
+		return []byte(s), nil
+	case LoadBalancerHealthCheckTypeUDPConnect:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerHealthCheckType) UnmarshalText(data []byte) error {
+	switch LoadBalancerHealthCheckType(data) {
+	case LoadBalancerHealthCheckTypeTCP:
+		*s = LoadBalancerHealthCheckTypeTCP
+		return nil
+	case LoadBalancerHealthCheckTypeUDPConnect:
+		*s = LoadBalancerHealthCheckTypeUDPConnect
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type LoadBalancerId string
+
+// Ref: #/components/schemas/LoadBalancerListResponseBody
+type LoadBalancerListResponseBody struct {
+	Items      []LoadBalancer   `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *LoadBalancerListResponseBody) GetItems() []LoadBalancer {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *LoadBalancerListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *LoadBalancerListResponseBody) SetItems(val []LoadBalancer) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *LoadBalancerListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Ref: #/components/schemas/LoadBalancerListener
+type LoadBalancerListener struct {
+	ID             LoadBalancerListenerId `json:"id"`
+	LoadBalancerID LoadBalancerId         `json:"load_balancer_id"`
+	Name           string                 `json:"name"`
+	Protocol       LoadBalancerProtocol   `json:"protocol"`
+	ProtocolPort   int32                  `json:"protocol_port"`
+	Algorithm      LoadBalancerAlgorithm  `json:"algorithm"`
+	// Source CIDR allowlist; empty permits all sources.
+	AllowedCidrs    []string                    `json:"allowed_cidrs"`
+	HealthCheck     NilLoadBalancerHealthCheck  `json:"health_check"`
+	AdminStateUp    bool                        `json:"admin_state_up"`
+	Status          LoadBalancerStatus          `json:"status"`
+	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
+	CreatedAt       time.Time                   `json:"created_at"`
+	UpdatedAt       time.Time                   `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *LoadBalancerListener) GetID() LoadBalancerListenerId {
+	return s.ID
+}
+
+// GetLoadBalancerID returns the value of LoadBalancerID.
+func (s *LoadBalancerListener) GetLoadBalancerID() LoadBalancerId {
+	return s.LoadBalancerID
+}
+
+// GetName returns the value of Name.
+func (s *LoadBalancerListener) GetName() string {
+	return s.Name
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *LoadBalancerListener) GetProtocol() LoadBalancerProtocol {
+	return s.Protocol
+}
+
+// GetProtocolPort returns the value of ProtocolPort.
+func (s *LoadBalancerListener) GetProtocolPort() int32 {
+	return s.ProtocolPort
+}
+
+// GetAlgorithm returns the value of Algorithm.
+func (s *LoadBalancerListener) GetAlgorithm() LoadBalancerAlgorithm {
+	return s.Algorithm
+}
+
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *LoadBalancerListener) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetHealthCheck returns the value of HealthCheck.
+func (s *LoadBalancerListener) GetHealthCheck() NilLoadBalancerHealthCheck {
+	return s.HealthCheck
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *LoadBalancerListener) GetAdminStateUp() bool {
+	return s.AdminStateUp
+}
+
+// GetStatus returns the value of Status.
+func (s *LoadBalancerListener) GetStatus() LoadBalancerStatus {
+	return s.Status
+}
+
+// GetOperatingStatus returns the value of OperatingStatus.
+func (s *LoadBalancerListener) GetOperatingStatus() LoadBalancerOperatingStatus {
+	return s.OperatingStatus
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *LoadBalancerListener) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *LoadBalancerListener) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *LoadBalancerListener) SetID(val LoadBalancerListenerId) {
+	s.ID = val
+}
+
+// SetLoadBalancerID sets the value of LoadBalancerID.
+func (s *LoadBalancerListener) SetLoadBalancerID(val LoadBalancerId) {
+	s.LoadBalancerID = val
+}
+
+// SetName sets the value of Name.
+func (s *LoadBalancerListener) SetName(val string) {
+	s.Name = val
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *LoadBalancerListener) SetProtocol(val LoadBalancerProtocol) {
+	s.Protocol = val
+}
+
+// SetProtocolPort sets the value of ProtocolPort.
+func (s *LoadBalancerListener) SetProtocolPort(val int32) {
+	s.ProtocolPort = val
+}
+
+// SetAlgorithm sets the value of Algorithm.
+func (s *LoadBalancerListener) SetAlgorithm(val LoadBalancerAlgorithm) {
+	s.Algorithm = val
+}
+
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *LoadBalancerListener) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetHealthCheck sets the value of HealthCheck.
+func (s *LoadBalancerListener) SetHealthCheck(val NilLoadBalancerHealthCheck) {
+	s.HealthCheck = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *LoadBalancerListener) SetAdminStateUp(val bool) {
+	s.AdminStateUp = val
+}
+
+// SetStatus sets the value of Status.
+func (s *LoadBalancerListener) SetStatus(val LoadBalancerStatus) {
+	s.Status = val
+}
+
+// SetOperatingStatus sets the value of OperatingStatus.
+func (s *LoadBalancerListener) SetOperatingStatus(val LoadBalancerOperatingStatus) {
+	s.OperatingStatus = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *LoadBalancerListener) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *LoadBalancerListener) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type LoadBalancerListenerId string
+
+// Ref: #/components/schemas/LoadBalancerListenerListResponseBody
+type LoadBalancerListenerListResponseBody struct {
+	Items      []LoadBalancerListener `json:"items"`
+	Pagination OffsetPagination       `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *LoadBalancerListenerListResponseBody) GetItems() []LoadBalancerListener {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *LoadBalancerListenerListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *LoadBalancerListenerListResponseBody) SetItems(val []LoadBalancerListener) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *LoadBalancerListenerListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Observed data-plane health state.
+// Ref: #/components/schemas/LoadBalancerOperatingStatus
+type LoadBalancerOperatingStatus string
+
+const (
+	LoadBalancerOperatingStatusOnline    LoadBalancerOperatingStatus = "online"
+	LoadBalancerOperatingStatusDegraded  LoadBalancerOperatingStatus = "degraded"
+	LoadBalancerOperatingStatusOffline   LoadBalancerOperatingStatus = "offline"
+	LoadBalancerOperatingStatusNoMonitor LoadBalancerOperatingStatus = "no_monitor"
+	LoadBalancerOperatingStatusUnknown   LoadBalancerOperatingStatus = "unknown"
+)
+
+// AllValues returns all LoadBalancerOperatingStatus values.
+func (LoadBalancerOperatingStatus) AllValues() []LoadBalancerOperatingStatus {
+	return []LoadBalancerOperatingStatus{
+		LoadBalancerOperatingStatusOnline,
+		LoadBalancerOperatingStatusDegraded,
+		LoadBalancerOperatingStatusOffline,
+		LoadBalancerOperatingStatusNoMonitor,
+		LoadBalancerOperatingStatusUnknown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerOperatingStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerOperatingStatusOnline:
+		return []byte(s), nil
+	case LoadBalancerOperatingStatusDegraded:
+		return []byte(s), nil
+	case LoadBalancerOperatingStatusOffline:
+		return []byte(s), nil
+	case LoadBalancerOperatingStatusNoMonitor:
+		return []byte(s), nil
+	case LoadBalancerOperatingStatusUnknown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerOperatingStatus) UnmarshalText(data []byte) error {
+	switch LoadBalancerOperatingStatus(data) {
+	case LoadBalancerOperatingStatusOnline:
+		*s = LoadBalancerOperatingStatusOnline
+		return nil
+	case LoadBalancerOperatingStatusDegraded:
+		*s = LoadBalancerOperatingStatusDegraded
+		return nil
+	case LoadBalancerOperatingStatusOffline:
+		*s = LoadBalancerOperatingStatusOffline
+		return nil
+	case LoadBalancerOperatingStatusNoMonitor:
+		*s = LoadBalancerOperatingStatusNoMonitor
+		return nil
+	case LoadBalancerOperatingStatusUnknown:
+		*s = LoadBalancerOperatingStatusUnknown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/LoadBalancerProtocol
+type LoadBalancerProtocol string
+
+const (
+	LoadBalancerProtocolTCP  LoadBalancerProtocol = "tcp"
+	LoadBalancerProtocolUDP  LoadBalancerProtocol = "udp"
+	LoadBalancerProtocolSctp LoadBalancerProtocol = "sctp"
+)
+
+// AllValues returns all LoadBalancerProtocol values.
+func (LoadBalancerProtocol) AllValues() []LoadBalancerProtocol {
+	return []LoadBalancerProtocol{
+		LoadBalancerProtocolTCP,
+		LoadBalancerProtocolUDP,
+		LoadBalancerProtocolSctp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerProtocol) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerProtocolTCP:
+		return []byte(s), nil
+	case LoadBalancerProtocolUDP:
+		return []byte(s), nil
+	case LoadBalancerProtocolSctp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerProtocol) UnmarshalText(data []byte) error {
+	switch LoadBalancerProtocol(data) {
+	case LoadBalancerProtocolTCP:
+		*s = LoadBalancerProtocolTCP
+		return nil
+	case LoadBalancerProtocolUDP:
+		*s = LoadBalancerProtocolUDP
+		return nil
+	case LoadBalancerProtocolSctp:
+		*s = LoadBalancerProtocolSctp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// `pending` until created, then `available`. `updating` or `deleting` is shown while an operation
+// runs. `error` means provisioning failed.
+// Ref: #/components/schemas/LoadBalancerStatus
+type LoadBalancerStatus string
+
+const (
+	LoadBalancerStatusPending   LoadBalancerStatus = "pending"
+	LoadBalancerStatusAvailable LoadBalancerStatus = "available"
+	LoadBalancerStatusUpdating  LoadBalancerStatus = "updating"
+	LoadBalancerStatusDeleting  LoadBalancerStatus = "deleting"
+	LoadBalancerStatusError     LoadBalancerStatus = "error"
+	LoadBalancerStatusDeleted   LoadBalancerStatus = "deleted"
+)
+
+// AllValues returns all LoadBalancerStatus values.
+func (LoadBalancerStatus) AllValues() []LoadBalancerStatus {
+	return []LoadBalancerStatus{
+		LoadBalancerStatusPending,
+		LoadBalancerStatusAvailable,
+		LoadBalancerStatusUpdating,
+		LoadBalancerStatusDeleting,
+		LoadBalancerStatusError,
+		LoadBalancerStatusDeleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerStatusPending:
+		return []byte(s), nil
+	case LoadBalancerStatusAvailable:
+		return []byte(s), nil
+	case LoadBalancerStatusUpdating:
+		return []byte(s), nil
+	case LoadBalancerStatusDeleting:
+		return []byte(s), nil
+	case LoadBalancerStatusError:
+		return []byte(s), nil
+	case LoadBalancerStatusDeleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerStatus) UnmarshalText(data []byte) error {
+	switch LoadBalancerStatus(data) {
+	case LoadBalancerStatusPending:
+		*s = LoadBalancerStatusPending
+		return nil
+	case LoadBalancerStatusAvailable:
+		*s = LoadBalancerStatusAvailable
+		return nil
+	case LoadBalancerStatusUpdating:
+		*s = LoadBalancerStatusUpdating
+		return nil
+	case LoadBalancerStatusDeleting:
+		*s = LoadBalancerStatusDeleting
+		return nil
+	case LoadBalancerStatusError:
+		*s = LoadBalancerStatusError
+		return nil
+	case LoadBalancerStatusDeleted:
+		*s = LoadBalancerStatusDeleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/LoadBalancerTarget
+type LoadBalancerTarget struct {
+	ID                        LoadBalancerTargetId         `json:"id"`
+	LoadBalancerID            LoadBalancerId               `json:"load_balancer_id"`
+	ListenerID                LoadBalancerListenerId       `json:"listener_id"`
+	Name                      string                       `json:"name"`
+	TargetType                LoadBalancerTargetType       `json:"target_type"`
+	NetworkInterfaceAddressID NilNetworkInterfaceAddressId `json:"network_interface_address_id"`
+	SubnetID                  SubnetId                     `json:"subnet_id"`
+	Address                   Ipv4HostAddress              `json:"address"`
+	ProtocolPort              int32                        `json:"protocol_port"`
+	Weight                    int32                        `json:"weight"`
+	AdminStateUp              bool                         `json:"admin_state_up"`
+	Status                    LoadBalancerStatus           `json:"status"`
+	OperatingStatus           LoadBalancerOperatingStatus  `json:"operating_status"`
+	CreatedAt                 time.Time                    `json:"created_at"`
+	UpdatedAt                 time.Time                    `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *LoadBalancerTarget) GetID() LoadBalancerTargetId {
+	return s.ID
+}
+
+// GetLoadBalancerID returns the value of LoadBalancerID.
+func (s *LoadBalancerTarget) GetLoadBalancerID() LoadBalancerId {
+	return s.LoadBalancerID
+}
+
+// GetListenerID returns the value of ListenerID.
+func (s *LoadBalancerTarget) GetListenerID() LoadBalancerListenerId {
+	return s.ListenerID
+}
+
+// GetName returns the value of Name.
+func (s *LoadBalancerTarget) GetName() string {
+	return s.Name
+}
+
+// GetTargetType returns the value of TargetType.
+func (s *LoadBalancerTarget) GetTargetType() LoadBalancerTargetType {
+	return s.TargetType
+}
+
+// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
+func (s *LoadBalancerTarget) GetNetworkInterfaceAddressID() NilNetworkInterfaceAddressId {
+	return s.NetworkInterfaceAddressID
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *LoadBalancerTarget) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetAddress returns the value of Address.
+func (s *LoadBalancerTarget) GetAddress() Ipv4HostAddress {
+	return s.Address
+}
+
+// GetProtocolPort returns the value of ProtocolPort.
+func (s *LoadBalancerTarget) GetProtocolPort() int32 {
+	return s.ProtocolPort
+}
+
+// GetWeight returns the value of Weight.
+func (s *LoadBalancerTarget) GetWeight() int32 {
+	return s.Weight
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *LoadBalancerTarget) GetAdminStateUp() bool {
+	return s.AdminStateUp
+}
+
+// GetStatus returns the value of Status.
+func (s *LoadBalancerTarget) GetStatus() LoadBalancerStatus {
+	return s.Status
+}
+
+// GetOperatingStatus returns the value of OperatingStatus.
+func (s *LoadBalancerTarget) GetOperatingStatus() LoadBalancerOperatingStatus {
+	return s.OperatingStatus
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *LoadBalancerTarget) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *LoadBalancerTarget) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *LoadBalancerTarget) SetID(val LoadBalancerTargetId) {
+	s.ID = val
+}
+
+// SetLoadBalancerID sets the value of LoadBalancerID.
+func (s *LoadBalancerTarget) SetLoadBalancerID(val LoadBalancerId) {
+	s.LoadBalancerID = val
+}
+
+// SetListenerID sets the value of ListenerID.
+func (s *LoadBalancerTarget) SetListenerID(val LoadBalancerListenerId) {
+	s.ListenerID = val
+}
+
+// SetName sets the value of Name.
+func (s *LoadBalancerTarget) SetName(val string) {
+	s.Name = val
+}
+
+// SetTargetType sets the value of TargetType.
+func (s *LoadBalancerTarget) SetTargetType(val LoadBalancerTargetType) {
+	s.TargetType = val
+}
+
+// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
+func (s *LoadBalancerTarget) SetNetworkInterfaceAddressID(val NilNetworkInterfaceAddressId) {
+	s.NetworkInterfaceAddressID = val
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *LoadBalancerTarget) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetAddress sets the value of Address.
+func (s *LoadBalancerTarget) SetAddress(val Ipv4HostAddress) {
+	s.Address = val
+}
+
+// SetProtocolPort sets the value of ProtocolPort.
+func (s *LoadBalancerTarget) SetProtocolPort(val int32) {
+	s.ProtocolPort = val
+}
+
+// SetWeight sets the value of Weight.
+func (s *LoadBalancerTarget) SetWeight(val int32) {
+	s.Weight = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *LoadBalancerTarget) SetAdminStateUp(val bool) {
+	s.AdminStateUp = val
+}
+
+// SetStatus sets the value of Status.
+func (s *LoadBalancerTarget) SetStatus(val LoadBalancerStatus) {
+	s.Status = val
+}
+
+// SetOperatingStatus sets the value of OperatingStatus.
+func (s *LoadBalancerTarget) SetOperatingStatus(val LoadBalancerOperatingStatus) {
+	s.OperatingStatus = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *LoadBalancerTarget) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *LoadBalancerTarget) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type LoadBalancerTargetId string
+
+// Ref: #/components/schemas/LoadBalancerTargetListResponseBody
+type LoadBalancerTargetListResponseBody struct {
+	Items      []LoadBalancerTarget `json:"items"`
+	Pagination OffsetPagination     `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *LoadBalancerTargetListResponseBody) GetItems() []LoadBalancerTarget {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *LoadBalancerTargetListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *LoadBalancerTargetListResponseBody) SetItems(val []LoadBalancerTarget) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *LoadBalancerTargetListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// Ref: #/components/schemas/LoadBalancerTargetType
+type LoadBalancerTargetType string
+
+const (
+	LoadBalancerTargetTypeNetworkInterfaceAddress LoadBalancerTargetType = "network_interface_address"
+	LoadBalancerTargetTypeIPAddress               LoadBalancerTargetType = "ip_address"
+)
+
+// AllValues returns all LoadBalancerTargetType values.
+func (LoadBalancerTargetType) AllValues() []LoadBalancerTargetType {
+	return []LoadBalancerTargetType{
+		LoadBalancerTargetTypeNetworkInterfaceAddress,
+		LoadBalancerTargetTypeIPAddress,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerTargetType) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerTargetTypeNetworkInterfaceAddress:
+		return []byte(s), nil
+	case LoadBalancerTargetTypeIPAddress:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerTargetType) UnmarshalText(data []byte) error {
+	switch LoadBalancerTargetType(data) {
+	case LoadBalancerTargetTypeNetworkInterfaceAddress:
+		*s = LoadBalancerTargetTypeNetworkInterfaceAddress
+		return nil
+	case LoadBalancerTargetTypeIPAddress:
+		*s = LoadBalancerTargetTypeIPAddress
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Layer-4 network load balancer supporting TCP, UDP, and SCTP listeners.
+// Ref: #/components/schemas/LoadBalancerType
+type LoadBalancerType string
+
+const (
+	LoadBalancerTypeNetwork LoadBalancerType = "network"
+)
+
+// AllValues returns all LoadBalancerType values.
+func (LoadBalancerType) AllValues() []LoadBalancerType {
+	return []LoadBalancerType{
+		LoadBalancerTypeNetwork,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LoadBalancerType) MarshalText() ([]byte, error) {
+	switch s {
+	case LoadBalancerTypeNetwork:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LoadBalancerType) UnmarshalText(data []byte) error {
+	switch LoadBalancerType(data) {
+	case LoadBalancerTypeNetwork:
+		*s = LoadBalancerTypeNetwork
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Outbound IPv4 NAT gateway attached to a virtual private cloud.
+// Ref: #/components/schemas/NatGateway
+type NatGateway struct {
+	ID                    NatGatewayId          `json:"id"`
+	RegionID              RegionId              `json:"region_id"`
+	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
+	// Internet line supplying the egress network; null when no specific line was selected for shared
+	// egress.
+	LineID      NilInternetLineId    `json:"line_id"`
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
+	EgressType  NatGatewayEgressType `json:"egress_type"`
+	// Dedicated public IPv4 egress address; null for shared egress or until dedicated allocation
+	// completes.
+	Address NilIpv4HostAddress `json:"address"`
+	// When the dedicated address was allocated; null for shared egress or before allocation.
+	AllocatedAt NilDateTime `json:"allocated_at"`
+	// When the dedicated address was released; null while held or for shared egress.
+	ReleasedAt NilDateTime `json:"released_at"`
+	// Outbound bandwidth ceiling in Mbit/s; 0 means unlimited.
+	BandwidthMbps int64 `json:"bandwidth_mbps"`
+	// Billing mode for dedicated egress; null for unbilled shared or leased gateways.
+	InternetChargeType NilInternetChargeType `json:"internet_charge_type"`
+	// `pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason`
+	// states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`,
+	// `resuming`, `deleting`) are shown while an operation runs.
+	Status NatGatewayStatus `json:"status"`
+	// Billing Checkout Session that bought this gateway; null for unbilled shared or leased gateways.
+	CheckoutSessionID          NilUUID `json:"checkout_session_id"`
+	OrderID                    NilUUID `json:"order_id"`
+	AddressOrderItemID         NilUUID `json:"address_order_item_id"`
+	SubscriptionID             NilUUID `json:"subscription_id"`
+	AddressSubscriptionItemID  NilUUID `json:"address_subscription_item_id"`
+	InternetOrderItemID        NilUUID `json:"internet_order_item_id"`
+	InternetSubscriptionItemID NilUUID `json:"internet_subscription_item_id"`
+	// Subscription items canceled in Billing when deleting this NAT gateway; empty when unbilled.
+	ReleaseSet    []ReleaseSetItem           `json:"release_set"`
+	AccessState   NilNatGatewayAccessState   `json:"access_state"`
+	FailureReason NilNatGatewayFailureReason `json:"failure_reason"`
+	// Platform service currently managing this NAT gateway; null when user-managed.
+	Lease NilResourceLease `json:"lease"`
+	// Most recent operation started on this NAT gateway; null when none has been recorded.
+	LatestOperation NilLatestOperation `json:"latest_operation"`
+	CreatedAt       time.Time          `json:"created_at"`
+	UpdatedAt       time.Time          `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *NatGateway) GetID() NatGatewayId {
+	return s.ID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *NatGateway) GetRegionID() RegionId {
+	return s.RegionID
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *NatGateway) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetLineID returns the value of LineID.
+func (s *NatGateway) GetLineID() NilInternetLineId {
+	return s.LineID
+}
+
+// GetName returns the value of Name.
+func (s *NatGateway) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *NatGateway) GetDescription() string {
+	return s.Description
+}
+
+// GetEgressType returns the value of EgressType.
+func (s *NatGateway) GetEgressType() NatGatewayEgressType {
+	return s.EgressType
+}
+
+// GetAddress returns the value of Address.
+func (s *NatGateway) GetAddress() NilIpv4HostAddress {
+	return s.Address
+}
+
+// GetAllocatedAt returns the value of AllocatedAt.
+func (s *NatGateway) GetAllocatedAt() NilDateTime {
+	return s.AllocatedAt
+}
+
+// GetReleasedAt returns the value of ReleasedAt.
+func (s *NatGateway) GetReleasedAt() NilDateTime {
+	return s.ReleasedAt
+}
+
+// GetBandwidthMbps returns the value of BandwidthMbps.
+func (s *NatGateway) GetBandwidthMbps() int64 {
+	return s.BandwidthMbps
+}
+
+// GetInternetChargeType returns the value of InternetChargeType.
+func (s *NatGateway) GetInternetChargeType() NilInternetChargeType {
+	return s.InternetChargeType
+}
+
+// GetStatus returns the value of Status.
+func (s *NatGateway) GetStatus() NatGatewayStatus {
+	return s.Status
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *NatGateway) GetCheckoutSessionID() NilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *NatGateway) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// GetAddressOrderItemID returns the value of AddressOrderItemID.
+func (s *NatGateway) GetAddressOrderItemID() NilUUID {
+	return s.AddressOrderItemID
+}
+
+// GetSubscriptionID returns the value of SubscriptionID.
+func (s *NatGateway) GetSubscriptionID() NilUUID {
+	return s.SubscriptionID
+}
+
+// GetAddressSubscriptionItemID returns the value of AddressSubscriptionItemID.
+func (s *NatGateway) GetAddressSubscriptionItemID() NilUUID {
+	return s.AddressSubscriptionItemID
+}
+
+// GetInternetOrderItemID returns the value of InternetOrderItemID.
+func (s *NatGateway) GetInternetOrderItemID() NilUUID {
+	return s.InternetOrderItemID
+}
+
+// GetInternetSubscriptionItemID returns the value of InternetSubscriptionItemID.
+func (s *NatGateway) GetInternetSubscriptionItemID() NilUUID {
+	return s.InternetSubscriptionItemID
+}
+
+// GetReleaseSet returns the value of ReleaseSet.
+func (s *NatGateway) GetReleaseSet() []ReleaseSetItem {
+	return s.ReleaseSet
+}
+
+// GetAccessState returns the value of AccessState.
+func (s *NatGateway) GetAccessState() NilNatGatewayAccessState {
+	return s.AccessState
+}
+
+// GetFailureReason returns the value of FailureReason.
+func (s *NatGateway) GetFailureReason() NilNatGatewayFailureReason {
+	return s.FailureReason
+}
+
+// GetLease returns the value of Lease.
+func (s *NatGateway) GetLease() NilResourceLease {
+	return s.Lease
+}
+
+// GetLatestOperation returns the value of LatestOperation.
+func (s *NatGateway) GetLatestOperation() NilLatestOperation {
+	return s.LatestOperation
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *NatGateway) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *NatGateway) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *NatGateway) SetID(val NatGatewayId) {
+	s.ID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *NatGateway) SetRegionID(val RegionId) {
+	s.RegionID = val
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *NatGateway) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetLineID sets the value of LineID.
+func (s *NatGateway) SetLineID(val NilInternetLineId) {
+	s.LineID = val
+}
+
+// SetName sets the value of Name.
+func (s *NatGateway) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *NatGateway) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetEgressType sets the value of EgressType.
+func (s *NatGateway) SetEgressType(val NatGatewayEgressType) {
+	s.EgressType = val
+}
+
+// SetAddress sets the value of Address.
+func (s *NatGateway) SetAddress(val NilIpv4HostAddress) {
+	s.Address = val
+}
+
+// SetAllocatedAt sets the value of AllocatedAt.
+func (s *NatGateway) SetAllocatedAt(val NilDateTime) {
+	s.AllocatedAt = val
+}
+
+// SetReleasedAt sets the value of ReleasedAt.
+func (s *NatGateway) SetReleasedAt(val NilDateTime) {
+	s.ReleasedAt = val
+}
+
+// SetBandwidthMbps sets the value of BandwidthMbps.
+func (s *NatGateway) SetBandwidthMbps(val int64) {
+	s.BandwidthMbps = val
+}
+
+// SetInternetChargeType sets the value of InternetChargeType.
+func (s *NatGateway) SetInternetChargeType(val NilInternetChargeType) {
+	s.InternetChargeType = val
+}
+
+// SetStatus sets the value of Status.
+func (s *NatGateway) SetStatus(val NatGatewayStatus) {
+	s.Status = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *NatGateway) SetCheckoutSessionID(val NilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *NatGateway) SetOrderID(val NilUUID) {
+	s.OrderID = val
+}
+
+// SetAddressOrderItemID sets the value of AddressOrderItemID.
+func (s *NatGateway) SetAddressOrderItemID(val NilUUID) {
+	s.AddressOrderItemID = val
+}
+
+// SetSubscriptionID sets the value of SubscriptionID.
+func (s *NatGateway) SetSubscriptionID(val NilUUID) {
+	s.SubscriptionID = val
+}
+
+// SetAddressSubscriptionItemID sets the value of AddressSubscriptionItemID.
+func (s *NatGateway) SetAddressSubscriptionItemID(val NilUUID) {
+	s.AddressSubscriptionItemID = val
+}
+
+// SetInternetOrderItemID sets the value of InternetOrderItemID.
+func (s *NatGateway) SetInternetOrderItemID(val NilUUID) {
+	s.InternetOrderItemID = val
+}
+
+// SetInternetSubscriptionItemID sets the value of InternetSubscriptionItemID.
+func (s *NatGateway) SetInternetSubscriptionItemID(val NilUUID) {
+	s.InternetSubscriptionItemID = val
+}
+
+// SetReleaseSet sets the value of ReleaseSet.
+func (s *NatGateway) SetReleaseSet(val []ReleaseSetItem) {
+	s.ReleaseSet = val
+}
+
+// SetAccessState sets the value of AccessState.
+func (s *NatGateway) SetAccessState(val NilNatGatewayAccessState) {
+	s.AccessState = val
+}
+
+// SetFailureReason sets the value of FailureReason.
+func (s *NatGateway) SetFailureReason(val NilNatGatewayFailureReason) {
+	s.FailureReason = val
+}
+
+// SetLease sets the value of Lease.
+func (s *NatGateway) SetLease(val NilResourceLease) {
+	s.Lease = val
+}
+
+// SetLatestOperation sets the value of LatestOperation.
+func (s *NatGateway) SetLatestOperation(val NilLatestOperation) {
+	s.LatestOperation = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *NatGateway) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *NatGateway) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type NatGatewayAccessState string
+
+const (
+	NatGatewayAccessStatePending   NatGatewayAccessState = "pending"
+	NatGatewayAccessStateEnabled   NatGatewayAccessState = "enabled"
+	NatGatewayAccessStateSuspended NatGatewayAccessState = "suspended"
+	NatGatewayAccessStateReclaimed NatGatewayAccessState = "reclaimed"
+)
+
+// AllValues returns all NatGatewayAccessState values.
+func (NatGatewayAccessState) AllValues() []NatGatewayAccessState {
+	return []NatGatewayAccessState{
+		NatGatewayAccessStatePending,
+		NatGatewayAccessStateEnabled,
+		NatGatewayAccessStateSuspended,
+		NatGatewayAccessStateReclaimed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NatGatewayAccessState) MarshalText() ([]byte, error) {
+	switch s {
+	case NatGatewayAccessStatePending:
+		return []byte(s), nil
+	case NatGatewayAccessStateEnabled:
+		return []byte(s), nil
+	case NatGatewayAccessStateSuspended:
+		return []byte(s), nil
+	case NatGatewayAccessStateReclaimed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NatGatewayAccessState) UnmarshalText(data []byte) error {
+	switch NatGatewayAccessState(data) {
+	case NatGatewayAccessStatePending:
+		*s = NatGatewayAccessStatePending
+		return nil
+	case NatGatewayAccessStateEnabled:
+		*s = NatGatewayAccessStateEnabled
+		return nil
+	case NatGatewayAccessStateSuspended:
+		*s = NatGatewayAccessStateSuspended
+		return nil
+	case NatGatewayAccessStateReclaimed:
+		*s = NatGatewayAccessStateReclaimed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/NatGatewayChangeResponseBody
+type NatGatewayChangeResponseBody struct {
+	NatGateway NatGateway `json:"nat_gateway"`
+	// Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go or shared gateways.
+	CheckoutSessionID NilUUID `json:"checkout_session_id"`
+	// Order created when checkout completes; null until then or without checkout.
+	OrderID NilUUID `json:"order_id"`
+}
+
+// GetNatGateway returns the value of NatGateway.
+func (s *NatGatewayChangeResponseBody) GetNatGateway() NatGateway {
+	return s.NatGateway
+}
+
+// GetCheckoutSessionID returns the value of CheckoutSessionID.
+func (s *NatGatewayChangeResponseBody) GetCheckoutSessionID() NilUUID {
+	return s.CheckoutSessionID
+}
+
+// GetOrderID returns the value of OrderID.
+func (s *NatGatewayChangeResponseBody) GetOrderID() NilUUID {
+	return s.OrderID
+}
+
+// SetNatGateway sets the value of NatGateway.
+func (s *NatGatewayChangeResponseBody) SetNatGateway(val NatGateway) {
+	s.NatGateway = val
+}
+
+// SetCheckoutSessionID sets the value of CheckoutSessionID.
+func (s *NatGatewayChangeResponseBody) SetCheckoutSessionID(val NilUUID) {
+	s.CheckoutSessionID = val
+}
+
+// SetOrderID sets the value of OrderID.
+func (s *NatGatewayChangeResponseBody) SetOrderID(val NilUUID) {
+	s.OrderID = val
+}
+
+// How outbound IPv4 traffic leaves the virtual private cloud:
+//
+//   - `shared`: shared regional outbound egress consuming no dedicated public IPv4 address.
+//   - `dedicated`: dedicated public IPv4 address allocated from an internet line with per-gateway
+//     traffic usage and billing.
+//
+// Ref: #/components/schemas/NatGatewayEgressType
+type NatGatewayEgressType string
+
+const (
+	NatGatewayEgressTypeShared    NatGatewayEgressType = "shared"
+	NatGatewayEgressTypeDedicated NatGatewayEgressType = "dedicated"
+)
+
+// AllValues returns all NatGatewayEgressType values.
+func (NatGatewayEgressType) AllValues() []NatGatewayEgressType {
+	return []NatGatewayEgressType{
+		NatGatewayEgressTypeShared,
+		NatGatewayEgressTypeDedicated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NatGatewayEgressType) MarshalText() ([]byte, error) {
+	switch s {
+	case NatGatewayEgressTypeShared:
+		return []byte(s), nil
+	case NatGatewayEgressTypeDedicated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NatGatewayEgressType) UnmarshalText(data []byte) error {
+	switch NatGatewayEgressType(data) {
+	case NatGatewayEgressTypeShared:
+		*s = NatGatewayEgressTypeShared
+		return nil
+	case NatGatewayEgressTypeDedicated:
+		*s = NatGatewayEgressTypeDedicated
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type NatGatewayFailureReason string
+
+const (
+	NatGatewayFailureReasonOrderDeclined      NatGatewayFailureReason = "order_declined"
+	NatGatewayFailureReasonOrderCanceled      NatGatewayFailureReason = "order_canceled"
+	NatGatewayFailureReasonOrderExpired       NatGatewayFailureReason = "order_expired"
+	NatGatewayFailureReasonCheckoutExpired    NatGatewayFailureReason = "checkout_expired"
+	NatGatewayFailureReasonProvisioningFailed NatGatewayFailureReason = "provisioning_failed"
+)
+
+// AllValues returns all NatGatewayFailureReason values.
+func (NatGatewayFailureReason) AllValues() []NatGatewayFailureReason {
+	return []NatGatewayFailureReason{
+		NatGatewayFailureReasonOrderDeclined,
+		NatGatewayFailureReasonOrderCanceled,
+		NatGatewayFailureReasonOrderExpired,
+		NatGatewayFailureReasonCheckoutExpired,
+		NatGatewayFailureReasonProvisioningFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NatGatewayFailureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case NatGatewayFailureReasonOrderDeclined:
+		return []byte(s), nil
+	case NatGatewayFailureReasonOrderCanceled:
+		return []byte(s), nil
+	case NatGatewayFailureReasonOrderExpired:
+		return []byte(s), nil
+	case NatGatewayFailureReasonCheckoutExpired:
+		return []byte(s), nil
+	case NatGatewayFailureReasonProvisioningFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NatGatewayFailureReason) UnmarshalText(data []byte) error {
+	switch NatGatewayFailureReason(data) {
+	case NatGatewayFailureReasonOrderDeclined:
+		*s = NatGatewayFailureReasonOrderDeclined
+		return nil
+	case NatGatewayFailureReasonOrderCanceled:
+		*s = NatGatewayFailureReasonOrderCanceled
+		return nil
+	case NatGatewayFailureReasonOrderExpired:
+		*s = NatGatewayFailureReasonOrderExpired
+		return nil
+	case NatGatewayFailureReasonCheckoutExpired:
+		*s = NatGatewayFailureReasonCheckoutExpired
+		return nil
+	case NatGatewayFailureReasonProvisioningFailed:
+		*s = NatGatewayFailureReasonProvisioningFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type NatGatewayId string
+
+// Ref: #/components/schemas/NatGatewayListResponseBody
+type NatGatewayListResponseBody struct {
+	Items      []NatGateway     `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *NatGatewayListResponseBody) GetItems() []NatGateway {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *NatGatewayListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *NatGatewayListResponseBody) SetItems(val []NatGateway) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *NatGatewayListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// A resource a release set releases.
+// Ref: #/components/schemas/NatGatewayReleaseResource
+type NatGatewayReleaseResource struct {
+	Type NatGatewayReleaseResourceType `json:"type"`
+	// The identifier of the resource selected by type.
+	ID NatGatewayId `json:"id"`
+	// The current display name of the selected resource.
+	Name string `json:"name"`
+}
+
+// GetType returns the value of Type.
+func (s *NatGatewayReleaseResource) GetType() NatGatewayReleaseResourceType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *NatGatewayReleaseResource) GetID() NatGatewayId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *NatGatewayReleaseResource) GetName() string {
+	return s.Name
+}
+
+// SetType sets the value of Type.
+func (s *NatGatewayReleaseResource) SetType(val NatGatewayReleaseResourceType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *NatGatewayReleaseResource) SetID(val NatGatewayId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *NatGatewayReleaseResource) SetName(val string) {
+	s.Name = val
+}
+
+type NatGatewayReleaseResourceType string
+
+const (
+	NatGatewayReleaseResourceTypeNatGateway NatGatewayReleaseResourceType = "nat_gateway"
+)
+
+// AllValues returns all NatGatewayReleaseResourceType values.
+func (NatGatewayReleaseResourceType) AllValues() []NatGatewayReleaseResourceType {
+	return []NatGatewayReleaseResourceType{
+		NatGatewayReleaseResourceTypeNatGateway,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NatGatewayReleaseResourceType) MarshalText() ([]byte, error) {
+	switch s {
+	case NatGatewayReleaseResourceTypeNatGateway:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NatGatewayReleaseResourceType) UnmarshalText(data []byte) error {
+	switch NatGatewayReleaseResourceType(data) {
+	case NatGatewayReleaseResourceTypeNatGateway:
+		*s = NatGatewayReleaseResourceTypeNatGateway
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// `pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason`
+// states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`,
+// `resuming`, `deleting`) are shown while an operation runs.
+type NatGatewayStatus string
+
+const (
+	NatGatewayStatusPending                    NatGatewayStatus = "pending"
+	NatGatewayStatusAvailable                  NatGatewayStatus = "available"
+	NatGatewayStatusDeleted                    NatGatewayStatus = "deleted"
+	NatGatewayStatusFailed                     NatGatewayStatus = "failed"
+	NatGatewayStatusError                      NatGatewayStatus = "error"
+	NatGatewayStatusUpdatingBandwidth          NatGatewayStatus = "updating_bandwidth"
+	NatGatewayStatusUpdatingInternetChargeType NatGatewayStatus = "updating_internet_charge_type"
+	NatGatewayStatusSuspending                 NatGatewayStatus = "suspending"
+	NatGatewayStatusResuming                   NatGatewayStatus = "resuming"
+	NatGatewayStatusDeleting                   NatGatewayStatus = "deleting"
+)
+
+// AllValues returns all NatGatewayStatus values.
+func (NatGatewayStatus) AllValues() []NatGatewayStatus {
+	return []NatGatewayStatus{
+		NatGatewayStatusPending,
+		NatGatewayStatusAvailable,
+		NatGatewayStatusDeleted,
+		NatGatewayStatusFailed,
+		NatGatewayStatusError,
+		NatGatewayStatusUpdatingBandwidth,
+		NatGatewayStatusUpdatingInternetChargeType,
+		NatGatewayStatusSuspending,
+		NatGatewayStatusResuming,
+		NatGatewayStatusDeleting,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NatGatewayStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case NatGatewayStatusPending:
+		return []byte(s), nil
+	case NatGatewayStatusAvailable:
+		return []byte(s), nil
+	case NatGatewayStatusDeleted:
+		return []byte(s), nil
+	case NatGatewayStatusFailed:
+		return []byte(s), nil
+	case NatGatewayStatusError:
+		return []byte(s), nil
+	case NatGatewayStatusUpdatingBandwidth:
+		return []byte(s), nil
+	case NatGatewayStatusUpdatingInternetChargeType:
+		return []byte(s), nil
+	case NatGatewayStatusSuspending:
+		return []byte(s), nil
+	case NatGatewayStatusResuming:
+		return []byte(s), nil
+	case NatGatewayStatusDeleting:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NatGatewayStatus) UnmarshalText(data []byte) error {
+	switch NatGatewayStatus(data) {
+	case NatGatewayStatusPending:
+		*s = NatGatewayStatusPending
+		return nil
+	case NatGatewayStatusAvailable:
+		*s = NatGatewayStatusAvailable
+		return nil
+	case NatGatewayStatusDeleted:
+		*s = NatGatewayStatusDeleted
+		return nil
+	case NatGatewayStatusFailed:
+		*s = NatGatewayStatusFailed
+		return nil
+	case NatGatewayStatusError:
+		*s = NatGatewayStatusError
+		return nil
+	case NatGatewayStatusUpdatingBandwidth:
+		*s = NatGatewayStatusUpdatingBandwidth
+		return nil
+	case NatGatewayStatusUpdatingInternetChargeType:
+		*s = NatGatewayStatusUpdatingInternetChargeType
+		return nil
+	case NatGatewayStatusSuspending:
+		*s = NatGatewayStatusSuspending
+		return nil
+	case NatGatewayStatusResuming:
+		*s = NatGatewayStatusResuming
+		return nil
+	case NatGatewayStatusDeleting:
+		*s = NatGatewayStatusDeleting
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7290,6 +9647,66 @@ func (NetworkInterfaceAddressIPVersion) AllValues() []NetworkInterfaceAddressIPV
 }
 
 type NetworkInterfaceAddressId string
+
+// A backend target referenced by its managed Compute network interface IPv4 address.
+// Ref: #/components/schemas/NetworkInterfaceAddressLoadBalancerTargetInput
+type NetworkInterfaceAddressLoadBalancerTargetInput struct {
+	Name                      OptString                 `json:"name"`
+	NetworkInterfaceAddressID NetworkInterfaceAddressId `json:"network_interface_address_id"`
+	ProtocolPort              int32                     `json:"protocol_port"`
+	Weight                    OptInt32                  `json:"weight"`
+	AdminStateUp              OptBool                   `json:"admin_state_up"`
+}
+
+// GetName returns the value of Name.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetName() OptString {
+	return s.Name
+}
+
+// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
+	return s.NetworkInterfaceAddressID
+}
+
+// GetProtocolPort returns the value of ProtocolPort.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
+	return s.ProtocolPort
+}
+
+// GetWeight returns the value of Weight.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetWeight() OptInt32 {
+	return s.Weight
+}
+
+// GetAdminStateUp returns the value of AdminStateUp.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetAdminStateUp() OptBool {
+	return s.AdminStateUp
+}
+
+// SetName sets the value of Name.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
+	s.NetworkInterfaceAddressID = val
+}
+
+// SetProtocolPort sets the value of ProtocolPort.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
+	s.ProtocolPort = val
+}
+
+// SetWeight sets the value of Weight.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetWeight(val OptInt32) {
+	s.Weight = val
+}
+
+// SetAdminStateUp sets the value of AdminStateUp.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetAdminStateUp(val OptBool) {
+	s.AdminStateUp = val
+}
 
 // `primary` identifies the primary address for its IP version. An interface has one primary IPv4
 // address and, when IPv6 is configured, one primary IPv6 address. `secondary` applies only to
@@ -9082,6 +11499,96 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
+// NewNilInternetChargeType returns new NilInternetChargeType with value set to v.
+func NewNilInternetChargeType(v InternetChargeType) NilInternetChargeType {
+	return NilInternetChargeType{
+		Value: v,
+	}
+}
+
+// NilInternetChargeType is nullable InternetChargeType.
+type NilInternetChargeType struct {
+	Value InternetChargeType
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilInternetChargeType) SetTo(v InternetChargeType) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilInternetChargeType) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilInternetChargeType) SetToNull() {
+	o.Null = true
+	var v InternetChargeType
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilInternetChargeType) Get() (v InternetChargeType, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilInternetChargeType) Or(d InternetChargeType) InternetChargeType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilInternetLineId returns new NilInternetLineId with value set to v.
+func NewNilInternetLineId(v InternetLineId) NilInternetLineId {
+	return NilInternetLineId{
+		Value: v,
+	}
+}
+
+// NilInternetLineId is nullable InternetLineId.
+type NilInternetLineId struct {
+	Value InternetLineId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilInternetLineId) SetTo(v InternetLineId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilInternetLineId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilInternetLineId) SetToNull() {
+	o.Null = true
+	var v InternetLineId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilInternetLineId) Get() (v InternetLineId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilInternetLineId) Or(d InternetLineId) InternetLineId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilIpv4HostAddress returns new NilIpv4HostAddress with value set to v.
 func NewNilIpv4HostAddress(v Ipv4HostAddress) NilIpv4HostAddress {
 	return NilIpv4HostAddress{
@@ -9397,6 +11904,186 @@ func (o NilLaunchTemplateVersionLabels) Or(d LaunchTemplateVersionLabels) Launch
 	return d
 }
 
+// NewNilLoadBalancerHealthCheck returns new NilLoadBalancerHealthCheck with value set to v.
+func NewNilLoadBalancerHealthCheck(v LoadBalancerHealthCheck) NilLoadBalancerHealthCheck {
+	return NilLoadBalancerHealthCheck{
+		Value: v,
+	}
+}
+
+// NilLoadBalancerHealthCheck is nullable LoadBalancerHealthCheck.
+type NilLoadBalancerHealthCheck struct {
+	Value LoadBalancerHealthCheck
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilLoadBalancerHealthCheck) SetTo(v LoadBalancerHealthCheck) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilLoadBalancerHealthCheck) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilLoadBalancerHealthCheck) SetToNull() {
+	o.Null = true
+	var v LoadBalancerHealthCheck
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilLoadBalancerHealthCheck) Get() (v LoadBalancerHealthCheck, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilLoadBalancerHealthCheck) Or(d LoadBalancerHealthCheck) LoadBalancerHealthCheck {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNatGatewayAccessState returns new NilNatGatewayAccessState with value set to v.
+func NewNilNatGatewayAccessState(v NatGatewayAccessState) NilNatGatewayAccessState {
+	return NilNatGatewayAccessState{
+		Value: v,
+	}
+}
+
+// NilNatGatewayAccessState is nullable NatGatewayAccessState.
+type NilNatGatewayAccessState struct {
+	Value NatGatewayAccessState
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilNatGatewayAccessState) SetTo(v NatGatewayAccessState) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilNatGatewayAccessState) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilNatGatewayAccessState) SetToNull() {
+	o.Null = true
+	var v NatGatewayAccessState
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilNatGatewayAccessState) Get() (v NatGatewayAccessState, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilNatGatewayAccessState) Or(d NatGatewayAccessState) NatGatewayAccessState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNatGatewayFailureReason returns new NilNatGatewayFailureReason with value set to v.
+func NewNilNatGatewayFailureReason(v NatGatewayFailureReason) NilNatGatewayFailureReason {
+	return NilNatGatewayFailureReason{
+		Value: v,
+	}
+}
+
+// NilNatGatewayFailureReason is nullable NatGatewayFailureReason.
+type NilNatGatewayFailureReason struct {
+	Value NatGatewayFailureReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilNatGatewayFailureReason) SetTo(v NatGatewayFailureReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilNatGatewayFailureReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilNatGatewayFailureReason) SetToNull() {
+	o.Null = true
+	var v NatGatewayFailureReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilNatGatewayFailureReason) Get() (v NatGatewayFailureReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilNatGatewayFailureReason) Or(d NatGatewayFailureReason) NatGatewayFailureReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNetworkInterfaceAddressId returns new NilNetworkInterfaceAddressId with value set to v.
+func NewNilNetworkInterfaceAddressId(v NetworkInterfaceAddressId) NilNetworkInterfaceAddressId {
+	return NilNetworkInterfaceAddressId{
+		Value: v,
+	}
+}
+
+// NilNetworkInterfaceAddressId is nullable NetworkInterfaceAddressId.
+type NilNetworkInterfaceAddressId struct {
+	Value NetworkInterfaceAddressId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilNetworkInterfaceAddressId) SetTo(v NetworkInterfaceAddressId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilNetworkInterfaceAddressId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilNetworkInterfaceAddressId) SetToNull() {
+	o.Null = true
+	var v NetworkInterfaceAddressId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilNetworkInterfaceAddressId) Get() (v NetworkInterfaceAddressId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilNetworkInterfaceAddressId) Or(d NetworkInterfaceAddressId) NetworkInterfaceAddressId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilNetworkInterfaceAttachment returns new NilNetworkInterfaceAttachment with value set to v.
 func NewNilNetworkInterfaceAttachment(v NetworkInterfaceAttachment) NilNetworkInterfaceAttachment {
 	return NilNetworkInterfaceAttachment{
@@ -9526,6 +12213,51 @@ func (o NilPrivateImageResourceFailureReason) Get() (v PrivateImageResourceFailu
 
 // Or returns value if set, or given parameter if does not.
 func (o NilPrivateImageResourceFailureReason) Or(d PrivateImageResourceFailureReason) PrivateImageResourceFailureReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilResourceLease returns new NilResourceLease with value set to v.
+func NewNilResourceLease(v ResourceLease) NilResourceLease {
+	return NilResourceLease{
+		Value: v,
+	}
+}
+
+// NilResourceLease is nullable ResourceLease.
+type NilResourceLease struct {
+	Value ResourceLease
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilResourceLease) SetTo(v ResourceLease) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilResourceLease) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilResourceLease) SetToNull() {
+	o.Null = true
+	var v ResourceLease
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilResourceLease) Get() (v ResourceLease, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilResourceLease) Or(d ResourceLease) ResourceLease {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -10339,6 +13071,52 @@ func (o OptAvailabilityZoneId) Or(d AvailabilityZoneId) AvailabilityZoneId {
 	return d
 }
 
+// NewOptBillingChoice returns new OptBillingChoice with value set to v.
+func NewOptBillingChoice(v BillingChoice) OptBillingChoice {
+	return OptBillingChoice{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBillingChoice is optional BillingChoice.
+type OptBillingChoice struct {
+	Value BillingChoice
+	Set   bool
+}
+
+// IsSet returns true if OptBillingChoice was set.
+func (o OptBillingChoice) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBillingChoice) Reset() {
+	var v BillingChoice
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBillingChoice) SetTo(v BillingChoice) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBillingChoice) Get() (v BillingChoice, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBillingChoice) Or(d BillingChoice) BillingChoice {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptBillingLineQuantity returns new OptBillingLineQuantity with value set to v.
 func NewOptBillingLineQuantity(v BillingLineQuantity) OptBillingLineQuantity {
 	return OptBillingLineQuantity{
@@ -10891,6 +13669,52 @@ func (o OptInstanceTypeId) Or(d InstanceTypeId) InstanceTypeId {
 	return d
 }
 
+// NewOptInt32 returns new OptInt32 with value set to v.
+func NewOptInt32(v int32) OptInt32 {
+	return OptInt32{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt32 is optional int32.
+type OptInt32 struct {
+	Value int32
+	Set   bool
+}
+
+// IsSet returns true if OptInt32 was set.
+func (o OptInt32) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt32) Reset() {
+	var v int32
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt32) SetTo(v int32) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt32) Get() (v int32, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptInt64 returns new OptInt64 with value set to v.
 func NewOptInt64(v int64) OptInt64 {
 	return OptInt64{
@@ -10977,6 +13801,52 @@ func (o OptInternetChargeType) Get() (v InternetChargeType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInternetChargeType) Or(d InternetChargeType) InternetChargeType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptInternetLineId returns new OptInternetLineId with value set to v.
+func NewOptInternetLineId(v InternetLineId) OptInternetLineId {
+	return OptInternetLineId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInternetLineId is optional InternetLineId.
+type OptInternetLineId struct {
+	Value InternetLineId
+	Set   bool
+}
+
+// IsSet returns true if OptInternetLineId was set.
+func (o OptInternetLineId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInternetLineId) Reset() {
+	var v InternetLineId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInternetLineId) SetTo(v InternetLineId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInternetLineId) Get() (v InternetLineId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInternetLineId) Or(d InternetLineId) InternetLineId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11351,6 +14221,52 @@ func (o OptListElasticIPTrafficUsageInterval) Or(d ListElasticIPTrafficUsageInte
 	return d
 }
 
+// NewOptListNatGatewayTrafficUsageInterval returns new OptListNatGatewayTrafficUsageInterval with value set to v.
+func NewOptListNatGatewayTrafficUsageInterval(v ListNatGatewayTrafficUsageInterval) OptListNatGatewayTrafficUsageInterval {
+	return OptListNatGatewayTrafficUsageInterval{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptListNatGatewayTrafficUsageInterval is optional ListNatGatewayTrafficUsageInterval.
+type OptListNatGatewayTrafficUsageInterval struct {
+	Value ListNatGatewayTrafficUsageInterval
+	Set   bool
+}
+
+// IsSet returns true if OptListNatGatewayTrafficUsageInterval was set.
+func (o OptListNatGatewayTrafficUsageInterval) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptListNatGatewayTrafficUsageInterval) Reset() {
+	var v ListNatGatewayTrafficUsageInterval
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptListNatGatewayTrafficUsageInterval) SetTo(v ListNatGatewayTrafficUsageInterval) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptListNatGatewayTrafficUsageInterval) Get() (v ListNatGatewayTrafficUsageInterval, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptListNatGatewayTrafficUsageInterval) Or(d ListNatGatewayTrafficUsageInterval) ListNatGatewayTrafficUsageInterval {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptListVirtualPrivateCloudIpv6TrafficUsageInterval returns new OptListVirtualPrivateCloudIpv6TrafficUsageInterval with value set to v.
 func NewOptListVirtualPrivateCloudIpv6TrafficUsageInterval(v ListVirtualPrivateCloudIpv6TrafficUsageInterval) OptListVirtualPrivateCloudIpv6TrafficUsageInterval {
 	return OptListVirtualPrivateCloudIpv6TrafficUsageInterval{
@@ -11391,6 +14307,144 @@ func (o OptListVirtualPrivateCloudIpv6TrafficUsageInterval) Get() (v ListVirtual
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListVirtualPrivateCloudIpv6TrafficUsageInterval) Or(d ListVirtualPrivateCloudIpv6TrafficUsageInterval) ListVirtualPrivateCloudIpv6TrafficUsageInterval {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLoadBalancerAlgorithm returns new OptLoadBalancerAlgorithm with value set to v.
+func NewOptLoadBalancerAlgorithm(v LoadBalancerAlgorithm) OptLoadBalancerAlgorithm {
+	return OptLoadBalancerAlgorithm{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLoadBalancerAlgorithm is optional LoadBalancerAlgorithm.
+type OptLoadBalancerAlgorithm struct {
+	Value LoadBalancerAlgorithm
+	Set   bool
+}
+
+// IsSet returns true if OptLoadBalancerAlgorithm was set.
+func (o OptLoadBalancerAlgorithm) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLoadBalancerAlgorithm) Reset() {
+	var v LoadBalancerAlgorithm
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLoadBalancerAlgorithm) SetTo(v LoadBalancerAlgorithm) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLoadBalancerAlgorithm) Get() (v LoadBalancerAlgorithm, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLoadBalancerAlgorithm) Or(d LoadBalancerAlgorithm) LoadBalancerAlgorithm {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLoadBalancerType returns new OptLoadBalancerType with value set to v.
+func NewOptLoadBalancerType(v LoadBalancerType) OptLoadBalancerType {
+	return OptLoadBalancerType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLoadBalancerType is optional LoadBalancerType.
+type OptLoadBalancerType struct {
+	Value LoadBalancerType
+	Set   bool
+}
+
+// IsSet returns true if OptLoadBalancerType was set.
+func (o OptLoadBalancerType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLoadBalancerType) Reset() {
+	var v LoadBalancerType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLoadBalancerType) SetTo(v LoadBalancerType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLoadBalancerType) Get() (v LoadBalancerType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLoadBalancerType) Or(d LoadBalancerType) LoadBalancerType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNatGatewayEgressType returns new OptNatGatewayEgressType with value set to v.
+func NewOptNatGatewayEgressType(v NatGatewayEgressType) OptNatGatewayEgressType {
+	return OptNatGatewayEgressType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNatGatewayEgressType is optional NatGatewayEgressType.
+type OptNatGatewayEgressType struct {
+	Value NatGatewayEgressType
+	Set   bool
+}
+
+// IsSet returns true if OptNatGatewayEgressType was set.
+func (o OptNatGatewayEgressType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNatGatewayEgressType) Reset() {
+	var v NatGatewayEgressType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNatGatewayEgressType) SetTo(v NatGatewayEgressType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNatGatewayEgressType) Get() (v NatGatewayEgressType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNatGatewayEgressType) Or(d NatGatewayEgressType) NatGatewayEgressType {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -11597,6 +14651,142 @@ func (o OptNilImageSummary) Get() (v ImageSummary, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilImageSummary) Or(d ImageSummary) ImageSummary {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilLoadBalancerHealthCheck returns new OptNilLoadBalancerHealthCheck with value set to v.
+func NewOptNilLoadBalancerHealthCheck(v LoadBalancerHealthCheck) OptNilLoadBalancerHealthCheck {
+	return OptNilLoadBalancerHealthCheck{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilLoadBalancerHealthCheck is optional nullable LoadBalancerHealthCheck.
+type OptNilLoadBalancerHealthCheck struct {
+	Value LoadBalancerHealthCheck
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilLoadBalancerHealthCheck was set.
+func (o OptNilLoadBalancerHealthCheck) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilLoadBalancerHealthCheck) Reset() {
+	var v LoadBalancerHealthCheck
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilLoadBalancerHealthCheck) SetTo(v LoadBalancerHealthCheck) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilLoadBalancerHealthCheck) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilLoadBalancerHealthCheck) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v LoadBalancerHealthCheck
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilLoadBalancerHealthCheck) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilLoadBalancerHealthCheck) Get() (v LoadBalancerHealthCheck, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilLoadBalancerHealthCheck) Or(d LoadBalancerHealthCheck) LoadBalancerHealthCheck {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilLoadBalancerId returns new OptNilLoadBalancerId with value set to v.
+func NewOptNilLoadBalancerId(v LoadBalancerId) OptNilLoadBalancerId {
+	return OptNilLoadBalancerId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilLoadBalancerId is optional nullable LoadBalancerId.
+type OptNilLoadBalancerId struct {
+	Value LoadBalancerId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilLoadBalancerId was set.
+func (o OptNilLoadBalancerId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilLoadBalancerId) Reset() {
+	var v LoadBalancerId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilLoadBalancerId) SetTo(v LoadBalancerId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilLoadBalancerId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilLoadBalancerId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v LoadBalancerId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilLoadBalancerId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilLoadBalancerId) Get() (v LoadBalancerId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilLoadBalancerId) Or(d LoadBalancerId) LoadBalancerId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13258,10 +16448,10 @@ func (s *PublicImageResourceSaleStatus) UnmarshalText(data []byte) error {
 
 // The resource or capacity constrained by a project quota in a region. Platform defaults: instances=5;
 // vcpus=16; memory_mib=32768; volumes=20; volume_gib=500; virtual_private_clouds=3;
-// virtual_private_cloud_subnets=20; network_interfaces=20; elastic_ips=3; security_groups=10;
-// security_group_rules=100; volume_snapshots=20; volume_backups=20; private_images=20. memory_mib is
-// measured in MiB and volume_gib in GiB. A zero limit permits no additional capacity; it is not
-// unlimited.
+// virtual_private_cloud_subnets=20; network_interfaces=20; elastic_ips=3; nat_gateways=3;
+// load_balancers=5; security_groups=10; security_group_rules=100; volume_snapshots=20;
+// volume_backups=20; private_images=20. memory_mib is measured in MiB and volume_gib in GiB. A zero
+// limit permits no additional capacity; it is not unlimited.
 // Ref: #/components/schemas/QuotaResourceType
 type QuotaResourceType string
 
@@ -13275,6 +16465,8 @@ const (
 	QuotaResourceTypeVirtualPrivateCloudSubnets QuotaResourceType = "virtual_private_cloud_subnets"
 	QuotaResourceTypeNetworkInterfaces          QuotaResourceType = "network_interfaces"
 	QuotaResourceTypeElasticIps                 QuotaResourceType = "elastic_ips"
+	QuotaResourceTypeNatGateways                QuotaResourceType = "nat_gateways"
+	QuotaResourceTypeLoadBalancers              QuotaResourceType = "load_balancers"
 	QuotaResourceTypeSecurityGroups             QuotaResourceType = "security_groups"
 	QuotaResourceTypeSecurityGroupRules         QuotaResourceType = "security_group_rules"
 	QuotaResourceTypeVolumeSnapshots            QuotaResourceType = "volume_snapshots"
@@ -13294,6 +16486,8 @@ func (QuotaResourceType) AllValues() []QuotaResourceType {
 		QuotaResourceTypeVirtualPrivateCloudSubnets,
 		QuotaResourceTypeNetworkInterfaces,
 		QuotaResourceTypeElasticIps,
+		QuotaResourceTypeNatGateways,
+		QuotaResourceTypeLoadBalancers,
 		QuotaResourceTypeSecurityGroups,
 		QuotaResourceTypeSecurityGroupRules,
 		QuotaResourceTypeVolumeSnapshots,
@@ -13322,6 +16516,10 @@ func (s QuotaResourceType) MarshalText() ([]byte, error) {
 	case QuotaResourceTypeNetworkInterfaces:
 		return []byte(s), nil
 	case QuotaResourceTypeElasticIps:
+		return []byte(s), nil
+	case QuotaResourceTypeNatGateways:
+		return []byte(s), nil
+	case QuotaResourceTypeLoadBalancers:
 		return []byte(s), nil
 	case QuotaResourceTypeSecurityGroups:
 		return []byte(s), nil
@@ -13367,6 +16565,12 @@ func (s *QuotaResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case QuotaResourceTypeElasticIps:
 		*s = QuotaResourceTypeElasticIps
+		return nil
+	case QuotaResourceTypeNatGateways:
+		*s = QuotaResourceTypeNatGateways
+		return nil
+	case QuotaResourceTypeLoadBalancers:
+		*s = QuotaResourceTypeLoadBalancers
 		return nil
 	case QuotaResourceTypeSecurityGroups:
 		*s = QuotaResourceTypeSecurityGroups
@@ -13692,6 +16896,7 @@ type ReleaseResource struct {
 	InstanceReleaseResource       InstanceReleaseResource
 	VolumeReleaseResource         VolumeReleaseResource
 	ElasticIpReleaseResource      ElasticIpReleaseResource
+	NatGatewayReleaseResource     NatGatewayReleaseResource
 	VolumeSnapshotReleaseResource VolumeSnapshotReleaseResource
 	VolumeBackupReleaseResource   VolumeBackupReleaseResource
 	PrivateImageReleaseResource   PrivateImageReleaseResource
@@ -13705,6 +16910,7 @@ const (
 	InstanceReleaseResourceReleaseResource       ReleaseResourceType = "instance"
 	VolumeReleaseResourceReleaseResource         ReleaseResourceType = "volume"
 	ElasticIpReleaseResourceReleaseResource      ReleaseResourceType = "elastic_ip"
+	NatGatewayReleaseResourceReleaseResource     ReleaseResourceType = "nat_gateway"
 	VolumeSnapshotReleaseResourceReleaseResource ReleaseResourceType = "volume_snapshot"
 	VolumeBackupReleaseResourceReleaseResource   ReleaseResourceType = "volume_backup"
 	PrivateImageReleaseResourceReleaseResource   ReleaseResourceType = "private_image"
@@ -13723,6 +16929,11 @@ func (s ReleaseResource) IsVolumeReleaseResource() bool {
 // IsElasticIpReleaseResource reports whether ReleaseResource is ElasticIpReleaseResource.
 func (s ReleaseResource) IsElasticIpReleaseResource() bool {
 	return s.Type == ElasticIpReleaseResourceReleaseResource
+}
+
+// IsNatGatewayReleaseResource reports whether ReleaseResource is NatGatewayReleaseResource.
+func (s ReleaseResource) IsNatGatewayReleaseResource() bool {
+	return s.Type == NatGatewayReleaseResourceReleaseResource
 }
 
 // IsVolumeSnapshotReleaseResource reports whether ReleaseResource is VolumeSnapshotReleaseResource.
@@ -13800,6 +17011,27 @@ func (s ReleaseResource) GetElasticIpReleaseResource() (v ElasticIpReleaseResour
 func NewElasticIpReleaseResourceReleaseResource(v ElasticIpReleaseResource) ReleaseResource {
 	var s ReleaseResource
 	s.SetElasticIpReleaseResource(v)
+	return s
+}
+
+// SetNatGatewayReleaseResource sets ReleaseResource to NatGatewayReleaseResource.
+func (s *ReleaseResource) SetNatGatewayReleaseResource(v NatGatewayReleaseResource) {
+	s.Type = NatGatewayReleaseResourceReleaseResource
+	s.NatGatewayReleaseResource = v
+}
+
+// GetNatGatewayReleaseResource returns NatGatewayReleaseResource and true boolean if ReleaseResource is NatGatewayReleaseResource.
+func (s ReleaseResource) GetNatGatewayReleaseResource() (v NatGatewayReleaseResource, ok bool) {
+	if !s.IsNatGatewayReleaseResource() {
+		return v, false
+	}
+	return s.NatGatewayReleaseResource, true
+}
+
+// NewNatGatewayReleaseResourceReleaseResource returns new ReleaseResource from NatGatewayReleaseResource.
+func NewNatGatewayReleaseResourceReleaseResource(v NatGatewayReleaseResource) ReleaseResource {
+	var s ReleaseResource
+	s.SetNatGatewayReleaseResource(v)
 	return s
 }
 
@@ -13903,6 +17135,22 @@ func (s *ReleaseSetItem) SetSubscriptionID(val uuid.UUID) {
 // SetResource sets the value of Resource.
 func (s *ReleaseSetItem) SetResource(val ReleaseResource) {
 	s.Resource = val
+}
+
+// Ref: #/components/schemas/ReplaceLoadBalancerListenerTargetsRequestBody
+type ReplaceLoadBalancerListenerTargetsRequestBody struct {
+	// Complete new set of backend targets for this listener.
+	Targets []CreateLoadBalancerTargetRequestBody `json:"targets"`
+}
+
+// GetTargets returns the value of Targets.
+func (s *ReplaceLoadBalancerListenerTargetsRequestBody) GetTargets() []CreateLoadBalancerTargetRequestBody {
+	return s.Targets
+}
+
+// SetTargets sets the value of Targets.
+func (s *ReplaceLoadBalancerListenerTargetsRequestBody) SetTargets(val []CreateLoadBalancerTargetRequestBody) {
+	s.Targets = val
 }
 
 // Ref: #/components/schemas/ReplaceNetworkInterfaceSecurityGroupsRequestBody
@@ -14782,6 +18030,76 @@ func (s *UpdateLaunchTemplateRequestBody) SetDescription(val OptString) {
 // SetDefaultVersionNumber sets the value of DefaultVersionNumber.
 func (s *UpdateLaunchTemplateRequestBody) SetDefaultVersionNumber(val OptInt64) {
 	s.DefaultVersionNumber = val
+}
+
+// Descriptive fields of a listener; at least one must be provided.
+// Ref: #/components/schemas/UpdateLoadBalancerListenerRequestBody
+type UpdateLoadBalancerListenerRequestBody struct {
+	Name OptString `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateLoadBalancerListenerRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *UpdateLoadBalancerListenerRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// Descriptive fields of a load balancer; at least one must be provided.
+// Ref: #/components/schemas/UpdateLoadBalancerRequestBody
+type UpdateLoadBalancerRequestBody struct {
+	Name        OptString `json:"name"`
+	Description OptString `json:"description"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateLoadBalancerRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateLoadBalancerRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetName sets the value of Name.
+func (s *UpdateLoadBalancerRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateLoadBalancerRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// Descriptive fields of a NAT gateway; at least one must be provided.
+// Ref: #/components/schemas/UpdateNatGatewayRequestBody
+type UpdateNatGatewayRequestBody struct {
+	Name        OptString `json:"name"`
+	Description OptString `json:"description"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateNatGatewayRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateNatGatewayRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetName sets the value of Name.
+func (s *UpdateNatGatewayRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateNatGatewayRequestBody) SetDescription(val OptString) {
+	s.Description = val
 }
 
 // The descriptive fields of a network interface, all optional, at least one required.

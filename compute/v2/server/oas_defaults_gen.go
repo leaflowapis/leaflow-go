@@ -11,6 +11,14 @@ func (s *ChangeElasticIpChargeTypeRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *ChangeNatGatewayChargeTypeRequestBody) setDefaults() {
+	{
+		val := InternetChargeType("bandwidth")
+		s.InternetChargeType = val
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CreateElasticIpRequestBody) setDefaults() {
 	{
 		val := InternetChargeType("bandwidth")
@@ -27,6 +35,38 @@ func (s *CreateInstanceRequestBody) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *CreateLoadBalancerListenerRequestBody) setDefaults() {
+	{
+		val := LoadBalancerAlgorithm("source_ip_port")
+		s.Algorithm.SetTo(val)
+	}
+	{
+		val := bool(true)
+		s.AdminStateUp.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateLoadBalancerRequestBody) setDefaults() {
+	{
+		val := LoadBalancerType("network")
+		s.Type.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateNatGatewayRequestBody) setDefaults() {
+	{
+		val := NatGatewayEgressType("shared")
+		s.EgressType.SetTo(val)
+	}
+	{
+		val := InternetChargeType("bandwidth")
+		s.InternetChargeType.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CreateVirtualPrivateCloudRequestBody) setDefaults() {
 	{
 		val := CreateVirtualPrivateCloudRequestBodyMtu(1500)
@@ -39,6 +79,18 @@ func (s *ElasticIp) setDefaults() {
 	{
 		val := InternetChargeType("bandwidth")
 		s.InternetChargeType = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *IpAddressLoadBalancerTargetInput) setDefaults() {
+	{
+		val := int32(1)
+		s.Weight.SetTo(val)
+	}
+	{
+		val := bool(true)
+		s.AdminStateUp.SetTo(val)
 	}
 }
 
@@ -63,6 +115,62 @@ func (s *LaunchTemplateElasticIp) setDefaults() {
 	{
 		val := InternetChargeType("bandwidth")
 		s.InternetChargeType.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *LoadBalancer) setDefaults() {
+	{
+		val := LoadBalancerType("network")
+		s.Type = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *LoadBalancerHealthCheck) setDefaults() {
+	{
+		val := int32(5)
+		s.DelaySeconds.SetTo(val)
+	}
+	{
+		val := int32(3)
+		s.TimeoutSeconds.SetTo(val)
+	}
+	{
+		val := int32(3)
+		s.MaxRetries.SetTo(val)
+	}
+	{
+		val := int32(3)
+		s.MaxRetriesDown.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *LoadBalancerListener) setDefaults() {
+	{
+		val := LoadBalancerAlgorithm("source_ip_port")
+		s.Algorithm = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *NatGateway) setDefaults() {
+	{
+		val := NatGatewayEgressType("shared")
+		s.EgressType = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *NetworkInterfaceAddressLoadBalancerTargetInput) setDefaults() {
+	{
+		val := int32(1)
+		s.Weight.SetTo(val)
+	}
+	{
+		val := bool(true)
+		s.AdminStateUp.SetTo(val)
 	}
 }
 

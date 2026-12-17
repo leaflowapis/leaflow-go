@@ -108,6 +108,48 @@ func encodeChangeElasticIPChargeTypeRequest(
 	return nil
 }
 
+func encodeChangeNatGatewayBandwidthRequest(
+	req *ChangeNatGatewayBandwidthRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeChangeNatGatewayChargeTypeRequest(
+	req *ChangeNatGatewayChargeTypeRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeConfigureLoadBalancerListenerRequest(
+	req *ConfigureLoadBalancerListenerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateElasticIPRequest(
 	req *CreateElasticIpRequestBody,
 	r *http.Request,
@@ -152,6 +194,62 @@ func encodeCreateLaunchTemplateRequest(
 
 func encodeCreateLaunchTemplateVersionRequest(
 	req *NewLaunchTemplateVersion,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateLoadBalancerRequest(
+	req *CreateLoadBalancerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateLoadBalancerListenerRequest(
+	req *CreateLoadBalancerListenerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateLoadBalancerTargetRequest(
+	req CreateLoadBalancerTargetRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateNatGatewayRequest(
+	req *CreateNatGatewayRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -388,6 +486,20 @@ func encodeRebuildInstanceRequest(
 	return nil
 }
 
+func encodeReplaceLoadBalancerListenerTargetsRequest(
+	req *ReplaceLoadBalancerListenerTargetsRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeReplaceNetworkInterfaceSecurityGroupsRequest(
 	req *ReplaceNetworkInterfaceSecurityGroupsRequestBody,
 	r *http.Request,
@@ -522,6 +634,48 @@ func encodeUpdateInstanceRequest(
 
 func encodeUpdateLaunchTemplateRequest(
 	req *UpdateLaunchTemplateRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateLoadBalancerRequest(
+	req *UpdateLoadBalancerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateLoadBalancerListenerRequest(
+	req *UpdateLoadBalancerListenerRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateNatGatewayRequest(
+	req *UpdateNatGatewayRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
