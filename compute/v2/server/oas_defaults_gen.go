@@ -57,10 +57,6 @@ func (s *CreateLoadBalancerRequestBody) setDefaults() {
 // setDefaults set default value of fields.
 func (s *CreateNatGatewayRequestBody) setDefaults() {
 	{
-		val := NatGatewayEgressType("shared")
-		s.EgressType.SetTo(val)
-	}
-	{
 		val := InternetChargeType("bandwidth")
 		s.InternetChargeType.SetTo(val)
 	}
@@ -157,8 +153,8 @@ func (s *LoadBalancerListener) setDefaults() {
 // setDefaults set default value of fields.
 func (s *NatGateway) setDefaults() {
 	{
-		val := NatGatewayEgressType("shared")
-		s.EgressType = val
+		val := InternetChargeType("bandwidth")
+		s.InternetChargeType = val
 	}
 }
 

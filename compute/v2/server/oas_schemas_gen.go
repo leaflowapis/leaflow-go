@@ -2040,23 +2040,19 @@ func NewIpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody(v Ip
 
 // Ref: #/components/schemas/CreateNatGatewayRequestBody
 type CreateNatGatewayRequestBody struct {
-	VirtualPrivateCloudID VirtualPrivateCloudId   `json:"virtual_private_cloud_id"`
-	Name                  OptString               `json:"name"`
-	Description           OptString               `json:"description"`
-	EgressType            OptNatGatewayEgressType `json:"egress_type"`
-	// Internet line TypeID. Required when `egress_type` is `dedicated`; optional for `shared`.
-	LineID OptInternetLineId `json:"line_id"`
-	// Outbound bandwidth ceiling in Mbit/s. Required for `dedicated` (within the line's range); optional
-	// for `shared`.
-	BandwidthMbps OptInt64 `json:"bandwidth_mbps"`
-	// Billing mode for `dedicated` egress; ignored for `shared`.
+	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
+	Name                  OptString             `json:"name"`
+	Description           OptString             `json:"description"`
+	LineID                InternetLineId        `json:"line_id"`
+	// Outbound bandwidth ceiling in Mbit/s within the line's `min_bandwidth_mbps` and
+	// `max_bandwidth_mbps`.
+	BandwidthMbps      int64                 `json:"bandwidth_mbps"`
 	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
-	// Optional specific IPv4 address from the line's pool (`dedicated` only); selected automatically when
-	// omitted.
+	// Optional specific IPv4 address from the line's pool; selected automatically when omitted.
 	Address OptIpv4HostAddress `json:"address"`
-	// Optional Billing price selection for `dedicated` egress. Omit to automatically use the line's active
-	// pay-as-you-go recurring price.
-	Billing OptBillingChoice `json:"billing"`
+	// The selected Billing price for the network component. Billing validates the price, currency,
+	// availability, cancellation terms, and subscription period.
+	Billing BillingChoice `json:"billing"`
 }
 
 // GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
@@ -2074,18 +2070,13 @@ func (s *CreateNatGatewayRequestBody) GetDescription() OptString {
 	return s.Description
 }
 
-// GetEgressType returns the value of EgressType.
-func (s *CreateNatGatewayRequestBody) GetEgressType() OptNatGatewayEgressType {
-	return s.EgressType
-}
-
 // GetLineID returns the value of LineID.
-func (s *CreateNatGatewayRequestBody) GetLineID() OptInternetLineId {
+func (s *CreateNatGatewayRequestBody) GetLineID() InternetLineId {
 	return s.LineID
 }
 
 // GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *CreateNatGatewayRequestBody) GetBandwidthMbps() OptInt64 {
+func (s *CreateNatGatewayRequestBody) GetBandwidthMbps() int64 {
 	return s.BandwidthMbps
 }
 
@@ -2100,7 +2091,7 @@ func (s *CreateNatGatewayRequestBody) GetAddress() OptIpv4HostAddress {
 }
 
 // GetBilling returns the value of Billing.
-func (s *CreateNatGatewayRequestBody) GetBilling() OptBillingChoice {
+func (s *CreateNatGatewayRequestBody) GetBilling() BillingChoice {
 	return s.Billing
 }
 
@@ -2119,18 +2110,13 @@ func (s *CreateNatGatewayRequestBody) SetDescription(val OptString) {
 	s.Description = val
 }
 
-// SetEgressType sets the value of EgressType.
-func (s *CreateNatGatewayRequestBody) SetEgressType(val OptNatGatewayEgressType) {
-	s.EgressType = val
-}
-
 // SetLineID sets the value of LineID.
-func (s *CreateNatGatewayRequestBody) SetLineID(val OptInternetLineId) {
+func (s *CreateNatGatewayRequestBody) SetLineID(val InternetLineId) {
 	s.LineID = val
 }
 
 // SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *CreateNatGatewayRequestBody) SetBandwidthMbps(val OptInt64) {
+func (s *CreateNatGatewayRequestBody) SetBandwidthMbps(val int64) {
 	s.BandwidthMbps = val
 }
 
@@ -2145,16 +2131,17 @@ func (s *CreateNatGatewayRequestBody) SetAddress(val OptIpv4HostAddress) {
 }
 
 // SetBilling sets the value of Billing.
-func (s *CreateNatGatewayRequestBody) SetBilling(val OptBillingChoice) {
+func (s *CreateNatGatewayRequestBody) SetBilling(val BillingChoice) {
 	s.Billing = val
 }
 
 // Ref: #/components/schemas/CreateNatGatewayResponseBody
 type CreateNatGatewayResponseBody struct {
 	NatGateway NatGateway `json:"nat_gateway"`
-	// Billing Checkout Session for dedicated purchases; null for unbilled shared gateways.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// Order created when checkout completes; null until then or when unbilled.
+	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
+	// Billing.
+	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
+	// Order created when checkout completes, at once for automatic checkout; null until then.
 	OrderID NilUUID `json:"order_id"`
 }
 
@@ -2164,7 +2151,7 @@ func (s *CreateNatGatewayResponseBody) GetNatGateway() NatGateway {
 }
 
 // GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateNatGatewayResponseBody) GetCheckoutSessionID() NilUUID {
+func (s *CreateNatGatewayResponseBody) GetCheckoutSessionID() uuid.UUID {
 	return s.CheckoutSessionID
 }
 
@@ -2179,7 +2166,7 @@ func (s *CreateNatGatewayResponseBody) SetNatGateway(val NatGateway) {
 }
 
 // SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateNatGatewayResponseBody) SetCheckoutSessionID(val NilUUID) {
+func (s *CreateNatGatewayResponseBody) SetCheckoutSessionID(val uuid.UUID) {
 	s.CheckoutSessionID = val
 }
 
@@ -3024,7 +3011,8 @@ type DeleteLaunchTemplateVersionNoContent struct{}
 // Ref: #/components/schemas/DeleteNatGatewayResponseBody
 type DeleteNatGatewayResponseBody struct {
 	NatGateway NatGateway `json:"nat_gateway"`
-	// Billing cancellation ID started for the gateway's subscription items; null when unbilled.
+	// Billing cancellation ID started for the gateway's subscription items; null when no subscription item
+	// pays for it.
 	CancellationID NilUUID `json:"cancellation_id"`
 }
 
@@ -8648,34 +8636,29 @@ func (s *LoadBalancerType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Outbound IPv4 NAT gateway attached to a virtual private cloud.
+// Outbound IPv4 NAT gateway attached to a virtual private cloud with a dedicated public IPv4 address.
 // Ref: #/components/schemas/NatGateway
 type NatGateway struct {
 	ID                    NatGatewayId          `json:"id"`
 	RegionID              RegionId              `json:"region_id"`
 	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	// Internet line supplying the egress network; null when no specific line was selected for shared
-	// egress.
-	LineID      NilInternetLineId    `json:"line_id"`
-	Name        string               `json:"name"`
-	Description string               `json:"description"`
-	EgressType  NatGatewayEgressType `json:"egress_type"`
-	// Dedicated public IPv4 egress address; null for shared egress or until dedicated allocation
-	// completes.
+	LineID                InternetLineId        `json:"line_id"`
+	Name                  string                `json:"name"`
+	Description           string                `json:"description"`
+	// Public IPv4 egress address; null until allocation completes.
 	Address NilIpv4HostAddress `json:"address"`
-	// When the dedicated address was allocated; null for shared egress or before allocation.
+	// When the public IPv4 address was allocated; null until then.
 	AllocatedAt NilDateTime `json:"allocated_at"`
-	// When the dedicated address was released; null while held or for shared egress.
+	// When the public IPv4 address was released; null while held.
 	ReleasedAt NilDateTime `json:"released_at"`
 	// Outbound bandwidth ceiling in Mbit/s; 0 means unlimited.
-	BandwidthMbps int64 `json:"bandwidth_mbps"`
-	// Billing mode for dedicated egress; null for unbilled shared or leased gateways.
-	InternetChargeType NilInternetChargeType `json:"internet_charge_type"`
+	BandwidthMbps      int64              `json:"bandwidth_mbps"`
+	InternetChargeType InternetChargeType `json:"internet_charge_type"`
 	// `pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason`
 	// states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`,
 	// `resuming`, `deleting`) are shown while an operation runs.
 	Status NatGatewayStatus `json:"status"`
-	// Billing Checkout Session that bought this gateway; null for unbilled shared or leased gateways.
+	// Billing Checkout Session that bought this gateway; null when not bought through one.
 	CheckoutSessionID          NilUUID `json:"checkout_session_id"`
 	OrderID                    NilUUID `json:"order_id"`
 	AddressOrderItemID         NilUUID `json:"address_order_item_id"`
@@ -8711,7 +8694,7 @@ func (s *NatGateway) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
 }
 
 // GetLineID returns the value of LineID.
-func (s *NatGateway) GetLineID() NilInternetLineId {
+func (s *NatGateway) GetLineID() InternetLineId {
 	return s.LineID
 }
 
@@ -8723,11 +8706,6 @@ func (s *NatGateway) GetName() string {
 // GetDescription returns the value of Description.
 func (s *NatGateway) GetDescription() string {
 	return s.Description
-}
-
-// GetEgressType returns the value of EgressType.
-func (s *NatGateway) GetEgressType() NatGatewayEgressType {
-	return s.EgressType
 }
 
 // GetAddress returns the value of Address.
@@ -8751,7 +8729,7 @@ func (s *NatGateway) GetBandwidthMbps() int64 {
 }
 
 // GetInternetChargeType returns the value of InternetChargeType.
-func (s *NatGateway) GetInternetChargeType() NilInternetChargeType {
+func (s *NatGateway) GetInternetChargeType() InternetChargeType {
 	return s.InternetChargeType
 }
 
@@ -8846,7 +8824,7 @@ func (s *NatGateway) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
 }
 
 // SetLineID sets the value of LineID.
-func (s *NatGateway) SetLineID(val NilInternetLineId) {
+func (s *NatGateway) SetLineID(val InternetLineId) {
 	s.LineID = val
 }
 
@@ -8858,11 +8836,6 @@ func (s *NatGateway) SetName(val string) {
 // SetDescription sets the value of Description.
 func (s *NatGateway) SetDescription(val string) {
 	s.Description = val
-}
-
-// SetEgressType sets the value of EgressType.
-func (s *NatGateway) SetEgressType(val NatGatewayEgressType) {
-	s.EgressType = val
 }
 
 // SetAddress sets the value of Address.
@@ -8886,7 +8859,7 @@ func (s *NatGateway) SetBandwidthMbps(val int64) {
 }
 
 // SetInternetChargeType sets the value of InternetChargeType.
-func (s *NatGateway) SetInternetChargeType(val NilInternetChargeType) {
+func (s *NatGateway) SetInternetChargeType(val InternetChargeType) {
 	s.InternetChargeType = val
 }
 
@@ -9023,7 +8996,8 @@ func (s *NatGatewayAccessState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/NatGatewayChangeResponseBody
 type NatGatewayChangeResponseBody struct {
 	NatGateway NatGateway `json:"nat_gateway"`
-	// Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go or shared gateways.
+	// Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go gateways, which
+	// change without checkout.
 	CheckoutSessionID NilUUID `json:"checkout_session_id"`
 	// Order created when checkout completes; null until then or without checkout.
 	OrderID NilUUID `json:"order_id"`
@@ -9057,54 +9031,6 @@ func (s *NatGatewayChangeResponseBody) SetCheckoutSessionID(val NilUUID) {
 // SetOrderID sets the value of OrderID.
 func (s *NatGatewayChangeResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
-}
-
-// How outbound IPv4 traffic leaves the virtual private cloud:
-//
-//   - `shared`: shared regional outbound egress consuming no dedicated public IPv4 address.
-//   - `dedicated`: dedicated public IPv4 address allocated from an internet line with per-gateway
-//     traffic usage and billing.
-//
-// Ref: #/components/schemas/NatGatewayEgressType
-type NatGatewayEgressType string
-
-const (
-	NatGatewayEgressTypeShared    NatGatewayEgressType = "shared"
-	NatGatewayEgressTypeDedicated NatGatewayEgressType = "dedicated"
-)
-
-// AllValues returns all NatGatewayEgressType values.
-func (NatGatewayEgressType) AllValues() []NatGatewayEgressType {
-	return []NatGatewayEgressType{
-		NatGatewayEgressTypeShared,
-		NatGatewayEgressTypeDedicated,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NatGatewayEgressType) MarshalText() ([]byte, error) {
-	switch s {
-	case NatGatewayEgressTypeShared:
-		return []byte(s), nil
-	case NatGatewayEgressTypeDedicated:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NatGatewayEgressType) UnmarshalText(data []byte) error {
-	switch NatGatewayEgressType(data) {
-	case NatGatewayEgressTypeShared:
-		*s = NatGatewayEgressTypeShared
-		return nil
-	case NatGatewayEgressTypeDedicated:
-		*s = NatGatewayEgressTypeDedicated
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type NatGatewayFailureReason string
@@ -11499,96 +11425,6 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
-// NewNilInternetChargeType returns new NilInternetChargeType with value set to v.
-func NewNilInternetChargeType(v InternetChargeType) NilInternetChargeType {
-	return NilInternetChargeType{
-		Value: v,
-	}
-}
-
-// NilInternetChargeType is nullable InternetChargeType.
-type NilInternetChargeType struct {
-	Value InternetChargeType
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilInternetChargeType) SetTo(v InternetChargeType) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilInternetChargeType) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilInternetChargeType) SetToNull() {
-	o.Null = true
-	var v InternetChargeType
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilInternetChargeType) Get() (v InternetChargeType, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilInternetChargeType) Or(d InternetChargeType) InternetChargeType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilInternetLineId returns new NilInternetLineId with value set to v.
-func NewNilInternetLineId(v InternetLineId) NilInternetLineId {
-	return NilInternetLineId{
-		Value: v,
-	}
-}
-
-// NilInternetLineId is nullable InternetLineId.
-type NilInternetLineId struct {
-	Value InternetLineId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilInternetLineId) SetTo(v InternetLineId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilInternetLineId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilInternetLineId) SetToNull() {
-	o.Null = true
-	var v InternetLineId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilInternetLineId) Get() (v InternetLineId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilInternetLineId) Or(d InternetLineId) InternetLineId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilIpv4HostAddress returns new NilIpv4HostAddress with value set to v.
 func NewNilIpv4HostAddress(v Ipv4HostAddress) NilIpv4HostAddress {
 	return NilIpv4HostAddress{
@@ -13071,52 +12907,6 @@ func (o OptAvailabilityZoneId) Or(d AvailabilityZoneId) AvailabilityZoneId {
 	return d
 }
 
-// NewOptBillingChoice returns new OptBillingChoice with value set to v.
-func NewOptBillingChoice(v BillingChoice) OptBillingChoice {
-	return OptBillingChoice{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptBillingChoice is optional BillingChoice.
-type OptBillingChoice struct {
-	Value BillingChoice
-	Set   bool
-}
-
-// IsSet returns true if OptBillingChoice was set.
-func (o OptBillingChoice) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptBillingChoice) Reset() {
-	var v BillingChoice
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptBillingChoice) SetTo(v BillingChoice) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptBillingChoice) Get() (v BillingChoice, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptBillingChoice) Or(d BillingChoice) BillingChoice {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptBillingLineQuantity returns new OptBillingLineQuantity with value set to v.
 func NewOptBillingLineQuantity(v BillingLineQuantity) OptBillingLineQuantity {
 	return OptBillingLineQuantity{
@@ -13807,52 +13597,6 @@ func (o OptInternetChargeType) Or(d InternetChargeType) InternetChargeType {
 	return d
 }
 
-// NewOptInternetLineId returns new OptInternetLineId with value set to v.
-func NewOptInternetLineId(v InternetLineId) OptInternetLineId {
-	return OptInternetLineId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptInternetLineId is optional InternetLineId.
-type OptInternetLineId struct {
-	Value InternetLineId
-	Set   bool
-}
-
-// IsSet returns true if OptInternetLineId was set.
-func (o OptInternetLineId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptInternetLineId) Reset() {
-	var v InternetLineId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptInternetLineId) SetTo(v InternetLineId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptInternetLineId) Get() (v InternetLineId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptInternetLineId) Or(d InternetLineId) InternetLineId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptIpv4HostAddress returns new OptIpv4HostAddress with value set to v.
 func NewOptIpv4HostAddress(v Ipv4HostAddress) OptIpv4HostAddress {
 	return OptIpv4HostAddress{
@@ -14399,52 +14143,6 @@ func (o OptLoadBalancerType) Get() (v LoadBalancerType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptLoadBalancerType) Or(d LoadBalancerType) LoadBalancerType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNatGatewayEgressType returns new OptNatGatewayEgressType with value set to v.
-func NewOptNatGatewayEgressType(v NatGatewayEgressType) OptNatGatewayEgressType {
-	return OptNatGatewayEgressType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNatGatewayEgressType is optional NatGatewayEgressType.
-type OptNatGatewayEgressType struct {
-	Value NatGatewayEgressType
-	Set   bool
-}
-
-// IsSet returns true if OptNatGatewayEgressType was set.
-func (o OptNatGatewayEgressType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNatGatewayEgressType) Reset() {
-	var v NatGatewayEgressType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNatGatewayEgressType) SetTo(v NatGatewayEgressType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNatGatewayEgressType) Get() (v NatGatewayEgressType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNatGatewayEgressType) Or(d NatGatewayEgressType) NatGatewayEgressType {
 	if v, ok := o.Get(); ok {
 		return v
 	}

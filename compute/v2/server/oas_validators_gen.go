@@ -2072,33 +2072,8 @@ func (s *CreateNatGatewayRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.EgressType.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "egress_type",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.LineID.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.LineID.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -2108,25 +2083,18 @@ func (s *CreateNatGatewayRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.BandwidthMbps.Get(); ok {
-			if err := func() error {
-				if err := (validate.Int{
-					MinSet:        true,
-					Min:           1,
-					MaxSet:        true,
-					Max:           1000,
-					MinExclusive:  false,
-					MaxExclusive:  false,
-					MultipleOfSet: false,
-					MultipleOf:    0,
-					Pattern:       nil,
-				}).Validate(int64(value)); err != nil {
-					return errors.Wrap(err, "int")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := (validate.Int{
+			MinSet:        true,
+			Min:           1,
+			MaxSet:        true,
+			Max:           1000,
+			MinExclusive:  false,
+			MaxExclusive:  false,
+			MultipleOfSet: false,
+			MultipleOf:    0,
+			Pattern:       nil,
+		}).Validate(int64(s.BandwidthMbps)); err != nil {
+			return errors.Wrap(err, "int")
 		}
 		return nil
 	}(); err != nil {
@@ -7488,31 +7456,13 @@ func (s *NatGateway) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.LineID.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "line_id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.EgressType.Validate(); err != nil {
+		if err := s.LineID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "egress_type",
+			Name:  "line_id",
 			Error: err,
 		})
 	}
@@ -7556,15 +7506,8 @@ func (s *NatGateway) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.InternetChargeType.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.InternetChargeType.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -7708,17 +7651,6 @@ func (s *NatGatewayChangeResponseBody) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s NatGatewayEgressType) Validate() error {
-	switch s {
-	case "shared":
-		return nil
-	case "dedicated":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s NatGatewayFailureReason) Validate() error {

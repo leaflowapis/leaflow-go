@@ -5975,7 +5975,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = ListNatGatewayTrafficUsageOperation
-									r.summary = "List the traffic a dedicated NAT gateway sent"
+									r.summary = "List the traffic a NAT gateway sent"
 									r.operationID = "list-nat-gateway-traffic-usage"
 									r.operationGroup = ""
 									r.pathPattern = "/api/v2/nat-gateways/{natGatewayId}/traffic-usage"
@@ -6037,7 +6037,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = ChangeNatGatewayChargeTypeOperation
-										r.summary = "Change what a dedicated NAT gateway is charged for"
+										r.summary = "Change what a NAT gateway is charged for"
 										r.operationID = "change-nat-gateway-charge-type"
 										r.operationGroup = ""
 										r.pathPattern = "/api/v2/nat-gateways/{natGatewayId}:changeChargeType"

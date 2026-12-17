@@ -4975,22 +4975,12 @@ func (s *CreateNatGatewayRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.EgressType.Set {
-			e.FieldStart("egress_type")
-			s.EgressType.Encode(e)
-		}
+		e.FieldStart("line_id")
+		s.LineID.Encode(e)
 	}
 	{
-		if s.LineID.Set {
-			e.FieldStart("line_id")
-			s.LineID.Encode(e)
-		}
-	}
-	{
-		if s.BandwidthMbps.Set {
-			e.FieldStart("bandwidth_mbps")
-			s.BandwidthMbps.Encode(e)
-		}
+		e.FieldStart("bandwidth_mbps")
+		e.Int64(s.BandwidthMbps)
 	}
 	{
 		if s.InternetChargeType.Set {
@@ -5005,23 +4995,20 @@ func (s *CreateNatGatewayRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Billing.Set {
-			e.FieldStart("billing")
-			s.Billing.Encode(e)
-		}
+		e.FieldStart("billing")
+		s.Billing.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfCreateNatGatewayRequestBody = [9]string{
+var jsonFieldsNameOfCreateNatGatewayRequestBody = [8]string{
 	0: "virtual_private_cloud_id",
 	1: "name",
 	2: "description",
-	3: "egress_type",
-	4: "line_id",
-	5: "bandwidth_mbps",
-	6: "internet_charge_type",
-	7: "address",
-	8: "billing",
+	3: "line_id",
+	4: "bandwidth_mbps",
+	5: "internet_charge_type",
+	6: "address",
+	7: "billing",
 }
 
 // Decode decodes CreateNatGatewayRequestBody from json.
@@ -5029,7 +5016,7 @@ func (s *CreateNatGatewayRequestBody) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode CreateNatGatewayRequestBody to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
@@ -5064,19 +5051,9 @@ func (s *CreateNatGatewayRequestBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"description\"")
 			}
-		case "egress_type":
-			if err := func() error {
-				s.EgressType.Reset()
-				if err := s.EgressType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_type\"")
-			}
 		case "line_id":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.LineID.Reset()
 				if err := s.LineID.Decode(d); err != nil {
 					return err
 				}
@@ -5085,9 +5062,11 @@ func (s *CreateNatGatewayRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"line_id\"")
 			}
 		case "bandwidth_mbps":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.BandwidthMbps.Reset()
-				if err := s.BandwidthMbps.Decode(d); err != nil {
+				v, err := d.Int64()
+				s.BandwidthMbps = int64(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -5115,8 +5094,8 @@ func (s *CreateNatGatewayRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"address\"")
 			}
 		case "billing":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				s.Billing.Reset()
 				if err := s.Billing.Decode(d); err != nil {
 					return err
 				}
@@ -5133,9 +5112,8 @@ func (s *CreateNatGatewayRequestBody) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00000001,
-		0b00000000,
+	for i, mask := range [1]uint8{
+		0b10011001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5196,7 +5174,7 @@ func (s *CreateNatGatewayResponseBody) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("checkout_session_id")
-		s.CheckoutSessionID.Encode(e)
+		json.EncodeUUID(e, s.CheckoutSessionID)
 	}
 	{
 		e.FieldStart("order_id")
@@ -5232,7 +5210,9 @@ func (s *CreateNatGatewayResponseBody) Decode(d *jx.Decoder) error {
 		case "checkout_session_id":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.CheckoutSessionID.Decode(d); err != nil {
+				v, err := json.DecodeUUID(d)
+				s.CheckoutSessionID = v
+				if err != nil {
 					return err
 				}
 				return nil
@@ -18710,10 +18690,6 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 		e.Str(s.Description)
 	}
 	{
-		e.FieldStart("egress_type")
-		s.EgressType.Encode(e)
-	}
-	{
 		e.FieldStart("address")
 		s.Address.Encode(e)
 	}
@@ -18799,34 +18775,33 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNatGateway = [27]string{
+var jsonFieldsNameOfNatGateway = [26]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "virtual_private_cloud_id",
 	3:  "line_id",
 	4:  "name",
 	5:  "description",
-	6:  "egress_type",
-	7:  "address",
-	8:  "allocated_at",
-	9:  "released_at",
-	10: "bandwidth_mbps",
-	11: "internet_charge_type",
-	12: "status",
-	13: "checkout_session_id",
-	14: "order_id",
-	15: "address_order_item_id",
-	16: "subscription_id",
-	17: "address_subscription_item_id",
-	18: "internet_order_item_id",
-	19: "internet_subscription_item_id",
-	20: "release_set",
-	21: "access_state",
-	22: "failure_reason",
-	23: "lease",
-	24: "latest_operation",
-	25: "created_at",
-	26: "updated_at",
+	6:  "address",
+	7:  "allocated_at",
+	8:  "released_at",
+	9:  "bandwidth_mbps",
+	10: "internet_charge_type",
+	11: "status",
+	12: "checkout_session_id",
+	13: "order_id",
+	14: "address_order_item_id",
+	15: "subscription_id",
+	16: "address_subscription_item_id",
+	17: "internet_order_item_id",
+	18: "internet_subscription_item_id",
+	19: "release_set",
+	20: "access_state",
+	21: "failure_reason",
+	22: "lease",
+	23: "latest_operation",
+	24: "created_at",
+	25: "updated_at",
 }
 
 // Decode decodes NatGateway from json.
@@ -18903,18 +18878,8 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"description\"")
 			}
-		case "egress_type":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.EgressType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_type\"")
-			}
 		case "address":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Address.Decode(d); err != nil {
 					return err
@@ -18924,7 +18889,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"address\"")
 			}
 		case "allocated_at":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.AllocatedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -18934,7 +18899,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"allocated_at\"")
 			}
 		case "released_at":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ReleasedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -18944,7 +18909,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"released_at\"")
 			}
 		case "bandwidth_mbps":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int64()
 				s.BandwidthMbps = int64(v)
@@ -18956,7 +18921,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"bandwidth_mbps\"")
 			}
 		case "internet_charge_type":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.InternetChargeType.Decode(d); err != nil {
 					return err
@@ -18966,7 +18931,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"internet_charge_type\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -18976,7 +18941,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "checkout_session_id":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CheckoutSessionID.Decode(d); err != nil {
 					return err
@@ -18986,7 +18951,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"checkout_session_id\"")
 			}
 		case "order_id":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.OrderID.Decode(d); err != nil {
 					return err
@@ -18996,7 +18961,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"order_id\"")
 			}
 		case "address_order_item_id":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.AddressOrderItemID.Decode(d); err != nil {
 					return err
@@ -19006,7 +18971,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"address_order_item_id\"")
 			}
 		case "subscription_id":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.SubscriptionID.Decode(d); err != nil {
 					return err
@@ -19016,7 +18981,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
 		case "address_subscription_item_id":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.AddressSubscriptionItemID.Decode(d); err != nil {
 					return err
@@ -19026,7 +18991,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"address_subscription_item_id\"")
 			}
 		case "internet_order_item_id":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.InternetOrderItemID.Decode(d); err != nil {
 					return err
@@ -19036,7 +19001,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"internet_order_item_id\"")
 			}
 		case "internet_subscription_item_id":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.InternetSubscriptionItemID.Decode(d); err != nil {
 					return err
@@ -19046,7 +19011,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"internet_subscription_item_id\"")
 			}
 		case "release_set":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				s.ReleaseSet = make([]ReleaseSetItem, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -19064,7 +19029,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"release_set\"")
 			}
 		case "access_state":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.AccessState.Decode(d); err != nil {
 					return err
@@ -19074,7 +19039,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"access_state\"")
 			}
 		case "failure_reason":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.FailureReason.Decode(d); err != nil {
 					return err
@@ -19084,7 +19049,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure_reason\"")
 			}
 		case "lease":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.Lease.Decode(d); err != nil {
 					return err
@@ -19094,7 +19059,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
 		case "latest_operation":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -19104,7 +19069,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "created_at":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -19116,7 +19081,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -19140,7 +19105,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -19350,46 +19315,6 @@ func (s *NatGatewayChangeResponseBody) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NatGatewayChangeResponseBody) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes NatGatewayEgressType as json.
-func (s NatGatewayEgressType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes NatGatewayEgressType from json.
-func (s *NatGatewayEgressType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode NatGatewayEgressType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch NatGatewayEgressType(v) {
-	case NatGatewayEgressTypeShared:
-		*s = NatGatewayEgressTypeShared
-	case NatGatewayEgressTypeDedicated:
-		*s = NatGatewayEgressTypeDedicated
-	default:
-		*s = NatGatewayEgressType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NatGatewayEgressType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NatGatewayEgressType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -23300,94 +23225,6 @@ func (s *NilInt64) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes InternetChargeType as json.
-func (o NilInternetChargeType) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes InternetChargeType from json.
-func (o *NilInternetChargeType) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilInternetChargeType to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v InternetChargeType
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilInternetChargeType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilInternetChargeType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes InternetLineId as json.
-func (o NilInternetLineId) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes InternetLineId from json.
-func (o *NilInternetLineId) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilInternetLineId to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v InternetLineId
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilInternetLineId) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilInternetLineId) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes Ipv4HostAddress as json.
 func (o NilIpv4HostAddress) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -24898,39 +24735,6 @@ func (s *OptAvailabilityZoneId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes BillingChoice as json.
-func (o OptBillingChoice) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes BillingChoice from json.
-func (o *OptBillingChoice) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptBillingChoice to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptBillingChoice) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptBillingChoice) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes BillingLineQuantity as json.
 func (o OptBillingLineQuantity) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -25368,39 +25172,6 @@ func (s *OptInternetChargeType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes InternetLineId as json.
-func (o OptInternetLineId) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes InternetLineId from json.
-func (o *OptInternetLineId) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptInternetLineId to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptInternetLineId) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptInternetLineId) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes Ipv4HostAddress as json.
 func (o OptIpv4HostAddress) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -25694,39 +25465,6 @@ func (s OptLoadBalancerType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptLoadBalancerType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes NatGatewayEgressType as json.
-func (o OptNatGatewayEgressType) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes NatGatewayEgressType from json.
-func (o *OptNatGatewayEgressType) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNatGatewayEgressType to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNatGatewayEgressType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNatGatewayEgressType) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

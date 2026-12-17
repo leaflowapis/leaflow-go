@@ -188,13 +188,11 @@ func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *
 // ChangeNatGatewayBandwidth implements change-nat-gateway-bandwidth operation.
 //
 // Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by
-// another platform service (`NAT_GATEWAY_LEASED`) or while another operation runs
-// (`COMPUTE_RESOURCE_BUSY`).
+// another platform service (`NAT_GATEWAY_LEASED`), while another operation runs
+// (`COMPUTE_RESOURCE_BUSY`), or for prepaid gateways (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`).
 //
-//   - Prepaid dedicated gateway: creates a Billing Checkout Session to adjust the network subscription
-//     item.
-//   - Pay-as-you-go dedicated gateway or shared gateway: applies immediately without checkout
-//     (`checkout_session_id` and `order_id` are null).
+// Applies immediately without checkout for pay-as-you-go gateways (`checkout_session_id` and
+// `order_id` are null).
 //
 // POST /api/v2/nat-gateways/{natGatewayId}:changeBandwidth
 func (UnimplementedHandler) ChangeNatGatewayBandwidth(ctx context.Context, req *ChangeNatGatewayBandwidthRequestBody, params ChangeNatGatewayBandwidthParams) (r *NatGatewayChangeResponseBody, _ error) {
@@ -203,12 +201,12 @@ func (UnimplementedHandler) ChangeNatGatewayBandwidth(ctx context.Context, req *
 
 // ChangeNatGatewayChargeType implements change-nat-gateway-charge-type operation.
 //
-// Moves a pay-as-you-go dedicated NAT gateway between charging for its bandwidth ceiling (`bandwidth`)
-// and charging for the outbound traffic it sends (`traffic`), without checkout.
+// Moves a pay-as-you-go NAT gateway between charging for its bandwidth ceiling (`bandwidth`) and
+// charging for the outbound traffic it sends (`traffic`), without checkout.
 //
-// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`), prepaid gateways
-// (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`), managed leases (`NAT_GATEWAY_LEASED`), or lines where traffic
-// billing is not on sale (`INTERNET_LINE_TRAFFIC_UNAVAILABLE`).
+// Refused for prepaid gateways (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`), managed leases
+// (`NAT_GATEWAY_LEASED`), or lines where traffic billing is not on sale
+// (`INTERNET_LINE_TRAFFIC_UNAVAILABLE`).
 //
 // POST /api/v2/nat-gateways/{natGatewayId}:changeChargeType
 func (UnimplementedHandler) ChangeNatGatewayChargeType(ctx context.Context, req *ChangeNatGatewayChargeTypeRequestBody, params ChangeNatGatewayChargeTypeParams) (r *NatGateway, _ error) {
@@ -425,25 +423,16 @@ func (UnimplementedHandler) CreateLoadBalancerTarget(ctx context.Context, req Cr
 // CreateNatGateway implements create-nat-gateway operation.
 //
 // Enables outbound IPv4 internet access (SNAT) for private instances inside a virtual private cloud
-// without assigning public IPv4 addresses to each instance. A virtual private cloud has at most one
-// active NAT gateway; creating a second is refused with 409 `NAT_GATEWAY_ALREADY_EXISTS`.
+// using a dedicated public IPv4 address allocated from `line_id`. A virtual private cloud has at most
+// one active NAT gateway; creating a second is refused with 409 `NAT_GATEWAY_ALREADY_EXISTS`.
 //
-// Two egress modes are available via `egress_type`:
+// Creates a Billing Checkout Session with two items: the address item (always pay-as-you-go) and the
+// network item (`bandwidth` or `traffic`), billed under the price chosen in `billing`. A line whose
+// pool is exhausted is refused with 409 `INTERNET_LINE_EXHAUSTED`, and a line incompatible with
+// internet resources already active in the virtual private cloud is refused with 409
+// `INTERNET_LINE_MISMATCH`.
 //
-//   - `shared` (default): Uses shared regional outbound egress without consuming a dedicated public
-//     IPv4 address. Provisioning starts immediately without a Billing Checkout Session
-//     (`checkout_session_id` and `order_id` are null). `line_id` is optional and selects the internet
-//     line when multiple lines exist in the region; `bandwidth_mbps` optionally caps outbound
-//     throughput.
-//   - `dedicated`: Allocates a dedicated public IPv4 egress address from `line_id` and creates a
-//     Billing Checkout Session with two items: the address item (always pay-as-you-go) and the network
-//     item (`bandwidth` or `traffic`). Omit `billing` to automatically use the line's active
-//     pay-as-you-go recurring price, or pass `billing.price_id` to select a specific Billing price such
-//     as a prepaid period. A line whose pool is exhausted is refused with 409
-//     `INTERNET_LINE_EXHAUSTED`, and a line incompatible with internet resources already active in the
-//     virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`.
-//
-// Returns the NAT gateway as `pending` until provisioning finishes.
+// Returns the NAT gateway as `pending` until checkout completes and provisioning finishes.
 //
 // POST /api/v2/nat-gateways
 func (UnimplementedHandler) CreateNatGateway(ctx context.Context, req *CreateNatGatewayRequestBody) (r *CreateNatGatewayResponseBody, _ error) {
@@ -807,13 +796,13 @@ func (UnimplementedHandler) DeleteLoadBalancerTarget(ctx context.Context, params
 
 // DeleteNatGateway implements delete-nat-gateway operation.
 //
-// Disables outbound SNAT on the virtual private cloud and releases any dedicated public IPv4 address
-// held by this NAT gateway. Existing elastic IP associations and IPv6 connectivity on the virtual
-// private cloud are preserved.
+// Disables outbound SNAT on the virtual private cloud and releases the public IPv4 address held by
+// this NAT gateway. Existing elastic IP associations and IPv6 connectivity on the virtual private
+// cloud are preserved.
 //
 // Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while a purchase awaits
-// checkout or payment (`COMPUTE_PURCHASE_PENDING`). When subscription items in `release_set` pay for a
-// dedicated NAT gateway, deleting it immediately starts a Billing cancellation and returns
+// checkout or payment (`COMPUTE_PURCHASE_PENDING`). When subscription items in `release_set` pay for
+// the NAT gateway, deleting it immediately starts a Billing cancellation and returns
 // `cancellation_id`.
 //
 // DELETE /api/v2/nat-gateways/{natGatewayId}
@@ -1554,12 +1543,12 @@ func (UnimplementedHandler) ListLoadBalancers(ctx context.Context, params ListLo
 
 // ListNatGatewayTrafficUsage implements list-nat-gateway-traffic-usage operation.
 //
-// The bytes and packets a dedicated NAT gateway's public IPv4 address sent to the internet while held,
-// summed by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are
-// listed. Inbound traffic is not measured.
+// The bytes and packets the NAT gateway's public IPv4 address sent to the internet while held, summed
+// by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are listed.
+// Inbound traffic is not measured.
 //
-// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`). A span longer than 31 days by hour,
-// or 366 days by day, is refused with `TRAFFIC_USAGE_QUERY_INVALID`.
+// A span longer than 31 days by hour, or 366 days by day, is refused with
+// `TRAFFIC_USAGE_QUERY_INVALID`.
 //
 // GET /api/v2/nat-gateways/{natGatewayId}/traffic-usage
 func (UnimplementedHandler) ListNatGatewayTrafficUsage(ctx context.Context, params ListNatGatewayTrafficUsageParams) (r *TrafficUsageListResponseBody, _ error) {
