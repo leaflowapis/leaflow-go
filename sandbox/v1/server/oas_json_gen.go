@@ -2294,6 +2294,12 @@ func (s *ExecSandboxRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.User.Set {
+			e.FieldStart("user")
+			s.User.Encode(e)
+		}
+	}
+	{
 		if s.TimeoutSeconds.Set {
 			e.FieldStart("timeout_seconds")
 			s.TimeoutSeconds.Encode(e)
@@ -2301,10 +2307,11 @@ func (s *ExecSandboxRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfExecSandboxRequest = [3]string{
+var jsonFieldsNameOfExecSandboxRequest = [4]string{
 	0: "command",
 	1: "cwd",
-	2: "timeout_seconds",
+	2: "user",
+	3: "timeout_seconds",
 }
 
 // Decode decodes ExecSandboxRequest from json.
@@ -2337,6 +2344,16 @@ func (s *ExecSandboxRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"cwd\"")
+			}
+		case "user":
+			if err := func() error {
+				s.User.Reset()
+				if err := s.User.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"user\"")
 			}
 		case "timeout_seconds":
 			if err := func() error {
@@ -5113,6 +5130,16 @@ func (s *Sandbox) encodeFields(e *jx.Encoder) {
 		e.Int64(s.DiskGib)
 	}
 	{
+		if s.ExposedPorts != nil {
+			e.FieldStart("exposed_ports")
+			e.ArrStart()
+			for _, elem := range s.ExposedPorts {
+				e.Int32(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		e.FieldStart("egress_policy")
 		s.EgressPolicy.Encode(e)
 	}
@@ -5170,7 +5197,7 @@ func (s *Sandbox) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSandbox = [25]string{
+var jsonFieldsNameOfSandbox = [26]string{
 	0:  "id",
 	1:  "project_id",
 	2:  "region_id",
@@ -5182,20 +5209,21 @@ var jsonFieldsNameOfSandbox = [25]string{
 	8:  "vcpu",
 	9:  "memory_mib",
 	10: "disk_gib",
-	11: "egress_policy",
-	12: "sandbox_domain",
-	13: "e2b_api_url",
-	14: "metadata",
-	15: "timeout_seconds",
-	16: "idle_timeout_seconds",
-	17: "expires_at",
-	18: "max_expires_at",
-	19: "paused_expires_at",
-	20: "started_at",
-	21: "paused_at",
-	22: "stopped_at",
-	23: "created_at",
-	24: "updated_at",
+	11: "exposed_ports",
+	12: "egress_policy",
+	13: "sandbox_domain",
+	14: "e2b_api_url",
+	15: "metadata",
+	16: "timeout_seconds",
+	17: "idle_timeout_seconds",
+	18: "expires_at",
+	19: "max_expires_at",
+	20: "paused_expires_at",
+	21: "started_at",
+	22: "paused_at",
+	23: "stopped_at",
+	24: "created_at",
+	25: "updated_at",
 }
 
 // Decode decodes Sandbox from json.
@@ -5335,8 +5363,27 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"disk_gib\"")
 			}
+		case "exposed_ports":
+			if err := func() error {
+				s.ExposedPorts = make([]int32, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem int32
+					v, err := d.Int32()
+					elem = int32(v)
+					if err != nil {
+						return err
+					}
+					s.ExposedPorts = append(s.ExposedPorts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exposed_ports\"")
+			}
 		case "egress_policy":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.EgressPolicy.Decode(d); err != nil {
 					return err
@@ -5346,7 +5393,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"egress_policy\"")
 			}
 		case "sandbox_domain":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.SandboxDomain = string(v)
@@ -5358,7 +5405,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sandbox_domain\"")
 			}
 		case "e2b_api_url":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeURI(d)
 				s.E2bAPIURL = v
@@ -5370,7 +5417,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"e2b_api_url\"")
 			}
 		case "metadata":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Metadata.Decode(d); err != nil {
 					return err
@@ -5380,7 +5427,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"metadata\"")
 			}
 		case "timeout_seconds":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int32()
 				s.TimeoutSeconds = int32(v)
@@ -5392,7 +5439,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"timeout_seconds\"")
 			}
 		case "idle_timeout_seconds":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int32()
 				s.IdleTimeoutSeconds = int32(v)
@@ -5404,7 +5451,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"idle_timeout_seconds\"")
 			}
 		case "expires_at":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5414,7 +5461,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "max_expires_at":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.MaxExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5424,7 +5471,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"max_expires_at\"")
 			}
 		case "paused_expires_at":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.PausedExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5434,7 +5481,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"paused_expires_at\"")
 			}
 		case "started_at":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.StartedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5444,7 +5491,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"started_at\"")
 			}
 		case "paused_at":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.PausedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5454,7 +5501,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"paused_at\"")
 			}
 		case "stopped_at":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.StoppedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -5464,7 +5511,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"stopped_at\"")
 			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -5476,7 +5523,7 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -5498,9 +5545,9 @@ func (s *Sandbox) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [4]uint8{
 		0b11111111,
+		0b11110111,
 		0b11111111,
-		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

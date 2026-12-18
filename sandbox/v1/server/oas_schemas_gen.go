@@ -1007,8 +1007,11 @@ func (s *ErrorStatusMetadata) init() ErrorStatusMetadata {
 
 // Ref: #/components/schemas/ExecSandboxRequest
 type ExecSandboxRequest struct {
-	Command        string    `json:"command"`
-	Cwd            OptString `json:"cwd"`
+	Command string    `json:"command"`
+	Cwd     OptString `json:"cwd"`
+	// Optional POSIX username to execute the command as (e.g., user or root). Defaults to user when
+	// omitted.
+	User           OptString `json:"user"`
 	TimeoutSeconds OptInt32  `json:"timeout_seconds"`
 }
 
@@ -1020,6 +1023,11 @@ func (s *ExecSandboxRequest) GetCommand() string {
 // GetCwd returns the value of Cwd.
 func (s *ExecSandboxRequest) GetCwd() OptString {
 	return s.Cwd
+}
+
+// GetUser returns the value of User.
+func (s *ExecSandboxRequest) GetUser() OptString {
+	return s.User
 }
 
 // GetTimeoutSeconds returns the value of TimeoutSeconds.
@@ -1035,6 +1043,11 @@ func (s *ExecSandboxRequest) SetCommand(val string) {
 // SetCwd sets the value of Cwd.
 func (s *ExecSandboxRequest) SetCwd(val OptString) {
 	s.Cwd = val
+}
+
+// SetUser sets the value of User.
+func (s *ExecSandboxRequest) SetUser(val OptString) {
+	s.User = val
 }
 
 // SetTimeoutSeconds sets the value of TimeoutSeconds.
@@ -2949,31 +2962,34 @@ func (s *ResumeSandboxRequest) SetTimeoutSeconds(val OptInt32) {
 
 // Ref: #/components/schemas/Sandbox
 type Sandbox struct {
-	ID                 string               `json:"id"`
-	ProjectID          uuid.UUID            `json:"project_id"`
-	RegionID           string               `json:"region_id"`
-	RegionCode         string               `json:"region_code"`
-	TemplateID         string               `json:"template_id"`
-	TemplateAlias      string               `json:"template_alias"`
-	Status             SandboxStatus        `json:"status"`
-	StopReason         NilSandboxStopReason `json:"stop_reason"`
-	Vcpu               int32                `json:"vcpu"`
-	MemoryMib          int64                `json:"memory_mib"`
-	DiskGib            int64                `json:"disk_gib"`
-	EgressPolicy       EgressPolicy         `json:"egress_policy"`
-	SandboxDomain      string               `json:"sandbox_domain"`
-	E2bAPIURL          url.URL              `json:"e2b_api_url"`
-	Metadata           SandboxMetadata      `json:"metadata"`
-	TimeoutSeconds     int32                `json:"timeout_seconds"`
-	IdleTimeoutSeconds int32                `json:"idle_timeout_seconds"`
-	ExpiresAt          NilDateTime          `json:"expires_at"`
-	MaxExpiresAt       NilDateTime          `json:"max_expires_at"`
-	PausedExpiresAt    NilDateTime          `json:"paused_expires_at"`
-	StartedAt          NilDateTime          `json:"started_at"`
-	PausedAt           NilDateTime          `json:"paused_at"`
-	StoppedAt          NilDateTime          `json:"stopped_at"`
-	CreatedAt          time.Time            `json:"created_at"`
-	UpdatedAt          time.Time            `json:"updated_at"`
+	ID            string               `json:"id"`
+	ProjectID     uuid.UUID            `json:"project_id"`
+	RegionID      string               `json:"region_id"`
+	RegionCode    string               `json:"region_code"`
+	TemplateID    string               `json:"template_id"`
+	TemplateAlias string               `json:"template_alias"`
+	Status        SandboxStatus        `json:"status"`
+	StopReason    NilSandboxStopReason `json:"stop_reason"`
+	Vcpu          int32                `json:"vcpu"`
+	MemoryMib     int64                `json:"memory_mib"`
+	DiskGib       int64                `json:"disk_gib"`
+	// TCP ports exposed on this sandbox's public hostname (https://-<sandbox_id>.<sandbox_domain>),
+	// snapshotted from the template at creation time.
+	ExposedPorts       []int32         `json:"exposed_ports"`
+	EgressPolicy       EgressPolicy    `json:"egress_policy"`
+	SandboxDomain      string          `json:"sandbox_domain"`
+	E2bAPIURL          url.URL         `json:"e2b_api_url"`
+	Metadata           SandboxMetadata `json:"metadata"`
+	TimeoutSeconds     int32           `json:"timeout_seconds"`
+	IdleTimeoutSeconds int32           `json:"idle_timeout_seconds"`
+	ExpiresAt          NilDateTime     `json:"expires_at"`
+	MaxExpiresAt       NilDateTime     `json:"max_expires_at"`
+	PausedExpiresAt    NilDateTime     `json:"paused_expires_at"`
+	StartedAt          NilDateTime     `json:"started_at"`
+	PausedAt           NilDateTime     `json:"paused_at"`
+	StoppedAt          NilDateTime     `json:"stopped_at"`
+	CreatedAt          time.Time       `json:"created_at"`
+	UpdatedAt          time.Time       `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -3029,6 +3045,11 @@ func (s *Sandbox) GetMemoryMib() int64 {
 // GetDiskGib returns the value of DiskGib.
 func (s *Sandbox) GetDiskGib() int64 {
 	return s.DiskGib
+}
+
+// GetExposedPorts returns the value of ExposedPorts.
+func (s *Sandbox) GetExposedPorts() []int32 {
+	return s.ExposedPorts
 }
 
 // GetEgressPolicy returns the value of EgressPolicy.
@@ -3154,6 +3175,11 @@ func (s *Sandbox) SetMemoryMib(val int64) {
 // SetDiskGib sets the value of DiskGib.
 func (s *Sandbox) SetDiskGib(val int64) {
 	s.DiskGib = val
+}
+
+// SetExposedPorts sets the value of ExposedPorts.
+func (s *Sandbox) SetExposedPorts(val []int32) {
+	s.ExposedPorts = val
 }
 
 // SetEgressPolicy sets the value of EgressPolicy.
