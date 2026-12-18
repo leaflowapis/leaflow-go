@@ -47,6 +47,7 @@ var operationRolesBearerAuth = map[string][]string{
 	AbortMatchOperation:            []string{},
 	AcceptTicketOperation:          []string{},
 	AckEventsOperation:             []string{},
+	AdjustBackfillOperation:        []string{},
 	AssignMatchOperation:           []string{},
 	BatchGetTicketsOperation:       []string{},
 	CancelTicketOperation:          []string{},

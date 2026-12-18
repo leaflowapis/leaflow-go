@@ -19,6 +19,9 @@ func (s *ErrorStatusCode) Error() string {
 type AbortMatchRequest struct {
 	Reason       OptString `json:"reason"`
 	FailedRegion OptString `json:"failed_region"`
+	// Optional game session ID to add to requeued tickets' exclude_session_ids so they are not immediately
+	// matched back into the same session.
+	FailedSessionID OptString `json:"failed_session_id"`
 }
 
 // GetReason returns the value of Reason.
@@ -31,6 +34,11 @@ func (s *AbortMatchRequest) GetFailedRegion() OptString {
 	return s.FailedRegion
 }
 
+// GetFailedSessionID returns the value of FailedSessionID.
+func (s *AbortMatchRequest) GetFailedSessionID() OptString {
+	return s.FailedSessionID
+}
+
 // SetReason sets the value of Reason.
 func (s *AbortMatchRequest) SetReason(val OptString) {
 	s.Reason = val
@@ -39,6 +47,11 @@ func (s *AbortMatchRequest) SetReason(val OptString) {
 // SetFailedRegion sets the value of FailedRegion.
 func (s *AbortMatchRequest) SetFailedRegion(val OptString) {
 	s.FailedRegion = val
+}
+
+// SetFailedSessionID sets the value of FailedSessionID.
+func (s *AbortMatchRequest) SetFailedSessionID(val OptString) {
+	s.FailedSessionID = val
 }
 
 // Ref: #/components/schemas/AcceptDecision
@@ -224,6 +237,33 @@ func (s *AckEventsRequest) SetConsumerGroup(val string) {
 // SetEventIds sets the value of EventIds.
 func (s *AckEventsRequest) SetEventIds(val []string) {
 	s.EventIds = val
+}
+
+// Ref: #/components/schemas/AdjustBackfillRequest
+type AdjustBackfillRequest struct {
+	// Optional idempotency token preventing duplicate application on retries.
+	RequestID OptString           `json:"request_id"`
+	Teams     []BackfillTeamDelta `json:"teams"`
+}
+
+// GetRequestID returns the value of RequestID.
+func (s *AdjustBackfillRequest) GetRequestID() OptString {
+	return s.RequestID
+}
+
+// GetTeams returns the value of Teams.
+func (s *AdjustBackfillRequest) GetTeams() []BackfillTeamDelta {
+	return s.Teams
+}
+
+// SetRequestID sets the value of RequestID.
+func (s *AdjustBackfillRequest) SetRequestID(val OptString) {
+	s.RequestID = val
+}
+
+// SetTeams sets the value of Teams.
+func (s *AdjustBackfillRequest) SetTeams(val []BackfillTeamDelta) {
+	s.Teams = val
 }
 
 // Ref: #/components/schemas/AssignMatchRequest
@@ -659,24 +699,28 @@ func NewStringArrayAttributeValue(v []string) AttributeValue {
 
 // Ref: #/components/schemas/Backfill
 type Backfill struct {
-	BackfillID              string          `json:"backfill_id"`
-	ProjectID               string          `json:"project_id"`
-	QueueID                 string          `json:"queue_id"`
-	PartitionKey            string          `json:"partition_key"`
-	SessionID               string          `json:"session_id"`
-	Mode                    BackfillMode    `json:"mode"`
-	Teams                   []BackfillTeam  `json:"teams"`
-	InitialOpenSlots        int32           `json:"initial_open_slots"`
-	FilledEntities          int32           `json:"filled_entities"`
-	Attributes              OptAttributeMap `json:"attributes"`
-	Region                  OptString       `json:"region"`
-	Metadata                OptJsonObject   `json:"metadata"`
-	State                   BackfillState   `json:"state"`
-	Version                 int64           `json:"version"`
-	HeartbeatTimeoutSeconds OptInt32        `json:"heartbeat_timeout_seconds"`
-	LastHeartbeatAt         time.Time       `json:"last_heartbeat_at"`
-	CreatedAt               time.Time       `json:"created_at"`
-	ExpiresAt               time.Time       `json:"expires_at"`
+	BackfillID              string            `json:"backfill_id"`
+	ProjectID               string            `json:"project_id"`
+	QueueID                 string            `json:"queue_id"`
+	PartitionKey            string            `json:"partition_key"`
+	SessionID               string            `json:"session_id"`
+	Mode                    BackfillMode      `json:"mode"`
+	OnFull                  OptBackfillOnFull `json:"on_full"`
+	Teams                   []BackfillTeam    `json:"teams"`
+	InitialOpenSlots        int32             `json:"initial_open_slots"`
+	FilledEntities          int32             `json:"filled_entities"`
+	Attributes              OptAttributeMap   `json:"attributes"`
+	Region                  OptString         `json:"region"`
+	Metadata                OptJsonObject     `json:"metadata"`
+	State                   BackfillState     `json:"state"`
+	Version                 int64             `json:"version"`
+	LastAppliedMatchID      OptString         `json:"last_applied_match_id"`
+	HeartbeatTimeoutSeconds OptInt32          `json:"heartbeat_timeout_seconds"`
+	LastHeartbeatAt         time.Time         `json:"last_heartbeat_at"`
+	OpenedAt                OptNilDateTime    `json:"opened_at"`
+	LastFilledAt            OptNilDateTime    `json:"last_filled_at"`
+	CreatedAt               time.Time         `json:"created_at"`
+	ExpiresAt               time.Time         `json:"expires_at"`
 }
 
 // GetBackfillID returns the value of BackfillID.
@@ -707,6 +751,11 @@ func (s *Backfill) GetSessionID() string {
 // GetMode returns the value of Mode.
 func (s *Backfill) GetMode() BackfillMode {
 	return s.Mode
+}
+
+// GetOnFull returns the value of OnFull.
+func (s *Backfill) GetOnFull() OptBackfillOnFull {
+	return s.OnFull
 }
 
 // GetTeams returns the value of Teams.
@@ -749,6 +798,11 @@ func (s *Backfill) GetVersion() int64 {
 	return s.Version
 }
 
+// GetLastAppliedMatchID returns the value of LastAppliedMatchID.
+func (s *Backfill) GetLastAppliedMatchID() OptString {
+	return s.LastAppliedMatchID
+}
+
 // GetHeartbeatTimeoutSeconds returns the value of HeartbeatTimeoutSeconds.
 func (s *Backfill) GetHeartbeatTimeoutSeconds() OptInt32 {
 	return s.HeartbeatTimeoutSeconds
@@ -757,6 +811,16 @@ func (s *Backfill) GetHeartbeatTimeoutSeconds() OptInt32 {
 // GetLastHeartbeatAt returns the value of LastHeartbeatAt.
 func (s *Backfill) GetLastHeartbeatAt() time.Time {
 	return s.LastHeartbeatAt
+}
+
+// GetOpenedAt returns the value of OpenedAt.
+func (s *Backfill) GetOpenedAt() OptNilDateTime {
+	return s.OpenedAt
+}
+
+// GetLastFilledAt returns the value of LastFilledAt.
+func (s *Backfill) GetLastFilledAt() OptNilDateTime {
+	return s.LastFilledAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -799,6 +863,11 @@ func (s *Backfill) SetMode(val BackfillMode) {
 	s.Mode = val
 }
 
+// SetOnFull sets the value of OnFull.
+func (s *Backfill) SetOnFull(val OptBackfillOnFull) {
+	s.OnFull = val
+}
+
 // SetTeams sets the value of Teams.
 func (s *Backfill) SetTeams(val []BackfillTeam) {
 	s.Teams = val
@@ -839,6 +908,11 @@ func (s *Backfill) SetVersion(val int64) {
 	s.Version = val
 }
 
+// SetLastAppliedMatchID sets the value of LastAppliedMatchID.
+func (s *Backfill) SetLastAppliedMatchID(val OptString) {
+	s.LastAppliedMatchID = val
+}
+
 // SetHeartbeatTimeoutSeconds sets the value of HeartbeatTimeoutSeconds.
 func (s *Backfill) SetHeartbeatTimeoutSeconds(val OptInt32) {
 	s.HeartbeatTimeoutSeconds = val
@@ -847,6 +921,16 @@ func (s *Backfill) SetHeartbeatTimeoutSeconds(val OptInt32) {
 // SetLastHeartbeatAt sets the value of LastHeartbeatAt.
 func (s *Backfill) SetLastHeartbeatAt(val time.Time) {
 	s.LastHeartbeatAt = val
+}
+
+// SetOpenedAt sets the value of OpenedAt.
+func (s *Backfill) SetOpenedAt(val OptNilDateTime) {
+	s.OpenedAt = val
+}
+
+// SetLastFilledAt sets the value of LastFilledAt.
+func (s *Backfill) SetLastFilledAt(val OptNilDateTime) {
+	s.LastFilledAt = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -923,13 +1007,65 @@ func (s *BackfillMode) UnmarshalText(data []byte) error {
 	}
 }
 
+// Behavior when all open slots reach 0:
+//
+//   - `fulfill` — Enters terminal `fulfilled` state once all open slots are filled (default).
+//   - `standby` — Enters non-terminal `standby` state so drop-in/drop-out game sessions stay alive
+//     via heartbeats and reopen via `PATCH` or `:adjust` whenever players leave.
+//
+// Ref: #/components/schemas/BackfillOnFull
+type BackfillOnFull string
+
+const (
+	BackfillOnFullFulfill BackfillOnFull = "fulfill"
+	BackfillOnFullStandby BackfillOnFull = "standby"
+)
+
+// AllValues returns all BackfillOnFull values.
+func (BackfillOnFull) AllValues() []BackfillOnFull {
+	return []BackfillOnFull{
+		BackfillOnFullFulfill,
+		BackfillOnFullStandby,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BackfillOnFull) MarshalText() ([]byte, error) {
+	switch s {
+	case BackfillOnFullFulfill:
+		return []byte(s), nil
+	case BackfillOnFullStandby:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BackfillOnFull) UnmarshalText(data []byte) error {
+	switch BackfillOnFull(data) {
+	case BackfillOnFullFulfill:
+		*s = BackfillOnFullFulfill
+		return nil
+	case BackfillOnFullStandby:
+		*s = BackfillOnFullStandby
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Configures automatic or manual backfill behavior for matches produced by a profile.
 // Ref: #/components/schemas/BackfillPolicy
 type BackfillPolicy struct {
-	Mode BackfillMode `json:"mode"`
+	Mode   BackfillMode      `json:"mode"`
+	OnFull OptBackfillOnFull `json:"on_full"`
 	// Lifetime in seconds for automatically created backfill sessions.
 	AutoTTLSeconds OptInt32 `json:"auto_ttl_seconds"`
-	// Minimum open slots required in a partial match to trigger automatic backfill.
+	// Optional heartbeat liveness timeout in seconds inherited by automatically created backfill sessions.
+	AutoHeartbeatTimeoutSeconds OptInt32 `json:"auto_heartbeat_timeout_seconds"`
+	// Minimum open slots required in a new match to trigger automatic backfill (defaults to 1 when on_full
+	// is fulfill, 0 when standby).
 	MinOpenSlots OptInt32            `json:"min_open_slots"`
 	Priority     OptBackfillPriority `json:"priority"`
 }
@@ -939,9 +1075,19 @@ func (s *BackfillPolicy) GetMode() BackfillMode {
 	return s.Mode
 }
 
+// GetOnFull returns the value of OnFull.
+func (s *BackfillPolicy) GetOnFull() OptBackfillOnFull {
+	return s.OnFull
+}
+
 // GetAutoTTLSeconds returns the value of AutoTTLSeconds.
 func (s *BackfillPolicy) GetAutoTTLSeconds() OptInt32 {
 	return s.AutoTTLSeconds
+}
+
+// GetAutoHeartbeatTimeoutSeconds returns the value of AutoHeartbeatTimeoutSeconds.
+func (s *BackfillPolicy) GetAutoHeartbeatTimeoutSeconds() OptInt32 {
+	return s.AutoHeartbeatTimeoutSeconds
 }
 
 // GetMinOpenSlots returns the value of MinOpenSlots.
@@ -959,9 +1105,19 @@ func (s *BackfillPolicy) SetMode(val BackfillMode) {
 	s.Mode = val
 }
 
+// SetOnFull sets the value of OnFull.
+func (s *BackfillPolicy) SetOnFull(val OptBackfillOnFull) {
+	s.OnFull = val
+}
+
 // SetAutoTTLSeconds sets the value of AutoTTLSeconds.
 func (s *BackfillPolicy) SetAutoTTLSeconds(val OptInt32) {
 	s.AutoTTLSeconds = val
+}
+
+// SetAutoHeartbeatTimeoutSeconds sets the value of AutoHeartbeatTimeoutSeconds.
+func (s *BackfillPolicy) SetAutoHeartbeatTimeoutSeconds(val OptInt32) {
+	s.AutoHeartbeatTimeoutSeconds = val
 }
 
 // SetMinOpenSlots sets the value of MinOpenSlots.
@@ -1027,11 +1183,13 @@ func (s *BackfillPriority) UnmarshalText(data []byte) error {
 
 // Backfill session lifecycle state:
 //
-//   - `pending_activation` — Created automatically for a partial match and waiting for game-server
-//     assignment before opening.
+//   - `pending_activation` — Created automatically for a match and waiting for game-server assignment
+//     before opening.
 //   - `open` — Actively accepting matching tickets into open slots.
 //   - `locked` — Temporarily reserved while a backfill patch is being finalized.
-//   - `fulfilled` — All open slots have been filled.
+//   - `standby` — Non-terminal full state when `on_full` is `standby`; keeps liveness via heartbeats
+//     and reopens via `PATCH` or `:adjust` when slots open.
+//   - `fulfilled` — Terminal state when `on_full` is `fulfill` after all open slots have been filled.
 //   - `closed` — Explicitly stopped by the game server (`DELETE /api/v1/backfills/{backfillId}`).
 //   - `expired` — Closed automatically after exceeding `expires_at` or `heartbeat_timeout_seconds`.
 //
@@ -1042,6 +1200,7 @@ const (
 	BackfillStatePendingActivation BackfillState = "pending_activation"
 	BackfillStateOpen              BackfillState = "open"
 	BackfillStateLocked            BackfillState = "locked"
+	BackfillStateStandby           BackfillState = "standby"
 	BackfillStateFulfilled         BackfillState = "fulfilled"
 	BackfillStateClosed            BackfillState = "closed"
 	BackfillStateExpired           BackfillState = "expired"
@@ -1053,6 +1212,7 @@ func (BackfillState) AllValues() []BackfillState {
 		BackfillStatePendingActivation,
 		BackfillStateOpen,
 		BackfillStateLocked,
+		BackfillStateStandby,
 		BackfillStateFulfilled,
 		BackfillStateClosed,
 		BackfillStateExpired,
@@ -1067,6 +1227,8 @@ func (s BackfillState) MarshalText() ([]byte, error) {
 	case BackfillStateOpen:
 		return []byte(s), nil
 	case BackfillStateLocked:
+		return []byte(s), nil
+	case BackfillStateStandby:
 		return []byte(s), nil
 	case BackfillStateFulfilled:
 		return []byte(s), nil
@@ -1090,6 +1252,9 @@ func (s *BackfillState) UnmarshalText(data []byte) error {
 		return nil
 	case BackfillStateLocked:
 		*s = BackfillStateLocked
+		return nil
+	case BackfillStateStandby:
+		*s = BackfillStateStandby
 		return nil
 	case BackfillStateFulfilled:
 		*s = BackfillStateFulfilled
@@ -1173,6 +1338,34 @@ func (s *BackfillTeam) SetStats(val OptBackfillTeamStats) {
 // SetRoleCounts sets the value of RoleCounts.
 func (s *BackfillTeam) SetRoleCounts(val OptBackfillTeamRoleCounts) {
 	s.RoleCounts = val
+}
+
+// Ref: #/components/schemas/BackfillTeamDelta
+type BackfillTeamDelta struct {
+	Name string `json:"name"`
+	// Signed delta applied to `open_slots` (for example, +1 when a player leaves or -1 on out-of-band
+	// join); `occupied` adjusts inversely within `[0, capacity]`.
+	OpenSlotsDelta int32 `json:"open_slots_delta"`
+}
+
+// GetName returns the value of Name.
+func (s *BackfillTeamDelta) GetName() string {
+	return s.Name
+}
+
+// GetOpenSlotsDelta returns the value of OpenSlotsDelta.
+func (s *BackfillTeamDelta) GetOpenSlotsDelta() int32 {
+	return s.OpenSlotsDelta
+}
+
+// SetName sets the value of Name.
+func (s *BackfillTeamDelta) SetName(val string) {
+	s.Name = val
+}
+
+// SetOpenSlotsDelta sets the value of OpenSlotsDelta.
+func (s *BackfillTeamDelta) SetOpenSlotsDelta(val int32) {
+	s.OpenSlotsDelta = val
 }
 
 type BackfillTeamRoleCounts map[string]int32
@@ -1497,16 +1690,17 @@ func (s *CancelTicketRequest) SetReason(val OptString) {
 
 // Ref: #/components/schemas/CreateBackfillRequest
 type CreateBackfillRequest struct {
-	BackfillID              OptString       `json:"backfill_id"`
-	QueueID                 uuid.UUID       `json:"queue_id"`
-	PartitionKey            OptString       `json:"partition_key"`
-	SessionID               string          `json:"session_id"`
-	Teams                   []BackfillTeam  `json:"teams"`
-	Attributes              OptAttributeMap `json:"attributes"`
-	Region                  OptString       `json:"region"`
-	Metadata                OptJsonObject   `json:"metadata"`
-	TTLSeconds              OptInt32        `json:"ttl_seconds"`
-	HeartbeatTimeoutSeconds OptInt32        `json:"heartbeat_timeout_seconds"`
+	BackfillID              OptString         `json:"backfill_id"`
+	QueueID                 uuid.UUID         `json:"queue_id"`
+	PartitionKey            OptString         `json:"partition_key"`
+	SessionID               string            `json:"session_id"`
+	OnFull                  OptBackfillOnFull `json:"on_full"`
+	Teams                   []BackfillTeam    `json:"teams"`
+	Attributes              OptAttributeMap   `json:"attributes"`
+	Region                  OptString         `json:"region"`
+	Metadata                OptJsonObject     `json:"metadata"`
+	TTLSeconds              OptInt32          `json:"ttl_seconds"`
+	HeartbeatTimeoutSeconds OptInt32          `json:"heartbeat_timeout_seconds"`
 }
 
 // GetBackfillID returns the value of BackfillID.
@@ -1527,6 +1721,11 @@ func (s *CreateBackfillRequest) GetPartitionKey() OptString {
 // GetSessionID returns the value of SessionID.
 func (s *CreateBackfillRequest) GetSessionID() string {
 	return s.SessionID
+}
+
+// GetOnFull returns the value of OnFull.
+func (s *CreateBackfillRequest) GetOnFull() OptBackfillOnFull {
+	return s.OnFull
 }
 
 // GetTeams returns the value of Teams.
@@ -1577,6 +1776,11 @@ func (s *CreateBackfillRequest) SetPartitionKey(val OptString) {
 // SetSessionID sets the value of SessionID.
 func (s *CreateBackfillRequest) SetSessionID(val string) {
 	s.SessionID = val
+}
+
+// SetOnFull sets the value of OnFull.
+func (s *CreateBackfillRequest) SetOnFull(val OptBackfillOnFull) {
+	s.OnFull = val
 }
 
 // SetTeams sets the value of Teams.
@@ -1946,15 +2150,18 @@ func (s *CreateQueueRequest) SetPressureThresholds(val OptPressureThresholds) {
 
 // Ref: #/components/schemas/CreateTicketRequest
 type CreateTicketRequest struct {
-	TicketID       OptString                     `json:"ticket_id"`
-	QueueIds       []uuid.UUID                   `json:"queue_ids"`
-	PartitionKey   OptString                     `json:"partition_key"`
-	Size           OptInt32                      `json:"size"`
-	Members        []Member                      `json:"members"`
-	Attributes     OptAttributeMap               `json:"attributes"`
-	Regions        OptCreateTicketRequestRegions `json:"regions"`
-	Payload        OptJsonObject                 `json:"payload"`
-	TimeoutSeconds OptInt32                      `json:"timeout_seconds"`
+	TicketID     OptString                     `json:"ticket_id"`
+	QueueIds     []uuid.UUID                   `json:"queue_ids"`
+	PartitionKey OptString                     `json:"partition_key"`
+	Size         OptInt32                      `json:"size"`
+	Members      []Member                      `json:"members"`
+	Attributes   OptAttributeMap               `json:"attributes"`
+	Regions      OptCreateTicketRequestRegions `json:"regions"`
+	// Optional list of game session IDs that this ticket must not be backfilled into (for example, a room
+	// the player just left).
+	ExcludeSessionIds []string      `json:"exclude_session_ids"`
+	Payload           OptJsonObject `json:"payload"`
+	TimeoutSeconds    OptInt32      `json:"timeout_seconds"`
 }
 
 // GetTicketID returns the value of TicketID.
@@ -1990,6 +2197,11 @@ func (s *CreateTicketRequest) GetAttributes() OptAttributeMap {
 // GetRegions returns the value of Regions.
 func (s *CreateTicketRequest) GetRegions() OptCreateTicketRequestRegions {
 	return s.Regions
+}
+
+// GetExcludeSessionIds returns the value of ExcludeSessionIds.
+func (s *CreateTicketRequest) GetExcludeSessionIds() []string {
+	return s.ExcludeSessionIds
 }
 
 // GetPayload returns the value of Payload.
@@ -2035,6 +2247,11 @@ func (s *CreateTicketRequest) SetAttributes(val OptAttributeMap) {
 // SetRegions sets the value of Regions.
 func (s *CreateTicketRequest) SetRegions(val OptCreateTicketRequestRegions) {
 	s.Regions = val
+}
+
+// SetExcludeSessionIds sets the value of ExcludeSessionIds.
+func (s *CreateTicketRequest) SetExcludeSessionIds(val []string) {
+	s.ExcludeSessionIds = val
 }
 
 // SetPayload sets the value of Payload.
@@ -3222,6 +3439,23 @@ func (s *FilterConditionOp) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/HeartbeatBackfillRequest
+type HeartbeatBackfillRequest struct {
+	// Optional sliding TTL window in seconds; when set, monotonically extends `expires_at` to at least
+	// `now + extend_ttl_seconds`.
+	ExtendTTLSeconds OptInt32 `json:"extend_ttl_seconds"`
+}
+
+// GetExtendTTLSeconds returns the value of ExtendTTLSeconds.
+func (s *HeartbeatBackfillRequest) GetExtendTTLSeconds() OptInt32 {
+	return s.ExtendTTLSeconds
+}
+
+// SetExtendTTLSeconds sets the value of ExtendTTLSeconds.
+func (s *HeartbeatBackfillRequest) SetExtendTTLSeconds(val OptInt32) {
+	s.ExtendTTLSeconds = val
+}
+
 // Ref: #/components/schemas/JsonObject
 type JsonObject map[string]jx.Raw
 
@@ -3332,16 +3566,18 @@ func (s *ListTicketHistoryTerminalState) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/Match
 type Match struct {
-	MatchID            string                `json:"match_id"`
-	ProjectID          string                `json:"project_id"`
-	QueueID            string                `json:"queue_id"`
-	PartitionKey       string                `json:"partition_key"`
-	ProfileID          string                `json:"profile_id"`
-	ProfileVersion     int32                 `json:"profile_version"`
-	Type               MatchType             `json:"type"`
-	BackfillID         OptString             `json:"backfill_id"`
-	BackfillVersion    OptInt64              `json:"backfill_version"`
-	AutoBackfillID     OptString             `json:"auto_backfill_id"`
+	MatchID         string    `json:"match_id"`
+	ProjectID       string    `json:"project_id"`
+	QueueID         string    `json:"queue_id"`
+	PartitionKey    string    `json:"partition_key"`
+	ProfileID       string    `json:"profile_id"`
+	ProfileVersion  int32     `json:"profile_version"`
+	Type            MatchType `json:"type"`
+	BackfillID      OptString `json:"backfill_id"`
+	BackfillVersion OptInt64  `json:"backfill_version"`
+	AutoBackfillID  OptString `json:"auto_backfill_id"`
+	// Target game session ID for backfill patches or assigned matches.
+	SessionID          OptString             `json:"session_id"`
 	SelectedRegion     OptString             `json:"selected_region"`
 	FailedRegion       OptString             `json:"failed_region"`
 	ResolvedAttributes OptAttributeMap       `json:"resolved_attributes"`
@@ -3411,6 +3647,11 @@ func (s *Match) GetBackfillVersion() OptInt64 {
 // GetAutoBackfillID returns the value of AutoBackfillID.
 func (s *Match) GetAutoBackfillID() OptString {
 	return s.AutoBackfillID
+}
+
+// GetSessionID returns the value of SessionID.
+func (s *Match) GetSessionID() OptString {
+	return s.SessionID
 }
 
 // GetSelectedRegion returns the value of SelectedRegion.
@@ -3556,6 +3797,11 @@ func (s *Match) SetBackfillVersion(val OptInt64) {
 // SetAutoBackfillID sets the value of AutoBackfillID.
 func (s *Match) SetAutoBackfillID(val OptString) {
 	s.AutoBackfillID = val
+}
+
+// SetSessionID sets the value of SessionID.
+func (s *Match) SetSessionID(val OptString) {
+	s.SessionID = val
 }
 
 // SetSelectedRegion sets the value of SelectedRegion.
@@ -5478,6 +5724,52 @@ func (o OptBackfillMode) Or(d BackfillMode) BackfillMode {
 	return d
 }
 
+// NewOptBackfillOnFull returns new OptBackfillOnFull with value set to v.
+func NewOptBackfillOnFull(v BackfillOnFull) OptBackfillOnFull {
+	return OptBackfillOnFull{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBackfillOnFull is optional BackfillOnFull.
+type OptBackfillOnFull struct {
+	Value BackfillOnFull
+	Set   bool
+}
+
+// IsSet returns true if OptBackfillOnFull was set.
+func (o OptBackfillOnFull) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBackfillOnFull) Reset() {
+	var v BackfillOnFull
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBackfillOnFull) SetTo(v BackfillOnFull) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBackfillOnFull) Get() (v BackfillOnFull, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBackfillOnFull) Or(d BackfillOnFull) BackfillOnFull {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptBackfillPolicy returns new OptBackfillPolicy with value set to v.
 func NewOptBackfillPolicy(v BackfillPolicy) OptBackfillPolicy {
 	return OptBackfillPolicy{
@@ -6070,6 +6362,52 @@ func (o OptFloat64) Get() (v float64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptFloat64) Or(d float64) float64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHeartbeatBackfillRequest returns new OptHeartbeatBackfillRequest with value set to v.
+func NewOptHeartbeatBackfillRequest(v HeartbeatBackfillRequest) OptHeartbeatBackfillRequest {
+	return OptHeartbeatBackfillRequest{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHeartbeatBackfillRequest is optional HeartbeatBackfillRequest.
+type OptHeartbeatBackfillRequest struct {
+	Value HeartbeatBackfillRequest
+	Set   bool
+}
+
+// IsSet returns true if OptHeartbeatBackfillRequest was set.
+func (o OptHeartbeatBackfillRequest) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHeartbeatBackfillRequest) Reset() {
+	var v HeartbeatBackfillRequest
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHeartbeatBackfillRequest) SetTo(v HeartbeatBackfillRequest) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHeartbeatBackfillRequest) Get() (v HeartbeatBackfillRequest, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHeartbeatBackfillRequest) Or(d HeartbeatBackfillRequest) HeartbeatBackfillRequest {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9960,11 +10298,12 @@ func (s *SimulateProfileResponse) SetComputeUs(val int64) {
 
 // Ref: #/components/schemas/SimulationBackfill
 type SimulationBackfill struct {
-	BackfillID OptString       `json:"backfill_id"`
-	SessionID  OptString       `json:"session_id"`
-	Teams      []BackfillTeam  `json:"teams"`
-	Attributes OptAttributeMap `json:"attributes"`
-	Region     OptString       `json:"region"`
+	BackfillID  OptString       `json:"backfill_id"`
+	SessionID   OptString       `json:"session_id"`
+	Teams       []BackfillTeam  `json:"teams"`
+	Attributes  OptAttributeMap `json:"attributes"`
+	Region      OptString       `json:"region"`
+	WaitSeconds OptInt32        `json:"wait_seconds"`
 }
 
 // GetBackfillID returns the value of BackfillID.
@@ -9992,6 +10331,11 @@ func (s *SimulationBackfill) GetRegion() OptString {
 	return s.Region
 }
 
+// GetWaitSeconds returns the value of WaitSeconds.
+func (s *SimulationBackfill) GetWaitSeconds() OptInt32 {
+	return s.WaitSeconds
+}
+
 // SetBackfillID sets the value of BackfillID.
 func (s *SimulationBackfill) SetBackfillID(val OptString) {
 	s.BackfillID = val
@@ -10017,14 +10361,20 @@ func (s *SimulationBackfill) SetRegion(val OptString) {
 	s.Region = val
 }
 
+// SetWaitSeconds sets the value of WaitSeconds.
+func (s *SimulationBackfill) SetWaitSeconds(val OptInt32) {
+	s.WaitSeconds = val
+}
+
 // Ref: #/components/schemas/SimulationTicket
 type SimulationTicket struct {
-	TicketID    OptString                  `json:"ticket_id"`
-	Size        OptInt32                   `json:"size"`
-	Members     []Member                   `json:"members"`
-	Attributes  OptAttributeMap            `json:"attributes"`
-	Regions     OptSimulationTicketRegions `json:"regions"`
-	WaitSeconds OptInt32                   `json:"wait_seconds"`
+	TicketID          OptString                  `json:"ticket_id"`
+	Size              OptInt32                   `json:"size"`
+	Members           []Member                   `json:"members"`
+	Attributes        OptAttributeMap            `json:"attributes"`
+	Regions           OptSimulationTicketRegions `json:"regions"`
+	WaitSeconds       OptInt32                   `json:"wait_seconds"`
+	ExcludeSessionIds []string                   `json:"exclude_session_ids"`
 }
 
 // GetTicketID returns the value of TicketID.
@@ -10057,6 +10407,11 @@ func (s *SimulationTicket) GetWaitSeconds() OptInt32 {
 	return s.WaitSeconds
 }
 
+// GetExcludeSessionIds returns the value of ExcludeSessionIds.
+func (s *SimulationTicket) GetExcludeSessionIds() []string {
+	return s.ExcludeSessionIds
+}
+
 // SetTicketID sets the value of TicketID.
 func (s *SimulationTicket) SetTicketID(val OptString) {
 	s.TicketID = val
@@ -10085,6 +10440,11 @@ func (s *SimulationTicket) SetRegions(val OptSimulationTicketRegions) {
 // SetWaitSeconds sets the value of WaitSeconds.
 func (s *SimulationTicket) SetWaitSeconds(val OptInt32) {
 	s.WaitSeconds = val
+}
+
+// SetExcludeSessionIds sets the value of ExcludeSessionIds.
+func (s *SimulationTicket) SetExcludeSessionIds(val []string) {
+	s.ExcludeSessionIds = val
 }
 
 type SimulationTicketRegions map[string]RegionQoS
@@ -10235,28 +10595,30 @@ func (s *TestEventSinkResponse) SetError(val OptString) {
 
 // Ref: #/components/schemas/Ticket
 type Ticket struct {
-	TicketID       string            `json:"ticket_id"`
-	ProjectID      uuid.UUID         `json:"project_id"`
-	QueueIds       []string          `json:"queue_ids"`
-	PartitionKey   string            `json:"partition_key"`
-	Size           int32             `json:"size"`
-	Members        []Member          `json:"members"`
-	Attributes     OptAttributeMap   `json:"attributes"`
-	Regions        OptTicketRegions  `json:"regions"`
-	Payload        OptJsonObject     `json:"payload"`
-	State          TicketState       `json:"state"`
-	Version        int64             `json:"version"`
-	Lease          OptNilTicketLease `json:"lease"`
-	Assignment     OptNilAssignment  `json:"assignment"`
-	CreatedAt      time.Time         `json:"created_at"`
-	QueuedAt       time.Time         `json:"queued_at"`
-	RequeueCount   int32             `json:"requeue_count"`
-	ExpiresAt      time.Time         `json:"expires_at"`
-	MatchedQueueID OptString         `json:"matched_queue_id"`
-	FirstMatchedAt OptNilDateTime    `json:"first_matched_at"`
-	AllocatingAt   OptNilDateTime    `json:"allocating_at"`
-	TerminalAt     OptNilDateTime    `json:"terminal_at"`
-	TerminalReason OptString         `json:"terminal_reason"`
+	TicketID     string           `json:"ticket_id"`
+	ProjectID    uuid.UUID        `json:"project_id"`
+	QueueIds     []string         `json:"queue_ids"`
+	PartitionKey string           `json:"partition_key"`
+	Size         int32            `json:"size"`
+	Members      []Member         `json:"members"`
+	Attributes   OptAttributeMap  `json:"attributes"`
+	Regions      OptTicketRegions `json:"regions"`
+	// Game session IDs excluded from backfill matching for this ticket.
+	ExcludeSessionIds []string          `json:"exclude_session_ids"`
+	Payload           OptJsonObject     `json:"payload"`
+	State             TicketState       `json:"state"`
+	Version           int64             `json:"version"`
+	Lease             OptNilTicketLease `json:"lease"`
+	Assignment        OptNilAssignment  `json:"assignment"`
+	CreatedAt         time.Time         `json:"created_at"`
+	QueuedAt          time.Time         `json:"queued_at"`
+	RequeueCount      int32             `json:"requeue_count"`
+	ExpiresAt         time.Time         `json:"expires_at"`
+	MatchedQueueID    OptString         `json:"matched_queue_id"`
+	FirstMatchedAt    OptNilDateTime    `json:"first_matched_at"`
+	AllocatingAt      OptNilDateTime    `json:"allocating_at"`
+	TerminalAt        OptNilDateTime    `json:"terminal_at"`
+	TerminalReason    OptString         `json:"terminal_reason"`
 }
 
 // GetTicketID returns the value of TicketID.
@@ -10297,6 +10659,11 @@ func (s *Ticket) GetAttributes() OptAttributeMap {
 // GetRegions returns the value of Regions.
 func (s *Ticket) GetRegions() OptTicketRegions {
 	return s.Regions
+}
+
+// GetExcludeSessionIds returns the value of ExcludeSessionIds.
+func (s *Ticket) GetExcludeSessionIds() []string {
+	return s.ExcludeSessionIds
 }
 
 // GetPayload returns the value of Payload.
@@ -10407,6 +10774,11 @@ func (s *Ticket) SetAttributes(val OptAttributeMap) {
 // SetRegions sets the value of Regions.
 func (s *Ticket) SetRegions(val OptTicketRegions) {
 	s.Regions = val
+}
+
+// SetExcludeSessionIds sets the value of ExcludeSessionIds.
+func (s *Ticket) SetExcludeSessionIds(val []string) {
+	s.ExcludeSessionIds = val
 }
 
 // SetPayload sets the value of Payload.

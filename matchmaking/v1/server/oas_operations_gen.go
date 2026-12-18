@@ -9,6 +9,7 @@ const (
 	AbortMatchOperation            OperationName = "AbortMatch"
 	AcceptTicketOperation          OperationName = "AcceptTicket"
 	AckEventsOperation             OperationName = "AckEvents"
+	AdjustBackfillOperation        OperationName = "AdjustBackfill"
 	AssignMatchOperation           OperationName = "AssignMatch"
 	BatchGetTicketsOperation       OperationName = "BatchGetTickets"
 	CancelTicketOperation          OperationName = "CancelTicket"

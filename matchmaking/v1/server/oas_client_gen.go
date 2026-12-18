@@ -49,6 +49,14 @@ type Invoker interface {
 	//
 	// POST /api/v1/events:ack
 	AckEvents(ctx context.Context, request *AckEventsRequest) error
+	// AdjustBackfill invokes adjust-backfill operation.
+	//
+	// Applies signed per-team open-slot deltas (such as +1 when a player leaves a live match) without
+	// requiring full snapshot replacement or optimistic version retries. Transitions `on_full=standby`
+	// backfills seamlessly between `standby` and `open`.
+	//
+	// POST /api/v1/backfills/{backfillId}:adjust
+	AdjustBackfill(ctx context.Context, request *AdjustBackfillRequest, params AdjustBackfillParams) (*Backfill, error)
 	// AssignMatch invokes assign-match operation.
 	//
 	// Attaches game server connection info to an allocating match and completes all member tickets.
@@ -227,14 +235,15 @@ type Invoker interface {
 	GetTicket(ctx context.Context, params GetTicketParams) (*Ticket, error)
 	// HeartbeatBackfill invokes heartbeat-backfill operation.
 	//
-	// Refreshes the liveness timestamp of an open backfill request.
+	// Refreshes the liveness timestamp of an active backfill request and optionally slides its expiration
+	// deadline forward.
 	//
 	// POST /api/v1/backfills/{backfillId}:heartbeat
-	HeartbeatBackfill(ctx context.Context, params HeartbeatBackfillParams) (*Backfill, error)
+	HeartbeatBackfill(ctx context.Context, request OptHeartbeatBackfillRequest, params HeartbeatBackfillParams) (*Backfill, error)
 	// ListBackfills invokes list-backfills operation.
 	//
-	// Lists currently open backfill requests for a queue, optionally filtered by partition key, game
-	// session ID, or mode.
+	// Lists currently open backfill requests for a queue (and optionally backfills in standby), filtered
+	// by partition key, game session ID, or mode.
 	//
 	// GET /api/v1/backfills
 	ListBackfills(ctx context.Context, params ListBackfillsParams) (*BackfillList, error)
@@ -783,6 +792,152 @@ func (c *Client) sendAckEvents(ctx context.Context, request *AckEventsRequest) (
 
 	stage = "DecodeResponse"
 	result, err := decodeAckEventsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdjustBackfill invokes adjust-backfill operation.
+//
+// Applies signed per-team open-slot deltas (such as +1 when a player leaves a live match) without
+// requiring full snapshot replacement or optimistic version retries. Transitions `on_full=standby`
+// backfills seamlessly between `standby` and `open`.
+//
+// POST /api/v1/backfills/{backfillId}:adjust
+func (c *Client) AdjustBackfill(ctx context.Context, request *AdjustBackfillRequest, params AdjustBackfillParams) (*Backfill, error) {
+	res, err := c.sendAdjustBackfill(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendAdjustBackfill(ctx context.Context, request *AdjustBackfillRequest, params AdjustBackfillParams) (res *Backfill, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("adjust-backfill"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v1/backfills/{backfillId}:adjust"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdjustBackfillOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v1/backfills/"
+	{
+		// Encode "backfillId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "backfillId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.BackfillId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = ":adjust"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdjustBackfillRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdjustBackfillOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeAdjustBackfillResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4516,15 +4671,32 @@ func (c *Client) sendGetTicket(ctx context.Context, params GetTicketParams) (res
 
 // HeartbeatBackfill invokes heartbeat-backfill operation.
 //
-// Refreshes the liveness timestamp of an open backfill request.
+// Refreshes the liveness timestamp of an active backfill request and optionally slides its expiration
+// deadline forward.
 //
 // POST /api/v1/backfills/{backfillId}:heartbeat
-func (c *Client) HeartbeatBackfill(ctx context.Context, params HeartbeatBackfillParams) (*Backfill, error) {
-	res, err := c.sendHeartbeatBackfill(ctx, params)
+func (c *Client) HeartbeatBackfill(ctx context.Context, request OptHeartbeatBackfillRequest, params HeartbeatBackfillParams) (*Backfill, error) {
+	res, err := c.sendHeartbeatBackfill(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendHeartbeatBackfill(ctx context.Context, params HeartbeatBackfillParams) (res *Backfill, err error) {
+func (c *Client) sendHeartbeatBackfill(ctx context.Context, request OptHeartbeatBackfillRequest, params HeartbeatBackfillParams) (res *Backfill, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if value, ok := request.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("heartbeat-backfill"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4589,6 +4761,9 @@ func (c *Client) sendHeartbeatBackfill(ctx context.Context, params HeartbeatBack
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
+	if err := encodeHeartbeatBackfillRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
 
 	{
 		type bitset = [1]uint8
@@ -4648,8 +4823,8 @@ func (c *Client) sendHeartbeatBackfill(ctx context.Context, params HeartbeatBack
 
 // ListBackfills invokes list-backfills operation.
 //
-// Lists currently open backfill requests for a queue, optionally filtered by partition key, game
-// session ID, or mode.
+// Lists currently open backfill requests for a queue (and optionally backfills in standby), filtered
+// by partition key, game session ID, or mode.
 //
 // GET /api/v1/backfills
 func (c *Client) ListBackfills(ctx context.Context, params ListBackfillsParams) (*BackfillList, error) {
@@ -4759,6 +4934,23 @@ func (c *Client) sendListBackfills(ctx context.Context, params ListBackfillsPara
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Mode.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "include_standby" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "include_standby",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IncludeStandby.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {

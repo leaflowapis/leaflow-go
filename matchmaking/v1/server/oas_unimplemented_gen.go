@@ -42,6 +42,17 @@ func (UnimplementedHandler) AckEvents(ctx context.Context, req *AckEventsRequest
 	return ht.ErrNotImplemented
 }
 
+// AdjustBackfill implements adjust-backfill operation.
+//
+// Applies signed per-team open-slot deltas (such as +1 when a player leaves a live match) without
+// requiring full snapshot replacement or optimistic version retries. Transitions `on_full=standby`
+// backfills seamlessly between `standby` and `open`.
+//
+// POST /api/v1/backfills/{backfillId}:adjust
+func (UnimplementedHandler) AdjustBackfill(ctx context.Context, req *AdjustBackfillRequest, params AdjustBackfillParams) (r *Backfill, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AssignMatch implements assign-match operation.
 //
 // Attaches game server connection info to an allocating match and completes all member tickets.
@@ -295,17 +306,18 @@ func (UnimplementedHandler) GetTicket(ctx context.Context, params GetTicketParam
 
 // HeartbeatBackfill implements heartbeat-backfill operation.
 //
-// Refreshes the liveness timestamp of an open backfill request.
+// Refreshes the liveness timestamp of an active backfill request and optionally slides its expiration
+// deadline forward.
 //
 // POST /api/v1/backfills/{backfillId}:heartbeat
-func (UnimplementedHandler) HeartbeatBackfill(ctx context.Context, params HeartbeatBackfillParams) (r *Backfill, _ error) {
+func (UnimplementedHandler) HeartbeatBackfill(ctx context.Context, req OptHeartbeatBackfillRequest, params HeartbeatBackfillParams) (r *Backfill, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ListBackfills implements list-backfills operation.
 //
-// Lists currently open backfill requests for a queue, optionally filtered by partition key, game
-// session ID, or mode.
+// Lists currently open backfill requests for a queue (and optionally backfills in standby), filtered
+// by partition key, game session ID, or mode.
 //
 // GET /api/v1/backfills
 func (UnimplementedHandler) ListBackfills(ctx context.Context, params ListBackfillsParams) (r *BackfillList, _ error) {

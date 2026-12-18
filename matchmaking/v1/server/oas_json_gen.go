@@ -35,11 +35,18 @@ func (s *AbortMatchRequest) encodeFields(e *jx.Encoder) {
 			s.FailedRegion.Encode(e)
 		}
 	}
+	{
+		if s.FailedSessionID.Set {
+			e.FieldStart("failed_session_id")
+			s.FailedSessionID.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfAbortMatchRequest = [2]string{
+var jsonFieldsNameOfAbortMatchRequest = [3]string{
 	0: "reason",
 	1: "failed_region",
+	2: "failed_session_id",
 }
 
 // Decode decodes AbortMatchRequest from json.
@@ -69,6 +76,16 @@ func (s *AbortMatchRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failed_region\"")
+			}
+		case "failed_session_id":
+			if err := func() error {
+				s.FailedSessionID.Reset()
+				if err := s.FailedSessionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failed_session_id\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -536,6 +553,129 @@ func (s *AckEventsRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AckEventsRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AdjustBackfillRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AdjustBackfillRequest) encodeFields(e *jx.Encoder) {
+	{
+		if s.RequestID.Set {
+			e.FieldStart("request_id")
+			s.RequestID.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("teams")
+		e.ArrStart()
+		for _, elem := range s.Teams {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfAdjustBackfillRequest = [2]string{
+	0: "request_id",
+	1: "teams",
+}
+
+// Decode decodes AdjustBackfillRequest from json.
+func (s *AdjustBackfillRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AdjustBackfillRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "request_id":
+			if err := func() error {
+				s.RequestID.Reset()
+				if err := s.RequestID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"request_id\"")
+			}
+		case "teams":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Teams = make([]BackfillTeamDelta, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem BackfillTeamDelta
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Teams = append(s.Teams, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"teams\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AdjustBackfillRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000010,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAdjustBackfillRequest) {
+					name = jsonFieldsNameOfAdjustBackfillRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AdjustBackfillRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AdjustBackfillRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1359,6 +1499,12 @@ func (s *Backfill) encodeFields(e *jx.Encoder) {
 		s.Mode.Encode(e)
 	}
 	{
+		if s.OnFull.Set {
+			e.FieldStart("on_full")
+			s.OnFull.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("teams")
 		e.ArrStart()
 		for _, elem := range s.Teams {
@@ -1401,6 +1547,12 @@ func (s *Backfill) encodeFields(e *jx.Encoder) {
 		e.Int64(s.Version)
 	}
 	{
+		if s.LastAppliedMatchID.Set {
+			e.FieldStart("last_applied_match_id")
+			s.LastAppliedMatchID.Encode(e)
+		}
+	}
+	{
 		if s.HeartbeatTimeoutSeconds.Set {
 			e.FieldStart("heartbeat_timeout_seconds")
 			s.HeartbeatTimeoutSeconds.Encode(e)
@@ -1409,6 +1561,18 @@ func (s *Backfill) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("last_heartbeat_at")
 		json.EncodeDateTime(e, s.LastHeartbeatAt)
+	}
+	{
+		if s.OpenedAt.Set {
+			e.FieldStart("opened_at")
+			s.OpenedAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.LastFilledAt.Set {
+			e.FieldStart("last_filled_at")
+			s.LastFilledAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 	{
 		e.FieldStart("created_at")
@@ -1420,25 +1584,29 @@ func (s *Backfill) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBackfill = [18]string{
+var jsonFieldsNameOfBackfill = [22]string{
 	0:  "backfill_id",
 	1:  "project_id",
 	2:  "queue_id",
 	3:  "partition_key",
 	4:  "session_id",
 	5:  "mode",
-	6:  "teams",
-	7:  "initial_open_slots",
-	8:  "filled_entities",
-	9:  "attributes",
-	10: "region",
-	11: "metadata",
-	12: "state",
-	13: "version",
-	14: "heartbeat_timeout_seconds",
-	15: "last_heartbeat_at",
-	16: "created_at",
-	17: "expires_at",
+	6:  "on_full",
+	7:  "teams",
+	8:  "initial_open_slots",
+	9:  "filled_entities",
+	10: "attributes",
+	11: "region",
+	12: "metadata",
+	13: "state",
+	14: "version",
+	15: "last_applied_match_id",
+	16: "heartbeat_timeout_seconds",
+	17: "last_heartbeat_at",
+	18: "opened_at",
+	19: "last_filled_at",
+	20: "created_at",
+	21: "expires_at",
 }
 
 // Decode decodes Backfill from json.
@@ -1520,8 +1688,18 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"mode\"")
 			}
+		case "on_full":
+			if err := func() error {
+				s.OnFull.Reset()
+				if err := s.OnFull.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"on_full\"")
+			}
 		case "teams":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Teams = make([]BackfillTeam, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -1539,7 +1717,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"teams\"")
 			}
 		case "initial_open_slots":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int32()
 				s.InitialOpenSlots = int32(v)
@@ -1551,7 +1729,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"initial_open_slots\"")
 			}
 		case "filled_entities":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int32()
 				s.FilledEntities = int32(v)
@@ -1593,7 +1771,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"metadata\"")
 			}
 		case "state":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.State.Decode(d); err != nil {
 					return err
@@ -1603,7 +1781,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"state\"")
 			}
 		case "version":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.Version = int64(v)
@@ -1613,6 +1791,16 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"version\"")
+			}
+		case "last_applied_match_id":
+			if err := func() error {
+				s.LastAppliedMatchID.Reset()
+				if err := s.LastAppliedMatchID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"last_applied_match_id\"")
 			}
 		case "heartbeat_timeout_seconds":
 			if err := func() error {
@@ -1625,7 +1813,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"heartbeat_timeout_seconds\"")
 			}
 		case "last_heartbeat_at":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.LastHeartbeatAt = v
@@ -1636,8 +1824,28 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"last_heartbeat_at\"")
 			}
+		case "opened_at":
+			if err := func() error {
+				s.OpenedAt.Reset()
+				if err := s.OpenedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"opened_at\"")
+			}
+		case "last_filled_at":
+			if err := func() error {
+				s.LastFilledAt.Reset()
+				if err := s.LastFilledAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"last_filled_at\"")
+			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -1649,7 +1857,7 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "expires_at":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.ExpiresAt = v
@@ -1670,9 +1878,9 @@ func (s *Backfill) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
-		0b11111111,
-		0b10110001,
-		0b00000011,
+		0b10111111,
+		0b01100011,
+		0b00110010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1864,6 +2072,46 @@ func (s *BackfillMode) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes BackfillOnFull as json.
+func (s BackfillOnFull) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BackfillOnFull from json.
+func (s *BackfillOnFull) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BackfillOnFull to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BackfillOnFull(v) {
+	case BackfillOnFullFulfill:
+		*s = BackfillOnFullFulfill
+	case BackfillOnFullStandby:
+		*s = BackfillOnFullStandby
+	default:
+		*s = BackfillOnFull(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BackfillOnFull) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BackfillOnFull) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *BackfillPolicy) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -1878,9 +2126,21 @@ func (s *BackfillPolicy) encodeFields(e *jx.Encoder) {
 		s.Mode.Encode(e)
 	}
 	{
+		if s.OnFull.Set {
+			e.FieldStart("on_full")
+			s.OnFull.Encode(e)
+		}
+	}
+	{
 		if s.AutoTTLSeconds.Set {
 			e.FieldStart("auto_ttl_seconds")
 			s.AutoTTLSeconds.Encode(e)
+		}
+	}
+	{
+		if s.AutoHeartbeatTimeoutSeconds.Set {
+			e.FieldStart("auto_heartbeat_timeout_seconds")
+			s.AutoHeartbeatTimeoutSeconds.Encode(e)
 		}
 	}
 	{
@@ -1897,11 +2157,13 @@ func (s *BackfillPolicy) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBackfillPolicy = [4]string{
+var jsonFieldsNameOfBackfillPolicy = [6]string{
 	0: "mode",
-	1: "auto_ttl_seconds",
-	2: "min_open_slots",
-	3: "priority",
+	1: "on_full",
+	2: "auto_ttl_seconds",
+	3: "auto_heartbeat_timeout_seconds",
+	4: "min_open_slots",
+	5: "priority",
 }
 
 // Decode decodes BackfillPolicy from json.
@@ -1923,6 +2185,16 @@ func (s *BackfillPolicy) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"mode\"")
 			}
+		case "on_full":
+			if err := func() error {
+				s.OnFull.Reset()
+				if err := s.OnFull.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"on_full\"")
+			}
 		case "auto_ttl_seconds":
 			if err := func() error {
 				s.AutoTTLSeconds.Reset()
@@ -1932,6 +2204,16 @@ func (s *BackfillPolicy) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"auto_ttl_seconds\"")
+			}
+		case "auto_heartbeat_timeout_seconds":
+			if err := func() error {
+				s.AutoHeartbeatTimeoutSeconds.Reset()
+				if err := s.AutoHeartbeatTimeoutSeconds.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"auto_heartbeat_timeout_seconds\"")
 			}
 		case "min_open_slots":
 			if err := func() error {
@@ -2073,6 +2355,8 @@ func (s *BackfillState) Decode(d *jx.Decoder) error {
 		*s = BackfillStateOpen
 	case BackfillStateLocked:
 		*s = BackfillStateLocked
+	case BackfillStateStandby:
+		*s = BackfillStateStandby
 	case BackfillStateFulfilled:
 		*s = BackfillStateFulfilled
 	case BackfillStateClosed:
@@ -2276,6 +2560,119 @@ func (s *BackfillTeam) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *BackfillTeam) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BackfillTeamDelta) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BackfillTeamDelta) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("open_slots_delta")
+		e.Int32(s.OpenSlotsDelta)
+	}
+}
+
+var jsonFieldsNameOfBackfillTeamDelta = [2]string{
+	0: "name",
+	1: "open_slots_delta",
+}
+
+// Decode decodes BackfillTeamDelta from json.
+func (s *BackfillTeamDelta) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BackfillTeamDelta to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "open_slots_delta":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.OpenSlotsDelta = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"open_slots_delta\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BackfillTeamDelta")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBackfillTeamDelta) {
+					name = jsonFieldsNameOfBackfillTeamDelta[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BackfillTeamDelta) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BackfillTeamDelta) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2943,6 +3340,12 @@ func (s *CreateBackfillRequest) encodeFields(e *jx.Encoder) {
 		e.Str(s.SessionID)
 	}
 	{
+		if s.OnFull.Set {
+			e.FieldStart("on_full")
+			s.OnFull.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("teams")
 		e.ArrStart()
 		for _, elem := range s.Teams {
@@ -2982,17 +3385,18 @@ func (s *CreateBackfillRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateBackfillRequest = [10]string{
-	0: "backfill_id",
-	1: "queue_id",
-	2: "partition_key",
-	3: "session_id",
-	4: "teams",
-	5: "attributes",
-	6: "region",
-	7: "metadata",
-	8: "ttl_seconds",
-	9: "heartbeat_timeout_seconds",
+var jsonFieldsNameOfCreateBackfillRequest = [11]string{
+	0:  "backfill_id",
+	1:  "queue_id",
+	2:  "partition_key",
+	3:  "session_id",
+	4:  "on_full",
+	5:  "teams",
+	6:  "attributes",
+	7:  "region",
+	8:  "metadata",
+	9:  "ttl_seconds",
+	10: "heartbeat_timeout_seconds",
 }
 
 // Decode decodes CreateBackfillRequest from json.
@@ -3048,8 +3452,18 @@ func (s *CreateBackfillRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"session_id\"")
 			}
+		case "on_full":
+			if err := func() error {
+				s.OnFull.Reset()
+				if err := s.OnFull.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"on_full\"")
+			}
 		case "teams":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				s.Teams = make([]BackfillTeam, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -3126,7 +3540,7 @@ func (s *CreateBackfillRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00011010,
+		0b00101010,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -4099,6 +4513,16 @@ func (s *CreateTicketRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ExcludeSessionIds != nil {
+			e.FieldStart("exclude_session_ids")
+			e.ArrStart()
+			for _, elem := range s.ExcludeSessionIds {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.Payload.Set {
 			e.FieldStart("payload")
 			s.Payload.Encode(e)
@@ -4112,7 +4536,7 @@ func (s *CreateTicketRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateTicketRequest = [9]string{
+var jsonFieldsNameOfCreateTicketRequest = [10]string{
 	0: "ticket_id",
 	1: "queue_ids",
 	2: "partition_key",
@@ -4120,8 +4544,9 @@ var jsonFieldsNameOfCreateTicketRequest = [9]string{
 	4: "members",
 	5: "attributes",
 	6: "regions",
-	7: "payload",
-	8: "timeout_seconds",
+	7: "exclude_session_ids",
+	8: "payload",
+	9: "timeout_seconds",
 }
 
 // Decode decodes CreateTicketRequest from json.
@@ -4219,6 +4644,25 @@ func (s *CreateTicketRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"regions\"")
+			}
+		case "exclude_session_ids":
+			if err := func() error {
+				s.ExcludeSessionIds = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.ExcludeSessionIds = append(s.ExcludeSessionIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exclude_session_ids\"")
 			}
 		case "payload":
 			if err := func() error {
@@ -6710,6 +7154,69 @@ func (s *FilterConditionOp) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *HeartbeatBackfillRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *HeartbeatBackfillRequest) encodeFields(e *jx.Encoder) {
+	{
+		if s.ExtendTTLSeconds.Set {
+			e.FieldStart("extend_ttl_seconds")
+			s.ExtendTTLSeconds.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfHeartbeatBackfillRequest = [1]string{
+	0: "extend_ttl_seconds",
+}
+
+// Decode decodes HeartbeatBackfillRequest from json.
+func (s *HeartbeatBackfillRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HeartbeatBackfillRequest to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "extend_ttl_seconds":
+			if err := func() error {
+				s.ExtendTTLSeconds.Reset()
+				if err := s.ExtendTTLSeconds.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"extend_ttl_seconds\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode HeartbeatBackfillRequest")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *HeartbeatBackfillRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HeartbeatBackfillRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s JsonObject) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -6823,6 +7330,12 @@ func (s *Match) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.SessionID.Set {
+			e.FieldStart("session_id")
+			s.SessionID.Encode(e)
+		}
+	}
+	{
 		if s.SelectedRegion.Set {
 			e.FieldStart("selected_region")
 			s.SelectedRegion.Encode(e)
@@ -6932,7 +7445,7 @@ func (s *Match) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfMatch = [29]string{
+var jsonFieldsNameOfMatch = [30]string{
 	0:  "match_id",
 	1:  "project_id",
 	2:  "queue_id",
@@ -6943,25 +7456,26 @@ var jsonFieldsNameOfMatch = [29]string{
 	7:  "backfill_id",
 	8:  "backfill_version",
 	9:  "auto_backfill_id",
-	10: "selected_region",
-	11: "failed_region",
-	12: "resolved_attributes",
-	13: "teams",
-	14: "total_entities",
-	15: "total_open_slots",
-	16: "total_capacity",
-	17: "quality_score",
-	18: "state",
-	19: "accept_states",
-	20: "accept_deadline_at",
-	21: "accept_completed_at",
-	22: "accept_outcome",
-	23: "assignment",
-	24: "applied_relaxations",
-	25: "team_avg_deltas",
-	26: "created_at",
-	27: "allocating_at",
-	28: "completed_at",
+	10: "session_id",
+	11: "selected_region",
+	12: "failed_region",
+	13: "resolved_attributes",
+	14: "teams",
+	15: "total_entities",
+	16: "total_open_slots",
+	17: "total_capacity",
+	18: "quality_score",
+	19: "state",
+	20: "accept_states",
+	21: "accept_deadline_at",
+	22: "accept_completed_at",
+	23: "accept_outcome",
+	24: "assignment",
+	25: "applied_relaxations",
+	26: "team_avg_deltas",
+	27: "created_at",
+	28: "allocating_at",
+	29: "completed_at",
 }
 
 // Decode decodes Match from json.
@@ -7085,6 +7599,16 @@ func (s *Match) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"auto_backfill_id\"")
 			}
+		case "session_id":
+			if err := func() error {
+				s.SessionID.Reset()
+				if err := s.SessionID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"session_id\"")
+			}
 		case "selected_region":
 			if err := func() error {
 				s.SelectedRegion.Reset()
@@ -7116,7 +7640,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"resolved_attributes\"")
 			}
 		case "teams":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				s.Teams = make([]MatchTeam, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7134,7 +7658,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"teams\"")
 			}
 		case "total_entities":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int32()
 				s.TotalEntities = int32(v)
@@ -7146,7 +7670,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"total_entities\"")
 			}
 		case "total_open_slots":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int32()
 				s.TotalOpenSlots = int32(v)
@@ -7158,7 +7682,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"total_open_slots\"")
 			}
 		case "total_capacity":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int32()
 				s.TotalCapacity = int32(v)
@@ -7170,7 +7694,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"total_capacity\"")
 			}
 		case "quality_score":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Float64()
 				s.QualityScore = float64(v)
@@ -7182,7 +7706,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"quality_score\"")
 			}
 		case "state":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.State.Decode(d); err != nil {
 					return err
@@ -7271,7 +7795,7 @@ func (s *Match) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"team_avg_deltas\"")
 			}
 		case "created_at":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -7313,9 +7837,9 @@ func (s *Match) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [4]uint8{
 		0b01111111,
-		0b11100000,
-		0b00000111,
-		0b00000100,
+		0b11000000,
+		0b00001111,
+		0b00001000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -11043,6 +11567,39 @@ func (s *OptAttributeValue) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes BackfillOnFull as json.
+func (o OptBackfillOnFull) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes BackfillOnFull from json.
+func (o *OptBackfillOnFull) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptBackfillOnFull to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptBackfillOnFull) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptBackfillOnFull) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes BackfillPolicy as json.
 func (o OptBackfillPolicy) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -11410,6 +11967,39 @@ func (s OptFloat64) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptFloat64) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes HeartbeatBackfillRequest as json.
+func (o OptHeartbeatBackfillRequest) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes HeartbeatBackfillRequest from json.
+func (o *OptHeartbeatBackfillRequest) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptHeartbeatBackfillRequest to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptHeartbeatBackfillRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptHeartbeatBackfillRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -16398,14 +16988,21 @@ func (s *SimulationBackfill) encodeFields(e *jx.Encoder) {
 			s.Region.Encode(e)
 		}
 	}
+	{
+		if s.WaitSeconds.Set {
+			e.FieldStart("wait_seconds")
+			s.WaitSeconds.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSimulationBackfill = [5]string{
+var jsonFieldsNameOfSimulationBackfill = [6]string{
 	0: "backfill_id",
 	1: "session_id",
 	2: "teams",
 	3: "attributes",
 	4: "region",
+	5: "wait_seconds",
 }
 
 // Decode decodes SimulationBackfill from json.
@@ -16474,6 +17071,16 @@ func (s *SimulationBackfill) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "wait_seconds":
+			if err := func() error {
+				s.WaitSeconds.Reset()
+				if err := s.WaitSeconds.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wait_seconds\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -16580,15 +17187,26 @@ func (s *SimulationTicket) encodeFields(e *jx.Encoder) {
 			s.WaitSeconds.Encode(e)
 		}
 	}
+	{
+		if s.ExcludeSessionIds != nil {
+			e.FieldStart("exclude_session_ids")
+			e.ArrStart()
+			for _, elem := range s.ExcludeSessionIds {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSimulationTicket = [6]string{
+var jsonFieldsNameOfSimulationTicket = [7]string{
 	0: "ticket_id",
 	1: "size",
 	2: "members",
 	3: "attributes",
 	4: "regions",
 	5: "wait_seconds",
+	6: "exclude_session_ids",
 }
 
 // Decode decodes SimulationTicket from json.
@@ -16665,6 +17283,25 @@ func (s *SimulationTicket) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"wait_seconds\"")
+			}
+		case "exclude_session_ids":
+			if err := func() error {
+				s.ExcludeSessionIds = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.ExcludeSessionIds = append(s.ExcludeSessionIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exclude_session_ids\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -17167,6 +17804,16 @@ func (s *Ticket) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ExcludeSessionIds != nil {
+			e.FieldStart("exclude_session_ids")
+			e.ArrStart()
+			for _, elem := range s.ExcludeSessionIds {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.Payload.Set {
 			e.FieldStart("payload")
 			s.Payload.Encode(e)
@@ -17240,7 +17887,7 @@ func (s *Ticket) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfTicket = [22]string{
+var jsonFieldsNameOfTicket = [23]string{
 	0:  "ticket_id",
 	1:  "project_id",
 	2:  "queue_ids",
@@ -17249,20 +17896,21 @@ var jsonFieldsNameOfTicket = [22]string{
 	5:  "members",
 	6:  "attributes",
 	7:  "regions",
-	8:  "payload",
-	9:  "state",
-	10: "version",
-	11: "lease",
-	12: "assignment",
-	13: "created_at",
-	14: "queued_at",
-	15: "requeue_count",
-	16: "expires_at",
-	17: "matched_queue_id",
-	18: "first_matched_at",
-	19: "allocating_at",
-	20: "terminal_at",
-	21: "terminal_reason",
+	8:  "exclude_session_ids",
+	9:  "payload",
+	10: "state",
+	11: "version",
+	12: "lease",
+	13: "assignment",
+	14: "created_at",
+	15: "queued_at",
+	16: "requeue_count",
+	17: "expires_at",
+	18: "matched_queue_id",
+	19: "first_matched_at",
+	20: "allocating_at",
+	21: "terminal_at",
+	22: "terminal_reason",
 }
 
 // Decode decodes Ticket from json.
@@ -17379,6 +18027,25 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"regions\"")
 			}
+		case "exclude_session_ids":
+			if err := func() error {
+				s.ExcludeSessionIds = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.ExcludeSessionIds = append(s.ExcludeSessionIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exclude_session_ids\"")
+			}
 		case "payload":
 			if err := func() error {
 				s.Payload.Reset()
@@ -17390,7 +18057,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"payload\"")
 			}
 		case "state":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.State.Decode(d); err != nil {
 					return err
@@ -17400,7 +18067,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"state\"")
 			}
 		case "version":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
 				s.Version = int64(v)
@@ -17432,7 +18099,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"assignment\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -17444,7 +18111,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "queued_at":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.QueuedAt = v
@@ -17456,7 +18123,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"queued_at\"")
 			}
 		case "requeue_count":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int32()
 				s.RequeueCount = int32(v)
@@ -17468,7 +18135,7 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"requeue_count\"")
 			}
 		case "expires_at":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.ExpiresAt = v
@@ -17540,8 +18207,8 @@ func (s *Ticket) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b00011111,
-		0b11100110,
-		0b00000001,
+		0b11001100,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

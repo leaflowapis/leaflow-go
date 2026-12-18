@@ -28,6 +28,14 @@ type Handler interface {
 	//
 	// POST /api/v1/events:ack
 	AckEvents(ctx context.Context, req *AckEventsRequest) error
+	// AdjustBackfill implements adjust-backfill operation.
+	//
+	// Applies signed per-team open-slot deltas (such as +1 when a player leaves a live match) without
+	// requiring full snapshot replacement or optimistic version retries. Transitions `on_full=standby`
+	// backfills seamlessly between `standby` and `open`.
+	//
+	// POST /api/v1/backfills/{backfillId}:adjust
+	AdjustBackfill(ctx context.Context, req *AdjustBackfillRequest, params AdjustBackfillParams) (*Backfill, error)
 	// AssignMatch implements assign-match operation.
 	//
 	// Attaches game server connection info to an allocating match and completes all member tickets.
@@ -206,14 +214,15 @@ type Handler interface {
 	GetTicket(ctx context.Context, params GetTicketParams) (*Ticket, error)
 	// HeartbeatBackfill implements heartbeat-backfill operation.
 	//
-	// Refreshes the liveness timestamp of an open backfill request.
+	// Refreshes the liveness timestamp of an active backfill request and optionally slides its expiration
+	// deadline forward.
 	//
 	// POST /api/v1/backfills/{backfillId}:heartbeat
-	HeartbeatBackfill(ctx context.Context, params HeartbeatBackfillParams) (*Backfill, error)
+	HeartbeatBackfill(ctx context.Context, req OptHeartbeatBackfillRequest, params HeartbeatBackfillParams) (*Backfill, error)
 	// ListBackfills implements list-backfills operation.
 	//
-	// Lists currently open backfill requests for a queue, optionally filtered by partition key, game
-	// session ID, or mode.
+	// Lists currently open backfill requests for a queue (and optionally backfills in standby), filtered
+	// by partition key, game session ID, or mode.
 	//
 	// GET /api/v1/backfills
 	ListBackfills(ctx context.Context, params ListBackfillsParams) (*BackfillList, error)

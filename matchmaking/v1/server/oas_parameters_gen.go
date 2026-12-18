@@ -189,6 +189,92 @@ func decodeAcceptTicketParams(args [1]string, argsEscaped bool, r *http.Request)
 	return params, nil
 }
 
+// AdjustBackfillParams is parameters of adjust-backfill operation.
+type AdjustBackfillParams struct {
+	// Backfill identifier.
+	BackfillId string
+}
+
+func unpackAdjustBackfillParams(packed middleware.Parameters) (params AdjustBackfillParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "backfillId",
+			In:   "path",
+		}
+		params.BackfillId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeAdjustBackfillParams(args [1]string, argsEscaped bool, r *http.Request) (params AdjustBackfillParams, _ error) {
+	// Decode path: backfillId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "backfillId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.BackfillId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := (validate.String{
+					MinLength:     0,
+					MinLengthSet:  false,
+					MaxLength:     0,
+					MaxLengthSet:  false,
+					Email:         false,
+					Hostname:      false,
+					Regex:         regexMap["^[A-Za-z0-9._-]{1,128}$"],
+					MinNumeric:    0,
+					MinNumericSet: false,
+					MaxNumeric:    0,
+					MaxNumericSet: false,
+				}).Validate(string(params.BackfillId)); err != nil {
+					return errors.Wrap(err, "string")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "backfillId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // AssignMatchParams is parameters of assign-match operation.
 type AssignMatchParams struct {
 	// Match identifier.
@@ -3288,6 +3374,9 @@ type ListBackfillsParams struct {
 	PartitionKey OptString       `json:",omitempty,omitzero"`
 	SessionID    OptString       `json:",omitempty,omitzero"`
 	Mode         OptBackfillMode `json:",omitempty,omitzero"`
+	// When true, also include backfills currently in standby (0 open slots, on_full=standby) for session
+	// recovery.
+	IncludeStandby OptBool `json:",omitempty,omitzero"`
 	// Items returned in this page. Defaults to 50; at most 200.
 	Limit OptInt64 `json:",omitempty,omitzero"`
 }
@@ -3325,6 +3414,15 @@ func unpackListBackfillsParams(packed middleware.Parameters) (params ListBackfil
 		}
 		if v, ok := packed[key]; ok {
 			params.Mode = v.(OptBackfillMode)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "include_standby",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.IncludeStandby = v.(OptBool)
 		}
 	}
 	{
@@ -3565,6 +3663,52 @@ func decodeListBackfillsParams(args [0]string, argsEscaped bool, r *http.Request
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "mode",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: include_standby.
+	{
+		val := bool(false)
+		params.IncludeStandby.SetTo(val)
+	}
+	// Decode query: include_standby.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "include_standby",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIncludeStandbyVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIncludeStandbyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IncludeStandby.SetTo(paramsDotIncludeStandbyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "include_standby",
 			In:   "query",
 			Err:  err,
 		}
