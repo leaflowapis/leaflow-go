@@ -2880,14 +2880,44 @@ func (s *ExchangeServiceAccountTokenRequestBody) encodeFields(e *jx.Encoder) {
 		e.Str(s.GrantType)
 	}
 	{
-		e.FieldStart("assertion")
-		e.Str(s.Assertion)
+		if s.Assertion.Set {
+			e.FieldStart("assertion")
+			s.Assertion.Encode(e)
+		}
+	}
+	{
+		if s.SubjectToken.Set {
+			e.FieldStart("subject_token")
+			s.SubjectToken.Encode(e)
+		}
+	}
+	{
+		if s.SubjectTokenType.Set {
+			e.FieldStart("subject_token_type")
+			s.SubjectTokenType.Encode(e)
+		}
+	}
+	{
+		if s.ProjectID.Set {
+			e.FieldStart("project_id")
+			s.ProjectID.Encode(e)
+		}
+	}
+	{
+		if s.ServiceAccountID.Set {
+			e.FieldStart("service_account_id")
+			s.ServiceAccountID.Encode(e)
+		}
 	}
 }
 
-var jsonFieldsNameOfExchangeServiceAccountTokenRequestBody = [2]string{
+var jsonFieldsNameOfExchangeServiceAccountTokenRequestBody = [6]string{
 	0: "grant_type",
 	1: "assertion",
+	2: "subject_token",
+	3: "subject_token_type",
+	4: "project_id",
+	5: "service_account_id",
 }
 
 // Decode decodes ExchangeServiceAccountTokenRequestBody from json.
@@ -2912,16 +2942,54 @@ func (s *ExchangeServiceAccountTokenRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"grant_type\"")
 			}
 		case "assertion":
-			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Assertion = string(v)
-				if err != nil {
+				s.Assertion.Reset()
+				if err := s.Assertion.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"assertion\"")
+			}
+		case "subject_token":
+			if err := func() error {
+				s.SubjectToken.Reset()
+				if err := s.SubjectToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subject_token\"")
+			}
+		case "subject_token_type":
+			if err := func() error {
+				s.SubjectTokenType.Reset()
+				if err := s.SubjectTokenType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subject_token_type\"")
+			}
+		case "project_id":
+			if err := func() error {
+				s.ProjectID.Reset()
+				if err := s.ProjectID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"project_id\"")
+			}
+		case "service_account_id":
+			if err := func() error {
+				s.ServiceAccountID.Reset()
+				if err := s.ServiceAccountID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"service_account_id\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -2933,7 +3001,7 @@ func (s *ExchangeServiceAccountTokenRequestBody) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5405,6 +5473,41 @@ func (s OptString) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptString) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes uuid.UUID as json.
+func (o OptUUID) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	json.EncodeUUID(e, o.Value)
+}
+
+// Decode decodes uuid.UUID from json.
+func (o *OptUUID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptUUID to nil")
+	}
+	o.Set = true
+	v, err := json.DecodeUUID(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptUUID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptUUID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -19779,13 +19779,16 @@ func (s *VirtualPrivateCloudRouteResource) SetCreatedAt(val time.Time) {
 }
 
 // Who put the route there. A `tenant` route is created and deleted by the project; a `peering` route
-// is installed by an active peering and removed with it.
+// is installed by an active peering and removed with it; a `platform_lease` route is installed by a
+// platform network interface prefix lease (such as a VPC-native Kubernetes Pod CIDR) and removed with
+// it.
 // Ref: #/components/schemas/VirtualPrivateCloudRouteType
 type VirtualPrivateCloudRouteType string
 
 const (
-	VirtualPrivateCloudRouteTypeTenant  VirtualPrivateCloudRouteType = "tenant"
-	VirtualPrivateCloudRouteTypePeering VirtualPrivateCloudRouteType = "peering"
+	VirtualPrivateCloudRouteTypeTenant        VirtualPrivateCloudRouteType = "tenant"
+	VirtualPrivateCloudRouteTypePeering       VirtualPrivateCloudRouteType = "peering"
+	VirtualPrivateCloudRouteTypePlatformLease VirtualPrivateCloudRouteType = "platform_lease"
 )
 
 // AllValues returns all VirtualPrivateCloudRouteType values.
@@ -19793,6 +19796,7 @@ func (VirtualPrivateCloudRouteType) AllValues() []VirtualPrivateCloudRouteType {
 	return []VirtualPrivateCloudRouteType{
 		VirtualPrivateCloudRouteTypeTenant,
 		VirtualPrivateCloudRouteTypePeering,
+		VirtualPrivateCloudRouteTypePlatformLease,
 	}
 }
 
@@ -19802,6 +19806,8 @@ func (s VirtualPrivateCloudRouteType) MarshalText() ([]byte, error) {
 	case VirtualPrivateCloudRouteTypeTenant:
 		return []byte(s), nil
 	case VirtualPrivateCloudRouteTypePeering:
+		return []byte(s), nil
+	case VirtualPrivateCloudRouteTypePlatformLease:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -19816,6 +19822,9 @@ func (s *VirtualPrivateCloudRouteType) UnmarshalText(data []byte) error {
 		return nil
 	case VirtualPrivateCloudRouteTypePeering:
 		*s = VirtualPrivateCloudRouteTypePeering
+		return nil
+	case VirtualPrivateCloudRouteTypePlatformLease:
+		*s = VirtualPrivateCloudRouteTypePlatformLease
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
+	"github.com/google/uuid"
 	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -427,6 +428,18 @@ func (s *Server) decodeExchangeServiceAccountTokenRequest(r *http.Request) (
 				case "assertion":
 					// Form parameter.
 					return true
+				case "subject_token":
+					// Form parameter.
+					return true
+				case "subject_token_type":
+					// Form parameter.
+					return true
+				case "project_id":
+					// Form parameter.
+					return true
+				case "service_account_id":
+					// Form parameter.
+					return true
 				default:
 					return false
 				}
@@ -493,43 +506,237 @@ func (s *Server) decodeExchangeServiceAccountTokenRequest(r *http.Request) (
 				}
 				if err := q.HasParam(cfg); err == nil {
 					if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-						val, err := d.DecodeValue()
-						if err != nil {
+						var unwrappedDotAssertionVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							unwrappedDotAssertionVal = c
+							return nil
+						}(); err != nil {
 							return err
 						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						unwrapped.Assertion = c
+						unwrapped.Assertion.SetTo(unwrappedDotAssertionVal)
 						return nil
 					}); err != nil {
 						return req, rawBody, close, errors.Wrap(err, "decode \"assertion\"")
 					}
 					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     8192,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(unwrapped.Assertion)); err != nil {
-							return errors.Wrap(err, "string")
+						if value, ok := unwrapped.Assertion.Get(); ok {
+							if err := func() error {
+								if err := (validate.String{
+									MinLength:     1,
+									MinLengthSet:  true,
+									MaxLength:     8192,
+									MaxLengthSet:  true,
+									Email:         false,
+									Hostname:      false,
+									Regex:         nil,
+									MinNumeric:    0,
+									MinNumericSet: false,
+									MaxNumeric:    0,
+									MaxNumericSet: false,
+								}).Validate(string(value)); err != nil {
+									return errors.Wrap(err, "string")
+								}
+								return nil
+							}(); err != nil {
+								return err
+							}
 						}
 						return nil
 					}(); err != nil {
 						return req, rawBody, close, errors.Wrap(err, "validate")
 					}
-				} else {
-					return req, rawBody, close, errors.Wrap(err, "query")
+				}
+			}
+			{
+				cfg := uri.QueryParameterDecodingConfig{
+					Name:    "subject_token",
+					Style:   uri.QueryStyleForm,
+					Explode: true,
+				}
+				if err := q.HasParam(cfg); err == nil {
+					if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+						var unwrappedDotSubjectTokenVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							unwrappedDotSubjectTokenVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						unwrapped.SubjectToken.SetTo(unwrappedDotSubjectTokenVal)
+						return nil
+					}); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "decode \"subject_token\"")
+					}
+					if err := func() error {
+						if value, ok := unwrapped.SubjectToken.Get(); ok {
+							if err := func() error {
+								if err := (validate.String{
+									MinLength:     1,
+									MinLengthSet:  true,
+									MaxLength:     8192,
+									MaxLengthSet:  true,
+									Email:         false,
+									Hostname:      false,
+									Regex:         nil,
+									MinNumeric:    0,
+									MinNumericSet: false,
+									MaxNumeric:    0,
+									MaxNumericSet: false,
+								}).Validate(string(value)); err != nil {
+									return errors.Wrap(err, "string")
+								}
+								return nil
+							}(); err != nil {
+								return err
+							}
+						}
+						return nil
+					}(); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "validate")
+					}
+				}
+			}
+			{
+				cfg := uri.QueryParameterDecodingConfig{
+					Name:    "subject_token_type",
+					Style:   uri.QueryStyleForm,
+					Explode: true,
+				}
+				if err := q.HasParam(cfg); err == nil {
+					if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+						var unwrappedDotSubjectTokenTypeVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							unwrappedDotSubjectTokenTypeVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						unwrapped.SubjectTokenType.SetTo(unwrappedDotSubjectTokenTypeVal)
+						return nil
+					}); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "decode \"subject_token_type\"")
+					}
+					if err := func() error {
+						if value, ok := unwrapped.SubjectTokenType.Get(); ok {
+							if err := func() error {
+								if err := (validate.String{
+									MinLength:     1,
+									MinLengthSet:  true,
+									MaxLength:     128,
+									MaxLengthSet:  true,
+									Email:         false,
+									Hostname:      false,
+									Regex:         nil,
+									MinNumeric:    0,
+									MinNumericSet: false,
+									MaxNumeric:    0,
+									MaxNumericSet: false,
+								}).Validate(string(value)); err != nil {
+									return errors.Wrap(err, "string")
+								}
+								return nil
+							}(); err != nil {
+								return err
+							}
+						}
+						return nil
+					}(); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "validate")
+					}
+				}
+			}
+			{
+				cfg := uri.QueryParameterDecodingConfig{
+					Name:    "project_id",
+					Style:   uri.QueryStyleForm,
+					Explode: true,
+				}
+				if err := q.HasParam(cfg); err == nil {
+					if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+						var unwrappedDotProjectIDVal uuid.UUID
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToUUID(val)
+							if err != nil {
+								return err
+							}
+
+							unwrappedDotProjectIDVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						unwrapped.ProjectID.SetTo(unwrappedDotProjectIDVal)
+						return nil
+					}); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "decode \"project_id\"")
+					}
+				}
+			}
+			{
+				cfg := uri.QueryParameterDecodingConfig{
+					Name:    "service_account_id",
+					Style:   uri.QueryStyleForm,
+					Explode: true,
+				}
+				if err := q.HasParam(cfg); err == nil {
+					if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+						var unwrappedDotServiceAccountIDVal uuid.UUID
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToUUID(val)
+							if err != nil {
+								return err
+							}
+
+							unwrappedDotServiceAccountIDVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						unwrapped.ServiceAccountID.SetTo(unwrappedDotServiceAccountIDVal)
+						return nil
+					}); err != nil {
+						return req, rawBody, close, errors.Wrap(err, "decode \"service_account_id\"")
+					}
 				}
 			}
 			request = ExchangeServiceAccountTokenApplicationXWwwFormUrlencoded(unwrapped)

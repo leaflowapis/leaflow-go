@@ -110,7 +110,74 @@ func encodeExchangeServiceAccountTokenRequest(
 				Explode: true,
 			}
 			if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-				return e.EncodeValue(conv.StringToString(request.Assertion))
+				if val, ok := request.Assertion.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode query")
+			}
+		}
+		{
+			// Encode "subject_token" form field.
+			cfg := uri.QueryParameterEncodingConfig{
+				Name:    "subject_token",
+				Style:   uri.QueryStyleForm,
+				Explode: true,
+			}
+			if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := request.SubjectToken.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode query")
+			}
+		}
+		{
+			// Encode "subject_token_type" form field.
+			cfg := uri.QueryParameterEncodingConfig{
+				Name:    "subject_token_type",
+				Style:   uri.QueryStyleForm,
+				Explode: true,
+			}
+			if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := request.SubjectTokenType.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode query")
+			}
+		}
+		{
+			// Encode "project_id" form field.
+			cfg := uri.QueryParameterEncodingConfig{
+				Name:    "project_id",
+				Style:   uri.QueryStyleForm,
+				Explode: true,
+			}
+			if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := request.ProjectID.Get(); ok {
+					return e.EncodeValue(conv.UUIDToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode query")
+			}
+		}
+		{
+			// Encode "service_account_id" form field.
+			cfg := uri.QueryParameterEncodingConfig{
+				Name:    "service_account_id",
+				Style:   uri.QueryStyleForm,
+				Explode: true,
+			}
+			if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := request.ServiceAccountID.Get(); ok {
+					return e.EncodeValue(conv.UUIDToString(val))
+				}
+				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode query")
 			}

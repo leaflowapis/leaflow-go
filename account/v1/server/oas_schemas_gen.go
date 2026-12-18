@@ -1272,10 +1272,19 @@ func (*ExchangeServiceAccountTokenApplicationXWwwFormUrlencoded) exchangeService
 
 // Ref: #/components/schemas/ExchangeServiceAccountTokenRequestBody
 type ExchangeServiceAccountTokenRequestBody struct {
-	// Must be `urn:ietf:params:oauth:grant-type:jwt-bearer`.
+	// Either `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 key assertion) or
+	// `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 OIDC workload identity).
 	GrantType string `json:"grant_type"`
-	// Compact EdDSA JWS signed with an active key of the service account.
-	Assertion string `json:"assertion"`
+	// Compact EdDSA JWS signed with an active key of the service account (required for `jwt-bearer`).
+	Assertion OptString `json:"assertion"`
+	// Compact OIDC JWT issued by a trusted Workload Identity Provider (required for `token-exchange`).
+	SubjectToken OptString `json:"subject_token"`
+	// Must be `urn:ietf:params:oauth:token-type:jwt` (required for `token-exchange`).
+	SubjectTokenType OptString `json:"subject_token_type"`
+	// Target Leaflow project UUID (required for `token-exchange`).
+	ProjectID OptUUID `json:"project_id"`
+	// Target IAM ServiceAccount UUID bound by a federated trust policy (required for `token-exchange`).
+	ServiceAccountID OptUUID `json:"service_account_id"`
 }
 
 // GetGrantType returns the value of GrantType.
@@ -1284,8 +1293,28 @@ func (s *ExchangeServiceAccountTokenRequestBody) GetGrantType() string {
 }
 
 // GetAssertion returns the value of Assertion.
-func (s *ExchangeServiceAccountTokenRequestBody) GetAssertion() string {
+func (s *ExchangeServiceAccountTokenRequestBody) GetAssertion() OptString {
 	return s.Assertion
+}
+
+// GetSubjectToken returns the value of SubjectToken.
+func (s *ExchangeServiceAccountTokenRequestBody) GetSubjectToken() OptString {
+	return s.SubjectToken
+}
+
+// GetSubjectTokenType returns the value of SubjectTokenType.
+func (s *ExchangeServiceAccountTokenRequestBody) GetSubjectTokenType() OptString {
+	return s.SubjectTokenType
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *ExchangeServiceAccountTokenRequestBody) GetProjectID() OptUUID {
+	return s.ProjectID
+}
+
+// GetServiceAccountID returns the value of ServiceAccountID.
+func (s *ExchangeServiceAccountTokenRequestBody) GetServiceAccountID() OptUUID {
+	return s.ServiceAccountID
 }
 
 // SetGrantType sets the value of GrantType.
@@ -1294,8 +1323,28 @@ func (s *ExchangeServiceAccountTokenRequestBody) SetGrantType(val string) {
 }
 
 // SetAssertion sets the value of Assertion.
-func (s *ExchangeServiceAccountTokenRequestBody) SetAssertion(val string) {
+func (s *ExchangeServiceAccountTokenRequestBody) SetAssertion(val OptString) {
 	s.Assertion = val
+}
+
+// SetSubjectToken sets the value of SubjectToken.
+func (s *ExchangeServiceAccountTokenRequestBody) SetSubjectToken(val OptString) {
+	s.SubjectToken = val
+}
+
+// SetSubjectTokenType sets the value of SubjectTokenType.
+func (s *ExchangeServiceAccountTokenRequestBody) SetSubjectTokenType(val OptString) {
+	s.SubjectTokenType = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *ExchangeServiceAccountTokenRequestBody) SetProjectID(val OptUUID) {
+	s.ProjectID = val
+}
+
+// SetServiceAccountID sets the value of ServiceAccountID.
+func (s *ExchangeServiceAccountTokenRequestBody) SetServiceAccountID(val OptUUID) {
+	s.ServiceAccountID = val
 }
 
 // Ref: #/components/schemas/FieldViolation
@@ -2633,6 +2682,52 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUUID returns new OptUUID with value set to v.
+func NewOptUUID(v uuid.UUID) OptUUID {
+	return OptUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUUID is optional uuid.UUID.
+type OptUUID struct {
+	Value uuid.UUID
+	Set   bool
+}
+
+// IsSet returns true if OptUUID was set.
+func (o OptUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUUID) Get() (v uuid.UUID, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
 	if v, ok := o.Get(); ok {
 		return v
 	}

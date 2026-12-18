@@ -13204,6 +13204,8 @@ func (s VirtualPrivateCloudRouteType) Validate() error {
 		return nil
 	case "peering":
 		return nil
+	case "platform_lease":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

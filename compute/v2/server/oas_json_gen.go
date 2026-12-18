@@ -36418,6 +36418,8 @@ func (s *VirtualPrivateCloudRouteType) Decode(d *jx.Decoder) error {
 		*s = VirtualPrivateCloudRouteTypeTenant
 	case VirtualPrivateCloudRouteTypePeering:
 		*s = VirtualPrivateCloudRouteTypePeering
+	case VirtualPrivateCloudRouteTypePlatformLease:
+		*s = VirtualPrivateCloudRouteTypePlatformLease
 	default:
 		*s = VirtualPrivateCloudRouteType(v)
 	}
