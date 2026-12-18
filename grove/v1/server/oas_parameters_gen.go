@@ -6033,6 +6033,140 @@ func decodeUpdateClusterAddonParams(args [2]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
+// UpdateClusterWorkloadIdentityParams is parameters of update-cluster-workload-identity operation.
+type UpdateClusterWorkloadIdentityParams struct {
+	// Cluster TypeID (`gcls_...`).
+	ClusterId ClusterId
+	BindingId uuid.UUID
+}
+
+func unpackUpdateClusterWorkloadIdentityParams(packed middleware.Parameters) (params UpdateClusterWorkloadIdentityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "clusterId",
+			In:   "path",
+		}
+		params.ClusterId = packed[key].(ClusterId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "bindingId",
+			In:   "path",
+		}
+		params.BindingId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateClusterWorkloadIdentityParams(args [2]string, argsEscaped bool, r *http.Request) (params UpdateClusterWorkloadIdentityParams, _ error) {
+	// Decode path: clusterId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "clusterId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotClusterIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotClusterIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ClusterId = ClusterId(paramsDotClusterIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ClusterId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "clusterId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: bindingId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "bindingId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.BindingId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "bindingId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UpdateNodePoolParams is parameters of update-node-pool operation.
 type UpdateNodePoolParams struct {
 	// Cluster TypeID (`gcls_...`).

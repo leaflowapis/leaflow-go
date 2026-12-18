@@ -5604,6 +5604,52 @@ func (o OptSubnetId) Or(d SubnetId) SubnetId {
 	return d
 }
 
+// NewOptUUID returns new OptUUID with value set to v.
+func NewOptUUID(v uuid.UUID) OptUUID {
+	return OptUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUUID is optional uuid.UUID.
+type OptUUID struct {
+	Value uuid.UUID
+	Set   bool
+}
+
+// IsSet returns true if OptUUID was set.
+func (o OptUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUUID) Get() (v uuid.UUID, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptUpdateAddonRequestBodyConfig returns new OptUpdateAddonRequestBodyConfig with value set to v.
 func NewOptUpdateAddonRequestBodyConfig(v UpdateAddonRequestBodyConfig) OptUpdateAddonRequestBodyConfig {
 	return OptUpdateAddonRequestBodyConfig{
@@ -6597,6 +6643,32 @@ func (s *UpdateNodePoolRequestBodyNodeLabels) init() UpdateNodePoolRequestBodyNo
 	return m
 }
 
+// Ref: #/components/schemas/UpdateWorkloadIdentityRequestBody
+type UpdateWorkloadIdentityRequestBody struct {
+	IamServiceAccountID OptUUID   `json:"iam_service_account_id"`
+	Description         OptString `json:"description"`
+}
+
+// GetIamServiceAccountID returns the value of IamServiceAccountID.
+func (s *UpdateWorkloadIdentityRequestBody) GetIamServiceAccountID() OptUUID {
+	return s.IamServiceAccountID
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateWorkloadIdentityRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetIamServiceAccountID sets the value of IamServiceAccountID.
+func (s *UpdateWorkloadIdentityRequestBody) SetIamServiceAccountID(val OptUUID) {
+	s.IamServiceAccountID = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateWorkloadIdentityRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
 // Ref: #/components/schemas/UpgradeClusterRequestBody
 type UpgradeClusterRequestBody struct {
 	TargetKubernetesVersion string `json:"target_kubernetes_version"`
@@ -6783,14 +6855,14 @@ type VpcId string
 
 // Ref: #/components/schemas/WorkloadIdentityBindingResource
 type WorkloadIdentityBindingResource struct {
-	ID                  uuid.UUID `json:"id"`
-	ProviderID          uuid.UUID `json:"provider_id"`
-	IamServiceAccountID uuid.UUID `json:"iam_service_account_id"`
-	Subject             string    `json:"subject"`
-	Namespace           OptString `json:"namespace"`
-	ServiceAccountName  OptString `json:"service_account_name"`
-	Description         string    `json:"description"`
-	CreatedAt           time.Time `json:"created_at"`
+	ID                    uuid.UUID `json:"id"`
+	Namespace             string    `json:"namespace"`
+	ServiceAccountName    string    `json:"service_account_name"`
+	IamServiceAccountID   uuid.UUID `json:"iam_service_account_id"`
+	IamServiceAccountName string    `json:"iam_service_account_name"`
+	Description           string    `json:"description"`
+	CreatedAt             time.Time `json:"created_at"`
+	UpdatedAt             time.Time `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -6798,9 +6870,14 @@ func (s *WorkloadIdentityBindingResource) GetID() uuid.UUID {
 	return s.ID
 }
 
-// GetProviderID returns the value of ProviderID.
-func (s *WorkloadIdentityBindingResource) GetProviderID() uuid.UUID {
-	return s.ProviderID
+// GetNamespace returns the value of Namespace.
+func (s *WorkloadIdentityBindingResource) GetNamespace() string {
+	return s.Namespace
+}
+
+// GetServiceAccountName returns the value of ServiceAccountName.
+func (s *WorkloadIdentityBindingResource) GetServiceAccountName() string {
+	return s.ServiceAccountName
 }
 
 // GetIamServiceAccountID returns the value of IamServiceAccountID.
@@ -6808,19 +6885,9 @@ func (s *WorkloadIdentityBindingResource) GetIamServiceAccountID() uuid.UUID {
 	return s.IamServiceAccountID
 }
 
-// GetSubject returns the value of Subject.
-func (s *WorkloadIdentityBindingResource) GetSubject() string {
-	return s.Subject
-}
-
-// GetNamespace returns the value of Namespace.
-func (s *WorkloadIdentityBindingResource) GetNamespace() OptString {
-	return s.Namespace
-}
-
-// GetServiceAccountName returns the value of ServiceAccountName.
-func (s *WorkloadIdentityBindingResource) GetServiceAccountName() OptString {
-	return s.ServiceAccountName
+// GetIamServiceAccountName returns the value of IamServiceAccountName.
+func (s *WorkloadIdentityBindingResource) GetIamServiceAccountName() string {
+	return s.IamServiceAccountName
 }
 
 // GetDescription returns the value of Description.
@@ -6833,14 +6900,24 @@ func (s *WorkloadIdentityBindingResource) GetCreatedAt() time.Time {
 	return s.CreatedAt
 }
 
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *WorkloadIdentityBindingResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
 // SetID sets the value of ID.
 func (s *WorkloadIdentityBindingResource) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
-// SetProviderID sets the value of ProviderID.
-func (s *WorkloadIdentityBindingResource) SetProviderID(val uuid.UUID) {
-	s.ProviderID = val
+// SetNamespace sets the value of Namespace.
+func (s *WorkloadIdentityBindingResource) SetNamespace(val string) {
+	s.Namespace = val
+}
+
+// SetServiceAccountName sets the value of ServiceAccountName.
+func (s *WorkloadIdentityBindingResource) SetServiceAccountName(val string) {
+	s.ServiceAccountName = val
 }
 
 // SetIamServiceAccountID sets the value of IamServiceAccountID.
@@ -6848,19 +6925,9 @@ func (s *WorkloadIdentityBindingResource) SetIamServiceAccountID(val uuid.UUID) 
 	s.IamServiceAccountID = val
 }
 
-// SetSubject sets the value of Subject.
-func (s *WorkloadIdentityBindingResource) SetSubject(val string) {
-	s.Subject = val
-}
-
-// SetNamespace sets the value of Namespace.
-func (s *WorkloadIdentityBindingResource) SetNamespace(val OptString) {
-	s.Namespace = val
-}
-
-// SetServiceAccountName sets the value of ServiceAccountName.
-func (s *WorkloadIdentityBindingResource) SetServiceAccountName(val OptString) {
-	s.ServiceAccountName = val
+// SetIamServiceAccountName sets the value of IamServiceAccountName.
+func (s *WorkloadIdentityBindingResource) SetIamServiceAccountName(val string) {
+	s.IamServiceAccountName = val
 }
 
 // SetDescription sets the value of Description.
@@ -6873,21 +6940,20 @@ func (s *WorkloadIdentityBindingResource) SetCreatedAt(val time.Time) {
 	s.CreatedAt = val
 }
 
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *WorkloadIdentityBindingResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
 // Ref: #/components/schemas/WorkloadIdentityListResponseBody
 type WorkloadIdentityListResponseBody struct {
 	OidcIssuerURL NilString                         `json:"oidc_issuer_url"`
-	ProviderID    OptNilString                      `json:"provider_id"`
 	Items         []WorkloadIdentityBindingResource `json:"items"`
 }
 
 // GetOidcIssuerURL returns the value of OidcIssuerURL.
 func (s *WorkloadIdentityListResponseBody) GetOidcIssuerURL() NilString {
 	return s.OidcIssuerURL
-}
-
-// GetProviderID returns the value of ProviderID.
-func (s *WorkloadIdentityListResponseBody) GetProviderID() OptNilString {
-	return s.ProviderID
 }
 
 // GetItems returns the value of Items.
@@ -6898,11 +6964,6 @@ func (s *WorkloadIdentityListResponseBody) GetItems() []WorkloadIdentityBindingR
 // SetOidcIssuerURL sets the value of OidcIssuerURL.
 func (s *WorkloadIdentityListResponseBody) SetOidcIssuerURL(val NilString) {
 	s.OidcIssuerURL = val
-}
-
-// SetProviderID sets the value of ProviderID.
-func (s *WorkloadIdentityListResponseBody) SetProviderID(val OptNilString) {
-	s.ProviderID = val
 }
 
 // SetItems sets the value of Items.

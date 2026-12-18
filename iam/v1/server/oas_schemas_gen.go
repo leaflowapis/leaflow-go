@@ -288,6 +288,20 @@ func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+// Map of external JWT claim name to allowed values. Conditions across keys are evaluated with logical
+// AND; values within a key are evaluated with logical OR (exact match or single trailing `*` prefix).
+// Ref: #/components/schemas/ClaimConditionsMap
+type ClaimConditionsMap map[string][]string
+
+func (s *ClaimConditionsMap) init() ClaimConditionsMap {
+	m := *s
+	if m == nil {
+		m = map[string][]string{}
+		*s = m
+	}
+	return m
+}
+
 // Ref: #/components/schemas/CreateApplicationRequestBody
 type CreateApplicationRequestBody struct {
 	Name         string                           `json:"name"`
@@ -500,6 +514,90 @@ func (s *CreateMemberPermissionRequestBodyEffect) UnmarshalText(data []byte) err
 	}
 }
 
+// Ref: #/components/schemas/CreateOIDCProviderRequestBody
+type CreateOIDCProviderRequestBody struct {
+	Name             string    `json:"name"`
+	Description      OptString `json:"description"`
+	IssuerURL        string    `json:"issuer_url"`
+	AllowedAudiences []string  `json:"allowed_audiences"`
+	// Optional explicit HTTPS JWKS URL overriding OIDC discovery. Mutually exclusive with `jwks_json`.
+	JwksURI OptString `json:"jwks_uri"`
+	// Optional inline RFC 7517 JWKS JSON for private issuers without a public discovery endpoint. Mutually
+	// exclusive with `jwks_uri`.
+	JwksJSON        OptString             `json:"jwks_json"`
+	ClaimConditions OptClaimConditionsMap `json:"claim_conditions"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateOIDCProviderRequestBody) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateOIDCProviderRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// GetIssuerURL returns the value of IssuerURL.
+func (s *CreateOIDCProviderRequestBody) GetIssuerURL() string {
+	return s.IssuerURL
+}
+
+// GetAllowedAudiences returns the value of AllowedAudiences.
+func (s *CreateOIDCProviderRequestBody) GetAllowedAudiences() []string {
+	return s.AllowedAudiences
+}
+
+// GetJwksURI returns the value of JwksURI.
+func (s *CreateOIDCProviderRequestBody) GetJwksURI() OptString {
+	return s.JwksURI
+}
+
+// GetJwksJSON returns the value of JwksJSON.
+func (s *CreateOIDCProviderRequestBody) GetJwksJSON() OptString {
+	return s.JwksJSON
+}
+
+// GetClaimConditions returns the value of ClaimConditions.
+func (s *CreateOIDCProviderRequestBody) GetClaimConditions() OptClaimConditionsMap {
+	return s.ClaimConditions
+}
+
+// SetName sets the value of Name.
+func (s *CreateOIDCProviderRequestBody) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateOIDCProviderRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetIssuerURL sets the value of IssuerURL.
+func (s *CreateOIDCProviderRequestBody) SetIssuerURL(val string) {
+	s.IssuerURL = val
+}
+
+// SetAllowedAudiences sets the value of AllowedAudiences.
+func (s *CreateOIDCProviderRequestBody) SetAllowedAudiences(val []string) {
+	s.AllowedAudiences = val
+}
+
+// SetJwksURI sets the value of JwksURI.
+func (s *CreateOIDCProviderRequestBody) SetJwksURI(val OptString) {
+	s.JwksURI = val
+}
+
+// SetJwksJSON sets the value of JwksJSON.
+func (s *CreateOIDCProviderRequestBody) SetJwksJSON(val OptString) {
+	s.JwksJSON = val
+}
+
+// SetClaimConditions sets the value of ClaimConditions.
+func (s *CreateOIDCProviderRequestBody) SetClaimConditions(val OptClaimConditionsMap) {
+	s.ClaimConditions = val
+}
+
 // Ref: #/components/schemas/CreateRoleRequestBody
 type CreateRoleRequestBody struct {
 	// Begins with a lower-case letter and may contain digits and underscores. It cannot be changed once
@@ -590,6 +688,66 @@ func (s *CreateSSHKeyRequestBody) SetPublicKey(val string) {
 // SetPurposes sets the value of Purposes.
 func (s *CreateSSHKeyRequestBody) SetPurposes(val OptNilStringArray) {
 	s.Purposes = val
+}
+
+// Ref: #/components/schemas/CreateServiceAccountFederationRequestBody
+type CreateServiceAccountFederationRequestBody struct {
+	ProviderID  uuid.UUID `json:"provider_id"`
+	Name        string    `json:"name"`
+	Description OptString `json:"description"`
+	// Exact external JWT `sub` or a restricted trailing `*` prefix pattern.
+	Subject         string                `json:"subject"`
+	ClaimConditions OptClaimConditionsMap `json:"claim_conditions"`
+}
+
+// GetProviderID returns the value of ProviderID.
+func (s *CreateServiceAccountFederationRequestBody) GetProviderID() uuid.UUID {
+	return s.ProviderID
+}
+
+// GetName returns the value of Name.
+func (s *CreateServiceAccountFederationRequestBody) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreateServiceAccountFederationRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// GetSubject returns the value of Subject.
+func (s *CreateServiceAccountFederationRequestBody) GetSubject() string {
+	return s.Subject
+}
+
+// GetClaimConditions returns the value of ClaimConditions.
+func (s *CreateServiceAccountFederationRequestBody) GetClaimConditions() OptClaimConditionsMap {
+	return s.ClaimConditions
+}
+
+// SetProviderID sets the value of ProviderID.
+func (s *CreateServiceAccountFederationRequestBody) SetProviderID(val uuid.UUID) {
+	s.ProviderID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateServiceAccountFederationRequestBody) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreateServiceAccountFederationRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *CreateServiceAccountFederationRequestBody) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetClaimConditions sets the value of ClaimConditions.
+func (s *CreateServiceAccountFederationRequestBody) SetClaimConditions(val OptClaimConditionsMap) {
+	s.ClaimConditions = val
 }
 
 // Ref: #/components/schemas/CreateServiceAccountKeyRequestBody
@@ -778,8 +936,14 @@ func (s *CreateServiceAccountSSHKeyRequestBody) SetPublicKey(val string) {
 // DeleteMemberPermissionNoContent is response for DeleteMemberPermission operation.
 type DeleteMemberPermissionNoContent struct{}
 
+// DeleteOidcProviderNoContent is response for DeleteOidcProvider operation.
+type DeleteOidcProviderNoContent struct{}
+
 // DeleteRoleNoContent is response for DeleteRole operation.
 type DeleteRoleNoContent struct{}
+
+// DeleteServiceAccountFederationNoContent is response for DeleteServiceAccountFederation operation.
+type DeleteServiceAccountFederationNoContent struct{}
 
 // A failed request. The envelope follows the Google REST error format: `code` is the HTTP status,
 // `status` is its canonical name, and `reason` is the stable machine-readable code that identifies the
@@ -2018,6 +2182,209 @@ func (o NilString) Or(d string) string {
 	return d
 }
 
+// Ref: #/components/schemas/OIDCProviderListResponseBody
+type OIDCProviderListResponseBody struct {
+	Items []OIDCProviderResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *OIDCProviderListResponseBody) GetItems() []OIDCProviderResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *OIDCProviderListResponseBody) SetItems(val []OIDCProviderResource) {
+	s.Items = val
+}
+
+// Ref: #/components/schemas/OIDCProviderResource
+type OIDCProviderResource struct {
+	ID               uuid.UUID                  `json:"id"`
+	ProjectID        uuid.UUID                  `json:"project_id"`
+	Name             string                     `json:"name"`
+	Description      string                     `json:"description"`
+	IssuerURL        string                     `json:"issuer_url"`
+	AllowedAudiences []string                   `json:"allowed_audiences"`
+	JwksURI          NilString                  `json:"jwks_uri"`
+	JwksJSON         NilString                  `json:"jwks_json"`
+	ClaimConditions  ClaimConditionsMap         `json:"claim_conditions"`
+	Status           OIDCProviderResourceStatus `json:"status"`
+	CreatedBy        NilString                  `json:"created_by"`
+	CreatedAt        time.Time                  `json:"created_at"`
+	UpdatedAt        time.Time                  `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *OIDCProviderResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *OIDCProviderResource) GetProjectID() uuid.UUID {
+	return s.ProjectID
+}
+
+// GetName returns the value of Name.
+func (s *OIDCProviderResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *OIDCProviderResource) GetDescription() string {
+	return s.Description
+}
+
+// GetIssuerURL returns the value of IssuerURL.
+func (s *OIDCProviderResource) GetIssuerURL() string {
+	return s.IssuerURL
+}
+
+// GetAllowedAudiences returns the value of AllowedAudiences.
+func (s *OIDCProviderResource) GetAllowedAudiences() []string {
+	return s.AllowedAudiences
+}
+
+// GetJwksURI returns the value of JwksURI.
+func (s *OIDCProviderResource) GetJwksURI() NilString {
+	return s.JwksURI
+}
+
+// GetJwksJSON returns the value of JwksJSON.
+func (s *OIDCProviderResource) GetJwksJSON() NilString {
+	return s.JwksJSON
+}
+
+// GetClaimConditions returns the value of ClaimConditions.
+func (s *OIDCProviderResource) GetClaimConditions() ClaimConditionsMap {
+	return s.ClaimConditions
+}
+
+// GetStatus returns the value of Status.
+func (s *OIDCProviderResource) GetStatus() OIDCProviderResourceStatus {
+	return s.Status
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *OIDCProviderResource) GetCreatedBy() NilString {
+	return s.CreatedBy
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *OIDCProviderResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *OIDCProviderResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *OIDCProviderResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *OIDCProviderResource) SetProjectID(val uuid.UUID) {
+	s.ProjectID = val
+}
+
+// SetName sets the value of Name.
+func (s *OIDCProviderResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *OIDCProviderResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetIssuerURL sets the value of IssuerURL.
+func (s *OIDCProviderResource) SetIssuerURL(val string) {
+	s.IssuerURL = val
+}
+
+// SetAllowedAudiences sets the value of AllowedAudiences.
+func (s *OIDCProviderResource) SetAllowedAudiences(val []string) {
+	s.AllowedAudiences = val
+}
+
+// SetJwksURI sets the value of JwksURI.
+func (s *OIDCProviderResource) SetJwksURI(val NilString) {
+	s.JwksURI = val
+}
+
+// SetJwksJSON sets the value of JwksJSON.
+func (s *OIDCProviderResource) SetJwksJSON(val NilString) {
+	s.JwksJSON = val
+}
+
+// SetClaimConditions sets the value of ClaimConditions.
+func (s *OIDCProviderResource) SetClaimConditions(val ClaimConditionsMap) {
+	s.ClaimConditions = val
+}
+
+// SetStatus sets the value of Status.
+func (s *OIDCProviderResource) SetStatus(val OIDCProviderResourceStatus) {
+	s.Status = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *OIDCProviderResource) SetCreatedBy(val NilString) {
+	s.CreatedBy = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *OIDCProviderResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *OIDCProviderResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type OIDCProviderResourceStatus string
+
+const (
+	OIDCProviderResourceStatusACTIVE   OIDCProviderResourceStatus = "ACTIVE"
+	OIDCProviderResourceStatusDISABLED OIDCProviderResourceStatus = "DISABLED"
+)
+
+// AllValues returns all OIDCProviderResourceStatus values.
+func (OIDCProviderResourceStatus) AllValues() []OIDCProviderResourceStatus {
+	return []OIDCProviderResourceStatus{
+		OIDCProviderResourceStatusACTIVE,
+		OIDCProviderResourceStatusDISABLED,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OIDCProviderResourceStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case OIDCProviderResourceStatusACTIVE:
+		return []byte(s), nil
+	case OIDCProviderResourceStatusDISABLED:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OIDCProviderResourceStatus) UnmarshalText(data []byte) error {
+	switch OIDCProviderResourceStatus(data) {
+	case OIDCProviderResourceStatusACTIVE:
+		*s = OIDCProviderResourceStatusACTIVE
+		return nil
+	case OIDCProviderResourceStatusDISABLED:
+		*s = OIDCProviderResourceStatusDISABLED
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // NewOptBool returns new OptBool with value set to v.
 func NewOptBool(v bool) OptBool {
 	return OptBool{
@@ -2058,6 +2425,52 @@ func (o OptBool) Get() (v bool, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptClaimConditionsMap returns new OptClaimConditionsMap with value set to v.
+func NewOptClaimConditionsMap(v ClaimConditionsMap) OptClaimConditionsMap {
+	return OptClaimConditionsMap{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptClaimConditionsMap is optional ClaimConditionsMap.
+type OptClaimConditionsMap struct {
+	Value ClaimConditionsMap
+	Set   bool
+}
+
+// IsSet returns true if OptClaimConditionsMap was set.
+func (o OptClaimConditionsMap) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptClaimConditionsMap) Reset() {
+	var v ClaimConditionsMap
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptClaimConditionsMap) SetTo(v ClaimConditionsMap) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptClaimConditionsMap) Get() (v ClaimConditionsMap, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptClaimConditionsMap) Or(d ClaimConditionsMap) ClaimConditionsMap {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2294,6 +2707,74 @@ func (o OptListServiceAccountSSHKeysStatus) Or(d ListServiceAccountSSHKeysStatus
 	return d
 }
 
+// NewOptNilString returns new OptNilString with value set to v.
+func NewOptNilString(v string) OptNilString {
+	return OptNilString{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilString is optional nullable string.
+type OptNilString struct {
+	Value string
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilString was set.
+func (o OptNilString) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilString) Reset() {
+	var v string
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilString) SetTo(v string) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilString) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilString) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilStringArray returns new OptNilStringArray with value set to v.
 func NewOptNilStringArray(v []string) OptNilStringArray {
 	return OptNilStringArray{
@@ -2448,6 +2929,98 @@ func (o OptString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUUID returns new OptUUID with value set to v.
+func NewOptUUID(v uuid.UUID) OptUUID {
+	return OptUUID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUUID is optional uuid.UUID.
+type OptUUID struct {
+	Value uuid.UUID
+	Set   bool
+}
+
+// IsSet returns true if OptUUID was set.
+func (o OptUUID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUUID) Reset() {
+	var v uuid.UUID
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUUID) SetTo(v uuid.UUID) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUUID) Get() (v uuid.UUID, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUUID) Or(d uuid.UUID) uuid.UUID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUpdateOIDCProviderRequestBodyStatus returns new OptUpdateOIDCProviderRequestBodyStatus with value set to v.
+func NewOptUpdateOIDCProviderRequestBodyStatus(v UpdateOIDCProviderRequestBodyStatus) OptUpdateOIDCProviderRequestBodyStatus {
+	return OptUpdateOIDCProviderRequestBodyStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUpdateOIDCProviderRequestBodyStatus is optional UpdateOIDCProviderRequestBodyStatus.
+type OptUpdateOIDCProviderRequestBodyStatus struct {
+	Value UpdateOIDCProviderRequestBodyStatus
+	Set   bool
+}
+
+// IsSet returns true if OptUpdateOIDCProviderRequestBodyStatus was set.
+func (o OptUpdateOIDCProviderRequestBodyStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUpdateOIDCProviderRequestBodyStatus) Reset() {
+	var v UpdateOIDCProviderRequestBodyStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUpdateOIDCProviderRequestBodyStatus) SetTo(v UpdateOIDCProviderRequestBodyStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUpdateOIDCProviderRequestBodyStatus) Get() (v UpdateOIDCProviderRequestBodyStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUpdateOIDCProviderRequestBodyStatus) Or(d UpdateOIDCProviderRequestBodyStatus) UpdateOIDCProviderRequestBodyStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -3489,6 +4062,157 @@ func (s *ServiceAccountCredentialsResource) SetTokenURI(val string) {
 	s.TokenURI = val
 }
 
+// Ref: #/components/schemas/ServiceAccountFederationListResponseBody
+type ServiceAccountFederationListResponseBody struct {
+	Items []ServiceAccountFederationResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *ServiceAccountFederationListResponseBody) GetItems() []ServiceAccountFederationResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *ServiceAccountFederationListResponseBody) SetItems(val []ServiceAccountFederationResource) {
+	s.Items = val
+}
+
+// Ref: #/components/schemas/ServiceAccountFederationResource
+type ServiceAccountFederationResource struct {
+	ID               uuid.UUID          `json:"id"`
+	ProjectID        uuid.UUID          `json:"project_id"`
+	ServiceAccountID uuid.UUID          `json:"service_account_id"`
+	ProviderID       uuid.UUID          `json:"provider_id"`
+	Name             string             `json:"name"`
+	Description      string             `json:"description"`
+	Subject          string             `json:"subject"`
+	ClaimConditions  ClaimConditionsMap `json:"claim_conditions"`
+	LastUsedAt       NilDateTime        `json:"last_used_at"`
+	CreatedBy        NilString          `json:"created_by"`
+	CreatedAt        time.Time          `json:"created_at"`
+	UpdatedAt        time.Time          `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *ServiceAccountFederationResource) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *ServiceAccountFederationResource) GetProjectID() uuid.UUID {
+	return s.ProjectID
+}
+
+// GetServiceAccountID returns the value of ServiceAccountID.
+func (s *ServiceAccountFederationResource) GetServiceAccountID() uuid.UUID {
+	return s.ServiceAccountID
+}
+
+// GetProviderID returns the value of ProviderID.
+func (s *ServiceAccountFederationResource) GetProviderID() uuid.UUID {
+	return s.ProviderID
+}
+
+// GetName returns the value of Name.
+func (s *ServiceAccountFederationResource) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *ServiceAccountFederationResource) GetDescription() string {
+	return s.Description
+}
+
+// GetSubject returns the value of Subject.
+func (s *ServiceAccountFederationResource) GetSubject() string {
+	return s.Subject
+}
+
+// GetClaimConditions returns the value of ClaimConditions.
+func (s *ServiceAccountFederationResource) GetClaimConditions() ClaimConditionsMap {
+	return s.ClaimConditions
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *ServiceAccountFederationResource) GetLastUsedAt() NilDateTime {
+	return s.LastUsedAt
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *ServiceAccountFederationResource) GetCreatedBy() NilString {
+	return s.CreatedBy
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ServiceAccountFederationResource) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *ServiceAccountFederationResource) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ServiceAccountFederationResource) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *ServiceAccountFederationResource) SetProjectID(val uuid.UUID) {
+	s.ProjectID = val
+}
+
+// SetServiceAccountID sets the value of ServiceAccountID.
+func (s *ServiceAccountFederationResource) SetServiceAccountID(val uuid.UUID) {
+	s.ServiceAccountID = val
+}
+
+// SetProviderID sets the value of ProviderID.
+func (s *ServiceAccountFederationResource) SetProviderID(val uuid.UUID) {
+	s.ProviderID = val
+}
+
+// SetName sets the value of Name.
+func (s *ServiceAccountFederationResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ServiceAccountFederationResource) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ServiceAccountFederationResource) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetClaimConditions sets the value of ClaimConditions.
+func (s *ServiceAccountFederationResource) SetClaimConditions(val ClaimConditionsMap) {
+	s.ClaimConditions = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *ServiceAccountFederationResource) SetLastUsedAt(val NilDateTime) {
+	s.LastUsedAt = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *ServiceAccountFederationResource) SetCreatedBy(val NilString) {
+	s.CreatedBy = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ServiceAccountFederationResource) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *ServiceAccountFederationResource) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
 // Ref: #/components/schemas/ServiceAccountKeyResource
 type ServiceAccountKeyResource struct {
 	// Key identifier, also used as the JWT `kid` header.
@@ -4102,6 +4826,130 @@ func (s *UpdateApplicationRequestBody) SetRedirectUris(val []string) {
 // SetScopes sets the value of Scopes.
 func (s *UpdateApplicationRequestBody) SetScopes(val []string) {
 	s.Scopes = val
+}
+
+// Ref: #/components/schemas/UpdateOIDCProviderRequestBody
+type UpdateOIDCProviderRequestBody struct {
+	Name             OptString `json:"name"`
+	Description      OptString `json:"description"`
+	AllowedAudiences []string  `json:"allowed_audiences"`
+	// Set an explicit JWKS URL or `null` to clear it. Mutually exclusive with `jwks_json`.
+	JwksURI OptNilString `json:"jwks_uri"`
+	// Set inline RFC 7517 JWKS JSON or `null` to clear it. Mutually exclusive with `jwks_uri`.
+	JwksJSON        OptNilString                           `json:"jwks_json"`
+	ClaimConditions OptClaimConditionsMap                  `json:"claim_conditions"`
+	Status          OptUpdateOIDCProviderRequestBodyStatus `json:"status"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateOIDCProviderRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdateOIDCProviderRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// GetAllowedAudiences returns the value of AllowedAudiences.
+func (s *UpdateOIDCProviderRequestBody) GetAllowedAudiences() []string {
+	return s.AllowedAudiences
+}
+
+// GetJwksURI returns the value of JwksURI.
+func (s *UpdateOIDCProviderRequestBody) GetJwksURI() OptNilString {
+	return s.JwksURI
+}
+
+// GetJwksJSON returns the value of JwksJSON.
+func (s *UpdateOIDCProviderRequestBody) GetJwksJSON() OptNilString {
+	return s.JwksJSON
+}
+
+// GetClaimConditions returns the value of ClaimConditions.
+func (s *UpdateOIDCProviderRequestBody) GetClaimConditions() OptClaimConditionsMap {
+	return s.ClaimConditions
+}
+
+// GetStatus returns the value of Status.
+func (s *UpdateOIDCProviderRequestBody) GetStatus() OptUpdateOIDCProviderRequestBodyStatus {
+	return s.Status
+}
+
+// SetName sets the value of Name.
+func (s *UpdateOIDCProviderRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdateOIDCProviderRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetAllowedAudiences sets the value of AllowedAudiences.
+func (s *UpdateOIDCProviderRequestBody) SetAllowedAudiences(val []string) {
+	s.AllowedAudiences = val
+}
+
+// SetJwksURI sets the value of JwksURI.
+func (s *UpdateOIDCProviderRequestBody) SetJwksURI(val OptNilString) {
+	s.JwksURI = val
+}
+
+// SetJwksJSON sets the value of JwksJSON.
+func (s *UpdateOIDCProviderRequestBody) SetJwksJSON(val OptNilString) {
+	s.JwksJSON = val
+}
+
+// SetClaimConditions sets the value of ClaimConditions.
+func (s *UpdateOIDCProviderRequestBody) SetClaimConditions(val OptClaimConditionsMap) {
+	s.ClaimConditions = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UpdateOIDCProviderRequestBody) SetStatus(val OptUpdateOIDCProviderRequestBodyStatus) {
+	s.Status = val
+}
+
+type UpdateOIDCProviderRequestBodyStatus string
+
+const (
+	UpdateOIDCProviderRequestBodyStatusACTIVE   UpdateOIDCProviderRequestBodyStatus = "ACTIVE"
+	UpdateOIDCProviderRequestBodyStatusDISABLED UpdateOIDCProviderRequestBodyStatus = "DISABLED"
+)
+
+// AllValues returns all UpdateOIDCProviderRequestBodyStatus values.
+func (UpdateOIDCProviderRequestBodyStatus) AllValues() []UpdateOIDCProviderRequestBodyStatus {
+	return []UpdateOIDCProviderRequestBodyStatus{
+		UpdateOIDCProviderRequestBodyStatusACTIVE,
+		UpdateOIDCProviderRequestBodyStatusDISABLED,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateOIDCProviderRequestBodyStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateOIDCProviderRequestBodyStatusACTIVE:
+		return []byte(s), nil
+	case UpdateOIDCProviderRequestBodyStatusDISABLED:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateOIDCProviderRequestBodyStatus) UnmarshalText(data []byte) error {
+	switch UpdateOIDCProviderRequestBodyStatus(data) {
+	case UpdateOIDCProviderRequestBodyStatusACTIVE:
+		*s = UpdateOIDCProviderRequestBodyStatusACTIVE
+		return nil
+	case UpdateOIDCProviderRequestBodyStatusDISABLED:
+		*s = UpdateOIDCProviderRequestBodyStatusDISABLED
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/UpdateProjectRequestBody

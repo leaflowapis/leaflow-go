@@ -56,6 +56,19 @@ type Handler interface {
 	//
 	// POST /api/v1/members/{userId}/permissions
 	CreateMemberPermission(ctx context.Context, req *CreateMemberPermissionRequestBody, params CreateMemberPermissionParams) (*MemberPermissionResource, error)
+	// CreateOidcProvider implements create-oidc-provider operation.
+	//
+	// Registers a trusted external OIDC issuer (such as GitHub Actions, GitLab CI, or an external
+	// Kubernetes cluster) for RFC 8693 service account token exchange.
+	//
+	// By default, signing keys are discovered via `/.well-known/openid-configuration`. Supply either
+	// `jwks_uri` (explicit remote JWKS URL) or `jwks_json` (inline RFC 7517 JWKS for private issuers),
+	// never both.
+	//
+	// Requires `iam:service_accounts.manage`.
+	//
+	// POST /api/v1/oidc-providers
+	CreateOidcProvider(ctx context.Context, req *CreateOIDCProviderRequestBody) (*OIDCProviderResource, error)
 	// CreateRole implements create-role operation.
 	//
 	// Create a role.
@@ -83,6 +96,14 @@ type Handler interface {
 	//
 	// POST /api/v1/service-accounts
 	CreateServiceAccount(ctx context.Context, req *CreateServiceAccountRequestBody) (*ServiceAccountResource, error)
+	// CreateServiceAccountFederation implements create-service-account-federation operation.
+	//
+	// Authorizes an external OIDC subject (and optional claim conditions) issued by a registered OIDC
+	// provider to exchange JWTs for this service account. Requires `iam:service_accounts.manage`; binding
+	// an `ADMIN` service account additionally requires `OWNER` or `ADMIN`.
+	//
+	// POST /api/v1/service-accounts/{serviceAccountId}/federations
+	CreateServiceAccountFederation(ctx context.Context, req *CreateServiceAccountFederationRequestBody, params CreateServiceAccountFederationParams) (*ServiceAccountFederationResource, error)
 	// CreateServiceAccountKey implements create-service-account-key operation.
 	//
 	// Adds an Ed25519 signing key for RFC 7523 token exchange. A service account may hold at most 5 active
@@ -115,6 +136,13 @@ type Handler interface {
 	//
 	// DELETE /api/v1/members/{userId}/permissions/{permissionId}
 	DeleteMemberPermission(ctx context.Context, params DeleteMemberPermissionParams) error
+	// DeleteOidcProvider implements delete-oidc-provider operation.
+	//
+	// Disables and soft-deletes the provider together with all federated trust policies referencing it.
+	// Requires `iam:service_accounts.manage`.
+	//
+	// DELETE /api/v1/oidc-providers/{providerId}
+	DeleteOidcProvider(ctx context.Context, params DeleteOidcProviderParams) error
 	// DeleteProject implements delete-project operation.
 	//
 	// Only the owner can do this, and it cannot be undone. The project enters DELETING and each service
@@ -140,6 +168,13 @@ type Handler interface {
 	//
 	// DELETE /api/v1/service-accounts/{serviceAccountId}
 	DeleteServiceAccount(ctx context.Context, params DeleteServiceAccountParams) (*ServiceAccountResource, error)
+	// DeleteServiceAccountFederation implements delete-service-account-federation operation.
+	//
+	// Revokes and soft-deletes the federated trust policy immediately. Requires
+	// `iam:service_accounts.manage`.
+	//
+	// DELETE /api/v1/service-accounts/{serviceAccountId}/federations/{federationId}
+	DeleteServiceAccountFederation(ctx context.Context, params DeleteServiceAccountFederationParams) error
 	// DisableServiceAccount implements disable-service-account operation.
 	//
 	// Suspends the service account, preventing token exchanges and project writes while preserving its
@@ -159,6 +194,12 @@ type Handler interface {
 	//
 	// GET /api/v1/applications/{applicationId}
 	GetApplication(ctx context.Context, params GetApplicationParams) (*ApplicationResource, error)
+	// GetOidcProvider implements get-oidc-provider operation.
+	//
+	// Visible to any project member.
+	//
+	// GET /api/v1/oidc-providers/{providerId}
+	GetOidcProvider(ctx context.Context, params GetOidcProviderParams) (*OIDCProviderResource, error)
 	// GetProject implements get-project operation.
 	//
 	// Visible to any member; no further permission is required.
@@ -230,6 +271,13 @@ type Handler interface {
 	//
 	// GET /api/v1/members
 	ListMembers(ctx context.Context, params ListMembersParams) (*LengthAwarePageMemberResource, error)
+	// ListOidcProviders implements list-oidc-providers operation.
+	//
+	// Lists active external OIDC identity providers registered for federated service account
+	// authentication. Visible to any project member.
+	//
+	// GET /api/v1/oidc-providers
+	ListOidcProviders(ctx context.Context) (*OIDCProviderListResponseBody, error)
 	// ListPermissions implements list-permissions operation.
 	//
 	// Each service registers the permissions it enforces with IAM at start-up, so this is the
@@ -261,6 +309,13 @@ type Handler interface {
 	//
 	// GET /api/v1/ssh-keys
 	ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (*LengthAwarePageSSHKeyResource, error)
+	// ListServiceAccountFederations implements list-service-account-federations operation.
+	//
+	// Lists active external OIDC trust policies bound to this service account. Visible to any project
+	// member.
+	//
+	// GET /api/v1/service-accounts/{serviceAccountId}/federations
+	ListServiceAccountFederations(ctx context.Context, params ListServiceAccountFederationsParams) (*ServiceAccountFederationListResponseBody, error)
 	// ListServiceAccountKeys implements list-service-account-keys operation.
 	//
 	// Never returns private keys. Revoked keys are omitted unless `include_revoked` is true. Visible to
@@ -369,6 +424,13 @@ type Handler interface {
 	//
 	// PATCH /api/v1/applications/{applicationId}
 	UpdateApplication(ctx context.Context, req *UpdateApplicationRequestBody, params UpdateApplicationParams) (*ApplicationResource, error)
+	// UpdateOidcProvider implements update-oidc-provider operation.
+	//
+	// Updates provider metadata, allowed audiences, JWKS configuration, claim conditions, or active
+	// status. The `issuer_url` cannot be changed after creation. Requires `iam:service_accounts.manage`.
+	//
+	// PATCH /api/v1/oidc-providers/{providerId}
+	UpdateOidcProvider(ctx context.Context, req *UpdateOIDCProviderRequestBody, params UpdateOidcProviderParams) (*OIDCProviderResource, error)
 	// UpdateProject implements update-project operation.
 	//
 	// The slug is not affected; it is set through `PUT /api/v1/project/slug`.

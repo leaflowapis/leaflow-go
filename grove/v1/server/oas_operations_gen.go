@@ -44,6 +44,7 @@ const (
 	UpdateClusterOperation                 OperationName = "UpdateCluster"
 	UpdateClusterAccessEntryOperation      OperationName = "UpdateClusterAccessEntry"
 	UpdateClusterAddonOperation            OperationName = "UpdateClusterAddon"
+	UpdateClusterWorkloadIdentityOperation OperationName = "UpdateClusterWorkloadIdentity"
 	UpdateNodePoolOperation                OperationName = "UpdateNodePool"
 	UpgradeClusterOperation                OperationName = "UpgradeCluster"
 	UpgradeNodePoolOperation               OperationName = "UpgradeNodePool"

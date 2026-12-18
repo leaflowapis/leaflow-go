@@ -52,6 +52,20 @@ func encodeCreateMemberPermissionRequest(
 	return nil
 }
 
+func encodeCreateOidcProviderRequest(
+	req *CreateOIDCProviderRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateRoleRequest(
 	req *CreateRoleRequestBody,
 	r *http.Request,
@@ -82,6 +96,20 @@ func encodeCreateSSHKeyRequest(
 
 func encodeCreateServiceAccountRequest(
 	req *CreateServiceAccountRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateServiceAccountFederationRequest(
+	req *CreateServiceAccountFederationRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -194,6 +222,20 @@ func encodeTransferProjectOwnershipRequest(
 
 func encodeUpdateApplicationRequest(
 	req *UpdateApplicationRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateOidcProviderRequest(
+	req *UpdateOIDCProviderRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

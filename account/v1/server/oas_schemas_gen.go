@@ -1273,11 +1273,11 @@ func (*ExchangeServiceAccountTokenApplicationXWwwFormUrlencoded) exchangeService
 // Ref: #/components/schemas/ExchangeServiceAccountTokenRequestBody
 type ExchangeServiceAccountTokenRequestBody struct {
 	// Either `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 key assertion) or
-	// `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 OIDC workload identity).
+	// `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 external OIDC federation).
 	GrantType string `json:"grant_type"`
 	// Compact EdDSA JWS signed with an active key of the service account (required for `jwt-bearer`).
 	Assertion OptString `json:"assertion"`
-	// Compact OIDC JWT issued by a trusted Workload Identity Provider (required for `token-exchange`).
+	// Compact OIDC JWT issued by a registered external OIDC provider (required for `token-exchange`).
 	SubjectToken OptString `json:"subject_token"`
 	// Must be `urn:ietf:params:oauth:token-type:jwt` (required for `token-exchange`).
 	SubjectTokenType OptString `json:"subject_token_type"`
@@ -2279,6 +2279,8 @@ func (o NilDateTime) Or(d time.Time) time.Time {
 type OAuthTokenResponseBody struct {
 	// The scoped token, to be sent as `Authorization: Bearer`.
 	AccessToken string `json:"access_token"`
+	// RFC 8693 issued token type identifier (present for `token-exchange` responses).
+	IssuedTokenType OptString `json:"issued_token_type"`
 	// Always `Bearer`.
 	TokenType string `json:"token_type"`
 	// Seconds remaining before expiry.
@@ -2290,6 +2292,11 @@ type OAuthTokenResponseBody struct {
 // GetAccessToken returns the value of AccessToken.
 func (s *OAuthTokenResponseBody) GetAccessToken() string {
 	return s.AccessToken
+}
+
+// GetIssuedTokenType returns the value of IssuedTokenType.
+func (s *OAuthTokenResponseBody) GetIssuedTokenType() OptString {
+	return s.IssuedTokenType
 }
 
 // GetTokenType returns the value of TokenType.
@@ -2310,6 +2317,11 @@ func (s *OAuthTokenResponseBody) GetExpiresAt() time.Time {
 // SetAccessToken sets the value of AccessToken.
 func (s *OAuthTokenResponseBody) SetAccessToken(val string) {
 	s.AccessToken = val
+}
+
+// SetIssuedTokenType sets the value of IssuedTokenType.
+func (s *OAuthTokenResponseBody) SetIssuedTokenType(val OptString) {
+	s.IssuedTokenType = val
 }
 
 // SetTokenType sets the value of TokenType.

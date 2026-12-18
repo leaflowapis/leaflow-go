@@ -44,8 +44,8 @@ func (UnimplementedHandler) CreateClusterAccessEntry(ctx context.Context, req *C
 
 // CreateClusterWorkloadIdentity implements create-cluster-workload-identity operation.
 //
-// Authorizes a Kubernetes ServiceAccount (or namespace wildcard) in this cluster to exchange projected
-// OIDC tokens for a Leaflow IAM ServiceAccount scoped token.
+// Associates a Kubernetes ServiceAccount (or namespace wildcard `*`) in this cluster with a Leaflow
+// IAM ServiceAccount in the same project (1:1 per Kubernetes ServiceAccount).
 //
 // POST /api/v1/clusters/{clusterId}/workload-identities
 func (UnimplementedHandler) CreateClusterWorkloadIdentity(ctx context.Context, req *CreateWorkloadIdentityRequestBody, params CreateClusterWorkloadIdentityParams) (r *WorkloadIdentityBindingResource, _ error) {
@@ -82,8 +82,8 @@ func (UnimplementedHandler) DeleteClusterAccessEntry(ctx context.Context, params
 
 // DeleteClusterWorkloadIdentity implements delete-cluster-workload-identity operation.
 //
-// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust binding on this cluster's
-// OIDC provider.
+// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount binding on this cluster
+// immediately.
 //
 // DELETE /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
 func (UnimplementedHandler) DeleteClusterWorkloadIdentity(ctx context.Context, params DeleteClusterWorkloadIdentityParams) error {
@@ -232,8 +232,7 @@ func (UnimplementedHandler) ListClusterVolumes(ctx context.Context, params ListC
 
 // ListClusterWorkloadIdentities implements list-cluster-workload-identities operation.
 //
-// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust policies bound to this cluster's
-// OIDC issuer.
+// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount bindings configured on this cluster.
 //
 // GET /api/v1/clusters/{clusterId}/workload-identities
 func (UnimplementedHandler) ListClusterWorkloadIdentities(ctx context.Context, params ListClusterWorkloadIdentitiesParams) (r *WorkloadIdentityListResponseBody, _ error) {
@@ -364,6 +363,16 @@ func (UnimplementedHandler) UpdateClusterAccessEntry(ctx context.Context, req *U
 //
 // PATCH /api/v1/clusters/{clusterId}/addons/{addonType}
 func (UnimplementedHandler) UpdateClusterAddon(ctx context.Context, req *UpdateAddonRequestBody, params UpdateClusterAddonParams) (r *AddonResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateClusterWorkloadIdentity implements update-cluster-workload-identity operation.
+//
+// Rebinds the Kubernetes ServiceAccount to another IAM ServiceAccount in the same project or updates
+// its description without restarting Pods.
+//
+// PATCH /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
+func (UnimplementedHandler) UpdateClusterWorkloadIdentity(ctx context.Context, req *UpdateWorkloadIdentityRequestBody, params UpdateClusterWorkloadIdentityParams) (r *WorkloadIdentityBindingResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

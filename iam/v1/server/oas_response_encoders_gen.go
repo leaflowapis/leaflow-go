@@ -51,6 +51,19 @@ func encodeCreateMemberPermissionResponse(response *MemberPermissionResource, w 
 	return nil
 }
 
+func encodeCreateOidcProviderResponse(response *OIDCProviderResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCreateRoleResponse(response *RoleResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -78,6 +91,19 @@ func encodeCreateSSHKeyResponse(response *SSHKeyResource, w http.ResponseWriter,
 }
 
 func encodeCreateServiceAccountResponse(response *ServiceAccountResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeCreateServiceAccountFederationResponse(response *ServiceAccountFederationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -135,6 +161,12 @@ func encodeDeleteMemberPermissionResponse(response *DeleteMemberPermissionNoCont
 	return nil
 }
 
+func encodeDeleteOidcProviderResponse(response *DeleteOidcProviderNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeDeleteProjectResponse(response *ProjectAccessResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -167,6 +199,12 @@ func encodeDeleteServiceAccountResponse(response *ServiceAccountResource, w http
 	return nil
 }
 
+func encodeDeleteServiceAccountFederationResponse(response *DeleteServiceAccountFederationNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeDisableServiceAccountResponse(response *ServiceAccountResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -194,6 +232,19 @@ func encodeEnableServiceAccountResponse(response *ServiceAccountResource, w http
 }
 
 func encodeGetApplicationResponse(response *ApplicationResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeGetOidcProviderResponse(response *OIDCProviderResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -336,6 +387,19 @@ func encodeListMembersResponse(response *LengthAwarePageMemberResource, w http.R
 	return nil
 }
 
+func encodeListOidcProvidersResponse(response *OIDCProviderListResponseBody, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeListPermissionsResponse(response *PermissionListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -376,6 +440,19 @@ func encodeListRolesResponse(response *RoleListResponseBody, w http.ResponseWrit
 }
 
 func encodeListSSHKeysResponse(response *LengthAwarePageSSHKeyResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeListServiceAccountFederationsResponse(response *ServiceAccountFederationListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -544,6 +621,19 @@ func encodeTransferProjectOwnershipResponse(response *OwnershipTransferResponseB
 }
 
 func encodeUpdateApplicationResponse(response *ApplicationResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeUpdateOidcProviderResponse(response *OIDCProviderResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

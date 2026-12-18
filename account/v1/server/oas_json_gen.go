@@ -5011,6 +5011,12 @@ func (s *OAuthTokenResponseBody) encodeFields(e *jx.Encoder) {
 		e.Str(s.AccessToken)
 	}
 	{
+		if s.IssuedTokenType.Set {
+			e.FieldStart("issued_token_type")
+			s.IssuedTokenType.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("token_type")
 		e.Str(s.TokenType)
 	}
@@ -5024,11 +5030,12 @@ func (s *OAuthTokenResponseBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfOAuthTokenResponseBody = [4]string{
+var jsonFieldsNameOfOAuthTokenResponseBody = [5]string{
 	0: "access_token",
-	1: "token_type",
-	2: "expires_in",
-	3: "expires_at",
+	1: "issued_token_type",
+	2: "token_type",
+	3: "expires_in",
+	4: "expires_at",
 }
 
 // Decode decodes OAuthTokenResponseBody from json.
@@ -5052,8 +5059,18 @@ func (s *OAuthTokenResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"access_token\"")
 			}
+		case "issued_token_type":
+			if err := func() error {
+				s.IssuedTokenType.Reset()
+				if err := s.IssuedTokenType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"issued_token_type\"")
+			}
 		case "token_type":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.TokenType = string(v)
@@ -5065,7 +5082,7 @@ func (s *OAuthTokenResponseBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"token_type\"")
 			}
 		case "expires_in":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
 				s.ExpiresIn = int64(v)
@@ -5077,7 +5094,7 @@ func (s *OAuthTokenResponseBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expires_in\"")
 			}
 		case "expires_at":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.ExpiresAt = v
@@ -5098,7 +5115,7 @@ func (s *OAuthTokenResponseBody) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

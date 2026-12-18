@@ -1316,7 +1316,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "POST":
 						r.name = ExchangeServiceAccountTokenOperation
-						r.summary = "Exchange a service account JWT assertion for a scoped token"
+						r.summary = "Exchange a service account assertion or external OIDC JWT for a scoped token"
 						r.operationID = "exchange-service-account-token"
 						r.operationGroup = ""
 						r.pathPattern = "/api/v1/oauth/token"

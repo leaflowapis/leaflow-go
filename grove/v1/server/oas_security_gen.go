@@ -78,6 +78,7 @@ var operationRolesBearerAuth = map[string][]string{
 	UpdateClusterOperation:                 []string{},
 	UpdateClusterAccessEntryOperation:      []string{},
 	UpdateClusterAddonOperation:            []string{},
+	UpdateClusterWorkloadIdentityOperation: []string{},
 	UpdateNodePoolOperation:                []string{},
 	UpgradeClusterOperation:                []string{},
 	UpgradeNodePoolOperation:               []string{},

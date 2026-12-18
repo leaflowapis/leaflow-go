@@ -656,8 +656,8 @@ func (s *Server) handleCreateClusterAccessEntryRequest(args [1]string, argsEscap
 
 // handleCreateClusterWorkloadIdentityRequest handles create-cluster-workload-identity operation.
 //
-// Authorizes a Kubernetes ServiceAccount (or namespace wildcard) in this cluster to exchange projected
-// OIDC tokens for a Leaflow IAM ServiceAccount scoped token.
+// Associates a Kubernetes ServiceAccount (or namespace wildcard `*`) in this cluster with a Leaflow
+// IAM ServiceAccount in the same project (1:1 per Kubernetes ServiceAccount).
 //
 // POST /api/v1/clusters/{clusterId}/workload-identities
 func (s *Server) handleCreateClusterWorkloadIdentityRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -810,7 +810,7 @@ func (s *Server) handleCreateClusterWorkloadIdentityRequest(args [1]string, args
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CreateClusterWorkloadIdentityOperation,
-			OperationSummary: "Create a cluster OIDC workload identity binding (IRSA)",
+			OperationSummary: "Create a cluster workload identity binding",
 			OperationID:      "create-cluster-workload-identity",
 			Body:             request,
 			RawBody:          rawBody,
@@ -1496,8 +1496,8 @@ func (s *Server) handleDeleteClusterAccessEntryRequest(args [2]string, argsEscap
 
 // handleDeleteClusterWorkloadIdentityRequest handles delete-cluster-workload-identity operation.
 //
-// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust binding on this cluster's
-// OIDC provider.
+// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount binding on this cluster
+// immediately.
 //
 // DELETE /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
 func (s *Server) handleDeleteClusterWorkloadIdentityRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1635,7 +1635,7 @@ func (s *Server) handleDeleteClusterWorkloadIdentityRequest(args [2]string, args
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteClusterWorkloadIdentityOperation,
-			OperationSummary: "Delete a cluster OIDC workload identity binding (IRSA)",
+			OperationSummary: "Delete a cluster workload identity binding",
 			OperationID:      "delete-cluster-workload-identity",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4698,8 +4698,7 @@ func (s *Server) handleListClusterVolumesRequest(args [1]string, argsEscaped boo
 
 // handleListClusterWorkloadIdentitiesRequest handles list-cluster-workload-identities operation.
 //
-// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust policies bound to this cluster's
-// OIDC issuer.
+// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount bindings configured on this cluster.
 //
 // GET /api/v1/clusters/{clusterId}/workload-identities
 func (s *Server) handleListClusterWorkloadIdentitiesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4837,7 +4836,7 @@ func (s *Server) handleListClusterWorkloadIdentitiesRequest(args [1]string, args
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ListClusterWorkloadIdentitiesOperation,
-			OperationSummary: "List cluster OIDC workload identity bindings (IRSA)",
+			OperationSummary: "List cluster workload identity bindings",
 			OperationID:      "list-cluster-workload-identities",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -7700,6 +7699,226 @@ func (s *Server) handleUpdateClusterAddonRequest(args [2]string, argsEscaped boo
 	}
 
 	if err := encodeUpdateClusterAddonResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleUpdateClusterWorkloadIdentityRequest handles update-cluster-workload-identity operation.
+//
+// Rebinds the Kubernetes ServiceAccount to another IAM ServiceAccount in the same project or updates
+// its description without restarting Pods.
+//
+// PATCH /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
+func (s *Server) handleUpdateClusterWorkloadIdentityRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-cluster-workload-identity"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateClusterWorkloadIdentityOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: UpdateClusterWorkloadIdentityOperation,
+			ID:   "update-cluster-workload-identity",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateClusterWorkloadIdentityOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeUpdateClusterWorkloadIdentityParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeUpdateClusterWorkloadIdentityRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *WorkloadIdentityBindingResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    UpdateClusterWorkloadIdentityOperation,
+			OperationSummary: "Update a cluster workload identity binding",
+			OperationID:      "update-cluster-workload-identity",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "clusterId",
+					In:   "path",
+				}: params.ClusterId,
+				{
+					Name: "bindingId",
+					In:   "path",
+				}: params.BindingId,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = *UpdateWorkloadIdentityRequestBody
+			Params   = UpdateClusterWorkloadIdentityParams
+			Response = *WorkloadIdentityBindingResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackUpdateClusterWorkloadIdentityParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.UpdateClusterWorkloadIdentity(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.UpdateClusterWorkloadIdentity(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeUpdateClusterWorkloadIdentityResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

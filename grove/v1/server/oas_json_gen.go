@@ -9559,6 +9559,41 @@ func (s *OptSubnetId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes uuid.UUID as json.
+func (o OptUUID) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	json.EncodeUUID(e, o.Value)
+}
+
+// Decode decodes uuid.UUID from json.
+func (o *OptUUID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptUUID to nil")
+	}
+	o.Set = true
+	v, err := json.DecodeUUID(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptUUID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptUUID) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes UpdateAddonRequestBodyConfig as json.
 func (o OptUpdateAddonRequestBodyConfig) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -11665,6 +11700,97 @@ func (s *UpdateNodePoolRequestBodyNodeLabels) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *UpdateWorkloadIdentityRequestBody) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *UpdateWorkloadIdentityRequestBody) encodeFields(e *jx.Encoder) {
+	{
+		if s.IamServiceAccountID.Set {
+			e.FieldStart("iam_service_account_id")
+			s.IamServiceAccountID.Encode(e)
+		}
+	}
+	{
+		if s.Description.Set {
+			e.FieldStart("description")
+			s.Description.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfUpdateWorkloadIdentityRequestBody = [2]string{
+	0: "iam_service_account_id",
+	1: "description",
+}
+
+// Decode decodes UpdateWorkloadIdentityRequestBody from json.
+func (s *UpdateWorkloadIdentityRequestBody) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdateWorkloadIdentityRequestBody to nil")
+	}
+	var propertiesCount int
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		propertiesCount++
+		switch string(k) {
+		case "iam_service_account_id":
+			if err := func() error {
+				s.IamServiceAccountID.Reset()
+				if err := s.IamServiceAccountID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"iam_service_account_id\"")
+			}
+		case "description":
+			if err := func() error {
+				s.Description.Reset()
+				if err := s.Description.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"description\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdateWorkloadIdentityRequestBody")
+	}
+	// Validate properties count.
+	if err := (validate.Object{
+		MinProperties:    1,
+		MinPropertiesSet: true,
+		MaxProperties:    0,
+		MaxPropertiesSet: false,
+	}).ValidateProperties(propertiesCount); err != nil {
+		return errors.Wrap(err, "object")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *UpdateWorkloadIdentityRequestBody) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdateWorkloadIdentityRequestBody) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *UpgradeClusterRequestBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -12150,28 +12276,20 @@ func (s *WorkloadIdentityBindingResource) encodeFields(e *jx.Encoder) {
 		json.EncodeUUID(e, s.ID)
 	}
 	{
-		e.FieldStart("provider_id")
-		json.EncodeUUID(e, s.ProviderID)
+		e.FieldStart("namespace")
+		e.Str(s.Namespace)
+	}
+	{
+		e.FieldStart("service_account_name")
+		e.Str(s.ServiceAccountName)
 	}
 	{
 		e.FieldStart("iam_service_account_id")
 		json.EncodeUUID(e, s.IamServiceAccountID)
 	}
 	{
-		e.FieldStart("subject")
-		e.Str(s.Subject)
-	}
-	{
-		if s.Namespace.Set {
-			e.FieldStart("namespace")
-			s.Namespace.Encode(e)
-		}
-	}
-	{
-		if s.ServiceAccountName.Set {
-			e.FieldStart("service_account_name")
-			s.ServiceAccountName.Encode(e)
-		}
+		e.FieldStart("iam_service_account_name")
+		e.Str(s.IamServiceAccountName)
 	}
 	{
 		e.FieldStart("description")
@@ -12181,17 +12299,21 @@ func (s *WorkloadIdentityBindingResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("created_at")
 		json.EncodeDateTime(e, s.CreatedAt)
 	}
+	{
+		e.FieldStart("updated_at")
+		json.EncodeDateTime(e, s.UpdatedAt)
+	}
 }
 
 var jsonFieldsNameOfWorkloadIdentityBindingResource = [8]string{
 	0: "id",
-	1: "provider_id",
-	2: "iam_service_account_id",
-	3: "subject",
-	4: "namespace",
-	5: "service_account_name",
-	6: "description",
-	7: "created_at",
+	1: "namespace",
+	2: "service_account_name",
+	3: "iam_service_account_id",
+	4: "iam_service_account_name",
+	5: "description",
+	6: "created_at",
+	7: "updated_at",
 }
 
 // Decode decodes WorkloadIdentityBindingResource from json.
@@ -12215,20 +12337,32 @@ func (s *WorkloadIdentityBindingResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
-		case "provider_id":
+		case "namespace":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ProviderID = v
+				v, err := d.Str()
+				s.Namespace = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_id\"")
+				return errors.Wrap(err, "decode field \"namespace\"")
+			}
+		case "service_account_name":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.ServiceAccountName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"service_account_name\"")
 			}
 		case "iam_service_account_id":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeUUID(d)
 				s.IamServiceAccountID = v
@@ -12239,40 +12373,20 @@ func (s *WorkloadIdentityBindingResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"iam_service_account_id\"")
 			}
-		case "subject":
-			requiredBitSet[0] |= 1 << 3
+		case "iam_service_account_name":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
-				s.Subject = string(v)
+				s.IamServiceAccountName = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "namespace":
-			if err := func() error {
-				s.Namespace.Reset()
-				if err := s.Namespace.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"namespace\"")
-			}
-		case "service_account_name":
-			if err := func() error {
-				s.ServiceAccountName.Reset()
-				if err := s.ServiceAccountName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"service_account_name\"")
+				return errors.Wrap(err, "decode field \"iam_service_account_name\"")
 			}
 		case "description":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Description = string(v)
@@ -12284,7 +12398,7 @@ func (s *WorkloadIdentityBindingResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"description\"")
 			}
 		case "created_at":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -12294,6 +12408,18 @@ func (s *WorkloadIdentityBindingResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		case "updated_at":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.UpdatedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"updated_at\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -12305,7 +12431,7 @@ func (s *WorkloadIdentityBindingResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11001111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -12365,12 +12491,6 @@ func (s *WorkloadIdentityListResponseBody) encodeFields(e *jx.Encoder) {
 		s.OidcIssuerURL.Encode(e)
 	}
 	{
-		if s.ProviderID.Set {
-			e.FieldStart("provider_id")
-			s.ProviderID.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("items")
 		e.ArrStart()
 		for _, elem := range s.Items {
@@ -12380,10 +12500,9 @@ func (s *WorkloadIdentityListResponseBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkloadIdentityListResponseBody = [3]string{
+var jsonFieldsNameOfWorkloadIdentityListResponseBody = [2]string{
 	0: "oidc_issuer_url",
-	1: "provider_id",
-	2: "items",
+	1: "items",
 }
 
 // Decode decodes WorkloadIdentityListResponseBody from json.
@@ -12405,18 +12524,8 @@ func (s *WorkloadIdentityListResponseBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"oidc_issuer_url\"")
 			}
-		case "provider_id":
-			if err := func() error {
-				s.ProviderID.Reset()
-				if err := s.ProviderID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_id\"")
-			}
 		case "items":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				s.Items = make([]WorkloadIdentityBindingResource, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -12443,7 +12552,7 @@ func (s *WorkloadIdentityListResponseBody) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000101,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

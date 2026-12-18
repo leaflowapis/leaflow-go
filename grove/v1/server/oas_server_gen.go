@@ -30,8 +30,8 @@ type Handler interface {
 	CreateClusterAccessEntry(ctx context.Context, req *CreateAccessEntryRequestBody, params CreateClusterAccessEntryParams) (*ClusterAccessEntryResource, error)
 	// CreateClusterWorkloadIdentity implements create-cluster-workload-identity operation.
 	//
-	// Authorizes a Kubernetes ServiceAccount (or namespace wildcard) in this cluster to exchange projected
-	// OIDC tokens for a Leaflow IAM ServiceAccount scoped token.
+	// Associates a Kubernetes ServiceAccount (or namespace wildcard `*`) in this cluster with a Leaflow
+	// IAM ServiceAccount in the same project (1:1 per Kubernetes ServiceAccount).
 	//
 	// POST /api/v1/clusters/{clusterId}/workload-identities
 	CreateClusterWorkloadIdentity(ctx context.Context, req *CreateWorkloadIdentityRequestBody, params CreateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error)
@@ -56,8 +56,8 @@ type Handler interface {
 	DeleteClusterAccessEntry(ctx context.Context, params DeleteClusterAccessEntryParams) error
 	// DeleteClusterWorkloadIdentity implements delete-cluster-workload-identity operation.
 	//
-	// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust binding on this cluster's
-	// OIDC provider.
+	// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount binding on this cluster
+	// immediately.
 	//
 	// DELETE /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
 	DeleteClusterWorkloadIdentity(ctx context.Context, params DeleteClusterWorkloadIdentityParams) error
@@ -158,8 +158,7 @@ type Handler interface {
 	ListClusterVolumes(ctx context.Context, params ListClusterVolumesParams) (*ClusterVolumeListResponseBody, error)
 	// ListClusterWorkloadIdentities implements list-cluster-workload-identities operation.
 	//
-	// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust policies bound to this cluster's
-	// OIDC issuer.
+	// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount bindings configured on this cluster.
 	//
 	// GET /api/v1/clusters/{clusterId}/workload-identities
 	ListClusterWorkloadIdentities(ctx context.Context, params ListClusterWorkloadIdentitiesParams) (*WorkloadIdentityListResponseBody, error)
@@ -248,6 +247,13 @@ type Handler interface {
 	//
 	// PATCH /api/v1/clusters/{clusterId}/addons/{addonType}
 	UpdateClusterAddon(ctx context.Context, req *UpdateAddonRequestBody, params UpdateClusterAddonParams) (*AddonResource, error)
+	// UpdateClusterWorkloadIdentity implements update-cluster-workload-identity operation.
+	//
+	// Rebinds the Kubernetes ServiceAccount to another IAM ServiceAccount in the same project or updates
+	// its description without restarting Pods.
+	//
+	// PATCH /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
+	UpdateClusterWorkloadIdentity(ctx context.Context, req *UpdateWorkloadIdentityRequestBody, params UpdateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error)
 	// UpdateNodePool implements update-node-pool operation.
 	//
 	// Updates node pool auto-repair settings, scaling bounds, labels, or taints.

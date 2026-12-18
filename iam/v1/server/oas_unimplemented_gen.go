@@ -70,6 +70,22 @@ func (UnimplementedHandler) CreateMemberPermission(ctx context.Context, req *Cre
 	return r, ht.ErrNotImplemented
 }
 
+// CreateOidcProvider implements create-oidc-provider operation.
+//
+// Registers a trusted external OIDC issuer (such as GitHub Actions, GitLab CI, or an external
+// Kubernetes cluster) for RFC 8693 service account token exchange.
+//
+// By default, signing keys are discovered via `/.well-known/openid-configuration`. Supply either
+// `jwks_uri` (explicit remote JWKS URL) or `jwks_json` (inline RFC 7517 JWKS for private issuers),
+// never both.
+//
+// Requires `iam:service_accounts.manage`.
+//
+// POST /api/v1/oidc-providers
+func (UnimplementedHandler) CreateOidcProvider(ctx context.Context, req *CreateOIDCProviderRequestBody) (r *OIDCProviderResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateRole implements create-role operation.
 //
 // Create a role.
@@ -103,6 +119,17 @@ func (UnimplementedHandler) CreateSSHKey(ctx context.Context, req *CreateSSHKeyR
 //
 // POST /api/v1/service-accounts
 func (UnimplementedHandler) CreateServiceAccount(ctx context.Context, req *CreateServiceAccountRequestBody) (r *ServiceAccountResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateServiceAccountFederation implements create-service-account-federation operation.
+//
+// Authorizes an external OIDC subject (and optional claim conditions) issued by a registered OIDC
+// provider to exchange JWTs for this service account. Requires `iam:service_accounts.manage`; binding
+// an `ADMIN` service account additionally requires `OWNER` or `ADMIN`.
+//
+// POST /api/v1/service-accounts/{serviceAccountId}/federations
+func (UnimplementedHandler) CreateServiceAccountFederation(ctx context.Context, req *CreateServiceAccountFederationRequestBody, params CreateServiceAccountFederationParams) (r *ServiceAccountFederationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -150,6 +177,16 @@ func (UnimplementedHandler) DeleteMemberPermission(ctx context.Context, params D
 	return ht.ErrNotImplemented
 }
 
+// DeleteOidcProvider implements delete-oidc-provider operation.
+//
+// Disables and soft-deletes the provider together with all federated trust policies referencing it.
+// Requires `iam:service_accounts.manage`.
+//
+// DELETE /api/v1/oidc-providers/{providerId}
+func (UnimplementedHandler) DeleteOidcProvider(ctx context.Context, params DeleteOidcProviderParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DeleteProject implements delete-project operation.
 //
 // Only the owner can do this, and it cannot be undone. The project enters DELETING and each service
@@ -184,6 +221,16 @@ func (UnimplementedHandler) DeleteServiceAccount(ctx context.Context, params Del
 	return r, ht.ErrNotImplemented
 }
 
+// DeleteServiceAccountFederation implements delete-service-account-federation operation.
+//
+// Revokes and soft-deletes the federated trust policy immediately. Requires
+// `iam:service_accounts.manage`.
+//
+// DELETE /api/v1/service-accounts/{serviceAccountId}/federations/{federationId}
+func (UnimplementedHandler) DeleteServiceAccountFederation(ctx context.Context, params DeleteServiceAccountFederationParams) error {
+	return ht.ErrNotImplemented
+}
+
 // DisableServiceAccount implements disable-service-account operation.
 //
 // Suspends the service account, preventing token exchanges and project writes while preserving its
@@ -209,6 +256,15 @@ func (UnimplementedHandler) EnableServiceAccount(ctx context.Context, params Ena
 //
 // GET /api/v1/applications/{applicationId}
 func (UnimplementedHandler) GetApplication(ctx context.Context, params GetApplicationParams) (r *ApplicationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetOidcProvider implements get-oidc-provider operation.
+//
+// Visible to any project member.
+//
+// GET /api/v1/oidc-providers/{providerId}
+func (UnimplementedHandler) GetOidcProvider(ctx context.Context, params GetOidcProviderParams) (r *OIDCProviderResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -313,6 +369,16 @@ func (UnimplementedHandler) ListMembers(ctx context.Context, params ListMembersP
 	return r, ht.ErrNotImplemented
 }
 
+// ListOidcProviders implements list-oidc-providers operation.
+//
+// Lists active external OIDC identity providers registered for federated service account
+// authentication. Visible to any project member.
+//
+// GET /api/v1/oidc-providers
+func (UnimplementedHandler) ListOidcProviders(ctx context.Context) (r *OIDCProviderListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListPermissions implements list-permissions operation.
 //
 // Each service registers the permissions it enforces with IAM at start-up, so this is the
@@ -353,6 +419,16 @@ func (UnimplementedHandler) ListRoles(ctx context.Context) (r *RoleListResponseB
 //
 // GET /api/v1/ssh-keys
 func (UnimplementedHandler) ListSSHKeys(ctx context.Context, params ListSSHKeysParams) (r *LengthAwarePageSSHKeyResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListServiceAccountFederations implements list-service-account-federations operation.
+//
+// Lists active external OIDC trust policies bound to this service account. Visible to any project
+// member.
+//
+// GET /api/v1/service-accounts/{serviceAccountId}/federations
+func (UnimplementedHandler) ListServiceAccountFederations(ctx context.Context, params ListServiceAccountFederationsParams) (r *ServiceAccountFederationListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -503,6 +579,16 @@ func (UnimplementedHandler) TransferProjectOwnership(ctx context.Context, req *T
 //
 // PATCH /api/v1/applications/{applicationId}
 func (UnimplementedHandler) UpdateApplication(ctx context.Context, req *UpdateApplicationRequestBody, params UpdateApplicationParams) (r *ApplicationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdateOidcProvider implements update-oidc-provider operation.
+//
+// Updates provider metadata, allowed audiences, JWKS configuration, claim conditions, or active
+// status. The `issuer_url` cannot be changed after creation. Requires `iam:service_accounts.manage`.
+//
+// PATCH /api/v1/oidc-providers/{providerId}
+func (UnimplementedHandler) UpdateOidcProvider(ctx context.Context, req *UpdateOIDCProviderRequestBody, params UpdateOidcProviderParams) (r *OIDCProviderResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

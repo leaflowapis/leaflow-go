@@ -100,6 +100,71 @@ func decodeCreateMemberPermissionParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
+// CreateServiceAccountFederationParams is parameters of create-service-account-federation operation.
+type CreateServiceAccountFederationParams struct {
+	ServiceAccountId uuid.UUID
+}
+
+func unpackCreateServiceAccountFederationParams(packed middleware.Parameters) (params CreateServiceAccountFederationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "serviceAccountId",
+			In:   "path",
+		}
+		params.ServiceAccountId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeCreateServiceAccountFederationParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateServiceAccountFederationParams, _ error) {
+	// Decode path: serviceAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "serviceAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ServiceAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "serviceAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CreateServiceAccountKeyParams is parameters of create-service-account-key operation.
 type CreateServiceAccountKeyParams struct {
 	ServiceAccountId uuid.UUID
@@ -433,6 +498,71 @@ func decodeDeleteMemberPermissionParams(args [2]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
+// DeleteOidcProviderParams is parameters of delete-oidc-provider operation.
+type DeleteOidcProviderParams struct {
+	ProviderId uuid.UUID
+}
+
+func unpackDeleteOidcProviderParams(packed middleware.Parameters) (params DeleteOidcProviderParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "providerId",
+			In:   "path",
+		}
+		params.ProviderId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteOidcProviderParams(args [1]string, argsEscaped bool, r *http.Request) (params DeleteOidcProviderParams, _ error) {
+	// Decode path: providerId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "providerId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ProviderId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "providerId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteRoleParams is parameters of delete-role operation.
 type DeleteRoleParams struct {
 	Code string
@@ -576,6 +706,124 @@ func decodeDeleteServiceAccountParams(args [1]string, argsEscaped bool, r *http.
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "serviceAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteServiceAccountFederationParams is parameters of delete-service-account-federation operation.
+type DeleteServiceAccountFederationParams struct {
+	ServiceAccountId uuid.UUID
+	FederationId     uuid.UUID
+}
+
+func unpackDeleteServiceAccountFederationParams(packed middleware.Parameters) (params DeleteServiceAccountFederationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "serviceAccountId",
+			In:   "path",
+		}
+		params.ServiceAccountId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "federationId",
+			In:   "path",
+		}
+		params.FederationId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeDeleteServiceAccountFederationParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteServiceAccountFederationParams, _ error) {
+	// Decode path: serviceAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "serviceAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ServiceAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "serviceAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: federationId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "federationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.FederationId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "federationId",
 			In:   "path",
 			Err:  err,
 		}
@@ -771,6 +1019,71 @@ func decodeGetApplicationParams(args [1]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "applicationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetOidcProviderParams is parameters of get-oidc-provider operation.
+type GetOidcProviderParams struct {
+	ProviderId uuid.UUID
+}
+
+func unpackGetOidcProviderParams(packed middleware.Parameters) (params GetOidcProviderParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "providerId",
+			In:   "path",
+		}
+		params.ProviderId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeGetOidcProviderParams(args [1]string, argsEscaped bool, r *http.Request) (params GetOidcProviderParams, _ error) {
+	// Decode path: providerId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "providerId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ProviderId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "providerId",
 			In:   "path",
 			Err:  err,
 		}
@@ -2114,6 +2427,124 @@ func decodeListSSHKeysParams(args [0]string, argsEscaped bool, r *http.Request) 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "purpose",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListServiceAccountFederationsParams is parameters of list-service-account-federations operation.
+type ListServiceAccountFederationsParams struct {
+	ServiceAccountId uuid.UUID
+	// Optional OIDC provider UUID filter.
+	ProviderID OptUUID `json:",omitempty,omitzero"`
+}
+
+func unpackListServiceAccountFederationsParams(packed middleware.Parameters) (params ListServiceAccountFederationsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "serviceAccountId",
+			In:   "path",
+		}
+		params.ServiceAccountId = packed[key].(uuid.UUID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "provider_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ProviderID = v.(OptUUID)
+		}
+	}
+	return params
+}
+
+func decodeListServiceAccountFederationsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListServiceAccountFederationsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: serviceAccountId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "serviceAccountId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ServiceAccountId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "serviceAccountId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: provider_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "provider_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotProviderIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotProviderIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ProviderID.SetTo(paramsDotProviderIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "provider_id",
 			In:   "query",
 			Err:  err,
 		}
@@ -3742,6 +4173,71 @@ func decodeUpdateApplicationParams(args [1]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "applicationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateOidcProviderParams is parameters of update-oidc-provider operation.
+type UpdateOidcProviderParams struct {
+	ProviderId uuid.UUID
+}
+
+func unpackUpdateOidcProviderParams(packed middleware.Parameters) (params UpdateOidcProviderParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "providerId",
+			In:   "path",
+		}
+		params.ProviderId = packed[key].(uuid.UUID)
+	}
+	return params
+}
+
+func decodeUpdateOidcProviderParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateOidcProviderParams, _ error) {
+	// Decode path: providerId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "providerId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToUUID(val)
+				if err != nil {
+					return err
+				}
+
+				params.ProviderId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "providerId",
 			In:   "path",
 			Err:  err,
 		}

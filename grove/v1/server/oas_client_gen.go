@@ -51,8 +51,8 @@ type Invoker interface {
 	CreateClusterAccessEntry(ctx context.Context, request *CreateAccessEntryRequestBody, params CreateClusterAccessEntryParams) (*ClusterAccessEntryResource, error)
 	// CreateClusterWorkloadIdentity invokes create-cluster-workload-identity operation.
 	//
-	// Authorizes a Kubernetes ServiceAccount (or namespace wildcard) in this cluster to exchange projected
-	// OIDC tokens for a Leaflow IAM ServiceAccount scoped token.
+	// Associates a Kubernetes ServiceAccount (or namespace wildcard `*`) in this cluster with a Leaflow
+	// IAM ServiceAccount in the same project (1:1 per Kubernetes ServiceAccount).
 	//
 	// POST /api/v1/clusters/{clusterId}/workload-identities
 	CreateClusterWorkloadIdentity(ctx context.Context, request *CreateWorkloadIdentityRequestBody, params CreateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error)
@@ -77,8 +77,8 @@ type Invoker interface {
 	DeleteClusterAccessEntry(ctx context.Context, params DeleteClusterAccessEntryParams) error
 	// DeleteClusterWorkloadIdentity invokes delete-cluster-workload-identity operation.
 	//
-	// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust binding on this cluster's
-	// OIDC provider.
+	// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount binding on this cluster
+	// immediately.
 	//
 	// DELETE /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
 	DeleteClusterWorkloadIdentity(ctx context.Context, params DeleteClusterWorkloadIdentityParams) error
@@ -179,8 +179,7 @@ type Invoker interface {
 	ListClusterVolumes(ctx context.Context, params ListClusterVolumesParams) (*ClusterVolumeListResponseBody, error)
 	// ListClusterWorkloadIdentities invokes list-cluster-workload-identities operation.
 	//
-	// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust policies bound to this cluster's
-	// OIDC issuer.
+	// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount bindings configured on this cluster.
 	//
 	// GET /api/v1/clusters/{clusterId}/workload-identities
 	ListClusterWorkloadIdentities(ctx context.Context, params ListClusterWorkloadIdentitiesParams) (*WorkloadIdentityListResponseBody, error)
@@ -269,6 +268,13 @@ type Invoker interface {
 	//
 	// PATCH /api/v1/clusters/{clusterId}/addons/{addonType}
 	UpdateClusterAddon(ctx context.Context, request *UpdateAddonRequestBody, params UpdateClusterAddonParams) (*AddonResource, error)
+	// UpdateClusterWorkloadIdentity invokes update-cluster-workload-identity operation.
+	//
+	// Rebinds the Kubernetes ServiceAccount to another IAM ServiceAccount in the same project or updates
+	// its description without restarting Pods.
+	//
+	// PATCH /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
+	UpdateClusterWorkloadIdentity(ctx context.Context, request *UpdateWorkloadIdentityRequestBody, params UpdateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error)
 	// UpdateNodePool invokes update-node-pool operation.
 	//
 	// Updates node pool auto-repair settings, scaling bounds, labels, or taints.
@@ -765,8 +771,8 @@ func (c *Client) sendCreateClusterAccessEntry(ctx context.Context, request *Crea
 
 // CreateClusterWorkloadIdentity invokes create-cluster-workload-identity operation.
 //
-// Authorizes a Kubernetes ServiceAccount (or namespace wildcard) in this cluster to exchange projected
-// OIDC tokens for a Leaflow IAM ServiceAccount scoped token.
+// Associates a Kubernetes ServiceAccount (or namespace wildcard `*`) in this cluster with a Leaflow
+// IAM ServiceAccount in the same project (1:1 per Kubernetes ServiceAccount).
 //
 // POST /api/v1/clusters/{clusterId}/workload-identities
 func (c *Client) CreateClusterWorkloadIdentity(ctx context.Context, request *CreateWorkloadIdentityRequestBody, params CreateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error) {
@@ -1372,8 +1378,8 @@ func (c *Client) sendDeleteClusterAccessEntry(ctx context.Context, params Delete
 
 // DeleteClusterWorkloadIdentity invokes delete-cluster-workload-identity operation.
 //
-// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust binding on this cluster's
-// OIDC provider.
+// Revokes a Kubernetes ServiceAccount to Leaflow IAM ServiceAccount binding on this cluster
+// immediately.
 //
 // DELETE /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
 func (c *Client) DeleteClusterWorkloadIdentity(ctx context.Context, params DeleteClusterWorkloadIdentityParams) error {
@@ -3803,8 +3809,7 @@ func (c *Client) sendListClusterVolumes(ctx context.Context, params ListClusterV
 
 // ListClusterWorkloadIdentities invokes list-cluster-workload-identities operation.
 //
-// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount trust policies bound to this cluster's
-// OIDC issuer.
+// Lists Kubernetes ServiceAccount to Leaflow IAM ServiceAccount bindings configured on this cluster.
 //
 // GET /api/v1/clusters/{clusterId}/workload-identities
 func (c *Client) ListClusterWorkloadIdentities(ctx context.Context, params ListClusterWorkloadIdentitiesParams) (*WorkloadIdentityListResponseBody, error) {
@@ -6175,6 +6180,172 @@ func (c *Client) sendUpdateClusterAddon(ctx context.Context, request *UpdateAddo
 
 	stage = "DecodeResponse"
 	result, err := decodeUpdateClusterAddonResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateClusterWorkloadIdentity invokes update-cluster-workload-identity operation.
+//
+// Rebinds the Kubernetes ServiceAccount to another IAM ServiceAccount in the same project or updates
+// its description without restarting Pods.
+//
+// PATCH /api/v1/clusters/{clusterId}/workload-identities/{bindingId}
+func (c *Client) UpdateClusterWorkloadIdentity(ctx context.Context, request *UpdateWorkloadIdentityRequestBody, params UpdateClusterWorkloadIdentityParams) (*WorkloadIdentityBindingResource, error) {
+	res, err := c.sendUpdateClusterWorkloadIdentity(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateClusterWorkloadIdentity(ctx context.Context, request *UpdateWorkloadIdentityRequestBody, params UpdateClusterWorkloadIdentityParams) (res *WorkloadIdentityBindingResource, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("update-cluster-workload-identity"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateClusterWorkloadIdentityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v1/clusters/"
+	{
+		// Encode "clusterId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "clusterId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ClusterId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/workload-identities/"
+	{
+		// Encode "bindingId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "bindingId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.BindingId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateClusterWorkloadIdentityRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UpdateClusterWorkloadIdentityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateClusterWorkloadIdentityResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

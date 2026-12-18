@@ -85,6 +85,7 @@ var (
 	}
 	rn15AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
+		"PATCH":  "Authorization,Content-Type",
 	}
 	rn36AllowedHeaders = map[string]string{
 		"POST": "Authorization",
@@ -920,12 +921,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											args[0],
 											args[1],
 										}, elemIsEscaped, w, r)
+									case "PATCH":
+										s.handleUpdateClusterWorkloadIdentityRequest([2]string{
+											args[0],
+											args[1],
+										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "DELETE",
+											allowedMethods: "DELETE,PATCH",
 											allowedHeaders: rn15AllowedHeaders,
 											acceptPost:     "",
-											acceptPatch:    "",
+											acceptPatch:    "application/json",
 										})
 									}
 
@@ -1977,7 +1983,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = ListClusterWorkloadIdentitiesOperation
-									r.summary = "List cluster OIDC workload identity bindings (IRSA)"
+									r.summary = "List cluster workload identity bindings"
 									r.operationID = "list-cluster-workload-identities"
 									r.operationGroup = ""
 									r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
@@ -1986,7 +1992,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "POST":
 									r.name = CreateClusterWorkloadIdentityOperation
-									r.summary = "Create a cluster OIDC workload identity binding (IRSA)"
+									r.summary = "Create a cluster workload identity binding"
 									r.operationID = "create-cluster-workload-identity"
 									r.operationGroup = ""
 									r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
@@ -2020,8 +2026,17 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "DELETE":
 										r.name = DeleteClusterWorkloadIdentityOperation
-										r.summary = "Delete a cluster OIDC workload identity binding (IRSA)"
+										r.summary = "Delete a cluster workload identity binding"
 										r.operationID = "delete-cluster-workload-identity"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
+										r.args = args
+										r.count = 2
+										return r, true
+									case "PATCH":
+										r.name = UpdateClusterWorkloadIdentityOperation
+										r.summary = "Update a cluster workload identity binding"
+										r.operationID = "update-cluster-workload-identity"
 										r.operationGroup = ""
 										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
 										r.args = args
