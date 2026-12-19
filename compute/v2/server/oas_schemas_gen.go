@@ -7207,7 +7207,6 @@ type IpAddressLoadBalancerTargetInput struct {
 	SubnetID     SubnetId        `json:"subnet_id"`
 	Address      Ipv4HostAddress `json:"address"`
 	ProtocolPort int32           `json:"protocol_port"`
-	Weight       OptInt32        `json:"weight"`
 	AdminStateUp OptBool         `json:"admin_state_up"`
 }
 
@@ -7229,11 +7228,6 @@ func (s *IpAddressLoadBalancerTargetInput) GetAddress() Ipv4HostAddress {
 // GetProtocolPort returns the value of ProtocolPort.
 func (s *IpAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
 	return s.ProtocolPort
-}
-
-// GetWeight returns the value of Weight.
-func (s *IpAddressLoadBalancerTargetInput) GetWeight() OptInt32 {
-	return s.Weight
 }
 
 // GetAdminStateUp returns the value of AdminStateUp.
@@ -7259,11 +7253,6 @@ func (s *IpAddressLoadBalancerTargetInput) SetAddress(val Ipv4HostAddress) {
 // SetProtocolPort sets the value of ProtocolPort.
 func (s *IpAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
 	s.ProtocolPort = val
-}
-
-// SetWeight sets the value of Weight.
-func (s *IpAddressLoadBalancerTargetInput) SetWeight(val OptInt32) {
-	s.Weight = val
 }
 
 // SetAdminStateUp sets the value of AdminStateUp.
@@ -8066,6 +8055,7 @@ func (s *ListVirtualPrivateCloudIpv6TrafficUsageInterval) UnmarshalText(data []b
 	}
 }
 
+// Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet.
 // Ref: #/components/schemas/LoadBalancer
 type LoadBalancer struct {
 	ID                    LoadBalancerId        `json:"id"`
@@ -8262,7 +8252,8 @@ func (s *LoadBalancer) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
 }
 
-// Load distribution algorithm across healthy targets (`source_ip_port` uses 5-tuple hash affinity).
+// Load distribution algorithm across healthy targets (`source_ip_port` uses equal-cost 5-tuple hash
+// affinity).
 // Ref: #/components/schemas/LoadBalancerAlgorithm
 type LoadBalancerAlgorithm string
 
@@ -8820,7 +8811,6 @@ type LoadBalancerTarget struct {
 	SubnetID                  SubnetId                     `json:"subnet_id"`
 	Address                   Ipv4HostAddress              `json:"address"`
 	ProtocolPort              int32                        `json:"protocol_port"`
-	Weight                    int32                        `json:"weight"`
 	AdminStateUp              bool                         `json:"admin_state_up"`
 	Status                    LoadBalancerStatus           `json:"status"`
 	OperatingStatus           LoadBalancerOperatingStatus  `json:"operating_status"`
@@ -8871,11 +8861,6 @@ func (s *LoadBalancerTarget) GetAddress() Ipv4HostAddress {
 // GetProtocolPort returns the value of ProtocolPort.
 func (s *LoadBalancerTarget) GetProtocolPort() int32 {
 	return s.ProtocolPort
-}
-
-// GetWeight returns the value of Weight.
-func (s *LoadBalancerTarget) GetWeight() int32 {
-	return s.Weight
 }
 
 // GetAdminStateUp returns the value of AdminStateUp.
@@ -8946,11 +8931,6 @@ func (s *LoadBalancerTarget) SetAddress(val Ipv4HostAddress) {
 // SetProtocolPort sets the value of ProtocolPort.
 func (s *LoadBalancerTarget) SetProtocolPort(val int32) {
 	s.ProtocolPort = val
-}
-
-// SetWeight sets the value of Weight.
-func (s *LoadBalancerTarget) SetWeight(val int32) {
-	s.Weight = val
 }
 
 // SetAdminStateUp sets the value of AdminStateUp.
@@ -9048,7 +9028,7 @@ func (s *LoadBalancerTargetType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Layer-4 network load balancer supporting TCP, UDP, and SCTP listeners.
+// Layer-4 Network Load Balancer (NLB) supporting TCP, UDP, and SCTP listeners.
 // Ref: #/components/schemas/LoadBalancerType
 type LoadBalancerType string
 
@@ -10028,7 +10008,6 @@ type NetworkInterfaceAddressLoadBalancerTargetInput struct {
 	Name                      OptString                 `json:"name"`
 	NetworkInterfaceAddressID NetworkInterfaceAddressId `json:"network_interface_address_id"`
 	ProtocolPort              int32                     `json:"protocol_port"`
-	Weight                    OptInt32                  `json:"weight"`
 	AdminStateUp              OptBool                   `json:"admin_state_up"`
 }
 
@@ -10045,11 +10024,6 @@ func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetNetworkInterfaceAddr
 // GetProtocolPort returns the value of ProtocolPort.
 func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
 	return s.ProtocolPort
-}
-
-// GetWeight returns the value of Weight.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetWeight() OptInt32 {
-	return s.Weight
 }
 
 // GetAdminStateUp returns the value of AdminStateUp.
@@ -10070,11 +10044,6 @@ func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetNetworkInterfaceAddr
 // SetProtocolPort sets the value of ProtocolPort.
 func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
 	s.ProtocolPort = val
-}
-
-// SetWeight sets the value of Weight.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetWeight(val OptInt32) {
-	s.Weight = val
 }
 
 // SetAdminStateUp sets the value of AdminStateUp.

@@ -15585,12 +15585,6 @@ func (s *IpAddressLoadBalancerTargetInput) encodeFields(e *jx.Encoder) {
 		e.Int32(s.ProtocolPort)
 	}
 	{
-		if s.Weight.Set {
-			e.FieldStart("weight")
-			s.Weight.Encode(e)
-		}
-	}
-	{
 		if s.AdminStateUp.Set {
 			e.FieldStart("admin_state_up")
 			s.AdminStateUp.Encode(e)
@@ -15598,13 +15592,12 @@ func (s *IpAddressLoadBalancerTargetInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfIpAddressLoadBalancerTargetInput = [6]string{
+var jsonFieldsNameOfIpAddressLoadBalancerTargetInput = [5]string{
 	0: "name",
 	1: "subnet_id",
 	2: "address",
 	3: "protocol_port",
-	4: "weight",
-	5: "admin_state_up",
+	4: "admin_state_up",
 }
 
 // Decode decodes IpAddressLoadBalancerTargetInput from json.
@@ -15658,16 +15651,6 @@ func (s *IpAddressLoadBalancerTargetInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"protocol_port\"")
-			}
-		case "weight":
-			if err := func() error {
-				s.Weight.Reset()
-				if err := s.Weight.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"weight\"")
 			}
 		case "admin_state_up":
 			if err := func() error {
@@ -18989,10 +18972,6 @@ func (s *LoadBalancerTarget) encodeFields(e *jx.Encoder) {
 		e.Int32(s.ProtocolPort)
 	}
 	{
-		e.FieldStart("weight")
-		e.Int32(s.Weight)
-	}
-	{
 		e.FieldStart("admin_state_up")
 		e.Bool(s.AdminStateUp)
 	}
@@ -19014,7 +18993,7 @@ func (s *LoadBalancerTarget) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfLoadBalancerTarget = [15]string{
+var jsonFieldsNameOfLoadBalancerTarget = [14]string{
 	0:  "id",
 	1:  "load_balancer_id",
 	2:  "listener_id",
@@ -19024,12 +19003,11 @@ var jsonFieldsNameOfLoadBalancerTarget = [15]string{
 	6:  "subnet_id",
 	7:  "address",
 	8:  "protocol_port",
-	9:  "weight",
-	10: "admin_state_up",
-	11: "status",
-	12: "operating_status",
-	13: "created_at",
-	14: "updated_at",
+	9:  "admin_state_up",
+	10: "status",
+	11: "operating_status",
+	12: "created_at",
+	13: "updated_at",
 }
 
 // Decode decodes LoadBalancerTarget from json.
@@ -19135,20 +19113,8 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"protocol_port\"")
 			}
-		case "weight":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				v, err := d.Int32()
-				s.Weight = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"weight\"")
-			}
 		case "admin_state_up":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.AdminStateUp = bool(v)
@@ -19160,7 +19126,7 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"admin_state_up\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -19170,7 +19136,7 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "operating_status":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.OperatingStatus.Decode(d); err != nil {
 					return err
@@ -19180,7 +19146,7 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"operating_status\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -19192,7 +19158,7 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -19214,7 +19180,7 @@ func (s *LoadBalancerTarget) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b01111111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -21267,12 +21233,6 @@ func (s *NetworkInterfaceAddressLoadBalancerTargetInput) encodeFields(e *jx.Enco
 		e.Int32(s.ProtocolPort)
 	}
 	{
-		if s.Weight.Set {
-			e.FieldStart("weight")
-			s.Weight.Encode(e)
-		}
-	}
-	{
 		if s.AdminStateUp.Set {
 			e.FieldStart("admin_state_up")
 			s.AdminStateUp.Encode(e)
@@ -21280,12 +21240,11 @@ func (s *NetworkInterfaceAddressLoadBalancerTargetInput) encodeFields(e *jx.Enco
 	}
 }
 
-var jsonFieldsNameOfNetworkInterfaceAddressLoadBalancerTargetInput = [5]string{
+var jsonFieldsNameOfNetworkInterfaceAddressLoadBalancerTargetInput = [4]string{
 	0: "name",
 	1: "network_interface_address_id",
 	2: "protocol_port",
-	3: "weight",
-	4: "admin_state_up",
+	3: "admin_state_up",
 }
 
 // Decode decodes NetworkInterfaceAddressLoadBalancerTargetInput from json.
@@ -21329,16 +21288,6 @@ func (s *NetworkInterfaceAddressLoadBalancerTargetInput) Decode(d *jx.Decoder) e
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"protocol_port\"")
-			}
-		case "weight":
-			if err := func() error {
-				s.Weight.Reset()
-				if err := s.Weight.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"weight\"")
 			}
 		case "admin_state_up":
 			if err := func() error {

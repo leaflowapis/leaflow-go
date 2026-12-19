@@ -3857,8 +3857,9 @@ func (s *Server) handleCreateLaunchTemplateVersionRequest(args [1]string, argsEs
 
 // handleCreateLoadBalancerRequest handles create-load-balancer operation.
 //
-// Creates a Layer-4 network load balancer in a virtual private cloud subnet. It receives a private
-// IPv4 virtual IP (`vip_address`) inside `subnet_id`.
+// Creates a Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet. It receives a
+// private IPv4 virtual IP (`vip_address`) inside `subnet_id` and forwards TCP, UDP, and SCTP traffic
+// across healthy backend targets.
 //
 // To expose the load balancer to the public internet, associate an elastic IP with it through
 // `associate-elastic-ip`. Multiple listeners on different protocol/port combinations can forward
@@ -22830,7 +22831,7 @@ func (s *Server) handleListLoadBalancerTargetsRequest(args [2]string, argsEscape
 
 // handleListLoadBalancersRequest handles list-load-balancers operation.
 //
-// Lists load balancers in this project.
+// Lists Layer-4 Network Load Balancers (NLB) in this project.
 //
 // GET /api/v2/load-balancers
 func (s *Server) handleListLoadBalancersRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

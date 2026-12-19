@@ -81,10 +81,6 @@ func (s *ElasticIp) setDefaults() {
 // setDefaults set default value of fields.
 func (s *IpAddressLoadBalancerTargetInput) setDefaults() {
 	{
-		val := int32(1)
-		s.Weight.SetTo(val)
-	}
-	{
 		val := bool(true)
 		s.AdminStateUp.SetTo(val)
 	}
@@ -160,10 +156,6 @@ func (s *NatGateway) setDefaults() {
 
 // setDefaults set default value of fields.
 func (s *NetworkInterfaceAddressLoadBalancerTargetInput) setDefaults() {
-	{
-		val := int32(1)
-		s.Weight.SetTo(val)
-	}
 	{
 		val := bool(true)
 		s.AdminStateUp.SetTo(val)
