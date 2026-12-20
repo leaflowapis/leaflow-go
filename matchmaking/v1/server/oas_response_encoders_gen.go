@@ -122,19 +122,6 @@ func encodeCreateEnablementResponse(response *CreateEnablementResponse, w http.R
 	return nil
 }
 
-func encodeCreateEventSinkResponse(response *EventSinkWithSecret, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeCreateProfileResponse(response *MatchProfile, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -193,12 +180,6 @@ func encodeDeleteEnablementResponse(response *DeleteEnablementResponse, w http.R
 	return nil
 }
 
-func encodeDeleteEventSinkResponse(response *DeleteEventSinkNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
 func encodeDeleteQueueResponse(response *DeleteQueueNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -219,19 +200,6 @@ func encodeGetBackfillResponse(response *Backfill, w http.ResponseWriter, span t
 }
 
 func encodeGetEnablementResponse(response *Enablement, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeGetEventSinkResponse(response *EventSink, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -387,19 +355,6 @@ func encodeListBackfillsResponse(response *BackfillList, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeListEventSinksResponse(response *EventSinkList, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListMatchHistoryResponse(response *MatchHistoryList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -465,19 +420,6 @@ func encodeListTicketHistoryResponse(response *TicketHistoryList, w http.Respons
 	return nil
 }
 
-func encodeRotateEventSinkSecretResponse(response *EventSinkWithSecret, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSimulateProfileResponse(response *SimulateProfileResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -491,33 +433,7 @@ func encodeSimulateProfileResponse(response *SimulateProfileResponse, w http.Res
 	return nil
 }
 
-func encodeTestEventSinkResponse(response *TestEventSinkResponse, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeUpdateBackfillResponse(response *Backfill, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeUpdateEventSinkResponse(response *EventSink, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

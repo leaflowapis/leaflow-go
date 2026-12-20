@@ -71,13 +71,6 @@ type Handler interface {
 	//
 	// POST /api/v1/enablement
 	CreateEnablement(ctx context.Context) (*CreateEnablementResponse, error)
-	// CreateEventSink implements create-event-sink operation.
-	//
-	// Creates a webhook event sink and generates a unique HMAC-SHA256 signing secret returned once in the
-	// response.
-	//
-	// POST /api/v1/event-sinks
-	CreateEventSink(ctx context.Context, req *CreateEventSinkRequest) (*EventSinkWithSecret, error)
 	// CreateProfile implements create-profile operation.
 	//
 	// Publishes an immutable new version for the given profile name with an atomically incremented version
@@ -114,12 +107,6 @@ type Handler interface {
 	//
 	// DELETE /api/v1/enablement
 	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponse, error)
-	// DeleteEventSink implements delete-event-sink operation.
-	//
-	// Permanently removes a webhook event sink and stops further deliveries to its endpoint.
-	//
-	// DELETE /api/v1/event-sinks/{sinkId}
-	DeleteEventSink(ctx context.Context, params DeleteEventSinkParams) error
 	// DeleteQueue implements delete-queue operation.
 	//
 	// Deletes a queue that has no active tickets, in-transition matches, or open backfills. Returns 409
@@ -141,13 +128,6 @@ type Handler interface {
 	//
 	// GET /api/v1/enablement
 	GetEnablement(ctx context.Context) (*Enablement, error)
-	// GetEventSink implements get-event-sink operation.
-	//
-	// Returns metadata and event filters for a single webhook event sink without exposing its signing
-	// secret.
-	//
-	// GET /api/v1/event-sinks/{sinkId}
-	GetEventSink(ctx context.Context, params GetEventSinkParams) (*EventSink, error)
 	// GetMatch implements get-match operation.
 	//
 	// Returns team rosters, quality score, selected region, acceptance progress, applied relaxations, and
@@ -226,13 +206,6 @@ type Handler interface {
 	//
 	// GET /api/v1/backfills
 	ListBackfills(ctx context.Context, params ListBackfillsParams) (*BackfillList, error)
-	// ListEventSinks implements list-event-sinks operation.
-	//
-	// Lists configured outbound webhook event sinks in the current project. Signing secrets are never
-	// returned by list or get operations.
-	//
-	// GET /api/v1/event-sinks
-	ListEventSinks(ctx context.Context, params ListEventSinksParams) (*EventSinkList, error)
 	// ListMatchHistory implements list-match-history operation.
 	//
 	// Queries up to 90 days of match lifecycle history (max 31 days per request) using cursor pagination.
@@ -264,13 +237,6 @@ type Handler interface {
 	//
 	// GET /api/v1/analytics/tickets
 	ListTicketHistory(ctx context.Context, params ListTicketHistoryParams) (*TicketHistoryList, error)
-	// RotateEventSinkSecret implements rotate-event-sink-secret operation.
-	//
-	// Replaces the HMAC-SHA256 signing secret for this webhook immediately. The new secret is returned
-	// once and cannot be retrieved again.
-	//
-	// POST /api/v1/event-sinks/{sinkId}:rotateSecret
-	RotateEventSinkSecret(ctx context.Context, params RotateEventSinkSecretParams) (*EventSinkWithSecret, error)
 	// SimulateProfile implements simulate-profile operation.
 	//
 	// Executes a deterministic dry-run matchmaking evaluation against sample tickets and backfills,
@@ -278,26 +244,12 @@ type Handler interface {
 	//
 	// POST /api/v1/profiles:simulate
 	SimulateProfile(ctx context.Context, req *SimulateProfileRequest) (*SimulateProfileResponse, error)
-	// TestEventSink implements test-event-sink operation.
-	//
-	// Sends a signed synthetic `sink.test` event to the configured endpoint and reports HTTP status and
-	// latency.
-	//
-	// POST /api/v1/event-sinks/{sinkId}:test
-	TestEventSink(ctx context.Context, params TestEventSinkParams) (*TestEventSinkResponse, error)
 	// UpdateBackfill implements update-backfill operation.
 	//
 	// Updates open slots, team stats, attributes, or metadata using optimistic version locking.
 	//
 	// PATCH /api/v1/backfills/{backfillId}
 	UpdateBackfill(ctx context.Context, req *UpdateBackfillRequest, params UpdateBackfillParams) (*Backfill, error)
-	// UpdateEventSink implements update-event-sink operation.
-	//
-	// Updates the name, subscribed queues, target URL, event type filters, or enabled state of an existing
-	// webhook event sink.
-	//
-	// PATCH /api/v1/event-sinks/{sinkId}
-	UpdateEventSink(ctx context.Context, req *UpdateEventSinkRequest, params UpdateEventSinkParams) (*EventSink, error)
 	// UpdateQueue implements update-queue operation.
 	//
 	// Updates queue lifecycle status, active or canary profile routing, timeouts, additive attribute

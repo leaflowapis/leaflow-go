@@ -134,20 +134,6 @@ func encodeCreateBackfillRequest(
 	return nil
 }
 
-func encodeCreateEventSinkRequest(
-	req *CreateEventSinkRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeCreateProfileRequest(
 	req *CreateMatchProfileRequest,
 	r *http.Request,
@@ -226,20 +212,6 @@ func encodeSimulateProfileRequest(
 
 func encodeUpdateBackfillRequest(
 	req *UpdateBackfillRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeUpdateEventSinkRequest(
-	req *UpdateEventSinkRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

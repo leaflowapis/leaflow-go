@@ -103,16 +103,6 @@ func (UnimplementedHandler) CreateEnablement(ctx context.Context) (r *CreateEnab
 	return r, ht.ErrNotImplemented
 }
 
-// CreateEventSink implements create-event-sink operation.
-//
-// Creates a webhook event sink and generates a unique HMAC-SHA256 signing secret returned once in the
-// response.
-//
-// POST /api/v1/event-sinks
-func (UnimplementedHandler) CreateEventSink(ctx context.Context, req *CreateEventSinkRequest) (r *EventSinkWithSecret, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // CreateProfile implements create-profile operation.
 //
 // Publishes an immutable new version for the given profile name with an atomically incremented version
@@ -164,15 +154,6 @@ func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnab
 	return r, ht.ErrNotImplemented
 }
 
-// DeleteEventSink implements delete-event-sink operation.
-//
-// Permanently removes a webhook event sink and stops further deliveries to its endpoint.
-//
-// DELETE /api/v1/event-sinks/{sinkId}
-func (UnimplementedHandler) DeleteEventSink(ctx context.Context, params DeleteEventSinkParams) error {
-	return ht.ErrNotImplemented
-}
-
 // DeleteQueue implements delete-queue operation.
 //
 // Deletes a queue that has no active tickets, in-transition matches, or open backfills. Returns 409
@@ -200,16 +181,6 @@ func (UnimplementedHandler) GetBackfill(ctx context.Context, params GetBackfillP
 //
 // GET /api/v1/enablement
 func (UnimplementedHandler) GetEnablement(ctx context.Context) (r *Enablement, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetEventSink implements get-event-sink operation.
-//
-// Returns metadata and event filters for a single webhook event sink without exposing its signing
-// secret.
-//
-// GET /api/v1/event-sinks/{sinkId}
-func (UnimplementedHandler) GetEventSink(ctx context.Context, params GetEventSinkParams) (r *EventSink, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -324,16 +295,6 @@ func (UnimplementedHandler) ListBackfills(ctx context.Context, params ListBackfi
 	return r, ht.ErrNotImplemented
 }
 
-// ListEventSinks implements list-event-sinks operation.
-//
-// Lists configured outbound webhook event sinks in the current project. Signing secrets are never
-// returned by list or get operations.
-//
-// GET /api/v1/event-sinks
-func (UnimplementedHandler) ListEventSinks(ctx context.Context, params ListEventSinksParams) (r *EventSinkList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListMatchHistory implements list-match-history operation.
 //
 // Queries up to 90 days of match lifecycle history (max 31 days per request) using cursor pagination.
@@ -380,16 +341,6 @@ func (UnimplementedHandler) ListTicketHistory(ctx context.Context, params ListTi
 	return r, ht.ErrNotImplemented
 }
 
-// RotateEventSinkSecret implements rotate-event-sink-secret operation.
-//
-// Replaces the HMAC-SHA256 signing secret for this webhook immediately. The new secret is returned
-// once and cannot be retrieved again.
-//
-// POST /api/v1/event-sinks/{sinkId}:rotateSecret
-func (UnimplementedHandler) RotateEventSinkSecret(ctx context.Context, params RotateEventSinkSecretParams) (r *EventSinkWithSecret, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SimulateProfile implements simulate-profile operation.
 //
 // Executes a deterministic dry-run matchmaking evaluation against sample tickets and backfills,
@@ -400,32 +351,12 @@ func (UnimplementedHandler) SimulateProfile(ctx context.Context, req *SimulatePr
 	return r, ht.ErrNotImplemented
 }
 
-// TestEventSink implements test-event-sink operation.
-//
-// Sends a signed synthetic `sink.test` event to the configured endpoint and reports HTTP status and
-// latency.
-//
-// POST /api/v1/event-sinks/{sinkId}:test
-func (UnimplementedHandler) TestEventSink(ctx context.Context, params TestEventSinkParams) (r *TestEventSinkResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // UpdateBackfill implements update-backfill operation.
 //
 // Updates open slots, team stats, attributes, or metadata using optimistic version locking.
 //
 // PATCH /api/v1/backfills/{backfillId}
 func (UnimplementedHandler) UpdateBackfill(ctx context.Context, req *UpdateBackfillRequest, params UpdateBackfillParams) (r *Backfill, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateEventSink implements update-event-sink operation.
-//
-// Updates the name, subscribed queues, target URL, event type filters, or enabled state of an existing
-// webhook event sink.
-//
-// PATCH /api/v1/event-sinks/{sinkId}
-func (UnimplementedHandler) UpdateEventSink(ctx context.Context, req *UpdateEventSinkRequest, params UpdateEventSinkParams) (r *EventSink, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
