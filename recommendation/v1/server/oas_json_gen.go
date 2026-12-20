@@ -463,12 +463,58 @@ func (s *BatchSyncItemEntry) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		e.FieldStart("published_at")
-		json.EncodeDateTime(e, s.PublishedAt)
+		if s.PublishedAt.Set {
+			e.FieldStart("published_at")
+			s.PublishedAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 	{
-		e.FieldStart("public")
-		e.Bool(s.Public)
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.Status.Set {
+			e.FieldStart("status")
+			s.Status.Encode(e)
+		}
+	}
+	{
+		if s.Restrictions != nil {
+			e.FieldStart("restrictions")
+			e.ArrStart()
+			for _, elem := range s.Restrictions {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Audiences != nil {
+			e.FieldStart("audiences")
+			e.ArrStart()
+			for _, elem := range s.Audiences {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Languages != nil {
+			e.FieldStart("languages")
+			e.ArrStart()
+			for _, elem := range s.Languages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.RankingWeight.Set {
+			e.FieldStart("ranking_weight")
+			s.RankingWeight.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("revision")
@@ -476,17 +522,22 @@ func (s *BatchSyncItemEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBatchSyncItemEntry = [10]string{
-	0: "item_id",
-	1: "author_id",
-	2: "title",
-	3: "url",
-	4: "topic",
-	5: "tags",
-	6: "text",
-	7: "published_at",
-	8: "public",
-	9: "revision",
+var jsonFieldsNameOfBatchSyncItemEntry = [15]string{
+	0:  "item_id",
+	1:  "author_id",
+	2:  "title",
+	3:  "url",
+	4:  "topic",
+	5:  "tags",
+	6:  "text",
+	7:  "published_at",
+	8:  "expires_at",
+	9:  "status",
+	10: "restrictions",
+	11: "audiences",
+	12: "languages",
+	13: "ranking_weight",
+	14: "revision",
 }
 
 // Decode decodes BatchSyncItemEntry from json.
@@ -580,31 +631,104 @@ func (s *BatchSyncItemEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"text\"")
 			}
 		case "published_at":
-			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.PublishedAt = v
-				if err != nil {
+				s.PublishedAt.Reset()
+				if err := s.PublishedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"published_at\"")
 			}
-		case "public":
-			requiredBitSet[1] |= 1 << 0
+		case "expires_at":
 			if err := func() error {
-				v, err := d.Bool()
-				s.Public = bool(v)
-				if err != nil {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public\"")
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "status":
+			if err := func() error {
+				s.Status.Reset()
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "restrictions":
+			if err := func() error {
+				s.Restrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Restrictions = append(s.Restrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"restrictions\"")
+			}
+		case "audiences":
+			if err := func() error {
+				s.Audiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Audiences = append(s.Audiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"audiences\"")
+			}
+		case "languages":
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
+			}
+		case "ranking_weight":
+			if err := func() error {
+				s.RankingWeight.Reset()
+				if err := s.RankingWeight.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ranking_weight\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -625,8 +749,8 @@ func (s *BatchSyncItemEntry) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10000001,
-		0b00000011,
+		0b00000001,
+		0b01000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1687,8 +1811,16 @@ func (s *DashboardSummary) encodeFields(e *jx.Encoder) {
 		e.Int64(s.Items)
 	}
 	{
-		e.FieldStart("public_items")
-		e.Int64(s.PublicItems)
+		e.FieldStart("listed_items")
+		e.Int64(s.ListedItems)
+	}
+	{
+		e.FieldStart("unlisted_items")
+		e.Int64(s.UnlistedItems)
+	}
+	{
+		e.FieldStart("withdrawn_items")
+		e.Int64(s.WithdrawnItems)
 	}
 	{
 		e.FieldStart("metrics")
@@ -1696,11 +1828,13 @@ func (s *DashboardSummary) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDashboardSummary = [4]string{
+var jsonFieldsNameOfDashboardSummary = [6]string{
 	0: "datasets",
 	1: "items",
-	2: "public_items",
-	3: "metrics",
+	2: "listed_items",
+	3: "unlisted_items",
+	4: "withdrawn_items",
+	5: "metrics",
 }
 
 // Decode decodes DashboardSummary from json.
@@ -1736,20 +1870,44 @@ func (s *DashboardSummary) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
-		case "public_items":
+		case "listed_items":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
-				s.PublicItems = int64(v)
+				s.ListedItems = int64(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public_items\"")
+				return errors.Wrap(err, "decode field \"listed_items\"")
+			}
+		case "unlisted_items":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int64()
+				s.UnlistedItems = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unlisted_items\"")
+			}
+		case "withdrawn_items":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int64()
+				s.WithdrawnItems = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"withdrawn_items\"")
 			}
 		case "metrics":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Metrics.Decode(d); err != nil {
 					return err
@@ -1768,7 +1926,7 @@ func (s *DashboardSummary) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2679,8 +2837,16 @@ func (s *DatasetStatus) encodeFields(e *jx.Encoder) {
 		e.Int64(s.Items)
 	}
 	{
-		e.FieldStart("public_items")
-		e.Int64(s.PublicItems)
+		e.FieldStart("listed_items")
+		e.Int64(s.ListedItems)
+	}
+	{
+		e.FieldStart("unlisted_items")
+		e.Int64(s.UnlistedItems)
+	}
+	{
+		e.FieldStart("withdrawn_items")
+		e.Int64(s.WithdrawnItems)
 	}
 	{
 		e.FieldStart("latest_item_at")
@@ -2708,17 +2874,19 @@ func (s *DatasetStatus) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatasetStatus = [10]string{
-	0: "id",
-	1: "name",
-	2: "revision",
-	3: "items",
-	4: "public_items",
-	5: "latest_item_at",
-	6: "personalization_status",
-	7: "last_trained_at",
-	8: "metrics",
-	9: "top_trending",
+var jsonFieldsNameOfDatasetStatus = [12]string{
+	0:  "id",
+	1:  "name",
+	2:  "revision",
+	3:  "items",
+	4:  "listed_items",
+	5:  "unlisted_items",
+	6:  "withdrawn_items",
+	7:  "latest_item_at",
+	8:  "personalization_status",
+	9:  "last_trained_at",
+	10: "metrics",
+	11: "top_trending",
 }
 
 // Decode decodes DatasetStatus from json.
@@ -2778,20 +2946,44 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
-		case "public_items":
+		case "listed_items":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int64()
-				s.PublicItems = int64(v)
+				s.ListedItems = int64(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public_items\"")
+				return errors.Wrap(err, "decode field \"listed_items\"")
+			}
+		case "unlisted_items":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int64()
+				s.UnlistedItems = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unlisted_items\"")
+			}
+		case "withdrawn_items":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int64()
+				s.WithdrawnItems = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"withdrawn_items\"")
 			}
 		case "latest_item_at":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.LatestItemAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -2801,7 +2993,7 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_item_at\"")
 			}
 		case "personalization_status":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.PersonalizationStatus.Decode(d); err != nil {
 					return err
@@ -2811,7 +3003,7 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"personalization_status\"")
 			}
 		case "last_trained_at":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.LastTrainedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -2821,7 +3013,7 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"last_trained_at\"")
 			}
 		case "metrics":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Metrics.Decode(d); err != nil {
 					return err
@@ -2831,7 +3023,7 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"metrics\"")
 			}
 		case "top_trending":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.TopTrending = make([]TrendingItem, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -2859,7 +3051,7 @@ func (s *DatasetStatus) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -4164,9 +4356,45 @@ func (s *FeedRequest) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.AllowedRestrictions != nil {
+			e.FieldStart("allowed_restrictions")
+			e.ArrStart()
+			for _, elem := range s.AllowedRestrictions {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.AllowedAudiences != nil {
+			e.FieldStart("allowed_audiences")
+			e.ArrStart()
+			for _, elem := range s.AllowedAudiences {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Languages != nil {
+			e.FieldStart("languages")
+			e.ArrStart()
+			for _, elem := range s.Languages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.ExcludeUndeterminedLanguage.Set {
+			e.FieldStart("exclude_undetermined_language")
+			s.ExcludeUndeterminedLanguage.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfFeedRequest = [17]string{
+var jsonFieldsNameOfFeedRequest = [21]string{
 	0:  "user_id",
 	1:  "session_id",
 	2:  "scene",
@@ -4184,6 +4412,10 @@ var jsonFieldsNameOfFeedRequest = [17]string{
 	14: "following_author_ids",
 	15: "following",
 	16: "blocked_author_ids",
+	17: "allowed_restrictions",
+	18: "allowed_audiences",
+	19: "languages",
+	20: "exclude_undetermined_language",
 }
 
 // Decode decodes FeedRequest from json.
@@ -4434,6 +4666,73 @@ func (s *FeedRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"blocked_author_ids\"")
+			}
+		case "allowed_restrictions":
+			if err := func() error {
+				s.AllowedRestrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedRestrictions = append(s.AllowedRestrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_restrictions\"")
+			}
+		case "allowed_audiences":
+			if err := func() error {
+				s.AllowedAudiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedAudiences = append(s.AllowedAudiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_audiences\"")
+			}
+		case "languages":
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
+			}
+		case "exclude_undetermined_language":
+			if err := func() error {
+				s.ExcludeUndeterminedLanguage.Reset()
+				if err := s.ExcludeUndeterminedLanguage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exclude_undetermined_language\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -5119,8 +5418,42 @@ func (s *Item) encodeFields(e *jx.Encoder) {
 		json.EncodeDateTime(e, s.PublishedAt)
 	}
 	{
-		e.FieldStart("public")
-		e.Bool(s.Public)
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("restrictions")
+		e.ArrStart()
+		for _, elem := range s.Restrictions {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("audiences")
+		e.ArrStart()
+		for _, elem := range s.Audiences {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("languages")
+		e.ArrStart()
+		for _, elem := range s.Languages {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("ranking_weight")
+		e.Float64(s.RankingWeight)
 	}
 	{
 		e.FieldStart("revision")
@@ -5136,7 +5469,7 @@ func (s *Item) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfItem = [11]string{
+var jsonFieldsNameOfItem = [16]string{
 	0:  "item_id",
 	1:  "author_id",
 	2:  "title",
@@ -5144,10 +5477,15 @@ var jsonFieldsNameOfItem = [11]string{
 	4:  "topic",
 	5:  "tags",
 	6:  "published_at",
-	7:  "public",
-	8:  "revision",
-	9:  "created_at",
-	10: "updated_at",
+	7:  "expires_at",
+	8:  "status",
+	9:  "restrictions",
+	10: "audiences",
+	11: "languages",
+	12: "ranking_weight",
+	13: "revision",
+	14: "created_at",
+	15: "updated_at",
 }
 
 // Decode decodes Item from json.
@@ -5251,20 +5589,100 @@ func (s *Item) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"published_at\"")
 			}
-		case "public":
-			requiredBitSet[0] |= 1 << 7
+		case "expires_at":
 			if err := func() error {
-				v, err := d.Bool()
-				s.Public = bool(v)
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "status":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "restrictions":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				s.Restrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Restrictions = append(s.Restrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"restrictions\"")
+			}
+		case "audiences":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				s.Audiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Audiences = append(s.Audiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"audiences\"")
+			}
+		case "languages":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
+			}
+		case "ranking_weight":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := d.Float64()
+				s.RankingWeight = float64(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public\"")
+				return errors.Wrap(err, "decode field \"ranking_weight\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -5276,7 +5694,7 @@ func (s *Item) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -5288,7 +5706,7 @@ func (s *Item) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -5309,8 +5727,8 @@ func (s *Item) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
+		0b01111111,
 		0b11111111,
-		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5527,9 +5945,43 @@ func (s *ItemQuery) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Public.Set {
-			e.FieldStart("public")
-			s.Public.Encode(e)
+		if s.Statuses != nil {
+			e.FieldStart("statuses")
+			e.ArrStart()
+			for _, elem := range s.Statuses {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Restrictions != nil {
+			e.FieldStart("restrictions")
+			e.ArrStart()
+			for _, elem := range s.Restrictions {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Audiences != nil {
+			e.FieldStart("audiences")
+			e.ArrStart()
+			for _, elem := range s.Audiences {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Languages != nil {
+			e.FieldStart("languages")
+			e.ArrStart()
+			for _, elem := range s.Languages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -5542,6 +5994,12 @@ func (s *ItemQuery) encodeFields(e *jx.Encoder) {
 		if s.PublishedAt.Set {
 			e.FieldStart("published_at")
 			s.PublishedAt.Encode(e)
+		}
+	}
+	{
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e)
 		}
 	}
 	{
@@ -5568,17 +6026,21 @@ func (s *ItemQuery) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfItemQuery = [10]string{
-	0: "item_ids",
-	1: "author_ids",
-	2: "topics",
-	3: "tags",
-	4: "public",
-	5: "title_contains",
-	6: "published_at",
-	7: "created_at",
-	8: "updated_at",
-	9: "order_by",
+var jsonFieldsNameOfItemQuery = [14]string{
+	0:  "item_ids",
+	1:  "author_ids",
+	2:  "topics",
+	3:  "tags",
+	4:  "statuses",
+	5:  "restrictions",
+	6:  "audiences",
+	7:  "languages",
+	8:  "title_contains",
+	9:  "published_at",
+	10: "expires_at",
+	11: "created_at",
+	12: "updated_at",
+	13: "order_by",
 }
 
 // Decode decodes ItemQuery from json.
@@ -5665,15 +6127,79 @@ func (s *ItemQuery) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"tags\"")
 			}
-		case "public":
+		case "statuses":
 			if err := func() error {
-				s.Public.Reset()
-				if err := s.Public.Decode(d); err != nil {
+				s.Statuses = make([]ItemStatus, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ItemStatus
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Statuses = append(s.Statuses, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public\"")
+				return errors.Wrap(err, "decode field \"statuses\"")
+			}
+		case "restrictions":
+			if err := func() error {
+				s.Restrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Restrictions = append(s.Restrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"restrictions\"")
+			}
+		case "audiences":
+			if err := func() error {
+				s.Audiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Audiences = append(s.Audiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"audiences\"")
+			}
+		case "languages":
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
 			}
 		case "title_contains":
 			if err := func() error {
@@ -5694,6 +6220,16 @@ func (s *ItemQuery) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"published_at\"")
+			}
+		case "expires_at":
+			if err := func() error {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
 			}
 		case "created_at":
 			if err := func() error {
@@ -6360,6 +6896,48 @@ func (s *ItemStats) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ItemStats) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ItemStatus as json.
+func (s ItemStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ItemStatus from json.
+func (s *ItemStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ItemStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ItemStatus(v) {
+	case ItemStatusListed:
+		*s = ItemStatusListed
+	case ItemStatusUnlisted:
+		*s = ItemStatusUnlisted
+	case ItemStatusWithdrawn:
+		*s = ItemStatusWithdrawn
+	default:
+		*s = ItemStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ItemStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ItemStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -7237,6 +7815,90 @@ func (s *OptInt64) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ItemStatus as json.
+func (o OptItemStatus) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ItemStatus from json.
+func (o *OptItemStatus) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptItemStatus to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptItemStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptItemStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes time.Time as json.
+func (o OptNilDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	format(e, o.Value)
+}
+
+// Decode decodes time.Time from json.
+func (o *OptNilDateTime) Decode(d *jx.Decoder, format func(*jx.Decoder) (time.Time, error)) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilDateTime to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v time.Time
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	v, err := format(d)
+	if err != nil {
+		return err
+	}
+	o.Value = v
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilDateTime) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e, json.EncodeDateTime)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilDateTime) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d, json.DecodeDateTime)
+}
+
 // Encode encodes EnablementFailureReason as json.
 func (o OptNilEnablementFailureReason) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -7815,17 +8477,57 @@ func (s *RankRequest) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.AllowedRestrictions != nil {
+			e.FieldStart("allowed_restrictions")
+			e.ArrStart()
+			for _, elem := range s.AllowedRestrictions {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.AllowedAudiences != nil {
+			e.FieldStart("allowed_audiences")
+			e.ArrStart()
+			for _, elem := range s.AllowedAudiences {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Languages != nil {
+			e.FieldStart("languages")
+			e.ArrStart()
+			for _, elem := range s.Languages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.ExcludeUndeterminedLanguage.Set {
+			e.FieldStart("exclude_undetermined_language")
+			s.ExcludeUndeterminedLanguage.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfRankRequest = [8]string{
-	0: "user_id",
-	1: "item_ids",
-	2: "limit",
-	3: "session_id",
-	4: "context_item_id",
-	5: "following_author_ids",
-	6: "following",
-	7: "blocked_author_ids",
+var jsonFieldsNameOfRankRequest = [12]string{
+	0:  "user_id",
+	1:  "item_ids",
+	2:  "limit",
+	3:  "session_id",
+	4:  "context_item_id",
+	5:  "following_author_ids",
+	6:  "following",
+	7:  "blocked_author_ids",
+	8:  "allowed_restrictions",
+	9:  "allowed_audiences",
+	10: "languages",
+	11: "exclude_undetermined_language",
 }
 
 // Decode decodes RankRequest from json.
@@ -7833,7 +8535,8 @@ func (s *RankRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode RankRequest to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -7947,6 +8650,73 @@ func (s *RankRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"blocked_author_ids\"")
 			}
+		case "allowed_restrictions":
+			if err := func() error {
+				s.AllowedRestrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedRestrictions = append(s.AllowedRestrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_restrictions\"")
+			}
+		case "allowed_audiences":
+			if err := func() error {
+				s.AllowedAudiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedAudiences = append(s.AllowedAudiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_audiences\"")
+			}
+		case "languages":
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
+			}
+		case "exclude_undetermined_language":
+			if err := func() error {
+				s.ExcludeUndeterminedLanguage.Reset()
+				if err := s.ExcludeUndeterminedLanguage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exclude_undetermined_language\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -7956,8 +8726,9 @@ func (s *RankRequest) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00000011,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -8446,14 +9217,25 @@ func (s *SetUserPreferencesRequest) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.PreferredLanguages != nil {
+			e.FieldStart("preferred_languages")
+			e.ArrStart()
+			for _, elem := range s.PreferredLanguages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSetUserPreferencesRequest = [5]string{
+var jsonFieldsNameOfSetUserPreferencesRequest = [6]string{
 	0: "preferred_topics",
 	1: "preferred_tags",
 	2: "blocked_topics",
 	3: "blocked_tags",
 	4: "blocked_authors",
+	5: "preferred_languages",
 }
 
 // Decode decodes SetUserPreferencesRequest from json.
@@ -8558,6 +9340,25 @@ func (s *SetUserPreferencesRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"blocked_authors\"")
+			}
+		case "preferred_languages":
+			if err := func() error {
+				s.PreferredLanguages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.PreferredLanguages = append(s.PreferredLanguages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"preferred_languages\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -9647,12 +10448,58 @@ func (s *SyncItemRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		e.FieldStart("published_at")
-		json.EncodeDateTime(e, s.PublishedAt)
+		if s.PublishedAt.Set {
+			e.FieldStart("published_at")
+			s.PublishedAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 	{
-		e.FieldStart("public")
-		e.Bool(s.Public)
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.Status.Set {
+			e.FieldStart("status")
+			s.Status.Encode(e)
+		}
+	}
+	{
+		if s.Restrictions != nil {
+			e.FieldStart("restrictions")
+			e.ArrStart()
+			for _, elem := range s.Restrictions {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Audiences != nil {
+			e.FieldStart("audiences")
+			e.ArrStart()
+			for _, elem := range s.Audiences {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Languages != nil {
+			e.FieldStart("languages")
+			e.ArrStart()
+			for _, elem := range s.Languages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.RankingWeight.Set {
+			e.FieldStart("ranking_weight")
+			s.RankingWeight.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("revision")
@@ -9660,16 +10507,21 @@ func (s *SyncItemRequest) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSyncItemRequest = [9]string{
-	0: "author_id",
-	1: "title",
-	2: "url",
-	3: "topic",
-	4: "tags",
-	5: "text",
-	6: "published_at",
-	7: "public",
-	8: "revision",
+var jsonFieldsNameOfSyncItemRequest = [14]string{
+	0:  "author_id",
+	1:  "title",
+	2:  "url",
+	3:  "topic",
+	4:  "tags",
+	5:  "text",
+	6:  "published_at",
+	7:  "expires_at",
+	8:  "status",
+	9:  "restrictions",
+	10: "audiences",
+	11: "languages",
+	12: "ranking_weight",
+	13: "revision",
 }
 
 // Decode decodes SyncItemRequest from json.
@@ -9751,31 +10603,104 @@ func (s *SyncItemRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"text\"")
 			}
 		case "published_at":
-			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.PublishedAt = v
-				if err != nil {
+				s.PublishedAt.Reset()
+				if err := s.PublishedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"published_at\"")
 			}
-		case "public":
-			requiredBitSet[0] |= 1 << 7
+		case "expires_at":
 			if err := func() error {
-				v, err := d.Bool()
-				s.Public = bool(v)
-				if err != nil {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"public\"")
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "status":
+			if err := func() error {
+				s.Status.Reset()
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "restrictions":
+			if err := func() error {
+				s.Restrictions = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Restrictions = append(s.Restrictions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"restrictions\"")
+			}
+		case "audiences":
+			if err := func() error {
+				s.Audiences = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Audiences = append(s.Audiences, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"audiences\"")
+			}
+		case "languages":
+			if err := func() error {
+				s.Languages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Languages = append(s.Languages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"languages\"")
+			}
+		case "ranking_weight":
+			if err := func() error {
+				s.RankingWeight.Reset()
+				if err := s.RankingWeight.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ranking_weight\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.Revision = int64(v)
@@ -9796,8 +10721,8 @@ func (s *SyncItemRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11000000,
-		0b00000001,
+		0b00000000,
+		0b00100000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -11963,18 +12888,29 @@ func (s *UserPreferences) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.PreferredLanguages != nil {
+			e.FieldStart("preferred_languages")
+			e.ArrStart()
+			for _, elem := range s.PreferredLanguages {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		e.FieldStart("updated_at")
 		s.UpdatedAt.Encode(e, json.EncodeDateTime)
 	}
 }
 
-var jsonFieldsNameOfUserPreferences = [6]string{
+var jsonFieldsNameOfUserPreferences = [7]string{
 	0: "preferred_topics",
 	1: "preferred_tags",
 	2: "blocked_topics",
 	3: "blocked_tags",
 	4: "blocked_authors",
-	5: "updated_at",
+	5: "preferred_languages",
+	6: "updated_at",
 }
 
 // Decode decodes UserPreferences from json.
@@ -12085,8 +13021,27 @@ func (s *UserPreferences) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"blocked_authors\"")
 			}
+		case "preferred_languages":
+			if err := func() error {
+				s.PreferredLanguages = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.PreferredLanguages = append(s.PreferredLanguages, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"preferred_languages\"")
+			}
 		case "updated_at":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -12105,7 +13060,7 @@ func (s *UserPreferences) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00101111,
+		0b01001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -102,9 +102,12 @@ func (UnimplementedHandler) DeleteEnablement(ctx context.Context) (r *DeleteEnab
 
 // DeleteItem implements delete-item operation.
 //
-// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
-// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
-// `public: false` instead when you want to keep draft or withdrawn revision history.
+// Permanently deletes an item from the dataset catalog, similarity index, and serving pool while
+// retaining a monotonic revision tombstone to block stale out-of-order replays. Idempotent: deleting
+// an absent item succeeds with `204 No Content`. Optional `revision` enforces a monotonic source
+// high-watermark (`revision >= current_revision`, failing with `409 RECOMMENDATION_REVISION_CONFLICT`
+// if a higher revision already exists). Use `sync-item` with `status: "withdrawn"` instead when you
+// want to keep item records or analytics queryable.
 //
 // DELETE /api/v1/datasets/{datasetId}/items/{itemId}
 func (UnimplementedHandler) DeleteItem(ctx context.Context, params DeleteItemParams) error {
@@ -164,7 +167,7 @@ func (UnimplementedHandler) GetEnablement(ctx context.Context) (r *Enablement, _
 
 // GetItem implements get-item operation.
 //
-// Returns the current state for a single item, including non-public items.
+// Returns the current state for a single item, including unlisted and withdrawn items.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}
 func (UnimplementedHandler) GetItem(ctx context.Context, params GetItemParams) (r *Item, _ error) {
@@ -174,8 +177,8 @@ func (UnimplementedHandler) GetItem(ctx context.Context, params GetItemParams) (
 // GetItemStats implements get-item-stats operation.
 //
 // Returns engagement metrics for a single item over the requested window together with its rolling
-// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
-// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+// 24-hour reader counts and growth velocity. Succeeds for unlisted and withdrawn items and returns
+// `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
 func (UnimplementedHandler) GetItemStats(ctx context.Context, params GetItemStatsParams) (r *ItemStats, _ error) {
@@ -184,10 +187,13 @@ func (UnimplementedHandler) GetItemStats(ctx context.Context, params GetItemStat
 
 // GetTrending implements get-trending operation.
 //
-// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
-// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
-// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+// Returns the listed site-wide (or topic/tag/language-scoped) leaderboard for the dataset without
+// requiring a user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth
+// velocity relative to the prior 24-hour window). Unlisted, withdrawn, future-dated, expired, and
+// unauthorized restricted or audience-scoped items are strictly excluded. Items with
+// `ranking_weight < 1.0` are proportionally demoted in ordering while displaying true reader counts;
+// weights above `1.0` are capped at `1.0` on trending leaderboards. Note: query parameters on GET
+// requests may appear in HTTP access logs.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (UnimplementedHandler) GetTrending(ctx context.Context, params GetTrendingParams) (r *TrendingList, _ error) {
@@ -237,7 +243,7 @@ func (UnimplementedHandler) ListDatasets(ctx context.Context, params ListDataset
 // ListItems implements list-items operation.
 //
 // Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
-// including non-public items.
+// including unlisted and withdrawn items.
 //
 // GET /api/v1/datasets/{datasetId}/items
 func (UnimplementedHandler) ListItems(ctx context.Context, params ListItemsParams) (r *ItemList, _ error) {
@@ -246,10 +252,12 @@ func (UnimplementedHandler) ListItems(ctx context.Context, params ListItemsParam
 
 // ListSimilarItems implements list-similar-items operation.
 //
-// Returns stateless, cacheable similar public items for a seed item without requiring a user or
-// session. Strictly excludes non-public and future-dated items. Returns
-// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+// Returns stateless, cacheable similar listed items for a seed item without requiring a user or
+// session. Excludes unlisted, withdrawn, future-dated, expired, and unauthorized restricted or
+// audience-scoped candidates. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not
+// exist, is withdrawn, is expired, or fails `allowed_restrictions`/`allowed_audiences` checks. Note:
+// query parameters on GET requests may appear in HTTP access logs. For user-personalized,
+// session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 func (UnimplementedHandler) ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (r *SimilarItemList, _ error) {
@@ -334,8 +342,9 @@ func (UnimplementedHandler) QueryItems(ctx context.Context, req *ItemQuery, para
 //
 // Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 // personalizing search results, following timelines, or curated collections). Does not require a
-// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
-// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+// session and does not mutate main-feed pagination deduplication. Both `listed` and `unlisted` items
+// are eligible. Withdrawn, future-dated, expired, blocked-author, or unauthorized restricted /
+// audience-scoped items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
 // with `score: 0` and `revision: 0` rather than failing the request.
 //
 // POST /api/v1/datasets/{datasetId}/rank
@@ -398,9 +407,11 @@ func (UnimplementedHandler) SetUserPreferences(ctx context.Context, req *SetUser
 
 // SyncItem implements sync-item operation.
 //
-// Upserts an item. Replaying the same revision with identical fields is idempotent. Sending a stale
-// revision or differing content for the same revision fails with `RECOMMENDATION_REVISION_CONFLICT`.
-// Set `public` to `false` with a higher revision to withdraw.
+// Upserts an item projection. Replaying the same revision with identical fields is idempotent. Sending
+// a stale revision or differing content for the same revision fails with
+// `RECOMMENDATION_REVISION_CONFLICT`. Use `status` (`listed`, `unlisted`, or `withdrawn`; defaults to
+// `listed`) to control catalog distribution. Set `status: "withdrawn"` with a higher revision to
+// withdraw while preserving revision history (omitting `published_at` is allowed when withdrawing).
 //
 // PUT /api/v1/datasets/{datasetId}/items/{itemId}
 func (UnimplementedHandler) SyncItem(ctx context.Context, req *SyncItemRequest, params SyncItemParams) error {

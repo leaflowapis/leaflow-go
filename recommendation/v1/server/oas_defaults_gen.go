@@ -8,4 +8,16 @@ func (s *FeedRequest) setDefaults() {
 		val := FeedOrder("recommended")
 		s.Order.SetTo(val)
 	}
+	{
+		val := bool(false)
+		s.ExcludeUndeterminedLanguage.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *RankRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.ExcludeUndeterminedLanguage.SetTo(val)
+	}
 }

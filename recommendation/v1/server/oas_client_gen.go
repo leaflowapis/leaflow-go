@@ -94,9 +94,12 @@ type Invoker interface {
 	DeleteEnablement(ctx context.Context) (*DeleteEnablementResponse, error)
 	// DeleteItem invokes delete-item operation.
 	//
-	// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
-	// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
-	// `public: false` instead when you want to keep draft or withdrawn revision history.
+	// Permanently deletes an item from the dataset catalog, similarity index, and serving pool while
+	// retaining a monotonic revision tombstone to block stale out-of-order replays. Idempotent: deleting
+	// an absent item succeeds with `204 No Content`. Optional `revision` enforces a monotonic source
+	// high-watermark (`revision >= current_revision`, failing with `409 RECOMMENDATION_REVISION_CONFLICT`
+	// if a higher revision already exists). Use `sync-item` with `status: "withdrawn"` instead when you
+	// want to keep item records or analytics queryable.
 	//
 	// DELETE /api/v1/datasets/{datasetId}/items/{itemId}
 	DeleteItem(ctx context.Context, params DeleteItemParams) error
@@ -138,24 +141,27 @@ type Invoker interface {
 	GetEnablement(ctx context.Context) (*Enablement, error)
 	// GetItem invokes get-item operation.
 	//
-	// Returns the current state for a single item, including non-public items.
+	// Returns the current state for a single item, including unlisted and withdrawn items.
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}
 	GetItem(ctx context.Context, params GetItemParams) (*Item, error)
 	// GetItemStats invokes get-item-stats operation.
 	//
 	// Returns engagement metrics for a single item over the requested window together with its rolling
-	// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
-	// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+	// 24-hour reader counts and growth velocity. Succeeds for unlisted and withdrawn items and returns
+	// `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
 	GetItemStats(ctx context.Context, params GetItemStatsParams) (*ItemStats, error)
 	// GetTrending invokes get-trending operation.
 	//
-	// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-	// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
-	// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
-	// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+	// Returns the listed site-wide (or topic/tag/language-scoped) leaderboard for the dataset without
+	// requiring a user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth
+	// velocity relative to the prior 24-hour window). Unlisted, withdrawn, future-dated, expired, and
+	// unauthorized restricted or audience-scoped items are strictly excluded. Items with
+	// `ranking_weight < 1.0` are proportionally demoted in ordering while displaying true reader counts;
+	// weights above `1.0` are capped at `1.0` on trending leaderboards. Note: query parameters on GET
+	// requests may appear in HTTP access logs.
 	//
 	// GET /api/v1/datasets/{datasetId}/trending
 	GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error)
@@ -190,16 +196,18 @@ type Invoker interface {
 	// ListItems invokes list-items operation.
 	//
 	// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
-	// including non-public items.
+	// including unlisted and withdrawn items.
 	//
 	// GET /api/v1/datasets/{datasetId}/items
 	ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error)
 	// ListSimilarItems invokes list-similar-items operation.
 	//
-	// Returns stateless, cacheable similar public items for a seed item without requiring a user or
-	// session. Strictly excludes non-public and future-dated items. Returns
-	// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-	// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+	// Returns stateless, cacheable similar listed items for a seed item without requiring a user or
+	// session. Excludes unlisted, withdrawn, future-dated, expired, and unauthorized restricted or
+	// audience-scoped candidates. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not
+	// exist, is withdrawn, is expired, or fails `allowed_restrictions`/`allowed_audiences` checks. Note:
+	// query parameters on GET requests may appear in HTTP access logs. For user-personalized,
+	// session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 	//
 	// GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 	ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error)
@@ -260,8 +268,9 @@ type Invoker interface {
 	//
 	// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 	// personalizing search results, following timelines, or curated collections). Does not require a
-	// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
-	// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+	// session and does not mutate main-feed pagination deduplication. Both `listed` and `unlisted` items
+	// are eligible. Withdrawn, future-dated, expired, blocked-author, or unauthorized restricted /
+	// audience-scoped items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
 	// with `score: 0` and `revision: 0` rather than failing the request.
 	//
 	// POST /api/v1/datasets/{datasetId}/rank
@@ -309,9 +318,11 @@ type Invoker interface {
 	SetUserPreferences(ctx context.Context, request *SetUserPreferencesRequest, params SetUserPreferencesParams) (*UserPreferences, error)
 	// SyncItem invokes sync-item operation.
 	//
-	// Upserts an item. Replaying the same revision with identical fields is idempotent. Sending a stale
-	// revision or differing content for the same revision fails with `RECOMMENDATION_REVISION_CONFLICT`.
-	// Set `public` to `false` with a higher revision to withdraw.
+	// Upserts an item projection. Replaying the same revision with identical fields is idempotent. Sending
+	// a stale revision or differing content for the same revision fails with
+	// `RECOMMENDATION_REVISION_CONFLICT`. Use `status` (`listed`, `unlisted`, or `withdrawn`; defaults to
+	// `listed`) to control catalog distribution. Set `status: "withdrawn"` with a higher revision to
+	// withdraw while preserving revision history (omitting `published_at` is allowed when withdrawing).
 	//
 	// PUT /api/v1/datasets/{datasetId}/items/{itemId}
 	SyncItem(ctx context.Context, request *SyncItemRequest, params SyncItemParams) error
@@ -1465,9 +1476,12 @@ func (c *Client) sendDeleteEnablement(ctx context.Context) (res *DeleteEnablemen
 
 // DeleteItem invokes delete-item operation.
 //
-// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
-// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
-// `public: false` instead when you want to keep draft or withdrawn revision history.
+// Permanently deletes an item from the dataset catalog, similarity index, and serving pool while
+// retaining a monotonic revision tombstone to block stale out-of-order replays. Idempotent: deleting
+// an absent item succeeds with `204 No Content`. Optional `revision` enforces a monotonic source
+// high-watermark (`revision >= current_revision`, failing with `409 RECOMMENDATION_REVISION_CONFLICT`
+// if a higher revision already exists). Use `sync-item` with `status: "withdrawn"` instead when you
+// want to keep item records or analytics queryable.
 //
 // DELETE /api/v1/datasets/{datasetId}/items/{itemId}
 func (c *Client) DeleteItem(ctx context.Context, params DeleteItemParams) error {
@@ -1552,6 +1566,27 @@ func (c *Client) sendDeleteItem(ctx context.Context, params DeleteItemParams) (r
 		pathParts[3] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "revision" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "revision",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Revision.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "DELETE", u)
@@ -2321,7 +2356,7 @@ func (c *Client) sendGetEnablement(ctx context.Context) (res *Enablement, err er
 
 // GetItem invokes get-item operation.
 //
-// Returns the current state for a single item, including non-public items.
+// Returns the current state for a single item, including unlisted and withdrawn items.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}
 func (c *Client) GetItem(ctx context.Context, params GetItemParams) (*Item, error) {
@@ -2472,8 +2507,8 @@ func (c *Client) sendGetItem(ctx context.Context, params GetItemParams) (res *It
 // GetItemStats invokes get-item-stats operation.
 //
 // Returns engagement metrics for a single item over the requested window together with its rolling
-// 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items and
-// returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+// 24-hour reader counts and growth velocity. Succeeds for unlisted and withdrawn items and returns
+// `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/stats
 func (c *Client) GetItemStats(ctx context.Context, params GetItemStatsParams) (*ItemStats, error) {
@@ -2645,10 +2680,13 @@ func (c *Client) sendGetItemStats(ctx context.Context, params GetItemStatsParams
 
 // GetTrending invokes get-trending operation.
 //
-// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity relative
-// to the prior 24-hour window). Non-public and future-dated items are strictly excluded. When `topic`
-// or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+// Returns the listed site-wide (or topic/tag/language-scoped) leaderboard for the dataset without
+// requiring a user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth
+// velocity relative to the prior 24-hour window). Unlisted, withdrawn, future-dated, expired, and
+// unauthorized restricted or audience-scoped items are strictly excluded. Items with
+// `ranking_weight < 1.0` are proportionally demoted in ordering while displaying true reader counts;
+// weights above `1.0` are capped at `1.0` on trending leaderboards. Note: query parameters on GET
+// requests may appear in HTTP access logs.
 //
 // GET /api/v1/datasets/{datasetId}/trending
 func (c *Client) GetTrending(ctx context.Context, params GetTrendingParams) (*TrendingList, error) {
@@ -2780,6 +2818,101 @@ func (c *Client) sendGetTrending(ctx context.Context, params GetTrendingParams) 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "allowed_restrictions" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "allowed_restrictions",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.AllowedRestrictions != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.AllowedRestrictions {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "allowed_audiences" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "allowed_audiences",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.AllowedAudiences != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.AllowedAudiences {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "languages" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "languages",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.Languages != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Languages {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "exclude_undetermined_language" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "exclude_undetermined_language",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ExcludeUndeterminedLanguage.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -3499,7 +3632,7 @@ func (c *Client) sendListDatasets(ctx context.Context, params ListDatasetsParams
 // ListItems invokes list-items operation.
 //
 // Lists items in the dataset, ordered by `published_at` descending then `item_id` descending,
-// including non-public items.
+// including unlisted and withdrawn items.
 //
 // GET /api/v1/datasets/{datasetId}/items
 func (c *Client) ListItems(ctx context.Context, params ListItemsParams) (*ItemList, error) {
@@ -3669,10 +3802,12 @@ func (c *Client) sendListItems(ctx context.Context, params ListItemsParams) (res
 
 // ListSimilarItems invokes list-similar-items operation.
 //
-// Returns stateless, cacheable similar public items for a seed item without requiring a user or
-// session. Strictly excludes non-public and future-dated items. Returns
-// `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not exist or is not public. For
-// user-personalized, session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
+// Returns stateless, cacheable similar listed items for a seed item without requiring a user or
+// session. Excludes unlisted, withdrawn, future-dated, expired, and unauthorized restricted or
+// audience-scoped candidates. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not
+// exist, is withdrawn, is expired, or fails `allowed_restrictions`/`allowed_audiences` checks. Note:
+// query parameters on GET requests may appear in HTTP access logs. For user-personalized,
+// session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
 //
 // GET /api/v1/datasets/{datasetId}/items/{itemId}/similar
 func (c *Client) ListSimilarItems(ctx context.Context, params ListSimilarItemsParams) (*SimilarItemList, error) {
@@ -3823,6 +3958,101 @@ func (c *Client) sendListSimilarItems(ctx context.Context, params ListSimilarIte
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.MinScore.Get(); ok {
 				return e.EncodeValue(conv.Float64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "allowed_restrictions" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "allowed_restrictions",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.AllowedRestrictions != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.AllowedRestrictions {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "allowed_audiences" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "allowed_audiences",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.AllowedAudiences != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.AllowedAudiences {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "languages" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "languages",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.Languages != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Languages {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "exclude_undetermined_language" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "exclude_undetermined_language",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ExcludeUndeterminedLanguage.Get(); ok {
+				return e.EncodeValue(conv.BoolToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -5210,8 +5440,9 @@ func (c *Client) sendQueryItems(ctx context.Context, request *ItemQuery, params 
 //
 // Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
 // personalizing search results, following timelines, or curated collections). Does not require a
-// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
-// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+// session and does not mutate main-feed pagination deduplication. Both `listed` and `unlisted` items
+// are eligible. Withdrawn, future-dated, expired, blocked-author, or unauthorized restricted /
+// audience-scoped items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
 // with `score: 0` and `revision: 0` rather than failing the request.
 //
 // POST /api/v1/datasets/{datasetId}/rank
@@ -5987,9 +6218,11 @@ func (c *Client) sendSetUserPreferences(ctx context.Context, request *SetUserPre
 
 // SyncItem invokes sync-item operation.
 //
-// Upserts an item. Replaying the same revision with identical fields is idempotent. Sending a stale
-// revision or differing content for the same revision fails with `RECOMMENDATION_REVISION_CONFLICT`.
-// Set `public` to `false` with a higher revision to withdraw.
+// Upserts an item projection. Replaying the same revision with identical fields is idempotent. Sending
+// a stale revision or differing content for the same revision fails with
+// `RECOMMENDATION_REVISION_CONFLICT`. Use `status` (`listed`, `unlisted`, or `withdrawn`; defaults to
+// `listed`) to control catalog distribution. Set `status: "withdrawn"` with a higher revision to
+// withdraw while preserving revision history (omitting `published_at` is allowed when withdrawing).
 //
 // PUT /api/v1/datasets/{datasetId}/items/{itemId}
 func (c *Client) SyncItem(ctx context.Context, request *SyncItemRequest, params SyncItemParams) error {

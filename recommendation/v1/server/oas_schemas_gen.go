@@ -130,10 +130,23 @@ type BatchSyncItemEntry struct {
 	Tags  []string  `json:"tags"`
 	// Optional bounded text summary retained solely for semantic indexing, model training, and
 	// recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
-	Text        OptString `json:"text"`
-	PublishedAt time.Time `json:"published_at"`
-	Public      bool      `json:"public"`
-	Revision    int64     `json:"revision"`
+	Text OptString `json:"text"`
+	// Required when `status` is `listed` or `unlisted`; optional when `status` is `withdrawn`.
+	PublishedAt OptDateTime `json:"published_at"`
+	// Optional UTC expiration timestamp strictly after `published_at`. Omit or pass null for no
+	// expiration.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+	// Distribution status. Defaults to `listed` when omitted.
+	Status OptItemStatus `json:"status"`
+	// Optional fail-closed AND gate labels (`^[a-z0-9][a-z0-9._:/-]{0,63}$`).
+	Restrictions []string `json:"restrictions"`
+	// Optional fail-closed OR audience scopes (`^[a-z0-9][a-z0-9._:/-]{0,63}$`).
+	Audiences []string `json:"audiences"`
+	// Optional BCP-47 language codes. Empty means language-agnostic.
+	Languages []string `json:"languages"`
+	// Optional post-scoring ranking multiplier in `[0.1, 3.0]`. Defaults to `1.0`.
+	RankingWeight OptFloat64 `json:"ranking_weight"`
+	Revision      int64      `json:"revision"`
 }
 
 // GetItemID returns the value of ItemID.
@@ -172,13 +185,38 @@ func (s *BatchSyncItemEntry) GetText() OptString {
 }
 
 // GetPublishedAt returns the value of PublishedAt.
-func (s *BatchSyncItemEntry) GetPublishedAt() time.Time {
+func (s *BatchSyncItemEntry) GetPublishedAt() OptDateTime {
 	return s.PublishedAt
 }
 
-// GetPublic returns the value of Public.
-func (s *BatchSyncItemEntry) GetPublic() bool {
-	return s.Public
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *BatchSyncItemEntry) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// GetStatus returns the value of Status.
+func (s *BatchSyncItemEntry) GetStatus() OptItemStatus {
+	return s.Status
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *BatchSyncItemEntry) GetRestrictions() []string {
+	return s.Restrictions
+}
+
+// GetAudiences returns the value of Audiences.
+func (s *BatchSyncItemEntry) GetAudiences() []string {
+	return s.Audiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *BatchSyncItemEntry) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetRankingWeight returns the value of RankingWeight.
+func (s *BatchSyncItemEntry) GetRankingWeight() OptFloat64 {
+	return s.RankingWeight
 }
 
 // GetRevision returns the value of Revision.
@@ -222,13 +260,38 @@ func (s *BatchSyncItemEntry) SetText(val OptString) {
 }
 
 // SetPublishedAt sets the value of PublishedAt.
-func (s *BatchSyncItemEntry) SetPublishedAt(val time.Time) {
+func (s *BatchSyncItemEntry) SetPublishedAt(val OptDateTime) {
 	s.PublishedAt = val
 }
 
-// SetPublic sets the value of Public.
-func (s *BatchSyncItemEntry) SetPublic(val bool) {
-	s.Public = val
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *BatchSyncItemEntry) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *BatchSyncItemEntry) SetStatus(val OptItemStatus) {
+	s.Status = val
+}
+
+// SetRestrictions sets the value of Restrictions.
+func (s *BatchSyncItemEntry) SetRestrictions(val []string) {
+	s.Restrictions = val
+}
+
+// SetAudiences sets the value of Audiences.
+func (s *BatchSyncItemEntry) SetAudiences(val []string) {
+	s.Audiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *BatchSyncItemEntry) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetRankingWeight sets the value of RankingWeight.
+func (s *BatchSyncItemEntry) SetRankingWeight(val OptFloat64) {
+	s.RankingWeight = val
 }
 
 // SetRevision sets the value of Revision.
@@ -632,10 +695,12 @@ func (s *DashboardMetrics) SetSkipRate(val float64) {
 
 // Ref: #/components/schemas/DashboardSummary
 type DashboardSummary struct {
-	Datasets    int64            `json:"datasets"`
-	Items       int64            `json:"items"`
-	PublicItems int64            `json:"public_items"`
-	Metrics     DashboardMetrics `json:"metrics"`
+	Datasets       int64            `json:"datasets"`
+	Items          int64            `json:"items"`
+	ListedItems    int64            `json:"listed_items"`
+	UnlistedItems  int64            `json:"unlisted_items"`
+	WithdrawnItems int64            `json:"withdrawn_items"`
+	Metrics        DashboardMetrics `json:"metrics"`
 }
 
 // GetDatasets returns the value of Datasets.
@@ -648,9 +713,19 @@ func (s *DashboardSummary) GetItems() int64 {
 	return s.Items
 }
 
-// GetPublicItems returns the value of PublicItems.
-func (s *DashboardSummary) GetPublicItems() int64 {
-	return s.PublicItems
+// GetListedItems returns the value of ListedItems.
+func (s *DashboardSummary) GetListedItems() int64 {
+	return s.ListedItems
+}
+
+// GetUnlistedItems returns the value of UnlistedItems.
+func (s *DashboardSummary) GetUnlistedItems() int64 {
+	return s.UnlistedItems
+}
+
+// GetWithdrawnItems returns the value of WithdrawnItems.
+func (s *DashboardSummary) GetWithdrawnItems() int64 {
+	return s.WithdrawnItems
 }
 
 // GetMetrics returns the value of Metrics.
@@ -668,9 +743,19 @@ func (s *DashboardSummary) SetItems(val int64) {
 	s.Items = val
 }
 
-// SetPublicItems sets the value of PublicItems.
-func (s *DashboardSummary) SetPublicItems(val int64) {
-	s.PublicItems = val
+// SetListedItems sets the value of ListedItems.
+func (s *DashboardSummary) SetListedItems(val int64) {
+	s.ListedItems = val
+}
+
+// SetUnlistedItems sets the value of UnlistedItems.
+func (s *DashboardSummary) SetUnlistedItems(val int64) {
+	s.UnlistedItems = val
+}
+
+// SetWithdrawnItems sets the value of WithdrawnItems.
+func (s *DashboardSummary) SetWithdrawnItems(val int64) {
+	s.WithdrawnItems = val
 }
 
 // SetMetrics sets the value of Metrics.
@@ -1155,7 +1240,9 @@ type DatasetStatus struct {
 	Name                  string                `json:"name"`
 	Revision              int64                 `json:"revision"`
 	Items                 int64                 `json:"items"`
-	PublicItems           int64                 `json:"public_items"`
+	ListedItems           int64                 `json:"listed_items"`
+	UnlistedItems         int64                 `json:"unlisted_items"`
+	WithdrawnItems        int64                 `json:"withdrawn_items"`
 	LatestItemAt          NilDateTime           `json:"latest_item_at"`
 	PersonalizationStatus PersonalizationStatus `json:"personalization_status"`
 	LastTrainedAt         NilDateTime           `json:"last_trained_at"`
@@ -1183,9 +1270,19 @@ func (s *DatasetStatus) GetItems() int64 {
 	return s.Items
 }
 
-// GetPublicItems returns the value of PublicItems.
-func (s *DatasetStatus) GetPublicItems() int64 {
-	return s.PublicItems
+// GetListedItems returns the value of ListedItems.
+func (s *DatasetStatus) GetListedItems() int64 {
+	return s.ListedItems
+}
+
+// GetUnlistedItems returns the value of UnlistedItems.
+func (s *DatasetStatus) GetUnlistedItems() int64 {
+	return s.UnlistedItems
+}
+
+// GetWithdrawnItems returns the value of WithdrawnItems.
+func (s *DatasetStatus) GetWithdrawnItems() int64 {
+	return s.WithdrawnItems
 }
 
 // GetLatestItemAt returns the value of LatestItemAt.
@@ -1233,9 +1330,19 @@ func (s *DatasetStatus) SetItems(val int64) {
 	s.Items = val
 }
 
-// SetPublicItems sets the value of PublicItems.
-func (s *DatasetStatus) SetPublicItems(val int64) {
-	s.PublicItems = val
+// SetListedItems sets the value of ListedItems.
+func (s *DatasetStatus) SetListedItems(val int64) {
+	s.ListedItems = val
+}
+
+// SetUnlistedItems sets the value of UnlistedItems.
+func (s *DatasetStatus) SetUnlistedItems(val int64) {
+	s.UnlistedItems = val
+}
+
+// SetWithdrawnItems sets the value of WithdrawnItems.
+func (s *DatasetStatus) SetWithdrawnItems(val int64) {
+	s.WithdrawnItems = val
 }
 
 // SetLatestItemAt sets the value of LatestItemAt.
@@ -1868,6 +1975,20 @@ type FeedRequest struct {
 	// Mutually exclusive with `following_author_ids`.
 	Following        OptFollowingSet `json:"following"`
 	BlockedAuthorIds []string        `json:"blocked_author_ids"`
+	// Optional fail-closed restriction labels explicitly permitted for this request (omitted or empty
+	// permits only unrestricted items).
+	AllowedRestrictions []string `json:"allowed_restrictions"`
+	// Optional fail-closed audience scopes permitted for this request (omitted or empty permits only
+	// global items without audience scopes).
+	AllowedAudiences []string `json:"allowed_audiences"`
+	// Optional BCP-47 language codes to filter candidates. On `home`, `next`, and `hot`, omitting this
+	// field inherits `UserPreferences.preferred_languages`; passing an explicit empty array `[]` disables
+	// language filtering for this request. On `following`, language filtering applies only when explicitly
+	// supplied.
+	Languages []string `json:"languages"`
+	// When `true` and language filtering is active, excludes items with empty or undetermined (`und`)
+	// language codes. Defaults to `false`.
+	ExcludeUndeterminedLanguage OptBool `json:"exclude_undetermined_language"`
 }
 
 // GetUserID returns the value of UserID.
@@ -1955,6 +2076,26 @@ func (s *FeedRequest) GetBlockedAuthorIds() []string {
 	return s.BlockedAuthorIds
 }
 
+// GetAllowedRestrictions returns the value of AllowedRestrictions.
+func (s *FeedRequest) GetAllowedRestrictions() []string {
+	return s.AllowedRestrictions
+}
+
+// GetAllowedAudiences returns the value of AllowedAudiences.
+func (s *FeedRequest) GetAllowedAudiences() []string {
+	return s.AllowedAudiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *FeedRequest) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetExcludeUndeterminedLanguage returns the value of ExcludeUndeterminedLanguage.
+func (s *FeedRequest) GetExcludeUndeterminedLanguage() OptBool {
+	return s.ExcludeUndeterminedLanguage
+}
+
 // SetUserID sets the value of UserID.
 func (s *FeedRequest) SetUserID(val string) {
 	s.UserID = val
@@ -2038,6 +2179,26 @@ func (s *FeedRequest) SetFollowing(val OptFollowingSet) {
 // SetBlockedAuthorIds sets the value of BlockedAuthorIds.
 func (s *FeedRequest) SetBlockedAuthorIds(val []string) {
 	s.BlockedAuthorIds = val
+}
+
+// SetAllowedRestrictions sets the value of AllowedRestrictions.
+func (s *FeedRequest) SetAllowedRestrictions(val []string) {
+	s.AllowedRestrictions = val
+}
+
+// SetAllowedAudiences sets the value of AllowedAudiences.
+func (s *FeedRequest) SetAllowedAudiences(val []string) {
+	s.AllowedAudiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *FeedRequest) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetExcludeUndeterminedLanguage sets the value of ExcludeUndeterminedLanguage.
+func (s *FeedRequest) SetExcludeUndeterminedLanguage(val OptBool) {
+	s.ExcludeUndeterminedLanguage = val
 }
 
 // Ref: #/components/schemas/FeedScene
@@ -2395,10 +2556,24 @@ type Item struct {
 	Topic       string    `json:"topic"`
 	Tags        []string  `json:"tags"`
 	PublishedAt time.Time `json:"published_at"`
-	Public      bool      `json:"public"`
-	Revision    int64     `json:"revision"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	// Optional UTC expiration timestamp after which the item stops serving automatically.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+	Status    ItemStatus     `json:"status"`
+	// Fail-closed AND gate labels (all listed labels must be explicitly allowed by the caller to serve
+	// this item). Isolated from personalization interest profiles.
+	Restrictions []string `json:"restrictions"`
+	// Fail-closed OR audience scopes (empty means globally visible; non-empty requires at least one
+	// matching scope in the request). Isolated from personalization interest profiles.
+	Audiences []string `json:"audiences"`
+	// Normalized lowercase BCP-47 language codes for this item (empty means language-agnostic). Supports
+	// multi-language items.
+	Languages []string `json:"languages"`
+	// Post-scoring ranking multiplier in `[0.1, 3.0]` (`1.0` neutral; `< 1.0` downranks; `> 1.0` boosts
+	// personalized feeds only).
+	RankingWeight float64   `json:"ranking_weight"`
+	Revision      int64     `json:"revision"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 // GetItemID returns the value of ItemID.
@@ -2436,9 +2611,34 @@ func (s *Item) GetPublishedAt() time.Time {
 	return s.PublishedAt
 }
 
-// GetPublic returns the value of Public.
-func (s *Item) GetPublic() bool {
-	return s.Public
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *Item) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// GetStatus returns the value of Status.
+func (s *Item) GetStatus() ItemStatus {
+	return s.Status
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *Item) GetRestrictions() []string {
+	return s.Restrictions
+}
+
+// GetAudiences returns the value of Audiences.
+func (s *Item) GetAudiences() []string {
+	return s.Audiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *Item) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetRankingWeight returns the value of RankingWeight.
+func (s *Item) GetRankingWeight() float64 {
+	return s.RankingWeight
 }
 
 // GetRevision returns the value of Revision.
@@ -2491,9 +2691,34 @@ func (s *Item) SetPublishedAt(val time.Time) {
 	s.PublishedAt = val
 }
 
-// SetPublic sets the value of Public.
-func (s *Item) SetPublic(val bool) {
-	s.Public = val
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *Item) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *Item) SetStatus(val ItemStatus) {
+	s.Status = val
+}
+
+// SetRestrictions sets the value of Restrictions.
+func (s *Item) SetRestrictions(val []string) {
+	s.Restrictions = val
+}
+
+// SetAudiences sets the value of Audiences.
+func (s *Item) SetAudiences(val []string) {
+	s.Audiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *Item) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetRankingWeight sets the value of RankingWeight.
+func (s *Item) SetRankingWeight(val float64) {
+	s.RankingWeight = val
 }
 
 // SetRevision sets the value of Revision.
@@ -2543,11 +2768,19 @@ type ItemQuery struct {
 	AuthorIds []string `json:"author_ids"`
 	Topics    []string `json:"topics"`
 	// Matches items carrying any of the listed tags.
-	Tags   []string `json:"tags"`
-	Public OptBool  `json:"public"`
+	Tags []string `json:"tags"`
+	// Matches items in any of the specified distribution statuses.
+	Statuses []ItemStatus `json:"statuses"`
+	// Matches items carrying any of the listed restriction labels.
+	Restrictions []string `json:"restrictions"`
+	// Matches items carrying any of the listed audience scopes.
+	Audiences []string `json:"audiences"`
+	// Matches items tagged with any of the listed BCP-47 language codes.
+	Languages []string `json:"languages"`
 	// Case-insensitive literal substring.
 	TitleContains OptString         `json:"title_contains"`
 	PublishedAt   OptTimestampRange `json:"published_at"`
+	ExpiresAt     OptTimestampRange `json:"expires_at"`
 	CreatedAt     OptTimestampRange `json:"created_at"`
 	UpdatedAt     OptTimestampRange `json:"updated_at"`
 	OrderBy       []ItemSort        `json:"order_by"`
@@ -2573,9 +2806,24 @@ func (s *ItemQuery) GetTags() []string {
 	return s.Tags
 }
 
-// GetPublic returns the value of Public.
-func (s *ItemQuery) GetPublic() OptBool {
-	return s.Public
+// GetStatuses returns the value of Statuses.
+func (s *ItemQuery) GetStatuses() []ItemStatus {
+	return s.Statuses
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *ItemQuery) GetRestrictions() []string {
+	return s.Restrictions
+}
+
+// GetAudiences returns the value of Audiences.
+func (s *ItemQuery) GetAudiences() []string {
+	return s.Audiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *ItemQuery) GetLanguages() []string {
+	return s.Languages
 }
 
 // GetTitleContains returns the value of TitleContains.
@@ -2586,6 +2834,11 @@ func (s *ItemQuery) GetTitleContains() OptString {
 // GetPublishedAt returns the value of PublishedAt.
 func (s *ItemQuery) GetPublishedAt() OptTimestampRange {
 	return s.PublishedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *ItemQuery) GetExpiresAt() OptTimestampRange {
+	return s.ExpiresAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -2623,9 +2876,24 @@ func (s *ItemQuery) SetTags(val []string) {
 	s.Tags = val
 }
 
-// SetPublic sets the value of Public.
-func (s *ItemQuery) SetPublic(val OptBool) {
-	s.Public = val
+// SetStatuses sets the value of Statuses.
+func (s *ItemQuery) SetStatuses(val []ItemStatus) {
+	s.Statuses = val
+}
+
+// SetRestrictions sets the value of Restrictions.
+func (s *ItemQuery) SetRestrictions(val []string) {
+	s.Restrictions = val
+}
+
+// SetAudiences sets the value of Audiences.
+func (s *ItemQuery) SetAudiences(val []string) {
+	s.Audiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *ItemQuery) SetLanguages(val []string) {
+	s.Languages = val
 }
 
 // SetTitleContains sets the value of TitleContains.
@@ -2636,6 +2904,11 @@ func (s *ItemQuery) SetTitleContains(val OptString) {
 // SetPublishedAt sets the value of PublishedAt.
 func (s *ItemQuery) SetPublishedAt(val OptTimestampRange) {
 	s.PublishedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *ItemQuery) SetExpiresAt(val OptTimestampRange) {
+	s.ExpiresAt = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -2986,6 +3259,64 @@ func (s *ItemStats) SetPreviousReaders24h(val int64) {
 // SetVelocity sets the value of Velocity.
 func (s *ItemStats) SetVelocity(val float64) {
 	s.Velocity = val
+}
+
+// Distribution status of an item:
+//
+//   - `listed`: eligible for all discovery surfaces (`home`, `next`, `hot`, `trending`, `similar`),
+//     `following`, and `rank-items`.
+//   - `unlisted`: excluded from out-of-network discovery and leaderboards, while remaining eligible for
+//     `following`, `rank-items`, and similarity seeds.
+//   - `withdrawn`: excluded from all serving surfaces while preserving the item record and revision
+//     history.
+//
+// Ref: #/components/schemas/ItemStatus
+type ItemStatus string
+
+const (
+	ItemStatusListed    ItemStatus = "listed"
+	ItemStatusUnlisted  ItemStatus = "unlisted"
+	ItemStatusWithdrawn ItemStatus = "withdrawn"
+)
+
+// AllValues returns all ItemStatus values.
+func (ItemStatus) AllValues() []ItemStatus {
+	return []ItemStatus{
+		ItemStatusListed,
+		ItemStatusUnlisted,
+		ItemStatusWithdrawn,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ItemStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ItemStatusListed:
+		return []byte(s), nil
+	case ItemStatusUnlisted:
+		return []byte(s), nil
+	case ItemStatusWithdrawn:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ItemStatus) UnmarshalText(data []byte) error {
+	switch ItemStatus(data) {
+	case ItemStatusListed:
+		*s = ItemStatusListed
+		return nil
+	case ItemStatusUnlisted:
+		*s = ItemStatusUnlisted
+		return nil
+	case ItemStatusWithdrawn:
+		*s = ItemStatusWithdrawn
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/MergeUsersRequest
@@ -3758,6 +4089,120 @@ func (o OptInt64) Or(d int64) int64 {
 	return d
 }
 
+// NewOptItemStatus returns new OptItemStatus with value set to v.
+func NewOptItemStatus(v ItemStatus) OptItemStatus {
+	return OptItemStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptItemStatus is optional ItemStatus.
+type OptItemStatus struct {
+	Value ItemStatus
+	Set   bool
+}
+
+// IsSet returns true if OptItemStatus was set.
+func (o OptItemStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptItemStatus) Reset() {
+	var v ItemStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptItemStatus) SetTo(v ItemStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptItemStatus) Get() (v ItemStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptItemStatus) Or(d ItemStatus) ItemStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilDateTime returns new OptNilDateTime with value set to v.
+func NewOptNilDateTime(v time.Time) OptNilDateTime {
+	return OptNilDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilDateTime is optional nullable time.Time.
+type OptNilDateTime struct {
+	Value time.Time
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilDateTime was set.
+func (o OptNilDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilDateTime) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilDateTime) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilDateTime) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilDateTime) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilEnablementFailureReason returns new OptNilEnablementFailureReason with value set to v.
 func NewOptNilEnablementFailureReason(v EnablementFailureReason) OptNilEnablementFailureReason {
 	return OptNilEnablementFailureReason{
@@ -4511,6 +4956,17 @@ type RankRequest struct {
 	// with `following_author_ids`.
 	Following        OptFollowingSet `json:"following"`
 	BlockedAuthorIds []string        `json:"blocked_author_ids"`
+	// Optional fail-closed restriction labels explicitly permitted for this request (omitted or empty
+	// omits all restricted items).
+	AllowedRestrictions []string `json:"allowed_restrictions"`
+	// Optional fail-closed audience scopes permitted for this request (omitted or empty omits all
+	// audience-scoped items).
+	AllowedAudiences []string `json:"allowed_audiences"`
+	// Optional explicit BCP-47 language filter for `rank-items` (omitted does not filter by language).
+	Languages []string `json:"languages"`
+	// When `true` and `languages` is non-empty, omits items with empty or undetermined (`und`) language
+	// codes. Defaults to `false`.
+	ExcludeUndeterminedLanguage OptBool `json:"exclude_undetermined_language"`
 }
 
 // GetUserID returns the value of UserID.
@@ -4553,6 +5009,26 @@ func (s *RankRequest) GetBlockedAuthorIds() []string {
 	return s.BlockedAuthorIds
 }
 
+// GetAllowedRestrictions returns the value of AllowedRestrictions.
+func (s *RankRequest) GetAllowedRestrictions() []string {
+	return s.AllowedRestrictions
+}
+
+// GetAllowedAudiences returns the value of AllowedAudiences.
+func (s *RankRequest) GetAllowedAudiences() []string {
+	return s.AllowedAudiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *RankRequest) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetExcludeUndeterminedLanguage returns the value of ExcludeUndeterminedLanguage.
+func (s *RankRequest) GetExcludeUndeterminedLanguage() OptBool {
+	return s.ExcludeUndeterminedLanguage
+}
+
 // SetUserID sets the value of UserID.
 func (s *RankRequest) SetUserID(val string) {
 	s.UserID = val
@@ -4591,6 +5067,26 @@ func (s *RankRequest) SetFollowing(val OptFollowingSet) {
 // SetBlockedAuthorIds sets the value of BlockedAuthorIds.
 func (s *RankRequest) SetBlockedAuthorIds(val []string) {
 	s.BlockedAuthorIds = val
+}
+
+// SetAllowedRestrictions sets the value of AllowedRestrictions.
+func (s *RankRequest) SetAllowedRestrictions(val []string) {
+	s.AllowedRestrictions = val
+}
+
+// SetAllowedAudiences sets the value of AllowedAudiences.
+func (s *RankRequest) SetAllowedAudiences(val []string) {
+	s.AllowedAudiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *RankRequest) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetExcludeUndeterminedLanguage sets the value of ExcludeUndeterminedLanguage.
+func (s *RankRequest) SetExcludeUndeterminedLanguage(val OptBool) {
+	s.ExcludeUndeterminedLanguage = val
 }
 
 // Ref: #/components/schemas/RankResponse
@@ -4730,6 +5226,9 @@ type SetUserPreferencesRequest struct {
 	BlockedTopics   []string `json:"blocked_topics"`
 	BlockedTags     []string `json:"blocked_tags"`
 	BlockedAuthors  []string `json:"blocked_authors"`
+	// Optional preferred BCP-47 language codes automatically applied to `home`, `next`, and `hot` feeds
+	// when the request omits `languages`.
+	PreferredLanguages []string `json:"preferred_languages"`
 }
 
 // GetPreferredTopics returns the value of PreferredTopics.
@@ -4757,6 +5256,11 @@ func (s *SetUserPreferencesRequest) GetBlockedAuthors() []string {
 	return s.BlockedAuthors
 }
 
+// GetPreferredLanguages returns the value of PreferredLanguages.
+func (s *SetUserPreferencesRequest) GetPreferredLanguages() []string {
+	return s.PreferredLanguages
+}
+
 // SetPreferredTopics sets the value of PreferredTopics.
 func (s *SetUserPreferencesRequest) SetPreferredTopics(val []string) {
 	s.PreferredTopics = val
@@ -4780,6 +5284,11 @@ func (s *SetUserPreferencesRequest) SetBlockedTags(val []string) {
 // SetBlockedAuthors sets the value of BlockedAuthors.
 func (s *SetUserPreferencesRequest) SetBlockedAuthors(val []string) {
 	s.BlockedAuthors = val
+}
+
+// SetPreferredLanguages sets the value of PreferredLanguages.
+func (s *SetUserPreferencesRequest) SetPreferredLanguages(val []string) {
+	s.PreferredLanguages = val
 }
 
 // Ref: #/components/schemas/SimilarItem
@@ -5197,10 +5706,29 @@ type SyncItemRequest struct {
 	Tags  []string  `json:"tags"`
 	// Optional bounded text summary retained solely for semantic indexing, model training, and
 	// recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
-	Text        OptString `json:"text"`
-	PublishedAt time.Time `json:"published_at"`
-	Public      bool      `json:"public"`
-	Revision    int64     `json:"revision"`
+	Text OptString `json:"text"`
+	// Required when `status` is `listed` or `unlisted`; optional when `status` is `withdrawn`.
+	PublishedAt OptDateTime `json:"published_at"`
+	// Optional UTC expiration timestamp strictly after `published_at`. Omit or pass null for no
+	// expiration.
+	ExpiresAt OptNilDateTime `json:"expires_at"`
+	// Distribution status. Defaults to `listed` when omitted.
+	Status OptItemStatus `json:"status"`
+	// Optional fail-closed AND gate labels (`^[a-z0-9][a-z0-9._:/-]{0,63}$`). Every label must be allowed
+	// by the request (`allowed_restrictions`) to serve this item.
+	Restrictions []string `json:"restrictions"`
+	// Optional fail-closed OR audience scopes (`^[a-z0-9][a-z0-9._:/-]{0,63}$`). Empty means globally
+	// visible; non-empty requires at least one matching scope in `allowed_audiences`. Combine with
+	// `restrictions` for AND+OR rules (for example `restrictions: ["tier:vip"]` with
+	// `audiences: ["region:us", "region:jp"]`).
+	Audiences []string `json:"audiences"`
+	// Optional BCP-47 language codes (for example `["zh"]`, `["zh", "en"]`, `["zh-hant"]`, or `["und"]`).
+	// Empty means language-agnostic.
+	Languages []string `json:"languages"`
+	// Optional post-scoring ranking multiplier in `[0.1, 3.0]`. Defaults to `1.0`. Values below `1.0`
+	// demote across feeds and trending; values above `1.0` boost personalized feeds and `rank-items` only.
+	RankingWeight OptFloat64 `json:"ranking_weight"`
+	Revision      int64      `json:"revision"`
 }
 
 // GetAuthorID returns the value of AuthorID.
@@ -5234,13 +5762,38 @@ func (s *SyncItemRequest) GetText() OptString {
 }
 
 // GetPublishedAt returns the value of PublishedAt.
-func (s *SyncItemRequest) GetPublishedAt() time.Time {
+func (s *SyncItemRequest) GetPublishedAt() OptDateTime {
 	return s.PublishedAt
 }
 
-// GetPublic returns the value of Public.
-func (s *SyncItemRequest) GetPublic() bool {
-	return s.Public
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SyncItemRequest) GetExpiresAt() OptNilDateTime {
+	return s.ExpiresAt
+}
+
+// GetStatus returns the value of Status.
+func (s *SyncItemRequest) GetStatus() OptItemStatus {
+	return s.Status
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *SyncItemRequest) GetRestrictions() []string {
+	return s.Restrictions
+}
+
+// GetAudiences returns the value of Audiences.
+func (s *SyncItemRequest) GetAudiences() []string {
+	return s.Audiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *SyncItemRequest) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetRankingWeight returns the value of RankingWeight.
+func (s *SyncItemRequest) GetRankingWeight() OptFloat64 {
+	return s.RankingWeight
 }
 
 // GetRevision returns the value of Revision.
@@ -5279,13 +5832,38 @@ func (s *SyncItemRequest) SetText(val OptString) {
 }
 
 // SetPublishedAt sets the value of PublishedAt.
-func (s *SyncItemRequest) SetPublishedAt(val time.Time) {
+func (s *SyncItemRequest) SetPublishedAt(val OptDateTime) {
 	s.PublishedAt = val
 }
 
-// SetPublic sets the value of Public.
-func (s *SyncItemRequest) SetPublic(val bool) {
-	s.Public = val
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SyncItemRequest) SetExpiresAt(val OptNilDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SyncItemRequest) SetStatus(val OptItemStatus) {
+	s.Status = val
+}
+
+// SetRestrictions sets the value of Restrictions.
+func (s *SyncItemRequest) SetRestrictions(val []string) {
+	s.Restrictions = val
+}
+
+// SetAudiences sets the value of Audiences.
+func (s *SyncItemRequest) SetAudiences(val []string) {
+	s.Audiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *SyncItemRequest) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetRankingWeight sets the value of RankingWeight.
+func (s *SyncItemRequest) SetRankingWeight(val OptFloat64) {
+	s.RankingWeight = val
 }
 
 // SetRevision sets the value of Revision.
@@ -6188,12 +6766,13 @@ func (s *UserMaturity) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/UserPreferences
 type UserPreferences struct {
-	PreferredTopics []string    `json:"preferred_topics"`
-	PreferredTags   []string    `json:"preferred_tags"`
-	BlockedTopics   []string    `json:"blocked_topics"`
-	BlockedTags     []string    `json:"blocked_tags"`
-	BlockedAuthors  []string    `json:"blocked_authors"`
-	UpdatedAt       NilDateTime `json:"updated_at"`
+	PreferredTopics    []string    `json:"preferred_topics"`
+	PreferredTags      []string    `json:"preferred_tags"`
+	BlockedTopics      []string    `json:"blocked_topics"`
+	BlockedTags        []string    `json:"blocked_tags"`
+	BlockedAuthors     []string    `json:"blocked_authors"`
+	PreferredLanguages []string    `json:"preferred_languages"`
+	UpdatedAt          NilDateTime `json:"updated_at"`
 }
 
 // GetPreferredTopics returns the value of PreferredTopics.
@@ -6219,6 +6798,11 @@ func (s *UserPreferences) GetBlockedTags() []string {
 // GetBlockedAuthors returns the value of BlockedAuthors.
 func (s *UserPreferences) GetBlockedAuthors() []string {
 	return s.BlockedAuthors
+}
+
+// GetPreferredLanguages returns the value of PreferredLanguages.
+func (s *UserPreferences) GetPreferredLanguages() []string {
+	return s.PreferredLanguages
 }
 
 // GetUpdatedAt returns the value of UpdatedAt.
@@ -6249,6 +6833,11 @@ func (s *UserPreferences) SetBlockedTags(val []string) {
 // SetBlockedAuthors sets the value of BlockedAuthors.
 func (s *UserPreferences) SetBlockedAuthors(val []string) {
 	s.BlockedAuthors = val
+}
+
+// SetPreferredLanguages sets the value of PreferredLanguages.
+func (s *UserPreferences) SetPreferredLanguages(val []string) {
+	s.PreferredLanguages = val
 }
 
 // SetUpdatedAt sets the value of UpdatedAt.

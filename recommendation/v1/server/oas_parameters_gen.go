@@ -3,6 +3,7 @@
 package recommendationv1server
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"time"
@@ -486,6 +487,9 @@ func decodeDeleteDatasetParams(args [1]string, argsEscaped bool, r *http.Request
 
 // DeleteItemParams is parameters of delete-item operation.
 type DeleteItemParams struct {
+	// Optional monotonic source revision high-watermark (`>=` current item revision). Rejects stale
+	// deletes with `409 RECOMMENDATION_REVISION_CONFLICT` and blocks older replays.
+	Revision OptInt64 `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
 	// Application-scoped item identifier (URL-encoded; must not contain raw `/`).
@@ -493,6 +497,15 @@ type DeleteItemParams struct {
 }
 
 func unpackDeleteItemParams(packed middleware.Parameters) (params DeleteItemParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "revision",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Revision = v.(OptInt64)
+		}
+	}
 	{
 		key := middleware.ParameterKey{
 			Name: "datasetId",
@@ -511,6 +524,73 @@ func unpackDeleteItemParams(packed middleware.Parameters) (params DeleteItemPara
 }
 
 func decodeDeleteItemParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteItemParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: revision.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "revision",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotRevisionVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRevisionVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Revision.SetTo(paramsDotRevisionVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Revision.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "revision",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	// Decode path: datasetId.
 	if err := func() error {
 		param := args[0]
@@ -1440,6 +1520,18 @@ type GetTrendingParams struct {
 	Tag OptString `json:",omitempty,omitzero"`
 	// Maximum number of items to return (1-50). Defaults to 20.
 	Limit OptInt64 `json:",omitempty,omitzero"`
+	// Optional comma-separated restriction labels explicitly permitted for this leaderboard (fail-closed
+	// subset match; omitted returns only unrestricted items).
+	AllowedRestrictions []string `json:",omitempty"`
+	// Optional comma-separated audience scopes permitted for this leaderboard (fail-closed intersection
+	// match; omitted returns only global items without audience scopes).
+	AllowedAudiences []string `json:",omitempty"`
+	// Optional comma-separated BCP-47 language codes to filter the leaderboard (omitted returns all
+	// languages).
+	Languages []string `json:",omitempty"`
+	// When `true` and `languages` is provided, excludes items with undetermined or empty languages.
+	// Defaults to `false`.
+	ExcludeUndeterminedLanguage OptBool `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
 }
@@ -1479,6 +1571,42 @@ func unpackGetTrendingParams(packed middleware.Parameters) (params GetTrendingPa
 		}
 		if v, ok := packed[key]; ok {
 			params.Limit = v.(OptInt64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "allowed_restrictions",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AllowedRestrictions = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "allowed_audiences",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AllowedAudiences = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "languages",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Languages = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "exclude_undetermined_language",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ExcludeUndeterminedLanguage = v.(OptBool)
 		}
 	}
 	{
@@ -1747,6 +1875,319 @@ func decodeGetTrendingParams(args [1]string, argsEscaped bool, r *http.Request) 
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: allowed_restrictions.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "allowed_restrictions",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.AllowedRestrictions = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotAllowedRestrictionsVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAllowedRestrictionsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.AllowedRestrictions = append(params.AllowedRestrictions, paramsDotAllowedRestrictionsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.AllowedRestrictions == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.AllowedRestrictions)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.AllowedRestrictions {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "allowed_restrictions",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: allowed_audiences.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "allowed_audiences",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.AllowedAudiences = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotAllowedAudiencesVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAllowedAudiencesVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.AllowedAudiences = append(params.AllowedAudiences, paramsDotAllowedAudiencesVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.AllowedAudiences == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.AllowedAudiences)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.AllowedAudiences {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "allowed_audiences",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: languages.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "languages",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Languages = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotLanguagesVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLanguagesVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Languages = append(params.Languages, paramsDotLanguagesVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.Languages == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.Languages)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.Languages {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     2,
+							MinLengthSet:  true,
+							MaxLength:     32,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "languages",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: exclude_undetermined_language.
+	{
+		val := bool(false)
+		params.ExcludeUndeterminedLanguage.SetTo(val)
+	}
+	// Decode query: exclude_undetermined_language.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "exclude_undetermined_language",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotExcludeUndeterminedLanguageVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotExcludeUndeterminedLanguageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ExcludeUndeterminedLanguage.SetTo(paramsDotExcludeUndeterminedLanguageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "exclude_undetermined_language",
 			In:   "query",
 			Err:  err,
 		}
@@ -2785,6 +3226,18 @@ type ListSimilarItemsParams struct {
 	Tag OptString `json:",omitempty,omitzero"`
 	// Optional minimum normalized similarity score in `[0, 1]`. Defaults to 0.
 	MinScore OptFloat64 `json:",omitempty,omitzero"`
+	// Optional comma-separated restriction labels explicitly permitted for this request (fail-closed
+	// subset match; omitted allows only unrestricted items).
+	AllowedRestrictions []string `json:",omitempty"`
+	// Optional comma-separated audience scopes permitted for this request (fail-closed intersection match;
+	// omitted allows only global items without audience scopes).
+	AllowedAudiences []string `json:",omitempty"`
+	// Optional comma-separated BCP-47 language codes to filter candidate items (omitted matches all
+	// languages).
+	Languages []string `json:",omitempty"`
+	// When `true` and `languages` is provided, excludes items with undetermined or empty languages.
+	// Defaults to `false`.
+	ExcludeUndeterminedLanguage OptBool `json:",omitempty,omitzero"`
 	// Dataset UUID.
 	DatasetId uuid.UUID
 	// Application-scoped item identifier (URL-encoded; must not contain raw `/`).
@@ -2826,6 +3279,42 @@ func unpackListSimilarItemsParams(packed middleware.Parameters) (params ListSimi
 		}
 		if v, ok := packed[key]; ok {
 			params.MinScore = v.(OptFloat64)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "allowed_restrictions",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AllowedRestrictions = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "allowed_audiences",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AllowedAudiences = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "languages",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Languages = v.([]string)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "exclude_undetermined_language",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ExcludeUndeterminedLanguage = v.(OptBool)
 		}
 	}
 	{
@@ -3111,6 +3600,319 @@ func decodeListSimilarItemsParams(args [2]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "min_score",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: allowed_restrictions.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "allowed_restrictions",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.AllowedRestrictions = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotAllowedRestrictionsVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAllowedRestrictionsVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.AllowedRestrictions = append(params.AllowedRestrictions, paramsDotAllowedRestrictionsVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.AllowedRestrictions == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.AllowedRestrictions)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.AllowedRestrictions {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "allowed_restrictions",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: allowed_audiences.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "allowed_audiences",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.AllowedAudiences = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotAllowedAudiencesVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAllowedAudiencesVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.AllowedAudiences = append(params.AllowedAudiences, paramsDotAllowedAudiencesVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.AllowedAudiences == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.AllowedAudiences)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.AllowedAudiences {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     64,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "allowed_audiences",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: languages.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "languages",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Languages = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotLanguagesVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLanguagesVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Languages = append(params.Languages, paramsDotLanguagesVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if params.Languages == nil {
+					return nil // optional
+				}
+				if err := (validate.Array{
+					MinLength:    1,
+					MinLengthSet: true,
+					MaxLength:    16,
+					MaxLengthSet: true,
+				}).ValidateLength(len(params.Languages)); err != nil {
+					return errors.Wrap(err, "array")
+				}
+				var failures []validate.FieldError
+				for i, elem := range params.Languages {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     2,
+							MinLengthSet:  true,
+							MaxLength:     32,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(elem)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "languages",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: exclude_undetermined_language.
+	{
+		val := bool(false)
+		params.ExcludeUndeterminedLanguage.SetTo(val)
+	}
+	// Decode query: exclude_undetermined_language.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "exclude_undetermined_language",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotExcludeUndeterminedLanguageVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotExcludeUndeterminedLanguageVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ExcludeUndeterminedLanguage.SetTo(paramsDotExcludeUndeterminedLanguageVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "exclude_undetermined_language",
 			In:   "query",
 			Err:  err,
 		}
