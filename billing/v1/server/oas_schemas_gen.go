@@ -5876,7 +5876,10 @@ type CreditGrant struct {
 	Name             string    `json:"name"`
 	Amount           Money     `json:"amount"`
 	RemainingAmount  Money     `json:"remaining_amount"`
-	Currency         string    `json:"currency"`
+	// Estimated portion of this credit grant currently reserved for unpaid invoices, unbilled usage, and
+	// active usage holds. Actual deduction occurs when those invoices are settled.
+	EstimatedReservedAmount OptMoney `json:"estimated_reserved_amount"`
+	Currency                string   `json:"currency"`
 	// What this credit may pay for. No restrictions means anything on the account.
 	AppliesTo Applicability `json:"applies_to"`
 	// Restricted to your first purchase of anything it applies to.
@@ -5914,6 +5917,11 @@ func (s *CreditGrant) GetAmount() Money {
 // GetRemainingAmount returns the value of RemainingAmount.
 func (s *CreditGrant) GetRemainingAmount() Money {
 	return s.RemainingAmount
+}
+
+// GetEstimatedReservedAmount returns the value of EstimatedReservedAmount.
+func (s *CreditGrant) GetEstimatedReservedAmount() OptMoney {
+	return s.EstimatedReservedAmount
 }
 
 // GetCurrency returns the value of Currency.
@@ -5974,6 +5982,11 @@ func (s *CreditGrant) SetAmount(val Money) {
 // SetRemainingAmount sets the value of RemainingAmount.
 func (s *CreditGrant) SetRemainingAmount(val Money) {
 	s.RemainingAmount = val
+}
+
+// SetEstimatedReservedAmount sets the value of EstimatedReservedAmount.
+func (s *CreditGrant) SetEstimatedReservedAmount(val OptMoney) {
+	s.EstimatedReservedAmount = val
 }
 
 // SetCurrency sets the value of Currency.

@@ -10877,6 +10877,12 @@ func (s *CreditGrant) encodeFields(e *jx.Encoder) {
 		s.RemainingAmount.Encode(e)
 	}
 	{
+		if s.EstimatedReservedAmount.Set {
+			e.FieldStart("estimated_reserved_amount")
+			s.EstimatedReservedAmount.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("currency")
 		e.Str(s.Currency)
 	}
@@ -10906,19 +10912,20 @@ func (s *CreditGrant) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreditGrant = [12]string{
+var jsonFieldsNameOfCreditGrant = [13]string{
 	0:  "min_amount",
 	1:  "id",
 	2:  "billing_account_id",
 	3:  "name",
 	4:  "amount",
 	5:  "remaining_amount",
-	6:  "currency",
-	7:  "applies_to",
-	8:  "first_purchase_only",
-	9:  "status",
-	10: "valid_from",
-	11: "valid_until",
+	6:  "estimated_reserved_amount",
+	7:  "currency",
+	8:  "applies_to",
+	9:  "first_purchase_only",
+	10: "status",
+	11: "valid_from",
+	12: "valid_until",
 }
 
 // Decode decodes CreditGrant from json.
@@ -10994,8 +11001,18 @@ func (s *CreditGrant) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"remaining_amount\"")
 			}
+		case "estimated_reserved_amount":
+			if err := func() error {
+				s.EstimatedReservedAmount.Reset()
+				if err := s.EstimatedReservedAmount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"estimated_reserved_amount\"")
+			}
 		case "currency":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Currency = string(v)
@@ -11007,7 +11024,7 @@ func (s *CreditGrant) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"currency\"")
 			}
 		case "applies_to":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.AppliesTo.Decode(d); err != nil {
 					return err
@@ -11027,7 +11044,7 @@ func (s *CreditGrant) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"first_purchase_only\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -11037,7 +11054,7 @@ func (s *CreditGrant) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "valid_from":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.ValidFrom = v
@@ -11068,8 +11085,8 @@ func (s *CreditGrant) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111010,
-		0b00000110,
+		0b10111010,
+		0b00001101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
