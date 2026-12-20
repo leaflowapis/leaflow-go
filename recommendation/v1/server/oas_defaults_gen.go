@@ -15,6 +15,22 @@ func (s *FeedRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *MatchItemUsersRequest) setDefaults() {
+	{
+		val := int64(50)
+		s.Limit.SetTo(val)
+	}
+	{
+		val := int64(30)
+		s.ActiveWithinDays.SetTo(val)
+	}
+	{
+		val := bool(true)
+		s.ExcludeInteracted.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *RankRequest) setDefaults() {
 	{
 		val := bool(false)

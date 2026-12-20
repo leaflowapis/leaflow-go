@@ -70,6 +70,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ListSimilarUsersOperation:     []string{},
 	ListUserInteractionsOperation: []string{},
 	ListUsersOperation:            []string{},
+	MatchItemUsersOperation:       []string{},
 	MergeUsersOperation:           []string{},
 	PatchUserFollowingOperation:   []string{},
 	QueryDatasetsOperation:        []string{},

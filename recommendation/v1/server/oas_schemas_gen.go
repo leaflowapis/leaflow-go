@@ -3319,6 +3319,440 @@ func (s *ItemStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Partial degradation indicator explaining which retrieval source was pending or unavailable.
+// Ref: #/components/schemas/MatchDegradedReason
+type MatchDegradedReason string
+
+const (
+	MatchDegradedReasonSemanticPending        MatchDegradedReason = "semantic_pending"
+	MatchDegradedReasonSemanticUnavailable    MatchDegradedReason = "semantic_unavailable"
+	MatchDegradedReasonFollowingUnavailable   MatchDegradedReason = "following_unavailable"
+	MatchDegradedReasonPreferencesUnavailable MatchDegradedReason = "preferences_unavailable"
+)
+
+// AllValues returns all MatchDegradedReason values.
+func (MatchDegradedReason) AllValues() []MatchDegradedReason {
+	return []MatchDegradedReason{
+		MatchDegradedReasonSemanticPending,
+		MatchDegradedReasonSemanticUnavailable,
+		MatchDegradedReasonFollowingUnavailable,
+		MatchDegradedReasonPreferencesUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MatchDegradedReason) MarshalText() ([]byte, error) {
+	switch s {
+	case MatchDegradedReasonSemanticPending:
+		return []byte(s), nil
+	case MatchDegradedReasonSemanticUnavailable:
+		return []byte(s), nil
+	case MatchDegradedReasonFollowingUnavailable:
+		return []byte(s), nil
+	case MatchDegradedReasonPreferencesUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MatchDegradedReason) UnmarshalText(data []byte) error {
+	switch MatchDegradedReason(data) {
+	case MatchDegradedReasonSemanticPending:
+		*s = MatchDegradedReasonSemanticPending
+		return nil
+	case MatchDegradedReasonSemanticUnavailable:
+		*s = MatchDegradedReasonSemanticUnavailable
+		return nil
+	case MatchDegradedReasonFollowingUnavailable:
+		*s = MatchDegradedReasonFollowingUnavailable
+		return nil
+	case MatchDegradedReasonPreferencesUnavailable:
+		*s = MatchDegradedReasonPreferencesUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MatchItemUsersRequest
+type MatchItemUsersRequest struct {
+	// Maximum number of matched users to return (1-500). Defaults to 50.
+	Limit OptInt64 `json:"limit"`
+	// Only include users active within the last N days (1-90). Defaults to 30.
+	ActiveWithinDays OptInt64 `json:"active_within_days"`
+	// Minimum calibrated relevance score in `[0, 1]`. Defaults to 0.
+	MinScore OptFloat64 `json:"min_score"`
+	// Optional subset of retrieval sources to query. Omitting enables all eligible sources.
+	Sources []MatchUserSource `json:"sources"`
+	// Optional caller-supplied pool of up to 500 unique user identifiers to score and filter instead of
+	// dataset-wide retrieval.
+	CandidateUserIds []string `json:"candidate_user_ids"`
+	// Optional list of up to 1000 unique user identifiers to exclude from results.
+	ExcludeUserIds []string `json:"exclude_user_ids"`
+	// When `true` (default), excludes users who have already viewed or interacted with the item.
+	ExcludeInteracted OptBool `json:"exclude_interacted"`
+}
+
+// GetLimit returns the value of Limit.
+func (s *MatchItemUsersRequest) GetLimit() OptInt64 {
+	return s.Limit
+}
+
+// GetActiveWithinDays returns the value of ActiveWithinDays.
+func (s *MatchItemUsersRequest) GetActiveWithinDays() OptInt64 {
+	return s.ActiveWithinDays
+}
+
+// GetMinScore returns the value of MinScore.
+func (s *MatchItemUsersRequest) GetMinScore() OptFloat64 {
+	return s.MinScore
+}
+
+// GetSources returns the value of Sources.
+func (s *MatchItemUsersRequest) GetSources() []MatchUserSource {
+	return s.Sources
+}
+
+// GetCandidateUserIds returns the value of CandidateUserIds.
+func (s *MatchItemUsersRequest) GetCandidateUserIds() []string {
+	return s.CandidateUserIds
+}
+
+// GetExcludeUserIds returns the value of ExcludeUserIds.
+func (s *MatchItemUsersRequest) GetExcludeUserIds() []string {
+	return s.ExcludeUserIds
+}
+
+// GetExcludeInteracted returns the value of ExcludeInteracted.
+func (s *MatchItemUsersRequest) GetExcludeInteracted() OptBool {
+	return s.ExcludeInteracted
+}
+
+// SetLimit sets the value of Limit.
+func (s *MatchItemUsersRequest) SetLimit(val OptInt64) {
+	s.Limit = val
+}
+
+// SetActiveWithinDays sets the value of ActiveWithinDays.
+func (s *MatchItemUsersRequest) SetActiveWithinDays(val OptInt64) {
+	s.ActiveWithinDays = val
+}
+
+// SetMinScore sets the value of MinScore.
+func (s *MatchItemUsersRequest) SetMinScore(val OptFloat64) {
+	s.MinScore = val
+}
+
+// SetSources sets the value of Sources.
+func (s *MatchItemUsersRequest) SetSources(val []MatchUserSource) {
+	s.Sources = val
+}
+
+// SetCandidateUserIds sets the value of CandidateUserIds.
+func (s *MatchItemUsersRequest) SetCandidateUserIds(val []string) {
+	s.CandidateUserIds = val
+}
+
+// SetExcludeUserIds sets the value of ExcludeUserIds.
+func (s *MatchItemUsersRequest) SetExcludeUserIds(val []string) {
+	s.ExcludeUserIds = val
+}
+
+// SetExcludeInteracted sets the value of ExcludeInteracted.
+func (s *MatchItemUsersRequest) SetExcludeInteracted(val OptBool) {
+	s.ExcludeInteracted = val
+}
+
+// Ref: #/components/schemas/MatchItemUsersResponse
+type MatchItemUsersResponse struct {
+	ItemID string     `json:"item_id"`
+	Status ItemStatus `json:"status"`
+	// Restriction labels on the item; when non-empty, callers must enforce user entitlements before
+	// delivery.
+	Restrictions []string `json:"restrictions"`
+	// Audience scopes on the item; when non-empty, callers must enforce audience membership before
+	// delivery.
+	Audiences   []string              `json:"audiences"`
+	Languages   []string              `json:"languages"`
+	GeneratedAt time.Time             `json:"generated_at"`
+	Degraded    []MatchDegradedReason `json:"degraded"`
+	Users       []MatchedUser         `json:"users"`
+}
+
+// GetItemID returns the value of ItemID.
+func (s *MatchItemUsersResponse) GetItemID() string {
+	return s.ItemID
+}
+
+// GetStatus returns the value of Status.
+func (s *MatchItemUsersResponse) GetStatus() ItemStatus {
+	return s.Status
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *MatchItemUsersResponse) GetRestrictions() []string {
+	return s.Restrictions
+}
+
+// GetAudiences returns the value of Audiences.
+func (s *MatchItemUsersResponse) GetAudiences() []string {
+	return s.Audiences
+}
+
+// GetLanguages returns the value of Languages.
+func (s *MatchItemUsersResponse) GetLanguages() []string {
+	return s.Languages
+}
+
+// GetGeneratedAt returns the value of GeneratedAt.
+func (s *MatchItemUsersResponse) GetGeneratedAt() time.Time {
+	return s.GeneratedAt
+}
+
+// GetDegraded returns the value of Degraded.
+func (s *MatchItemUsersResponse) GetDegraded() []MatchDegradedReason {
+	return s.Degraded
+}
+
+// GetUsers returns the value of Users.
+func (s *MatchItemUsersResponse) GetUsers() []MatchedUser {
+	return s.Users
+}
+
+// SetItemID sets the value of ItemID.
+func (s *MatchItemUsersResponse) SetItemID(val string) {
+	s.ItemID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *MatchItemUsersResponse) SetStatus(val ItemStatus) {
+	s.Status = val
+}
+
+// SetRestrictions sets the value of Restrictions.
+func (s *MatchItemUsersResponse) SetRestrictions(val []string) {
+	s.Restrictions = val
+}
+
+// SetAudiences sets the value of Audiences.
+func (s *MatchItemUsersResponse) SetAudiences(val []string) {
+	s.Audiences = val
+}
+
+// SetLanguages sets the value of Languages.
+func (s *MatchItemUsersResponse) SetLanguages(val []string) {
+	s.Languages = val
+}
+
+// SetGeneratedAt sets the value of GeneratedAt.
+func (s *MatchItemUsersResponse) SetGeneratedAt(val time.Time) {
+	s.GeneratedAt = val
+}
+
+// SetDegraded sets the value of Degraded.
+func (s *MatchItemUsersResponse) SetDegraded(val []MatchDegradedReason) {
+	s.Degraded = val
+}
+
+// SetUsers sets the value of Users.
+func (s *MatchItemUsersResponse) SetUsers(val []MatchedUser) {
+	s.Users = val
+}
+
+// Signal contributing to a user match.
+// Ref: #/components/schemas/MatchUserReason
+type MatchUserReason string
+
+const (
+	MatchUserReasonFollowedAuthor MatchUserReason = "followed_author"
+	MatchUserReasonFollowedTopic  MatchUserReason = "followed_topic"
+	MatchUserReasonFollowedTag    MatchUserReason = "followed_tag"
+	MatchUserReasonSemantic       MatchUserReason = "semantic"
+	MatchUserReasonPreferredTopic MatchUserReason = "preferred_topic"
+	MatchUserReasonPreferredTag   MatchUserReason = "preferred_tag"
+	MatchUserReasonCollaborative  MatchUserReason = "collaborative"
+)
+
+// AllValues returns all MatchUserReason values.
+func (MatchUserReason) AllValues() []MatchUserReason {
+	return []MatchUserReason{
+		MatchUserReasonFollowedAuthor,
+		MatchUserReasonFollowedTopic,
+		MatchUserReasonFollowedTag,
+		MatchUserReasonSemantic,
+		MatchUserReasonPreferredTopic,
+		MatchUserReasonPreferredTag,
+		MatchUserReasonCollaborative,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MatchUserReason) MarshalText() ([]byte, error) {
+	switch s {
+	case MatchUserReasonFollowedAuthor:
+		return []byte(s), nil
+	case MatchUserReasonFollowedTopic:
+		return []byte(s), nil
+	case MatchUserReasonFollowedTag:
+		return []byte(s), nil
+	case MatchUserReasonSemantic:
+		return []byte(s), nil
+	case MatchUserReasonPreferredTopic:
+		return []byte(s), nil
+	case MatchUserReasonPreferredTag:
+		return []byte(s), nil
+	case MatchUserReasonCollaborative:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MatchUserReason) UnmarshalText(data []byte) error {
+	switch MatchUserReason(data) {
+	case MatchUserReasonFollowedAuthor:
+		*s = MatchUserReasonFollowedAuthor
+		return nil
+	case MatchUserReasonFollowedTopic:
+		*s = MatchUserReasonFollowedTopic
+		return nil
+	case MatchUserReasonFollowedTag:
+		*s = MatchUserReasonFollowedTag
+		return nil
+	case MatchUserReasonSemantic:
+		*s = MatchUserReasonSemantic
+		return nil
+	case MatchUserReasonPreferredTopic:
+		*s = MatchUserReasonPreferredTopic
+		return nil
+	case MatchUserReasonPreferredTag:
+		*s = MatchUserReasonPreferredTag
+		return nil
+	case MatchUserReasonCollaborative:
+		*s = MatchUserReasonCollaborative
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Candidate retrieval source for item-to-user matching.
+// Ref: #/components/schemas/MatchUserSource
+type MatchUserSource string
+
+const (
+	MatchUserSourceSemantic    MatchUserSource = "semantic"
+	MatchUserSourceFollowing   MatchUserSource = "following"
+	MatchUserSourcePreferences MatchUserSource = "preferences"
+)
+
+// AllValues returns all MatchUserSource values.
+func (MatchUserSource) AllValues() []MatchUserSource {
+	return []MatchUserSource{
+		MatchUserSourceSemantic,
+		MatchUserSourceFollowing,
+		MatchUserSourcePreferences,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MatchUserSource) MarshalText() ([]byte, error) {
+	switch s {
+	case MatchUserSourceSemantic:
+		return []byte(s), nil
+	case MatchUserSourceFollowing:
+		return []byte(s), nil
+	case MatchUserSourcePreferences:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MatchUserSource) UnmarshalText(data []byte) error {
+	switch MatchUserSource(data) {
+	case MatchUserSourceSemantic:
+		*s = MatchUserSourceSemantic
+		return nil
+	case MatchUserSourceFollowing:
+		*s = MatchUserSourceFollowing
+		return nil
+	case MatchUserSourcePreferences:
+		*s = MatchUserSourcePreferences
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MatchedUser
+type MatchedUser struct {
+	UserID string `json:"user_id"`
+	// 1-based rank position in the returned list.
+	Rank int64 `json:"rank"`
+	// Calibrated relevance score in `[0, 1]`.
+	Score float64 `json:"score"`
+	// Match signals that qualified and boosted this user.
+	Reasons []MatchUserReason `json:"reasons"`
+	// Timestamp of the user's most recent recorded activity, or null if only explicit follows/preferences
+	// exist.
+	LastActiveAt NilDateTime `json:"last_active_at"`
+}
+
+// GetUserID returns the value of UserID.
+func (s *MatchedUser) GetUserID() string {
+	return s.UserID
+}
+
+// GetRank returns the value of Rank.
+func (s *MatchedUser) GetRank() int64 {
+	return s.Rank
+}
+
+// GetScore returns the value of Score.
+func (s *MatchedUser) GetScore() float64 {
+	return s.Score
+}
+
+// GetReasons returns the value of Reasons.
+func (s *MatchedUser) GetReasons() []MatchUserReason {
+	return s.Reasons
+}
+
+// GetLastActiveAt returns the value of LastActiveAt.
+func (s *MatchedUser) GetLastActiveAt() NilDateTime {
+	return s.LastActiveAt
+}
+
+// SetUserID sets the value of UserID.
+func (s *MatchedUser) SetUserID(val string) {
+	s.UserID = val
+}
+
+// SetRank sets the value of Rank.
+func (s *MatchedUser) SetRank(val int64) {
+	s.Rank = val
+}
+
+// SetScore sets the value of Score.
+func (s *MatchedUser) SetScore(val float64) {
+	s.Score = val
+}
+
+// SetReasons sets the value of Reasons.
+func (s *MatchedUser) SetReasons(val []MatchUserReason) {
+	s.Reasons = val
+}
+
+// SetLastActiveAt sets the value of LastActiveAt.
+func (s *MatchedUser) SetLastActiveAt(val NilDateTime) {
+	s.LastActiveAt = val
+}
+
 // Ref: #/components/schemas/MergeUsersRequest
 type MergeUsersRequest struct {
 	// Temporary or anonymous user identifier whose state will be merged and retired.
@@ -5197,6 +5631,9 @@ type ServingPolicy struct {
 	FreshEvery OptInt64 `json:"fresh_every"`
 	// Dampen repeated items from the same author within a single page.
 	AuthorDiversity OptBool `json:"author_diversity"`
+	// Minimum 24-hour reader target for recently published items (<24h) to receive relevance-gated home
+	// exploration guarantee (0 disables cold-start guarantee; requires `fresh_every > 0`).
+	ColdStartTargetReaders OptInt64 `json:"cold_start_target_readers"`
 }
 
 // GetFreshEvery returns the value of FreshEvery.
@@ -5209,6 +5646,11 @@ func (s *ServingPolicy) GetAuthorDiversity() OptBool {
 	return s.AuthorDiversity
 }
 
+// GetColdStartTargetReaders returns the value of ColdStartTargetReaders.
+func (s *ServingPolicy) GetColdStartTargetReaders() OptInt64 {
+	return s.ColdStartTargetReaders
+}
+
 // SetFreshEvery sets the value of FreshEvery.
 func (s *ServingPolicy) SetFreshEvery(val OptInt64) {
 	s.FreshEvery = val
@@ -5217,6 +5659,11 @@ func (s *ServingPolicy) SetFreshEvery(val OptInt64) {
 // SetAuthorDiversity sets the value of AuthorDiversity.
 func (s *ServingPolicy) SetAuthorDiversity(val OptBool) {
 	s.AuthorDiversity = val
+}
+
+// SetColdStartTargetReaders sets the value of ColdStartTargetReaders.
+func (s *ServingPolicy) SetColdStartTargetReaders(val OptInt64) {
+	s.ColdStartTargetReaders = val
 }
 
 // Ref: #/components/schemas/SetUserPreferencesRequest

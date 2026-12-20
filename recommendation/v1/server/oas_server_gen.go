@@ -212,6 +212,27 @@ type Handler interface {
 	//
 	// GET /api/v1/datasets/{datasetId}/users
 	ListUsers(ctx context.Context, params ListUsersParams) (*UserList, error)
+	// MatchItemUsers implements match-item-users operation.
+	//
+	// Returns a ranked list of users most likely to be interested in a specific item, combining content
+	// semantics, follower graphs, explicit topic/tag preferences, and collaborative signals without
+	// mutating session state or recording impressions. Pass `{}` to use defaults.
+	//
+	// Eligibility and fail-closed safety:
+	//
+	//  - Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the item does not exist, is `withdrawn`, is
+	//    expired, or is scheduled in the future (`published_at > now`).
+	//  - For `unlisted` items, matching is strictly restricted to direct author followers
+	//    (`followed_author`); topic/tag followers, explicit preferences, and semantic discovery are
+	//    excluded.
+	//  - If the response contains non-empty `restrictions` or `audiences`, callers MUST supply a
+	//    pre-authorized `candidate_user_ids` list or enforce entitlement checks on the returned users
+	//    before delivering notifications.
+	//  - If semantic indexing for a newly published item has not completed yet, the call still succeeds
+	//    with social and preference matches and includes `"semantic_pending"` in `degraded`.
+	//
+	// QUERY /api/v1/datasets/{datasetId}/items/{itemId}:matchUsers
+	MatchItemUsers(ctx context.Context, req *MatchItemUsersRequest, params MatchItemUsersParams) (*MatchItemUsersResponse, error)
 	// MergeUsers implements merge-users operation.
 	//
 	// Idempotently transfers real-time interactions, durable likes and hides, explicit preferences, and

@@ -308,6 +308,19 @@ func encodeListUsersResponse(response *UserList, w http.ResponseWriter, span tra
 	return nil
 }
 
+func encodeMatchItemUsersResponse(response *MatchItemUsersResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeMergeUsersResponse(response *MergeUsersResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)

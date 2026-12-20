@@ -32,6 +32,7 @@ const (
 	ListSimilarUsersOperation     OperationName = "ListSimilarUsers"
 	ListUserInteractionsOperation OperationName = "ListUserInteractions"
 	ListUsersOperation            OperationName = "ListUsers"
+	MatchItemUsersOperation       OperationName = "MatchItemUsers"
 	MergeUsersOperation           OperationName = "MergeUsers"
 	PatchUserFollowingOperation   OperationName = "PatchUserFollowing"
 	QueryDatasetsOperation        OperationName = "QueryDatasets"
