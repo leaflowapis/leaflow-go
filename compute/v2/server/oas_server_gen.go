@@ -441,6 +441,17 @@ type Handler interface {
 	//
 	// POST /api/v2/private-images
 	CreatePrivateImage(ctx context.Context, req *CreatePrivateImageRequestBody) (*CreatePrivateImageResponseBody, error)
+	// CreatePrivateLinkEndpoint implements create-private-link-endpoint operation.
+	//
+	// Creates a PrivateLink endpoint inside a virtual private cloud subnet connected to a PrivateLink
+	// service in the same region.
+	//
+	// The endpoint allocates a dedicated private IPv4 address (`address`) within `subnet_id` and exposes
+	// the target service's TCP ports privately inside the virtual private cloud without traversing the
+	// public internet.
+	//
+	// POST /api/v2/private-link-endpoints
+	CreatePrivateLinkEndpoint(ctx context.Context, req *CreatePrivateLinkEndpointRequestBody) (*PrivateLinkEndpoint, error)
 	// CreateSecurityGroup implements create-security-group operation.
 	//
 	// A new security group admits all outbound traffic and denies inbound traffic, except ICMP
@@ -759,6 +770,15 @@ type Handler interface {
 	//
 	// DELETE /api/v2/private-images/{privateImageId}
 	DeletePrivateImage(ctx context.Context, params DeletePrivateImageParams) (*DeletePrivateImageResponseBody, error)
+	// DeletePrivateLinkEndpoint implements delete-private-link-endpoint operation.
+	//
+	// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
+	//
+	// Refused while managed by another platform service (`PRIVATE_LINK_ENDPOINT_LEASED`) or while another
+	// operation runs (`PRIVATE_LINK_ENDPOINT_BUSY` / `COMPUTE_RESOURCE_BUSY`).
+	//
+	// DELETE /api/v2/private-link-endpoints/{endpointId}
+	DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (*PrivateLinkEndpoint, error)
 	// DeleteSecurityGroup implements delete-security-group operation.
 	//
 	// Refused while a network interface uses the group. The default security group cannot be deleted; it
@@ -1045,6 +1065,18 @@ type Handler interface {
 	//
 	// GET /api/v2/private-images/{privateImageId}
 	GetPrivateImage(ctx context.Context, params GetPrivateImageParams) (*PrivateImageResource, error)
+	// GetPrivateLinkEndpoint implements get-private-link-endpoint operation.
+	//
+	// Returns a PrivateLink endpoint in this project.
+	//
+	// GET /api/v2/private-link-endpoints/{endpointId}
+	GetPrivateLinkEndpoint(ctx context.Context, params GetPrivateLinkEndpointParams) (*PrivateLinkEndpoint, error)
+	// GetPrivateLinkService implements get-private-link-service operation.
+	//
+	// Returns an available PrivateLink service accessible to this project.
+	//
+	// GET /api/v2/private-link-services/{serviceId}
+	GetPrivateLinkService(ctx context.Context, params GetPrivateLinkServiceParams) (*PrivateLinkService, error)
 	// GetPublicImage implements get-public-image operation.
 	//
 	// Returns a public image, on sale or withdrawn. A withdrawn image (`sale_status` is `off_sale`) is
@@ -1299,6 +1331,20 @@ type Handler interface {
 	//
 	// GET /api/v2/private-images
 	ListPrivateImages(ctx context.Context, params ListPrivateImagesParams) (*PrivateImageListResponseBody, error)
+	// ListPrivateLinkEndpoints implements list-private-link-endpoints operation.
+	//
+	// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
+	// endpoints managed by platform services (`lease != null`).
+	//
+	// GET /api/v2/private-link-endpoints
+	ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (*PrivateLinkEndpointListResponseBody, error)
+	// ListPrivateLinkServices implements list-private-link-services operation.
+	//
+	// Lists platform services available for private connectivity in this project. Only active services
+	// available in enabled regions and accessible to this project are returned.
+	//
+	// GET /api/v2/private-link-services
+	ListPrivateLinkServices(ctx context.Context, params ListPrivateLinkServicesParams) (*PrivateLinkServiceListResponseBody, error)
 	// ListPublicImages implements list-public-images operation.
 	//
 	// Lists the platform's public images that are on sale. A public image is offered to every project. One
@@ -1743,6 +1789,13 @@ type Handler interface {
 	//
 	// PATCH /api/v2/private-images/{privateImageId}
 	UpdatePrivateImage(ctx context.Context, req *UpdatePrivateImageRequestBody, params UpdatePrivateImageParams) (*PrivateImageResource, error)
+	// UpdatePrivateLinkEndpoint implements update-private-link-endpoint operation.
+	//
+	// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
+	// platform service (`PRIVATE_LINK_ENDPOINT_LEASED`).
+	//
+	// PATCH /api/v2/private-link-endpoints/{endpointId}
+	UpdatePrivateLinkEndpoint(ctx context.Context, req *UpdatePrivateLinkEndpointRequestBody, params UpdatePrivateLinkEndpointParams) (*PrivateLinkEndpoint, error)
 	// UpdateSecurityGroup implements update-security-group operation.
 	//
 	// Changes the name or description. Rules are resources of their own, created and deleted under

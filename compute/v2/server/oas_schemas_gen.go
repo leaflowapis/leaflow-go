@@ -2413,6 +2413,54 @@ func (s *CreatePrivateImageResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
+// Ref: #/components/schemas/CreatePrivateLinkEndpointRequestBody
+type CreatePrivateLinkEndpointRequestBody struct {
+	SubnetID    SubnetId             `json:"subnet_id"`
+	ServiceID   PrivateLinkServiceId `json:"service_id"`
+	Name        OptString            `json:"name"`
+	Description OptString            `json:"description"`
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *CreatePrivateLinkEndpointRequestBody) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetServiceID returns the value of ServiceID.
+func (s *CreatePrivateLinkEndpointRequestBody) GetServiceID() PrivateLinkServiceId {
+	return s.ServiceID
+}
+
+// GetName returns the value of Name.
+func (s *CreatePrivateLinkEndpointRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *CreatePrivateLinkEndpointRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *CreatePrivateLinkEndpointRequestBody) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetServiceID sets the value of ServiceID.
+func (s *CreatePrivateLinkEndpointRequestBody) SetServiceID(val PrivateLinkServiceId) {
+	s.ServiceID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreatePrivateLinkEndpointRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *CreatePrivateLinkEndpointRequestBody) SetDescription(val OptString) {
+	s.Description = val
+}
+
 // Ref: #/components/schemas/CreateSecurityGroupRequestBody
 type CreateSecurityGroupRequestBody struct {
 	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
@@ -12472,6 +12520,51 @@ func (o NilPrivateImageResourceFailureReason) Or(d PrivateImageResourceFailureRe
 	return d
 }
 
+// NewNilPrivateLinkServiceId returns new NilPrivateLinkServiceId with value set to v.
+func NewNilPrivateLinkServiceId(v PrivateLinkServiceId) NilPrivateLinkServiceId {
+	return NilPrivateLinkServiceId{
+		Value: v,
+	}
+}
+
+// NilPrivateLinkServiceId is nullable PrivateLinkServiceId.
+type NilPrivateLinkServiceId struct {
+	Value PrivateLinkServiceId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPrivateLinkServiceId) SetTo(v PrivateLinkServiceId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPrivateLinkServiceId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPrivateLinkServiceId) SetToNull() {
+	o.Null = true
+	var v PrivateLinkServiceId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPrivateLinkServiceId) Get() (v PrivateLinkServiceId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPrivateLinkServiceId) Or(d PrivateLinkServiceId) PrivateLinkServiceId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilResourceLease returns new NilResourceLease with value set to v.
 func NewNilResourceLease(v ResourceLease) NilResourceLease {
 	return NilResourceLease{
@@ -15274,6 +15367,52 @@ func (o OptPrimaryNetworkInterface) Or(d PrimaryNetworkInterface) PrimaryNetwork
 	return d
 }
 
+// NewOptPrivateLinkServiceId returns new OptPrivateLinkServiceId with value set to v.
+func NewOptPrivateLinkServiceId(v PrivateLinkServiceId) OptPrivateLinkServiceId {
+	return OptPrivateLinkServiceId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPrivateLinkServiceId is optional PrivateLinkServiceId.
+type OptPrivateLinkServiceId struct {
+	Value PrivateLinkServiceId
+	Set   bool
+}
+
+// IsSet returns true if OptPrivateLinkServiceId was set.
+func (o OptPrivateLinkServiceId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPrivateLinkServiceId) Reset() {
+	var v PrivateLinkServiceId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPrivateLinkServiceId) SetTo(v PrivateLinkServiceId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPrivateLinkServiceId) Get() (v PrivateLinkServiceId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPrivateLinkServiceId) Or(d PrivateLinkServiceId) PrivateLinkServiceId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptRegionId returns new OptRegionId with value set to v.
 func NewOptRegionId(v RegionId) OptRegionId {
 	return OptRegionId{
@@ -16438,6 +16577,583 @@ func (s *PrivateImageResourceStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// A private VPC endpoint connecting a subnet to a platform service over a private IPv4 address.
+// Ref: #/components/schemas/PrivateLinkEndpoint
+type PrivateLinkEndpoint struct {
+	ID                    PrivateLinkEndpointId `json:"id"`
+	RegionID              RegionId              `json:"region_id"`
+	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
+	SubnetID              SubnetId              `json:"subnet_id"`
+	// Target PrivateLink service identifier; null for dedicated platform-managed endpoints.
+	ServiceID   NilPrivateLinkServiceId `json:"service_id"`
+	Name        string                  `json:"name"`
+	Description string                  `json:"description"`
+	// Private IPv4 address allocated in `subnet_id`; null until provisioned.
+	Address   NilIpv4HostAddress            `json:"address"`
+	Listeners []PrivateLinkEndpointListener `json:"listeners"`
+	// Platform service currently managing this endpoint; null when user-managed.
+	Lease  NilResourceLease          `json:"lease"`
+	Status PrivateLinkEndpointStatus `json:"status"`
+	// Most recent operation started on this endpoint; null when none has been recorded.
+	LatestOperation NilLatestOperation `json:"latest_operation"`
+	CreatedAt       time.Time          `json:"created_at"`
+	UpdatedAt       time.Time          `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *PrivateLinkEndpoint) GetID() PrivateLinkEndpointId {
+	return s.ID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *PrivateLinkEndpoint) GetRegionID() RegionId {
+	return s.RegionID
+}
+
+// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
+func (s *PrivateLinkEndpoint) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
+	return s.VirtualPrivateCloudID
+}
+
+// GetSubnetID returns the value of SubnetID.
+func (s *PrivateLinkEndpoint) GetSubnetID() SubnetId {
+	return s.SubnetID
+}
+
+// GetServiceID returns the value of ServiceID.
+func (s *PrivateLinkEndpoint) GetServiceID() NilPrivateLinkServiceId {
+	return s.ServiceID
+}
+
+// GetName returns the value of Name.
+func (s *PrivateLinkEndpoint) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *PrivateLinkEndpoint) GetDescription() string {
+	return s.Description
+}
+
+// GetAddress returns the value of Address.
+func (s *PrivateLinkEndpoint) GetAddress() NilIpv4HostAddress {
+	return s.Address
+}
+
+// GetListeners returns the value of Listeners.
+func (s *PrivateLinkEndpoint) GetListeners() []PrivateLinkEndpointListener {
+	return s.Listeners
+}
+
+// GetLease returns the value of Lease.
+func (s *PrivateLinkEndpoint) GetLease() NilResourceLease {
+	return s.Lease
+}
+
+// GetStatus returns the value of Status.
+func (s *PrivateLinkEndpoint) GetStatus() PrivateLinkEndpointStatus {
+	return s.Status
+}
+
+// GetLatestOperation returns the value of LatestOperation.
+func (s *PrivateLinkEndpoint) GetLatestOperation() NilLatestOperation {
+	return s.LatestOperation
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PrivateLinkEndpoint) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PrivateLinkEndpoint) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PrivateLinkEndpoint) SetID(val PrivateLinkEndpointId) {
+	s.ID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *PrivateLinkEndpoint) SetRegionID(val RegionId) {
+	s.RegionID = val
+}
+
+// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
+func (s *PrivateLinkEndpoint) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
+	s.VirtualPrivateCloudID = val
+}
+
+// SetSubnetID sets the value of SubnetID.
+func (s *PrivateLinkEndpoint) SetSubnetID(val SubnetId) {
+	s.SubnetID = val
+}
+
+// SetServiceID sets the value of ServiceID.
+func (s *PrivateLinkEndpoint) SetServiceID(val NilPrivateLinkServiceId) {
+	s.ServiceID = val
+}
+
+// SetName sets the value of Name.
+func (s *PrivateLinkEndpoint) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PrivateLinkEndpoint) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetAddress sets the value of Address.
+func (s *PrivateLinkEndpoint) SetAddress(val NilIpv4HostAddress) {
+	s.Address = val
+}
+
+// SetListeners sets the value of Listeners.
+func (s *PrivateLinkEndpoint) SetListeners(val []PrivateLinkEndpointListener) {
+	s.Listeners = val
+}
+
+// SetLease sets the value of Lease.
+func (s *PrivateLinkEndpoint) SetLease(val NilResourceLease) {
+	s.Lease = val
+}
+
+// SetStatus sets the value of Status.
+func (s *PrivateLinkEndpoint) SetStatus(val PrivateLinkEndpointStatus) {
+	s.Status = val
+}
+
+// SetLatestOperation sets the value of LatestOperation.
+func (s *PrivateLinkEndpoint) SetLatestOperation(val NilLatestOperation) {
+	s.LatestOperation = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PrivateLinkEndpoint) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PrivateLinkEndpoint) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type PrivateLinkEndpointId string
+
+// Ref: #/components/schemas/PrivateLinkEndpointListResponseBody
+type PrivateLinkEndpointListResponseBody struct {
+	Items      []PrivateLinkEndpoint `json:"items"`
+	Pagination OffsetPagination      `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *PrivateLinkEndpointListResponseBody) GetItems() []PrivateLinkEndpoint {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *PrivateLinkEndpointListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *PrivateLinkEndpointListResponseBody) SetItems(val []PrivateLinkEndpoint) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *PrivateLinkEndpointListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// One TCP port exposed on a PrivateLink endpoint's private IPv4 address.
+// Ref: #/components/schemas/PrivateLinkEndpointListener
+type PrivateLinkEndpointListener struct {
+	ID       PrivateLinkEndpointListenerId `json:"id"`
+	Name     string                        `json:"name"`
+	Protocol PrivateLinkProtocol           `json:"protocol"`
+	Port     int32                         `json:"port"`
+}
+
+// GetID returns the value of ID.
+func (s *PrivateLinkEndpointListener) GetID() PrivateLinkEndpointListenerId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *PrivateLinkEndpointListener) GetName() string {
+	return s.Name
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *PrivateLinkEndpointListener) GetProtocol() PrivateLinkProtocol {
+	return s.Protocol
+}
+
+// GetPort returns the value of Port.
+func (s *PrivateLinkEndpointListener) GetPort() int32 {
+	return s.Port
+}
+
+// SetID sets the value of ID.
+func (s *PrivateLinkEndpointListener) SetID(val PrivateLinkEndpointListenerId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PrivateLinkEndpointListener) SetName(val string) {
+	s.Name = val
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *PrivateLinkEndpointListener) SetProtocol(val PrivateLinkProtocol) {
+	s.Protocol = val
+}
+
+// SetPort sets the value of Port.
+func (s *PrivateLinkEndpointListener) SetPort(val int32) {
+	s.Port = val
+}
+
+type PrivateLinkEndpointListenerId string
+
+// `pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while
+// an operation runs. `error` means provisioning failed; delete it and create another.
+// Ref: #/components/schemas/PrivateLinkEndpointStatus
+type PrivateLinkEndpointStatus string
+
+const (
+	PrivateLinkEndpointStatusPending   PrivateLinkEndpointStatus = "pending"
+	PrivateLinkEndpointStatusCreating  PrivateLinkEndpointStatus = "creating"
+	PrivateLinkEndpointStatusAvailable PrivateLinkEndpointStatus = "available"
+	PrivateLinkEndpointStatusUpdating  PrivateLinkEndpointStatus = "updating"
+	PrivateLinkEndpointStatusDeleting  PrivateLinkEndpointStatus = "deleting"
+	PrivateLinkEndpointStatusError     PrivateLinkEndpointStatus = "error"
+	PrivateLinkEndpointStatusDeleted   PrivateLinkEndpointStatus = "deleted"
+)
+
+// AllValues returns all PrivateLinkEndpointStatus values.
+func (PrivateLinkEndpointStatus) AllValues() []PrivateLinkEndpointStatus {
+	return []PrivateLinkEndpointStatus{
+		PrivateLinkEndpointStatusPending,
+		PrivateLinkEndpointStatusCreating,
+		PrivateLinkEndpointStatusAvailable,
+		PrivateLinkEndpointStatusUpdating,
+		PrivateLinkEndpointStatusDeleting,
+		PrivateLinkEndpointStatusError,
+		PrivateLinkEndpointStatusDeleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PrivateLinkEndpointStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case PrivateLinkEndpointStatusPending:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusCreating:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusAvailable:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusUpdating:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusDeleting:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusError:
+		return []byte(s), nil
+	case PrivateLinkEndpointStatusDeleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PrivateLinkEndpointStatus) UnmarshalText(data []byte) error {
+	switch PrivateLinkEndpointStatus(data) {
+	case PrivateLinkEndpointStatusPending:
+		*s = PrivateLinkEndpointStatusPending
+		return nil
+	case PrivateLinkEndpointStatusCreating:
+		*s = PrivateLinkEndpointStatusCreating
+		return nil
+	case PrivateLinkEndpointStatusAvailable:
+		*s = PrivateLinkEndpointStatusAvailable
+		return nil
+	case PrivateLinkEndpointStatusUpdating:
+		*s = PrivateLinkEndpointStatusUpdating
+		return nil
+	case PrivateLinkEndpointStatusDeleting:
+		*s = PrivateLinkEndpointStatusDeleting
+		return nil
+	case PrivateLinkEndpointStatusError:
+		*s = PrivateLinkEndpointStatusError
+		return nil
+	case PrivateLinkEndpointStatusDeleted:
+		*s = PrivateLinkEndpointStatusDeleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Transport protocol exposed by a PrivateLink listener.
+// Ref: #/components/schemas/PrivateLinkProtocol
+type PrivateLinkProtocol string
+
+const (
+	PrivateLinkProtocolTCP PrivateLinkProtocol = "tcp"
+)
+
+// AllValues returns all PrivateLinkProtocol values.
+func (PrivateLinkProtocol) AllValues() []PrivateLinkProtocol {
+	return []PrivateLinkProtocol{
+		PrivateLinkProtocolTCP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PrivateLinkProtocol) MarshalText() ([]byte, error) {
+	switch s {
+	case PrivateLinkProtocolTCP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PrivateLinkProtocol) UnmarshalText(data []byte) error {
+	switch PrivateLinkProtocol(data) {
+	case PrivateLinkProtocolTCP:
+		*s = PrivateLinkProtocolTCP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A platform service available for private VPC connectivity within a region.
+// Ref: #/components/schemas/PrivateLinkService
+type PrivateLinkService struct {
+	ID          PrivateLinkServiceId `json:"id"`
+	RegionID    RegionId             `json:"region_id"`
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
+	// Platform service category providing this PrivateLink service.
+	OwnerService string                       `json:"owner_service"`
+	Listeners    []PrivateLinkServiceListener `json:"listeners"`
+	Status       PrivateLinkServiceStatus     `json:"status"`
+	CreatedAt    time.Time                    `json:"created_at"`
+	UpdatedAt    time.Time                    `json:"updated_at"`
+}
+
+// GetID returns the value of ID.
+func (s *PrivateLinkService) GetID() PrivateLinkServiceId {
+	return s.ID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *PrivateLinkService) GetRegionID() RegionId {
+	return s.RegionID
+}
+
+// GetName returns the value of Name.
+func (s *PrivateLinkService) GetName() string {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *PrivateLinkService) GetDescription() string {
+	return s.Description
+}
+
+// GetOwnerService returns the value of OwnerService.
+func (s *PrivateLinkService) GetOwnerService() string {
+	return s.OwnerService
+}
+
+// GetListeners returns the value of Listeners.
+func (s *PrivateLinkService) GetListeners() []PrivateLinkServiceListener {
+	return s.Listeners
+}
+
+// GetStatus returns the value of Status.
+func (s *PrivateLinkService) GetStatus() PrivateLinkServiceStatus {
+	return s.Status
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *PrivateLinkService) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *PrivateLinkService) GetUpdatedAt() time.Time {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *PrivateLinkService) SetID(val PrivateLinkServiceId) {
+	s.ID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *PrivateLinkService) SetRegionID(val RegionId) {
+	s.RegionID = val
+}
+
+// SetName sets the value of Name.
+func (s *PrivateLinkService) SetName(val string) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *PrivateLinkService) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetOwnerService sets the value of OwnerService.
+func (s *PrivateLinkService) SetOwnerService(val string) {
+	s.OwnerService = val
+}
+
+// SetListeners sets the value of Listeners.
+func (s *PrivateLinkService) SetListeners(val []PrivateLinkServiceListener) {
+	s.Listeners = val
+}
+
+// SetStatus sets the value of Status.
+func (s *PrivateLinkService) SetStatus(val PrivateLinkServiceStatus) {
+	s.Status = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *PrivateLinkService) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *PrivateLinkService) SetUpdatedAt(val time.Time) {
+	s.UpdatedAt = val
+}
+
+type PrivateLinkServiceId string
+
+// Ref: #/components/schemas/PrivateLinkServiceListResponseBody
+type PrivateLinkServiceListResponseBody struct {
+	Items      []PrivateLinkService `json:"items"`
+	Pagination OffsetPagination     `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *PrivateLinkServiceListResponseBody) GetItems() []PrivateLinkService {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *PrivateLinkServiceListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *PrivateLinkServiceListResponseBody) SetItems(val []PrivateLinkService) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *PrivateLinkServiceListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// One TCP port exposed by a PrivateLink service.
+// Ref: #/components/schemas/PrivateLinkServiceListener
+type PrivateLinkServiceListener struct {
+	ID       PrivateLinkServiceListenerId `json:"id"`
+	Name     string                       `json:"name"`
+	Protocol PrivateLinkProtocol          `json:"protocol"`
+	Port     int32                        `json:"port"`
+}
+
+// GetID returns the value of ID.
+func (s *PrivateLinkServiceListener) GetID() PrivateLinkServiceListenerId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *PrivateLinkServiceListener) GetName() string {
+	return s.Name
+}
+
+// GetProtocol returns the value of Protocol.
+func (s *PrivateLinkServiceListener) GetProtocol() PrivateLinkProtocol {
+	return s.Protocol
+}
+
+// GetPort returns the value of Port.
+func (s *PrivateLinkServiceListener) GetPort() int32 {
+	return s.Port
+}
+
+// SetID sets the value of ID.
+func (s *PrivateLinkServiceListener) SetID(val PrivateLinkServiceListenerId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PrivateLinkServiceListener) SetName(val string) {
+	s.Name = val
+}
+
+// SetProtocol sets the value of Protocol.
+func (s *PrivateLinkServiceListener) SetProtocol(val PrivateLinkProtocol) {
+	s.Protocol = val
+}
+
+// SetPort sets the value of Port.
+func (s *PrivateLinkServiceListener) SetPort(val int32) {
+	s.Port = val
+}
+
+type PrivateLinkServiceListenerId string
+
+// Availability state of a PrivateLink service.
+// Ref: #/components/schemas/PrivateLinkServiceStatus
+type PrivateLinkServiceStatus string
+
+const (
+	PrivateLinkServiceStatusActive PrivateLinkServiceStatus = "active"
+)
+
+// AllValues returns all PrivateLinkServiceStatus values.
+func (PrivateLinkServiceStatus) AllValues() []PrivateLinkServiceStatus {
+	return []PrivateLinkServiceStatus{
+		PrivateLinkServiceStatusActive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PrivateLinkServiceStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case PrivateLinkServiceStatusActive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PrivateLinkServiceStatus) UnmarshalText(data []byte) error {
+	switch PrivateLinkServiceStatus(data) {
+	case PrivateLinkServiceStatusActive:
+		*s = PrivateLinkServiceStatusActive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The limit in force for one IAM platform project on one resource in one region. This representation
 // contains no usage.
 // Ref: #/components/schemas/ProjectQuota
@@ -16770,9 +17486,9 @@ func (s *PublicImageResourceSaleStatus) UnmarshalText(data []byte) error {
 // The resource or capacity constrained by a project quota in a region. Platform defaults: instances=5;
 // vcpus=16; memory_mib=32768; volumes=20; volume_gib=500; virtual_private_clouds=3;
 // virtual_private_cloud_subnets=20; network_interfaces=20; elastic_ips=3; nat_gateways=3;
-// load_balancers=5; security_groups=10; security_group_rules=100; volume_snapshots=20;
-// volume_backups=20; private_images=20. memory_mib is measured in MiB and volume_gib in GiB. A zero
-// limit permits no additional capacity; it is not unlimited.
+// load_balancers=5; private_link_endpoints=10; security_groups=10; security_group_rules=100;
+// volume_snapshots=20; volume_backups=20; private_images=20. memory_mib is measured in MiB and
+// volume_gib in GiB. A zero limit permits no additional capacity; it is not unlimited.
 // Ref: #/components/schemas/QuotaResourceType
 type QuotaResourceType string
 
@@ -16788,6 +17504,7 @@ const (
 	QuotaResourceTypeElasticIps                 QuotaResourceType = "elastic_ips"
 	QuotaResourceTypeNatGateways                QuotaResourceType = "nat_gateways"
 	QuotaResourceTypeLoadBalancers              QuotaResourceType = "load_balancers"
+	QuotaResourceTypePrivateLinkEndpoints       QuotaResourceType = "private_link_endpoints"
 	QuotaResourceTypeSecurityGroups             QuotaResourceType = "security_groups"
 	QuotaResourceTypeSecurityGroupRules         QuotaResourceType = "security_group_rules"
 	QuotaResourceTypeVolumeSnapshots            QuotaResourceType = "volume_snapshots"
@@ -16809,6 +17526,7 @@ func (QuotaResourceType) AllValues() []QuotaResourceType {
 		QuotaResourceTypeElasticIps,
 		QuotaResourceTypeNatGateways,
 		QuotaResourceTypeLoadBalancers,
+		QuotaResourceTypePrivateLinkEndpoints,
 		QuotaResourceTypeSecurityGroups,
 		QuotaResourceTypeSecurityGroupRules,
 		QuotaResourceTypeVolumeSnapshots,
@@ -16841,6 +17559,8 @@ func (s QuotaResourceType) MarshalText() ([]byte, error) {
 	case QuotaResourceTypeNatGateways:
 		return []byte(s), nil
 	case QuotaResourceTypeLoadBalancers:
+		return []byte(s), nil
+	case QuotaResourceTypePrivateLinkEndpoints:
 		return []byte(s), nil
 	case QuotaResourceTypeSecurityGroups:
 		return []byte(s), nil
@@ -16892,6 +17612,9 @@ func (s *QuotaResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case QuotaResourceTypeLoadBalancers:
 		*s = QuotaResourceTypeLoadBalancers
+		return nil
+	case QuotaResourceTypePrivateLinkEndpoints:
+		*s = QuotaResourceTypePrivateLinkEndpoints
 		return nil
 	case QuotaResourceTypeSecurityGroups:
 		*s = QuotaResourceTypeSecurityGroups
@@ -18467,6 +19190,33 @@ func (s *UpdatePrivateImageRequestBody) GetName() string {
 // SetName sets the value of Name.
 func (s *UpdatePrivateImageRequestBody) SetName(val string) {
 	s.Name = val
+}
+
+// Descriptive fields of a PrivateLink endpoint; at least one must be provided.
+// Ref: #/components/schemas/UpdatePrivateLinkEndpointRequestBody
+type UpdatePrivateLinkEndpointRequestBody struct {
+	Name        OptString `json:"name"`
+	Description OptString `json:"description"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdatePrivateLinkEndpointRequestBody) GetName() OptString {
+	return s.Name
+}
+
+// GetDescription returns the value of Description.
+func (s *UpdatePrivateLinkEndpointRequestBody) GetDescription() OptString {
+	return s.Description
+}
+
+// SetName sets the value of Name.
+func (s *UpdatePrivateLinkEndpointRequestBody) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetDescription sets the value of Description.
+func (s *UpdatePrivateLinkEndpointRequestBody) SetDescription(val OptString) {
+	s.Description = val
 }
 
 // Ref: #/components/schemas/UpdateSecurityGroupRequestBody

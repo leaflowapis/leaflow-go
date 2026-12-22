@@ -518,6 +518,20 @@ func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreateP
 	return r, ht.ErrNotImplemented
 }
 
+// CreatePrivateLinkEndpoint implements create-private-link-endpoint operation.
+//
+// Creates a PrivateLink endpoint inside a virtual private cloud subnet connected to a PrivateLink
+// service in the same region.
+//
+// The endpoint allocates a dedicated private IPv4 address (`address`) within `subnet_id` and exposes
+// the target service's TCP ports privately inside the virtual private cloud without traversing the
+// public internet.
+//
+// POST /api/v2/private-link-endpoints
+func (UnimplementedHandler) CreatePrivateLinkEndpoint(ctx context.Context, req *CreatePrivateLinkEndpointRequestBody) (r *PrivateLinkEndpoint, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateSecurityGroup implements create-security-group operation.
 //
 // A new security group admits all outbound traffic and denies inbound traffic, except ICMP
@@ -902,6 +916,18 @@ func (UnimplementedHandler) DeletePrivateImage(ctx context.Context, params Delet
 	return r, ht.ErrNotImplemented
 }
 
+// DeletePrivateLinkEndpoint implements delete-private-link-endpoint operation.
+//
+// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
+//
+// Refused while managed by another platform service (`PRIVATE_LINK_ENDPOINT_LEASED`) or while another
+// operation runs (`PRIVATE_LINK_ENDPOINT_BUSY` / `COMPUTE_RESOURCE_BUSY`).
+//
+// DELETE /api/v2/private-link-endpoints/{endpointId}
+func (UnimplementedHandler) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // DeleteSecurityGroup implements delete-security-group operation.
 //
 // Refused while a network interface uses the group. The default security group cannot be deleted; it
@@ -1281,6 +1307,24 @@ func (UnimplementedHandler) GetPrivateImage(ctx context.Context, params GetPriva
 	return r, ht.ErrNotImplemented
 }
 
+// GetPrivateLinkEndpoint implements get-private-link-endpoint operation.
+//
+// Returns a PrivateLink endpoint in this project.
+//
+// GET /api/v2/private-link-endpoints/{endpointId}
+func (UnimplementedHandler) GetPrivateLinkEndpoint(ctx context.Context, params GetPrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPrivateLinkService implements get-private-link-service operation.
+//
+// Returns an available PrivateLink service accessible to this project.
+//
+// GET /api/v2/private-link-services/{serviceId}
+func (UnimplementedHandler) GetPrivateLinkService(ctx context.Context, params GetPrivateLinkServiceParams) (r *PrivateLinkService, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetPublicImage implements get-public-image operation.
 //
 // Returns a public image, on sale or withdrawn. A withdrawn image (`sale_status` is `off_sale`) is
@@ -1640,6 +1684,26 @@ func (UnimplementedHandler) ListNetworkInterfaces(ctx context.Context, params Li
 //
 // GET /api/v2/private-images
 func (UnimplementedHandler) ListPrivateImages(ctx context.Context, params ListPrivateImagesParams) (r *PrivateImageListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListPrivateLinkEndpoints implements list-private-link-endpoints operation.
+//
+// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
+// endpoints managed by platform services (`lease != null`).
+//
+// GET /api/v2/private-link-endpoints
+func (UnimplementedHandler) ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (r *PrivateLinkEndpointListResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListPrivateLinkServices implements list-private-link-services operation.
+//
+// Lists platform services available for private connectivity in this project. Only active services
+// available in enabled regions and accessible to this project are returned.
+//
+// GET /api/v2/private-link-services
+func (UnimplementedHandler) ListPrivateLinkServices(ctx context.Context, params ListPrivateLinkServicesParams) (r *PrivateLinkServiceListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2201,6 +2265,16 @@ func (UnimplementedHandler) UpdateNetworkInterface(ctx context.Context, req *Upd
 //
 // PATCH /api/v2/private-images/{privateImageId}
 func (UnimplementedHandler) UpdatePrivateImage(ctx context.Context, req *UpdatePrivateImageRequestBody, params UpdatePrivateImageParams) (r *PrivateImageResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdatePrivateLinkEndpoint implements update-private-link-endpoint operation.
+//
+// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
+// platform service (`PRIVATE_LINK_ENDPOINT_LEASED`).
+//
+// PATCH /api/v2/private-link-endpoints/{endpointId}
+func (UnimplementedHandler) UpdatePrivateLinkEndpoint(ctx context.Context, req *UpdatePrivateLinkEndpointRequestBody, params UpdatePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
