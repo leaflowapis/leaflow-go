@@ -4965,6 +4965,8 @@ func (s ImageSummaryType) Validate() error {
 		return nil
 	case "private":
 		return nil
+	case "platform":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -5611,6 +5613,8 @@ func (s InstanceImageType) Validate() error {
 	case "public":
 		return nil
 	case "private":
+		return nil
+	case "platform":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

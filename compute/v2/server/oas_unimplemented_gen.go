@@ -51,7 +51,10 @@ func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context
 // with the internet lines already in use in the target's virtual private cloud is refused with 409
 // `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
 // `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
-// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
+// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409
+// `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409
+// `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is
+// managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
 func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req AssociateElasticIpRequestBody, params AssociateElasticIPParams) (r *ElasticIp, _ error) {
@@ -102,7 +105,9 @@ func (UnimplementedHandler) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx contex
 // can be attached right away, so an interface can be created and attached in two consecutive requests.
 // The attachment is accepted and goes ahead once the interface is created, and fails with
 // `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created
-// is refused with `INSTANCE_STILL_PENDING`.
+// is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is
+// managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is
+// managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/network-interfaces
 func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, req *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
@@ -117,7 +122,9 @@ func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, 
 // still being created after its order was accepted can be attached right away; the attachment is
 // accepted and goes ahead once the volume is created, and fails with
 // `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still
-// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
+// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Refused with 409
+// `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if
+// the volume is managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/volumes
 func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (r *VolumeResource, _ error) {
@@ -132,6 +139,9 @@ func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *Attac
 //
 // Pass `expected_generation` for optimistic concurrency control during automated failover
 // (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+//
+// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target
+// network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:bind
 func (UnimplementedHandler) BindVirtualIP(ctx context.Context, req *BindVirtualIpRequestBody, params BindVirtualIPParams) (r *VirtualIp, _ error) {
@@ -162,6 +172,7 @@ func (UnimplementedHandler) BindVirtualIP(ctx context.Context, req *BindVirtualI
 // While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps`
 // of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of
 // an address that is not associated is checked when the address is associated with an instance.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
 func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (r *ElasticIpChangeResponseBody, _ error) {
@@ -180,7 +191,8 @@ func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *C
 //
 // The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic
 // starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP
-// is `updating_internet_charge_type` until the change is applied.
+// is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
 func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (r *ElasticIp, _ error) {
@@ -220,7 +232,8 @@ func (UnimplementedHandler) ChangeNatGatewayChargeType(ctx context.Context, req 
 //
 // Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
 // `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
-// health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+// health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
 func (UnimplementedHandler) ConfigureLoadBalancerListener(ctx context.Context, req *ConfigureLoadBalancerListenerRequestBody, params ConfigureLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
@@ -264,7 +277,8 @@ func (UnimplementedHandler) ConfigureLoadBalancerListener(ctx context.Context, r
 // subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
 // refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its
 // order was accepted; the elastic IP is associated once the instance is created, and is refunded if
-// the instance's creation fails.
+// the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by
+// another platform service.
 //
 // The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -290,6 +304,10 @@ func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElas
 // Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
 // network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
 // for a single-port rule.
+//
+// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or
+// with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance
+// is managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
 func (UnimplementedHandler) CreateElasticIPPortForwarding(ctx context.Context, req *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
@@ -329,7 +347,9 @@ func (UnimplementedHandler) CreateElasticIPPortForwarding(ctx context.Context, r
 // being created after its own order was accepted: the instance is created once they exist, and if one
 // of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the
 // order is refunded. One whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`. Image boots require boot_volume; existing volumes retain their own
+// `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP
+// managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`,
+// or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own
 // subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes
 // and elastic IP bought with it as items of it: they renew, renew automatically and expire with the
 // machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns
@@ -369,6 +389,8 @@ func (UnimplementedHandler) CreateInstance(ctx context.Context, req *CreateInsta
 //
 // The address is single-use and expires within minutes. Every request issues a new address, so request
 // one before each use and do not cache the response.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:createConsoleUrl
 func (UnimplementedHandler) CreateInstanceConsoleURL(ctx context.Context, params CreateInstanceConsoleURLParams) (r *ConsoleResponseBody, _ error) {
@@ -425,7 +447,8 @@ func (UnimplementedHandler) CreateLoadBalancer(ctx context.Context, req *CreateL
 // `(protocol, protocol_port)` must be unique on the load balancer (409
 // `LOAD_BALANCER_LISTENER_CONFLICT`).
 //
-// The load balancer enters `updating` until the listener is ready.
+// The load balancer enters `updating` until the listener is ready. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners
 func (UnimplementedHandler) CreateLoadBalancerListener(ctx context.Context, req *CreateLoadBalancerListenerRequestBody, params CreateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
@@ -437,7 +460,8 @@ func (UnimplementedHandler) CreateLoadBalancerListener(ctx context.Context, req 
 // Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
 // listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
 // `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
-// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the
+// load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
 func (UnimplementedHandler) CreateLoadBalancerTarget(ctx context.Context, req CreateLoadBalancerTargetRequestBody, params CreateLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
@@ -486,7 +510,8 @@ func (UnimplementedHandler) CreateNetworkInterface(ctx context.Context, req *Cre
 // A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface`
 // IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An
 // address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`,
-// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`.
+// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by
+// another platform service with 409 `NETWORK_INTERFACE_LEASED`.
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}/addresses
 func (UnimplementedHandler) CreateNetworkInterfaceAddress(ctx context.Context, req *CreateNetworkInterfaceAddressRequestBody, params CreateNetworkInterfaceAddressParams) (r *NetworkInterface, _ error) {
@@ -512,6 +537,8 @@ func (UnimplementedHandler) CreateNetworkInterfaceAddress(ctx context.Context, r
 // The image is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with
 // `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
+//
+// Refused with 409 `INSTANCE_LEASED` if the source instance is managed by another platform service.
 //
 // POST /api/v2/private-images
 func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreatePrivateImageRequestBody) (r *CreatePrivateImageResponseBody, _ error) {
@@ -660,7 +687,8 @@ func (UnimplementedHandler) CreateVirtualPrivateCloudSubnet(ctx context.Context,
 // has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422
 // `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was
 // accepted; the volume is attached once the instance is created, and is refunded if the instance's
-// creation fails.
+// creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform
+// service.
 //
 // The volume is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -691,7 +719,8 @@ func (UnimplementedHandler) CreateVolume(ctx context.Context, req *CreateVolumeR
 // The backup is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-backups
 func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateVolumeBackupRequestBody) (r *CreateVolumeBackupResponseBody, _ error) {
@@ -716,7 +745,8 @@ func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateV
 // The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-snapshots
 func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *CreateVolumeSnapshotRequestBody) (r *CreateVolumeSnapshotResponseBody, _ error) {
@@ -727,6 +757,7 @@ func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *Creat
 //
 // Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
 // release is complete. Deleting the association or replacing it alone does not release the address.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -750,7 +781,9 @@ func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteEl
 // DeleteElasticIPPortForwarding implements delete-elastic-ip-port-forwarding operation.
 //
 // Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
-// virtual private cloud lock is released and address metering returns to idle.
+// virtual private cloud lock is released and address metering returns to idle. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (UnimplementedHandler) DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error {
@@ -769,7 +802,8 @@ func (UnimplementedHandler) DeleteElasticIPPortForwarding(ctx context.Context, p
 // when an existing interface was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
-// delete that image first.
+// delete that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform
+// service (`managed_by != null`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -826,7 +860,8 @@ func (UnimplementedHandler) DeleteLoadBalancer(ctx context.Context, params Delet
 
 // DeleteLoadBalancerListener implements delete-load-balancer-listener operation.
 //
-// Deletes the listener, its health check, and its backend target registrations.
+// Deletes the listener, its health check, and its backend target registrations. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (UnimplementedHandler) DeleteLoadBalancerListener(ctx context.Context, params DeleteLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
@@ -835,7 +870,8 @@ func (UnimplementedHandler) DeleteLoadBalancerListener(ctx context.Context, para
 
 // DeleteLoadBalancerTarget implements delete-load-balancer-target operation.
 //
-// Remove a backend target from a listener.
+// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED`
+// while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
 func (UnimplementedHandler) DeleteLoadBalancerTarget(ctx context.Context, params DeleteLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
@@ -861,7 +897,8 @@ func (UnimplementedHandler) DeleteNatGateway(ctx context.Context, params DeleteN
 // DeleteNetworkInterface implements delete-network-interface operation.
 //
 // The primary network interface cannot be deleted on its own, as it is released with the instance. A
-// network interface still attached to an instance cannot be deleted either.
+// network interface still attached to an instance cannot be deleted either. Refused while managed by
+// another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}
 func (UnimplementedHandler) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (r *NetworkInterface, _ error) {
@@ -876,7 +913,8 @@ func (UnimplementedHandler) DeleteNetworkInterface(ctx context.Context, params D
 // until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not
 // remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`.
 // IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their
-// network interface is deleted.
+// network interface is deleted. Refused while the network interface is managed by another platform
+// service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}
 func (UnimplementedHandler) DeleteNetworkInterfaceAddress(ctx context.Context, params DeleteNetworkInterfaceAddressParams) (r *NetworkInterface, _ error) {
@@ -1001,8 +1039,8 @@ func (UnimplementedHandler) DeleteVirtualPrivateCloudSubnet(ctx context.Context,
 
 // DeleteVolume implements delete-volume operation.
 //
-// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
-// snapshots created from it still exist.
+// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots
+// created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -1053,7 +1091,8 @@ func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params Delet
 // DeleteVolumeSnapshot implements delete-volume-snapshot operation.
 //
 // Immediately deletes this snapshot. Quota capacity and storage metering are released only after
-// cleanup is confirmed.
+// cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform
+// service.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
@@ -1084,6 +1123,9 @@ func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params Del
 // Returns the network interface; the instance is `detaching_network_interface` and the interface is
 // `detaching` until it is detached.
 //
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
+//
 // DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
 func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
@@ -1101,6 +1143,9 @@ func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, 
 // Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the
 // volume is detached.
 //
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `VOLUME_LEASED` if the volume is managed by another platform service.
+//
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
 func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (r *VolumeResource, _ error) {
 	return r, ht.ErrNotImplemented
@@ -1111,7 +1156,8 @@ func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params Det
 // The address remains held by the project and simply no longer points at any network interface. The
 // elastic IP is `disassociating` until the change is confirmed, and an instance whose primary
 // interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist
-// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
+// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed
+// by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:disassociate
 func (UnimplementedHandler) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (r *ElasticIp, _ error) {
@@ -1205,8 +1251,9 @@ func (UnimplementedHandler) GetInstance(ctx context.Context, params GetInstanceP
 //
 // Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
 // output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
-// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
-// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, 412
+// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance, and 409
+// `INSTANCE_LEASED` while managed by another platform service.
 //
 // GET /api/v2/instances/{instanceId}/console-output
 func (UnimplementedHandler) GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (r *ConsoleOutputResponseBody, _ error) {
@@ -1573,7 +1620,8 @@ func (UnimplementedHandler) ListInstanceVolumes(ctx context.Context, params List
 
 // ListInstances implements list-instances operation.
 //
-// Every instance in the project, newest first.
+// Every instance in the project, newest first, including read-only instances managed by platform
+// services (`managed_by != null`).
 //
 // GET /api/v2/instances
 func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstancesParams) (r *InstanceListResponseBody, _ error) {
@@ -1690,7 +1738,7 @@ func (UnimplementedHandler) ListPrivateImages(ctx context.Context, params ListPr
 // ListPrivateLinkEndpoints implements list-private-link-endpoints operation.
 //
 // Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-// endpoints managed by platform services (`lease != null`).
+// endpoints managed by platform services (`managed_by != null`).
 //
 // GET /api/v2/private-link-endpoints
 func (UnimplementedHandler) ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (r *PrivateLinkEndpointListResponseBody, _ error) {
@@ -1857,8 +1905,10 @@ func (UnimplementedHandler) ListVolumeTypes(ctx context.Context, params ListVolu
 
 // ListVolumes implements list-volumes operation.
 //
-// When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an
-// instance at that location are returned.
+// Lists volumes in this project, including read-only volumes managed by platform services
+// (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes
+// attachable to an instance at that location are returned; volumes managed by platform services are
+// excluded from the attachable filter.
 //
 // GET /api/v2/volumes
 func (UnimplementedHandler) ListVolumes(ctx context.Context, params ListVolumesParams) (r *VolumeListResponseBody, _ error) {
@@ -1879,6 +1929,8 @@ func (UnimplementedHandler) ListVolumes(ctx context.Context, params ListVolumesP
 // An instance suspended by the platform must be unsuspended first.
 //
 // The instance is `rebooting` until the reboot has finished.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:reboot
 func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInstanceRequestBody, params RebootInstanceParams) (r *Instance, _ error) {
@@ -1902,6 +1954,8 @@ func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInsta
 //
 // The instance is `rebuilding` until the rebuild has finished.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:rebuild
 func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildInstanceRequestBody, params RebuildInstanceParams) (r *RebuildInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
@@ -1921,7 +1975,8 @@ func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context
 // ReplaceLoadBalancerListenerTargets implements replace-load-balancer-listener-targets operation.
 //
 // Declaratively replaces the full set of backend targets on this listener. Targets omitted from
-// `targets` are removed; new targets are added.
+// `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load
+// balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
 func (UnimplementedHandler) ReplaceLoadBalancerListenerTargets(ctx context.Context, req *ReplaceLoadBalancerListenerTargetsRequestBody, params ReplaceLoadBalancerListenerTargetsParams) (r *LoadBalancerListener, _ error) {
@@ -1932,7 +1987,8 @@ func (UnimplementedHandler) ReplaceLoadBalancerListenerTargets(ctx context.Conte
 //
 // `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
 // private cloud; groups left out are removed. It applies to traffic of the running instance as soon as
-// it is in place, and the network interface is `updating_security_groups` until then.
+// it is in place, and the network interface is `updating_security_groups` until then. Refused while
+// managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
 func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, req *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (r *NetworkInterface, _ error) {
@@ -1965,6 +2021,8 @@ func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Co
 // architecture of the instance's boot volume. A region and architecture with no enabled rescue image
 // is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:rescue
 func (UnimplementedHandler) RescueInstance(ctx context.Context, params RescueInstanceParams) (r *RescueInstanceResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
@@ -1980,6 +2038,8 @@ func (UnimplementedHandler) RescueInstance(ctx context.Context, params RescueIns
 //
 // The request is also rejected when the image is marked as supported but the corresponding component
 // has been removed or stopped inside the instance.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resetPassword
 func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req PasswordChoice, params ResetInstancePasswordParams) (r *ResetInstancePasswordResponseBody, _ error) {
@@ -2011,7 +2071,7 @@ func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req Passw
 // billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is
 // not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome.
 // A completed resize is final and cannot be reverted; to return to the previous type, submit another
-// resize.
+// resize. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resize
 func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInstanceRequestBody, params ResizeInstanceParams) (r *ResizeInstanceResponseBody, _ error) {
@@ -2037,6 +2097,8 @@ func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInsta
 // volume's next attachment, or the next start of its stopped instance: the storage reads a volume's
 // limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 //
+// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
+//
 // POST /api/v2/volumes/{volumeId}:resize
 func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeRequestBody, params ResizeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
@@ -2058,7 +2120,8 @@ func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeR
 // until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that
 // did not take effect leaves the volume as it was and is refunded. During a free trial that began with
 // a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
+// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:retype
 func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeRequestBody, params RetypeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
@@ -2079,7 +2142,8 @@ func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeR
 // snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
 //
 // The revert is a request of its own rather than a state of the volume: the response is the volume,
-// which is `reverting` until the revert is complete.
+// which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by
+// another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:revert
 func (UnimplementedHandler) RevertVolume(ctx context.Context, req *RevertVolumeRequestBody, params RevertVolumeParams) (r *VolumeResource, _ error) {
@@ -2116,6 +2180,8 @@ func (UnimplementedHandler) RevertVolume(ctx context.Context, req *RevertVolumeR
 //
 // Each stream is capped at 1 MiB. Beyond that the rest is discarded and `truncated` is true.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:runCommand
 func (UnimplementedHandler) RunInstanceCommand(ctx context.Context, req *RunInstanceCommandRequestBody, params RunInstanceCommandParams) (r *RunInstanceCommandResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
@@ -2131,6 +2197,8 @@ func (UnimplementedHandler) RunInstanceCommand(ctx context.Context, req *RunInst
 // moment and placed again. Only then can the start find no room in the zone; it is refused with 409
 // `INSTANCE_START_NO_HOST_ROOM`, or ends with the instance still stopped, and can be tried again
 // later.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:start
 func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInstanceParams) (r *Instance, _ error) {
@@ -2149,6 +2217,8 @@ func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInsta
 // Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and
 // have network interfaces and volumes attached and detached; rescuing it needs it running.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:stop
 func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanceParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
@@ -2157,7 +2227,7 @@ func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanc
 // UnbindVirtualIP implements unbind-virtual-ip operation.
 //
 // Detaches this virtual IP from its currently bound network interface. Idempotent when already
-// unbound.
+// unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:unbind
 func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (r *VirtualIp, _ error) {
@@ -2167,7 +2237,8 @@ func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVi
 // UnrescueInstance implements unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
-// instance is `unrescuing` until then.
+// instance is `unrescuing` until then. Refused with 409 `INSTANCE_LEASED` while managed by another
+// platform service.
 //
 // POST /api/v2/instances/{instanceId}:unrescue
 func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (r *Instance, _ error) {
@@ -2177,7 +2248,9 @@ func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params Unrescu
 // UpdateElasticIPPortForwarding implements update-elastic-ip-port-forwarding operation.
 //
 // Updates the description of an active port forwarding rule. Ports, protocol, and target are
-// immutable; create a new rule and delete the old one to change them.
+// immutable; create a new rule and delete the old one to change them. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (UnimplementedHandler) UpdateElasticIPPortForwarding(ctx context.Context, req *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
@@ -2198,6 +2271,8 @@ func (UnimplementedHandler) UpdateElasticIPPortForwarding(ctx context.Context, r
 //   - `description` is a free-text note about this instance: what it runs, and what to be careful about
 //     before touching it. The whole note is replaced; send an empty string to clear it. Do not put
 //     credentials here.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
 //
 // PATCH /api/v2/instances/{instanceId}
 func (UnimplementedHandler) UpdateInstance(ctx context.Context, req *UpdateInstanceRequestBody, params UpdateInstanceParams) (r *Instance, _ error) {
@@ -2228,7 +2303,8 @@ func (UnimplementedHandler) UpdateLoadBalancer(ctx context.Context, req *UpdateL
 // UpdateLoadBalancerListener implements update-load-balancer-listener operation.
 //
 // Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
-// `admin_state_up`, use `:configure`.
+// `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer
+// is managed by another platform service.
 //
 // PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (UnimplementedHandler) UpdateLoadBalancerListener(ctx context.Context, req *UpdateLoadBalancerListenerRequestBody, params UpdateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
@@ -2252,6 +2328,8 @@ func (UnimplementedHandler) UpdateNatGateway(ctx context.Context, req *UpdateNat
 //
 // Secondary IPv4 addresses are added and removed under
 // `/network-interfaces/{networkInterfaceId}/addresses`.
+//
+// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // PATCH /api/v2/network-interfaces/{networkInterfaceId}
 func (UnimplementedHandler) UpdateNetworkInterface(ctx context.Context, req *UpdateNetworkInterfaceRequestBody, params UpdateNetworkInterfaceParams) (r *NetworkInterface, _ error) {
@@ -2291,7 +2369,7 @@ func (UnimplementedHandler) UpdateSecurityGroup(ctx context.Context, req *Update
 // UpdateVirtualIP implements update-virtual-ip operation.
 //
 // Changes the display name. It is not an operation and is accepted at any time unless managed by
-// another platform service.
+// another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // PATCH /api/v2/virtual-ips/{virtualIpId}
 func (UnimplementedHandler) UpdateVirtualIP(ctx context.Context, req *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (r *VirtualIp, _ error) {
@@ -2320,8 +2398,9 @@ func (UnimplementedHandler) UpdateVirtualPrivateCloudSubnet(ctx context.Context,
 
 // UpdateVolume implements update-volume operation.
 //
-// Changes the name. It is not an operation and is accepted at any time. Growing the volume is
-// `:resize` and moving it to another type is `:retype`.
+// Changes the name. It is not an operation and is accepted at any time unless managed by another
+// platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another
+// type is `:retype`.
 //
 // PATCH /api/v2/volumes/{volumeId}
 func (UnimplementedHandler) UpdateVolume(ctx context.Context, req *UpdateVolumeRequestBody, params UpdateVolumeParams) (r *VolumeResource, _ error) {
@@ -2339,7 +2418,8 @@ func (UnimplementedHandler) UpdateVolumeBackup(ctx context.Context, req *UpdateV
 
 // UpdateVolumeSnapshot implements update-volume-snapshot operation.
 //
-// Changes the name only. A snapshot's source volume and capacity cannot be changed.
+// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409
+// `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
 //
 // PATCH /api/v2/volume-snapshots/{volumeSnapshotId}
 func (UnimplementedHandler) UpdateVolumeSnapshot(ctx context.Context, req *UpdateVolumeSnapshotRequestBody, params UpdateVolumeSnapshotParams) (r *VolumeSnapshotResource, _ error) {

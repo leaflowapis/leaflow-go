@@ -262,7 +262,10 @@ func (s *Server) handleAcceptVirtualPrivateCloudPeeringRequest(args [1]string, a
 // with the internet lines already in use in the target's virtual private cloud is refused with 409
 // `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
 // `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
-// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
+// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409
+// `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409
+// `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is
+// managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
 func (s *Server) handleAssociateElasticIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -725,7 +728,9 @@ func (s *Server) handleAssociateVirtualPrivateCloudIpv6CidrBlockRequest(args [1]
 // can be attached right away, so an interface can be created and attached in two consecutive requests.
 // The attachment is accepted and goes ahead once the interface is created, and fails with
 // `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created
-// is refused with `INSTANCE_STILL_PENDING`.
+// is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is
+// managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is
+// managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/network-interfaces
 func (s *Server) handleAttachInstanceNetworkInterfaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -946,7 +951,9 @@ func (s *Server) handleAttachInstanceNetworkInterfaceRequest(args [1]string, arg
 // still being created after its order was accepted can be attached right away; the attachment is
 // accepted and goes ahead once the volume is created, and fails with
 // `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still
-// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
+// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Refused with 409
+// `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if
+// the volume is managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/volumes
 func (s *Server) handleAttachInstanceVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1167,6 +1174,9 @@ func (s *Server) handleAttachInstanceVolumeRequest(args [1]string, argsEscaped b
 //
 // Pass `expected_generation` for optimistic concurrency control during automated failover
 // (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+//
+// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target
+// network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:bind
 func (s *Server) handleBindVirtualIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1403,6 +1413,7 @@ func (s *Server) handleBindVirtualIPRequest(args [1]string, argsEscaped bool, w 
 // While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps`
 // of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of
 // an address that is not associated is checked when the address is associated with an instance.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
 func (s *Server) handleChangeElasticIPBandwidthRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1627,7 +1638,8 @@ func (s *Server) handleChangeElasticIPBandwidthRequest(args [1]string, argsEscap
 //
 // The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic
 // starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP
-// is `updating_internet_charge_type` until the change is applied.
+// is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
 func (s *Server) handleChangeElasticIPChargeTypeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2285,7 +2297,8 @@ func (s *Server) handleChangeNatGatewayChargeTypeRequest(args [1]string, argsEsc
 //
 // Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
 // `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
-// health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+// health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
 func (s *Server) handleConfigureLoadBalancerListenerRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2539,7 +2552,8 @@ func (s *Server) handleConfigureLoadBalancerListenerRequest(args [2]string, args
 // subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
 // refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its
 // order was accepted; the elastic IP is associated once the instance is created, and is refunded if
-// the instance's creation fails.
+// the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by
+// another platform service.
 //
 // The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -2756,6 +2770,10 @@ func (s *Server) handleCreateElasticIPRequest(args [0]string, argsEscaped bool, 
 // Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
 // network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
 // for a single-port rule.
+//
+// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or
+// with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance
+// is managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
 func (s *Server) handleCreateElasticIPPortForwardingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -3001,7 +3019,9 @@ func (s *Server) handleCreateElasticIPPortForwardingRequest(args [1]string, args
 // being created after its own order was accepted: the instance is created once they exist, and if one
 // of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the
 // order is refunded. One whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`. Image boots require boot_volume; existing volumes retain their own
+// `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP
+// managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`,
+// or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own
 // subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes
 // and elastic IP bought with it as items of it: they renew, renew automatically and expire with the
 // machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns
@@ -3232,6 +3252,8 @@ func (s *Server) handleCreateInstanceRequest(args [0]string, argsEscaped bool, w
 //
 // The address is single-use and expires within minutes. Every request issues a new address, so request
 // one before each use and do not cache the response.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:createConsoleUrl
 func (s *Server) handleCreateInstanceConsoleURLRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4067,7 +4089,8 @@ func (s *Server) handleCreateLoadBalancerRequest(args [0]string, argsEscaped boo
 // `(protocol, protocol_port)` must be unique on the load balancer (409
 // `LOAD_BALANCER_LISTENER_CONFLICT`).
 //
-// The load balancer enters `updating` until the listener is ready.
+// The load balancer enters `updating` until the listener is ready. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners
 func (s *Server) handleCreateLoadBalancerListenerRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4285,7 +4308,8 @@ func (s *Server) handleCreateLoadBalancerListenerRequest(args [1]string, argsEsc
 // Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
 // listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
 // `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
-// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the
+// load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
 func (s *Server) handleCreateLoadBalancerTargetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4926,7 +4950,8 @@ func (s *Server) handleCreateNetworkInterfaceRequest(args [0]string, argsEscaped
 // A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface`
 // IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An
 // address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`,
-// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`.
+// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by
+// another platform service with 409 `NETWORK_INTERFACE_LEASED`.
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}/addresses
 func (s *Server) handleCreateNetworkInterfaceAddressRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5158,6 +5183,8 @@ func (s *Server) handleCreateNetworkInterfaceAddressRequest(args [1]string, args
 // The image is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with
 // `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
+//
+// Refused with 409 `INSTANCE_LEASED` if the source instance is managed by another platform service.
 //
 // POST /api/v2/private-images
 func (s *Server) handleCreatePrivateImageRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7070,7 +7097,8 @@ func (s *Server) handleCreateVirtualPrivateCloudSubnetRequest(args [1]string, ar
 // has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422
 // `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was
 // accepted; the volume is attached once the instance is created, and is refunded if the instance's
-// creation fails.
+// creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform
+// service.
 //
 // The volume is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -7292,7 +7320,8 @@ func (s *Server) handleCreateVolumeRequest(args [0]string, argsEscaped bool, w h
 // The backup is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-backups
 func (s *Server) handleCreateVolumeBackupRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7508,7 +7537,8 @@ func (s *Server) handleCreateVolumeBackupRequest(args [0]string, argsEscaped boo
 // The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-snapshots
 func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7710,6 +7740,7 @@ func (s *Server) handleCreateVolumeSnapshotRequest(args [0]string, argsEscaped b
 //
 // Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
 // release is complete. Deleting the association or replacing it alone does not release the address.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -7924,7 +7955,9 @@ func (s *Server) handleDeleteElasticIPRequest(args [1]string, argsEscaped bool, 
 // handleDeleteElasticIPPortForwardingRequest handles delete-elastic-ip-port-forwarding operation.
 //
 // Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
-// virtual private cloud lock is released and address metering returns to idle.
+// virtual private cloud lock is released and address metering returns to idle. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (s *Server) handleDeleteElasticIPPortForwardingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8138,7 +8171,8 @@ func (s *Server) handleDeleteElasticIPPortForwardingRequest(args [2]string, args
 // when an existing interface was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
-// delete that image first.
+// delete that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform
+// service (`managed_by != null`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -8963,7 +8997,8 @@ func (s *Server) handleDeleteLoadBalancerRequest(args [1]string, argsEscaped boo
 
 // handleDeleteLoadBalancerListenerRequest handles delete-load-balancer-listener operation.
 //
-// Deletes the listener, its health check, and its backend target registrations.
+// Deletes the listener, its health check, and its backend target registrations. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (s *Server) handleDeleteLoadBalancerListenerRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -9167,7 +9202,8 @@ func (s *Server) handleDeleteLoadBalancerListenerRequest(args [2]string, argsEsc
 
 // handleDeleteLoadBalancerTargetRequest handles delete-load-balancer-target operation.
 //
-// Remove a backend target from a listener.
+// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED`
+// while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
 func (s *Server) handleDeleteLoadBalancerTargetRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -9583,7 +9619,8 @@ func (s *Server) handleDeleteNatGatewayRequest(args [1]string, argsEscaped bool,
 // handleDeleteNetworkInterfaceRequest handles delete-network-interface operation.
 //
 // The primary network interface cannot be deleted on its own, as it is released with the instance. A
-// network interface still attached to an instance cannot be deleted either.
+// network interface still attached to an instance cannot be deleted either. Refused while managed by
+// another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}
 func (s *Server) handleDeleteNetworkInterfaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -9789,7 +9826,8 @@ func (s *Server) handleDeleteNetworkInterfaceRequest(args [1]string, argsEscaped
 // until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not
 // remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`.
 // IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their
-// network interface is deleted.
+// network interface is deleted. Refused while the network interface is managed by another platform
+// service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}
 func (s *Server) handleDeleteNetworkInterfaceAddressRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -11840,8 +11878,8 @@ func (s *Server) handleDeleteVirtualPrivateCloudSubnetRequest(args [2]string, ar
 
 // handleDeleteVolumeRequest handles delete-volume operation.
 //
-// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
-// snapshots created from it still exist.
+// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots
+// created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -12274,7 +12312,8 @@ func (s *Server) handleDeleteVolumeBackupRequest(args [1]string, argsEscaped boo
 // handleDeleteVolumeSnapshotRequest handles delete-volume-snapshot operation.
 //
 // Immediately deletes this snapshot. Quota capacity and storage metering are released only after
-// cleanup is confirmed.
+// cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform
+// service.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
@@ -12496,6 +12535,9 @@ func (s *Server) handleDeleteVolumeSnapshotRequest(args [1]string, argsEscaped b
 // Returns the network interface; the instance is `detaching_network_interface` and the interface is
 // `detaching` until it is detached.
 //
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
+//
 // DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
 func (s *Server) handleDetachInstanceNetworkInterfaceRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -12708,6 +12750,9 @@ func (s *Server) handleDetachInstanceNetworkInterfaceRequest(args [2]string, arg
 // Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the
 // volume is detached.
 //
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `VOLUME_LEASED` if the volume is managed by another platform service.
+//
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
 func (s *Server) handleDetachInstanceVolumeRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -12913,7 +12958,8 @@ func (s *Server) handleDetachInstanceVolumeRequest(args [2]string, argsEscaped b
 // The address remains held by the project and simply no longer points at any network interface. The
 // elastic IP is `disassociating` until the change is confirmed, and an instance whose primary
 // interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist
-// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
+// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed
+// by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:disassociate
 func (s *Server) handleDisassociateElasticIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14555,8 +14601,9 @@ func (s *Server) handleGetInstanceRequest(args [1]string, argsEscaped bool, w ht
 //
 // Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
 // output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
-// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
-// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, 412
+// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance, and 409
+// `INSTANCE_LEASED` while managed by another platform service.
 //
 // GET /api/v2/instances/{instanceId}/console-output
 func (s *Server) handleGetInstanceConsoleOutputRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -22374,7 +22421,8 @@ func (s *Server) handleListInstanceVolumesRequest(args [1]string, argsEscaped bo
 
 // handleListInstancesRequest handles list-instances operation.
 //
-// Every instance in the project, newest first.
+// Every instance in the project, newest first, including read-only instances managed by platform
+// services (`managed_by != null`).
 //
 // GET /api/v2/instances
 func (s *Server) handleListInstancesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -24721,7 +24769,7 @@ func (s *Server) handleListPrivateImagesRequest(args [0]string, argsEscaped bool
 // handleListPrivateLinkEndpointsRequest handles list-private-link-endpoints operation.
 //
 // Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-// endpoints managed by platform services (`lease != null`).
+// endpoints managed by platform services (`managed_by != null`).
 //
 // GET /api/v2/private-link-endpoints
 func (s *Server) handleListPrivateLinkEndpointsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -28115,8 +28163,10 @@ func (s *Server) handleListVolumeTypesRequest(args [0]string, argsEscaped bool, 
 
 // handleListVolumesRequest handles list-volumes operation.
 //
-// When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an
-// instance at that location are returned.
+// Lists volumes in this project, including read-only volumes managed by platform services
+// (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes
+// attachable to an instance at that location are returned; volumes managed by platform services are
+// excluded from the attachable filter.
 //
 // GET /api/v2/volumes
 func (s *Server) handleListVolumesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -28345,6 +28395,8 @@ func (s *Server) handleListVolumesRequest(args [0]string, argsEscaped bool, w ht
 //
 // The instance is `rebooting` until the reboot has finished.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:reboot
 func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -28572,6 +28624,8 @@ func (s *Server) handleRebootInstanceRequest(args [1]string, argsEscaped bool, w
 // if the capture fails.
 //
 // The instance is `rebuilding` until the rebuild has finished.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:rebuild
 func (s *Server) handleRebuildInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -28989,7 +29043,8 @@ func (s *Server) handleRejectVirtualPrivateCloudPeeringRequest(args [1]string, a
 // handleReplaceLoadBalancerListenerTargetsRequest handles replace-load-balancer-listener-targets operation.
 //
 // Declaratively replaces the full set of backend targets on this listener. Targets omitted from
-// `targets` are removed; new targets are added.
+// `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load
+// balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
 func (s *Server) handleReplaceLoadBalancerListenerTargetsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -29210,7 +29265,8 @@ func (s *Server) handleReplaceLoadBalancerListenerTargetsRequest(args [2]string,
 //
 // `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
 // private cloud; groups left out are removed. It applies to traffic of the running instance as soon as
-// it is in place, and the network interface is `updating_security_groups` until then.
+// it is in place, and the network interface is `updating_security_groups` until then. Refused while
+// managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
 func (s *Server) handleReplaceNetworkInterfaceSecurityGroupsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -29449,6 +29505,8 @@ func (s *Server) handleReplaceNetworkInterfaceSecurityGroupsRequest(args [1]stri
 // architecture of the instance's boot volume. A region and architecture with no enabled rescue image
 // is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:rescue
 func (s *Server) handleRescueInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -29655,6 +29713,8 @@ func (s *Server) handleRescueInstanceRequest(args [1]string, argsEscaped bool, w
 //
 // The request is also rejected when the image is marked as supported but the corresponding component
 // has been removed or stopped inside the instance.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resetPassword
 func (s *Server) handleResetInstancePasswordRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -29892,7 +29952,7 @@ func (s *Server) handleResetInstancePasswordRequest(args [1]string, argsEscaped 
 // billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is
 // not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome.
 // A completed resize is final and cannot be reverted; to return to the previous type, submit another
-// resize.
+// resize. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resize
 func (s *Server) handleResizeInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -30124,6 +30184,8 @@ func (s *Server) handleResizeInstanceRequest(args [1]string, argsEscaped bool, w
 // volume's next attachment, or the next start of its stopped instance: the storage reads a volume's
 // limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 //
+// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
+//
 // POST /api/v2/volumes/{volumeId}:resize
 func (s *Server) handleResizeVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -30351,7 +30413,8 @@ func (s *Server) handleResizeVolumeRequest(args [1]string, argsEscaped bool, w h
 // until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that
 // did not take effect leaves the volume as it was and is refunded. During a free trial that began with
 // a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
+// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:retype
 func (s *Server) handleRetypeVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -30578,7 +30641,8 @@ func (s *Server) handleRetypeVolumeRequest(args [1]string, argsEscaped bool, w h
 // snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
 //
 // The revert is a request of its own rather than a state of the volume: the response is the volume,
-// which is `reverting` until the revert is complete.
+// which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by
+// another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:revert
 func (s *Server) handleRevertVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -30821,6 +30885,8 @@ func (s *Server) handleRevertVolumeRequest(args [1]string, argsEscaped bool, w h
 //
 // Each stream is capped at 1 MiB. Beyond that the rest is discarded and `truncated` is true.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:runCommand
 func (s *Server) handleRunInstanceCommandRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -31043,6 +31109,8 @@ func (s *Server) handleRunInstanceCommandRequest(args [1]string, argsEscaped boo
 // `INSTANCE_START_NO_HOST_ROOM`, or ends with the instance still stopped, and can be tried again
 // later.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:start
 func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -31251,6 +31319,8 @@ func (s *Server) handleStartInstanceRequest(args [1]string, argsEscaped bool, w 
 // Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and
 // have network interfaces and volumes attached and detached; rescuing it needs it running.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:stop
 func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
@@ -31450,7 +31520,7 @@ func (s *Server) handleStopInstanceRequest(args [1]string, argsEscaped bool, w h
 // handleUnbindVirtualIPRequest handles unbind-virtual-ip operation.
 //
 // Detaches this virtual IP from its currently bound network interface. Idempotent when already
-// unbound.
+// unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:unbind
 func (s *Server) handleUnbindVirtualIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -31666,7 +31736,8 @@ func (s *Server) handleUnbindVirtualIPRequest(args [1]string, argsEscaped bool, 
 // handleUnrescueInstanceRequest handles unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
-// instance is `unrescuing` until then.
+// instance is `unrescuing` until then. Refused with 409 `INSTANCE_LEASED` while managed by another
+// platform service.
 //
 // POST /api/v2/instances/{instanceId}:unrescue
 func (s *Server) handleUnrescueInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -31867,7 +31938,9 @@ func (s *Server) handleUnrescueInstanceRequest(args [1]string, argsEscaped bool,
 // handleUpdateElasticIPPortForwardingRequest handles update-elastic-ip-port-forwarding operation.
 //
 // Updates the description of an active port forwarding rule. Ports, protocol, and target are
-// immutable; create a new rule and delete the old one to change them.
+// immutable; create a new rule and delete the old one to change them. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (s *Server) handleUpdateElasticIPPortForwardingRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -32098,6 +32171,8 @@ func (s *Server) handleUpdateElasticIPPortForwardingRequest(args [2]string, args
 //   - `description` is a free-text note about this instance: what it runs, and what to be careful about
 //     before touching it. The whole note is replaced; send an empty string to clear it. Do not put
 //     credentials here.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
 //
 // PATCH /api/v2/instances/{instanceId}
 func (s *Server) handleUpdateInstanceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -32746,7 +32821,8 @@ func (s *Server) handleUpdateLoadBalancerRequest(args [1]string, argsEscaped boo
 // handleUpdateLoadBalancerListenerRequest handles update-load-balancer-listener operation.
 //
 // Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
-// `admin_state_up`, use `:configure`.
+// `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer
+// is managed by another platform service.
 //
 // PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (s *Server) handleUpdateLoadBalancerListenerRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -33186,6 +33262,8 @@ func (s *Server) handleUpdateNatGatewayRequest(args [1]string, argsEscaped bool,
 //
 // Secondary IPv4 addresses are added and removed under
 // `/network-interfaces/{networkInterfaceId}/addresses`.
+//
+// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // PATCH /api/v2/network-interfaces/{networkInterfaceId}
 func (s *Server) handleUpdateNetworkInterfaceRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -34049,7 +34127,7 @@ func (s *Server) handleUpdateSecurityGroupRequest(args [1]string, argsEscaped bo
 // handleUpdateVirtualIPRequest handles update-virtual-ip operation.
 //
 // Changes the display name. It is not an operation and is accepted at any time unless managed by
-// another platform service.
+// another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // PATCH /api/v2/virtual-ips/{virtualIpId}
 func (s *Server) handleUpdateVirtualIPRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -34700,8 +34778,9 @@ func (s *Server) handleUpdateVirtualPrivateCloudSubnetRequest(args [2]string, ar
 
 // handleUpdateVolumeRequest handles update-volume operation.
 //
-// Changes the name. It is not an operation and is accepted at any time. Growing the volume is
-// `:resize` and moving it to another type is `:retype`.
+// Changes the name. It is not an operation and is accepted at any time unless managed by another
+// platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another
+// type is `:retype`.
 //
 // PATCH /api/v2/volumes/{volumeId}
 func (s *Server) handleUpdateVolumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35131,7 +35210,8 @@ func (s *Server) handleUpdateVolumeBackupRequest(args [1]string, argsEscaped boo
 
 // handleUpdateVolumeSnapshotRequest handles update-volume-snapshot operation.
 //
-// Changes the name only. A snapshot's source volume and capacity cannot be changed.
+// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409
+// `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
 //
 // PATCH /api/v2/volume-snapshots/{volumeSnapshotId}
 func (s *Server) handleUpdateVolumeSnapshotRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

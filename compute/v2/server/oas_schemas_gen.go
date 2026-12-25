@@ -3389,6 +3389,8 @@ type ElasticIp struct {
 	Association   NilElasticIpAssociation   `json:"association"`
 	// The most recent operation started on the elastic IP; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
+	// Platform service managing this elastic IP; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// The active attack or blackhole mitigation affecting this address; null when no attack is active.
 	ActiveAttack NilActiveAttackSummary `json:"active_attack"`
 	// Number of active port forwarding rules configured on this elastic IP.
@@ -3506,6 +3508,11 @@ func (s *ElasticIp) GetAssociation() NilElasticIpAssociation {
 // GetLatestOperation returns the value of LatestOperation.
 func (s *ElasticIp) GetLatestOperation() NilLatestOperation {
 	return s.LatestOperation
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *ElasticIp) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetActiveAttack returns the value of ActiveAttack.
@@ -3631,6 +3638,11 @@ func (s *ElasticIp) SetAssociation(val NilElasticIpAssociation) {
 // SetLatestOperation sets the value of LatestOperation.
 func (s *ElasticIp) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *ElasticIp) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetActiveAttack sets the value of ActiveAttack.
@@ -5000,7 +5012,9 @@ type ImageId string
 type ImageSummary struct {
 	ID ImageId `json:"id"`
 	// Which collection the image belongs to. `public` means `/public-images`, `private` means
-	// `/private-images`.
+	// `/private-images`, and `platform` means a platform-managed image used by managed instances (such as
+	// Kubernetes nodes or container runtimes; not directly selectable when launching standalone
+	// instances).
 	Type         ImageSummaryType `json:"type"`
 	Name         string           `json:"name"`
 	OsFamily     string           `json:"os_family"`
@@ -5016,7 +5030,7 @@ type ImageSummary struct {
 	SupportsPasswordReset bool `json:"supports_password_reset"`
 	// Whether instances created from this image can join Leaflow Fleet (`join_fleet`).
 	SupportsFleet bool `json:"supports_fleet"`
-	// Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+	// Sale status of a public image (`on_sale` or `off_sale`). Null for private and platform images.
 	SaleStatus NilImageSummarySaleStatus `json:"sale_status"`
 	// Whether this image is currently usable to boot or rebuild an instance. True for an `off_sale` public
 	// image whose backing image is intact, because instances already running it can still rebuild onto it;
@@ -5154,7 +5168,7 @@ func (s *ImageSummary) SetAvailable(val bool) {
 	s.Available = val
 }
 
-// Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+// Sale status of a public image (`on_sale` or `off_sale`). Null for private and platform images.
 type ImageSummarySaleStatus string
 
 const (
@@ -5197,12 +5211,15 @@ func (s *ImageSummarySaleStatus) UnmarshalText(data []byte) error {
 }
 
 // Which collection the image belongs to. `public` means `/public-images`, `private` means
-// `/private-images`.
+// `/private-images`, and `platform` means a platform-managed image used by managed instances (such as
+// Kubernetes nodes or container runtimes; not directly selectable when launching standalone
+// instances).
 type ImageSummaryType string
 
 const (
-	ImageSummaryTypePublic  ImageSummaryType = "public"
-	ImageSummaryTypePrivate ImageSummaryType = "private"
+	ImageSummaryTypePublic   ImageSummaryType = "public"
+	ImageSummaryTypePrivate  ImageSummaryType = "private"
+	ImageSummaryTypePlatform ImageSummaryType = "platform"
 )
 
 // AllValues returns all ImageSummaryType values.
@@ -5210,6 +5227,7 @@ func (ImageSummaryType) AllValues() []ImageSummaryType {
 	return []ImageSummaryType{
 		ImageSummaryTypePublic,
 		ImageSummaryTypePrivate,
+		ImageSummaryTypePlatform,
 	}
 }
 
@@ -5219,6 +5237,8 @@ func (s ImageSummaryType) MarshalText() ([]byte, error) {
 	case ImageSummaryTypePublic:
 		return []byte(s), nil
 	case ImageSummaryTypePrivate:
+		return []byte(s), nil
+	case ImageSummaryTypePlatform:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5234,6 +5254,9 @@ func (s *ImageSummaryType) UnmarshalText(data []byte) error {
 	case ImageSummaryTypePrivate:
 		*s = ImageSummaryTypePrivate
 		return nil
+	case ImageSummaryTypePlatform:
+		*s = ImageSummaryTypePlatform
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -5246,11 +5269,12 @@ type Instance struct {
 	// Hostname inside the instance; equals the instance id.
 	Hostname string     `json:"hostname"`
 	ID       InstanceId `json:"id"`
-	// Non-empty when the instance was created from an image, public or private. `image_type` says which
-	// collection holds it.
+	// Non-empty when the instance was created from an image (public, private, or platform). `image_type`
+	// says which collection holds it.
 	ImageID NilImageId `json:"image_id"`
 	// Which collection `image_id` belongs to. `public` means `/public-images`, `private` means
-	// `/private-images`. Null when the instance boots from a volume and therefore has no image.
+	// `/private-images`, and `platform` means a platform-managed image used by managed instances. Null
+	// when the instance boots from a volume and therefore has no image.
 	ImageType NilInstanceImageType `json:"image_type"`
 	// Summary of the image referenced by `image_id`, including withdrawn or deleted images so existing
 	// instances keep displaying their operating system. Null when the instance boots from a volume and
@@ -5319,6 +5343,8 @@ type Instance struct {
 	LaunchTemplateVersionNumber NilInt64 `json:"launch_template_version_number"`
 	// The most recent operation started on the instance; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
+	// Platform service managing this instance; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// Whether the instance is configured to join Leaflow Fleet. The value is set at creation and retained
 	// across rebuilds unless a rebuild specifies a new value.
 	JoinFleet bool `json:"join_fleet"`
@@ -5496,6 +5522,11 @@ func (s *Instance) GetLaunchTemplateVersionNumber() NilInt64 {
 // GetLatestOperation returns the value of LatestOperation.
 func (s *Instance) GetLatestOperation() NilLatestOperation {
 	return s.LatestOperation
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *Instance) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetJoinFleet returns the value of JoinFleet.
@@ -5676,6 +5707,11 @@ func (s *Instance) SetLaunchTemplateVersionNumber(val NilInt64) {
 // SetLatestOperation sets the value of LatestOperation.
 func (s *Instance) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *Instance) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetJoinFleet sets the value of JoinFleet.
@@ -6165,12 +6201,14 @@ func (s *InstanceFamilyListResponseBody) SetPagination(val OffsetPagination) {
 type InstanceId string
 
 // Which collection `image_id` belongs to. `public` means `/public-images`, `private` means
-// `/private-images`. Null when the instance boots from a volume and therefore has no image.
+// `/private-images`, and `platform` means a platform-managed image used by managed instances. Null
+// when the instance boots from a volume and therefore has no image.
 type InstanceImageType string
 
 const (
-	InstanceImageTypePublic  InstanceImageType = "public"
-	InstanceImageTypePrivate InstanceImageType = "private"
+	InstanceImageTypePublic   InstanceImageType = "public"
+	InstanceImageTypePrivate  InstanceImageType = "private"
+	InstanceImageTypePlatform InstanceImageType = "platform"
 )
 
 // AllValues returns all InstanceImageType values.
@@ -6178,6 +6216,7 @@ func (InstanceImageType) AllValues() []InstanceImageType {
 	return []InstanceImageType{
 		InstanceImageTypePublic,
 		InstanceImageTypePrivate,
+		InstanceImageTypePlatform,
 	}
 }
 
@@ -6187,6 +6226,8 @@ func (s InstanceImageType) MarshalText() ([]byte, error) {
 	case InstanceImageTypePublic:
 		return []byte(s), nil
 	case InstanceImageTypePrivate:
+		return []byte(s), nil
+	case InstanceImageTypePlatform:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -6201,6 +6242,9 @@ func (s *InstanceImageType) UnmarshalText(data []byte) error {
 		return nil
 	case InstanceImageTypePrivate:
 		*s = InstanceImageTypePrivate
+		return nil
+	case InstanceImageTypePlatform:
+		*s = InstanceImageTypePlatform
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -8122,8 +8166,13 @@ type LoadBalancer struct {
 	AdminStateUp    bool                        `json:"admin_state_up"`
 	Status          LoadBalancerStatus          `json:"status"`
 	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
-	// Platform service currently managing this load balancer; null when user-managed.
+	// Deprecated; use `managed_by` instead. Platform service currently managing this load balancer; null
+	// when user-managed.
+	//
+	// Deprecated: schema marks this property as deprecated.
 	Lease NilResourceLease `json:"lease"`
+	// Platform service managing this load balancer; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// Most recent operation started on this load balancer; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
 	CreatedAt       time.Time          `json:"created_at"`
@@ -8198,6 +8247,11 @@ func (s *LoadBalancer) GetOperatingStatus() LoadBalancerOperatingStatus {
 // GetLease returns the value of Lease.
 func (s *LoadBalancer) GetLease() NilResourceLease {
 	return s.Lease
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *LoadBalancer) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetLatestOperation returns the value of LatestOperation.
@@ -8283,6 +8337,11 @@ func (s *LoadBalancer) SetOperatingStatus(val LoadBalancerOperatingStatus) {
 // SetLease sets the value of Lease.
 func (s *LoadBalancer) SetLease(val NilResourceLease) {
 	s.Lease = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *LoadBalancer) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetLatestOperation sets the value of LatestOperation.
@@ -9112,6 +9171,47 @@ func (s *LoadBalancerType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Read-only reference to the platform service managing this Compute resource.
+// Ref: #/components/schemas/ManagedBy
+type ManagedBy struct {
+	// Platform service managing this resource (for example, `grove`).
+	Service string `json:"service"`
+	// Identifier of the owning resource in the managing platform service.
+	ResourceID string `json:"resource_id"`
+	// Timestamp when the platform service began managing this resource.
+	ManagedAt time.Time `json:"managed_at"`
+}
+
+// GetService returns the value of Service.
+func (s *ManagedBy) GetService() string {
+	return s.Service
+}
+
+// GetResourceID returns the value of ResourceID.
+func (s *ManagedBy) GetResourceID() string {
+	return s.ResourceID
+}
+
+// GetManagedAt returns the value of ManagedAt.
+func (s *ManagedBy) GetManagedAt() time.Time {
+	return s.ManagedAt
+}
+
+// SetService sets the value of Service.
+func (s *ManagedBy) SetService(val string) {
+	s.Service = val
+}
+
+// SetResourceID sets the value of ResourceID.
+func (s *ManagedBy) SetResourceID(val string) {
+	s.ResourceID = val
+}
+
+// SetManagedAt sets the value of ManagedAt.
+func (s *ManagedBy) SetManagedAt(val time.Time) {
+	s.ManagedAt = val
+}
+
 // Outbound IPv4 NAT gateway attached to a virtual private cloud with a dedicated public IPv4 address.
 // Ref: #/components/schemas/NatGateway
 type NatGateway struct {
@@ -9146,8 +9246,13 @@ type NatGateway struct {
 	ReleaseSet    []ReleaseSetItem           `json:"release_set"`
 	AccessState   NilNatGatewayAccessState   `json:"access_state"`
 	FailureReason NilNatGatewayFailureReason `json:"failure_reason"`
-	// Platform service currently managing this NAT gateway; null when user-managed.
+	// Deprecated; use `managed_by` instead. Platform service currently managing this NAT gateway; null
+	// when user-managed.
+	//
+	// Deprecated: schema marks this property as deprecated.
 	Lease NilResourceLease `json:"lease"`
+	// Platform service managing this NAT gateway; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// Most recent operation started on this NAT gateway; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
 	CreatedAt       time.Time          `json:"created_at"`
@@ -9267,6 +9372,11 @@ func (s *NatGateway) GetFailureReason() NilNatGatewayFailureReason {
 // GetLease returns the value of Lease.
 func (s *NatGateway) GetLease() NilResourceLease {
 	return s.Lease
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *NatGateway) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetLatestOperation returns the value of LatestOperation.
@@ -9397,6 +9507,11 @@ func (s *NatGateway) SetFailureReason(val NilNatGatewayFailureReason) {
 // SetLease sets the value of Lease.
 func (s *NatGateway) SetLease(val NilResourceLease) {
 	s.Lease = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *NatGateway) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetLatestOperation sets the value of LatestOperation.
@@ -9791,9 +9906,13 @@ type NetworkInterface struct {
 	// IPv4 addresses.
 	Addresses  []NetworkInterfaceAddress     `json:"addresses"`
 	Attachment NilNetworkInterfaceAttachment `json:"attachment"`
-	// Platform service currently using this network interface; absent or null when not managed by another
-	// service.
+	// Deprecated; use `managed_by` instead. Platform service currently using this network interface;
+	// absent or null when not managed by another service.
+	//
+	// Deprecated: schema marks this property as deprecated.
 	Lease OptNilResourceLease `json:"lease"`
+	// Platform service managing this network interface; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// `pending` until the interface is created, then `available`. `error` means its creation failed or it
 	// is broken; delete it and create another. A value naming an operation in progress (`attaching`,
 	// `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`,
@@ -9849,6 +9968,11 @@ func (s *NetworkInterface) GetLease() OptNilResourceLease {
 	return s.Lease
 }
 
+// GetManagedBy returns the value of ManagedBy.
+func (s *NetworkInterface) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
+}
+
 // GetStatus returns the value of Status.
 func (s *NetworkInterface) GetStatus() NetworkInterfaceStatus {
 	return s.Status
@@ -9902,6 +10026,11 @@ func (s *NetworkInterface) SetAttachment(val NilNetworkInterfaceAttachment) {
 // SetLease sets the value of Lease.
 func (s *NetworkInterface) SetLease(val OptNilResourceLease) {
 	s.Lease = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *NetworkInterface) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetStatus sets the value of Status.
@@ -15139,6 +15268,74 @@ func (o OptNilLoadBalancerId) Or(d LoadBalancerId) LoadBalancerId {
 	return d
 }
 
+// NewOptNilManagedBy returns new OptNilManagedBy with value set to v.
+func NewOptNilManagedBy(v ManagedBy) OptNilManagedBy {
+	return OptNilManagedBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilManagedBy is optional nullable ManagedBy.
+type OptNilManagedBy struct {
+	Value ManagedBy
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilManagedBy was set.
+func (o OptNilManagedBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilManagedBy) Reset() {
+	var v ManagedBy
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilManagedBy) SetTo(v ManagedBy) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilManagedBy) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilManagedBy) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ManagedBy
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilManagedBy) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilManagedBy) Get() (v ManagedBy, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilManagedBy) Or(d ManagedBy) ManagedBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNilResourceLease returns new OptNilResourceLease with value set to v.
 func NewOptNilResourceLease(v ResourceLease) OptNilResourceLease {
 	return OptNilResourceLease{
@@ -16591,9 +16788,14 @@ type PrivateLinkEndpoint struct {
 	// Private IPv4 address allocated in `subnet_id`; null until provisioned.
 	Address   NilIpv4HostAddress            `json:"address"`
 	Listeners []PrivateLinkEndpointListener `json:"listeners"`
-	// Platform service currently managing this endpoint; null when user-managed.
-	Lease  NilResourceLease          `json:"lease"`
-	Status PrivateLinkEndpointStatus `json:"status"`
+	// Deprecated; use `managed_by` instead. Platform service currently managing this endpoint; null when
+	// user-managed.
+	//
+	// Deprecated: schema marks this property as deprecated.
+	Lease NilResourceLease `json:"lease"`
+	// Platform service managing this endpoint; absent or null when user-managed.
+	ManagedBy OptNilManagedBy           `json:"managed_by"`
+	Status    PrivateLinkEndpointStatus `json:"status"`
 	// Most recent operation started on this endpoint; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
 	CreatedAt       time.Time          `json:"created_at"`
@@ -16648,6 +16850,11 @@ func (s *PrivateLinkEndpoint) GetListeners() []PrivateLinkEndpointListener {
 // GetLease returns the value of Lease.
 func (s *PrivateLinkEndpoint) GetLease() NilResourceLease {
 	return s.Lease
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *PrivateLinkEndpoint) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetStatus returns the value of Status.
@@ -16718,6 +16925,11 @@ func (s *PrivateLinkEndpoint) SetListeners(val []PrivateLinkEndpointListener) {
 // SetLease sets the value of Lease.
 func (s *PrivateLinkEndpoint) SetLease(val NilResourceLease) {
 	s.Lease = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *PrivateLinkEndpoint) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetStatus sets the value of Status.
@@ -18334,7 +18546,10 @@ func (s *ResizeVolumeRequestBody) SetSizeGib(val int64) {
 	s.SizeGib = val
 }
 
-// Read-only reference to the platform service currently using this Compute resource.
+// Read-only reference to the platform service currently using this Compute resource. Deprecated:
+// superseded by ManagedBy (managed_by). Retained for backward compatibility.
+//
+// Deprecated: schema marks this type as deprecated.
 // Ref: #/components/schemas/ResourceLease
 type ResourceLease struct {
 	// Name of the platform service using this resource.
@@ -19352,8 +19567,13 @@ type VirtualIp struct {
 	BoundNetworkInterfaceID NilNetworkInterfaceId `json:"bound_network_interface_id"`
 	// Monotonically increasing binding generation incremented on every bind and unbind.
 	Generation int64 `json:"generation"`
-	// Platform service currently managing this virtual IP; absent or null when user-managed.
+	// Deprecated; use `managed_by` instead. Platform service currently managing this virtual IP; absent or
+	// null when user-managed.
+	//
+	// Deprecated: schema marks this property as deprecated.
 	Lease OptNilResourceLease `json:"lease"`
+	// Platform service managing this virtual IP; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 	// `pending` until created, then `available`. `error` means creation failed; delete it and create
 	// another. `deleting` is shown while deletion runs.
 	Status VirtualIpStatus `json:"status"`
@@ -19406,6 +19626,11 @@ func (s *VirtualIp) GetGeneration() int64 {
 // GetLease returns the value of Lease.
 func (s *VirtualIp) GetLease() OptNilResourceLease {
 	return s.Lease
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *VirtualIp) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
 }
 
 // GetStatus returns the value of Status.
@@ -19471,6 +19696,11 @@ func (s *VirtualIp) SetGeneration(val int64) {
 // SetLease sets the value of Lease.
 func (s *VirtualIp) SetLease(val OptNilResourceLease) {
 	s.Lease = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *VirtualIp) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // SetStatus sets the value of Status.
@@ -21714,6 +21944,8 @@ type VolumeResource struct {
 	Attachment    NilVolumeAttachment            `json:"attachment"`
 	// The most recent operation started on the volume; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
+	// Platform service managing this volume; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 }
 
 // GetAvailabilityZoneID returns the value of AvailabilityZoneID.
@@ -21811,6 +22043,11 @@ func (s *VolumeResource) GetLatestOperation() NilLatestOperation {
 	return s.LatestOperation
 }
 
+// GetManagedBy returns the value of ManagedBy.
+func (s *VolumeResource) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
+}
+
 // SetAvailabilityZoneID sets the value of AvailabilityZoneID.
 func (s *VolumeResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
 	s.AvailabilityZoneID = val
@@ -21904,6 +22141,11 @@ func (s *VolumeResource) SetAttachment(val NilVolumeAttachment) {
 // SetLatestOperation sets the value of LatestOperation.
 func (s *VolumeResource) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *VolumeResource) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 type VolumeResourceAccessState string
@@ -22298,6 +22540,8 @@ type VolumeSnapshotResource struct {
 	ReleaseSet []ReleaseSetItem `json:"release_set"`
 	// The most recent operation started on the snapshot; null when none has been recorded.
 	LatestOperation NilLatestOperation `json:"latest_operation"`
+	// Platform service managing this snapshot; absent or null when user-managed.
+	ManagedBy OptNilManagedBy `json:"managed_by"`
 }
 
 // GetAvailabilityZoneID returns the value of AvailabilityZoneID.
@@ -22380,6 +22624,11 @@ func (s *VolumeSnapshotResource) GetLatestOperation() NilLatestOperation {
 	return s.LatestOperation
 }
 
+// GetManagedBy returns the value of ManagedBy.
+func (s *VolumeSnapshotResource) GetManagedBy() OptNilManagedBy {
+	return s.ManagedBy
+}
+
 // SetAvailabilityZoneID sets the value of AvailabilityZoneID.
 func (s *VolumeSnapshotResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
 	s.AvailabilityZoneID = val
@@ -22458,6 +22707,11 @@ func (s *VolumeSnapshotResource) SetReleaseSet(val []ReleaseSetItem) {
 // SetLatestOperation sets the value of LatestOperation.
 func (s *VolumeSnapshotResource) SetLatestOperation(val NilLatestOperation) {
 	s.LatestOperation = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *VolumeSnapshotResource) SetManagedBy(val OptNilManagedBy) {
+	s.ManagedBy = val
 }
 
 // Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not

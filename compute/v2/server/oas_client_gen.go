@@ -64,7 +64,10 @@ type Invoker interface {
 	// with the internet lines already in use in the target's virtual private cloud is refused with 409
 	// `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
 	// `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
-	// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
+	// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409
+	// `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409
+	// `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is
+	// managed by another platform service.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:associate
 	AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error)
@@ -109,7 +112,9 @@ type Invoker interface {
 	// can be attached right away, so an interface can be created and attached in two consecutive requests.
 	// The attachment is accepted and goes ahead once the interface is created, and fails with
 	// `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created
-	// is refused with `INSTANCE_STILL_PENDING`.
+	// is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is
+	// managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is
+	// managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}/network-interfaces
 	AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (*NetworkInterface, error)
@@ -121,7 +126,9 @@ type Invoker interface {
 	// still being created after its order was accepted can be attached right away; the attachment is
 	// accepted and goes ahead once the volume is created, and fails with
 	// `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still
-	// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
+	// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Refused with 409
+	// `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if
+	// the volume is managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}/volumes
 	AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error)
@@ -133,6 +140,9 @@ type Invoker interface {
 	//
 	// Pass `expected_generation` for optimistic concurrency control during automated failover
 	// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+	//
+	// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target
+	// network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 	//
 	// POST /api/v2/virtual-ips/{virtualIpId}:bind
 	BindVirtualIP(ctx context.Context, request *BindVirtualIpRequestBody, params BindVirtualIPParams) (*VirtualIp, error)
@@ -160,6 +170,7 @@ type Invoker interface {
 	// While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps`
 	// of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of
 	// an address that is not associated is checked when the address is associated with an instance.
+	// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
 	ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (*ElasticIpChangeResponseBody, error)
@@ -175,7 +186,8 @@ type Invoker interface {
 	//
 	// The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic
 	// starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP
-	// is `updating_internet_charge_type` until the change is applied.
+	// is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED`
+	// while managed by another platform service.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
 	ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (*ElasticIp, error)
@@ -206,7 +218,8 @@ type Invoker interface {
 	//
 	// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
 	// `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
-	// health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+	// health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409
+	// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 	//
 	// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
 	ConfigureLoadBalancerListener(ctx context.Context, request *ConfigureLoadBalancerListenerRequestBody, params ConfigureLoadBalancerListenerParams) (*LoadBalancerListener, error)
@@ -247,7 +260,8 @@ type Invoker interface {
 	// subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
 	// refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its
 	// order was accepted; the elastic IP is associated once the instance is created, and is refunded if
-	// the instance's creation fails.
+	// the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by
+	// another platform service.
 	//
 	// The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or
 	// its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -270,6 +284,10 @@ type Invoker interface {
 	// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
 	// network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
 	// for a single-port rule.
+	//
+	// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or
+	// with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance
+	// is managed by another platform service.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
 	CreateElasticIPPortForwarding(ctx context.Context, request *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error)
@@ -306,7 +324,9 @@ type Invoker interface {
 	// being created after its own order was accepted: the instance is created once they exist, and if one
 	// of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the
 	// order is refunded. One whose purchase still awaits checkout or payment is refused with
-	// `COMPUTE_PURCHASE_PENDING`. Image boots require boot_volume; existing volumes retain their own
+	// `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP
+	// managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`,
+	// or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own
 	// subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes
 	// and elastic IP bought with it as items of it: they renew, renew automatically and expire with the
 	// machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns
@@ -343,6 +363,8 @@ type Invoker interface {
 	//
 	// The address is single-use and expires within minutes. Every request issues a new address, so request
 	// one before each use and do not cache the response.
+	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:createConsoleUrl
 	CreateInstanceConsoleURL(ctx context.Context, params CreateInstanceConsoleURLParams) (*ConsoleResponseBody, error)
@@ -387,7 +409,8 @@ type Invoker interface {
 	// `(protocol, protocol_port)` must be unique on the load balancer (409
 	// `LOAD_BALANCER_LISTENER_CONFLICT`).
 	//
-	// The load balancer enters `updating` until the listener is ready.
+	// The load balancer enters `updating` until the listener is ready. Refused with 409
+	// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 	//
 	// POST /api/v2/load-balancers/{loadBalancerId}/listeners
 	CreateLoadBalancerListener(ctx context.Context, request *CreateLoadBalancerListenerRequestBody, params CreateLoadBalancerListenerParams) (*LoadBalancerListener, error)
@@ -396,7 +419,8 @@ type Invoker interface {
 	// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
 	// listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
 	// `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
-	// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+	// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the
+	// load balancer is managed by another platform service.
 	//
 	// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
 	CreateLoadBalancerTarget(ctx context.Context, request CreateLoadBalancerTargetRequestBody, params CreateLoadBalancerTargetParams) (*LoadBalancerTarget, error)
@@ -436,7 +460,8 @@ type Invoker interface {
 	// A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface`
 	// IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An
 	// address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`,
-	// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`.
+	// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by
+	// another platform service with 409 `NETWORK_INTERFACE_LEASED`.
 	//
 	// POST /api/v2/network-interfaces/{networkInterfaceId}/addresses
 	CreateNetworkInterfaceAddress(ctx context.Context, request *CreateNetworkInterfaceAddressRequestBody, params CreateNetworkInterfaceAddressParams) (*NetworkInterface, error)
@@ -459,6 +484,8 @@ type Invoker interface {
 	// The image is `pending` from the moment its Checkout Session is created until it is delivered or its
 	// checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with
 	// `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
+	//
+	// Refused with 409 `INSTANCE_LEASED` if the source instance is managed by another platform service.
 	//
 	// POST /api/v2/private-images
 	CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (*CreatePrivateImageResponseBody, error)
@@ -580,7 +607,8 @@ type Invoker interface {
 	// has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422
 	// `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was
 	// accepted; the volume is attached once the instance is created, and is refunded if the instance's
-	// creation fails.
+	// creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform
+	// service.
 	//
 	// The volume is `pending` from the moment its Checkout Session is created until it is delivered or its
 	// checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -608,7 +636,8 @@ type Invoker interface {
 	// The backup is `pending` from the moment its Checkout Session is created until it is delivered or its
 	// checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 	// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-	// payment.
+	// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+	// service.
 	//
 	// POST /api/v2/volume-backups
 	CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (*CreateVolumeBackupResponseBody, error)
@@ -630,7 +659,8 @@ type Invoker interface {
 	// The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or
 	// its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 	// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-	// payment.
+	// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+	// service.
 	//
 	// POST /api/v2/volume-snapshots
 	CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (*CreateVolumeSnapshotResponseBody, error)
@@ -638,6 +668,7 @@ type Invoker interface {
 	//
 	// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
 	// release is complete. Deleting the association or replacing it alone does not release the address.
+	// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -658,7 +689,9 @@ type Invoker interface {
 	// DeleteElasticIPPortForwarding invokes delete-elastic-ip-port-forwarding operation.
 	//
 	// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
-	// virtual private cloud lock is released and address metering returns to idle.
+	// virtual private cloud lock is released and address metering returns to idle. Refused with 409
+	// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+	// resource is managed by another platform service.
 	//
 	// DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 	DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error
@@ -674,7 +707,8 @@ type Invoker interface {
 	// when an existing interface was supplied.
 	//
 	// An instance being captured as a private image cannot be released. Wait for the capture to finish, or
-	// delete that image first.
+	// delete that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform
+	// service (`managed_by != null`).
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -719,13 +753,15 @@ type Invoker interface {
 	DeleteLoadBalancer(ctx context.Context, params DeleteLoadBalancerParams) (*LoadBalancer, error)
 	// DeleteLoadBalancerListener invokes delete-load-balancer-listener operation.
 	//
-	// Deletes the listener, its health check, and its backend target registrations.
+	// Deletes the listener, its health check, and its backend target registrations. Refused with 409
+	// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 	//
 	// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 	DeleteLoadBalancerListener(ctx context.Context, params DeleteLoadBalancerListenerParams) (*LoadBalancerListener, error)
 	// DeleteLoadBalancerTarget invokes delete-load-balancer-target operation.
 	//
-	// Remove a backend target from a listener.
+	// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED`
+	// while the load balancer is managed by another platform service.
 	//
 	// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
 	DeleteLoadBalancerTarget(ctx context.Context, params DeleteLoadBalancerTargetParams) (*LoadBalancerTarget, error)
@@ -745,7 +781,8 @@ type Invoker interface {
 	// DeleteNetworkInterface invokes delete-network-interface operation.
 	//
 	// The primary network interface cannot be deleted on its own, as it is released with the instance. A
-	// network interface still attached to an instance cannot be deleted either.
+	// network interface still attached to an instance cannot be deleted either. Refused while managed by
+	// another platform service (409 `NETWORK_INTERFACE_LEASED`).
 	//
 	// DELETE /api/v2/network-interfaces/{networkInterfaceId}
 	DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (*NetworkInterface, error)
@@ -757,7 +794,8 @@ type Invoker interface {
 	// until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not
 	// remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`.
 	// IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their
-	// network interface is deleted.
+	// network interface is deleted. Refused while the network interface is managed by another platform
+	// service (409 `NETWORK_INTERFACE_LEASED`).
 	//
 	// DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}
 	DeleteNetworkInterfaceAddress(ctx context.Context, params DeleteNetworkInterfaceAddressParams) (*NetworkInterface, error)
@@ -852,8 +890,8 @@ type Invoker interface {
 	DeleteVirtualPrivateCloudSubnet(ctx context.Context, params DeleteVirtualPrivateCloudSubnetParams) error
 	// DeleteVolume invokes delete-volume operation.
 	//
-	// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
-	// snapshots created from it still exist.
+	// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots
+	// created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
 	//
 	// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 	// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -898,7 +936,8 @@ type Invoker interface {
 	// DeleteVolumeSnapshot invokes delete-volume-snapshot operation.
 	//
 	// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
-	// cleanup is confirmed.
+	// cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform
+	// service.
 	//
 	// A resource whose purchase still awaits checkout or payment is refused with
 	// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
@@ -926,6 +965,9 @@ type Invoker interface {
 	// Returns the network interface; the instance is `detaching_network_interface` and the interface is
 	// `detaching` until it is detached.
 	//
+	// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+	// `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
+	//
 	// DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
 	DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (*NetworkInterface, error)
 	// DetachInstanceVolume invokes detach-instance-volume operation.
@@ -940,6 +982,9 @@ type Invoker interface {
 	// Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the
 	// volume is detached.
 	//
+	// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+	// `VOLUME_LEASED` if the volume is managed by another platform service.
+	//
 	// DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
 	DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (*VolumeResource, error)
 	// DisassociateElasticIP invokes disassociate-elastic-ip operation.
@@ -947,7 +992,8 @@ type Invoker interface {
 	// The address remains held by the project and simply no longer points at any network interface. The
 	// elastic IP is `disassociating` until the change is confirmed, and an instance whose primary
 	// interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist
-	// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
+	// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed
+	// by another platform service.
 	//
 	// POST /api/v2/elastic-ips/{elasticIpId}:disassociate
 	DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (*ElasticIp, error)
@@ -1017,8 +1063,9 @@ type Invoker interface {
 	//
 	// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
 	// output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
-	// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
-	// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+	// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, 412
+	// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance, and 409
+	// `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// GET /api/v2/instances/{instanceId}/console-output
 	GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (*ConsoleOutputResponseBody, error)
@@ -1271,7 +1318,8 @@ type Invoker interface {
 	ListInstanceVolumes(ctx context.Context, params ListInstanceVolumesParams) (*VolumeAttachmentList, error)
 	// ListInstances invokes list-instances operation.
 	//
-	// Every instance in the project, newest first.
+	// Every instance in the project, newest first, including read-only instances managed by platform
+	// services (`managed_by != null`).
 	//
 	// GET /api/v2/instances
 	ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceListResponseBody, error)
@@ -1355,7 +1403,7 @@ type Invoker interface {
 	// ListPrivateLinkEndpoints invokes list-private-link-endpoints operation.
 	//
 	// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-	// endpoints managed by platform services (`lease != null`).
+	// endpoints managed by platform services (`managed_by != null`).
 	//
 	// GET /api/v2/private-link-endpoints
 	ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (*PrivateLinkEndpointListResponseBody, error)
@@ -1474,8 +1522,10 @@ type Invoker interface {
 	ListVolumeTypes(ctx context.Context, params ListVolumeTypesParams) (*VolumeTypeListResponseBody, error)
 	// ListVolumes invokes list-volumes operation.
 	//
-	// When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an
-	// instance at that location are returned.
+	// Lists volumes in this project, including read-only volumes managed by platform services
+	// (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes
+	// attachable to an instance at that location are returned; volumes managed by platform services are
+	// excluded from the attachable filter.
 	//
 	// GET /api/v2/volumes
 	ListVolumes(ctx context.Context, params ListVolumesParams) (*VolumeListResponseBody, error)
@@ -1493,6 +1543,8 @@ type Invoker interface {
 	// An instance suspended by the platform must be unsuspended first.
 	//
 	// The instance is `rebooting` until the reboot has finished.
+	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:reboot
 	RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (*Instance, error)
@@ -1513,6 +1565,8 @@ type Invoker interface {
 	//
 	// The instance is `rebuilding` until the rebuild has finished.
 	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+	//
 	// POST /api/v2/instances/{instanceId}:rebuild
 	RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (*RebuildInstanceResponseBody, error)
 	// RejectVirtualPrivateCloudPeering invokes reject-virtual-private-cloud-peering operation.
@@ -1526,7 +1580,8 @@ type Invoker interface {
 	// ReplaceLoadBalancerListenerTargets invokes replace-load-balancer-listener-targets operation.
 	//
 	// Declaratively replaces the full set of backend targets on this listener. Targets omitted from
-	// `targets` are removed; new targets are added.
+	// `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load
+	// balancer is managed by another platform service.
 	//
 	// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
 	ReplaceLoadBalancerListenerTargets(ctx context.Context, request *ReplaceLoadBalancerListenerTargetsRequestBody, params ReplaceLoadBalancerListenerTargetsParams) (*LoadBalancerListener, error)
@@ -1534,7 +1589,8 @@ type Invoker interface {
 	//
 	// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
 	// private cloud; groups left out are removed. It applies to traffic of the running instance as soon as
-	// it is in place, and the network interface is `updating_security_groups` until then.
+	// it is in place, and the network interface is `updating_security_groups` until then. Refused while
+	// managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 	//
 	// POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
 	ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (*NetworkInterface, error)
@@ -1564,6 +1620,8 @@ type Invoker interface {
 	// architecture of the instance's boot volume. A region and architecture with no enabled rescue image
 	// is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+	//
 	// POST /api/v2/instances/{instanceId}:rescue
 	RescueInstance(ctx context.Context, params RescueInstanceParams) (*RescueInstanceResponseBody, error)
 	// ResetInstancePassword invokes reset-instance-password operation.
@@ -1576,6 +1634,8 @@ type Invoker interface {
 	//
 	// The request is also rejected when the image is marked as supported but the corresponding component
 	// has been removed or stopped inside the instance.
+	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:resetPassword
 	ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (*ResetInstancePasswordResponseBody, error)
@@ -1604,7 +1664,7 @@ type Invoker interface {
 	// billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is
 	// not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome.
 	// A completed resize is final and cannot be reverted; to return to the previous type, submit another
-	// resize.
+	// resize. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:resize
 	ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (*ResizeInstanceResponseBody, error)
@@ -1627,6 +1687,8 @@ type Invoker interface {
 	// volume's next attachment, or the next start of its stopped instance: the storage reads a volume's
 	// limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 	//
+	// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
+	//
 	// POST /api/v2/volumes/{volumeId}:resize
 	ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (*VolumeChangeResponseBody, error)
 	// RetypeVolume invokes retype-volume operation.
@@ -1645,7 +1707,8 @@ type Invoker interface {
 	// until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that
 	// did not take effect leaves the volume as it was and is refunded. During a free trial that began with
 	// a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-	// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
+	// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED`
+	// while managed by another platform service.
 	//
 	// POST /api/v2/volumes/{volumeId}:retype
 	RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (*VolumeChangeResponseBody, error)
@@ -1663,7 +1726,8 @@ type Invoker interface {
 	// snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
 	//
 	// The revert is a request of its own rather than a state of the volume: the response is the volume,
-	// which is `reverting` until the revert is complete.
+	// which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by
+	// another platform service.
 	//
 	// POST /api/v2/volumes/{volumeId}:revert
 	RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (*VolumeResource, error)
@@ -1697,6 +1761,8 @@ type Invoker interface {
 	//
 	// Each stream is capped at 1 MiB. Beyond that the rest is discarded and `truncated` is true.
 	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+	//
 	// POST /api/v2/instances/{instanceId}:runCommand
 	RunInstanceCommand(ctx context.Context, request *RunInstanceCommandRequestBody, params RunInstanceCommandParams) (*RunInstanceCommandResponseBody, error)
 	// StartInstance invokes start-instance operation.
@@ -1709,6 +1775,8 @@ type Invoker interface {
 	// moment and placed again. Only then can the start find no room in the zone; it is refused with 409
 	// `INSTANCE_START_NO_HOST_ROOM`, or ends with the instance still stopped, and can be tried again
 	// later.
+	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:start
 	StartInstance(ctx context.Context, params StartInstanceParams) (*Instance, error)
@@ -1724,26 +1792,31 @@ type Invoker interface {
 	// Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and
 	// have network interfaces and volumes attached and detached; rescuing it needs it running.
 	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+	//
 	// POST /api/v2/instances/{instanceId}:stop
 	StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error)
 	// UnbindVirtualIP invokes unbind-virtual-ip operation.
 	//
 	// Detaches this virtual IP from its currently bound network interface. Idempotent when already
-	// unbound.
+	// unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
 	//
 	// POST /api/v2/virtual-ips/{virtualIpId}:unbind
 	UnbindVirtualIP(ctx context.Context, request OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (*VirtualIp, error)
 	// UnrescueInstance invokes unrescue-instance operation.
 	//
 	// Restores boot from the original boot volume. Completion is shown by the instance state, and the
-	// instance is `unrescuing` until then.
+	// instance is `unrescuing` until then. Refused with 409 `INSTANCE_LEASED` while managed by another
+	// platform service.
 	//
 	// POST /api/v2/instances/{instanceId}:unrescue
 	UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (*Instance, error)
 	// UpdateElasticIPPortForwarding invokes update-elastic-ip-port-forwarding operation.
 	//
 	// Updates the description of an active port forwarding rule. Ports, protocol, and target are
-	// immutable; create a new rule and delete the old one to change them.
+	// immutable; create a new rule and delete the old one to change them. Refused with 409
+	// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+	// resource is managed by another platform service.
 	//
 	// PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 	UpdateElasticIPPortForwarding(ctx context.Context, request *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error)
@@ -1761,6 +1834,8 @@ type Invoker interface {
 	//  - `description` is a free-text note about this instance: what it runs, and what to be careful about
 	//    before touching it. The whole note is replaced; send an empty string to clear it. Do not put
 	//    credentials here.
+	//
+	// Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
 	//
 	// PATCH /api/v2/instances/{instanceId}
 	UpdateInstance(ctx context.Context, request *UpdateInstanceRequestBody, params UpdateInstanceParams) (*Instance, error)
@@ -1782,7 +1857,8 @@ type Invoker interface {
 	// UpdateLoadBalancerListener invokes update-load-balancer-listener operation.
 	//
 	// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
-	// `admin_state_up`, use `:configure`.
+	// `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer
+	// is managed by another platform service.
 	//
 	// PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 	UpdateLoadBalancerListener(ctx context.Context, request *UpdateLoadBalancerListenerRequestBody, params UpdateLoadBalancerListenerParams) (*LoadBalancerListener, error)
@@ -1800,6 +1876,8 @@ type Invoker interface {
 	//
 	// Secondary IPv4 addresses are added and removed under
 	// `/network-interfaces/{networkInterfaceId}/addresses`.
+	//
+	// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 	//
 	// PATCH /api/v2/network-interfaces/{networkInterfaceId}
 	UpdateNetworkInterface(ctx context.Context, request *UpdateNetworkInterfaceRequestBody, params UpdateNetworkInterfaceParams) (*NetworkInterface, error)
@@ -1827,7 +1905,7 @@ type Invoker interface {
 	// UpdateVirtualIP invokes update-virtual-ip operation.
 	//
 	// Changes the display name. It is not an operation and is accepted at any time unless managed by
-	// another platform service.
+	// another platform service (409 `VIRTUAL_IP_LEASED`).
 	//
 	// PATCH /api/v2/virtual-ips/{virtualIpId}
 	UpdateVirtualIP(ctx context.Context, request *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (*VirtualIp, error)
@@ -1847,8 +1925,9 @@ type Invoker interface {
 	UpdateVirtualPrivateCloudSubnet(ctx context.Context, request *UpdateVirtualPrivateCloudSubnetRequestBody, params UpdateVirtualPrivateCloudSubnetParams) (*VirtualPrivateCloudSubnet, error)
 	// UpdateVolume invokes update-volume operation.
 	//
-	// Changes the name. It is not an operation and is accepted at any time. Growing the volume is
-	// `:resize` and moving it to another type is `:retype`.
+	// Changes the name. It is not an operation and is accepted at any time unless managed by another
+	// platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another
+	// type is `:retype`.
 	//
 	// PATCH /api/v2/volumes/{volumeId}
 	UpdateVolume(ctx context.Context, request *UpdateVolumeRequestBody, params UpdateVolumeParams) (*VolumeResource, error)
@@ -1860,7 +1939,8 @@ type Invoker interface {
 	UpdateVolumeBackup(ctx context.Context, request *UpdateVolumeBackupRequestBody, params UpdateVolumeBackupParams) (*VolumeBackupResource, error)
 	// UpdateVolumeSnapshot invokes update-volume-snapshot operation.
 	//
-	// Changes the name only. A snapshot's source volume and capacity cannot be changed.
+	// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409
+	// `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
 	//
 	// PATCH /api/v2/volume-snapshots/{volumeSnapshotId}
 	UpdateVolumeSnapshot(ctx context.Context, request *UpdateVolumeSnapshotRequestBody, params UpdateVolumeSnapshotParams) (*VolumeSnapshotResource, error)
@@ -2071,7 +2151,10 @@ func (c *Client) sendAcceptVirtualPrivateCloudPeering(ctx context.Context, param
 // with the internet lines already in use in the target's virtual private cloud is refused with 409
 // `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
 // `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
-// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
+// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409
+// `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409
+// `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is
+// managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:associate
 func (c *Client) AssociateElasticIP(ctx context.Context, request AssociateElasticIpRequestBody, params AssociateElasticIPParams) (*ElasticIp, error) {
@@ -2398,7 +2481,9 @@ func (c *Client) sendAssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Conte
 // can be attached right away, so an interface can be created and attached in two consecutive requests.
 // The attachment is accepted and goes ahead once the interface is created, and fails with
 // `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created
-// is refused with `INSTANCE_STILL_PENDING`.
+// is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is
+// managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is
+// managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/network-interfaces
 func (c *Client) AttachInstanceNetworkInterface(ctx context.Context, request *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (*NetworkInterface, error) {
@@ -2551,7 +2636,9 @@ func (c *Client) sendAttachInstanceNetworkInterface(ctx context.Context, request
 // still being created after its order was accepted can be attached right away; the attachment is
 // accepted and goes ahead once the volume is created, and fails with
 // `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still
-// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
+// awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Refused with 409
+// `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if
+// the volume is managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/volumes
 func (c *Client) AttachInstanceVolume(ctx context.Context, request *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (*VolumeResource, error) {
@@ -2704,6 +2791,9 @@ func (c *Client) sendAttachInstanceVolume(ctx context.Context, request *AttachVo
 //
 // Pass `expected_generation` for optimistic concurrency control during automated failover
 // (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+//
+// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target
+// network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:bind
 func (c *Client) BindVirtualIP(ctx context.Context, request *BindVirtualIpRequestBody, params BindVirtualIPParams) (*VirtualIp, error) {
@@ -2872,6 +2962,7 @@ func (c *Client) sendBindVirtualIP(ctx context.Context, request *BindVirtualIpRe
 // While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps`
 // of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of
 // an address that is not associated is checked when the address is associated with an instance.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
 func (c *Client) ChangeElasticIPBandwidth(ctx context.Context, request *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (*ElasticIpChangeResponseBody, error) {
@@ -3028,7 +3119,8 @@ func (c *Client) sendChangeElasticIPBandwidth(ctx context.Context, request *Chan
 //
 // The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic
 // starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP
-// is `updating_internet_charge_type` until the change is applied.
+// is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
 func (c *Client) ChangeElasticIPChargeType(ctx context.Context, request *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (*ElasticIp, error) {
@@ -3482,7 +3574,8 @@ func (c *Client) sendChangeNatGatewayChargeType(ctx context.Context, request *Ch
 //
 // Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
 // `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
-// health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+// health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
 func (c *Client) ConfigureLoadBalancerListener(ctx context.Context, request *ConfigureLoadBalancerListenerRequestBody, params ConfigureLoadBalancerListenerParams) (*LoadBalancerListener, error) {
@@ -3686,7 +3779,8 @@ func (c *Client) sendConfigureLoadBalancerListener(ctx context.Context, request 
 // subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
 // refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its
 // order was accepted; the elastic IP is associated once the instance is created, and is refunded if
-// the instance's creation fails.
+// the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by
+// another platform service.
 //
 // The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -3828,6 +3922,10 @@ func (c *Client) sendCreateElasticIP(ctx context.Context, request *CreateElastic
 // Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
 // network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
 // for a single-port rule.
+//
+// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or
+// with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance
+// is managed by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
 func (c *Client) CreateElasticIPPortForwarding(ctx context.Context, request *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error) {
@@ -4005,7 +4103,9 @@ func (c *Client) sendCreateElasticIPPortForwarding(ctx context.Context, request 
 // being created after its own order was accepted: the instance is created once they exist, and if one
 // of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the
 // order is refunded. One whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`. Image boots require boot_volume; existing volumes retain their own
+// `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP
+// managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`,
+// or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own
 // subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes
 // and elastic IP bought with it as items of it: they renew, renew automatically and expire with the
 // machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns
@@ -4161,6 +4261,8 @@ func (c *Client) sendCreateInstance(ctx context.Context, request *CreateInstance
 //
 // The address is single-use and expires within minutes. Every request issues a new address, so request
 // one before each use and do not cache the response.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:createConsoleUrl
 func (c *Client) CreateInstanceConsoleURL(ctx context.Context, params CreateInstanceConsoleURLParams) (*ConsoleResponseBody, error) {
@@ -4713,7 +4815,8 @@ func (c *Client) sendCreateLoadBalancer(ctx context.Context, request *CreateLoad
 // `(protocol, protocol_port)` must be unique on the load balancer (409
 // `LOAD_BALANCER_LISTENER_CONFLICT`).
 //
-// The load balancer enters `updating` until the listener is ready.
+// The load balancer enters `updating` until the listener is ready. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners
 func (c *Client) CreateLoadBalancerListener(ctx context.Context, request *CreateLoadBalancerListenerRequestBody, params CreateLoadBalancerListenerParams) (*LoadBalancerListener, error) {
@@ -4863,7 +4966,8 @@ func (c *Client) sendCreateLoadBalancerListener(ctx context.Context, request *Cr
 // Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
 // listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
 // `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
-// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the
+// load balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
 func (c *Client) CreateLoadBalancerTarget(ctx context.Context, request CreateLoadBalancerTargetRequestBody, params CreateLoadBalancerTargetParams) (*LoadBalancerTarget, error) {
@@ -5304,7 +5408,8 @@ func (c *Client) sendCreateNetworkInterface(ctx context.Context, request *Create
 // A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface`
 // IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An
 // address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`,
-// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`.
+// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by
+// another platform service with 409 `NETWORK_INTERFACE_LEASED`.
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}/addresses
 func (c *Client) CreateNetworkInterfaceAddress(ctx context.Context, request *CreateNetworkInterfaceAddressRequestBody, params CreateNetworkInterfaceAddressParams) (*NetworkInterface, error) {
@@ -5468,6 +5573,8 @@ func (c *Client) sendCreateNetworkInterfaceAddress(ctx context.Context, request 
 // The image is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with
 // `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
+//
+// Refused with 409 `INSTANCE_LEASED` if the source instance is managed by another platform service.
 //
 // POST /api/v2/private-images
 func (c *Client) CreatePrivateImage(ctx context.Context, request *CreatePrivateImageRequestBody) (*CreatePrivateImageResponseBody, error) {
@@ -6726,7 +6833,8 @@ func (c *Client) sendCreateVirtualPrivateCloudSubnet(ctx context.Context, reques
 // has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422
 // `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was
 // accepted; the volume is attached once the instance is created, and is refunded if the instance's
-// creation fails.
+// creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform
+// service.
 //
 // The volume is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -6873,7 +6981,8 @@ func (c *Client) sendCreateVolume(ctx context.Context, request *CreateVolumeRequ
 // The backup is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-backups
 func (c *Client) CreateVolumeBackup(ctx context.Context, request *CreateVolumeBackupRequestBody) (*CreateVolumeBackupResponseBody, error) {
@@ -7014,7 +7123,8 @@ func (c *Client) sendCreateVolumeBackup(ctx context.Context, request *CreateVolu
 // The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or
 // its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
 // meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
+// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
+// service.
 //
 // POST /api/v2/volume-snapshots
 func (c *Client) CreateVolumeSnapshot(ctx context.Context, request *CreateVolumeSnapshotRequestBody) (*CreateVolumeSnapshotResponseBody, error) {
@@ -7141,6 +7251,7 @@ func (c *Client) sendCreateVolumeSnapshot(ctx context.Context, request *CreateVo
 //
 // Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
 // release is complete. Deleting the association or replacing it alone does not release the address.
+// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -7289,7 +7400,9 @@ func (c *Client) sendDeleteElasticIP(ctx context.Context, params DeleteElasticIP
 // DeleteElasticIPPortForwarding invokes delete-elastic-ip-port-forwarding operation.
 //
 // Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
-// virtual private cloud lock is released and address metering returns to idle.
+// virtual private cloud lock is released and address metering returns to idle. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (c *Client) DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error {
@@ -7455,7 +7568,8 @@ func (c *Client) sendDeleteElasticIPPortForwarding(ctx context.Context, params D
 // when an existing interface was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
-// delete that image first.
+// delete that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform
+// service (`managed_by != null`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -8031,7 +8145,8 @@ func (c *Client) sendDeleteLoadBalancer(ctx context.Context, params DeleteLoadBa
 
 // DeleteLoadBalancerListener invokes delete-load-balancer-listener operation.
 //
-// Deletes the listener, its health check, and its backend target registrations.
+// Deletes the listener, its health check, and its backend target registrations. Refused with 409
+// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (c *Client) DeleteLoadBalancerListener(ctx context.Context, params DeleteLoadBalancerListenerParams) (*LoadBalancerListener, error) {
@@ -8187,7 +8302,8 @@ func (c *Client) sendDeleteLoadBalancerListener(ctx context.Context, params Dele
 
 // DeleteLoadBalancerTarget invokes delete-load-balancer-target operation.
 //
-// Remove a backend target from a listener.
+// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED`
+// while the load balancer is managed by another platform service.
 //
 // DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
 func (c *Client) DeleteLoadBalancerTarget(ctx context.Context, params DeleteLoadBalancerTargetParams) (*LoadBalancerTarget, error) {
@@ -8507,7 +8623,8 @@ func (c *Client) sendDeleteNatGateway(ctx context.Context, params DeleteNatGatew
 // DeleteNetworkInterface invokes delete-network-interface operation.
 //
 // The primary network interface cannot be deleted on its own, as it is released with the instance. A
-// network interface still attached to an instance cannot be deleted either.
+// network interface still attached to an instance cannot be deleted either. Refused while managed by
+// another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}
 func (c *Client) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (*NetworkInterface, error) {
@@ -8647,7 +8764,8 @@ func (c *Client) sendDeleteNetworkInterface(ctx context.Context, params DeleteNe
 // until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not
 // remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`.
 // IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their
-// network interface is deleted.
+// network interface is deleted. Refused while the network interface is managed by another platform
+// service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}
 func (c *Client) DeleteNetworkInterfaceAddress(ctx context.Context, params DeleteNetworkInterfaceAddressParams) (*NetworkInterface, error) {
@@ -10110,8 +10228,8 @@ func (c *Client) sendDeleteVirtualPrivateCloudSubnet(ctx context.Context, params
 
 // DeleteVolume invokes delete-volume operation.
 //
-// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while
-// snapshots created from it still exist.
+// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots
+// created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
 //
 // Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
 // payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
@@ -10412,7 +10530,8 @@ func (c *Client) sendDeleteVolumeBackup(ctx context.Context, params DeleteVolume
 // DeleteVolumeSnapshot invokes delete-volume-snapshot operation.
 //
 // Immediately deletes this snapshot. Quota capacity and storage metering are released only after
-// cleanup is confirmed.
+// cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform
+// service.
 //
 // A resource whose purchase still awaits checkout or payment is refused with
 // `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
@@ -10567,6 +10686,9 @@ func (c *Client) sendDeleteVolumeSnapshot(ctx context.Context, params DeleteVolu
 //
 // Returns the network interface; the instance is `detaching_network_interface` and the interface is
 // `detaching` until it is detached.
+//
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
 //
 // DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
 func (c *Client) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (*NetworkInterface, error) {
@@ -10732,6 +10854,9 @@ func (c *Client) sendDetachInstanceNetworkInterface(ctx context.Context, params 
 // Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the
 // volume is detached.
 //
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `VOLUME_LEASED` if the volume is managed by another platform service.
+//
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
 func (c *Client) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (*VolumeResource, error) {
 	res, err := c.sendDetachInstanceVolume(ctx, params)
@@ -10889,7 +11014,8 @@ func (c *Client) sendDetachInstanceVolume(ctx context.Context, params DetachInst
 // The address remains held by the project and simply no longer points at any network interface. The
 // elastic IP is `disassociating` until the change is confirmed, and an instance whose primary
 // interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist
-// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
+// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed
+// by another platform service.
 //
 // POST /api/v2/elastic-ips/{elasticIpId}:disassociate
 func (c *Client) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (*ElasticIp, error) {
@@ -12021,8 +12147,9 @@ func (c *Client) sendGetInstance(ctx context.Context, params GetInstanceParams) 
 //
 // Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large
 // output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is
-// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412
-// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+// still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, 412
+// `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance, and 409
+// `INSTANCE_LEASED` while managed by another platform service.
 //
 // GET /api/v2/instances/{instanceId}/console-output
 func (c *Client) GetInstanceConsoleOutput(ctx context.Context, params GetInstanceConsoleOutputParams) (*ConsoleOutputResponseBody, error) {
@@ -18019,7 +18146,8 @@ func (c *Client) sendListInstanceVolumes(ctx context.Context, params ListInstanc
 
 // ListInstances invokes list-instances operation.
 //
-// Every instance in the project, newest first.
+// Every instance in the project, newest first, including read-only instances managed by platform
+// services (`managed_by != null`).
 //
 // GET /api/v2/instances
 func (c *Client) ListInstances(ctx context.Context, params ListInstancesParams) (*InstanceListResponseBody, error) {
@@ -20126,7 +20254,7 @@ func (c *Client) sendListPrivateImages(ctx context.Context, params ListPrivateIm
 // ListPrivateLinkEndpoints invokes list-private-link-endpoints operation.
 //
 // Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-// endpoints managed by platform services (`lease != null`).
+// endpoints managed by platform services (`managed_by != null`).
 //
 // GET /api/v2/private-link-endpoints
 func (c *Client) ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (*PrivateLinkEndpointListResponseBody, error) {
@@ -23092,8 +23220,10 @@ func (c *Client) sendListVolumeTypes(ctx context.Context, params ListVolumeTypes
 
 // ListVolumes invokes list-volumes operation.
 //
-// When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an
-// instance at that location are returned.
+// Lists volumes in this project, including read-only volumes managed by platform services
+// (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes
+// attachable to an instance at that location are returned; volumes managed by platform services are
+// excluded from the attachable filter.
 //
 // GET /api/v2/volumes
 func (c *Client) ListVolumes(ctx context.Context, params ListVolumesParams) (*VolumeListResponseBody, error) {
@@ -23323,6 +23453,8 @@ func (c *Client) sendListVolumes(ctx context.Context, params ListVolumesParams) 
 //
 // The instance is `rebooting` until the reboot has finished.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:reboot
 func (c *Client) RebootInstance(ctx context.Context, request *RebootInstanceRequestBody, params RebootInstanceParams) (*Instance, error) {
 	res, err := c.sendRebootInstance(ctx, request, params)
@@ -23473,6 +23605,8 @@ func (c *Client) sendRebootInstance(ctx context.Context, request *RebootInstance
 // if the capture fails.
 //
 // The instance is `rebuilding` until the rebuild has finished.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:rebuild
 func (c *Client) RebuildInstance(ctx context.Context, request *RebuildInstanceRequestBody, params RebuildInstanceParams) (*RebuildInstanceResponseBody, error) {
@@ -23757,7 +23891,8 @@ func (c *Client) sendRejectVirtualPrivateCloudPeering(ctx context.Context, param
 // ReplaceLoadBalancerListenerTargets invokes replace-load-balancer-listener-targets operation.
 //
 // Declaratively replaces the full set of backend targets on this listener. Targets omitted from
-// `targets` are removed; new targets are added.
+// `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load
+// balancer is managed by another platform service.
 //
 // POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
 func (c *Client) ReplaceLoadBalancerListenerTargets(ctx context.Context, request *ReplaceLoadBalancerListenerTargetsRequestBody, params ReplaceLoadBalancerListenerTargetsParams) (*LoadBalancerListener, error) {
@@ -23928,7 +24063,8 @@ func (c *Client) sendReplaceLoadBalancerListenerTargets(ctx context.Context, req
 //
 // `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
 // private cloud; groups left out are removed. It applies to traffic of the running instance as soon as
-// it is in place, and the network interface is `updating_security_groups` until then.
+// it is in place, and the network interface is `updating_security_groups` until then. Refused while
+// managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
 func (c *Client) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, request *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (*NetworkInterface, error) {
@@ -24099,6 +24235,8 @@ func (c *Client) sendReplaceNetworkInterfaceSecurityGroups(ctx context.Context, 
 // architecture of the instance's boot volume. A region and architecture with no enabled rescue image
 // is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:rescue
 func (c *Client) RescueInstance(ctx context.Context, params RescueInstanceParams) (*RescueInstanceResponseBody, error) {
 	res, err := c.sendRescueInstance(ctx, params)
@@ -24240,6 +24378,8 @@ func (c *Client) sendRescueInstance(ctx context.Context, params RescueInstancePa
 //
 // The request is also rejected when the image is marked as supported but the corresponding component
 // has been removed or stopped inside the instance.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resetPassword
 func (c *Client) ResetInstancePassword(ctx context.Context, request PasswordChoice, params ResetInstancePasswordParams) (*ResetInstancePasswordResponseBody, error) {
@@ -24409,7 +24549,7 @@ func (c *Client) sendResetInstancePassword(ctx context.Context, request Password
 // billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is
 // not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome.
 // A completed resize is final and cannot be reverted; to return to the previous type, submit another
-// resize.
+// resize. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}:resize
 func (c *Client) ResizeInstance(ctx context.Context, request *ResizeInstanceRequestBody, params ResizeInstanceParams) (*ResizeInstanceResponseBody, error) {
@@ -24573,6 +24713,8 @@ func (c *Client) sendResizeInstance(ctx context.Context, request *ResizeInstance
 // volume's next attachment, or the next start of its stopped instance: the storage reads a volume's
 // limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
 //
+// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
+//
 // POST /api/v2/volumes/{volumeId}:resize
 func (c *Client) ResizeVolume(ctx context.Context, request *ResizeVolumeRequestBody, params ResizeVolumeParams) (*VolumeChangeResponseBody, error) {
 	res, err := c.sendResizeVolume(ctx, request, params)
@@ -24732,7 +24874,8 @@ func (c *Client) sendResizeVolume(ctx context.Context, request *ResizeVolumeRequ
 // until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that
 // did not take effect leaves the volume as it was and is refunded. During a free trial that began with
 // a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
+// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED`
+// while managed by another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:retype
 func (c *Client) RetypeVolume(ctx context.Context, request *RetypeVolumeRequestBody, params RetypeVolumeParams) (*VolumeChangeResponseBody, error) {
@@ -24891,7 +25034,8 @@ func (c *Client) sendRetypeVolume(ctx context.Context, request *RetypeVolumeRequ
 // snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
 //
 // The revert is a request of its own rather than a state of the volume: the response is the volume,
-// which is `reverting` until the revert is complete.
+// which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by
+// another platform service.
 //
 // POST /api/v2/volumes/{volumeId}:revert
 func (c *Client) RevertVolume(ctx context.Context, request *RevertVolumeRequestBody, params RevertVolumeParams) (*VolumeResource, error) {
@@ -25066,6 +25210,8 @@ func (c *Client) sendRevertVolume(ctx context.Context, request *RevertVolumeRequ
 //
 // Each stream is capped at 1 MiB. Beyond that the rest is discarded and `truncated` is true.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:runCommand
 func (c *Client) RunInstanceCommand(ctx context.Context, request *RunInstanceCommandRequestBody, params RunInstanceCommandParams) (*RunInstanceCommandResponseBody, error) {
 	res, err := c.sendRunInstanceCommand(ctx, request, params)
@@ -25220,6 +25366,8 @@ func (c *Client) sendRunInstanceCommand(ctx context.Context, request *RunInstanc
 // `INSTANCE_START_NO_HOST_ROOM`, or ends with the instance still stopped, and can be tried again
 // later.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:start
 func (c *Client) StartInstance(ctx context.Context, params StartInstanceParams) (*Instance, error) {
 	res, err := c.sendStartInstance(ctx, params)
@@ -25363,6 +25511,8 @@ func (c *Client) sendStartInstance(ctx context.Context, params StartInstancePara
 // Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and
 // have network interfaces and volumes attached and detached; rescuing it needs it running.
 //
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+//
 // POST /api/v2/instances/{instanceId}:stop
 func (c *Client) StopInstance(ctx context.Context, params StopInstanceParams) (*Instance, error) {
 	res, err := c.sendStopInstance(ctx, params)
@@ -25497,7 +25647,7 @@ func (c *Client) sendStopInstance(ctx context.Context, params StopInstanceParams
 // UnbindVirtualIP invokes unbind-virtual-ip operation.
 //
 // Detaches this virtual IP from its currently bound network interface. Idempotent when already
-// unbound.
+// unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // POST /api/v2/virtual-ips/{virtualIpId}:unbind
 func (c *Client) UnbindVirtualIP(ctx context.Context, request OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (*VirtualIp, error) {
@@ -25652,7 +25802,8 @@ func (c *Client) sendUnbindVirtualIP(ctx context.Context, request OptUnbindVirtu
 // UnrescueInstance invokes unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
-// instance is `unrescuing` until then.
+// instance is `unrescuing` until then. Refused with 409 `INSTANCE_LEASED` while managed by another
+// platform service.
 //
 // POST /api/v2/instances/{instanceId}:unrescue
 func (c *Client) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (*Instance, error) {
@@ -25788,7 +25939,9 @@ func (c *Client) sendUnrescueInstance(ctx context.Context, params UnrescueInstan
 // UpdateElasticIPPortForwarding invokes update-elastic-ip-port-forwarding operation.
 //
 // Updates the description of an active port forwarding rule. Ports, protocol, and target are
-// immutable; create a new rule and delete the old one to change them.
+// immutable; create a new rule and delete the old one to change them. Refused with 409
+// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
+// resource is managed by another platform service.
 //
 // PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
 func (c *Client) UpdateElasticIPPortForwarding(ctx context.Context, request *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (*ElasticIpPortForwarding, error) {
@@ -25968,6 +26121,8 @@ func (c *Client) sendUpdateElasticIPPortForwarding(ctx context.Context, request 
 //   - `description` is a free-text note about this instance: what it runs, and what to be careful about
 //     before touching it. The whole note is replaced; send an empty string to clear it. Do not put
 //     credentials here.
+//
+// Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
 //
 // PATCH /api/v2/instances/{instanceId}
 func (c *Client) UpdateInstance(ctx context.Context, request *UpdateInstanceRequestBody, params UpdateInstanceParams) (*Instance, error) {
@@ -26409,7 +26564,8 @@ func (c *Client) sendUpdateLoadBalancer(ctx context.Context, request *UpdateLoad
 // UpdateLoadBalancerListener invokes update-load-balancer-listener operation.
 //
 // Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
-// `admin_state_up`, use `:configure`.
+// `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer
+// is managed by another platform service.
 //
 // PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
 func (c *Client) UpdateLoadBalancerListener(ctx context.Context, request *UpdateLoadBalancerListenerRequestBody, params UpdateLoadBalancerListenerParams) (*LoadBalancerListener, error) {
@@ -26729,6 +26885,8 @@ func (c *Client) sendUpdateNatGateway(ctx context.Context, request *UpdateNatGat
 //
 // Secondary IPv4 addresses are added and removed under
 // `/network-interfaces/{networkInterfaceId}/addresses`.
+//
+// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
 //
 // PATCH /api/v2/network-interfaces/{networkInterfaceId}
 func (c *Client) UpdateNetworkInterface(ctx context.Context, request *UpdateNetworkInterfaceRequestBody, params UpdateNetworkInterfaceParams) (*NetworkInterface, error) {
@@ -27316,7 +27474,7 @@ func (c *Client) sendUpdateSecurityGroup(ctx context.Context, request *UpdateSec
 // UpdateVirtualIP invokes update-virtual-ip operation.
 //
 // Changes the display name. It is not an operation and is accepted at any time unless managed by
-// another platform service.
+// another platform service (409 `VIRTUAL_IP_LEASED`).
 //
 // PATCH /api/v2/virtual-ips/{virtualIpId}
 func (c *Client) UpdateVirtualIP(ctx context.Context, request *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (*VirtualIp, error) {
@@ -27778,8 +27936,9 @@ func (c *Client) sendUpdateVirtualPrivateCloudSubnet(ctx context.Context, reques
 
 // UpdateVolume invokes update-volume operation.
 //
-// Changes the name. It is not an operation and is accepted at any time. Growing the volume is
-// `:resize` and moving it to another type is `:retype`.
+// Changes the name. It is not an operation and is accepted at any time unless managed by another
+// platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another
+// type is `:retype`.
 //
 // PATCH /api/v2/volumes/{volumeId}
 func (c *Client) UpdateVolume(ctx context.Context, request *UpdateVolumeRequestBody, params UpdateVolumeParams) (*VolumeResource, error) {
@@ -28071,7 +28230,8 @@ func (c *Client) sendUpdateVolumeBackup(ctx context.Context, request *UpdateVolu
 
 // UpdateVolumeSnapshot invokes update-volume-snapshot operation.
 //
-// Changes the name only. A snapshot's source volume and capacity cannot be changed.
+// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409
+// `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
 //
 // PATCH /api/v2/volume-snapshots/{volumeSnapshotId}
 func (c *Client) UpdateVolumeSnapshot(ctx context.Context, request *UpdateVolumeSnapshotRequestBody, params UpdateVolumeSnapshotParams) (*VolumeSnapshotResource, error) {

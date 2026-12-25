@@ -8895,6 +8895,12 @@ func (s *ElasticIp) encodeFields(e *jx.Encoder) {
 		s.LatestOperation.Encode(e)
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("active_attack")
 		s.ActiveAttack.Encode(e)
 	}
@@ -8912,7 +8918,7 @@ func (s *ElasticIp) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfElasticIp = [25]string{
+var jsonFieldsNameOfElasticIp = [26]string{
 	0:  "internet_charge_type",
 	1:  "address",
 	2:  "allocated_at",
@@ -8935,9 +8941,10 @@ var jsonFieldsNameOfElasticIp = [25]string{
 	19: "failure_reason",
 	20: "association",
 	21: "latest_operation",
-	22: "active_attack",
-	23: "port_forwarding_count",
-	24: "port_forwarding_virtual_private_cloud_id",
+	22: "managed_by",
+	23: "active_attack",
+	24: "port_forwarding_count",
+	25: "port_forwarding_virtual_private_cloud_id",
 }
 
 // Decode decodes ElasticIp from json.
@@ -9182,8 +9189,18 @@ func (s *ElasticIp) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "active_attack":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.ActiveAttack.Decode(d); err != nil {
 					return err
@@ -9224,7 +9241,7 @@ func (s *ElasticIp) Decode(d *jx.Decoder) error {
 	for i, mask := range [4]uint8{
 		0b11111111,
 		0b11111111,
-		0b01111111,
+		0b10111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -12366,6 +12383,8 @@ func (s *ImageSummaryType) Decode(d *jx.Decoder) error {
 		*s = ImageSummaryTypePublic
 	case ImageSummaryTypePrivate:
 		*s = ImageSummaryTypePrivate
+	case ImageSummaryTypePlatform:
+		*s = ImageSummaryTypePlatform
 	default:
 		*s = ImageSummaryType(v)
 	}
@@ -12542,6 +12561,12 @@ func (s *Instance) encodeFields(e *jx.Encoder) {
 		s.LatestOperation.Encode(e)
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("join_fleet")
 		e.Bool(s.JoinFleet)
 	}
@@ -12555,7 +12580,7 @@ func (s *Instance) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfInstance = [36]string{
+var jsonFieldsNameOfInstance = [37]string{
 	0:  "availability_zone_id",
 	1:  "created_at",
 	2:  "hostname",
@@ -12589,9 +12614,10 @@ var jsonFieldsNameOfInstance = [36]string{
 	30: "launch_template_id",
 	31: "launch_template_version_number",
 	32: "latest_operation",
-	33: "join_fleet",
-	34: "supports_fleet",
-	35: "fleet_machine_id",
+	33: "managed_by",
+	34: "join_fleet",
+	35: "supports_fleet",
+	36: "fleet_machine_id",
 }
 
 // Decode decodes Instance from json.
@@ -12971,8 +12997,18 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "join_fleet":
-			requiredBitSet[4] |= 1 << 1
+			requiredBitSet[4] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.JoinFleet = bool(v)
@@ -12984,7 +13020,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"join_fleet\"")
 			}
 		case "supports_fleet":
-			requiredBitSet[4] |= 1 << 2
+			requiredBitSet[4] |= 1 << 3
 			if err := func() error {
 				v, err := d.Bool()
 				s.SupportsFleet = bool(v)
@@ -12996,7 +13032,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"supports_fleet\"")
 			}
 		case "fleet_machine_id":
-			requiredBitSet[4] |= 1 << 3
+			requiredBitSet[4] |= 1 << 4
 			if err := func() error {
 				if err := s.FleetMachineID.Decode(d); err != nil {
 					return err
@@ -13019,7 +13055,7 @@ func (s *Instance) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00001111,
+		0b00011101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -13913,6 +13949,8 @@ func (s *InstanceImageType) Decode(d *jx.Decoder) error {
 		*s = InstanceImageTypePublic
 	case InstanceImageTypePrivate:
 		*s = InstanceImageTypePrivate
+	case InstanceImageTypePlatform:
+		*s = InstanceImageTypePlatform
 	default:
 		*s = InstanceImageType(v)
 	}
@@ -17695,6 +17733,12 @@ func (s *LoadBalancer) encodeFields(e *jx.Encoder) {
 		s.Lease.Encode(e)
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("latest_operation")
 		s.LatestOperation.Encode(e)
 	}
@@ -17708,7 +17752,7 @@ func (s *LoadBalancer) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfLoadBalancer = [17]string{
+var jsonFieldsNameOfLoadBalancer = [18]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "virtual_private_cloud_id",
@@ -17723,9 +17767,10 @@ var jsonFieldsNameOfLoadBalancer = [17]string{
 	11: "status",
 	12: "operating_status",
 	13: "lease",
-	14: "latest_operation",
-	15: "created_at",
-	16: "updated_at",
+	14: "managed_by",
+	15: "latest_operation",
+	16: "created_at",
+	17: "updated_at",
 }
 
 // Decode decodes LoadBalancer from json.
@@ -17884,8 +17929,18 @@ func (s *LoadBalancer) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "latest_operation":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -17895,7 +17950,7 @@ func (s *LoadBalancer) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -17907,7 +17962,7 @@ func (s *LoadBalancer) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -17929,8 +17984,8 @@ func (s *LoadBalancer) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b11111111,
-		0b00000001,
+		0b10111111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -19609,6 +19664,136 @@ func (s *LoadBalancerType) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ManagedBy) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ManagedBy) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("service")
+		e.Str(s.Service)
+	}
+	{
+		e.FieldStart("resource_id")
+		e.Str(s.ResourceID)
+	}
+	{
+		e.FieldStart("managed_at")
+		json.EncodeDateTime(e, s.ManagedAt)
+	}
+}
+
+var jsonFieldsNameOfManagedBy = [3]string{
+	0: "service",
+	1: "resource_id",
+	2: "managed_at",
+}
+
+// Decode decodes ManagedBy from json.
+func (s *ManagedBy) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ManagedBy to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "service":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Service = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"service\"")
+			}
+		case "resource_id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ResourceID = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"resource_id\"")
+			}
+		case "managed_at":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.ManagedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ManagedBy")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfManagedBy) {
+					name = jsonFieldsNameOfManagedBy[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ManagedBy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ManagedBy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *NatGateway) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -19714,6 +19899,12 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 		s.Lease.Encode(e)
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("latest_operation")
 		s.LatestOperation.Encode(e)
 	}
@@ -19727,7 +19918,7 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNatGateway = [26]string{
+var jsonFieldsNameOfNatGateway = [27]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "virtual_private_cloud_id",
@@ -19751,9 +19942,10 @@ var jsonFieldsNameOfNatGateway = [26]string{
 	20: "access_state",
 	21: "failure_reason",
 	22: "lease",
-	23: "latest_operation",
-	24: "created_at",
-	25: "updated_at",
+	23: "managed_by",
+	24: "latest_operation",
+	25: "created_at",
+	26: "updated_at",
 }
 
 // Decode decodes NatGateway from json.
@@ -20010,8 +20202,18 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "latest_operation":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -20021,7 +20223,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "created_at":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -20033,7 +20235,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -20056,8 +20258,8 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 	for i, mask := range [4]uint8{
 		0b11111111,
 		0b11111111,
-		0b11111111,
-		0b00000011,
+		0b01111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -20758,6 +20960,12 @@ func (s *NetworkInterface) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -20767,7 +20975,7 @@ func (s *NetworkInterface) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNetworkInterface = [11]string{
+var jsonFieldsNameOfNetworkInterface = [12]string{
 	0:  "id",
 	1:  "mac_address",
 	2:  "name",
@@ -20777,8 +20985,9 @@ var jsonFieldsNameOfNetworkInterface = [11]string{
 	6:  "addresses",
 	7:  "attachment",
 	8:  "lease",
-	9:  "status",
-	10: "latest_operation",
+	9:  "managed_by",
+	10: "status",
+	11: "latest_operation",
 }
 
 // Decode decodes NetworkInterface from json.
@@ -20908,8 +21117,18 @@ func (s *NetworkInterface) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "status":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -20919,7 +21138,7 @@ func (s *NetworkInterface) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "latest_operation":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -20939,7 +21158,7 @@ func (s *NetworkInterface) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000110,
+		0b00001100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26728,6 +26947,55 @@ func (s *OptNilLoadBalancerId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ManagedBy as json.
+func (o OptNilManagedBy) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes ManagedBy from json.
+func (o *OptNilManagedBy) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilManagedBy to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ManagedBy
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilManagedBy) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilManagedBy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ResourceLease as json.
 func (o OptNilResourceLease) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -28456,6 +28724,12 @@ func (s *PrivateLinkEndpoint) encodeFields(e *jx.Encoder) {
 		s.Lease.Encode(e)
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -28473,7 +28747,7 @@ func (s *PrivateLinkEndpoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPrivateLinkEndpoint = [14]string{
+var jsonFieldsNameOfPrivateLinkEndpoint = [15]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "virtual_private_cloud_id",
@@ -28484,10 +28758,11 @@ var jsonFieldsNameOfPrivateLinkEndpoint = [14]string{
 	7:  "address",
 	8:  "listeners",
 	9:  "lease",
-	10: "status",
-	11: "latest_operation",
-	12: "created_at",
-	13: "updated_at",
+	10: "managed_by",
+	11: "status",
+	12: "latest_operation",
+	13: "created_at",
+	14: "updated_at",
 }
 
 // Decode decodes PrivateLinkEndpoint from json.
@@ -28611,8 +28886,18 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "status":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -28622,7 +28907,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "latest_operation":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -28632,7 +28917,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -28644,7 +28929,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -28666,7 +28951,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111111,
+		0b01111011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -35825,6 +36110,12 @@ func (s *VirtualIp) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -35842,7 +36133,7 @@ func (s *VirtualIp) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfVirtualIp = [13]string{
+var jsonFieldsNameOfVirtualIp = [14]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "virtual_private_cloud_id",
@@ -35852,10 +36143,11 @@ var jsonFieldsNameOfVirtualIp = [13]string{
 	6:  "bound_network_interface_id",
 	7:  "generation",
 	8:  "lease",
-	9:  "status",
-	10: "latest_operation",
-	11: "created_at",
-	12: "updated_at",
+	9:  "managed_by",
+	10: "status",
+	11: "latest_operation",
+	12: "created_at",
+	13: "updated_at",
 }
 
 // Decode decodes VirtualIp from json.
@@ -35961,8 +36253,18 @@ func (s *VirtualIp) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lease\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		case "status":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -35972,7 +36274,7 @@ func (s *VirtualIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "latest_operation":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -35982,7 +36284,7 @@ func (s *VirtualIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -35994,7 +36296,7 @@ func (s *VirtualIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -36016,7 +36318,7 @@ func (s *VirtualIp) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011110,
+		0b00111100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -40336,9 +40638,15 @@ func (s *VolumeResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("latest_operation")
 		s.LatestOperation.Encode(e)
 	}
+	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfVolumeResource = [19]string{
+var jsonFieldsNameOfVolumeResource = [20]string{
 	0:  "availability_zone_id",
 	1:  "created_at",
 	2:  "volume_type_id",
@@ -40358,6 +40666,7 @@ var jsonFieldsNameOfVolumeResource = [19]string{
 	16: "failure_reason",
 	17: "attachment",
 	18: "latest_operation",
+	19: "managed_by",
 }
 
 // Decode decodes VolumeResource from json.
@@ -40572,6 +40881,16 @@ func (s *VolumeResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
+			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -41187,9 +41506,15 @@ func (s *VolumeSnapshotResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("latest_operation")
 		s.LatestOperation.Encode(e)
 	}
+	{
+		if s.ManagedBy.Set {
+			e.FieldStart("managed_by")
+			s.ManagedBy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfVolumeSnapshotResource = [16]string{
+var jsonFieldsNameOfVolumeSnapshotResource = [17]string{
 	0:  "availability_zone_id",
 	1:  "created_at",
 	2:  "volume_id",
@@ -41206,6 +41531,7 @@ var jsonFieldsNameOfVolumeSnapshotResource = [16]string{
 	13: "subscription_item_id",
 	14: "release_set",
 	15: "latest_operation",
+	16: "managed_by",
 }
 
 // Decode decodes VolumeSnapshotResource from json.
@@ -41213,7 +41539,7 @@ func (s *VolumeSnapshotResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode VolumeSnapshotResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -41391,6 +41717,16 @@ func (s *VolumeSnapshotResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
+		case "managed_by":
+			if err := func() error {
+				s.ManagedBy.Reset()
+				if err := s.ManagedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"managed_by\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -41400,9 +41736,10 @@ func (s *VolumeSnapshotResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
