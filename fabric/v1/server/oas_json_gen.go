@@ -1681,48 +1681,6 @@ func (s *BillingQuantity) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes BillingStatus as json.
-func (s BillingStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes BillingStatus from json.
-func (s *BillingStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode BillingStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch BillingStatus(v) {
-	case BillingStatusActive:
-		*s = BillingStatusActive
-	case BillingStatusSuspended:
-		*s = BillingStatusSuspended
-	case BillingStatusTerminated:
-		*s = BillingStatusTerminated
-	default:
-		*s = BillingStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s BillingStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *BillingStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *BindVirtualIpRequestBody) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -6672,10 +6630,6 @@ func (s *FloatingIp) encodeFields(e *jx.Encoder) {
 		s.InternetChargeType.Encode(e)
 	}
 	{
-		e.FieldStart("suspended")
-		e.Bool(s.Suspended)
-	}
-	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -6688,8 +6642,8 @@ func (s *FloatingIp) encodeFields(e *jx.Encoder) {
 		s.SubscriptionID.Encode(e)
 	}
 	{
-		e.FieldStart("billing_status")
-		s.BillingStatus.Encode(e)
+		e.FieldStart("locks")
+		s.Locks.Encode(e)
 	}
 	{
 		e.FieldStart("controller_type")
@@ -6728,10 +6682,6 @@ func (s *FloatingIp) encodeFields(e *jx.Encoder) {
 		s.AllocatedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		e.FieldStart("released_at")
-		s.ReleasedAt.Encode(e, json.EncodeDateTime)
-	}
-	{
 		e.FieldStart("created_at")
 		json.EncodeDateTime(e, s.CreatedAt)
 	}
@@ -6741,7 +6691,7 @@ func (s *FloatingIp) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfFloatingIp = [25]string{
+var jsonFieldsNameOfFloatingIp = [23]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "internet_line_id",
@@ -6750,23 +6700,21 @@ var jsonFieldsNameOfFloatingIp = [25]string{
 	5:  "address",
 	6:  "bandwidth_mbps",
 	7:  "internet_charge_type",
-	8:  "suspended",
-	9:  "status",
-	10: "failure_reason",
-	11: "subscription_id",
-	12: "billing_status",
-	13: "controller_type",
-	14: "controller_id",
-	15: "binding",
-	16: "active_attack",
-	17: "port_forwarding_count",
-	18: "port_forwarding_network_id",
-	19: "latest_operation",
-	20: "labels",
-	21: "allocated_at",
-	22: "released_at",
-	23: "created_at",
-	24: "updated_at",
+	8:  "status",
+	9:  "failure_reason",
+	10: "subscription_id",
+	11: "locks",
+	12: "controller_type",
+	13: "controller_id",
+	14: "binding",
+	15: "active_attack",
+	16: "port_forwarding_count",
+	17: "port_forwarding_network_id",
+	18: "latest_operation",
+	19: "labels",
+	20: "allocated_at",
+	21: "created_at",
+	22: "updated_at",
 }
 
 // Decode decodes FloatingIp from json.
@@ -6774,7 +6722,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode FloatingIp to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [3]uint8
 	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
@@ -6863,20 +6811,8 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"internet_charge_type\"")
 			}
-		case "suspended":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				v, err := d.Bool()
-				s.Suspended = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"suspended\"")
-			}
 		case "status":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -6886,7 +6822,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "failure_reason":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.FailureReason.Decode(d); err != nil {
 					return err
@@ -6896,7 +6832,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure_reason\"")
 			}
 		case "subscription_id":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.SubscriptionID.Decode(d); err != nil {
 					return err
@@ -6905,18 +6841,18 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
-		case "billing_status":
-			requiredBitSet[1] |= 1 << 4
+		case "locks":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
-				if err := s.BillingStatus.Decode(d); err != nil {
+				if err := s.Locks.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billing_status\"")
+				return errors.Wrap(err, "decode field \"locks\"")
 			}
 		case "controller_type":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ControllerType.Decode(d); err != nil {
 					return err
@@ -6926,7 +6862,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_type\"")
 			}
 		case "controller_id":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.ControllerID.Decode(d); err != nil {
 					return err
@@ -6936,7 +6872,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_id\"")
 			}
 		case "binding":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Binding.Decode(d); err != nil {
 					return err
@@ -6946,7 +6882,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"binding\"")
 			}
 		case "active_attack":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.ActiveAttack.Decode(d); err != nil {
 					return err
@@ -6956,7 +6892,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"active_attack\"")
 			}
 		case "port_forwarding_count":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int64()
 				s.PortForwardingCount = int64(v)
@@ -6968,7 +6904,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"port_forwarding_count\"")
 			}
 		case "port_forwarding_network_id":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.PortForwardingNetworkID.Decode(d); err != nil {
 					return err
@@ -6978,7 +6914,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"port_forwarding_network_id\"")
 			}
 		case "latest_operation":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -6988,7 +6924,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "labels":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -6998,7 +6934,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "allocated_at":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.AllocatedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -7007,18 +6943,8 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"allocated_at\"")
 			}
-		case "released_at":
-			requiredBitSet[2] |= 1 << 6
-			if err := func() error {
-				if err := s.ReleasedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"released_at\"")
-			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -7030,7 +6956,7 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -7050,11 +6976,10 @@ func (s *FloatingIp) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b11111111,
-		0b00000001,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -9510,8 +9435,8 @@ func (s *LoadBalancer) encodeFields(e *jx.Encoder) {
 		s.SubscriptionID.Encode(e)
 	}
 	{
-		e.FieldStart("billing_status")
-		s.BillingStatus.Encode(e)
+		e.FieldStart("locks")
+		s.Locks.Encode(e)
 	}
 	{
 		e.FieldStart("controller_type")
@@ -9554,7 +9479,7 @@ var jsonFieldsNameOfLoadBalancer = [21]string{
 	11: "status",
 	12: "operating_status",
 	13: "subscription_id",
-	14: "billing_status",
+	14: "locks",
 	15: "controller_type",
 	16: "controller_id",
 	17: "latest_operation",
@@ -9719,15 +9644,15 @@ func (s *LoadBalancer) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
-		case "billing_status":
+		case "locks":
 			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
-				if err := s.BillingStatus.Decode(d); err != nil {
+				if err := s.Locks.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billing_status\"")
+				return errors.Wrap(err, "decode field \"locks\"")
 			}
 		case "controller_type":
 			requiredBitSet[1] |= 1 << 7
@@ -11485,6 +11410,48 @@ func (s *LoadBalancerType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes LockEffect as json.
+func (s LockEffect) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LockEffect from json.
+func (s *LockEffect) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LockEffect to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LockEffect(v) {
+	case LockEffectSuspend:
+		*s = LockEffectSuspend
+	case LockEffectReadOnly:
+		*s = LockEffectReadOnly
+	case LockEffectNoDelete:
+		*s = LockEffectNoDelete
+	default:
+		*s = LockEffect(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LockEffect) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LockEffect) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *NatGateway) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -11531,10 +11498,6 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 		s.InternetChargeType.Encode(e)
 	}
 	{
-		e.FieldStart("egress_enabled")
-		e.Bool(s.EgressEnabled)
-	}
-	{
 		e.FieldStart("status")
 		s.Status.Encode(e)
 	}
@@ -11547,8 +11510,8 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 		s.SubscriptionID.Encode(e)
 	}
 	{
-		e.FieldStart("billing_status")
-		s.BillingStatus.Encode(e)
+		e.FieldStart("locks")
+		s.Locks.Encode(e)
 	}
 	{
 		e.FieldStart("controller_type")
@@ -11571,10 +11534,6 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 		s.AllocatedAt.Encode(e, json.EncodeDateTime)
 	}
 	{
-		e.FieldStart("released_at")
-		s.ReleasedAt.Encode(e, json.EncodeDateTime)
-	}
-	{
 		e.FieldStart("created_at")
 		json.EncodeDateTime(e, s.CreatedAt)
 	}
@@ -11584,7 +11543,7 @@ func (s *NatGateway) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNatGateway = [22]string{
+var jsonFieldsNameOfNatGateway = [20]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "network_id",
@@ -11594,19 +11553,17 @@ var jsonFieldsNameOfNatGateway = [22]string{
 	6:  "address",
 	7:  "bandwidth_mbps",
 	8:  "internet_charge_type",
-	9:  "egress_enabled",
-	10: "status",
-	11: "failure_reason",
-	12: "subscription_id",
-	13: "billing_status",
-	14: "controller_type",
-	15: "controller_id",
-	16: "latest_operation",
-	17: "labels",
-	18: "allocated_at",
-	19: "released_at",
-	20: "created_at",
-	21: "updated_at",
+	9:  "status",
+	10: "failure_reason",
+	11: "subscription_id",
+	12: "locks",
+	13: "controller_type",
+	14: "controller_id",
+	15: "latest_operation",
+	16: "labels",
+	17: "allocated_at",
+	18: "created_at",
+	19: "updated_at",
 }
 
 // Decode decodes NatGateway from json.
@@ -11713,20 +11670,8 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"internet_charge_type\"")
 			}
-		case "egress_enabled":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				v, err := d.Bool()
-				s.EgressEnabled = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_enabled\"")
-			}
 		case "status":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -11736,7 +11681,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "failure_reason":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.FailureReason.Decode(d); err != nil {
 					return err
@@ -11746,7 +11691,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure_reason\"")
 			}
 		case "subscription_id":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.SubscriptionID.Decode(d); err != nil {
 					return err
@@ -11755,18 +11700,18 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
-		case "billing_status":
-			requiredBitSet[1] |= 1 << 5
+		case "locks":
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
-				if err := s.BillingStatus.Decode(d); err != nil {
+				if err := s.Locks.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billing_status\"")
+				return errors.Wrap(err, "decode field \"locks\"")
 			}
 		case "controller_type":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.ControllerType.Decode(d); err != nil {
 					return err
@@ -11776,7 +11721,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_type\"")
 			}
 		case "controller_id":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.ControllerID.Decode(d); err != nil {
 					return err
@@ -11786,7 +11731,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_id\"")
 			}
 		case "latest_operation":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.LatestOperation.Decode(d); err != nil {
 					return err
@@ -11796,7 +11741,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latest_operation\"")
 			}
 		case "labels":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -11806,7 +11751,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "allocated_at":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.AllocatedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
@@ -11815,18 +11760,8 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"allocated_at\"")
 			}
-		case "released_at":
-			requiredBitSet[2] |= 1 << 3
-			if err := func() error {
-				if err := s.ReleasedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"released_at\"")
-			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -11838,7 +11773,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -11861,7 +11796,7 @@ func (s *NatGateway) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00111111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -13243,10 +13178,6 @@ func (s *NetworkPrefix) encodeFields(e *jx.Encoder) {
 		s.InternetLineID.Encode(e)
 	}
 	{
-		e.FieldStart("egress_enabled")
-		e.Bool(s.EgressEnabled)
-	}
-	{
 		e.FieldStart("state")
 		s.State.Encode(e)
 	}
@@ -13259,8 +13190,8 @@ func (s *NetworkPrefix) encodeFields(e *jx.Encoder) {
 		s.SubscriptionID.Encode(e)
 	}
 	{
-		e.FieldStart("billing_status")
-		s.BillingStatus.Encode(e)
+		e.FieldStart("locks")
+		s.Locks.Encode(e)
 	}
 	{
 		e.FieldStart("controller_type")
@@ -13284,7 +13215,7 @@ func (s *NetworkPrefix) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNetworkPrefix = [17]string{
+var jsonFieldsNameOfNetworkPrefix = [16]string{
 	0:  "id",
 	1:  "network_id",
 	2:  "ip_version",
@@ -13292,16 +13223,15 @@ var jsonFieldsNameOfNetworkPrefix = [17]string{
 	4:  "is_primary",
 	5:  "source_type",
 	6:  "internet_line_id",
-	7:  "egress_enabled",
-	8:  "state",
-	9:  "failure_reason",
-	10: "subscription_id",
-	11: "billing_status",
-	12: "controller_type",
-	13: "controller_id",
-	14: "labels",
-	15: "created_at",
-	16: "updated_at",
+	7:  "state",
+	8:  "failure_reason",
+	9:  "subscription_id",
+	10: "locks",
+	11: "controller_type",
+	12: "controller_id",
+	13: "labels",
+	14: "created_at",
+	15: "updated_at",
 }
 
 // Decode decodes NetworkPrefix from json.
@@ -13309,7 +13239,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode NetworkPrefix to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -13385,20 +13315,8 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"internet_line_id\"")
 			}
-		case "egress_enabled":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Bool()
-				s.EgressEnabled = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_enabled\"")
-			}
 		case "state":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.State.Decode(d); err != nil {
 					return err
@@ -13408,7 +13326,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"state\"")
 			}
 		case "failure_reason":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.FailureReason.Decode(d); err != nil {
 					return err
@@ -13418,7 +13336,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure_reason\"")
 			}
 		case "subscription_id":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.SubscriptionID.Decode(d); err != nil {
 					return err
@@ -13427,18 +13345,18 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscription_id\"")
 			}
-		case "billing_status":
-			requiredBitSet[1] |= 1 << 3
+		case "locks":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				if err := s.BillingStatus.Decode(d); err != nil {
+				if err := s.Locks.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billing_status\"")
+				return errors.Wrap(err, "decode field \"locks\"")
 			}
 		case "controller_type":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.ControllerType.Decode(d); err != nil {
 					return err
@@ -13448,7 +13366,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_type\"")
 			}
 		case "controller_id":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ControllerID.Decode(d); err != nil {
 					return err
@@ -13458,7 +13376,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"controller_id\"")
 			}
 		case "labels":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -13468,7 +13386,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -13480,7 +13398,7 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -13500,10 +13418,9 @@ func (s *NetworkPrefix) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -14431,50 +14348,6 @@ func (s NilBillingComponent) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilBillingComponent) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes BillingStatus as json.
-func (o NilBillingStatus) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes BillingStatus from json.
-func (o *NilBillingStatus) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilBillingStatus to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v BillingStatus
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilBillingStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilBillingStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20086,6 +19959,201 @@ func (s *ReplacePortSecurityGroupsRequestBody) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ReplacePortSecurityGroupsRequestBody) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ResourceLock) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ResourceLock) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		e.Str(s.Type)
+	}
+	{
+		e.FieldStart("effect")
+		s.Effect.Encode(e)
+	}
+	{
+		if s.Message.Set {
+			e.FieldStart("message")
+			s.Message.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+}
+
+var jsonFieldsNameOfResourceLock = [4]string{
+	0: "type",
+	1: "effect",
+	2: "message",
+	3: "created_at",
+}
+
+// Decode decodes ResourceLock from json.
+func (s *ResourceLock) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ResourceLock to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Type = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "effect":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Effect.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"effect\"")
+			}
+		case "message":
+			if err := func() error {
+				s.Message.Reset()
+				if err := s.Message.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"message\"")
+			}
+		case "created_at":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ResourceLock")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfResourceLock) {
+					name = jsonFieldsNameOfResourceLock[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ResourceLock) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ResourceLock) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ResourceLocks as json.
+func (s ResourceLocks) Encode(e *jx.Encoder) {
+	unwrapped := []ResourceLock(s)
+
+	e.ArrStart()
+	for _, elem := range unwrapped {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
+}
+
+// Decode decodes ResourceLocks from json.
+func (s *ResourceLocks) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ResourceLocks to nil")
+	}
+	var unwrapped []ResourceLock
+	if err := func() error {
+		unwrapped = make([]ResourceLock, 0)
+		if err := d.Arr(func(d *jx.Decoder) error {
+			var elem ResourceLock
+			if err := elem.Decode(d); err != nil {
+				return err
+			}
+			unwrapped = append(unwrapped, elem)
+			return nil
+		}); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = ResourceLocks(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ResourceLocks) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ResourceLocks) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
