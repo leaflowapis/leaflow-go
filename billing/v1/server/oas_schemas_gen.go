@@ -1974,8 +1974,12 @@ func (s *BillingScheme) UnmarshalText(data []byte) error {
 // `completed` once release finishes or `canceled` if aborted before any destructive release began.
 // Ref: #/components/schemas/Cancellation
 type Cancellation struct {
-	ID        uuid.UUID `json:"id"`
-	ProductID ProductId `json:"product_id"`
+	ID uuid.UUID `json:"id"`
+	// The single service driving this cancellation, or null for platform-level multi-product
+	// cancellations.
+	ProductID NilProductId `json:"product_id"`
+	// Sorted distinct product IDs covered by this cancellation's items.
+	ProductIds []ProductId `json:"product_ids"`
 	// The billing account paying for these items: the purchasing account of an account-level purchase, or
 	// the project's linked account.
 	BillingAccountID int64           `json:"billing_account_id"`
@@ -2017,8 +2021,13 @@ func (s *Cancellation) GetID() uuid.UUID {
 }
 
 // GetProductID returns the value of ProductID.
-func (s *Cancellation) GetProductID() ProductId {
+func (s *Cancellation) GetProductID() NilProductId {
 	return s.ProductID
+}
+
+// GetProductIds returns the value of ProductIds.
+func (s *Cancellation) GetProductIds() []ProductId {
+	return s.ProductIds
 }
 
 // GetBillingAccountID returns the value of BillingAccountID.
@@ -2127,8 +2136,13 @@ func (s *Cancellation) SetID(val uuid.UUID) {
 }
 
 // SetProductID sets the value of ProductID.
-func (s *Cancellation) SetProductID(val ProductId) {
+func (s *Cancellation) SetProductID(val NilProductId) {
 	s.ProductID = val
+}
+
+// SetProductIds sets the value of ProductIds.
+func (s *Cancellation) SetProductIds(val []ProductId) {
+	s.ProductIds = val
 }
 
 // SetBillingAccountID sets the value of BillingAccountID.
@@ -2240,9 +2254,11 @@ type CancellationItem struct {
 	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
 	// The subscription the item belongs to.
 	SubscriptionID uuid.UUID `json:"subscription_id"`
-	PlanID         uuid.UUID `json:"plan_id"`
-	PlanName       string    `json:"plan_name"`
-	Type           PriceType `json:"type"`
+	// The product that owns this subscription item.
+	ProductID OptProductId `json:"product_id"`
+	PlanID    uuid.UUID    `json:"plan_id"`
+	PlanName  string       `json:"plan_name"`
+	Type      PriceType    `json:"type"`
 	// When the cancellation covers every continuing item of a subscription, starting it turned the
 	// subscription's automatic renewal off; aborting it (`canceled`) turns renewal back on for a
 	// subscription with only `metered` items and leaves it off for one with `licensed` items.
@@ -2285,6 +2301,11 @@ func (s *CancellationItem) GetSubscriptionItemID() uuid.UUID {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *CancellationItem) GetSubscriptionID() uuid.UUID {
 	return s.SubscriptionID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *CancellationItem) GetProductID() OptProductId {
+	return s.ProductID
 }
 
 // GetPlanID returns the value of PlanID.
@@ -2375,6 +2396,11 @@ func (s *CancellationItem) SetSubscriptionItemID(val uuid.UUID) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *CancellationItem) SetSubscriptionID(val uuid.UUID) {
 	s.SubscriptionID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *CancellationItem) SetProductID(val OptProductId) {
+	s.ProductID = val
 }
 
 // SetPlanID sets the value of PlanID.
@@ -2529,8 +2555,10 @@ func (s *CancellationOrigin) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/CancellationPreview
 type CancellationPreview struct {
 	// The billing account that currently pays for these items and whose refund quotas apply.
-	BillingAccountID int64  `json:"billing_account_id"`
-	Currency         string `json:"currency"`
+	BillingAccountID int64 `json:"billing_account_id"`
+	// Sorted distinct product IDs covered by the previewed items.
+	ProductIds []ProductId `json:"product_ids"`
+	Currency   string      `json:"currency"`
 	// Whether immediate cancellation is currently allowed for these items.
 	Cancelable bool `json:"cancelable"`
 	// Present when `cancelable` is false; explains why immediate cancellation is unavailable.
@@ -2556,6 +2584,11 @@ type CancellationPreview struct {
 // GetBillingAccountID returns the value of BillingAccountID.
 func (s *CancellationPreview) GetBillingAccountID() int64 {
 	return s.BillingAccountID
+}
+
+// GetProductIds returns the value of ProductIds.
+func (s *CancellationPreview) GetProductIds() []ProductId {
+	return s.ProductIds
 }
 
 // GetCurrency returns the value of Currency.
@@ -2611,6 +2644,11 @@ func (s *CancellationPreview) GetItems() []CancellationPreviewItem {
 // SetBillingAccountID sets the value of BillingAccountID.
 func (s *CancellationPreview) SetBillingAccountID(val int64) {
 	s.BillingAccountID = val
+}
+
+// SetProductIds sets the value of ProductIds.
+func (s *CancellationPreview) SetProductIds(val []ProductId) {
+	s.ProductIds = val
 }
 
 // SetCurrency sets the value of Currency.
@@ -2669,8 +2707,10 @@ type CancellationPreviewItem struct {
 	SubscriptionItemID uuid.UUID `json:"subscription_item_id"`
 	// The subscription the item belongs to.
 	SubscriptionID uuid.UUID `json:"subscription_id"`
-	PlanID         uuid.UUID `json:"plan_id"`
-	PlanName       string    `json:"plan_name"`
+	// The product that owns this subscription item.
+	ProductID OptProductId `json:"product_id"`
+	PlanID    uuid.UUID    `json:"plan_id"`
+	PlanName  string       `json:"plan_name"`
 	// The project and its current name. Absent or null for an account-level purchase or when the project
 	// cannot be read.
 	Project   OptNilNamedIdentity `json:"project"`
@@ -2704,6 +2744,11 @@ func (s *CancellationPreviewItem) GetSubscriptionItemID() uuid.UUID {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *CancellationPreviewItem) GetSubscriptionID() uuid.UUID {
 	return s.SubscriptionID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *CancellationPreviewItem) GetProductID() OptProductId {
+	return s.ProductID
 }
 
 // GetPlanID returns the value of PlanID.
@@ -2779,6 +2824,11 @@ func (s *CancellationPreviewItem) SetSubscriptionItemID(val uuid.UUID) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *CancellationPreviewItem) SetSubscriptionID(val uuid.UUID) {
 	s.SubscriptionID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *CancellationPreviewItem) SetProductID(val OptProductId) {
+	s.ProductID = val
 }
 
 // SetPlanID sets the value of PlanID.
@@ -3102,9 +3152,11 @@ func (s *CancellationPreviewRefundItem) SetAppliedRefundPolicy(val AppliedRefund
 // `reclaim_requested`), or the item has a paid change waiting to switch (`metadata.order_id`).
 // Ref: #/components/schemas/CancellationPreviewRequest
 type CancellationPreviewRequest struct {
-	// The subscription items to cancel together, all of one service, including every item released with a
-	// resource.
+	// The subscription items to cancel together, including every item released with a resource.
 	SubscriptionItemIds []uuid.UUID `json:"subscription_item_ids"`
+	// Optional orchestrating service driving the cancellation, used to match quota calculation for
+	// multi-product releases.
+	ProductID OptProductId `json:"product_id"`
 }
 
 // GetSubscriptionItemIds returns the value of SubscriptionItemIds.
@@ -3112,9 +3164,19 @@ func (s *CancellationPreviewRequest) GetSubscriptionItemIds() []uuid.UUID {
 	return s.SubscriptionItemIds
 }
 
+// GetProductID returns the value of ProductID.
+func (s *CancellationPreviewRequest) GetProductID() OptProductId {
+	return s.ProductID
+}
+
 // SetSubscriptionItemIds sets the value of SubscriptionItemIds.
 func (s *CancellationPreviewRequest) SetSubscriptionItemIds(val []uuid.UUID) {
 	s.SubscriptionItemIds = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *CancellationPreviewRequest) SetProductID(val OptProductId) {
+	s.ProductID = val
 }
 
 // Operator override refund policy applied to the cancellation in place of each item's own (read-only
@@ -3409,8 +3471,11 @@ func (s *CheckoutOptionsMode) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/CheckoutSession
 type CheckoutSession struct {
 	ID uuid.UUID `json:"id"`
-	// The service the purchase is for.
-	ProductID        ProductId       `json:"product_id"`
+	// The single service orchestrating this session, or null for multi-product carts and cross-product
+	// renewals.
+	ProductID NilProductId `json:"product_id"`
+	// Sorted distinct product IDs covered by this session's items.
+	ProductIds       []ProductId     `json:"product_ids"`
 	BillingAccountID int64           `json:"billing_account_id"`
 	Account          AccountIdentity `json:"account"`
 	// The project the purchase is for. Null for an account-level purchase, such as a membership.
@@ -3474,8 +3539,13 @@ func (s *CheckoutSession) GetID() uuid.UUID {
 }
 
 // GetProductID returns the value of ProductID.
-func (s *CheckoutSession) GetProductID() ProductId {
+func (s *CheckoutSession) GetProductID() NilProductId {
 	return s.ProductID
+}
+
+// GetProductIds returns the value of ProductIds.
+func (s *CheckoutSession) GetProductIds() []ProductId {
+	return s.ProductIds
 }
 
 // GetBillingAccountID returns the value of BillingAccountID.
@@ -3614,8 +3684,13 @@ func (s *CheckoutSession) SetID(val uuid.UUID) {
 }
 
 // SetProductID sets the value of ProductID.
-func (s *CheckoutSession) SetProductID(val ProductId) {
+func (s *CheckoutSession) SetProductID(val NilProductId) {
 	s.ProductID = val
+}
+
+// SetProductIds sets the value of ProductIds.
+func (s *CheckoutSession) SetProductIds(val []ProductId) {
+	s.ProductIds = val
 }
 
 // SetBillingAccountID sets the value of BillingAccountID.
@@ -10626,6 +10701,51 @@ func (o NilPriceType) Or(d PriceType) PriceType {
 	return d
 }
 
+// NewNilProductId returns new NilProductId with value set to v.
+func NewNilProductId(v ProductId) NilProductId {
+	return NilProductId{
+		Value: v,
+	}
+}
+
+// NilProductId is nullable ProductId.
+type NilProductId struct {
+	Value ProductId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilProductId) SetTo(v ProductId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilProductId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilProductId) SetToNull() {
+	o.Null = true
+	var v ProductId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilProductId) Get() (v ProductId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilProductId) Or(d ProductId) ProductId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -12613,6 +12733,74 @@ func (o OptNilNamedIdentity) Get() (v NamedIdentity, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilNamedIdentity) Or(d NamedIdentity) NamedIdentity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilProductId returns new OptNilProductId with value set to v.
+func NewOptNilProductId(v ProductId) OptNilProductId {
+	return OptNilProductId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilProductId is optional nullable ProductId.
+type OptNilProductId struct {
+	Value ProductId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilProductId was set.
+func (o OptNilProductId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilProductId) Reset() {
+	var v ProductId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilProductId) SetTo(v ProductId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilProductId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilProductId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ProductId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilProductId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilProductId) Get() (v ProductId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilProductId) Or(d ProductId) ProductId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14818,6 +15006,11 @@ type Order struct {
 	Account           OptAccountIdentity `json:"account"`
 	ChangeEffectiveAt OptDateTime        `json:"change_effective_at"`
 	ID                uuid.UUID          `json:"id"`
+	// The single service orchestrating fulfillment of this order, or null when each product fulfills its
+	// own items.
+	ProductID OptNilProductId `json:"product_id"`
+	// Sorted distinct product IDs covered by the order's items.
+	ProductIds []ProductId `json:"product_ids"`
 	// The project it was bought for. Absent for an account-level purchase, such as a membership.
 	ProjectID OptNilUUID `json:"project_id"`
 	// The project and its current name. Absent for an account-level purchase or when the project cannot be
@@ -14895,6 +15088,16 @@ func (s *Order) GetChangeEffectiveAt() OptDateTime {
 // GetID returns the value of ID.
 func (s *Order) GetID() uuid.UUID {
 	return s.ID
+}
+
+// GetProductID returns the value of ProductID.
+func (s *Order) GetProductID() OptNilProductId {
+	return s.ProductID
+}
+
+// GetProductIds returns the value of ProductIds.
+func (s *Order) GetProductIds() []ProductId {
+	return s.ProductIds
 }
 
 // GetProjectID returns the value of ProjectID.
@@ -15000,6 +15203,16 @@ func (s *Order) SetChangeEffectiveAt(val OptDateTime) {
 // SetID sets the value of ID.
 func (s *Order) SetID(val uuid.UUID) {
 	s.ID = val
+}
+
+// SetProductID sets the value of ProductID.
+func (s *Order) SetProductID(val OptNilProductId) {
+	s.ProductID = val
+}
+
+// SetProductIds sets the value of ProductIds.
+func (s *Order) SetProductIds(val []ProductId) {
+	s.ProductIds = val
 }
 
 // SetProjectID sets the value of ProjectID.
@@ -15222,8 +15435,10 @@ type OrderItem struct {
 	// one-time lines.
 	PeriodStart OptNilDateTime `json:"period_start"`
 	// The end of that service period, exclusive.
-	PeriodEnd OptNilDateTime  `json:"period_end"`
-	Status    OrderItemStatus `json:"status"`
+	PeriodEnd OptNilDateTime `json:"period_end"`
+	// For a settled modify line, when this item took the new terms.
+	ChangeEffectiveAt OptNilDateTime  `json:"change_effective_at"`
+	Status            OrderItemStatus `json:"status"`
 }
 
 // GetRenewalDiscountsEnabled returns the value of RenewalDiscountsEnabled.
@@ -15429,6 +15644,11 @@ func (s *OrderItem) GetPeriodStart() OptNilDateTime {
 // GetPeriodEnd returns the value of PeriodEnd.
 func (s *OrderItem) GetPeriodEnd() OptNilDateTime {
 	return s.PeriodEnd
+}
+
+// GetChangeEffectiveAt returns the value of ChangeEffectiveAt.
+func (s *OrderItem) GetChangeEffectiveAt() OptNilDateTime {
+	return s.ChangeEffectiveAt
 }
 
 // GetStatus returns the value of Status.
@@ -15639,6 +15859,11 @@ func (s *OrderItem) SetPeriodStart(val OptNilDateTime) {
 // SetPeriodEnd sets the value of PeriodEnd.
 func (s *OrderItem) SetPeriodEnd(val OptNilDateTime) {
 	s.PeriodEnd = val
+}
+
+// SetChangeEffectiveAt sets the value of ChangeEffectiveAt.
+func (s *OrderItem) SetChangeEffectiveAt(val OptNilDateTime) {
+	s.ChangeEffectiveAt = val
 }
 
 // SetStatus sets the value of Status.
@@ -18898,8 +19123,10 @@ func (s *PurchaseOperation) UnmarshalText(data []byte) error {
 // reserved or redeemed.
 // Ref: #/components/schemas/Quote
 type Quote struct {
-	// The service the quote is for.
-	ProductID ProductId `json:"product_id"`
+	// The single service this quote covers, or null when items span multiple products.
+	ProductID NilProductId `json:"product_id"`
+	// Sorted distinct product IDs covered by this quote's items.
+	ProductIds []ProductId `json:"product_ids"`
 	// `new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or
 	// billing terms.
 	Type QuoteType `json:"type"`
@@ -18936,8 +19163,13 @@ type Quote struct {
 }
 
 // GetProductID returns the value of ProductID.
-func (s *Quote) GetProductID() ProductId {
+func (s *Quote) GetProductID() NilProductId {
 	return s.ProductID
+}
+
+// GetProductIds returns the value of ProductIds.
+func (s *Quote) GetProductIds() []ProductId {
+	return s.ProductIds
 }
 
 // GetType returns the value of Type.
@@ -19011,8 +19243,13 @@ func (s *Quote) GetSubscriptions() []QuoteSubscription {
 }
 
 // SetProductID sets the value of ProductID.
-func (s *Quote) SetProductID(val ProductId) {
+func (s *Quote) SetProductID(val NilProductId) {
 	s.ProductID = val
+}
+
+// SetProductIds sets the value of ProductIds.
+func (s *Quote) SetProductIds(val []ProductId) {
+	s.ProductIds = val
 }
 
 // SetType sets the value of Type.
