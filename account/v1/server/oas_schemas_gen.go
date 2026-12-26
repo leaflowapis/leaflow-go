@@ -2800,6 +2800,8 @@ func (s *ProjectAccessResource) SetProject(val ProjectResource) {
 
 // Ref: #/components/schemas/ProjectResource
 type ProjectResource struct {
+	Restrictions []ProjectRestrictionResource `json:"restrictions"`
+	// Deprecated: schema marks this property as deprecated.
 	Traits              []ProjectTraitResource `json:"traits"`
 	DeletionRequestedAt NilDateTime            `json:"deletion_requested_at"`
 	CreatedAt           time.Time              `json:"created_at"`
@@ -2814,6 +2816,11 @@ type ProjectResource struct {
 	Status    ProjectStatus `json:"status"`
 	Name      string        `json:"name"`
 	UpdatedAt time.Time     `json:"updated_at"`
+}
+
+// GetRestrictions returns the value of Restrictions.
+func (s *ProjectResource) GetRestrictions() []ProjectRestrictionResource {
+	return s.Restrictions
 }
 
 // GetTraits returns the value of Traits.
@@ -2871,6 +2878,11 @@ func (s *ProjectResource) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
 }
 
+// SetRestrictions sets the value of Restrictions.
+func (s *ProjectResource) SetRestrictions(val []ProjectRestrictionResource) {
+	s.Restrictions = val
+}
+
 // SetTraits sets the value of Traits.
 func (s *ProjectResource) SetTraits(val []ProjectTraitResource) {
 	s.Traits = val
@@ -2924,6 +2936,95 @@ func (s *ProjectResource) SetName(val string) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *ProjectResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/ProjectRestrictionResource
+type ProjectRestrictionResource struct {
+	Key    string                           `json:"key"`
+	Value  string                           `json:"value"`
+	Effect ProjectRestrictionResourceEffect `json:"effect"`
+	Reason string                           `json:"reason"`
+}
+
+// GetKey returns the value of Key.
+func (s *ProjectRestrictionResource) GetKey() string {
+	return s.Key
+}
+
+// GetValue returns the value of Value.
+func (s *ProjectRestrictionResource) GetValue() string {
+	return s.Value
+}
+
+// GetEffect returns the value of Effect.
+func (s *ProjectRestrictionResource) GetEffect() ProjectRestrictionResourceEffect {
+	return s.Effect
+}
+
+// GetReason returns the value of Reason.
+func (s *ProjectRestrictionResource) GetReason() string {
+	return s.Reason
+}
+
+// SetKey sets the value of Key.
+func (s *ProjectRestrictionResource) SetKey(val string) {
+	s.Key = val
+}
+
+// SetValue sets the value of Value.
+func (s *ProjectRestrictionResource) SetValue(val string) {
+	s.Value = val
+}
+
+// SetEffect sets the value of Effect.
+func (s *ProjectRestrictionResource) SetEffect(val ProjectRestrictionResourceEffect) {
+	s.Effect = val
+}
+
+// SetReason sets the value of Reason.
+func (s *ProjectRestrictionResource) SetReason(val string) {
+	s.Reason = val
+}
+
+type ProjectRestrictionResourceEffect string
+
+const (
+	ProjectRestrictionResourceEffectNoWrite  ProjectRestrictionResourceEffect = "NoWrite"
+	ProjectRestrictionResourceEffectNoAccess ProjectRestrictionResourceEffect = "NoAccess"
+)
+
+// AllValues returns all ProjectRestrictionResourceEffect values.
+func (ProjectRestrictionResourceEffect) AllValues() []ProjectRestrictionResourceEffect {
+	return []ProjectRestrictionResourceEffect{
+		ProjectRestrictionResourceEffectNoWrite,
+		ProjectRestrictionResourceEffectNoAccess,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProjectRestrictionResourceEffect) MarshalText() ([]byte, error) {
+	switch s {
+	case ProjectRestrictionResourceEffectNoWrite:
+		return []byte(s), nil
+	case ProjectRestrictionResourceEffectNoAccess:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProjectRestrictionResourceEffect) UnmarshalText(data []byte) error {
+	switch ProjectRestrictionResourceEffect(data) {
+	case ProjectRestrictionResourceEffectNoWrite:
+		*s = ProjectRestrictionResourceEffectNoWrite
+		return nil
+	case ProjectRestrictionResourceEffectNoAccess:
+		*s = ProjectRestrictionResourceEffectNoAccess
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/ProjectSlugAvailabilityResource
@@ -3057,6 +3158,7 @@ func (s *ProjectStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Deprecated: schema marks this type as deprecated.
 // Ref: #/components/schemas/ProjectTraitResource
 type ProjectTraitResource struct {
 	Key    string                     `json:"key"`
