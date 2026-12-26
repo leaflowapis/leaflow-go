@@ -2763,8 +2763,6 @@ type FloatingIp struct {
 	FailureReason      NilString          `json:"failure_reason"`
 	// Billing subscription UUID backing this floating IP; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Active concurrency and access locks held on this floating IP; empty when unlocked.
-	Locks ResourceLocks `json:"locks"`
 	// Platform controller kind stewarding this floating IP's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -2837,11 +2835,6 @@ func (s *FloatingIp) GetFailureReason() NilString {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *FloatingIp) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetLocks returns the value of Locks.
-func (s *FloatingIp) GetLocks() ResourceLocks {
-	return s.Locks
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -2952,11 +2945,6 @@ func (s *FloatingIp) SetFailureReason(val NilString) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *FloatingIp) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
-}
-
-// SetLocks sets the value of Locks.
-func (s *FloatingIp) SetLocks(val ResourceLocks) {
-	s.Locks = val
 }
 
 // SetControllerType sets the value of ControllerType.
@@ -3490,6 +3478,7 @@ type FloatingIpStatus string
 const (
 	FloatingIpStatusPending                    FloatingIpStatus = "pending"
 	FloatingIpStatusAvailable                  FloatingIpStatus = "available"
+	FloatingIpStatusSuspended                  FloatingIpStatus = "suspended"
 	FloatingIpStatusAssociating                FloatingIpStatus = "associating"
 	FloatingIpStatusDisassociating             FloatingIpStatus = "disassociating"
 	FloatingIpStatusUpdatingBandwidth          FloatingIpStatus = "updating_bandwidth"
@@ -3507,6 +3496,7 @@ func (FloatingIpStatus) AllValues() []FloatingIpStatus {
 	return []FloatingIpStatus{
 		FloatingIpStatusPending,
 		FloatingIpStatusAvailable,
+		FloatingIpStatusSuspended,
 		FloatingIpStatusAssociating,
 		FloatingIpStatusDisassociating,
 		FloatingIpStatusUpdatingBandwidth,
@@ -3526,6 +3516,8 @@ func (s FloatingIpStatus) MarshalText() ([]byte, error) {
 	case FloatingIpStatusPending:
 		return []byte(s), nil
 	case FloatingIpStatusAvailable:
+		return []byte(s), nil
+	case FloatingIpStatusSuspended:
 		return []byte(s), nil
 	case FloatingIpStatusAssociating:
 		return []byte(s), nil
@@ -3560,6 +3552,9 @@ func (s *FloatingIpStatus) UnmarshalText(data []byte) error {
 		return nil
 	case FloatingIpStatusAvailable:
 		*s = FloatingIpStatusAvailable
+		return nil
+	case FloatingIpStatusSuspended:
+		*s = FloatingIpStatusSuspended
 		return nil
 	case FloatingIpStatusAssociating:
 		*s = FloatingIpStatusAssociating
@@ -4189,8 +4184,6 @@ type LoadBalancer struct {
 	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
 	// Billing subscription UUID backing this load balancer; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Active concurrency and access locks held on this load balancer; empty when unlocked.
-	Locks ResourceLocks `json:"locks"`
 	// Platform controller kind stewarding this load balancer's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -4269,11 +4262,6 @@ func (s *LoadBalancer) GetOperatingStatus() LoadBalancerOperatingStatus {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *LoadBalancer) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetLocks returns the value of Locks.
-func (s *LoadBalancer) GetLocks() ResourceLocks {
-	return s.Locks
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -4374,11 +4362,6 @@ func (s *LoadBalancer) SetOperatingStatus(val LoadBalancerOperatingStatus) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *LoadBalancer) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
-}
-
-// SetLocks sets the value of Locks.
-func (s *LoadBalancer) SetLocks(val ResourceLocks) {
-	s.Locks = val
 }
 
 // SetControllerType sets the value of ControllerType.
@@ -4884,6 +4867,7 @@ type LoadBalancerStatus string
 const (
 	LoadBalancerStatusPending   LoadBalancerStatus = "pending"
 	LoadBalancerStatusAvailable LoadBalancerStatus = "available"
+	LoadBalancerStatusSuspended LoadBalancerStatus = "suspended"
 	LoadBalancerStatusUpdating  LoadBalancerStatus = "updating"
 	LoadBalancerStatusDeleting  LoadBalancerStatus = "deleting"
 	LoadBalancerStatusError     LoadBalancerStatus = "error"
@@ -4895,6 +4879,7 @@ func (LoadBalancerStatus) AllValues() []LoadBalancerStatus {
 	return []LoadBalancerStatus{
 		LoadBalancerStatusPending,
 		LoadBalancerStatusAvailable,
+		LoadBalancerStatusSuspended,
 		LoadBalancerStatusUpdating,
 		LoadBalancerStatusDeleting,
 		LoadBalancerStatusError,
@@ -4908,6 +4893,8 @@ func (s LoadBalancerStatus) MarshalText() ([]byte, error) {
 	case LoadBalancerStatusPending:
 		return []byte(s), nil
 	case LoadBalancerStatusAvailable:
+		return []byte(s), nil
+	case LoadBalancerStatusSuspended:
 		return []byte(s), nil
 	case LoadBalancerStatusUpdating:
 		return []byte(s), nil
@@ -4930,6 +4917,9 @@ func (s *LoadBalancerStatus) UnmarshalText(data []byte) error {
 		return nil
 	case LoadBalancerStatusAvailable:
 		*s = LoadBalancerStatusAvailable
+		return nil
+	case LoadBalancerStatusSuspended:
+		*s = LoadBalancerStatusSuspended
 		return nil
 	case LoadBalancerStatusUpdating:
 		*s = LoadBalancerStatusUpdating
@@ -5218,62 +5208,6 @@ func (s *LoadBalancerType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Enforcement effect of a resource lock.
-//
-//   - `suspend`: Suspends data-plane access and blocks control-plane mutations while permitting
-//     recovery or reclamation.
-//   - `read_only`: Preserves data-plane operation while blocking control-plane mutations and deletion.
-//   - `no_delete`: Allows normal operation and mutations while blocking deletion.
-//
-// Ref: #/components/schemas/LockEffect
-type LockEffect string
-
-const (
-	LockEffectSuspend  LockEffect = "suspend"
-	LockEffectReadOnly LockEffect = "read_only"
-	LockEffectNoDelete LockEffect = "no_delete"
-)
-
-// AllValues returns all LockEffect values.
-func (LockEffect) AllValues() []LockEffect {
-	return []LockEffect{
-		LockEffectSuspend,
-		LockEffectReadOnly,
-		LockEffectNoDelete,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LockEffect) MarshalText() ([]byte, error) {
-	switch s {
-	case LockEffectSuspend:
-		return []byte(s), nil
-	case LockEffectReadOnly:
-		return []byte(s), nil
-	case LockEffectNoDelete:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LockEffect) UnmarshalText(data []byte) error {
-	switch LockEffect(data) {
-	case LockEffectSuspend:
-		*s = LockEffectSuspend
-		return nil
-	case LockEffectReadOnly:
-		*s = LockEffectReadOnly
-		return nil
-	case LockEffectNoDelete:
-		*s = LockEffectNoDelete
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Outbound IPv4 SNAT gateway attached to a network with a dedicated external IPv4 address.
 // Ref: #/components/schemas/NatGateway
 type NatGateway struct {
@@ -5292,8 +5226,6 @@ type NatGateway struct {
 	FailureReason      NilString          `json:"failure_reason"`
 	// Billing subscription UUID backing this NAT gateway; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Active concurrency and access locks held on this NAT gateway; empty when unlocked.
-	Locks ResourceLocks `json:"locks"`
 	// Platform controller kind stewarding this NAT gateway's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -5363,11 +5295,6 @@ func (s *NatGateway) GetFailureReason() NilString {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *NatGateway) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetLocks returns the value of Locks.
-func (s *NatGateway) GetLocks() ResourceLocks {
-	return s.Locks
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -5463,11 +5390,6 @@ func (s *NatGateway) SetFailureReason(val NilString) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *NatGateway) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
-}
-
-// SetLocks sets the value of Locks.
-func (s *NatGateway) SetLocks(val ResourceLocks) {
-	s.Locks = val
 }
 
 // SetControllerType sets the value of ControllerType.
@@ -5576,6 +5498,7 @@ type NatGatewayStatus string
 const (
 	NatGatewayStatusPending                    NatGatewayStatus = "pending"
 	NatGatewayStatusAvailable                  NatGatewayStatus = "available"
+	NatGatewayStatusSuspended                  NatGatewayStatus = "suspended"
 	NatGatewayStatusUpdatingBandwidth          NatGatewayStatus = "updating_bandwidth"
 	NatGatewayStatusUpdatingInternetChargeType NatGatewayStatus = "updating_internet_charge_type"
 	NatGatewayStatusSuspending                 NatGatewayStatus = "suspending"
@@ -5591,6 +5514,7 @@ func (NatGatewayStatus) AllValues() []NatGatewayStatus {
 	return []NatGatewayStatus{
 		NatGatewayStatusPending,
 		NatGatewayStatusAvailable,
+		NatGatewayStatusSuspended,
 		NatGatewayStatusUpdatingBandwidth,
 		NatGatewayStatusUpdatingInternetChargeType,
 		NatGatewayStatusSuspending,
@@ -5608,6 +5532,8 @@ func (s NatGatewayStatus) MarshalText() ([]byte, error) {
 	case NatGatewayStatusPending:
 		return []byte(s), nil
 	case NatGatewayStatusAvailable:
+		return []byte(s), nil
+	case NatGatewayStatusSuspended:
 		return []byte(s), nil
 	case NatGatewayStatusUpdatingBandwidth:
 		return []byte(s), nil
@@ -5638,6 +5564,9 @@ func (s *NatGatewayStatus) UnmarshalText(data []byte) error {
 		return nil
 	case NatGatewayStatusAvailable:
 		*s = NatGatewayStatusAvailable
+		return nil
+	case NatGatewayStatusSuspended:
+		*s = NatGatewayStatusSuspended
 		return nil
 	case NatGatewayStatusUpdatingBandwidth:
 		*s = NatGatewayStatusUpdatingBandwidth
@@ -6154,7 +6083,7 @@ func (s *NetworkPeeringStatus) UnmarshalText(data []byte) error {
 }
 
 // Unified IPv4 or routable IPv6 CIDR prefix attached to a network. Billable IPv6 prefixes carry their
-// inline Billing subscription identifier and active resource `locks`.
+// inline Billing subscription identifier.
 // Ref: #/components/schemas/NetworkPrefix
 type NetworkPrefix struct {
 	ID        NetworkPrefixId        `json:"id"`
@@ -6170,8 +6099,6 @@ type NetworkPrefix struct {
 	FailureReason  NilString          `json:"failure_reason"`
 	// Billing subscription UUID for billable prefixes; null for unbilled prefixes.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Active concurrency and access locks held on this prefix; empty when unlocked.
-	Locks ResourceLocks `json:"locks"`
 	// Platform controller kind stewarding this prefix's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -6229,11 +6156,6 @@ func (s *NetworkPrefix) GetFailureReason() NilString {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *NetworkPrefix) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetLocks returns the value of Locks.
-func (s *NetworkPrefix) GetLocks() ResourceLocks {
-	return s.Locks
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -6309,11 +6231,6 @@ func (s *NetworkPrefix) SetFailureReason(val NilString) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *NetworkPrefix) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
-}
-
-// SetLocks sets the value of Locks.
-func (s *NetworkPrefix) SetLocks(val ResourceLocks) {
-	s.Locks = val
 }
 
 // SetControllerType sets the value of ControllerType.
@@ -6440,6 +6357,7 @@ const (
 	NetworkPrefixStatePending        NetworkPrefixState = "pending"
 	NetworkPrefixStateAssociating    NetworkPrefixState = "associating"
 	NetworkPrefixStateActive         NetworkPrefixState = "active"
+	NetworkPrefixStateSuspended      NetworkPrefixState = "suspended"
 	NetworkPrefixStateDisassociating NetworkPrefixState = "disassociating"
 	NetworkPrefixStateFailed         NetworkPrefixState = "failed"
 )
@@ -6450,6 +6368,7 @@ func (NetworkPrefixState) AllValues() []NetworkPrefixState {
 		NetworkPrefixStatePending,
 		NetworkPrefixStateAssociating,
 		NetworkPrefixStateActive,
+		NetworkPrefixStateSuspended,
 		NetworkPrefixStateDisassociating,
 		NetworkPrefixStateFailed,
 	}
@@ -6463,6 +6382,8 @@ func (s NetworkPrefixState) MarshalText() ([]byte, error) {
 	case NetworkPrefixStateAssociating:
 		return []byte(s), nil
 	case NetworkPrefixStateActive:
+		return []byte(s), nil
+	case NetworkPrefixStateSuspended:
 		return []byte(s), nil
 	case NetworkPrefixStateDisassociating:
 		return []byte(s), nil
@@ -6484,6 +6405,9 @@ func (s *NetworkPrefixState) UnmarshalText(data []byte) error {
 		return nil
 	case NetworkPrefixStateActive:
 		*s = NetworkPrefixStateActive
+		return nil
+	case NetworkPrefixStateSuspended:
+		*s = NetworkPrefixStateSuspended
 		return nil
 	case NetworkPrefixStateDisassociating:
 		*s = NetworkPrefixStateDisassociating
@@ -11107,61 +11031,6 @@ func (s *ReplacePortSecurityGroupsRequestBody) GetSecurityGroupIds() []SecurityG
 func (s *ReplacePortSecurityGroupsRequestBody) SetSecurityGroupIds(val []SecurityGroupId) {
 	s.SecurityGroupIds = val
 }
-
-// A single named lock held on a resource. At most one entry exists per `type`.
-// Ref: #/components/schemas/ResourceLock
-type ResourceLock struct {
-	// Semantic lock type (unique merge key per resource, for example `payment_overdue`, `abuse`,
-	// `delete_protection`).
-	Type   string     `json:"type"`
-	Effect LockEffect `json:"effect"`
-	// Optional human-readable explanation for why the lock is held.
-	Message OptString `json:"message"`
-	// Timestamp when this lock was first placed or its effect changed.
-	CreatedAt time.Time `json:"created_at"`
-}
-
-// GetType returns the value of Type.
-func (s *ResourceLock) GetType() string {
-	return s.Type
-}
-
-// GetEffect returns the value of Effect.
-func (s *ResourceLock) GetEffect() LockEffect {
-	return s.Effect
-}
-
-// GetMessage returns the value of Message.
-func (s *ResourceLock) GetMessage() OptString {
-	return s.Message
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *ResourceLock) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetType sets the value of Type.
-func (s *ResourceLock) SetType(val string) {
-	s.Type = val
-}
-
-// SetEffect sets the value of Effect.
-func (s *ResourceLock) SetEffect(val LockEffect) {
-	s.Effect = val
-}
-
-// SetMessage sets the value of Message.
-func (s *ResourceLock) SetMessage(val OptString) {
-	s.Message = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *ResourceLock) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-type ResourceLocks []ResourceLock
 
 type RouteId string
 

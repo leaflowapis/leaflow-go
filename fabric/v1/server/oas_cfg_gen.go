@@ -23,7 +23,6 @@ var regexMap = map[string]ogenregex.Regexp{
 	"^(?:-|sg_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25})$":                                                 ogenregex.MustCompile("^(?:-|sg_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25})$"),
 	"^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}$": ogenregex.MustCompile("^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}$"),
 	"^[0-9]{1,15}([.][0-9]{1,10})?$":                                                                         ogenregex.MustCompile("^[0-9]{1,15}([.][0-9]{1,10})?$"),
-	"^[a-z][a-z0-9_]{0,63}$":                                                                                 ogenregex.MustCompile("^[a-z][a-z0-9_]{0,63}$"),
 	"^attackincident_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                           ogenregex.MustCompile("^attackincident_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^fip_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                                      ogenregex.MustCompile("^fip_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^fipbinding_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":                                               ogenregex.MustCompile("^fipbinding_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
