@@ -3,86 +3,10 @@
 package computev2server
 
 // setDefaults set default value of fields.
-func (s *ChangeElasticIpChargeTypeRequestBody) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *ChangeNatGatewayChargeTypeRequestBody) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *CreateElasticIpRequestBody) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
 func (s *CreateInstanceRequestBody) setDefaults() {
 	{
 		val := int64(1)
 		s.Count.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *CreateLoadBalancerListenerRequestBody) setDefaults() {
-	{
-		val := LoadBalancerAlgorithm("source_ip_port")
-		s.Algorithm.SetTo(val)
-	}
-	{
-		val := bool(true)
-		s.AdminStateUp.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *CreateLoadBalancerRequestBody) setDefaults() {
-	{
-		val := LoadBalancerType("network")
-		s.Type.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *CreateNatGatewayRequestBody) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *CreateVirtualPrivateCloudRequestBody) setDefaults() {
-	{
-		val := CreateVirtualPrivateCloudRequestBodyMtu(1500)
-		s.Mtu.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *ElasticIp) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *IpAddressLoadBalancerTargetInput) setDefaults() {
-	{
-		val := bool(true)
-		s.AdminStateUp.SetTo(val)
 	}
 }
 
@@ -103,62 +27,10 @@ func (s *LaunchTemplateDataVolume) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *LaunchTemplateElasticIp) setDefaults() {
+func (s *LaunchTemplateFloatingIp) setDefaults() {
 	{
 		val := InternetChargeType("bandwidth")
 		s.InternetChargeType.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *LoadBalancer) setDefaults() {
-	{
-		val := LoadBalancerType("network")
-		s.Type = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *LoadBalancerHealthCheck) setDefaults() {
-	{
-		val := int32(5)
-		s.DelaySeconds.SetTo(val)
-	}
-	{
-		val := int32(3)
-		s.TimeoutSeconds.SetTo(val)
-	}
-	{
-		val := int32(3)
-		s.MaxRetries.SetTo(val)
-	}
-	{
-		val := int32(3)
-		s.MaxRetriesDown.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *LoadBalancerListener) setDefaults() {
-	{
-		val := LoadBalancerAlgorithm("source_ip_port")
-		s.Algorithm = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *NatGateway) setDefaults() {
-	{
-		val := InternetChargeType("bandwidth")
-		s.InternetChargeType = val
-	}
-}
-
-// setDefaults set default value of fields.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) setDefaults() {
-	{
-		val := bool(true)
-		s.AdminStateUp.SetTo(val)
 	}
 }
 
@@ -179,7 +51,7 @@ func (s *NewDataVolume) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *NewElasticIp) setDefaults() {
+func (s *NewFloatingIp) setDefaults() {
 	{
 		val := InternetChargeType("bandwidth")
 		s.InternetChargeType.SetTo(val)

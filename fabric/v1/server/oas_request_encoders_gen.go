@@ -262,6 +262,20 @@ func encodeCreatePortAddressRequest(
 	return nil
 }
 
+func encodeCreatePrivateLinkEndpointRequest(
+	req *CreatePrivateLinkEndpointRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateRouteRequest(
 	req *CreateNetworkRouteRequestBody,
 	r *http.Request,
@@ -466,6 +480,20 @@ func encodeUpdateNetworkRequest(
 
 func encodeUpdatePortRequest(
 	req *UpdatePortRequestBody,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdatePrivateLinkEndpointRequest(
+	req *UpdatePrivateLinkEndpointRequestBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

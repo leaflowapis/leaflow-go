@@ -13,111 +13,26 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// AcceptVirtualPrivateCloudPeering implements accept-virtual-private-cloud-peering operation.
+// AttachInstancePort implements attach-instance-port operation.
 //
-// Starts the provisioning of the connectivity; the peering is `provisioning` until it is `active`. It
-// does not change security groups or provide transitive routing. Only the accepter project may accept
-// or reject the peering. The decision is made once: a peering whose `acceptance` is no longer
-// `pending` refuses both methods.
+// Returns the instance; the instance is `attaching_network_interface` and the port is `attaching`
+// until the attachment is confirmed. The instance has to be running or stopped; if refused with 409
+// `INSTANCE_SHELVED`, start the instance once first. A port still being created can be attached right
+// away, so a port can be created and attached in two consecutive requests. The attachment is accepted
+// and goes ahead once the port is created, and fails with `NETWORK_INTERFACE_UNAVAILABLE` if the
+// port's creation fails. An instance still being created is refused with `INSTANCE_STILL_PENDING`.
+// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
+// `NETWORK_INTERFACE_LEASED` if the port is managed by another platform service.
 //
-// POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:accept
-func (UnimplementedHandler) AcceptVirtualPrivateCloudPeering(ctx context.Context, params AcceptVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AssociateElasticIP implements associate-elastic-ip operation.
-//
-// Points the elastic IP at a target: an instance (the primary private IPv4 address of its primary
-// network interface), a network interface address (`network_interface_address_id`) given directly, or
-// a load balancer (`load_balancer_id`). Exactly one of `instance_id`, `network_interface_address_id`,
-// and `load_balancer_id`. A network interface address must be an assigned, unreleased IPv4 address on
-// a network interface in this project and region; IPv6 addresses are rejected. A load balancer must be
-// available in this project and region without another elastic IP already associated.
-//
-// The target becomes what the elastic IP points at. Repeating the request for the target it already
-// points at changes nothing; an elastic IP associated with another target is refused with
-// `ELASTIC_IP_ALREADY_ASSOCIATED` (409), and is moved by disassociating it first, so that the moment
-// traffic stops reaching the old target is one the caller chose. The elastic IP is `associating` until
-// the association is confirmed, and with an instance as the target that instance is
-// `associating_elastic_ip` as well, so the instance must not have another operation in progress. An
-// instance still being created after its order was accepted can be the target: the association is
-// accepted and made once the instance is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if
-// the instance's creation fails. An instance whose purchase still awaits checkout or payment is
-// refused with `COMPUTE_PURCHASE_PENDING`.
-//
-// The elastic IP must be in the same region as the target. With an instance as the target, the elastic
-// IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher
-// limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together
-// with the internet lines already in use in the target's virtual private cloud is refused with 409
-// `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409
-// `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings
-// is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409
-// `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409
-// `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is
-// managed by another platform service.
-//
-// POST /api/v2/elastic-ips/{elasticIpId}:associate
-func (UnimplementedHandler) AssociateElasticIP(ctx context.Context, req AssociateElasticIpRequestBody, params AssociateElasticIPParams) (r *ElasticIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AssociateVirtualPrivateCloudIpv6CidrBlock implements associate-virtual-private-cloud-ipv6-cidr-block operation.
-//
-// Associates an IPv6 /56 CIDR block from the selected internet line with the virtual private cloud.
-// Each existing subnet receives a /64, and each existing network interface receives one IPv6 address
-// from its subnet. Subsequent subnets and network interfaces receive their IPv6 configuration
-// automatically. Existing IPv4 addresses and elastic IP associations are preserved. IPv6 addresses
-// cannot be selected, added or removed individually. Security group rules apply to IPv6 traffic;
-// assigning an address does not permit inbound traffic unless the rules allow it.
-//
-// The guest operating system must support IPv6 automatic configuration to use the assigned address.
-// Address assignment does not indicate that the guest operating system has configured the address.
-//
-// The addresses of the block reach the internet. Each network interface sends at most its instance
-// type's `max_bandwidth_mbps`, and the bytes the addresses send to the internet are billed by the
-// line's `ipv6_billing`, pay-as-you-go; inbound traffic is not billed. The association therefore goes
-// through a Billing Checkout Session that opens a subscription of its own with one metered item;
-// `billing.price_id` selects its price.
-//
-// A virtual private cloud has at most one IPv6 CIDR block that is not `failed`; another is refused
-// with 409 `VIRTUAL_PRIVATE_CLOUD_IPV6_CIDR_BLOCK_LIMIT_EXCEEDED`. A line that supplies no IPv6 is
-// refused with 409 `INTERNET_LINE_IPV6_UNAVAILABLE`, and a line that cannot be used together with the
-// elastic IPs associated in the virtual private cloud with 409 `INTERNET_LINE_MISMATCH`.
-//
-// The block remains `pending` until its order is accepted, then becomes `associating` while the block,
-// subnet ranges and network interface addresses are configured. It becomes `associated` when this
-// configuration is complete; order acceptance alone does not enable internet access. If checkout
-// expires, the order is declined or canceled, or provisioning fails, the block becomes `failed` with a
-// `failure_reason`. A failed association removes any IPv6 configuration introduced by that
-// association, preserves IPv4 configuration and refunds any payment collected for the failed
-// provisioning.
-//
-// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:associateIpv6CidrBlock
-func (UnimplementedHandler) AssociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *AssociateIpv6CidrBlockRequestBody, params AssociateVirtualPrivateCloudIpv6CidrBlockParams) (r *AssociateIpv6CidrBlockResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AttachInstanceNetworkInterface implements attach-instance-network-interface operation.
-//
-// Returns the network interface; the instance is `attaching_network_interface` and the interface is
-// `attaching` until the attachment is confirmed. The instance has to be running or stopped; if refused
-// with 409 `INSTANCE_SHELVED`, start the instance once first. A network interface still being created
-// can be attached right away, so an interface can be created and attached in two consecutive requests.
-// The attachment is accepted and goes ahead once the interface is created, and fails with
-// `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created
-// is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is
-// managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is
-// managed by another platform service.
-//
-// POST /api/v2/instances/{instanceId}/network-interfaces
-func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, req *AttachNetworkInterfaceRequestBody, params AttachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
+// POST /api/v2/instances/{instanceId}/ports
+func (UnimplementedHandler) AttachInstancePort(ctx context.Context, req *AttachPortRequestBody, params AttachInstancePortParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // AttachInstanceVolume implements attach-instance-volume operation.
 //
-// The volume must be in the same region and availability zone as the instance. Returns the volume; the
-// instance is `attaching_volume` and the volume is `attaching` until the attachment is confirmed.
+// The volume must be in the same region and availability zone as the instance. Returns the instance;
+// the instance is `attaching_volume` and the volume is `attaching` until the attachment is confirmed.
 // Partition the volume and mount the file system inside the instance once it is attached. A volume
 // still being created after its order was accepted can be attached right away; the attachment is
 // accepted and goes ahead once the volume is created, and fails with
@@ -127,190 +42,7 @@ func (UnimplementedHandler) AttachInstanceNetworkInterface(ctx context.Context, 
 // the volume is managed by another platform service.
 //
 // POST /api/v2/instances/{instanceId}/volumes
-func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (r *VolumeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BindVirtualIP implements bind-virtual-ip operation.
-//
-// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was
-// bound to another network interface, it is removed from the previous interface before being enabled
-// on the new one.
-//
-// Pass `expected_generation` for optimistic concurrency control during automated failover
-// (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
-//
-// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target
-// network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
-//
-// POST /api/v2/virtual-ips/{virtualIpId}:bind
-func (UnimplementedHandler) BindVirtualIP(ctx context.Context, req *BindVirtualIpRequestBody, params BindVirtualIPParams) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ChangeElasticIPBandwidth implements change-elastic-ip-bandwidth operation.
-//
-// Changes the bandwidth ceiling of this elastic IP, which limits the traffic the address sends. The
-// new value may be any whole number of Mbps within the line's bandwidth range, otherwise the request
-// is refused with `INTERNET_LINE_BANDWIDTH_RANGE`. How the change is paid follows the elastic IP's
-// network item:
-//
-//   - Prepaid: the change goes through a Checkout Session that changes the network item, priced for the
-//     rest of its period. It starts once Billing accepts the order; if checkout is not completed, the
-//     order is not accepted or the change fails, `bandwidth_mbps` keeps its value and Billing shows the
-//     outcome. During a free trial that began with a trial grant, the subscription has to stay within
-//     the plans and quantities of the trial offer, otherwise Billing refuses with 422
-//     `BILLING_TRIAL_OFFER_EXCEEDED`.
-//   - Pay-as-you-go: there is no checkout. The change starts at once, `checkout_session_id` and
-//     `order_id` are null, and the new limit is metered from the instant it is applied; if it fails,
-//     the old limit stays in effect and metered.
-//
-// The elastic IP is `updating_bandwidth` until the change is applied or ends, so other operations and
-// a second change are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. The current limit stays in
-// effect until the change is applied.
-//
-// While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps`
-// of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of
-// an address that is not associated is checked when the address is associated with an instance.
-// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
-//
-// POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth
-func (UnimplementedHandler) ChangeElasticIPBandwidth(ctx context.Context, req *ChangeElasticIpBandwidthRequestBody, params ChangeElasticIPBandwidthParams) (r *ElasticIpChangeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ChangeElasticIPChargeType implements change-elastic-ip-charge-type operation.
-//
-// Moves a pay-as-you-go elastic IP between charging for its bandwidth and charging for its traffic,
-// within the same network item and without checkout. A prepaid network item has paid for its bandwidth
-// and is refused with `ELASTIC_IP_CHARGE_TYPE_PREPAID`; `traffic` on a line whose
-// `traffic_sale_status` is `off_sale` is refused with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`, the type
-// already in effect with `ELASTIC_IP_CHARGE_TYPE_UNCHANGED`, and a type the currency of the network
-// item does not offer on the line with HTTP 403 `ELASTIC_IP_CHARGE_TYPE_NOT_OFFERED`: prices are set
-// per currency, and a currency without one there does not sell that type.
-//
-// The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic
-// starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP
-// is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED`
-// while managed by another platform service.
-//
-// POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType
-func (UnimplementedHandler) ChangeElasticIPChargeType(ctx context.Context, req *ChangeElasticIpChargeTypeRequestBody, params ChangeElasticIPChargeTypeParams) (r *ElasticIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ChangeNatGatewayBandwidth implements change-nat-gateway-bandwidth operation.
-//
-// Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by
-// another platform service (`NAT_GATEWAY_LEASED`) or while another operation runs
-// (`COMPUTE_RESOURCE_BUSY`).
-//
-// Applies immediately without checkout for pay-as-you-go gateways (`checkout_session_id` and
-// `order_id` are null); prepaid gateways open a Billing Checkout Session for the remainder of the
-// billing period and apply once the order is accepted.
-//
-// POST /api/v2/nat-gateways/{natGatewayId}:changeBandwidth
-func (UnimplementedHandler) ChangeNatGatewayBandwidth(ctx context.Context, req *ChangeNatGatewayBandwidthRequestBody, params ChangeNatGatewayBandwidthParams) (r *NatGatewayChangeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ChangeNatGatewayChargeType implements change-nat-gateway-charge-type operation.
-//
-// Moves a pay-as-you-go NAT gateway between charging for its bandwidth ceiling (`bandwidth`) and
-// charging for the outbound traffic it sends (`traffic`), without checkout.
-//
-// Refused for prepaid gateways (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`), managed leases
-// (`NAT_GATEWAY_LEASED`), or lines where traffic billing is not on sale
-// (`INTERNET_LINE_TRAFFIC_UNAVAILABLE`).
-//
-// POST /api/v2/nat-gateways/{natGatewayId}:changeChargeType
-func (UnimplementedHandler) ChangeNatGatewayChargeType(ctx context.Context, req *ChangeNatGatewayChargeTypeRequestBody, params ChangeNatGatewayChargeTypeParams) (r *NatGateway, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConfigureLoadBalancerListener implements configure-load-balancer-listener operation.
-//
-// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or
-// `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable
-// health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409
-// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
-//
-// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure
-func (UnimplementedHandler) ConfigureLoadBalancerListener(ctx context.Context, req *ConfigureLoadBalancerListenerRequestBody, params ConfigureLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateElasticIP implements create-elastic-ip operation.
-//
-// Select an internet line. The elastic IP is bought through a Billing Checkout Session, and no address
-// is allocated before its order is accepted.
-//
-// The line has to have an address left, counted before anything is ordered: refused with 409
-// `INTERNET_LINE_EXHAUSTED` when every address it sells is held or already promised to a purchase
-// waiting for its order. If no address remains when the order is accepted, the elastic IP ends
-// `failed` with `provisioning_failed` and its charge is refunded.
-//
-// Returns the elastic IP as `pending` with its Checkout Session; `address` is null until the address
-// is allocated after the order is accepted. A requested `address` is not held while pending; if it is
-// no longer available then, the elastic IP ends `failed` with `provisioning_failed` and its charge is
-// refunded.
-//
-// IPv6 is not requested through this endpoint: instances receive IPv6 addresses from their virtual
-// private cloud once an IPv6 CIDR block is associated with it through
-// `associate-virtual-private-cloud-ipv6-cidr-block`.
-//
-// Allocation does not select a virtual private cloud; an association later points the address at a
-// private address of a network interface.
-//
-// An elastic IP bought on its own has a Billing subscription of its own, with two items: the address,
-// always pay-as-you-go and charged while the address is not associated with anything, and the network,
-// on the chosen terms.
-//
-// Buying for an instance. With `instance_id`, the elastic IP is associated with the primary network
-// interface of that instance of the project once created, and its two items join the instance's
-// Billing subscription: a prepaid network item is charged up to the instance's term end, the rest of
-// the current period in proportion to the time left, and from then on renews, renews automatically and
-// expires with the instance. `billing.price_id` is required and identifies a price of this component's
-// plan. Billing checks that it can join the existing subscription. An instance that cannot take
-// another elastic IP, or whose type allows less bandwidth than `bandwidth_mbps`, is refused before
-// anything is ordered, as associating would be. During a free trial that began with a trial grant, the
-// subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
-// refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its
-// order was accepted; the elastic IP is associated once the instance is created, and is refunded if
-// the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by
-// another platform service.
-//
-// The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or
-// its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
-// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
-//
-// POST /api/v2/elastic-ips
-func (UnimplementedHandler) CreateElasticIP(ctx context.Context, req *CreateElasticIpRequestBody) (r *CreateElasticIpResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateElasticIPPortForwarding implements create-elastic-ip-port-forwarding operation.
-//
-// Maps an external TCP or UDP port (or contiguous port range) on this elastic IP to a private IPv4
-// address and port (or equal-width range) inside one virtual private cloud.
-//
-// Port forwarding is mutually exclusive with a 1:1 association on the same elastic IP
-// (`409 ELASTIC_IP_ALREADY_ASSOCIATED`) and on the same target private IPv4 address
-// (`409 ELASTIC_IP_PRIVATE_ADDRESS_ASSOCIATED`). All active rules on one elastic IP must target the
-// same virtual private cloud (`409 ELASTIC_IP_PORT_FORWARDING_VPC_MISMATCH`), with non-overlapping
-// external and internal port ranges and at most 50 rules / 100 total mapped ports per elastic IP.
-//
-// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary
-// network interface) or `network_interface_address_id`. Omit `external_port_max` / `internal_port_max`
-// for a single-port rule.
-//
-// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or
-// with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance
-// is managed by another platform service.
-//
-// POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings
-func (UnimplementedHandler) CreateElasticIPPortForwarding(ctx context.Context, req *CreateElasticIpPortForwardingRequestBody, params CreateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
+func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *AttachVolumeRequestBody, params AttachInstanceVolumeParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -426,98 +158,6 @@ func (UnimplementedHandler) CreateLaunchTemplateVersion(ctx context.Context, req
 	return r, ht.ErrNotImplemented
 }
 
-// CreateLoadBalancer implements create-load-balancer operation.
-//
-// Creates a Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet. It receives a
-// private IPv4 virtual IP (`vip_address`) inside `subnet_id` and forwards TCP, UDP, and SCTP traffic
-// across healthy backend targets.
-//
-// To expose the load balancer to the public internet, associate an elastic IP with it through
-// `associate-elastic-ip`. Multiple listeners on different protocol/port combinations can forward
-// traffic from a single public elastic IP to multiple private backend instances and ports.
-//
-// POST /api/v2/load-balancers
-func (UnimplementedHandler) CreateLoadBalancer(ctx context.Context, req *CreateLoadBalancerRequestBody) (r *LoadBalancer, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateLoadBalancerListener implements create-load-balancer-listener operation.
-//
-// Adds a protocol/port listener with optional health checks to this load balancer.
-// `(protocol, protocol_port)` must be unique on the load balancer (409
-// `LOAD_BALANCER_LISTENER_CONFLICT`).
-//
-// The load balancer enters `updating` until the listener is ready. Refused with 409
-// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
-//
-// POST /api/v2/load-balancers/{loadBalancerId}/listeners
-func (UnimplementedHandler) CreateLoadBalancerListener(ctx context.Context, req *CreateLoadBalancerListenerRequestBody, params CreateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateLoadBalancerTarget implements create-load-balancer-target operation.
-//
-// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this
-// listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit
-// `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are
-// refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the
-// load balancer is managed by another platform service.
-//
-// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
-func (UnimplementedHandler) CreateLoadBalancerTarget(ctx context.Context, req CreateLoadBalancerTargetRequestBody, params CreateLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateNatGateway implements create-nat-gateway operation.
-//
-// Enables outbound IPv4 internet access (SNAT) for private instances inside a virtual private cloud
-// using a dedicated public IPv4 address allocated from `line_id`. A virtual private cloud has at most
-// one active NAT gateway; creating a second is refused with 409 `NAT_GATEWAY_ALREADY_EXISTS`.
-//
-// Creates a Billing Checkout Session with two items: the address item (always pay-as-you-go) and the
-// network item (`bandwidth` or `traffic`), billed under the price chosen in `billing`. A line whose
-// pool is exhausted is refused with 409 `INTERNET_LINE_EXHAUSTED`, and a line incompatible with
-// internet resources already active in the virtual private cloud is refused with 409
-// `INTERNET_LINE_MISMATCH`.
-//
-// Returns the NAT gateway as `pending` until checkout completes and provisioning finishes.
-//
-// POST /api/v2/nat-gateways
-func (UnimplementedHandler) CreateNatGateway(ctx context.Context, req *CreateNatGatewayRequestBody) (r *CreateNatGatewayResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateNetworkInterface implements create-network-interface operation.
-//
-// The new network interface is not attached to any instance. Primary network interfaces are not
-// created here; they are created with the instance.
-//
-// POST /api/v2/network-interfaces
-func (UnimplementedHandler) CreateNetworkInterface(ctx context.Context, req *CreateNetworkInterfaceRequestBody) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateNetworkInterfaceAddress implements create-network-interface-address operation.
-//
-// Adds an IPv4 address in the network interface's subnet, given or chosen by the network, and answers
-// 202 with the network interface `adding_address` until the address is in place; it then appears among
-// `addresses` with `role` `secondary`. An elastic IP can be associated with it like the primary
-// address.
-//
-// The operating system has to be configured to use it: DHCP hands out only the primary address.
-// Changing the addresses of a network interface in use may briefly interrupt its traffic.
-//
-// A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface`
-// IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An
-// address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`,
-// a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by
-// another platform service with 409 `NETWORK_INTERFACE_LEASED`.
-//
-// POST /api/v2/network-interfaces/{networkInterfaceId}/addresses
-func (UnimplementedHandler) CreateNetworkInterfaceAddress(ctx context.Context, req *CreateNetworkInterfaceAddressRequestBody, params CreateNetworkInterfaceAddressParams) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // CreatePrivateImage implements create-private-image operation.
 //
 // Creates a project image from the instance boot volume, excluding data volumes. Stop the instance
@@ -543,251 +183,6 @@ func (UnimplementedHandler) CreateNetworkInterfaceAddress(ctx context.Context, r
 // POST /api/v2/private-images
 func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreatePrivateImageRequestBody) (r *CreatePrivateImageResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
-}
-
-// CreatePrivateLinkEndpoint implements create-private-link-endpoint operation.
-//
-// Creates a PrivateLink endpoint inside a virtual private cloud subnet connected to a PrivateLink
-// service in the same region.
-//
-// The endpoint allocates a dedicated private IPv4 address (`address`) within `subnet_id` and exposes
-// the target service's TCP ports privately inside the virtual private cloud without traversing the
-// public internet.
-//
-// POST /api/v2/private-link-endpoints
-func (UnimplementedHandler) CreatePrivateLinkEndpoint(ctx context.Context, req *CreatePrivateLinkEndpointRequestBody) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateSecurityGroup implements create-security-group operation.
-//
-// A new security group admits all outbound traffic and denies inbound traffic, except ICMP
-// fragmentation-needed (IPv4) and Packet Too Big (IPv6). Without those two, path MTU discovery fails,
-// which shows as connections that establish and then stall on large packets. All of these are ordinary
-// rules and can be deleted.
-//
-// POST /api/v2/security-groups
-func (UnimplementedHandler) CreateSecurityGroup(ctx context.Context, req *CreateSecurityGroupRequestBody) (r *SecurityGroup, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateSecurityGroupRule implements create-security-group-rule operation.
-//
-// Refused when the group already has a rule meaning the same thing; `0.0.0.0/0`, `::/0` and an omitted
-// remote prefix all mean every address. Rules cannot be changed; replace one by creating the new rule
-// and deleting the old one.
-//
-// POST /api/v2/security-groups/{securityGroupId}/rules
-func (UnimplementedHandler) CreateSecurityGroupRule(ctx context.Context, req *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (r *SecurityGroupRule, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVirtualIP implements create-virtual-ip operation.
-//
-// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network
-// interfaces in the same subnet.
-//
-// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the
-// virtual IP inside the guest operating system with the subnet's prefix length as a secondary address
-// before accepting traffic.
-//
-// POST /api/v2/virtual-ips
-func (UnimplementedHandler) CreateVirtualIP(ctx context.Context, req *CreateVirtualIpRequestBody) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVirtualPrivateCloud implements create-virtual-private-cloud operation.
-//
-// Creates a virtual private cloud definition and its default security group. The default security
-// group denies all inbound traffic and permits all outbound traffic.
-//
-// POST /api/v2/virtual-private-clouds
-func (UnimplementedHandler) CreateVirtualPrivateCloud(ctx context.Context, req *CreateVirtualPrivateCloudRequestBody) (r *VirtualPrivateCloud, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVirtualPrivateCloudPeering implements create-virtual-private-cloud-peering operation.
-//
-// Request IPv4 peering between non-overlapping VPCs in the same Region. The target project must accept
-// before any connectivity is created. Does not change security groups or provide transitive routing.
-//
-// POST /api/v2/virtual-private-cloud-peerings
-func (UnimplementedHandler) CreateVirtualPrivateCloudPeering(ctx context.Context, req *CreateVirtualPrivateCloudPeeringRequestBody) (r *VirtualPrivateCloudPeeringResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVirtualPrivateCloudRoute implements create-virtual-private-cloud-route operation.
-//
-// Three forms that would sever connectivity are refused: a destination of `0.0.0.0/0`, which overrides
-// the default route and takes every elastic IP offline immediately; a destination equal to the CIDR of
-// a subnet, which overrides its directly connected route; and a next hop equal to the gateway of a
-// subnet, which points back at the router itself. A destination overlapping a peering's route is
-// refused with `VIRTUAL_PRIVATE_CLOUD_ROUTE_OVERLAPS_PEERING`.
-//
-// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes
-func (UnimplementedHandler) CreateVirtualPrivateCloudRoute(ctx context.Context, req *CreateVirtualPrivateCloudRouteRequestBody, params CreateVirtualPrivateCloudRouteParams) (r *VirtualPrivateCloudRouteResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVirtualPrivateCloudSubnet implements create-virtual-private-cloud-subnet operation.
-//
-// The IPv4 CIDR must fall inside the virtual private cloud's CIDR and must not overlap another subnet
-// of it; to find a free one, read the virtual private cloud's `free-subnet-cidr`. In a virtual private
-// cloud with an associated IPv6 CIDR block the subnet also takes the lowest free /64 of the block,
-// refused with 409 `VIRTUAL_PRIVATE_CLOUD_SUBNET_IPV6_CIDR_EXHAUSTED` when none is left.
-//
-// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets
-func (UnimplementedHandler) CreateVirtualPrivateCloudSubnet(ctx context.Context, req *CreateVirtualPrivateCloudSubnetRequestBody, params CreateVirtualPrivateCloudSubnetParams) (r *VirtualPrivateCloudSubnet, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVolume implements create-volume operation.
-//
-// The volume is created in the availability zone of its volume type, and only an instance in the same
-// zone can attach it.
-//
-// The type has to have room for it, checked before anything is ordered: refused with 409
-// `VOLUME_TYPE_SOLD_OUT` when the type takes no new volumes for now, `VOLUME_TYPE_CAPACITY_REACHED`
-// when what is sold of it is used up, and `VOLUME_TYPE_NO_POOL_ROOM` when the storage of its zone
-// cannot take the volume. If capacity is full when the order is accepted, the volume is not created,
-// ends `failed` with `provisioning_failed`, and its charge is refunded.
-//
-// The volume is empty, or is restored from exactly one source: `volume_snapshot_id` or
-// `volume_backup_id`. Giving both is refused with 422 `VOLUME_SOURCE_CONFLICT`. A restore is a
-// purchase of a new volume; the source volume is unaffected and need not still exist. The snapshot or
-// backup may still be being created after its order was accepted: the volume is created from it once
-// it is ready, and is refunded if its creation fails. One whose purchase still awaits checkout or
-// payment is refused with `COMPUTE_PURCHASE_PENDING`.
-//
-//   - From a snapshot, the volume type has to be of the snapshot's availability zone (422
-//     `VOLUME_SNAPSHOT_OTHER_AVAILABILITY_ZONE`), because a snapshot lives in the same storage pool as
-//     its source and restores only into its own zone. `size_gib` is required and must be no smaller
-//     than the snapshot.
-//   - From a volume backup, the volume type may be of any zone of the backup's region, because a backup
-//     is an independent copy in different storage. `size_gib` matches the size of the backup when
-//     omitted, and when given it must not be smaller than the backup. The volume cannot be attached
-//     until it is `available`.
-//
-// A volume type that is off sale is rejected with `VOLUME_TYPE_OFF_SALE`, even though its identifier
-// still resolves. Types that are off sale do not appear in the volume type listing; volumes already
-// bought on one keep working and can still be resized.
-//
-// A volume bought on its own opens a Billing subscription of its own and accepts either a licensed or
-// a metered price (`billing.price_id`). A volume created with an instance follows the machine's terms
-// instead and may be licensed or metered.
-//
-// Buying for an instance. With `instance_id`, the volume is attached to that instance of the project
-// once created, and becomes an item of the instance's Billing subscription: it is charged up to the
-// instance's term end, the rest of the current period in proportion to the time left, and from then on
-// renews, renews automatically and expires with the instance. Its volume type has to be of the
-// instance's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`). `billing.price_id` is
-// required and identifies a price of this component's plan. Billing checks that it can join the
-// existing subscription. An instance with no room for another volume is refused before anything is
-// ordered, as attaching would be. During a free trial that began with a trial grant, the subscription
-// has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422
-// `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was
-// accepted; the volume is attached once the instance is created, and is refunded if the instance's
-// creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform
-// service.
-//
-// The volume is `pending` from the moment its Checkout Session is created until it is delivered or its
-// checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
-// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment.
-//
-// POST /api/v2/volumes
-func (UnimplementedHandler) CreateVolume(ctx context.Context, req *CreateVolumeRequestBody) (r *CreateVolumeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVolumeBackup implements create-volume-backup operation.
-//
-// Creates a backup of the volume. It remains restorable after the source volume is deleted and may be
-// restored to another availability zone in the same region, by creating a volume with
-// `volume_backup_id` (`create-volume`). A running instance may produce a file-system-inconsistent
-// backup. Pending backups count toward Compute project quotas until cleanup is confirmed.
-//
-// It is metered by the hour on a subscription of its own and takes no billing choice. It is bought
-// through a Billing Checkout Session: automatic checkout completes at once for metered pricing and the
-// backup is taken as soon as the order is accepted; with deferred checkout it stays `pending` until
-// the customer completes checkout in Billing. The source and project quotas are checked before the
-// Checkout Session is created, and a refused request creates nothing. The volume may still be being
-// created after its order was accepted: the backup is taken once the volume is created, and is
-// refunded if the volume's creation fails. A volume whose purchase still awaits checkout or payment is
-// refused with `COMPUTE_PURCHASE_PENDING`.
-//
-// The backup is `pending` from the moment its Checkout Session is created until it is delivered or its
-// checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
-// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
-// service.
-//
-// POST /api/v2/volume-backups
-func (UnimplementedHandler) CreateVolumeBackup(ctx context.Context, req *CreateVolumeBackupRequestBody) (r *CreateVolumeBackupResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// CreateVolumeSnapshot implements create-volume-snapshot operation.
-//
-// Creates a snapshot of the volume. A running instance may produce a file-system-inconsistent
-// snapshot; flush pending writes first. A boot volume cannot be reverted while attached. Pending
-// snapshots count toward Compute project quotas until creation fails and cleanup is confirmed.
-//
-// It is metered by the hour on a subscription of its own and takes no billing choice. It is bought
-// through a Billing Checkout Session: automatic checkout completes at once for metered pricing and the
-// snapshot is taken as soon as the order is accepted; with deferred checkout it stays `pending` until
-// the customer completes checkout in Billing. The source and project quotas are checked before the
-// Checkout Session is created, and a refused request creates nothing. The volume may still be being
-// created after its order was accepted: the snapshot is taken once the volume is created, and is
-// refunded if the volume's creation fails. A volume whose purchase still awaits checkout or payment is
-// refused with `COMPUTE_PURCHASE_PENDING`.
-//
-// The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or
-// its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
-// meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or
-// payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform
-// service.
-//
-// POST /api/v2/volume-snapshots
-func (UnimplementedHandler) CreateVolumeSnapshot(ctx context.Context, req *CreateVolumeSnapshotRequestBody) (r *CreateVolumeSnapshotResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteElasticIP implements delete-elastic-ip operation.
-//
-// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the
-// release is complete. Deleting the association or replacing it alone does not release the address.
-// Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
-//
-// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
-// once checkout created one. Expire the session or cancel the order in Billing instead.
-//
-// While subscription items pay for the elastic IP (those in its `release_set`), deleting it
-// immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`,
-// and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first,
-// call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
-// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
-// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
-// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
-// the subscription in Billing. Repeating the request while release is in progress returns the same
-// `cancellation_id`.
-//
-// DELETE /api/v2/elastic-ips/{elasticIpId}
-func (UnimplementedHandler) DeleteElasticIP(ctx context.Context, params DeleteElasticIPParams) (r *DeleteElasticIpResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteElasticIPPortForwarding implements delete-elastic-ip-port-forwarding operation.
-//
-// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's
-// virtual private cloud lock is released and address metering returns to idle. Refused with 409
-// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
-// resource is managed by another platform service.
-//
-// DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
-func (UnimplementedHandler) DeleteElasticIPPortForwarding(ctx context.Context, params DeleteElasticIPPortForwardingParams) error {
-	return ht.ErrNotImplemented
 }
 
 // DeleteInstance implements delete-instance operation.
@@ -845,82 +240,6 @@ func (UnimplementedHandler) DeleteLaunchTemplateVersion(ctx context.Context, par
 	return ht.ErrNotImplemented
 }
 
-// DeleteLoadBalancer implements delete-load-balancer operation.
-//
-// Deletes the load balancer along with all of its listeners and backend target registrations.
-//
-// Refused while an elastic IP is associated (`LOAD_BALANCER_ELASTIC_IP_ASSOCIATED`), while managed by
-// another platform service (`LOAD_BALANCER_LEASED`), or while another operation runs
-// (`COMPUTE_RESOURCE_BUSY`). Disassociate any elastic IP first.
-//
-// DELETE /api/v2/load-balancers/{loadBalancerId}
-func (UnimplementedHandler) DeleteLoadBalancer(ctx context.Context, params DeleteLoadBalancerParams) (r *LoadBalancer, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteLoadBalancerListener implements delete-load-balancer-listener operation.
-//
-// Deletes the listener, its health check, and its backend target registrations. Refused with 409
-// `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
-//
-// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
-func (UnimplementedHandler) DeleteLoadBalancerListener(ctx context.Context, params DeleteLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteLoadBalancerTarget implements delete-load-balancer-target operation.
-//
-// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED`
-// while the load balancer is managed by another platform service.
-//
-// DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}
-func (UnimplementedHandler) DeleteLoadBalancerTarget(ctx context.Context, params DeleteLoadBalancerTargetParams) (r *LoadBalancerTarget, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteNatGateway implements delete-nat-gateway operation.
-//
-// Disables outbound SNAT on the virtual private cloud and releases the public IPv4 address held by
-// this NAT gateway. Existing elastic IP associations and IPv6 connectivity on the virtual private
-// cloud are preserved.
-//
-// Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while a purchase awaits
-// checkout or payment (`COMPUTE_PURCHASE_PENDING`). When subscription items in `release_set` pay for
-// the NAT gateway, deleting it immediately starts a Billing cancellation and returns
-// `cancellation_id`.
-//
-// DELETE /api/v2/nat-gateways/{natGatewayId}
-func (UnimplementedHandler) DeleteNatGateway(ctx context.Context, params DeleteNatGatewayParams) (r *DeleteNatGatewayResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteNetworkInterface implements delete-network-interface operation.
-//
-// The primary network interface cannot be deleted on its own, as it is released with the instance. A
-// network interface still attached to an instance cannot be deleted either. Refused while managed by
-// another platform service (409 `NETWORK_INTERFACE_LEASED`).
-//
-// DELETE /api/v2/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) DeleteNetworkInterface(ctx context.Context, params DeleteNetworkInterfaceParams) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteNetworkInterfaceAddress implements delete-network-interface-address operation.
-//
-// Removes a secondary IPv4 address and answers 202 with the network interface `removing_address` until
-// it is gone. The primary address goes only with the network interface (409
-// `NETWORK_INTERFACE_ADDRESS_PRIMARY`), and an address an elastic IP is associated with is refused
-// until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not
-// remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`.
-// IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their
-// network interface is deleted. Refused while the network interface is managed by another platform
-// service (409 `NETWORK_INTERFACE_LEASED`).
-//
-// DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}
-func (UnimplementedHandler) DeleteNetworkInterfaceAddress(ctx context.Context, params DeleteNetworkInterfaceAddressParams) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // DeletePrivateImage implements delete-private-image operation.
 //
 // Immediately deletes a private image of this project; any other image, public images included, is
@@ -954,180 +273,19 @@ func (UnimplementedHandler) DeletePrivateImage(ctx context.Context, params Delet
 	return r, ht.ErrNotImplemented
 }
 
-// DeletePrivateLinkEndpoint implements delete-private-link-endpoint operation.
+// DetachInstancePort implements detach-instance-port operation.
 //
-// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
+// The primary port cannot be detached; the instance would lose its network address. The instance has
+// to be running or stopped; if refused with 409 `INSTANCE_SHELVED`, start the instance once first.
 //
-// Refused while managed by another platform service (`PRIVATE_LINK_ENDPOINT_LEASED`) or while another
-// operation runs (`PRIVATE_LINK_ENDPOINT_BUSY` / `COMPUTE_RESOURCE_BUSY`).
-//
-// DELETE /api/v2/private-link-endpoints/{endpointId}
-func (UnimplementedHandler) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteSecurityGroup implements delete-security-group operation.
-//
-// Refused while a network interface uses the group. The default security group cannot be deleted; it
-// goes with its virtual private cloud.
-//
-// DELETE /api/v2/security-groups/{securityGroupId}
-func (UnimplementedHandler) DeleteSecurityGroup(ctx context.Context, params DeleteSecurityGroupParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeleteSecurityGroupRule implements delete-security-group-rule operation.
-//
-// Delete a security group rule.
-//
-// DELETE /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
-func (UnimplementedHandler) DeleteSecurityGroupRule(ctx context.Context, params DeleteSecurityGroupRuleParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeleteVirtualIP implements delete-virtual-ip operation.
-//
-// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
-//
-// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform
-// service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
-//
-// DELETE /api/v2/virtual-ips/{virtualIpId}
-func (UnimplementedHandler) DeleteVirtualIP(ctx context.Context, params DeleteVirtualIPParams) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteVirtualPrivateCloud implements delete-virtual-private-cloud operation.
-//
-// Deletion is rejected while instances or network interfaces remain in the network. Its subnets,
-// routes, security groups and IPv6 CIDR blocks are removed with it, and the traffic of its IPv6 CIDR
-// blocks stops being billed.
-//
-// DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloud(ctx context.Context, params DeleteVirtualPrivateCloudParams) (r *VirtualPrivateCloud, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteVirtualPrivateCloudPeering implements delete-virtual-private-cloud-peering operation.
-//
-// Delete peering.
-//
-// DELETE /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloudPeering(ctx context.Context, params DeleteVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteVirtualPrivateCloudRoute implements delete-virtual-private-cloud-route operation.
-//
-// A route has no update; replace it by creating the new route and deleting the old one. A peering's
-// route is refused with `VIRTUAL_PRIVATE_CLOUD_ROUTE_HELD_BY_PEERING` and goes away with its peering.
-//
-// DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloudRoute(ctx context.Context, params DeleteVirtualPrivateCloudRouteParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeleteVirtualPrivateCloudSubnet implements delete-virtual-private-cloud-subnet operation.
-//
-// Refused while network interfaces remain in the subnet, or while a static route has a next hop inside
-// its CIDR. Its /64 goes back to the virtual private cloud's /56.
-//
-// DELETE /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}
-func (UnimplementedHandler) DeleteVirtualPrivateCloudSubnet(ctx context.Context, params DeleteVirtualPrivateCloudSubnetParams) error {
-	return ht.ErrNotImplemented
-}
-
-// DeleteVolume implements delete-volume operation.
-//
-// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots
-// created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
-//
-// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or
-// payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order
-// once checkout created one. Expire the session or cancel the order in Billing instead.
-//
-// While subscription items pay for the volume (those in its `release_set`), deleting it immediately
-// starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the
-// Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's
-// `preview-cancellation` with the items in `release_set`. Refused with 422
-// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
-// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
-// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
-// the subscription in Billing. Repeating the request while deletion is in progress returns the same
-// `cancellation_id`.
-//
-// DELETE /api/v2/volumes/{volumeId}
-func (UnimplementedHandler) DeleteVolume(ctx context.Context, params DeleteVolumeParams) (r *DeleteVolumeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteVolumeBackup implements delete-volume-backup operation.
-//
-// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether
-// or not that volume still exists. Metering of the backup ends once it is deleted.
-//
-// Quota capacity and storage metering are released only after cleanup is confirmed.
-//
-// A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
-// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead.
-//
-// While subscription items pay for the volume backup (those in its `release_set`), deleting it
-// immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and
-// returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
-// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
-// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
-// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
-// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
-// the subscription in Billing. Repeating the request while deletion is in progress returns the same
-// `cancellation_id`.
-//
-// DELETE /api/v2/volume-backups/{volumeBackupId}
-func (UnimplementedHandler) DeleteVolumeBackup(ctx context.Context, params DeleteVolumeBackupParams) (r *DeleteVolumeBackupResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DeleteVolumeSnapshot implements delete-volume-snapshot operation.
-//
-// Immediately deletes this snapshot. Quota capacity and storage metering are released only after
-// cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform
-// service.
-//
-// A resource whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and
-// `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in
-// Billing instead.
-//
-// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately
-// starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns
-// the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call
-// Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
-// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
-// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
-// refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
-// the subscription in Billing. Repeating the request while deletion is in progress returns the same
-// `cancellation_id`.
-//
-// DELETE /api/v2/volume-snapshots/{volumeSnapshotId}
-func (UnimplementedHandler) DeleteVolumeSnapshot(ctx context.Context, params DeleteVolumeSnapshotParams) (r *DeleteVolumeSnapshotResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DetachInstanceNetworkInterface implements detach-instance-network-interface operation.
-//
-// The primary network interface cannot be detached; the instance would lose its network address. The
-// instance has to be running or stopped; if refused with 409 `INSTANCE_SHELVED`, start the instance
-// once first.
-//
-// Returns the network interface; the instance is `detaching_network_interface` and the interface is
-// `detaching` until it is detached.
+// Returns the instance; the instance is `detaching_network_interface` and the port is `detaching`
+// until it is detached.
 //
 // Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
-// `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
+// `NETWORK_INTERFACE_LEASED` if the port is managed by another platform service.
 //
-// DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, params DetachInstanceNetworkInterfaceParams) (r *NetworkInterface, _ error) {
+// DELETE /api/v2/instances/{instanceId}/ports/{portId}
+func (UnimplementedHandler) DetachInstancePort(ctx context.Context, params DetachInstancePortParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1140,98 +298,14 @@ func (UnimplementedHandler) DetachInstanceNetworkInterface(ctx context.Context, 
 // instance or a volume supplied as the existing boot_volume at launch. Such a request is refused with
 // `INSTANCE_BOOT_VOLUME_LOCKED` and changes nothing; releasing the instance is what frees that volume.
 //
-// Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the
+// Returns the instance; the instance is `detaching_volume` and the volume is `detaching` until the
 // volume is detached.
 //
 // Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409
 // `VOLUME_LEASED` if the volume is managed by another platform service.
 //
 // DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}
-func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (r *VolumeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DisassociateElasticIP implements disassociate-elastic-ip operation.
-//
-// The address remains held by the project and simply no longer points at any network interface. The
-// elastic IP is `disassociating` until the change is confirmed, and an instance whose primary
-// interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist
-// is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed
-// by another platform service.
-//
-// POST /api/v2/elastic-ips/{elasticIpId}:disassociate
-func (UnimplementedHandler) DisassociateElasticIP(ctx context.Context, params DisassociateElasticIPParams) (r *ElasticIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// DisassociateVirtualPrivateCloudIpv6CidrBlock implements disassociate-virtual-private-cloud-ipv6-cidr-block operation.
-//
-// Disassociates the block and cancels its traffic subscription in Billing. This operation removes all
-// network interface IPv6 addresses and subnet IPv6 ranges allocated from the block, including those on
-// attached interfaces. Existing IPv6 connections are interrupted. IPv4 addresses, elastic IP
-// associations, network interfaces and instances are preserved. Network interfaces holding addresses
-// from the block do not prevent disassociation.
-//
-// The block remains `disassociating` until its IPv6 configuration has been removed, then is no longer
-// listed. Outbound internet traffic remains billable until internet access is disabled, not merely
-// until the request is accepted. Usage incurred before that point may be billed later. A `failed`
-// block is removed immediately.
-//
-// A `pending` block is rejected with 409 `COMPUTE_PURCHASE_PENDING`; expire its Checkout Session or
-// cancel its order in Billing instead. An `associating` block is rejected with 409
-// `COMPUTE_RESOURCE_BUSY`. Repeating this request for a `disassociating` block returns its current
-// state without starting another disassociation.
-//
-// POST /api/v2/virtual-private-clouds/{virtualPrivateCloudId}:disassociateIpv6CidrBlock
-func (UnimplementedHandler) DisassociateVirtualPrivateCloudIpv6CidrBlock(ctx context.Context, req *DisassociateIpv6CidrBlockRequestBody, params DisassociateVirtualPrivateCloudIpv6CidrBlockParams) (r *VirtualPrivateCloud, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetAttackIncident implements get-attack-incident operation.
-//
-// Get an attack incident.
-//
-// GET /api/v2/attack-incidents/{attackIncidentId}
-func (UnimplementedHandler) GetAttackIncident(ctx context.Context, params GetAttackIncidentParams) (r *AttackIncident, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetAvailabilityZone implements get-availability-zone operation.
-//
-// A volume and an instance must reside in the same availability zone to be attached.
-//
-// GET /api/v2/availability-zones/{availabilityZoneId}
-func (UnimplementedHandler) GetAvailabilityZone(ctx context.Context, params GetAvailabilityZoneParams) (r *AvailabilityZoneResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetElasticIP implements get-elastic-ip operation.
-//
-// Retrieve an elastic IP.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}
-func (UnimplementedHandler) GetElasticIP(ctx context.Context, params GetElasticIPParams) (r *ElasticIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetElasticIPAssociation implements get-elastic-ip-association operation.
-//
-// The private address of a network interface this elastic IP currently points at.
-//
-// An elastic IP that points at nothing has no association: the request is refused with 404
-// `ELASTIC_IP_NOT_ASSOCIATED`.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}/association
-func (UnimplementedHandler) GetElasticIPAssociation(ctx context.Context, params GetElasticIPAssociationParams) (r *ElasticIpAssociation, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetElasticIPPortForwarding implements get-elastic-ip-port-forwarding operation.
-//
-// Retrieve an elastic IP port forwarding.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
-func (UnimplementedHandler) GetElasticIPPortForwarding(ctx context.Context, params GetElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
+func (UnimplementedHandler) DetachInstanceVolume(ctx context.Context, params DetachInstanceVolumeParams) (r *Instance, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1280,15 +354,6 @@ func (UnimplementedHandler) GetInstanceType(ctx context.Context, params GetInsta
 	return r, ht.ErrNotImplemented
 }
 
-// GetInternetLine implements get-internet-line operation.
-//
-// Includes lines off sale that existing elastic IPs or virtual private clouds are on.
-//
-// GET /api/v2/internet-lines/{internetLineId}
-func (UnimplementedHandler) GetInternetLine(ctx context.Context, params GetInternetLineParams) (r *InternetLine, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetLaunchTemplate implements get-launch-template operation.
 //
 // Get a launch template.
@@ -1307,42 +372,6 @@ func (UnimplementedHandler) GetLaunchTemplateVersion(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
-// GetLoadBalancer implements get-load-balancer operation.
-//
-// Retrieve a load balancer.
-//
-// GET /api/v2/load-balancers/{loadBalancerId}
-func (UnimplementedHandler) GetLoadBalancer(ctx context.Context, params GetLoadBalancerParams) (r *LoadBalancer, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetLoadBalancerListener implements get-load-balancer-listener operation.
-//
-// Retrieve a load balancer listener.
-//
-// GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
-func (UnimplementedHandler) GetLoadBalancerListener(ctx context.Context, params GetLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetNatGateway implements get-nat-gateway operation.
-//
-// Retrieve a NAT gateway.
-//
-// GET /api/v2/nat-gateways/{natGatewayId}
-func (UnimplementedHandler) GetNatGateway(ctx context.Context, params GetNatGatewayParams) (r *NatGateway, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetNetworkInterface implements get-network-interface operation.
-//
-// Returns the network interface.
-//
-// GET /api/v2/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) GetNetworkInterface(ctx context.Context, params GetNetworkInterfaceParams) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // GetPrivateImage implements get-private-image operation.
 //
 // Returns a private image of this project; any other image, public images included, is reported as not
@@ -1351,24 +380,6 @@ func (UnimplementedHandler) GetNetworkInterface(ctx context.Context, params GetN
 //
 // GET /api/v2/private-images/{privateImageId}
 func (UnimplementedHandler) GetPrivateImage(ctx context.Context, params GetPrivateImageParams) (r *PrivateImageResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetPrivateLinkEndpoint implements get-private-link-endpoint operation.
-//
-// Returns a PrivateLink endpoint in this project.
-//
-// GET /api/v2/private-link-endpoints/{endpointId}
-func (UnimplementedHandler) GetPrivateLinkEndpoint(ctx context.Context, params GetPrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetPrivateLinkService implements get-private-link-service operation.
-//
-// Returns an available PrivateLink service accessible to this project.
-//
-// GET /api/v2/private-link-services/{serviceId}
-func (UnimplementedHandler) GetPrivateLinkService(ctx context.Context, params GetPrivateLinkServiceParams) (r *PrivateLinkService, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1395,186 +406,17 @@ func (UnimplementedHandler) GetQuota(ctx context.Context, params GetQuotaParams)
 	return r, ht.ErrNotImplemented
 }
 
-// GetRegion implements get-region operation.
+// ListCapabilities implements list-capabilities operation.
 //
-// The availability zones of a region are listed by `list-availability-zones` with `region_id`.
+// Returns per-region Compute service availability, active availability zone identifiers, and the
+// Billing Component reference for private image storage. Region and availability zone geographic
+// metadata (names, codes, countries, and sort order) is owned by the Location API; join on `region_id`
+// and `availability_zone_ids` when displaying regional catalogs. This endpoint may be read without
+// authentication so callers can inspect regional availability and price compute products in Billing
+// before signing in.
 //
-// GET /api/v2/regions/{regionId}
-func (UnimplementedHandler) GetRegion(ctx context.Context, params GetRegionParams) (r *RegionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetSecurityGroup implements get-security-group operation.
-//
-// Get a security group.
-//
-// GET /api/v2/security-groups/{securityGroupId}
-func (UnimplementedHandler) GetSecurityGroup(ctx context.Context, params GetSecurityGroupParams) (r *SecurityGroup, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetSecurityGroupRule implements get-security-group-rule operation.
-//
-// Get a security group rule.
-//
-// GET /api/v2/security-groups/{securityGroupId}/rules/{securityGroupRuleId}
-func (UnimplementedHandler) GetSecurityGroupRule(ctx context.Context, params GetSecurityGroupRuleParams) (r *SecurityGroupRule, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualIP implements get-virtual-ip operation.
-//
-// Returns the virtual IP.
-//
-// GET /api/v2/virtual-ips/{virtualIpId}
-func (UnimplementedHandler) GetVirtualIP(ctx context.Context, params GetVirtualIPParams) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualPrivateCloud implements get-virtual-private-cloud operation.
-//
-// Retrieve a virtual private cloud.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-func (UnimplementedHandler) GetVirtualPrivateCloud(ctx context.Context, params GetVirtualPrivateCloudParams) (r *VirtualPrivateCloud, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualPrivateCloudFreeSubnetCidr implements get-virtual-private-cloud-free-subnet-cidr operation.
-//
-// The first CIDR of the given prefix length inside the virtual private cloud that no subnet overlaps.
-// It is not reserved; creating the subnet checks it again.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/free-subnet-cidr
-func (UnimplementedHandler) GetVirtualPrivateCloudFreeSubnetCidr(ctx context.Context, params GetVirtualPrivateCloudFreeSubnetCidrParams) (r *FreeSubnetCidr, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualPrivateCloudPeering implements get-virtual-private-cloud-peering operation.
-//
-// Get peering.
-//
-// GET /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}
-func (UnimplementedHandler) GetVirtualPrivateCloudPeering(ctx context.Context, params GetVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualPrivateCloudRoute implements get-virtual-private-cloud-route operation.
-//
-// Get a route.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes/{virtualPrivateCloudRouteId}
-func (UnimplementedHandler) GetVirtualPrivateCloudRoute(ctx context.Context, params GetVirtualPrivateCloudRouteParams) (r *VirtualPrivateCloudRouteResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVirtualPrivateCloudSubnet implements get-virtual-private-cloud-subnet operation.
-//
-// Get a subnet.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}
-func (UnimplementedHandler) GetVirtualPrivateCloudSubnet(ctx context.Context, params GetVirtualPrivateCloudSubnetParams) (r *VirtualPrivateCloudSubnet, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVolume implements get-volume operation.
-//
-// Returns the volume.
-//
-// GET /api/v2/volumes/{volumeId}
-func (UnimplementedHandler) GetVolume(ctx context.Context, params GetVolumeParams) (r *VolumeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVolumeBackup implements get-volume-backup operation.
-//
-// Returns the backup. Use it to poll creation progress.
-//
-// GET /api/v2/volume-backups/{volumeBackupId}
-func (UnimplementedHandler) GetVolumeBackup(ctx context.Context, params GetVolumeBackupParams) (r *VolumeBackupResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVolumeSnapshot implements get-volume-snapshot operation.
-//
-// Retrieve a snapshot.
-//
-// GET /api/v2/volume-snapshots/{volumeSnapshotId}
-func (UnimplementedHandler) GetVolumeSnapshot(ctx context.Context, params GetVolumeSnapshotParams) (r *VolumeSnapshotResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetVolumeType implements get-volume-type operation.
-//
-// Retrieve capacity and performance constraints for an existing volume, including types withdrawn from
-// sale.
-//
-// GET /api/v2/volume-types/{volumeTypeId}
-func (UnimplementedHandler) GetVolumeType(ctx context.Context, params GetVolumeTypeParams) (r *VolumeTypeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListAttackIncidents implements list-attack-incidents operation.
-//
-// Lists DDoS attack and blackhole incidents recorded for public addresses held by this project, newest
-// first. Filters are combined with AND. Results are paginated.
-//
-// GET /api/v2/attack-incidents
-func (UnimplementedHandler) ListAttackIncidents(ctx context.Context, params ListAttackIncidentsParams) (r *AttackIncidentListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListAvailabilityZones implements list-availability-zones operation.
-//
-// A volume and an instance must reside in the same availability zone to be attached. Confirm the zone
-// before creating either. Without `region_id`, the zones of every region are listed.
-//
-// GET /api/v2/availability-zones
-func (UnimplementedHandler) ListAvailabilityZones(ctx context.Context, params ListAvailabilityZonesParams) (r *AvailabilityZoneListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListElasticIPAttackIncidents implements list-elastic-ip-attack-incidents operation.
-//
-// Lists DDoS attack and blackhole incidents recorded for this elastic IP while held by this project,
-// newest first. Results are paginated.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}/attack-incidents
-func (UnimplementedHandler) ListElasticIPAttackIncidents(ctx context.Context, params ListElasticIPAttackIncidentsParams) (r *AttackIncidentListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListElasticIPPortForwardings implements list-elastic-ip-port-forwardings operation.
-//
-// Lists active TCP/UDP port forwarding rules of the elastic IP, or with `-` those across every elastic
-// IP of the project.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings
-func (UnimplementedHandler) ListElasticIPPortForwardings(ctx context.Context, params ListElasticIPPortForwardingsParams) (r *ElasticIpPortForwardingListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListElasticIPTrafficUsage implements list-elastic-ip-traffic-usage operation.
-//
-// The bytes and packets the elastic IP's address sent to the internet while the elastic IP held it,
-// summed by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are
-// listed. Inbound traffic is not measured.
-//
-// Traffic appears some minutes after it is sent. Every elastic IP's traffic is shown, whatever it is
-// billed by; only one billed by traffic is charged for it. A span longer than 31 days by hour, or 366
-// days by day, is refused with `TRAFFIC_USAGE_QUERY_INVALID`.
-//
-// GET /api/v2/elastic-ips/{elasticIpId}/traffic-usage
-func (UnimplementedHandler) ListElasticIPTrafficUsage(ctx context.Context, params ListElasticIPTrafficUsageParams) (r *TrafficUsageListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListElasticIps implements list-elastic-ips operation.
-//
-// List elastic IPs.
-//
-// GET /api/v2/elastic-ips
-func (UnimplementedHandler) ListElasticIps(ctx context.Context, params ListElasticIpsParams) (r *ElasticIpListResponseBody, _ error) {
+// GET /api/v2/capabilities
+func (UnimplementedHandler) ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (r *RegionCapabilityListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1589,12 +431,12 @@ func (UnimplementedHandler) ListInstanceFamilies(ctx context.Context, params Lis
 	return r, ht.ErrNotImplemented
 }
 
-// ListInstanceNetworkInterfaces implements list-instance-network-interfaces operation.
+// ListInstancePorts implements list-instance-ports operation.
 //
-// List the network interfaces of an instance.
+// List the ports attached to an instance.
 //
-// GET /api/v2/instances/{instanceId}/network-interfaces
-func (UnimplementedHandler) ListInstanceNetworkInterfaces(ctx context.Context, params ListInstanceNetworkInterfacesParams) (r *NetworkInterfaceAttachmentList, _ error) {
+// GET /api/v2/instances/{instanceId}/ports
+func (UnimplementedHandler) ListInstancePorts(ctx context.Context, params ListInstancePortsParams) (r *PortAttachmentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1628,19 +470,6 @@ func (UnimplementedHandler) ListInstances(ctx context.Context, params ListInstan
 	return r, ht.ErrNotImplemented
 }
 
-// ListInternetLines implements list-internet-lines operation.
-//
-// Lists the lines on sale. A line is the network that elastic IPs and the IPv6 CIDR blocks of virtual
-// private clouds are bought on, with the bandwidth that can be chosen and the Billing Plans they are
-// paid under. Region is optional. Prices, commercial terms and checkout are read directly from
-// Billing. `q` searches the names and descriptions of the lines on sale; filters combine with AND, and
-// pagination is independent of them.
-//
-// GET /api/v2/internet-lines
-func (UnimplementedHandler) ListInternetLines(ctx context.Context, params ListInternetLinesParams) (r *InternetLineListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListLaunchTemplateVersions implements list-launch-template-versions operation.
 //
 // Newest first.
@@ -1659,65 +488,6 @@ func (UnimplementedHandler) ListLaunchTemplates(ctx context.Context, params List
 	return r, ht.ErrNotImplemented
 }
 
-// ListLoadBalancerListeners implements list-load-balancer-listeners operation.
-//
-// List listeners of a load balancer.
-//
-// GET /api/v2/load-balancers/{loadBalancerId}/listeners
-func (UnimplementedHandler) ListLoadBalancerListeners(ctx context.Context, params ListLoadBalancerListenersParams) (r *LoadBalancerListenerListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListLoadBalancerTargets implements list-load-balancer-targets operation.
-//
-// List targets of a load balancer listener.
-//
-// GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets
-func (UnimplementedHandler) ListLoadBalancerTargets(ctx context.Context, params ListLoadBalancerTargetsParams) (r *LoadBalancerTargetListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListLoadBalancers implements list-load-balancers operation.
-//
-// Lists Layer-4 Network Load Balancers (NLB) in this project.
-//
-// GET /api/v2/load-balancers
-func (UnimplementedHandler) ListLoadBalancers(ctx context.Context, params ListLoadBalancersParams) (r *LoadBalancerListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListNatGatewayTrafficUsage implements list-nat-gateway-traffic-usage operation.
-//
-// The bytes and packets the NAT gateway's public IPv4 address sent to the internet while held, summed
-// by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are listed.
-// Inbound traffic is not measured.
-//
-// A span longer than 31 days by hour, or 366 days by day, is refused with
-// `TRAFFIC_USAGE_QUERY_INVALID`.
-//
-// GET /api/v2/nat-gateways/{natGatewayId}/traffic-usage
-func (UnimplementedHandler) ListNatGatewayTrafficUsage(ctx context.Context, params ListNatGatewayTrafficUsageParams) (r *TrafficUsageListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListNatGateways implements list-nat-gateways operation.
-//
-// Lists NAT gateways in this project. Filter by region or virtual private cloud when needed.
-//
-// GET /api/v2/nat-gateways
-func (UnimplementedHandler) ListNatGateways(ctx context.Context, params ListNatGatewaysParams) (r *NatGatewayListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListNetworkInterfaces implements list-network-interfaces operation.
-//
-// List network interfaces.
-//
-// GET /api/v2/network-interfaces
-func (UnimplementedHandler) ListNetworkInterfaces(ctx context.Context, params ListNetworkInterfacesParams) (r *NetworkInterfaceListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListPrivateImages implements list-private-images operation.
 //
 // Lists the private images of this project, newest first, in every status: including while a capture
@@ -1732,26 +502,6 @@ func (UnimplementedHandler) ListNetworkInterfaces(ctx context.Context, params Li
 //
 // GET /api/v2/private-images
 func (UnimplementedHandler) ListPrivateImages(ctx context.Context, params ListPrivateImagesParams) (r *PrivateImageListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListPrivateLinkEndpoints implements list-private-link-endpoints operation.
-//
-// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-// endpoints managed by platform services (`managed_by != null`).
-//
-// GET /api/v2/private-link-endpoints
-func (UnimplementedHandler) ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (r *PrivateLinkEndpointListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListPrivateLinkServices implements list-private-link-services operation.
-//
-// Lists platform services available for private connectivity in this project. Only active services
-// available in enabled regions and accessible to this project are returned.
-//
-// GET /api/v2/private-link-services
-func (UnimplementedHandler) ListPrivateLinkServices(ctx context.Context, params ListPrivateLinkServicesParams) (r *PrivateLinkServiceListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1782,136 +532,6 @@ func (UnimplementedHandler) ListPublicImages(ctx context.Context, params ListPub
 //
 // GET /api/v2/regions/{regionId}/quotas
 func (UnimplementedHandler) ListQuotas(ctx context.Context, params ListQuotasParams) (r *ProjectQuotaListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListRegions implements list-regions operation.
-//
-// List available regions.
-//
-// GET /api/v2/regions
-func (UnimplementedHandler) ListRegions(ctx context.Context, params ListRegionsParams) (r *RegionListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListSecurityGroupRules implements list-security-group-rules operation.
-//
-// The rules of the security group, or with `-` those of every security group of the project.
-//
-// GET /api/v2/security-groups/{securityGroupId}/rules
-func (UnimplementedHandler) ListSecurityGroupRules(ctx context.Context, params ListSecurityGroupRulesParams) (r *SecurityGroupRuleListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListSecurityGroups implements list-security-groups operation.
-//
-// List security groups.
-//
-// GET /api/v2/security-groups
-func (UnimplementedHandler) ListSecurityGroups(ctx context.Context, params ListSecurityGroupsParams) (r *SecurityGroupListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualIps implements list-virtual-ips operation.
-//
-// Lists reserved private virtual IPv4 addresses in this project.
-//
-// GET /api/v2/virtual-ips
-func (UnimplementedHandler) ListVirtualIps(ctx context.Context, params ListVirtualIpsParams) (r *VirtualIpListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualPrivateCloudIpv6TrafficUsage implements list-virtual-private-cloud-ipv6-traffic-usage operation.
-//
-// The bytes and packets the IPv6 addresses of the virtual private cloud sent to the internet, summed
-// by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are listed.
-// Inbound traffic is not measured.
-//
-// Traffic appears some minutes after it is sent. A span longer than 31 days by hour, or 366 days by
-// day, is refused with `TRAFFIC_USAGE_QUERY_INVALID`.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/ipv6-traffic-usage
-func (UnimplementedHandler) ListVirtualPrivateCloudIpv6TrafficUsage(ctx context.Context, params ListVirtualPrivateCloudIpv6TrafficUsageParams) (r *TrafficUsageListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualPrivateCloudPeerings implements list-virtual-private-cloud-peerings operation.
-//
-// List peerings.
-//
-// GET /api/v2/virtual-private-cloud-peerings
-func (UnimplementedHandler) ListVirtualPrivateCloudPeerings(ctx context.Context, params ListVirtualPrivateCloudPeeringsParams) (r *VirtualPrivateCloudPeeringListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualPrivateCloudRoutes implements list-virtual-private-cloud-routes operation.
-//
-// Static routes of the virtual private cloud, or with `-` those of every virtual private cloud of the
-// project, including the routes peerings write, which show `type` peering.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/routes
-func (UnimplementedHandler) ListVirtualPrivateCloudRoutes(ctx context.Context, params ListVirtualPrivateCloudRoutesParams) (r *VirtualPrivateCloudRouteListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualPrivateCloudSubnets implements list-virtual-private-cloud-subnets operation.
-//
-// The subnets of the virtual private cloud, or with `-` those of every virtual private cloud of the
-// project. A subnet is dual-stack once an IPv6 CIDR block is associated with its virtual private
-// cloud, which gives every subnet a /64 of the block.
-//
-// GET /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets
-func (UnimplementedHandler) ListVirtualPrivateCloudSubnets(ctx context.Context, params ListVirtualPrivateCloudSubnetsParams) (r *VirtualPrivateCloudSubnetListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVirtualPrivateClouds implements list-virtual-private-clouds operation.
-//
-// List virtual private clouds.
-//
-// GET /api/v2/virtual-private-clouds
-func (UnimplementedHandler) ListVirtualPrivateClouds(ctx context.Context, params ListVirtualPrivateCloudsParams) (r *VirtualPrivateCloudListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVolumeBackups implements list-volume-backups operation.
-//
-// List volume backups.
-//
-// GET /api/v2/volume-backups
-func (UnimplementedHandler) ListVolumeBackups(ctx context.Context, params ListVolumeBackupsParams) (r *VolumeBackupListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVolumeSnapshots implements list-volume-snapshots operation.
-//
-// List snapshots.
-//
-// GET /api/v2/volume-snapshots
-func (UnimplementedHandler) ListVolumeSnapshots(ctx context.Context, params ListVolumeSnapshotsParams) (r *VolumeSnapshotListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVolumeTypes implements list-volume-types operation.
-//
-// Volume types on sale are listed, and sold-out ones with `sale_status` `sold_out`. Any of them boots
-// an instance of its zone, holds data or takes a restore. A withdrawn one disappears from here and can
-// no longer be bought, while the volumes already on it keep working and can still be resized.
-//
-// GET /api/v2/volume-types
-func (UnimplementedHandler) ListVolumeTypes(ctx context.Context, params ListVolumeTypesParams) (r *VolumeTypeListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListVolumes implements list-volumes operation.
-//
-// Lists volumes in this project, including read-only volumes managed by platform services
-// (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes
-// attachable to an instance at that location are returned; volumes managed by platform services are
-// excluded from the attachable filter.
-//
-// GET /api/v2/volumes
-func (UnimplementedHandler) ListVolumes(ctx context.Context, params ListVolumesParams) (r *VolumeListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1958,40 +578,6 @@ func (UnimplementedHandler) RebootInstance(ctx context.Context, req *RebootInsta
 //
 // POST /api/v2/instances/{instanceId}:rebuild
 func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildInstanceRequestBody, params RebuildInstanceParams) (r *RebuildInstanceResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// RejectVirtualPrivateCloudPeering implements reject-virtual-private-cloud-peering operation.
-//
-// Ends the peering with its `acceptance` `rejected` and its `status` `deleted`; no connectivity is
-// ever created. Only the accepter project may accept or reject the peering. The decision is made once:
-// a peering whose `acceptance` is no longer `pending` refuses both methods.
-//
-// POST /api/v2/virtual-private-cloud-peerings/{virtualPrivateCloudPeeringId}:reject
-func (UnimplementedHandler) RejectVirtualPrivateCloudPeering(ctx context.Context, params RejectVirtualPrivateCloudPeeringParams) (r *VirtualPrivateCloudPeeringResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ReplaceLoadBalancerListenerTargets implements replace-load-balancer-listener-targets operation.
-//
-// Declaratively replaces the full set of backend targets on this listener. Targets omitted from
-// `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load
-// balancer is managed by another platform service.
-//
-// POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets
-func (UnimplementedHandler) ReplaceLoadBalancerListenerTargets(ctx context.Context, req *ReplaceLoadBalancerListenerTargetsRequestBody, params ReplaceLoadBalancerListenerTargetsParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ReplaceNetworkInterfaceSecurityGroups implements replace-network-interface-security-groups operation.
-//
-// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual
-// private cloud; groups left out are removed. It applies to traffic of the running instance as soon as
-// it is in place, and the network interface is `updating_security_groups` until then. Refused while
-// managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
-//
-// POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups
-func (UnimplementedHandler) ReplaceNetworkInterfaceSecurityGroups(ctx context.Context, req *ReplaceNetworkInterfaceSecurityGroupsRequestBody, params ReplaceNetworkInterfaceSecurityGroupsParams) (r *NetworkInterface, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2078,78 +664,6 @@ func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInsta
 	return r, ht.ErrNotImplemented
 }
 
-// ResizeVolume implements resize-volume operation.
-//
-// Grows the volume through a change of its subscription item purchased in Billing. Only an increase is
-// accepted; a smaller `size_gib` is refused with `VOLUME_CANNOT_SHRINK` (422), since a file system
-// cannot be shrunk from outside the instance. It returns 202 with the volume and the Checkout Session
-// for the resize, which keeps the volume's usage type and period. The volume is `resizing` until the
-// resize is applied, its Checkout Session expires or its order is canceled, so other operations and a
-// second resize are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. The volume keeps its current size
-// until the resize is applied; once `size_gib` shows the new size, extend the file system inside the
-// instance. If checkout is not completed, the order is not accepted or the resize fails, the volume
-// keeps its size and Billing shows the outcome. During a free trial that began with a trial grant, the
-// subscription has to stay within the plans and quantities of the trial offer, otherwise Billing
-// refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
-//
-// An attached volume, including a boot volume, can be resized. The capacity is usable at once, and the
-// volume's `performance` shows what its type gives the new size. That performance applies from the
-// volume's next attachment, or the next start of its stopped instance: the storage reads a volume's
-// limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
-//
-// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
-//
-// POST /api/v2/volumes/{volumeId}:resize
-func (UnimplementedHandler) ResizeVolume(ctx context.Context, req *ResizeVolumeRequestBody, params ResizeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// RetypeVolume implements retype-volume operation.
-//
-// Moves the volume to another volume type at the same capacity, priced as that type, through a change
-// of its subscription item purchased in Billing, and returns 202 with the volume and the Checkout
-// Session for the change, which keeps the volume's usage type and period. The volume has to be
-// detached (409 `VOLUME_RETYPE_ATTACHED`), so a boot volume cannot change its type. The target has to
-// be on sale (`VOLUME_TYPE_OFF_SALE`), in the volume's region (422 `VOLUME_RETYPE_OTHER_REGION`), of
-// the volume's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`) with room for the volume
-// (409 `VOLUME_TYPE_SOLD_OUT`, `VOLUME_TYPE_CAPACITY_REACHED`, `VOLUME_TYPE_NO_POOL_ROOM`), admit the
-// volume's capacity (422 `VOLUME_SIZE_OUT_OF_RANGE`, `VOLUME_SIZE_NOT_ON_STEP`) and differ from the
-// current one (422 `VOLUME_RETYPE_SAME_TYPE`). The volume is `retyping` until the change is applied,
-// its Checkout Session expires or its order is canceled. Some changes take effect at once; others copy
-// the volume's data first, which takes longer the larger the volume is. The volume keeps its type
-// until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that
-// did not take effect leaves the volume as it was and is refunded. During a free trial that began with
-// a trial grant, the subscription has to stay within the plans and quantities of the trial offer,
-// otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED`
-// while managed by another platform service.
-//
-// POST /api/v2/volumes/{volumeId}:retype
-func (UnimplementedHandler) RetypeVolume(ctx context.Context, req *RetypeVolumeRequestBody, params RetypeVolumeParams) (r *VolumeChangeResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// RevertVolume implements revert-volume operation.
-//
-// Restores the contents of the volume to the moment the snapshot was taken. All data written after
-// that moment is lost and cannot be recovered.
-//
-// Three restrictions apply: only the most recent snapshot of the volume can be reverted to; the volume
-// must be detached from its instance first; and a volume resized since the snapshot was taken cannot
-// be reverted. To return to an earlier point in time, or to keep the existing volume, create a new
-// volume from the snapshot instead.
-//
-// A snapshot still being taken after its order was accepted can be named: the revert starts once the
-// snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
-//
-// The revert is a request of its own rather than a state of the volume: the response is the volume,
-// which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by
-// another platform service.
-//
-// POST /api/v2/volumes/{volumeId}:revert
-func (UnimplementedHandler) RevertVolume(ctx context.Context, req *RevertVolumeRequestBody, params RevertVolumeParams) (r *VolumeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RunInstanceCommand implements run-instance-command operation.
 //
 // Runs one command over SSH and returns what it wrote. This is not a shell. There is no terminal, no
@@ -2224,16 +738,6 @@ func (UnimplementedHandler) StopInstance(ctx context.Context, params StopInstanc
 	return r, ht.ErrNotImplemented
 }
 
-// UnbindVirtualIP implements unbind-virtual-ip operation.
-//
-// Detaches this virtual IP from its currently bound network interface. Idempotent when already
-// unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
-//
-// POST /api/v2/virtual-ips/{virtualIpId}:unbind
-func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVirtualIpRequestBody, params UnbindVirtualIPParams) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // UnrescueInstance implements unrescue-instance operation.
 //
 // Restores boot from the original boot volume. Completion is shown by the instance state, and the
@@ -2242,18 +746,6 @@ func (UnimplementedHandler) UnbindVirtualIP(ctx context.Context, req OptUnbindVi
 //
 // POST /api/v2/instances/{instanceId}:unrescue
 func (UnimplementedHandler) UnrescueInstance(ctx context.Context, params UnrescueInstanceParams) (r *Instance, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateElasticIPPortForwarding implements update-elastic-ip-port-forwarding operation.
-//
-// Updates the description of an active port forwarding rule. Ports, protocol, and target are
-// immutable; create a new rule and delete the old one to change them. Refused with 409
-// `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target
-// resource is managed by another platform service.
-//
-// PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}
-func (UnimplementedHandler) UpdateElasticIPPortForwarding(ctx context.Context, req *UpdateElasticIpPortForwardingRequestBody, params UpdateElasticIPPortForwardingParams) (r *ElasticIpPortForwarding, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2290,52 +782,6 @@ func (UnimplementedHandler) UpdateLaunchTemplate(ctx context.Context, req *Updat
 	return r, ht.ErrNotImplemented
 }
 
-// UpdateLoadBalancer implements update-load-balancer operation.
-//
-// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
-// platform service (`LOAD_BALANCER_LEASED`).
-//
-// PATCH /api/v2/load-balancers/{loadBalancerId}
-func (UnimplementedHandler) UpdateLoadBalancer(ctx context.Context, req *UpdateLoadBalancerRequestBody, params UpdateLoadBalancerParams) (r *LoadBalancer, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateLoadBalancerListener implements update-load-balancer-listener operation.
-//
-// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or
-// `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer
-// is managed by another platform service.
-//
-// PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}
-func (UnimplementedHandler) UpdateLoadBalancerListener(ctx context.Context, req *UpdateLoadBalancerListenerRequestBody, params UpdateLoadBalancerListenerParams) (r *LoadBalancerListener, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateNatGateway implements update-nat-gateway operation.
-//
-// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
-// platform service (`NAT_GATEWAY_LEASED`).
-//
-// PATCH /api/v2/nat-gateways/{natGatewayId}
-func (UnimplementedHandler) UpdateNatGateway(ctx context.Context, req *UpdateNatGatewayRequestBody, params UpdateNatGatewayParams) (r *NatGateway, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateNetworkInterface implements update-network-interface operation.
-//
-// Changes the name. It is not an operation and is accepted at any time. Replacing the security groups
-// is `:replaceSecurityGroups`.
-//
-// Secondary IPv4 addresses are added and removed under
-// `/network-interfaces/{networkInterfaceId}/addresses`.
-//
-// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
-//
-// PATCH /api/v2/network-interfaces/{networkInterfaceId}
-func (UnimplementedHandler) UpdateNetworkInterface(ctx context.Context, req *UpdateNetworkInterfaceRequestBody, params UpdateNetworkInterfaceParams) (r *NetworkInterface, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // UpdatePrivateImage implements update-private-image operation.
 //
 // Renames a private image of this project. Any other image, public images included, is reported as not
@@ -2343,86 +789,6 @@ func (UnimplementedHandler) UpdateNetworkInterface(ctx context.Context, req *Upd
 //
 // PATCH /api/v2/private-images/{privateImageId}
 func (UnimplementedHandler) UpdatePrivateImage(ctx context.Context, req *UpdatePrivateImageRequestBody, params UpdatePrivateImageParams) (r *PrivateImageResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdatePrivateLinkEndpoint implements update-private-link-endpoint operation.
-//
-// Changes descriptive fields (`name` and `description`) only. Refused while managed by another
-// platform service (`PRIVATE_LINK_ENDPOINT_LEASED`).
-//
-// PATCH /api/v2/private-link-endpoints/{endpointId}
-func (UnimplementedHandler) UpdatePrivateLinkEndpoint(ctx context.Context, req *UpdatePrivateLinkEndpointRequestBody, params UpdatePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateSecurityGroup implements update-security-group operation.
-//
-// Changes the name or description. Rules are resources of their own, created and deleted under
-// `/security-group-rules`.
-//
-// PATCH /api/v2/security-groups/{securityGroupId}
-func (UnimplementedHandler) UpdateSecurityGroup(ctx context.Context, req *UpdateSecurityGroupRequestBody, params UpdateSecurityGroupParams) (r *SecurityGroup, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVirtualIP implements update-virtual-ip operation.
-//
-// Changes the display name. It is not an operation and is accepted at any time unless managed by
-// another platform service (409 `VIRTUAL_IP_LEASED`).
-//
-// PATCH /api/v2/virtual-ips/{virtualIpId}
-func (UnimplementedHandler) UpdateVirtualIP(ctx context.Context, req *UpdateVirtualIpRequestBody, params UpdateVirtualIPParams) (r *VirtualIp, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVirtualPrivateCloud implements update-virtual-private-cloud operation.
-//
-// Only the name can change. The CIDR is fixed for the network's life, because every subnet and address
-// inside it was allocated from it.
-//
-// PATCH /api/v2/virtual-private-clouds/{virtualPrivateCloudId}
-func (UnimplementedHandler) UpdateVirtualPrivateCloud(ctx context.Context, req *UpdateVirtualPrivateCloudRequestBody, params UpdateVirtualPrivateCloudParams) (r *VirtualPrivateCloud, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVirtualPrivateCloudSubnet implements update-virtual-private-cloud-subnet operation.
-//
-// Only the name can change. The CIDR is fixed for the subnet's life, because addresses already handed
-// out inside it would fall outside a changed range.
-//
-// PATCH /api/v2/virtual-private-clouds/{virtualPrivateCloudId}/subnets/{subnetId}
-func (UnimplementedHandler) UpdateVirtualPrivateCloudSubnet(ctx context.Context, req *UpdateVirtualPrivateCloudSubnetRequestBody, params UpdateVirtualPrivateCloudSubnetParams) (r *VirtualPrivateCloudSubnet, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVolume implements update-volume operation.
-//
-// Changes the name. It is not an operation and is accepted at any time unless managed by another
-// platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another
-// type is `:retype`.
-//
-// PATCH /api/v2/volumes/{volumeId}
-func (UnimplementedHandler) UpdateVolume(ctx context.Context, req *UpdateVolumeRequestBody, params UpdateVolumeParams) (r *VolumeResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVolumeBackup implements update-volume-backup operation.
-//
-// Changes the name only. A backup's source volume and capacity cannot be changed.
-//
-// PATCH /api/v2/volume-backups/{volumeBackupId}
-func (UnimplementedHandler) UpdateVolumeBackup(ctx context.Context, req *UpdateVolumeBackupRequestBody, params UpdateVolumeBackupParams) (r *VolumeBackupResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdateVolumeSnapshot implements update-volume-snapshot operation.
-//
-// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409
-// `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
-//
-// PATCH /api/v2/volume-snapshots/{volumeSnapshotId}
-func (UnimplementedHandler) UpdateVolumeSnapshot(ctx context.Context, req *UpdateVolumeSnapshotRequestBody, params UpdateVolumeSnapshotParams) (r *VolumeSnapshotResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

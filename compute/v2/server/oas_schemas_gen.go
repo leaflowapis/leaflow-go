@@ -14,280 +14,20 @@ func (s *ErrorStatusCode) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// The active attack or blackhole mitigation currently affecting this elastic IP.
-// Ref: #/components/schemas/ActiveAttackSummary
-type ActiveAttackSummary struct {
-	IncidentID       AttackIncidentId       `json:"incident_id"`
-	MitigationAction AttackMitigationAction `json:"mitigation_action"`
-	StartedAt        time.Time              `json:"started_at"`
-	BlackholedAt     NilDateTime            `json:"blackholed_at"`
-	ExpectedEndAt    NilDateTime            `json:"expected_end_at"`
-	PeakAttackBps    NilInt64               `json:"peak_attack_bps"`
-	PeakAttackPps    NilInt64               `json:"peak_attack_pps"`
+// Attaches an existing Fabric port to the instance.
+// Ref: #/components/schemas/AttachPortRequestBody
+type AttachPortRequestBody struct {
+	PortID PortId `json:"port_id"`
 }
 
-// GetIncidentID returns the value of IncidentID.
-func (s *ActiveAttackSummary) GetIncidentID() AttackIncidentId {
-	return s.IncidentID
+// GetPortID returns the value of PortID.
+func (s *AttachPortRequestBody) GetPortID() PortId {
+	return s.PortID
 }
 
-// GetMitigationAction returns the value of MitigationAction.
-func (s *ActiveAttackSummary) GetMitigationAction() AttackMitigationAction {
-	return s.MitigationAction
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *ActiveAttackSummary) GetStartedAt() time.Time {
-	return s.StartedAt
-}
-
-// GetBlackholedAt returns the value of BlackholedAt.
-func (s *ActiveAttackSummary) GetBlackholedAt() NilDateTime {
-	return s.BlackholedAt
-}
-
-// GetExpectedEndAt returns the value of ExpectedEndAt.
-func (s *ActiveAttackSummary) GetExpectedEndAt() NilDateTime {
-	return s.ExpectedEndAt
-}
-
-// GetPeakAttackBps returns the value of PeakAttackBps.
-func (s *ActiveAttackSummary) GetPeakAttackBps() NilInt64 {
-	return s.PeakAttackBps
-}
-
-// GetPeakAttackPps returns the value of PeakAttackPps.
-func (s *ActiveAttackSummary) GetPeakAttackPps() NilInt64 {
-	return s.PeakAttackPps
-}
-
-// SetIncidentID sets the value of IncidentID.
-func (s *ActiveAttackSummary) SetIncidentID(val AttackIncidentId) {
-	s.IncidentID = val
-}
-
-// SetMitigationAction sets the value of MitigationAction.
-func (s *ActiveAttackSummary) SetMitigationAction(val AttackMitigationAction) {
-	s.MitigationAction = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *ActiveAttackSummary) SetStartedAt(val time.Time) {
-	s.StartedAt = val
-}
-
-// SetBlackholedAt sets the value of BlackholedAt.
-func (s *ActiveAttackSummary) SetBlackholedAt(val NilDateTime) {
-	s.BlackholedAt = val
-}
-
-// SetExpectedEndAt sets the value of ExpectedEndAt.
-func (s *ActiveAttackSummary) SetExpectedEndAt(val NilDateTime) {
-	s.ExpectedEndAt = val
-}
-
-// SetPeakAttackBps sets the value of PeakAttackBps.
-func (s *ActiveAttackSummary) SetPeakAttackBps(val NilInt64) {
-	s.PeakAttackBps = val
-}
-
-// SetPeakAttackPps sets the value of PeakAttackPps.
-func (s *ActiveAttackSummary) SetPeakAttackPps(val NilInt64) {
-	s.PeakAttackPps = val
-}
-
-// The target an elastic IP points at. Exactly one of the three forms.
-// Ref: #/components/schemas/AssociateElasticIpRequestBody
-// AssociateElasticIpRequestBody represents sum type.
-type AssociateElasticIpRequestBody struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                                     AssociateElasticIpRequestBodyType
-	InstanceAssociationTarget                InstanceAssociationTarget
-	NetworkInterfaceAddressAssociationTarget NetworkInterfaceAddressAssociationTarget
-	LoadBalancerAssociationTarget            LoadBalancerAssociationTarget
-}
-
-// AssociateElasticIpRequestBodyType is oneOf type of AssociateElasticIpRequestBody.
-type AssociateElasticIpRequestBodyType string
-
-// Possible values for AssociateElasticIpRequestBodyType.
-const (
-	InstanceAssociationTargetAssociateElasticIpRequestBody                AssociateElasticIpRequestBodyType = "InstanceAssociationTarget"
-	NetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody AssociateElasticIpRequestBodyType = "NetworkInterfaceAddressAssociationTarget"
-	LoadBalancerAssociationTargetAssociateElasticIpRequestBody            AssociateElasticIpRequestBodyType = "LoadBalancerAssociationTarget"
-)
-
-// IsInstanceAssociationTarget reports whether AssociateElasticIpRequestBody is InstanceAssociationTarget.
-func (s AssociateElasticIpRequestBody) IsInstanceAssociationTarget() bool {
-	return s.Type == InstanceAssociationTargetAssociateElasticIpRequestBody
-}
-
-// IsNetworkInterfaceAddressAssociationTarget reports whether AssociateElasticIpRequestBody is NetworkInterfaceAddressAssociationTarget.
-func (s AssociateElasticIpRequestBody) IsNetworkInterfaceAddressAssociationTarget() bool {
-	return s.Type == NetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody
-}
-
-// IsLoadBalancerAssociationTarget reports whether AssociateElasticIpRequestBody is LoadBalancerAssociationTarget.
-func (s AssociateElasticIpRequestBody) IsLoadBalancerAssociationTarget() bool {
-	return s.Type == LoadBalancerAssociationTargetAssociateElasticIpRequestBody
-}
-
-// SetInstanceAssociationTarget sets AssociateElasticIpRequestBody to InstanceAssociationTarget.
-func (s *AssociateElasticIpRequestBody) SetInstanceAssociationTarget(v InstanceAssociationTarget) {
-	s.Type = InstanceAssociationTargetAssociateElasticIpRequestBody
-	s.InstanceAssociationTarget = v
-}
-
-// GetInstanceAssociationTarget returns InstanceAssociationTarget and true boolean if AssociateElasticIpRequestBody is InstanceAssociationTarget.
-func (s AssociateElasticIpRequestBody) GetInstanceAssociationTarget() (v InstanceAssociationTarget, ok bool) {
-	if !s.IsInstanceAssociationTarget() {
-		return v, false
-	}
-	return s.InstanceAssociationTarget, true
-}
-
-// NewInstanceAssociationTargetAssociateElasticIpRequestBody returns new AssociateElasticIpRequestBody from InstanceAssociationTarget.
-func NewInstanceAssociationTargetAssociateElasticIpRequestBody(v InstanceAssociationTarget) AssociateElasticIpRequestBody {
-	var s AssociateElasticIpRequestBody
-	s.SetInstanceAssociationTarget(v)
-	return s
-}
-
-// SetNetworkInterfaceAddressAssociationTarget sets AssociateElasticIpRequestBody to NetworkInterfaceAddressAssociationTarget.
-func (s *AssociateElasticIpRequestBody) SetNetworkInterfaceAddressAssociationTarget(v NetworkInterfaceAddressAssociationTarget) {
-	s.Type = NetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody
-	s.NetworkInterfaceAddressAssociationTarget = v
-}
-
-// GetNetworkInterfaceAddressAssociationTarget returns NetworkInterfaceAddressAssociationTarget and true boolean if AssociateElasticIpRequestBody is NetworkInterfaceAddressAssociationTarget.
-func (s AssociateElasticIpRequestBody) GetNetworkInterfaceAddressAssociationTarget() (v NetworkInterfaceAddressAssociationTarget, ok bool) {
-	if !s.IsNetworkInterfaceAddressAssociationTarget() {
-		return v, false
-	}
-	return s.NetworkInterfaceAddressAssociationTarget, true
-}
-
-// NewNetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody returns new AssociateElasticIpRequestBody from NetworkInterfaceAddressAssociationTarget.
-func NewNetworkInterfaceAddressAssociationTargetAssociateElasticIpRequestBody(v NetworkInterfaceAddressAssociationTarget) AssociateElasticIpRequestBody {
-	var s AssociateElasticIpRequestBody
-	s.SetNetworkInterfaceAddressAssociationTarget(v)
-	return s
-}
-
-// SetLoadBalancerAssociationTarget sets AssociateElasticIpRequestBody to LoadBalancerAssociationTarget.
-func (s *AssociateElasticIpRequestBody) SetLoadBalancerAssociationTarget(v LoadBalancerAssociationTarget) {
-	s.Type = LoadBalancerAssociationTargetAssociateElasticIpRequestBody
-	s.LoadBalancerAssociationTarget = v
-}
-
-// GetLoadBalancerAssociationTarget returns LoadBalancerAssociationTarget and true boolean if AssociateElasticIpRequestBody is LoadBalancerAssociationTarget.
-func (s AssociateElasticIpRequestBody) GetLoadBalancerAssociationTarget() (v LoadBalancerAssociationTarget, ok bool) {
-	if !s.IsLoadBalancerAssociationTarget() {
-		return v, false
-	}
-	return s.LoadBalancerAssociationTarget, true
-}
-
-// NewLoadBalancerAssociationTargetAssociateElasticIpRequestBody returns new AssociateElasticIpRequestBody from LoadBalancerAssociationTarget.
-func NewLoadBalancerAssociationTargetAssociateElasticIpRequestBody(v LoadBalancerAssociationTarget) AssociateElasticIpRequestBody {
-	var s AssociateElasticIpRequestBody
-	s.SetLoadBalancerAssociationTarget(v)
-	return s
-}
-
-// Ref: #/components/schemas/AssociateIpv6CidrBlockRequestBody
-type AssociateIpv6CidrBlockRequestBody struct {
-	// An internet line of the virtual private cloud's region whose `ipv6_billing` is not null.
-	LineID InternetLineId `json:"line_id"`
-	// The selected pay-as-you-go Billing price of the line's `ipv6_billing` Plan.
-	Billing BillingChoice `json:"billing"`
-}
-
-// GetLineID returns the value of LineID.
-func (s *AssociateIpv6CidrBlockRequestBody) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetBilling returns the value of Billing.
-func (s *AssociateIpv6CidrBlockRequestBody) GetBilling() BillingChoice {
-	return s.Billing
-}
-
-// SetLineID sets the value of LineID.
-func (s *AssociateIpv6CidrBlockRequestBody) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetBilling sets the value of Billing.
-func (s *AssociateIpv6CidrBlockRequestBody) SetBilling(val BillingChoice) {
-	s.Billing = val
-}
-
-// The virtual private cloud with the new block, and the Checkout Session that buys it.
-// Ref: #/components/schemas/AssociateIpv6CidrBlockResponseBody
-type AssociateIpv6CidrBlockResponseBody struct {
-	VirtualPrivateCloud VirtualPrivateCloud                `json:"virtual_private_cloud"`
-	Ipv6CidrBlockID     VirtualPrivateCloudIpv6CidrBlockId `json:"ipv6_cidr_block_id"`
-	// The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetVirtualPrivateCloud returns the value of VirtualPrivateCloud.
-func (s *AssociateIpv6CidrBlockResponseBody) GetVirtualPrivateCloud() VirtualPrivateCloud {
-	return s.VirtualPrivateCloud
-}
-
-// GetIpv6CidrBlockID returns the value of Ipv6CidrBlockID.
-func (s *AssociateIpv6CidrBlockResponseBody) GetIpv6CidrBlockID() VirtualPrivateCloudIpv6CidrBlockId {
-	return s.Ipv6CidrBlockID
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *AssociateIpv6CidrBlockResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *AssociateIpv6CidrBlockResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetVirtualPrivateCloud sets the value of VirtualPrivateCloud.
-func (s *AssociateIpv6CidrBlockResponseBody) SetVirtualPrivateCloud(val VirtualPrivateCloud) {
-	s.VirtualPrivateCloud = val
-}
-
-// SetIpv6CidrBlockID sets the value of Ipv6CidrBlockID.
-func (s *AssociateIpv6CidrBlockResponseBody) SetIpv6CidrBlockID(val VirtualPrivateCloudIpv6CidrBlockId) {
-	s.Ipv6CidrBlockID = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *AssociateIpv6CidrBlockResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *AssociateIpv6CidrBlockResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// Ref: #/components/schemas/AttachNetworkInterfaceRequestBody
-type AttachNetworkInterfaceRequestBody struct {
-	NetworkInterfaceID NetworkInterfaceId `json:"network_interface_id"`
-}
-
-// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
-func (s *AttachNetworkInterfaceRequestBody) GetNetworkInterfaceID() NetworkInterfaceId {
-	return s.NetworkInterfaceID
-}
-
-// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
-func (s *AttachNetworkInterfaceRequestBody) SetNetworkInterfaceID(val NetworkInterfaceId) {
-	s.NetworkInterfaceID = val
+// SetPortID sets the value of PortID.
+func (s *AttachPortRequestBody) SetPortID(val PortId) {
+	s.PortID = val
 }
 
 // Attaches an existing volume to the instance. Attached volumes default to
@@ -308,555 +48,7 @@ func (s *AttachVolumeRequestBody) SetVolumeID(val VolumeId) {
 	s.VolumeID = val
 }
 
-// Ref: #/components/schemas/AttackDirection
-type AttackDirection string
-
-const (
-	AttackDirectionInbound  AttackDirection = "inbound"
-	AttackDirectionOutbound AttackDirection = "outbound"
-)
-
-// AllValues returns all AttackDirection values.
-func (AttackDirection) AllValues() []AttackDirection {
-	return []AttackDirection{
-		AttackDirectionInbound,
-		AttackDirectionOutbound,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AttackDirection) MarshalText() ([]byte, error) {
-	switch s {
-	case AttackDirectionInbound:
-		return []byte(s), nil
-	case AttackDirectionOutbound:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttackDirection) UnmarshalText(data []byte) error {
-	switch AttackDirection(data) {
-	case AttackDirectionInbound:
-		*s = AttackDirectionInbound
-		return nil
-	case AttackDirectionOutbound:
-		*s = AttackDirectionOutbound
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// One DDoS attack or blackhole incident recorded for an address held by this project.
-// Ref: #/components/schemas/AttackIncident
-type AttackIncident struct {
-	ID                    AttackIncidentId         `json:"id"`
-	RegionID              RegionId                 `json:"region_id"`
-	ElasticIPID           NilElasticIpId           `json:"elastic_ip_id"`
-	VirtualPrivateCloudID NilVirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	// Target IP address or CIDR.
-	TargetAddress    string                     `json:"target_address"`
-	Direction        AttackDirection            `json:"direction"`
-	Status           AttackIncidentStatus       `json:"status"`
-	MitigationAction AttackMitigationAction     `json:"mitigation_action"`
-	EndSource        NilAttackIncidentEndSource `json:"end_source"`
-	StartedAt        time.Time                  `json:"started_at"`
-	LastEventAt      time.Time                  `json:"last_event_at"`
-	BlackholedAt     NilDateTime                `json:"blackholed_at"`
-	ExpectedEndAt    NilDateTime                `json:"expected_end_at"`
-	EndedAt          NilDateTime                `json:"ended_at"`
-	PeakAttackBps    NilInt64                   `json:"peak_attack_bps"`
-	PeakAttackPps    NilInt64                   `json:"peak_attack_pps"`
-	ThresholdBps     NilInt64                   `json:"threshold_bps"`
-	ThresholdPps     NilInt64                   `json:"threshold_pps"`
-	AttackTypes      []string                   `json:"attack_types"`
-	TargetPorts      []int64                    `json:"target_ports"`
-	CreatedAt        time.Time                  `json:"created_at"`
-	UpdatedAt        time.Time                  `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *AttackIncident) GetID() AttackIncidentId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *AttackIncident) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *AttackIncident) GetElasticIPID() NilElasticIpId {
-	return s.ElasticIPID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *AttackIncident) GetVirtualPrivateCloudID() NilVirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetTargetAddress returns the value of TargetAddress.
-func (s *AttackIncident) GetTargetAddress() string {
-	return s.TargetAddress
-}
-
-// GetDirection returns the value of Direction.
-func (s *AttackIncident) GetDirection() AttackDirection {
-	return s.Direction
-}
-
-// GetStatus returns the value of Status.
-func (s *AttackIncident) GetStatus() AttackIncidentStatus {
-	return s.Status
-}
-
-// GetMitigationAction returns the value of MitigationAction.
-func (s *AttackIncident) GetMitigationAction() AttackMitigationAction {
-	return s.MitigationAction
-}
-
-// GetEndSource returns the value of EndSource.
-func (s *AttackIncident) GetEndSource() NilAttackIncidentEndSource {
-	return s.EndSource
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *AttackIncident) GetStartedAt() time.Time {
-	return s.StartedAt
-}
-
-// GetLastEventAt returns the value of LastEventAt.
-func (s *AttackIncident) GetLastEventAt() time.Time {
-	return s.LastEventAt
-}
-
-// GetBlackholedAt returns the value of BlackholedAt.
-func (s *AttackIncident) GetBlackholedAt() NilDateTime {
-	return s.BlackholedAt
-}
-
-// GetExpectedEndAt returns the value of ExpectedEndAt.
-func (s *AttackIncident) GetExpectedEndAt() NilDateTime {
-	return s.ExpectedEndAt
-}
-
-// GetEndedAt returns the value of EndedAt.
-func (s *AttackIncident) GetEndedAt() NilDateTime {
-	return s.EndedAt
-}
-
-// GetPeakAttackBps returns the value of PeakAttackBps.
-func (s *AttackIncident) GetPeakAttackBps() NilInt64 {
-	return s.PeakAttackBps
-}
-
-// GetPeakAttackPps returns the value of PeakAttackPps.
-func (s *AttackIncident) GetPeakAttackPps() NilInt64 {
-	return s.PeakAttackPps
-}
-
-// GetThresholdBps returns the value of ThresholdBps.
-func (s *AttackIncident) GetThresholdBps() NilInt64 {
-	return s.ThresholdBps
-}
-
-// GetThresholdPps returns the value of ThresholdPps.
-func (s *AttackIncident) GetThresholdPps() NilInt64 {
-	return s.ThresholdPps
-}
-
-// GetAttackTypes returns the value of AttackTypes.
-func (s *AttackIncident) GetAttackTypes() []string {
-	return s.AttackTypes
-}
-
-// GetTargetPorts returns the value of TargetPorts.
-func (s *AttackIncident) GetTargetPorts() []int64 {
-	return s.TargetPorts
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *AttackIncident) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *AttackIncident) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *AttackIncident) SetID(val AttackIncidentId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *AttackIncident) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *AttackIncident) SetElasticIPID(val NilElasticIpId) {
-	s.ElasticIPID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *AttackIncident) SetVirtualPrivateCloudID(val NilVirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetTargetAddress sets the value of TargetAddress.
-func (s *AttackIncident) SetTargetAddress(val string) {
-	s.TargetAddress = val
-}
-
-// SetDirection sets the value of Direction.
-func (s *AttackIncident) SetDirection(val AttackDirection) {
-	s.Direction = val
-}
-
-// SetStatus sets the value of Status.
-func (s *AttackIncident) SetStatus(val AttackIncidentStatus) {
-	s.Status = val
-}
-
-// SetMitigationAction sets the value of MitigationAction.
-func (s *AttackIncident) SetMitigationAction(val AttackMitigationAction) {
-	s.MitigationAction = val
-}
-
-// SetEndSource sets the value of EndSource.
-func (s *AttackIncident) SetEndSource(val NilAttackIncidentEndSource) {
-	s.EndSource = val
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *AttackIncident) SetStartedAt(val time.Time) {
-	s.StartedAt = val
-}
-
-// SetLastEventAt sets the value of LastEventAt.
-func (s *AttackIncident) SetLastEventAt(val time.Time) {
-	s.LastEventAt = val
-}
-
-// SetBlackholedAt sets the value of BlackholedAt.
-func (s *AttackIncident) SetBlackholedAt(val NilDateTime) {
-	s.BlackholedAt = val
-}
-
-// SetExpectedEndAt sets the value of ExpectedEndAt.
-func (s *AttackIncident) SetExpectedEndAt(val NilDateTime) {
-	s.ExpectedEndAt = val
-}
-
-// SetEndedAt sets the value of EndedAt.
-func (s *AttackIncident) SetEndedAt(val NilDateTime) {
-	s.EndedAt = val
-}
-
-// SetPeakAttackBps sets the value of PeakAttackBps.
-func (s *AttackIncident) SetPeakAttackBps(val NilInt64) {
-	s.PeakAttackBps = val
-}
-
-// SetPeakAttackPps sets the value of PeakAttackPps.
-func (s *AttackIncident) SetPeakAttackPps(val NilInt64) {
-	s.PeakAttackPps = val
-}
-
-// SetThresholdBps sets the value of ThresholdBps.
-func (s *AttackIncident) SetThresholdBps(val NilInt64) {
-	s.ThresholdBps = val
-}
-
-// SetThresholdPps sets the value of ThresholdPps.
-func (s *AttackIncident) SetThresholdPps(val NilInt64) {
-	s.ThresholdPps = val
-}
-
-// SetAttackTypes sets the value of AttackTypes.
-func (s *AttackIncident) SetAttackTypes(val []string) {
-	s.AttackTypes = val
-}
-
-// SetTargetPorts sets the value of TargetPorts.
-func (s *AttackIncident) SetTargetPorts(val []int64) {
-	s.TargetPorts = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *AttackIncident) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *AttackIncident) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type AttackIncidentEndSource string
-
-const (
-	AttackIncidentEndSourceReported    AttackIncidentEndSource = "reported"
-	AttackIncidentEndSourceAutoExpired AttackIncidentEndSource = "auto_expired"
-	AttackIncidentEndSourceTimedOut    AttackIncidentEndSource = "timed_out"
-	AttackIncidentEndSourceOperator    AttackIncidentEndSource = "operator"
-)
-
-// AllValues returns all AttackIncidentEndSource values.
-func (AttackIncidentEndSource) AllValues() []AttackIncidentEndSource {
-	return []AttackIncidentEndSource{
-		AttackIncidentEndSourceReported,
-		AttackIncidentEndSourceAutoExpired,
-		AttackIncidentEndSourceTimedOut,
-		AttackIncidentEndSourceOperator,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AttackIncidentEndSource) MarshalText() ([]byte, error) {
-	switch s {
-	case AttackIncidentEndSourceReported:
-		return []byte(s), nil
-	case AttackIncidentEndSourceAutoExpired:
-		return []byte(s), nil
-	case AttackIncidentEndSourceTimedOut:
-		return []byte(s), nil
-	case AttackIncidentEndSourceOperator:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttackIncidentEndSource) UnmarshalText(data []byte) error {
-	switch AttackIncidentEndSource(data) {
-	case AttackIncidentEndSourceReported:
-		*s = AttackIncidentEndSourceReported
-		return nil
-	case AttackIncidentEndSourceAutoExpired:
-		*s = AttackIncidentEndSourceAutoExpired
-		return nil
-	case AttackIncidentEndSourceTimedOut:
-		*s = AttackIncidentEndSourceTimedOut
-		return nil
-	case AttackIncidentEndSourceOperator:
-		*s = AttackIncidentEndSourceOperator
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type AttackIncidentId string
-
-// Ref: #/components/schemas/AttackIncidentListResponseBody
-type AttackIncidentListResponseBody struct {
-	Items      []AttackIncident `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *AttackIncidentListResponseBody) GetItems() []AttackIncident {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *AttackIncidentListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *AttackIncidentListResponseBody) SetItems(val []AttackIncident) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *AttackIncidentListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/AttackIncidentStatus
-type AttackIncidentStatus string
-
-const (
-	AttackIncidentStatusActive AttackIncidentStatus = "active"
-	AttackIncidentStatusEnded  AttackIncidentStatus = "ended"
-)
-
-// AllValues returns all AttackIncidentStatus values.
-func (AttackIncidentStatus) AllValues() []AttackIncidentStatus {
-	return []AttackIncidentStatus{
-		AttackIncidentStatusActive,
-		AttackIncidentStatusEnded,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AttackIncidentStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case AttackIncidentStatusActive:
-		return []byte(s), nil
-	case AttackIncidentStatusEnded:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttackIncidentStatus) UnmarshalText(data []byte) error {
-	switch AttackIncidentStatus(data) {
-	case AttackIncidentStatusActive:
-		*s = AttackIncidentStatusActive
-		return nil
-	case AttackIncidentStatusEnded:
-		*s = AttackIncidentStatusEnded
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/AttackMitigationAction
-type AttackMitigationAction string
-
-const (
-	AttackMitigationActionNone      AttackMitigationAction = "none"
-	AttackMitigationActionScrubbing AttackMitigationAction = "scrubbing"
-	AttackMitigationActionRateLimit AttackMitigationAction = "rate_limit"
-	AttackMitigationActionBlackhole AttackMitigationAction = "blackhole"
-)
-
-// AllValues returns all AttackMitigationAction values.
-func (AttackMitigationAction) AllValues() []AttackMitigationAction {
-	return []AttackMitigationAction{
-		AttackMitigationActionNone,
-		AttackMitigationActionScrubbing,
-		AttackMitigationActionRateLimit,
-		AttackMitigationActionBlackhole,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AttackMitigationAction) MarshalText() ([]byte, error) {
-	switch s {
-	case AttackMitigationActionNone:
-		return []byte(s), nil
-	case AttackMitigationActionScrubbing:
-		return []byte(s), nil
-	case AttackMitigationActionRateLimit:
-		return []byte(s), nil
-	case AttackMitigationActionBlackhole:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttackMitigationAction) UnmarshalText(data []byte) error {
-	switch AttackMitigationAction(data) {
-	case AttackMitigationActionNone:
-		*s = AttackMitigationActionNone
-		return nil
-	case AttackMitigationActionScrubbing:
-		*s = AttackMitigationActionScrubbing
-		return nil
-	case AttackMitigationActionRateLimit:
-		*s = AttackMitigationActionRateLimit
-		return nil
-	case AttackMitigationActionBlackhole:
-		*s = AttackMitigationActionBlackhole
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 type AvailabilityZoneId string
-
-// Ref: #/components/schemas/AvailabilityZoneListResponseBody
-type AvailabilityZoneListResponseBody struct {
-	Items      []AvailabilityZoneResource `json:"items"`
-	Pagination OffsetPagination           `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *AvailabilityZoneListResponseBody) GetItems() []AvailabilityZoneResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *AvailabilityZoneListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *AvailabilityZoneListResponseBody) SetItems(val []AvailabilityZoneResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *AvailabilityZoneListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/AvailabilityZoneResource
-type AvailabilityZoneResource struct {
-	// Display name for this zone, shown to tenants (Hong Kong A). The stable handle is code.
-	Name string `json:"name"`
-	// The zone's code within its region (hk-1-a). Stable and human-written; addressing is by id.
-	Code string             `json:"code"`
-	ID   AvailabilityZoneId `json:"id"`
-	// The region this zone belongs to; the value `region_id` filters the listing by.
-	RegionID RegionId `json:"region_id"`
-}
-
-// GetName returns the value of Name.
-func (s *AvailabilityZoneResource) GetName() string {
-	return s.Name
-}
-
-// GetCode returns the value of Code.
-func (s *AvailabilityZoneResource) GetCode() string {
-	return s.Code
-}
-
-// GetID returns the value of ID.
-func (s *AvailabilityZoneResource) GetID() AvailabilityZoneId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *AvailabilityZoneResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// SetName sets the value of Name.
-func (s *AvailabilityZoneResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetCode sets the value of Code.
-func (s *AvailabilityZoneResource) SetCode(val string) {
-	s.Code = val
-}
-
-// SetID sets the value of ID.
-func (s *AvailabilityZoneResource) SetID(val AvailabilityZoneId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *AvailabilityZoneResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
 
 // The Billing price selected for this component's plan. Billing validates the price, currency,
 // availability, cancellation terms and subscription period. Each newly purchased component selects its
@@ -951,7 +143,7 @@ func (s *BillingComponentDimensions) init() BillingComponentDimensions {
 }
 
 // `one` is 1 for each item bought; `size_gib` is the volume's size in GiB; `bandwidth_mbps` is the
-// elastic IP's bandwidth in Mbps.
+// floating IP's bandwidth in Mbps.
 // Ref: #/components/schemas/BillingLineQuantity
 type BillingLineQuantity string
 
@@ -1141,33 +333,6 @@ func (s *BillingQuantity) SetMetered(val OptBillingLineQuantity) {
 	s.Metered = val
 }
 
-// Ref: #/components/schemas/BindVirtualIpRequestBody
-type BindVirtualIpRequestBody struct {
-	NetworkInterfaceID NetworkInterfaceId `json:"network_interface_id"`
-	// Optional optimistic concurrency check against the current `generation`.
-	ExpectedGeneration OptInt64 `json:"expected_generation"`
-}
-
-// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
-func (s *BindVirtualIpRequestBody) GetNetworkInterfaceID() NetworkInterfaceId {
-	return s.NetworkInterfaceID
-}
-
-// GetExpectedGeneration returns the value of ExpectedGeneration.
-func (s *BindVirtualIpRequestBody) GetExpectedGeneration() OptInt64 {
-	return s.ExpectedGeneration
-}
-
-// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
-func (s *BindVirtualIpRequestBody) SetNetworkInterfaceID(val NetworkInterfaceId) {
-	s.NetworkInterfaceID = val
-}
-
-// SetExpectedGeneration sets the value of ExpectedGeneration.
-func (s *BindVirtualIpRequestBody) SetExpectedGeneration(val OptInt64) {
-	s.ExpectedGeneration = val
-}
-
 // Create a boot volume from an image, or use a prepared volume already held by this project. Using an
 // existing volume does not buy it again and always keeps it when the instance is released.
 // Ref: #/components/schemas/BootVolume
@@ -1236,108 +401,6 @@ func NewExistingBootVolumeBootVolume(v ExistingBootVolume) BootVolume {
 	return s
 }
 
-// Ref: #/components/schemas/ChangeElasticIpBandwidthRequestBody
-type ChangeElasticIpBandwidthRequestBody struct {
-	// The new ceiling on the traffic the address sends, in Mbit/s.
-	BandwidthMbps int64 `json:"bandwidth_mbps"`
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *ChangeElasticIpBandwidthRequestBody) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *ChangeElasticIpBandwidthRequestBody) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// Ref: #/components/schemas/ChangeElasticIpChargeTypeRequestBody
-type ChangeElasticIpChargeTypeRequestBody struct {
-	InternetChargeType InternetChargeType `json:"internet_charge_type"`
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *ChangeElasticIpChargeTypeRequestBody) GetInternetChargeType() InternetChargeType {
-	return s.InternetChargeType
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *ChangeElasticIpChargeTypeRequestBody) SetInternetChargeType(val InternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// Ref: #/components/schemas/ChangeNatGatewayBandwidthRequestBody
-type ChangeNatGatewayBandwidthRequestBody struct {
-	// New outbound bandwidth ceiling in Mbit/s.
-	BandwidthMbps int64 `json:"bandwidth_mbps"`
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *ChangeNatGatewayBandwidthRequestBody) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *ChangeNatGatewayBandwidthRequestBody) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// Ref: #/components/schemas/ChangeNatGatewayChargeTypeRequestBody
-type ChangeNatGatewayChargeTypeRequestBody struct {
-	InternetChargeType InternetChargeType `json:"internet_charge_type"`
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *ChangeNatGatewayChargeTypeRequestBody) GetInternetChargeType() InternetChargeType {
-	return s.InternetChargeType
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *ChangeNatGatewayChargeTypeRequestBody) SetInternetChargeType(val InternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// Data-plane settings to update on a listener; at least one field must be provided.
-// Ref: #/components/schemas/ConfigureLoadBalancerListenerRequestBody
-type ConfigureLoadBalancerListenerRequestBody struct {
-	// Replaces the source CIDR allowlist; pass an empty array to allow all sources.
-	AllowedCidrs []string `json:"allowed_cidrs"`
-	// Replaces the health check; pass null to disable health checking.
-	HealthCheck  OptNilLoadBalancerHealthCheck `json:"health_check"`
-	AdminStateUp OptBool                       `json:"admin_state_up"`
-}
-
-// GetAllowedCidrs returns the value of AllowedCidrs.
-func (s *ConfigureLoadBalancerListenerRequestBody) GetAllowedCidrs() []string {
-	return s.AllowedCidrs
-}
-
-// GetHealthCheck returns the value of HealthCheck.
-func (s *ConfigureLoadBalancerListenerRequestBody) GetHealthCheck() OptNilLoadBalancerHealthCheck {
-	return s.HealthCheck
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *ConfigureLoadBalancerListenerRequestBody) GetAdminStateUp() OptBool {
-	return s.AdminStateUp
-}
-
-// SetAllowedCidrs sets the value of AllowedCidrs.
-func (s *ConfigureLoadBalancerListenerRequestBody) SetAllowedCidrs(val []string) {
-	s.AllowedCidrs = val
-}
-
-// SetHealthCheck sets the value of HealthCheck.
-func (s *ConfigureLoadBalancerListenerRequestBody) SetHealthCheck(val OptNilLoadBalancerHealthCheck) {
-	s.HealthCheck = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *ConfigureLoadBalancerListenerRequestBody) SetAdminStateUp(val OptBool) {
-	s.AdminStateUp = val
-}
-
 // Ref: #/components/schemas/ConsoleOutputResponseBody
 type ConsoleOutputResponseBody struct {
 	// The console output as raw text, in the order the instance wrote it.
@@ -1370,226 +433,6 @@ func (s *ConsoleResponseBody) SetConsoleURL(val string) {
 	s.ConsoleURL = val
 }
 
-// Specification for one TCP/UDP port forwarding rule. Supply exactly one of `instance_id` or
-// `network_interface_address_id`.
-// Ref: #/components/schemas/CreateElasticIpPortForwardingRequestBody
-type CreateElasticIpPortForwardingRequestBody struct {
-	Protocol        ElasticIpPortForwardingProtocol `json:"protocol"`
-	ExternalPortMin int64                           `json:"external_port_min"`
-	// Inclusive end of the external port range. Defaults to `external_port_min` when omitted.
-	ExternalPortMax OptInt64 `json:"external_port_max"`
-	InternalPortMin int64    `json:"internal_port_min"`
-	// Inclusive end of the internal port range. Defaults to `internal_port_min` when omitted. Must have
-	// the same width as the external range.
-	InternalPortMax OptInt64 `json:"internal_port_max"`
-	// Target instance; resolves to the primary private IPv4 address of its primary network interface.
-	// Mutually exclusive with `network_interface_address_id`.
-	InstanceID OptInstanceId `json:"instance_id"`
-	// Target private IPv4 address of a network interface in this project and region. Mutually exclusive
-	// with `instance_id`.
-	NetworkInterfaceAddressID OptNetworkInterfaceAddressId `json:"network_interface_address_id"`
-	Description               OptString                    `json:"description"`
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *CreateElasticIpPortForwardingRequestBody) GetProtocol() ElasticIpPortForwardingProtocol {
-	return s.Protocol
-}
-
-// GetExternalPortMin returns the value of ExternalPortMin.
-func (s *CreateElasticIpPortForwardingRequestBody) GetExternalPortMin() int64 {
-	return s.ExternalPortMin
-}
-
-// GetExternalPortMax returns the value of ExternalPortMax.
-func (s *CreateElasticIpPortForwardingRequestBody) GetExternalPortMax() OptInt64 {
-	return s.ExternalPortMax
-}
-
-// GetInternalPortMin returns the value of InternalPortMin.
-func (s *CreateElasticIpPortForwardingRequestBody) GetInternalPortMin() int64 {
-	return s.InternalPortMin
-}
-
-// GetInternalPortMax returns the value of InternalPortMax.
-func (s *CreateElasticIpPortForwardingRequestBody) GetInternalPortMax() OptInt64 {
-	return s.InternalPortMax
-}
-
-// GetInstanceID returns the value of InstanceID.
-func (s *CreateElasticIpPortForwardingRequestBody) GetInstanceID() OptInstanceId {
-	return s.InstanceID
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *CreateElasticIpPortForwardingRequestBody) GetNetworkInterfaceAddressID() OptNetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateElasticIpPortForwardingRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *CreateElasticIpPortForwardingRequestBody) SetProtocol(val ElasticIpPortForwardingProtocol) {
-	s.Protocol = val
-}
-
-// SetExternalPortMin sets the value of ExternalPortMin.
-func (s *CreateElasticIpPortForwardingRequestBody) SetExternalPortMin(val int64) {
-	s.ExternalPortMin = val
-}
-
-// SetExternalPortMax sets the value of ExternalPortMax.
-func (s *CreateElasticIpPortForwardingRequestBody) SetExternalPortMax(val OptInt64) {
-	s.ExternalPortMax = val
-}
-
-// SetInternalPortMin sets the value of InternalPortMin.
-func (s *CreateElasticIpPortForwardingRequestBody) SetInternalPortMin(val int64) {
-	s.InternalPortMin = val
-}
-
-// SetInternalPortMax sets the value of InternalPortMax.
-func (s *CreateElasticIpPortForwardingRequestBody) SetInternalPortMax(val OptInt64) {
-	s.InternalPortMax = val
-}
-
-// SetInstanceID sets the value of InstanceID.
-func (s *CreateElasticIpPortForwardingRequestBody) SetInstanceID(val OptInstanceId) {
-	s.InstanceID = val
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *CreateElasticIpPortForwardingRequestBody) SetNetworkInterfaceAddressID(val OptNetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateElasticIpPortForwardingRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Ref: #/components/schemas/CreateElasticIpRequestBody
-type CreateElasticIpRequestBody struct {
-	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
-	// The IPv4 address to allocate. Selected by the platform when omitted.
-	Address OptIpv4HostAddress `json:"address"`
-	// The ceiling on the traffic the address sends, in Mbit/s. Any whole number of Mbps within the line's
-	// `min_bandwidth_mbps` and `max_bandwidth_mbps`, otherwise the request is refused with
-	// `INTERNET_LINE_BANDWIDTH_RANGE`. Change it later with `change-elastic-ip-bandwidth`.
-	BandwidthMbps int64          `json:"bandwidth_mbps"`
-	LineID        InternetLineId `json:"line_id"`
-	// The selected Billing price for this component. Required even when joining an existing subscription;
-	// Billing checks compatibility.
-	Billing BillingChoice `json:"billing"`
-	// Buy the elastic IP for this instance of the project; see the operation.
-	InstanceID OptInstanceId `json:"instance_id"`
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *CreateElasticIpRequestBody) GetInternetChargeType() OptInternetChargeType {
-	return s.InternetChargeType
-}
-
-// GetAddress returns the value of Address.
-func (s *CreateElasticIpRequestBody) GetAddress() OptIpv4HostAddress {
-	return s.Address
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *CreateElasticIpRequestBody) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// GetLineID returns the value of LineID.
-func (s *CreateElasticIpRequestBody) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetBilling returns the value of Billing.
-func (s *CreateElasticIpRequestBody) GetBilling() BillingChoice {
-	return s.Billing
-}
-
-// GetInstanceID returns the value of InstanceID.
-func (s *CreateElasticIpRequestBody) GetInstanceID() OptInstanceId {
-	return s.InstanceID
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *CreateElasticIpRequestBody) SetInternetChargeType(val OptInternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// SetAddress sets the value of Address.
-func (s *CreateElasticIpRequestBody) SetAddress(val OptIpv4HostAddress) {
-	s.Address = val
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *CreateElasticIpRequestBody) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// SetLineID sets the value of LineID.
-func (s *CreateElasticIpRequestBody) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetBilling sets the value of Billing.
-func (s *CreateElasticIpRequestBody) SetBilling(val BillingChoice) {
-	s.Billing = val
-}
-
-// SetInstanceID sets the value of InstanceID.
-func (s *CreateElasticIpRequestBody) SetInstanceID(val OptInstanceId) {
-	s.InstanceID = val
-}
-
-// The new elastic IP, `pending` until its order is accepted, and its Checkout Session. `address` is
-// null until the address is allocated.
-// Ref: #/components/schemas/CreateElasticIpResponseBody
-type CreateElasticIpResponseBody struct {
-	ElasticIP ElasticIp `json:"elastic_ip"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetElasticIP returns the value of ElasticIP.
-func (s *CreateElasticIpResponseBody) GetElasticIP() ElasticIp {
-	return s.ElasticIP
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateElasticIpResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *CreateElasticIpResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetElasticIP sets the value of ElasticIP.
-func (s *CreateElasticIpResponseBody) SetElasticIP(val ElasticIp) {
-	s.ElasticIP = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateElasticIpResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *CreateElasticIpResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
 // Every part a launch template can describe may come from `launch_template` instead: a part given here
 // overrides the template's, and `data_volumes`, when given, replaces the template's list. After that
 // the instance type, the boot volume and the network interface are required, each refused with 422
@@ -1608,13 +451,13 @@ type CreateInstanceRequestBody struct {
 	BootVolume OptBootVolume `json:"boot_volume"`
 	// Data volumes created with each instance in its order and attached to it at boot, after the boot
 	// volume in the order given. An instance and its volumes are delivered together or not at all.
-	DataVolumes      []NewDataVolume            `json:"data_volumes"`
-	NetworkInterface OptPrimaryNetworkInterface `json:"network_interface"`
-	// An elastic IP associated with the primary network interface inside the creation: if association
-	// fails, no instance is created. Associating afterwards is still possible (`associate-elastic-ip`),
-	// but then it is two operations and a failure in between leaves an instance you cannot reach. Omitted,
-	// the instance has no public address.
-	ElasticIP OptInstanceElasticIp `json:"elastic_ip"`
+	DataVolumes []NewDataVolume `json:"data_volumes"`
+	Port        OptPrimaryPort  `json:"port"`
+	// A floating IP associated with the primary port inside the creation: if association fails, no
+	// instance is created. Associating afterwards is still possible through Fabric
+	// (`associate-floating-ip`), but then it is two operations and a failure in between leaves an instance
+	// you cannot reach. Omitted, the instance has no public address.
+	FloatingIP OptInstanceFloatingIp `json:"floating_ip"`
 	// The login account's password. Omitted, only SSH keys log in, those the project shares and those of
 	// the caller's account.
 	Password OptPasswordChoice `json:"password"`
@@ -1682,14 +525,14 @@ func (s *CreateInstanceRequestBody) GetDataVolumes() []NewDataVolume {
 	return s.DataVolumes
 }
 
-// GetNetworkInterface returns the value of NetworkInterface.
-func (s *CreateInstanceRequestBody) GetNetworkInterface() OptPrimaryNetworkInterface {
-	return s.NetworkInterface
+// GetPort returns the value of Port.
+func (s *CreateInstanceRequestBody) GetPort() OptPrimaryPort {
+	return s.Port
 }
 
-// GetElasticIP returns the value of ElasticIP.
-func (s *CreateInstanceRequestBody) GetElasticIP() OptInstanceElasticIp {
-	return s.ElasticIP
+// GetFloatingIP returns the value of FloatingIP.
+func (s *CreateInstanceRequestBody) GetFloatingIP() OptInstanceFloatingIp {
+	return s.FloatingIP
 }
 
 // GetPassword returns the value of Password.
@@ -1747,14 +590,14 @@ func (s *CreateInstanceRequestBody) SetDataVolumes(val []NewDataVolume) {
 	s.DataVolumes = val
 }
 
-// SetNetworkInterface sets the value of NetworkInterface.
-func (s *CreateInstanceRequestBody) SetNetworkInterface(val OptPrimaryNetworkInterface) {
-	s.NetworkInterface = val
+// SetPort sets the value of Port.
+func (s *CreateInstanceRequestBody) SetPort(val OptPrimaryPort) {
+	s.Port = val
 }
 
-// SetElasticIP sets the value of ElasticIP.
-func (s *CreateInstanceRequestBody) SetElasticIP(val OptInstanceElasticIp) {
-	s.ElasticIP = val
+// SetFloatingIP sets the value of FloatingIP.
+func (s *CreateInstanceRequestBody) SetFloatingIP(val OptInstanceFloatingIp) {
+	s.FloatingIP = val
 }
 
 // SetPassword sets the value of Password.
@@ -1924,425 +767,6 @@ func (s *CreateLaunchTemplateResponseBody) SetVersion(val LaunchTemplateVersion)
 	s.Version = val
 }
 
-// Ref: #/components/schemas/CreateLoadBalancerListenerRequestBody
-type CreateLoadBalancerListenerRequestBody struct {
-	Name         OptString                `json:"name"`
-	Protocol     LoadBalancerProtocol     `json:"protocol"`
-	ProtocolPort int32                    `json:"protocol_port"`
-	Algorithm    OptLoadBalancerAlgorithm `json:"algorithm"`
-	// Optional source CIDR allowlist (for example `["203.0.113.0/24"]`); omit or pass empty to allow all
-	// sources.
-	AllowedCidrs []string                      `json:"allowed_cidrs"`
-	HealthCheck  OptNilLoadBalancerHealthCheck `json:"health_check"`
-	AdminStateUp OptBool                       `json:"admin_state_up"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateLoadBalancerListenerRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *CreateLoadBalancerListenerRequestBody) GetProtocol() LoadBalancerProtocol {
-	return s.Protocol
-}
-
-// GetProtocolPort returns the value of ProtocolPort.
-func (s *CreateLoadBalancerListenerRequestBody) GetProtocolPort() int32 {
-	return s.ProtocolPort
-}
-
-// GetAlgorithm returns the value of Algorithm.
-func (s *CreateLoadBalancerListenerRequestBody) GetAlgorithm() OptLoadBalancerAlgorithm {
-	return s.Algorithm
-}
-
-// GetAllowedCidrs returns the value of AllowedCidrs.
-func (s *CreateLoadBalancerListenerRequestBody) GetAllowedCidrs() []string {
-	return s.AllowedCidrs
-}
-
-// GetHealthCheck returns the value of HealthCheck.
-func (s *CreateLoadBalancerListenerRequestBody) GetHealthCheck() OptNilLoadBalancerHealthCheck {
-	return s.HealthCheck
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *CreateLoadBalancerListenerRequestBody) GetAdminStateUp() OptBool {
-	return s.AdminStateUp
-}
-
-// SetName sets the value of Name.
-func (s *CreateLoadBalancerListenerRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *CreateLoadBalancerListenerRequestBody) SetProtocol(val LoadBalancerProtocol) {
-	s.Protocol = val
-}
-
-// SetProtocolPort sets the value of ProtocolPort.
-func (s *CreateLoadBalancerListenerRequestBody) SetProtocolPort(val int32) {
-	s.ProtocolPort = val
-}
-
-// SetAlgorithm sets the value of Algorithm.
-func (s *CreateLoadBalancerListenerRequestBody) SetAlgorithm(val OptLoadBalancerAlgorithm) {
-	s.Algorithm = val
-}
-
-// SetAllowedCidrs sets the value of AllowedCidrs.
-func (s *CreateLoadBalancerListenerRequestBody) SetAllowedCidrs(val []string) {
-	s.AllowedCidrs = val
-}
-
-// SetHealthCheck sets the value of HealthCheck.
-func (s *CreateLoadBalancerListenerRequestBody) SetHealthCheck(val OptNilLoadBalancerHealthCheck) {
-	s.HealthCheck = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *CreateLoadBalancerListenerRequestBody) SetAdminStateUp(val OptBool) {
-	s.AdminStateUp = val
-}
-
-// Ref: #/components/schemas/CreateLoadBalancerRequestBody
-type CreateLoadBalancerRequestBody struct {
-	SubnetID    SubnetId            `json:"subnet_id"`
-	Name        OptString           `json:"name"`
-	Description OptString           `json:"description"`
-	Type        OptLoadBalancerType `json:"type"`
-	// Optional private IPv4 virtual IP within `subnet_id`; allocated automatically when omitted.
-	VipAddress OptIpv4HostAddress `json:"vip_address"`
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *CreateLoadBalancerRequestBody) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetName returns the value of Name.
-func (s *CreateLoadBalancerRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateLoadBalancerRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetType returns the value of Type.
-func (s *CreateLoadBalancerRequestBody) GetType() OptLoadBalancerType {
-	return s.Type
-}
-
-// GetVipAddress returns the value of VipAddress.
-func (s *CreateLoadBalancerRequestBody) GetVipAddress() OptIpv4HostAddress {
-	return s.VipAddress
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *CreateLoadBalancerRequestBody) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateLoadBalancerRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateLoadBalancerRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetType sets the value of Type.
-func (s *CreateLoadBalancerRequestBody) SetType(val OptLoadBalancerType) {
-	s.Type = val
-}
-
-// SetVipAddress sets the value of VipAddress.
-func (s *CreateLoadBalancerRequestBody) SetVipAddress(val OptIpv4HostAddress) {
-	s.VipAddress = val
-}
-
-// Backend target specification; either a managed network interface address or an explicit subnet and
-// private IPv4 address.
-// Ref: #/components/schemas/CreateLoadBalancerTargetRequestBody
-// CreateLoadBalancerTargetRequestBody represents sum type.
-type CreateLoadBalancerTargetRequestBody struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                                           CreateLoadBalancerTargetRequestBodyType
-	NetworkInterfaceAddressLoadBalancerTargetInput NetworkInterfaceAddressLoadBalancerTargetInput
-	IpAddressLoadBalancerTargetInput               IpAddressLoadBalancerTargetInput
-}
-
-// CreateLoadBalancerTargetRequestBodyType is oneOf type of CreateLoadBalancerTargetRequestBody.
-type CreateLoadBalancerTargetRequestBodyType string
-
-// Possible values for CreateLoadBalancerTargetRequestBodyType.
-const (
-	NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody CreateLoadBalancerTargetRequestBodyType = "NetworkInterfaceAddressLoadBalancerTargetInput"
-	IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody               CreateLoadBalancerTargetRequestBodyType = "IpAddressLoadBalancerTargetInput"
-)
-
-// IsNetworkInterfaceAddressLoadBalancerTargetInput reports whether CreateLoadBalancerTargetRequestBody is NetworkInterfaceAddressLoadBalancerTargetInput.
-func (s CreateLoadBalancerTargetRequestBody) IsNetworkInterfaceAddressLoadBalancerTargetInput() bool {
-	return s.Type == NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
-}
-
-// IsIpAddressLoadBalancerTargetInput reports whether CreateLoadBalancerTargetRequestBody is IpAddressLoadBalancerTargetInput.
-func (s CreateLoadBalancerTargetRequestBody) IsIpAddressLoadBalancerTargetInput() bool {
-	return s.Type == IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
-}
-
-// SetNetworkInterfaceAddressLoadBalancerTargetInput sets CreateLoadBalancerTargetRequestBody to NetworkInterfaceAddressLoadBalancerTargetInput.
-func (s *CreateLoadBalancerTargetRequestBody) SetNetworkInterfaceAddressLoadBalancerTargetInput(v NetworkInterfaceAddressLoadBalancerTargetInput) {
-	s.Type = NetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
-	s.NetworkInterfaceAddressLoadBalancerTargetInput = v
-}
-
-// GetNetworkInterfaceAddressLoadBalancerTargetInput returns NetworkInterfaceAddressLoadBalancerTargetInput and true boolean if CreateLoadBalancerTargetRequestBody is NetworkInterfaceAddressLoadBalancerTargetInput.
-func (s CreateLoadBalancerTargetRequestBody) GetNetworkInterfaceAddressLoadBalancerTargetInput() (v NetworkInterfaceAddressLoadBalancerTargetInput, ok bool) {
-	if !s.IsNetworkInterfaceAddressLoadBalancerTargetInput() {
-		return v, false
-	}
-	return s.NetworkInterfaceAddressLoadBalancerTargetInput, true
-}
-
-// NewNetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody returns new CreateLoadBalancerTargetRequestBody from NetworkInterfaceAddressLoadBalancerTargetInput.
-func NewNetworkInterfaceAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody(v NetworkInterfaceAddressLoadBalancerTargetInput) CreateLoadBalancerTargetRequestBody {
-	var s CreateLoadBalancerTargetRequestBody
-	s.SetNetworkInterfaceAddressLoadBalancerTargetInput(v)
-	return s
-}
-
-// SetIpAddressLoadBalancerTargetInput sets CreateLoadBalancerTargetRequestBody to IpAddressLoadBalancerTargetInput.
-func (s *CreateLoadBalancerTargetRequestBody) SetIpAddressLoadBalancerTargetInput(v IpAddressLoadBalancerTargetInput) {
-	s.Type = IpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody
-	s.IpAddressLoadBalancerTargetInput = v
-}
-
-// GetIpAddressLoadBalancerTargetInput returns IpAddressLoadBalancerTargetInput and true boolean if CreateLoadBalancerTargetRequestBody is IpAddressLoadBalancerTargetInput.
-func (s CreateLoadBalancerTargetRequestBody) GetIpAddressLoadBalancerTargetInput() (v IpAddressLoadBalancerTargetInput, ok bool) {
-	if !s.IsIpAddressLoadBalancerTargetInput() {
-		return v, false
-	}
-	return s.IpAddressLoadBalancerTargetInput, true
-}
-
-// NewIpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody returns new CreateLoadBalancerTargetRequestBody from IpAddressLoadBalancerTargetInput.
-func NewIpAddressLoadBalancerTargetInputCreateLoadBalancerTargetRequestBody(v IpAddressLoadBalancerTargetInput) CreateLoadBalancerTargetRequestBody {
-	var s CreateLoadBalancerTargetRequestBody
-	s.SetIpAddressLoadBalancerTargetInput(v)
-	return s
-}
-
-// Ref: #/components/schemas/CreateNatGatewayRequestBody
-type CreateNatGatewayRequestBody struct {
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	Name                  OptString             `json:"name"`
-	Description           OptString             `json:"description"`
-	LineID                InternetLineId        `json:"line_id"`
-	// Outbound bandwidth ceiling in Mbit/s within the line's `min_bandwidth_mbps` and
-	// `max_bandwidth_mbps`.
-	BandwidthMbps      int64                 `json:"bandwidth_mbps"`
-	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
-	// Optional specific IPv4 address from the line's pool; selected automatically when omitted.
-	Address OptIpv4HostAddress `json:"address"`
-	// The selected Billing price for the network component. Billing validates the price, currency,
-	// availability, cancellation terms, and subscription period.
-	Billing BillingChoice `json:"billing"`
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *CreateNatGatewayRequestBody) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetName returns the value of Name.
-func (s *CreateNatGatewayRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateNatGatewayRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// GetLineID returns the value of LineID.
-func (s *CreateNatGatewayRequestBody) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *CreateNatGatewayRequestBody) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *CreateNatGatewayRequestBody) GetInternetChargeType() OptInternetChargeType {
-	return s.InternetChargeType
-}
-
-// GetAddress returns the value of Address.
-func (s *CreateNatGatewayRequestBody) GetAddress() OptIpv4HostAddress {
-	return s.Address
-}
-
-// GetBilling returns the value of Billing.
-func (s *CreateNatGatewayRequestBody) GetBilling() BillingChoice {
-	return s.Billing
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *CreateNatGatewayRequestBody) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateNatGatewayRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateNatGatewayRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetLineID sets the value of LineID.
-func (s *CreateNatGatewayRequestBody) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *CreateNatGatewayRequestBody) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *CreateNatGatewayRequestBody) SetInternetChargeType(val OptInternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// SetAddress sets the value of Address.
-func (s *CreateNatGatewayRequestBody) SetAddress(val OptIpv4HostAddress) {
-	s.Address = val
-}
-
-// SetBilling sets the value of Billing.
-func (s *CreateNatGatewayRequestBody) SetBilling(val BillingChoice) {
-	s.Billing = val
-}
-
-// Ref: #/components/schemas/CreateNatGatewayResponseBody
-type CreateNatGatewayResponseBody struct {
-	NatGateway NatGateway `json:"nat_gateway"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// Order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetNatGateway returns the value of NatGateway.
-func (s *CreateNatGatewayResponseBody) GetNatGateway() NatGateway {
-	return s.NatGateway
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateNatGatewayResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *CreateNatGatewayResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetNatGateway sets the value of NatGateway.
-func (s *CreateNatGatewayResponseBody) SetNatGateway(val NatGateway) {
-	s.NatGateway = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateNatGatewayResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *CreateNatGatewayResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// Ref: #/components/schemas/CreateNetworkInterfaceAddressRequestBody
-type CreateNetworkInterfaceAddressRequestBody struct {
-	// The IPv4 address to add, in the network interface's subnet. Chosen by the network when omitted.
-	Address OptString `json:"address"`
-}
-
-// GetAddress returns the value of Address.
-func (s *CreateNetworkInterfaceAddressRequestBody) GetAddress() OptString {
-	return s.Address
-}
-
-// SetAddress sets the value of Address.
-func (s *CreateNetworkInterfaceAddressRequestBody) SetAddress(val OptString) {
-	s.Address = val
-}
-
-// Ref: #/components/schemas/CreateNetworkInterfaceRequestBody
-type CreateNetworkInterfaceRequestBody struct {
-	Name OptString `json:"name"`
-	// One to five security groups of the subnet's virtual private cloud.
-	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
-	SubnetID         SubnetId          `json:"subnet_id"`
-	// The primary private IPv4 address to assign. Allocated automatically when omitted. IPv6 addresses are
-	// assigned automatically and cannot be specified here.
-	Address OptString `json:"address"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateNetworkInterfaceRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetSecurityGroupIds returns the value of SecurityGroupIds.
-func (s *CreateNetworkInterfaceRequestBody) GetSecurityGroupIds() []SecurityGroupId {
-	return s.SecurityGroupIds
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *CreateNetworkInterfaceRequestBody) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetAddress returns the value of Address.
-func (s *CreateNetworkInterfaceRequestBody) GetAddress() OptString {
-	return s.Address
-}
-
-// SetName sets the value of Name.
-func (s *CreateNetworkInterfaceRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetSecurityGroupIds sets the value of SecurityGroupIds.
-func (s *CreateNetworkInterfaceRequestBody) SetSecurityGroupIds(val []SecurityGroupId) {
-	s.SecurityGroupIds = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *CreateNetworkInterfaceRequestBody) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetAddress sets the value of Address.
-func (s *CreateNetworkInterfaceRequestBody) SetAddress(val OptString) {
-	s.Address = val
-}
-
 // Creation configuration for this resource. Compute project quotas and Billing authorization are
 // checked independently.
 // Ref: #/components/schemas/CreatePrivateImageRequestBody
@@ -2413,717 +837,6 @@ func (s *CreatePrivateImageResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
 }
 
-// Ref: #/components/schemas/CreatePrivateLinkEndpointRequestBody
-type CreatePrivateLinkEndpointRequestBody struct {
-	SubnetID    SubnetId             `json:"subnet_id"`
-	ServiceID   PrivateLinkServiceId `json:"service_id"`
-	Name        OptString            `json:"name"`
-	Description OptString            `json:"description"`
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *CreatePrivateLinkEndpointRequestBody) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetServiceID returns the value of ServiceID.
-func (s *CreatePrivateLinkEndpointRequestBody) GetServiceID() PrivateLinkServiceId {
-	return s.ServiceID
-}
-
-// GetName returns the value of Name.
-func (s *CreatePrivateLinkEndpointRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreatePrivateLinkEndpointRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *CreatePrivateLinkEndpointRequestBody) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetServiceID sets the value of ServiceID.
-func (s *CreatePrivateLinkEndpointRequestBody) SetServiceID(val PrivateLinkServiceId) {
-	s.ServiceID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreatePrivateLinkEndpointRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreatePrivateLinkEndpointRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Ref: #/components/schemas/CreateSecurityGroupRequestBody
-type CreateSecurityGroupRequestBody struct {
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	Name                  string                `json:"name"`
-	Description           OptString             `json:"description"`
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *CreateSecurityGroupRequestBody) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetName returns the value of Name.
-func (s *CreateSecurityGroupRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateSecurityGroupRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *CreateSecurityGroupRequestBody) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateSecurityGroupRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateSecurityGroupRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Ref: #/components/schemas/CreateSecurityGroupRuleRequestBody
-type CreateSecurityGroupRuleRequestBody struct {
-	Direction SecurityGroupRuleDirection                  `json:"direction"`
-	IPVersion CreateSecurityGroupRuleRequestBodyIPVersion `json:"ip_version"`
-	// For example `tcp`, `udp`, `icmp` or `ipv6-icmp`. Every protocol when omitted.
-	Protocol OptString `json:"protocol"`
-	// The first port, or the ICMP type (0–255) when the protocol is ICMP. Ports need a protocol, and a
-	// port range needs both ends; give the same port twice for one port.
-	PortRangeMin OptInt64 `json:"port_range_min"`
-	// The last port, or the ICMP code (0–255) when the protocol is ICMP.
-	PortRangeMax OptInt64 `json:"port_range_max"`
-	// An IP address or CIDR block of the rule's IP version. A single address admits only itself, and a
-	// block is recorded with its host bits cleared. Every address when omitted.
-	RemoteCidr  OptString `json:"remote_cidr"`
-	Description OptString `json:"description"`
-}
-
-// GetDirection returns the value of Direction.
-func (s *CreateSecurityGroupRuleRequestBody) GetDirection() SecurityGroupRuleDirection {
-	return s.Direction
-}
-
-// GetIPVersion returns the value of IPVersion.
-func (s *CreateSecurityGroupRuleRequestBody) GetIPVersion() CreateSecurityGroupRuleRequestBodyIPVersion {
-	return s.IPVersion
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *CreateSecurityGroupRuleRequestBody) GetProtocol() OptString {
-	return s.Protocol
-}
-
-// GetPortRangeMin returns the value of PortRangeMin.
-func (s *CreateSecurityGroupRuleRequestBody) GetPortRangeMin() OptInt64 {
-	return s.PortRangeMin
-}
-
-// GetPortRangeMax returns the value of PortRangeMax.
-func (s *CreateSecurityGroupRuleRequestBody) GetPortRangeMax() OptInt64 {
-	return s.PortRangeMax
-}
-
-// GetRemoteCidr returns the value of RemoteCidr.
-func (s *CreateSecurityGroupRuleRequestBody) GetRemoteCidr() OptString {
-	return s.RemoteCidr
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateSecurityGroupRuleRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetDirection sets the value of Direction.
-func (s *CreateSecurityGroupRuleRequestBody) SetDirection(val SecurityGroupRuleDirection) {
-	s.Direction = val
-}
-
-// SetIPVersion sets the value of IPVersion.
-func (s *CreateSecurityGroupRuleRequestBody) SetIPVersion(val CreateSecurityGroupRuleRequestBodyIPVersion) {
-	s.IPVersion = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *CreateSecurityGroupRuleRequestBody) SetProtocol(val OptString) {
-	s.Protocol = val
-}
-
-// SetPortRangeMin sets the value of PortRangeMin.
-func (s *CreateSecurityGroupRuleRequestBody) SetPortRangeMin(val OptInt64) {
-	s.PortRangeMin = val
-}
-
-// SetPortRangeMax sets the value of PortRangeMax.
-func (s *CreateSecurityGroupRuleRequestBody) SetPortRangeMax(val OptInt64) {
-	s.PortRangeMax = val
-}
-
-// SetRemoteCidr sets the value of RemoteCidr.
-func (s *CreateSecurityGroupRuleRequestBody) SetRemoteCidr(val OptString) {
-	s.RemoteCidr = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateSecurityGroupRuleRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-type CreateSecurityGroupRuleRequestBodyIPVersion int64
-
-const (
-	CreateSecurityGroupRuleRequestBodyIPVersion4 CreateSecurityGroupRuleRequestBodyIPVersion = 4
-	CreateSecurityGroupRuleRequestBodyIPVersion6 CreateSecurityGroupRuleRequestBodyIPVersion = 6
-)
-
-// AllValues returns all CreateSecurityGroupRuleRequestBodyIPVersion values.
-func (CreateSecurityGroupRuleRequestBodyIPVersion) AllValues() []CreateSecurityGroupRuleRequestBodyIPVersion {
-	return []CreateSecurityGroupRuleRequestBodyIPVersion{
-		CreateSecurityGroupRuleRequestBodyIPVersion4,
-		CreateSecurityGroupRuleRequestBodyIPVersion6,
-	}
-}
-
-// Ref: #/components/schemas/CreateVirtualIpRequestBody
-type CreateVirtualIpRequestBody struct {
-	SubnetID SubnetId  `json:"subnet_id"`
-	Name     OptString `json:"name"`
-	// Optional private IPv4 address within the subnet; allocated automatically when omitted.
-	Address OptString `json:"address"`
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *CreateVirtualIpRequestBody) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetName returns the value of Name.
-func (s *CreateVirtualIpRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetAddress returns the value of Address.
-func (s *CreateVirtualIpRequestBody) GetAddress() OptString {
-	return s.Address
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *CreateVirtualIpRequestBody) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateVirtualIpRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetAddress sets the value of Address.
-func (s *CreateVirtualIpRequestBody) SetAddress(val OptString) {
-	s.Address = val
-}
-
-// Ref: #/components/schemas/CreateVirtualPrivateCloudPeeringRequestBody
-type CreateVirtualPrivateCloudPeeringRequestBody struct {
-	Name                           string                `json:"name"`
-	RequesterVirtualPrivateCloudID VirtualPrivateCloudId `json:"requester_virtual_private_cloud_id"`
-	AccepterProjectID              uuid.UUID             `json:"accepter_project_id"`
-	AccepterVirtualPrivateCloudID  VirtualPrivateCloudId `json:"accepter_virtual_private_cloud_id"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetRequesterVirtualPrivateCloudID returns the value of RequesterVirtualPrivateCloudID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) GetRequesterVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.RequesterVirtualPrivateCloudID
-}
-
-// GetAccepterProjectID returns the value of AccepterProjectID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) GetAccepterProjectID() uuid.UUID {
-	return s.AccepterProjectID
-}
-
-// GetAccepterVirtualPrivateCloudID returns the value of AccepterVirtualPrivateCloudID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) GetAccepterVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.AccepterVirtualPrivateCloudID
-}
-
-// SetName sets the value of Name.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetRequesterVirtualPrivateCloudID sets the value of RequesterVirtualPrivateCloudID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) SetRequesterVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.RequesterVirtualPrivateCloudID = val
-}
-
-// SetAccepterProjectID sets the value of AccepterProjectID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) SetAccepterProjectID(val uuid.UUID) {
-	s.AccepterProjectID = val
-}
-
-// SetAccepterVirtualPrivateCloudID sets the value of AccepterVirtualPrivateCloudID.
-func (s *CreateVirtualPrivateCloudPeeringRequestBody) SetAccepterVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.AccepterVirtualPrivateCloudID = val
-}
-
-// Ref: #/components/schemas/CreateVirtualPrivateCloudRequestBody
-type CreateVirtualPrivateCloudRequestBody struct {
-	// Network MTU. Defaults to 1500; 9000 requires regional Jumbo Frame support.
-	Mtu      OptCreateVirtualPrivateCloudRequestBodyMtu `json:"mtu"`
-	RegionID RegionId                                   `json:"region_id"`
-	Name     string                                     `json:"name"`
-	// An RFC 1918 private CIDR with a prefix length between /8 and /24, for example `10.0.0.0/16`.
-	Ipv4Cidr string `json:"ipv4_cidr"`
-}
-
-// GetMtu returns the value of Mtu.
-func (s *CreateVirtualPrivateCloudRequestBody) GetMtu() OptCreateVirtualPrivateCloudRequestBodyMtu {
-	return s.Mtu
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *CreateVirtualPrivateCloudRequestBody) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetName returns the value of Name.
-func (s *CreateVirtualPrivateCloudRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetIpv4Cidr returns the value of Ipv4Cidr.
-func (s *CreateVirtualPrivateCloudRequestBody) GetIpv4Cidr() string {
-	return s.Ipv4Cidr
-}
-
-// SetMtu sets the value of Mtu.
-func (s *CreateVirtualPrivateCloudRequestBody) SetMtu(val OptCreateVirtualPrivateCloudRequestBodyMtu) {
-	s.Mtu = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *CreateVirtualPrivateCloudRequestBody) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateVirtualPrivateCloudRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetIpv4Cidr sets the value of Ipv4Cidr.
-func (s *CreateVirtualPrivateCloudRequestBody) SetIpv4Cidr(val string) {
-	s.Ipv4Cidr = val
-}
-
-// Network MTU. Defaults to 1500; 9000 requires regional Jumbo Frame support.
-type CreateVirtualPrivateCloudRequestBodyMtu int64
-
-const (
-	CreateVirtualPrivateCloudRequestBodyMtu1500 CreateVirtualPrivateCloudRequestBodyMtu = 1500
-	CreateVirtualPrivateCloudRequestBodyMtu9000 CreateVirtualPrivateCloudRequestBodyMtu = 9000
-)
-
-// AllValues returns all CreateVirtualPrivateCloudRequestBodyMtu values.
-func (CreateVirtualPrivateCloudRequestBodyMtu) AllValues() []CreateVirtualPrivateCloudRequestBodyMtu {
-	return []CreateVirtualPrivateCloudRequestBodyMtu{
-		CreateVirtualPrivateCloudRequestBodyMtu1500,
-		CreateVirtualPrivateCloudRequestBodyMtu9000,
-	}
-}
-
-// Ref: #/components/schemas/CreateVirtualPrivateCloudRouteRequestBody
-type CreateVirtualPrivateCloudRouteRequestBody struct {
-	// Destination CIDR. It cannot be `0.0.0.0/0`, nor the CIDR of a subnet of the virtual private cloud.
-	DestinationCidr string `json:"destination_cidr"`
-	// Private address of an instance, inside a subnet of the virtual private cloud.
-	NextHopAddress string    `json:"next_hop_address"`
-	Description    OptString `json:"description"`
-}
-
-// GetDestinationCidr returns the value of DestinationCidr.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) GetDestinationCidr() string {
-	return s.DestinationCidr
-}
-
-// GetNextHopAddress returns the value of NextHopAddress.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) GetNextHopAddress() string {
-	return s.NextHopAddress
-}
-
-// GetDescription returns the value of Description.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetDestinationCidr sets the value of DestinationCidr.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) SetDestinationCidr(val string) {
-	s.DestinationCidr = val
-}
-
-// SetNextHopAddress sets the value of NextHopAddress.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) SetNextHopAddress(val string) {
-	s.NextHopAddress = val
-}
-
-// SetDescription sets the value of Description.
-func (s *CreateVirtualPrivateCloudRouteRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Ref: #/components/schemas/CreateVirtualPrivateCloudSubnetRequestBody
-type CreateVirtualPrivateCloudSubnetRequestBody struct {
-	Name string `json:"name"`
-	// An IPv4 CIDR inside the virtual private cloud's CIDR, overlapping no other subnet of it.
-	Ipv4Cidr string `json:"ipv4_cidr"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateVirtualPrivateCloudSubnetRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetIpv4Cidr returns the value of Ipv4Cidr.
-func (s *CreateVirtualPrivateCloudSubnetRequestBody) GetIpv4Cidr() string {
-	return s.Ipv4Cidr
-}
-
-// SetName sets the value of Name.
-func (s *CreateVirtualPrivateCloudSubnetRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetIpv4Cidr sets the value of Ipv4Cidr.
-func (s *CreateVirtualPrivateCloudSubnetRequestBody) SetIpv4Cidr(val string) {
-	s.Ipv4Cidr = val
-}
-
-// Ref: #/components/schemas/CreateVolumeBackupRequestBody
-type CreateVolumeBackupRequestBody struct {
-	VolumeID VolumeId `json:"volume_id"`
-	Name     string   `json:"name"`
-}
-
-// GetVolumeID returns the value of VolumeID.
-func (s *CreateVolumeBackupRequestBody) GetVolumeID() VolumeId {
-	return s.VolumeID
-}
-
-// GetName returns the value of Name.
-func (s *CreateVolumeBackupRequestBody) GetName() string {
-	return s.Name
-}
-
-// SetVolumeID sets the value of VolumeID.
-func (s *CreateVolumeBackupRequestBody) SetVolumeID(val VolumeId) {
-	s.VolumeID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateVolumeBackupRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// The new backup, `pending` until its order is accepted, and its Checkout Session.
-// Ref: #/components/schemas/CreateVolumeBackupResponseBody
-type CreateVolumeBackupResponseBody struct {
-	VolumeBackup VolumeBackupResource `json:"volume_backup"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetVolumeBackup returns the value of VolumeBackup.
-func (s *CreateVolumeBackupResponseBody) GetVolumeBackup() VolumeBackupResource {
-	return s.VolumeBackup
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateVolumeBackupResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *CreateVolumeBackupResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetVolumeBackup sets the value of VolumeBackup.
-func (s *CreateVolumeBackupResponseBody) SetVolumeBackup(val VolumeBackupResource) {
-	s.VolumeBackup = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateVolumeBackupResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *CreateVolumeBackupResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// Ref: #/components/schemas/CreateVolumeRequestBody
-type CreateVolumeRequestBody struct {
-	// A volume type currently on sale; the volume is created in its availability zone, and only an
-	// instance of that zone can attach it. A withdrawn one is rejected even though its identifier still
-	// resolves.
-	VolumeTypeID VolumeTypeId `json:"volume_type_id"`
-	Name         string       `json:"name"`
-	// Required unless `volume_backup_id` is given. With `volume_snapshot_id` it need only be no smaller
-	// than the snapshot; with `volume_backup_id` it defaults to the size of the backup and must not be
-	// smaller than it.
-	SizeGib OptInt64 `json:"size_gib"`
-	// Restore from this snapshot, into a volume type of the snapshot's availability zone. Mutually
-	// exclusive with `volume_backup_id`, otherwise refused with 422 `VOLUME_SOURCE_CONFLICT`.
-	VolumeSnapshotID OptVolumeSnapshotId `json:"volume_snapshot_id"`
-	// Restore from this volume backup, which need not still have its source volume, into a volume type of
-	// any zone of the backup's region. Mutually exclusive with `volume_snapshot_id`, otherwise refused
-	// with 422 `VOLUME_SOURCE_CONFLICT`.
-	VolumeBackupID OptVolumeBackupId `json:"volume_backup_id"`
-	// The selected Billing price for this component. Required even when joining an existing subscription;
-	// Billing checks compatibility.
-	Billing BillingChoice `json:"billing"`
-	// Buy the volume for this instance of the project; see the operation.
-	InstanceID OptInstanceId `json:"instance_id"`
-}
-
-// GetVolumeTypeID returns the value of VolumeTypeID.
-func (s *CreateVolumeRequestBody) GetVolumeTypeID() VolumeTypeId {
-	return s.VolumeTypeID
-}
-
-// GetName returns the value of Name.
-func (s *CreateVolumeRequestBody) GetName() string {
-	return s.Name
-}
-
-// GetSizeGib returns the value of SizeGib.
-func (s *CreateVolumeRequestBody) GetSizeGib() OptInt64 {
-	return s.SizeGib
-}
-
-// GetVolumeSnapshotID returns the value of VolumeSnapshotID.
-func (s *CreateVolumeRequestBody) GetVolumeSnapshotID() OptVolumeSnapshotId {
-	return s.VolumeSnapshotID
-}
-
-// GetVolumeBackupID returns the value of VolumeBackupID.
-func (s *CreateVolumeRequestBody) GetVolumeBackupID() OptVolumeBackupId {
-	return s.VolumeBackupID
-}
-
-// GetBilling returns the value of Billing.
-func (s *CreateVolumeRequestBody) GetBilling() BillingChoice {
-	return s.Billing
-}
-
-// GetInstanceID returns the value of InstanceID.
-func (s *CreateVolumeRequestBody) GetInstanceID() OptInstanceId {
-	return s.InstanceID
-}
-
-// SetVolumeTypeID sets the value of VolumeTypeID.
-func (s *CreateVolumeRequestBody) SetVolumeTypeID(val VolumeTypeId) {
-	s.VolumeTypeID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateVolumeRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// SetSizeGib sets the value of SizeGib.
-func (s *CreateVolumeRequestBody) SetSizeGib(val OptInt64) {
-	s.SizeGib = val
-}
-
-// SetVolumeSnapshotID sets the value of VolumeSnapshotID.
-func (s *CreateVolumeRequestBody) SetVolumeSnapshotID(val OptVolumeSnapshotId) {
-	s.VolumeSnapshotID = val
-}
-
-// SetVolumeBackupID sets the value of VolumeBackupID.
-func (s *CreateVolumeRequestBody) SetVolumeBackupID(val OptVolumeBackupId) {
-	s.VolumeBackupID = val
-}
-
-// SetBilling sets the value of Billing.
-func (s *CreateVolumeRequestBody) SetBilling(val BillingChoice) {
-	s.Billing = val
-}
-
-// SetInstanceID sets the value of InstanceID.
-func (s *CreateVolumeRequestBody) SetInstanceID(val OptInstanceId) {
-	s.InstanceID = val
-}
-
-// The new volume, `pending` until its order is accepted, and its Checkout Session. Also returned for a
-// volume restored from a snapshot or a volume backup.
-// Ref: #/components/schemas/CreateVolumeResponseBody
-type CreateVolumeResponseBody struct {
-	Volume VolumeResource `json:"volume"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetVolume returns the value of Volume.
-func (s *CreateVolumeResponseBody) GetVolume() VolumeResource {
-	return s.Volume
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateVolumeResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *CreateVolumeResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetVolume sets the value of Volume.
-func (s *CreateVolumeResponseBody) SetVolume(val VolumeResource) {
-	s.Volume = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateVolumeResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *CreateVolumeResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// Creation configuration for this resource. Compute project quotas and Billing authorization are
-// checked independently.
-// Ref: #/components/schemas/CreateVolumeSnapshotRequestBody
-type CreateVolumeSnapshotRequestBody struct {
-	VolumeID VolumeId `json:"volume_id"`
-	Name     string   `json:"name"`
-}
-
-// GetVolumeID returns the value of VolumeID.
-func (s *CreateVolumeSnapshotRequestBody) GetVolumeID() VolumeId {
-	return s.VolumeID
-}
-
-// GetName returns the value of Name.
-func (s *CreateVolumeSnapshotRequestBody) GetName() string {
-	return s.Name
-}
-
-// SetVolumeID sets the value of VolumeID.
-func (s *CreateVolumeSnapshotRequestBody) SetVolumeID(val VolumeId) {
-	s.VolumeID = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateVolumeSnapshotRequestBody) SetName(val string) {
-	s.Name = val
-}
-
-// The new snapshot, `pending` until its order is accepted, and its Checkout Session.
-// Ref: #/components/schemas/CreateVolumeSnapshotResponseBody
-type CreateVolumeSnapshotResponseBody struct {
-	VolumeSnapshot VolumeSnapshotResource `json:"volume_snapshot"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetVolumeSnapshot returns the value of VolumeSnapshot.
-func (s *CreateVolumeSnapshotResponseBody) GetVolumeSnapshot() VolumeSnapshotResource {
-	return s.VolumeSnapshot
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *CreateVolumeSnapshotResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *CreateVolumeSnapshotResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetVolumeSnapshot sets the value of VolumeSnapshot.
-func (s *CreateVolumeSnapshotResponseBody) SetVolumeSnapshot(val VolumeSnapshotResource) {
-	s.VolumeSnapshot = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *CreateVolumeSnapshotResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *CreateVolumeSnapshotResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// DeleteElasticIPPortForwardingNoContent is response for DeleteElasticIPPortForwarding operation.
-type DeleteElasticIPPortForwardingNoContent struct{}
-
-// The elastic IP as it is when the release is accepted, and the Billing cancellation ID when
-// subscription items pay for it.
-// Ref: #/components/schemas/DeleteElasticIpResponseBody
-type DeleteElasticIpResponseBody struct {
-	ElasticIP ElasticIp `json:"elastic_ip"`
-	// The Billing cancellation ID started for the elastic IP's subscription items; null when no
-	// subscription item pays for it.
-	CancellationID NilUUID `json:"cancellation_id"`
-}
-
-// GetElasticIP returns the value of ElasticIP.
-func (s *DeleteElasticIpResponseBody) GetElasticIP() ElasticIp {
-	return s.ElasticIP
-}
-
-// GetCancellationID returns the value of CancellationID.
-func (s *DeleteElasticIpResponseBody) GetCancellationID() NilUUID {
-	return s.CancellationID
-}
-
-// SetElasticIP sets the value of ElasticIP.
-func (s *DeleteElasticIpResponseBody) SetElasticIP(val ElasticIp) {
-	s.ElasticIP = val
-}
-
-// SetCancellationID sets the value of CancellationID.
-func (s *DeleteElasticIpResponseBody) SetCancellationID(val NilUUID) {
-	s.CancellationID = val
-}
-
 // The instance as it is when the deletion is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeleteInstanceResponseBody
@@ -3160,34 +873,6 @@ type DeleteLaunchTemplateNoContent struct{}
 // DeleteLaunchTemplateVersionNoContent is response for DeleteLaunchTemplateVersion operation.
 type DeleteLaunchTemplateVersionNoContent struct{}
 
-// Ref: #/components/schemas/DeleteNatGatewayResponseBody
-type DeleteNatGatewayResponseBody struct {
-	NatGateway NatGateway `json:"nat_gateway"`
-	// Billing cancellation ID started for the gateway's subscription items; null when no subscription item
-	// pays for it.
-	CancellationID NilUUID `json:"cancellation_id"`
-}
-
-// GetNatGateway returns the value of NatGateway.
-func (s *DeleteNatGatewayResponseBody) GetNatGateway() NatGateway {
-	return s.NatGateway
-}
-
-// GetCancellationID returns the value of CancellationID.
-func (s *DeleteNatGatewayResponseBody) GetCancellationID() NilUUID {
-	return s.CancellationID
-}
-
-// SetNatGateway sets the value of NatGateway.
-func (s *DeleteNatGatewayResponseBody) SetNatGateway(val NatGateway) {
-	s.NatGateway = val
-}
-
-// SetCancellationID sets the value of CancellationID.
-func (s *DeleteNatGatewayResponseBody) SetCancellationID(val NilUUID) {
-	s.CancellationID = val
-}
-
 // The private image as it is when the deletion is accepted, and the Billing cancellation ID when
 // subscription items pay for it.
 // Ref: #/components/schemas/DeletePrivateImageResponseBody
@@ -3216,1320 +901,6 @@ func (s *DeletePrivateImageResponseBody) SetPrivateImage(val PrivateImageResourc
 // SetCancellationID sets the value of CancellationID.
 func (s *DeletePrivateImageResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
-}
-
-// DeleteSecurityGroupNoContent is response for DeleteSecurityGroup operation.
-type DeleteSecurityGroupNoContent struct{}
-
-// DeleteSecurityGroupRuleNoContent is response for DeleteSecurityGroupRule operation.
-type DeleteSecurityGroupRuleNoContent struct{}
-
-// DeleteVirtualPrivateCloudRouteNoContent is response for DeleteVirtualPrivateCloudRoute operation.
-type DeleteVirtualPrivateCloudRouteNoContent struct{}
-
-// DeleteVirtualPrivateCloudSubnetNoContent is response for DeleteVirtualPrivateCloudSubnet operation.
-type DeleteVirtualPrivateCloudSubnetNoContent struct{}
-
-// The volume backup as it is when the deletion is accepted, and the Billing cancellation ID when
-// subscription items pay for it.
-// Ref: #/components/schemas/DeleteVolumeBackupResponseBody
-type DeleteVolumeBackupResponseBody struct {
-	VolumeBackup VolumeBackupResource `json:"volume_backup"`
-	// The Billing cancellation ID started for the volume backup's subscription items; null when no
-	// subscription item pays for it.
-	CancellationID NilUUID `json:"cancellation_id"`
-}
-
-// GetVolumeBackup returns the value of VolumeBackup.
-func (s *DeleteVolumeBackupResponseBody) GetVolumeBackup() VolumeBackupResource {
-	return s.VolumeBackup
-}
-
-// GetCancellationID returns the value of CancellationID.
-func (s *DeleteVolumeBackupResponseBody) GetCancellationID() NilUUID {
-	return s.CancellationID
-}
-
-// SetVolumeBackup sets the value of VolumeBackup.
-func (s *DeleteVolumeBackupResponseBody) SetVolumeBackup(val VolumeBackupResource) {
-	s.VolumeBackup = val
-}
-
-// SetCancellationID sets the value of CancellationID.
-func (s *DeleteVolumeBackupResponseBody) SetCancellationID(val NilUUID) {
-	s.CancellationID = val
-}
-
-// The volume as it is when the deletion is accepted, and the Billing cancellation ID when subscription
-// items pay for it.
-// Ref: #/components/schemas/DeleteVolumeResponseBody
-type DeleteVolumeResponseBody struct {
-	Volume VolumeResource `json:"volume"`
-	// The Billing cancellation ID started for the volume's subscription items; null when no subscription
-	// item pays for it.
-	CancellationID NilUUID `json:"cancellation_id"`
-}
-
-// GetVolume returns the value of Volume.
-func (s *DeleteVolumeResponseBody) GetVolume() VolumeResource {
-	return s.Volume
-}
-
-// GetCancellationID returns the value of CancellationID.
-func (s *DeleteVolumeResponseBody) GetCancellationID() NilUUID {
-	return s.CancellationID
-}
-
-// SetVolume sets the value of Volume.
-func (s *DeleteVolumeResponseBody) SetVolume(val VolumeResource) {
-	s.Volume = val
-}
-
-// SetCancellationID sets the value of CancellationID.
-func (s *DeleteVolumeResponseBody) SetCancellationID(val NilUUID) {
-	s.CancellationID = val
-}
-
-// The snapshot as it is when the deletion is accepted, and the Billing cancellation ID when
-// subscription items pay for it.
-// Ref: #/components/schemas/DeleteVolumeSnapshotResponseBody
-type DeleteVolumeSnapshotResponseBody struct {
-	VolumeSnapshot VolumeSnapshotResource `json:"volume_snapshot"`
-	// The Billing cancellation ID started for the snapshot's subscription items; null when no subscription
-	// item pays for it.
-	CancellationID NilUUID `json:"cancellation_id"`
-}
-
-// GetVolumeSnapshot returns the value of VolumeSnapshot.
-func (s *DeleteVolumeSnapshotResponseBody) GetVolumeSnapshot() VolumeSnapshotResource {
-	return s.VolumeSnapshot
-}
-
-// GetCancellationID returns the value of CancellationID.
-func (s *DeleteVolumeSnapshotResponseBody) GetCancellationID() NilUUID {
-	return s.CancellationID
-}
-
-// SetVolumeSnapshot sets the value of VolumeSnapshot.
-func (s *DeleteVolumeSnapshotResponseBody) SetVolumeSnapshot(val VolumeSnapshotResource) {
-	s.VolumeSnapshot = val
-}
-
-// SetCancellationID sets the value of CancellationID.
-func (s *DeleteVolumeSnapshotResponseBody) SetCancellationID(val NilUUID) {
-	s.CancellationID = val
-}
-
-// Ref: #/components/schemas/DisassociateIpv6CidrBlockRequestBody
-type DisassociateIpv6CidrBlockRequestBody struct {
-	Ipv6CidrBlockID VirtualPrivateCloudIpv6CidrBlockId `json:"ipv6_cidr_block_id"`
-}
-
-// GetIpv6CidrBlockID returns the value of Ipv6CidrBlockID.
-func (s *DisassociateIpv6CidrBlockRequestBody) GetIpv6CidrBlockID() VirtualPrivateCloudIpv6CidrBlockId {
-	return s.Ipv6CidrBlockID
-}
-
-// SetIpv6CidrBlockID sets the value of Ipv6CidrBlockID.
-func (s *DisassociateIpv6CidrBlockRequestBody) SetIpv6CidrBlockID(val VirtualPrivateCloudIpv6CidrBlockId) {
-	s.Ipv6CidrBlockID = val
-}
-
-// A public IPv4 address with its bandwidth. Two items of one Billing subscription pay for it: the
-// address item, always pay-as-you-go, charges for the address while it is not associated with
-// anything, and the network item, on the terms chosen at purchase, charges for the bandwidth or the
-// traffic. The subscription is the elastic IP's own, or the instance's when it was bought with or for
-// one. Changing bandwidth updates this same resource, not another allocation.
-// Ref: #/components/schemas/ElasticIp
-type ElasticIp struct {
-	InternetChargeType InternetChargeType `json:"internet_charge_type"`
-	// The IPv4 address; null until it is allocated.
-	Address NilIpv4HostAddress `json:"address"`
-	// When the address was allocated; null until then.
-	AllocatedAt NilDateTime `json:"allocated_at"`
-	// When the address was released; null while it is held.
-	ReleasedAt NilDateTime `json:"released_at"`
-	// The ceiling on the traffic the address sends, in Mbit/s.
-	BandwidthMbps int64          `json:"bandwidth_mbps"`
-	CreatedAt     time.Time      `json:"created_at"`
-	ID            ElasticIpId    `json:"id"`
-	LineID        InternetLineId `json:"line_id"`
-	RegionID      RegionId       `json:"region_id"`
-	// `pending` until the address is created, with no address allocated before the order is accepted; then
-	// `available`. `failed` means no address was allocated; `failure_reason` states why. A value naming an
-	// operation in progress (`associating`, `disassociating`, `updating_bandwidth`,
-	// `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) is shown while that operation
-	// runs; the elastic IP refuses another operation until it ends.
-	Status ElasticIpStatus `json:"status"`
-	// The Billing Checkout Session that bought this resource; `order_id` and the order items stay null
-	// until its checkout completes. Null when the resource was not bought through one.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	OrderID           NilUUID `json:"order_id"`
-	// The Billing order item of the address, always pay-as-you-go.
-	AddressOrderItemID NilUUID `json:"address_order_item_id"`
-	// The Billing subscription the elastic IP renews under. Read it in Billing for the term end, automatic
-	// renewal and renewal. It may still be pending; its presence does not imply delivery or metering.
-	SubscriptionID NilUUID `json:"subscription_id"`
-	// The subscription item of the address, always pay-as-you-go.
-	AddressSubscriptionItemID NilUUID `json:"address_subscription_item_id"`
-	// The Billing order item of the bandwidth or traffic.
-	InternetOrderItemID NilUUID `json:"internet_order_item_id"`
-	// The subscription item of the bandwidth or traffic.
-	InternetSubscriptionItemID NilUUID `json:"internet_subscription_item_id"`
-	// The subscription items canceled in Billing when releasing this elastic IP (pass them to Billing's
-	// `preview-cancellation` to preview refunds), both the address's and the network's, each with the
-	// resource it pays for. An item that has ended is not listed, and the set is empty when no item pays
-	// for the elastic IP.
-	ReleaseSet  []ReleaseSetItem        `json:"release_set"`
-	AccessState NilElasticIpAccessState `json:"access_state"`
-	// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-	// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-	// order was accepted, and the charge for this elastic IP is refunded.
-	FailureReason NilElasticIpFailureReason `json:"failure_reason"`
-	Association   NilElasticIpAssociation   `json:"association"`
-	// The most recent operation started on the elastic IP; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	// Platform service managing this elastic IP; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-	// The active attack or blackhole mitigation affecting this address; null when no attack is active.
-	ActiveAttack NilActiveAttackSummary `json:"active_attack"`
-	// Number of active port forwarding rules configured on this elastic IP.
-	PortForwardingCount OptInt64 `json:"port_forwarding_count"`
-	// Virtual private cloud locked by active port forwarding rules on this elastic IP; null when no port
-	// forwarding rule is active.
-	PortForwardingVirtualPrivateCloudID OptNilVirtualPrivateCloudId `json:"port_forwarding_virtual_private_cloud_id"`
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *ElasticIp) GetInternetChargeType() InternetChargeType {
-	return s.InternetChargeType
-}
-
-// GetAddress returns the value of Address.
-func (s *ElasticIp) GetAddress() NilIpv4HostAddress {
-	return s.Address
-}
-
-// GetAllocatedAt returns the value of AllocatedAt.
-func (s *ElasticIp) GetAllocatedAt() NilDateTime {
-	return s.AllocatedAt
-}
-
-// GetReleasedAt returns the value of ReleasedAt.
-func (s *ElasticIp) GetReleasedAt() NilDateTime {
-	return s.ReleasedAt
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *ElasticIp) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *ElasticIp) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetID returns the value of ID.
-func (s *ElasticIp) GetID() ElasticIpId {
-	return s.ID
-}
-
-// GetLineID returns the value of LineID.
-func (s *ElasticIp) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *ElasticIp) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetStatus returns the value of Status.
-func (s *ElasticIp) GetStatus() ElasticIpStatus {
-	return s.Status
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *ElasticIp) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *ElasticIp) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetAddressOrderItemID returns the value of AddressOrderItemID.
-func (s *ElasticIp) GetAddressOrderItemID() NilUUID {
-	return s.AddressOrderItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *ElasticIp) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetAddressSubscriptionItemID returns the value of AddressSubscriptionItemID.
-func (s *ElasticIp) GetAddressSubscriptionItemID() NilUUID {
-	return s.AddressSubscriptionItemID
-}
-
-// GetInternetOrderItemID returns the value of InternetOrderItemID.
-func (s *ElasticIp) GetInternetOrderItemID() NilUUID {
-	return s.InternetOrderItemID
-}
-
-// GetInternetSubscriptionItemID returns the value of InternetSubscriptionItemID.
-func (s *ElasticIp) GetInternetSubscriptionItemID() NilUUID {
-	return s.InternetSubscriptionItemID
-}
-
-// GetReleaseSet returns the value of ReleaseSet.
-func (s *ElasticIp) GetReleaseSet() []ReleaseSetItem {
-	return s.ReleaseSet
-}
-
-// GetAccessState returns the value of AccessState.
-func (s *ElasticIp) GetAccessState() NilElasticIpAccessState {
-	return s.AccessState
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *ElasticIp) GetFailureReason() NilElasticIpFailureReason {
-	return s.FailureReason
-}
-
-// GetAssociation returns the value of Association.
-func (s *ElasticIp) GetAssociation() NilElasticIpAssociation {
-	return s.Association
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *ElasticIp) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *ElasticIp) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetActiveAttack returns the value of ActiveAttack.
-func (s *ElasticIp) GetActiveAttack() NilActiveAttackSummary {
-	return s.ActiveAttack
-}
-
-// GetPortForwardingCount returns the value of PortForwardingCount.
-func (s *ElasticIp) GetPortForwardingCount() OptInt64 {
-	return s.PortForwardingCount
-}
-
-// GetPortForwardingVirtualPrivateCloudID returns the value of PortForwardingVirtualPrivateCloudID.
-func (s *ElasticIp) GetPortForwardingVirtualPrivateCloudID() OptNilVirtualPrivateCloudId {
-	return s.PortForwardingVirtualPrivateCloudID
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *ElasticIp) SetInternetChargeType(val InternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// SetAddress sets the value of Address.
-func (s *ElasticIp) SetAddress(val NilIpv4HostAddress) {
-	s.Address = val
-}
-
-// SetAllocatedAt sets the value of AllocatedAt.
-func (s *ElasticIp) SetAllocatedAt(val NilDateTime) {
-	s.AllocatedAt = val
-}
-
-// SetReleasedAt sets the value of ReleasedAt.
-func (s *ElasticIp) SetReleasedAt(val NilDateTime) {
-	s.ReleasedAt = val
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *ElasticIp) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *ElasticIp) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetID sets the value of ID.
-func (s *ElasticIp) SetID(val ElasticIpId) {
-	s.ID = val
-}
-
-// SetLineID sets the value of LineID.
-func (s *ElasticIp) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *ElasticIp) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetStatus sets the value of Status.
-func (s *ElasticIp) SetStatus(val ElasticIpStatus) {
-	s.Status = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *ElasticIp) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *ElasticIp) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetAddressOrderItemID sets the value of AddressOrderItemID.
-func (s *ElasticIp) SetAddressOrderItemID(val NilUUID) {
-	s.AddressOrderItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *ElasticIp) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetAddressSubscriptionItemID sets the value of AddressSubscriptionItemID.
-func (s *ElasticIp) SetAddressSubscriptionItemID(val NilUUID) {
-	s.AddressSubscriptionItemID = val
-}
-
-// SetInternetOrderItemID sets the value of InternetOrderItemID.
-func (s *ElasticIp) SetInternetOrderItemID(val NilUUID) {
-	s.InternetOrderItemID = val
-}
-
-// SetInternetSubscriptionItemID sets the value of InternetSubscriptionItemID.
-func (s *ElasticIp) SetInternetSubscriptionItemID(val NilUUID) {
-	s.InternetSubscriptionItemID = val
-}
-
-// SetReleaseSet sets the value of ReleaseSet.
-func (s *ElasticIp) SetReleaseSet(val []ReleaseSetItem) {
-	s.ReleaseSet = val
-}
-
-// SetAccessState sets the value of AccessState.
-func (s *ElasticIp) SetAccessState(val NilElasticIpAccessState) {
-	s.AccessState = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *ElasticIp) SetFailureReason(val NilElasticIpFailureReason) {
-	s.FailureReason = val
-}
-
-// SetAssociation sets the value of Association.
-func (s *ElasticIp) SetAssociation(val NilElasticIpAssociation) {
-	s.Association = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *ElasticIp) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *ElasticIp) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetActiveAttack sets the value of ActiveAttack.
-func (s *ElasticIp) SetActiveAttack(val NilActiveAttackSummary) {
-	s.ActiveAttack = val
-}
-
-// SetPortForwardingCount sets the value of PortForwardingCount.
-func (s *ElasticIp) SetPortForwardingCount(val OptInt64) {
-	s.PortForwardingCount = val
-}
-
-// SetPortForwardingVirtualPrivateCloudID sets the value of PortForwardingVirtualPrivateCloudID.
-func (s *ElasticIp) SetPortForwardingVirtualPrivateCloudID(val OptNilVirtualPrivateCloudId) {
-	s.PortForwardingVirtualPrivateCloudID = val
-}
-
-type ElasticIpAccessState string
-
-const (
-	ElasticIpAccessStatePending   ElasticIpAccessState = "pending"
-	ElasticIpAccessStateEnabled   ElasticIpAccessState = "enabled"
-	ElasticIpAccessStateSuspended ElasticIpAccessState = "suspended"
-	ElasticIpAccessStateReclaimed ElasticIpAccessState = "reclaimed"
-)
-
-// AllValues returns all ElasticIpAccessState values.
-func (ElasticIpAccessState) AllValues() []ElasticIpAccessState {
-	return []ElasticIpAccessState{
-		ElasticIpAccessStatePending,
-		ElasticIpAccessStateEnabled,
-		ElasticIpAccessStateSuspended,
-		ElasticIpAccessStateReclaimed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpAccessState) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpAccessStatePending:
-		return []byte(s), nil
-	case ElasticIpAccessStateEnabled:
-		return []byte(s), nil
-	case ElasticIpAccessStateSuspended:
-		return []byte(s), nil
-	case ElasticIpAccessStateReclaimed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpAccessState) UnmarshalText(data []byte) error {
-	switch ElasticIpAccessState(data) {
-	case ElasticIpAccessStatePending:
-		*s = ElasticIpAccessStatePending
-		return nil
-	case ElasticIpAccessStateEnabled:
-		*s = ElasticIpAccessStateEnabled
-		return nil
-	case ElasticIpAccessStateSuspended:
-		*s = ElasticIpAccessStateSuspended
-		return nil
-	case ElasticIpAccessStateReclaimed:
-		*s = ElasticIpAccessStateReclaimed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/ElasticIpAssociation
-type ElasticIpAssociation struct {
-	ID                        ElasticIpAssociationId       `json:"id"`
-	ElasticIPID               ElasticIpId                  `json:"elastic_ip_id"`
-	NetworkInterfaceAddressID NilNetworkInterfaceAddressId `json:"network_interface_address_id"`
-	// Load balancer holding this elastic IP; null when associated with a network interface address.
-	LoadBalancerID  OptNilLoadBalancerId      `json:"load_balancer_id"`
-	PublicAddress   Ipv4HostAddress           `json:"public_address"`
-	PrivateAddress  Ipv4HostAddress           `json:"private_address"`
-	State           ElasticIpAssociationState `json:"state"`
-	AssociatedAt    NilDateTime               `json:"associated_at"`
-	DisassociatedAt NilDateTime               `json:"disassociated_at"`
-	ReleasedAt      NilDateTime               `json:"released_at"`
-}
-
-// GetID returns the value of ID.
-func (s *ElasticIpAssociation) GetID() ElasticIpAssociationId {
-	return s.ID
-}
-
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *ElasticIpAssociation) GetElasticIPID() ElasticIpId {
-	return s.ElasticIPID
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *ElasticIpAssociation) GetNetworkInterfaceAddressID() NilNetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// GetLoadBalancerID returns the value of LoadBalancerID.
-func (s *ElasticIpAssociation) GetLoadBalancerID() OptNilLoadBalancerId {
-	return s.LoadBalancerID
-}
-
-// GetPublicAddress returns the value of PublicAddress.
-func (s *ElasticIpAssociation) GetPublicAddress() Ipv4HostAddress {
-	return s.PublicAddress
-}
-
-// GetPrivateAddress returns the value of PrivateAddress.
-func (s *ElasticIpAssociation) GetPrivateAddress() Ipv4HostAddress {
-	return s.PrivateAddress
-}
-
-// GetState returns the value of State.
-func (s *ElasticIpAssociation) GetState() ElasticIpAssociationState {
-	return s.State
-}
-
-// GetAssociatedAt returns the value of AssociatedAt.
-func (s *ElasticIpAssociation) GetAssociatedAt() NilDateTime {
-	return s.AssociatedAt
-}
-
-// GetDisassociatedAt returns the value of DisassociatedAt.
-func (s *ElasticIpAssociation) GetDisassociatedAt() NilDateTime {
-	return s.DisassociatedAt
-}
-
-// GetReleasedAt returns the value of ReleasedAt.
-func (s *ElasticIpAssociation) GetReleasedAt() NilDateTime {
-	return s.ReleasedAt
-}
-
-// SetID sets the value of ID.
-func (s *ElasticIpAssociation) SetID(val ElasticIpAssociationId) {
-	s.ID = val
-}
-
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *ElasticIpAssociation) SetElasticIPID(val ElasticIpId) {
-	s.ElasticIPID = val
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *ElasticIpAssociation) SetNetworkInterfaceAddressID(val NilNetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// SetLoadBalancerID sets the value of LoadBalancerID.
-func (s *ElasticIpAssociation) SetLoadBalancerID(val OptNilLoadBalancerId) {
-	s.LoadBalancerID = val
-}
-
-// SetPublicAddress sets the value of PublicAddress.
-func (s *ElasticIpAssociation) SetPublicAddress(val Ipv4HostAddress) {
-	s.PublicAddress = val
-}
-
-// SetPrivateAddress sets the value of PrivateAddress.
-func (s *ElasticIpAssociation) SetPrivateAddress(val Ipv4HostAddress) {
-	s.PrivateAddress = val
-}
-
-// SetState sets the value of State.
-func (s *ElasticIpAssociation) SetState(val ElasticIpAssociationState) {
-	s.State = val
-}
-
-// SetAssociatedAt sets the value of AssociatedAt.
-func (s *ElasticIpAssociation) SetAssociatedAt(val NilDateTime) {
-	s.AssociatedAt = val
-}
-
-// SetDisassociatedAt sets the value of DisassociatedAt.
-func (s *ElasticIpAssociation) SetDisassociatedAt(val NilDateTime) {
-	s.DisassociatedAt = val
-}
-
-// SetReleasedAt sets the value of ReleasedAt.
-func (s *ElasticIpAssociation) SetReleasedAt(val NilDateTime) {
-	s.ReleasedAt = val
-}
-
-type ElasticIpAssociationId string
-
-type ElasticIpAssociationState string
-
-const (
-	ElasticIpAssociationStateReserved       ElasticIpAssociationState = "reserved"
-	ElasticIpAssociationStateAssociated     ElasticIpAssociationState = "associated"
-	ElasticIpAssociationStateDisassociating ElasticIpAssociationState = "disassociating"
-	ElasticIpAssociationStateReleased       ElasticIpAssociationState = "released"
-)
-
-// AllValues returns all ElasticIpAssociationState values.
-func (ElasticIpAssociationState) AllValues() []ElasticIpAssociationState {
-	return []ElasticIpAssociationState{
-		ElasticIpAssociationStateReserved,
-		ElasticIpAssociationStateAssociated,
-		ElasticIpAssociationStateDisassociating,
-		ElasticIpAssociationStateReleased,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpAssociationState) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpAssociationStateReserved:
-		return []byte(s), nil
-	case ElasticIpAssociationStateAssociated:
-		return []byte(s), nil
-	case ElasticIpAssociationStateDisassociating:
-		return []byte(s), nil
-	case ElasticIpAssociationStateReleased:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpAssociationState) UnmarshalText(data []byte) error {
-	switch ElasticIpAssociationState(data) {
-	case ElasticIpAssociationStateReserved:
-		*s = ElasticIpAssociationStateReserved
-		return nil
-	case ElasticIpAssociationStateAssociated:
-		*s = ElasticIpAssociationStateAssociated
-		return nil
-	case ElasticIpAssociationStateDisassociating:
-		*s = ElasticIpAssociationStateDisassociating
-		return nil
-	case ElasticIpAssociationStateReleased:
-		*s = ElasticIpAssociationStateReleased
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The elastic IP and, for a prepaid network item, the Checkout Session for its bandwidth change. The
-// elastic IP is still at its current bandwidth until the change is applied.
-// Ref: #/components/schemas/ElasticIpChangeResponseBody
-type ElasticIpChangeResponseBody struct {
-	ElasticIP ElasticIp `json:"elastic_ip"`
-	// The Billing Checkout Session of the purchase; null for a pay-as-you-go network item, which changes
-	// without checkout. With deferred checkout, the customer completes it in Billing.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then and
-	// without checkout.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetElasticIP returns the value of ElasticIP.
-func (s *ElasticIpChangeResponseBody) GetElasticIP() ElasticIp {
-	return s.ElasticIP
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *ElasticIpChangeResponseBody) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *ElasticIpChangeResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetElasticIP sets the value of ElasticIP.
-func (s *ElasticIpChangeResponseBody) SetElasticIP(val ElasticIp) {
-	s.ElasticIP = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *ElasticIpChangeResponseBody) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *ElasticIpChangeResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-// order was accepted, and the charge for this elastic IP is refunded.
-type ElasticIpFailureReason string
-
-const (
-	ElasticIpFailureReasonOrderDeclined      ElasticIpFailureReason = "order_declined"
-	ElasticIpFailureReasonOrderCanceled      ElasticIpFailureReason = "order_canceled"
-	ElasticIpFailureReasonOrderExpired       ElasticIpFailureReason = "order_expired"
-	ElasticIpFailureReasonCheckoutExpired    ElasticIpFailureReason = "checkout_expired"
-	ElasticIpFailureReasonProvisioningFailed ElasticIpFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all ElasticIpFailureReason values.
-func (ElasticIpFailureReason) AllValues() []ElasticIpFailureReason {
-	return []ElasticIpFailureReason{
-		ElasticIpFailureReasonOrderDeclined,
-		ElasticIpFailureReasonOrderCanceled,
-		ElasticIpFailureReasonOrderExpired,
-		ElasticIpFailureReasonCheckoutExpired,
-		ElasticIpFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case ElasticIpFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case ElasticIpFailureReasonOrderExpired:
-		return []byte(s), nil
-	case ElasticIpFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case ElasticIpFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpFailureReason) UnmarshalText(data []byte) error {
-	switch ElasticIpFailureReason(data) {
-	case ElasticIpFailureReasonOrderDeclined:
-		*s = ElasticIpFailureReasonOrderDeclined
-		return nil
-	case ElasticIpFailureReasonOrderCanceled:
-		*s = ElasticIpFailureReasonOrderCanceled
-		return nil
-	case ElasticIpFailureReasonOrderExpired:
-		*s = ElasticIpFailureReasonOrderExpired
-		return nil
-	case ElasticIpFailureReasonCheckoutExpired:
-		*s = ElasticIpFailureReasonCheckoutExpired
-		return nil
-	case ElasticIpFailureReasonProvisioningFailed:
-		*s = ElasticIpFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ElasticIpId string
-
-type ElasticIpIdOrWildcard string
-
-// Ref: #/components/schemas/ElasticIpListResponseBody
-type ElasticIpListResponseBody struct {
-	Items      []ElasticIp      `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *ElasticIpListResponseBody) GetItems() []ElasticIp {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *ElasticIpListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *ElasticIpListResponseBody) SetItems(val []ElasticIp) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *ElasticIpListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/ElasticIpPortForwarding
-type ElasticIpPortForwarding struct {
-	ID                        ElasticIpPortForwardingId       `json:"id"`
-	ElasticIPID               ElasticIpId                     `json:"elastic_ip_id"`
-	VirtualPrivateCloudID     VirtualPrivateCloudId           `json:"virtual_private_cloud_id"`
-	NetworkInterfaceID        NetworkInterfaceId              `json:"network_interface_id"`
-	NetworkInterfaceAddressID NetworkInterfaceAddressId       `json:"network_interface_address_id"`
-	PublicAddress             Ipv4HostAddress                 `json:"public_address"`
-	PrivateAddress            Ipv4HostAddress                 `json:"private_address"`
-	Protocol                  ElasticIpPortForwardingProtocol `json:"protocol"`
-	ExternalPortMin           int64                           `json:"external_port_min"`
-	ExternalPortMax           int64                           `json:"external_port_max"`
-	InternalPortMin           int64                           `json:"internal_port_min"`
-	InternalPortMax           int64                           `json:"internal_port_max"`
-	Description               string                          `json:"description"`
-	State                     ElasticIpPortForwardingState    `json:"state"`
-	ActivatedAt               NilDateTime                     `json:"activated_at"`
-	CreatedAt                 time.Time                       `json:"created_at"`
-	UpdatedAt                 time.Time                       `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *ElasticIpPortForwarding) GetID() ElasticIpPortForwardingId {
-	return s.ID
-}
-
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *ElasticIpPortForwarding) GetElasticIPID() ElasticIpId {
-	return s.ElasticIPID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *ElasticIpPortForwarding) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
-func (s *ElasticIpPortForwarding) GetNetworkInterfaceID() NetworkInterfaceId {
-	return s.NetworkInterfaceID
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *ElasticIpPortForwarding) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// GetPublicAddress returns the value of PublicAddress.
-func (s *ElasticIpPortForwarding) GetPublicAddress() Ipv4HostAddress {
-	return s.PublicAddress
-}
-
-// GetPrivateAddress returns the value of PrivateAddress.
-func (s *ElasticIpPortForwarding) GetPrivateAddress() Ipv4HostAddress {
-	return s.PrivateAddress
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *ElasticIpPortForwarding) GetProtocol() ElasticIpPortForwardingProtocol {
-	return s.Protocol
-}
-
-// GetExternalPortMin returns the value of ExternalPortMin.
-func (s *ElasticIpPortForwarding) GetExternalPortMin() int64 {
-	return s.ExternalPortMin
-}
-
-// GetExternalPortMax returns the value of ExternalPortMax.
-func (s *ElasticIpPortForwarding) GetExternalPortMax() int64 {
-	return s.ExternalPortMax
-}
-
-// GetInternalPortMin returns the value of InternalPortMin.
-func (s *ElasticIpPortForwarding) GetInternalPortMin() int64 {
-	return s.InternalPortMin
-}
-
-// GetInternalPortMax returns the value of InternalPortMax.
-func (s *ElasticIpPortForwarding) GetInternalPortMax() int64 {
-	return s.InternalPortMax
-}
-
-// GetDescription returns the value of Description.
-func (s *ElasticIpPortForwarding) GetDescription() string {
-	return s.Description
-}
-
-// GetState returns the value of State.
-func (s *ElasticIpPortForwarding) GetState() ElasticIpPortForwardingState {
-	return s.State
-}
-
-// GetActivatedAt returns the value of ActivatedAt.
-func (s *ElasticIpPortForwarding) GetActivatedAt() NilDateTime {
-	return s.ActivatedAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *ElasticIpPortForwarding) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *ElasticIpPortForwarding) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *ElasticIpPortForwarding) SetID(val ElasticIpPortForwardingId) {
-	s.ID = val
-}
-
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *ElasticIpPortForwarding) SetElasticIPID(val ElasticIpId) {
-	s.ElasticIPID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *ElasticIpPortForwarding) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
-func (s *ElasticIpPortForwarding) SetNetworkInterfaceID(val NetworkInterfaceId) {
-	s.NetworkInterfaceID = val
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *ElasticIpPortForwarding) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// SetPublicAddress sets the value of PublicAddress.
-func (s *ElasticIpPortForwarding) SetPublicAddress(val Ipv4HostAddress) {
-	s.PublicAddress = val
-}
-
-// SetPrivateAddress sets the value of PrivateAddress.
-func (s *ElasticIpPortForwarding) SetPrivateAddress(val Ipv4HostAddress) {
-	s.PrivateAddress = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *ElasticIpPortForwarding) SetProtocol(val ElasticIpPortForwardingProtocol) {
-	s.Protocol = val
-}
-
-// SetExternalPortMin sets the value of ExternalPortMin.
-func (s *ElasticIpPortForwarding) SetExternalPortMin(val int64) {
-	s.ExternalPortMin = val
-}
-
-// SetExternalPortMax sets the value of ExternalPortMax.
-func (s *ElasticIpPortForwarding) SetExternalPortMax(val int64) {
-	s.ExternalPortMax = val
-}
-
-// SetInternalPortMin sets the value of InternalPortMin.
-func (s *ElasticIpPortForwarding) SetInternalPortMin(val int64) {
-	s.InternalPortMin = val
-}
-
-// SetInternalPortMax sets the value of InternalPortMax.
-func (s *ElasticIpPortForwarding) SetInternalPortMax(val int64) {
-	s.InternalPortMax = val
-}
-
-// SetDescription sets the value of Description.
-func (s *ElasticIpPortForwarding) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetState sets the value of State.
-func (s *ElasticIpPortForwarding) SetState(val ElasticIpPortForwardingState) {
-	s.State = val
-}
-
-// SetActivatedAt sets the value of ActivatedAt.
-func (s *ElasticIpPortForwarding) SetActivatedAt(val NilDateTime) {
-	s.ActivatedAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *ElasticIpPortForwarding) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *ElasticIpPortForwarding) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type ElasticIpPortForwardingId string
-
-// Ref: #/components/schemas/ElasticIpPortForwardingListResponseBody
-type ElasticIpPortForwardingListResponseBody struct {
-	Items      []ElasticIpPortForwarding `json:"items"`
-	Pagination OffsetPagination          `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *ElasticIpPortForwardingListResponseBody) GetItems() []ElasticIpPortForwarding {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *ElasticIpPortForwardingListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *ElasticIpPortForwardingListResponseBody) SetItems(val []ElasticIpPortForwarding) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *ElasticIpPortForwardingListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/ElasticIpPortForwardingProtocol
-type ElasticIpPortForwardingProtocol string
-
-const (
-	ElasticIpPortForwardingProtocolTCP ElasticIpPortForwardingProtocol = "tcp"
-	ElasticIpPortForwardingProtocolUDP ElasticIpPortForwardingProtocol = "udp"
-)
-
-// AllValues returns all ElasticIpPortForwardingProtocol values.
-func (ElasticIpPortForwardingProtocol) AllValues() []ElasticIpPortForwardingProtocol {
-	return []ElasticIpPortForwardingProtocol{
-		ElasticIpPortForwardingProtocolTCP,
-		ElasticIpPortForwardingProtocolUDP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpPortForwardingProtocol) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpPortForwardingProtocolTCP:
-		return []byte(s), nil
-	case ElasticIpPortForwardingProtocolUDP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpPortForwardingProtocol) UnmarshalText(data []byte) error {
-	switch ElasticIpPortForwardingProtocol(data) {
-	case ElasticIpPortForwardingProtocolTCP:
-		*s = ElasticIpPortForwardingProtocolTCP
-		return nil
-	case ElasticIpPortForwardingProtocolUDP:
-		*s = ElasticIpPortForwardingProtocolUDP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/ElasticIpPortForwardingState
-type ElasticIpPortForwardingState string
-
-const (
-	ElasticIpPortForwardingStatePending  ElasticIpPortForwardingState = "pending"
-	ElasticIpPortForwardingStateActive   ElasticIpPortForwardingState = "active"
-	ElasticIpPortForwardingStateDeleting ElasticIpPortForwardingState = "deleting"
-	ElasticIpPortForwardingStateReleased ElasticIpPortForwardingState = "released"
-)
-
-// AllValues returns all ElasticIpPortForwardingState values.
-func (ElasticIpPortForwardingState) AllValues() []ElasticIpPortForwardingState {
-	return []ElasticIpPortForwardingState{
-		ElasticIpPortForwardingStatePending,
-		ElasticIpPortForwardingStateActive,
-		ElasticIpPortForwardingStateDeleting,
-		ElasticIpPortForwardingStateReleased,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpPortForwardingState) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpPortForwardingStatePending:
-		return []byte(s), nil
-	case ElasticIpPortForwardingStateActive:
-		return []byte(s), nil
-	case ElasticIpPortForwardingStateDeleting:
-		return []byte(s), nil
-	case ElasticIpPortForwardingStateReleased:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpPortForwardingState) UnmarshalText(data []byte) error {
-	switch ElasticIpPortForwardingState(data) {
-	case ElasticIpPortForwardingStatePending:
-		*s = ElasticIpPortForwardingStatePending
-		return nil
-	case ElasticIpPortForwardingStateActive:
-		*s = ElasticIpPortForwardingStateActive
-		return nil
-	case ElasticIpPortForwardingStateDeleting:
-		*s = ElasticIpPortForwardingStateDeleting
-		return nil
-	case ElasticIpPortForwardingStateReleased:
-		*s = ElasticIpPortForwardingStateReleased
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A resource a release set releases.
-// Ref: #/components/schemas/ElasticIpReleaseResource
-type ElasticIpReleaseResource struct {
-	Type ElasticIpReleaseResourceType `json:"type"`
-	// The identifier of the resource selected by type.
-	ID ElasticIpId `json:"id"`
-	// The current display name of the selected resource.
-	Name string `json:"name"`
-}
-
-// GetType returns the value of Type.
-func (s *ElasticIpReleaseResource) GetType() ElasticIpReleaseResourceType {
-	return s.Type
-}
-
-// GetID returns the value of ID.
-func (s *ElasticIpReleaseResource) GetID() ElasticIpId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *ElasticIpReleaseResource) GetName() string {
-	return s.Name
-}
-
-// SetType sets the value of Type.
-func (s *ElasticIpReleaseResource) SetType(val ElasticIpReleaseResourceType) {
-	s.Type = val
-}
-
-// SetID sets the value of ID.
-func (s *ElasticIpReleaseResource) SetID(val ElasticIpId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *ElasticIpReleaseResource) SetName(val string) {
-	s.Name = val
-}
-
-type ElasticIpReleaseResourceType string
-
-const (
-	ElasticIpReleaseResourceTypeElasticIP ElasticIpReleaseResourceType = "elastic_ip"
-)
-
-// AllValues returns all ElasticIpReleaseResourceType values.
-func (ElasticIpReleaseResourceType) AllValues() []ElasticIpReleaseResourceType {
-	return []ElasticIpReleaseResourceType{
-		ElasticIpReleaseResourceTypeElasticIP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpReleaseResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpReleaseResourceTypeElasticIP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpReleaseResourceType) UnmarshalText(data []byte) error {
-	switch ElasticIpReleaseResourceType(data) {
-	case ElasticIpReleaseResourceTypeElasticIP:
-		*s = ElasticIpReleaseResourceTypeElasticIP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` until the address is created, with no address allocated before the order is accepted; then
-// `available`. `failed` means no address was allocated; `failure_reason` states why. A value naming an
-// operation in progress (`associating`, `disassociating`, `updating_bandwidth`,
-// `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) is shown while that operation
-// runs; the elastic IP refuses another operation until it ends.
-type ElasticIpStatus string
-
-const (
-	ElasticIpStatusPending                    ElasticIpStatus = "pending"
-	ElasticIpStatusAvailable                  ElasticIpStatus = "available"
-	ElasticIpStatusDeleted                    ElasticIpStatus = "deleted"
-	ElasticIpStatusFailed                     ElasticIpStatus = "failed"
-	ElasticIpStatusError                      ElasticIpStatus = "error"
-	ElasticIpStatusAssociating                ElasticIpStatus = "associating"
-	ElasticIpStatusDisassociating             ElasticIpStatus = "disassociating"
-	ElasticIpStatusUpdatingBandwidth          ElasticIpStatus = "updating_bandwidth"
-	ElasticIpStatusUpdatingInternetChargeType ElasticIpStatus = "updating_internet_charge_type"
-	ElasticIpStatusSuspending                 ElasticIpStatus = "suspending"
-	ElasticIpStatusResuming                   ElasticIpStatus = "resuming"
-	ElasticIpStatusDeleting                   ElasticIpStatus = "deleting"
-)
-
-// AllValues returns all ElasticIpStatus values.
-func (ElasticIpStatus) AllValues() []ElasticIpStatus {
-	return []ElasticIpStatus{
-		ElasticIpStatusPending,
-		ElasticIpStatusAvailable,
-		ElasticIpStatusDeleted,
-		ElasticIpStatusFailed,
-		ElasticIpStatusError,
-		ElasticIpStatusAssociating,
-		ElasticIpStatusDisassociating,
-		ElasticIpStatusUpdatingBandwidth,
-		ElasticIpStatusUpdatingInternetChargeType,
-		ElasticIpStatusSuspending,
-		ElasticIpStatusResuming,
-		ElasticIpStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ElasticIpStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case ElasticIpStatusPending:
-		return []byte(s), nil
-	case ElasticIpStatusAvailable:
-		return []byte(s), nil
-	case ElasticIpStatusDeleted:
-		return []byte(s), nil
-	case ElasticIpStatusFailed:
-		return []byte(s), nil
-	case ElasticIpStatusError:
-		return []byte(s), nil
-	case ElasticIpStatusAssociating:
-		return []byte(s), nil
-	case ElasticIpStatusDisassociating:
-		return []byte(s), nil
-	case ElasticIpStatusUpdatingBandwidth:
-		return []byte(s), nil
-	case ElasticIpStatusUpdatingInternetChargeType:
-		return []byte(s), nil
-	case ElasticIpStatusSuspending:
-		return []byte(s), nil
-	case ElasticIpStatusResuming:
-		return []byte(s), nil
-	case ElasticIpStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ElasticIpStatus) UnmarshalText(data []byte) error {
-	switch ElasticIpStatus(data) {
-	case ElasticIpStatusPending:
-		*s = ElasticIpStatusPending
-		return nil
-	case ElasticIpStatusAvailable:
-		*s = ElasticIpStatusAvailable
-		return nil
-	case ElasticIpStatusDeleted:
-		*s = ElasticIpStatusDeleted
-		return nil
-	case ElasticIpStatusFailed:
-		*s = ElasticIpStatusFailed
-		return nil
-	case ElasticIpStatusError:
-		*s = ElasticIpStatusError
-		return nil
-	case ElasticIpStatusAssociating:
-		*s = ElasticIpStatusAssociating
-		return nil
-	case ElasticIpStatusDisassociating:
-		*s = ElasticIpStatusDisassociating
-		return nil
-	case ElasticIpStatusUpdatingBandwidth:
-		*s = ElasticIpStatusUpdatingBandwidth
-		return nil
-	case ElasticIpStatusUpdatingInternetChargeType:
-		*s = ElasticIpStatusUpdatingInternetChargeType
-		return nil
-	case ElasticIpStatusSuspending:
-		*s = ElasticIpStatusSuspending
-		return nil
-	case ElasticIpStatusResuming:
-		*s = ElasticIpStatusResuming
-		return nil
-	case ElasticIpStatusDeleting:
-		*s = ElasticIpStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A failed request. The envelope follows the Google REST error format: `code` is the HTTP status,
@@ -4776,51 +1147,51 @@ func (s *ExistingBootVolumeType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/ExistingElasticIp
-type ExistingElasticIp struct {
-	Type ExistingElasticIpType `json:"type"`
-	// An idle elastic IP of this project in the same region. It keeps its own bandwidth and Billing
-	// subscription; changing its bandwidth is a separate operation.
-	ElasticIPID ElasticIpId `json:"elastic_ip_id"`
+// Ref: #/components/schemas/ExistingFloatingIp
+type ExistingFloatingIp struct {
+	Type ExistingFloatingIpType `json:"type"`
+	// An idle floating IP of this project in the same region. It keeps its own bandwidth and Billing
+	// subscription; changing its bandwidth is a separate operation in Fabric.
+	FloatingIPID FloatingIpId `json:"floating_ip_id"`
 }
 
 // GetType returns the value of Type.
-func (s *ExistingElasticIp) GetType() ExistingElasticIpType {
+func (s *ExistingFloatingIp) GetType() ExistingFloatingIpType {
 	return s.Type
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *ExistingElasticIp) GetElasticIPID() ElasticIpId {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *ExistingFloatingIp) GetFloatingIPID() FloatingIpId {
+	return s.FloatingIPID
 }
 
 // SetType sets the value of Type.
-func (s *ExistingElasticIp) SetType(val ExistingElasticIpType) {
+func (s *ExistingFloatingIp) SetType(val ExistingFloatingIpType) {
 	s.Type = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *ExistingElasticIp) SetElasticIPID(val ElasticIpId) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *ExistingFloatingIp) SetFloatingIPID(val FloatingIpId) {
+	s.FloatingIPID = val
 }
 
-type ExistingElasticIpType string
+type ExistingFloatingIpType string
 
 const (
-	ExistingElasticIpTypeExisting ExistingElasticIpType = "existing"
+	ExistingFloatingIpTypeExisting ExistingFloatingIpType = "existing"
 )
 
-// AllValues returns all ExistingElasticIpType values.
-func (ExistingElasticIpType) AllValues() []ExistingElasticIpType {
-	return []ExistingElasticIpType{
-		ExistingElasticIpTypeExisting,
+// AllValues returns all ExistingFloatingIpType values.
+func (ExistingFloatingIpType) AllValues() []ExistingFloatingIpType {
+	return []ExistingFloatingIpType{
+		ExistingFloatingIpTypeExisting,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ExistingElasticIpType) MarshalText() ([]byte, error) {
+func (s ExistingFloatingIpType) MarshalText() ([]byte, error) {
 	switch s {
-	case ExistingElasticIpTypeExisting:
+	case ExistingFloatingIpTypeExisting:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -4828,61 +1199,61 @@ func (s ExistingElasticIpType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ExistingElasticIpType) UnmarshalText(data []byte) error {
-	switch ExistingElasticIpType(data) {
-	case ExistingElasticIpTypeExisting:
-		*s = ExistingElasticIpTypeExisting
+func (s *ExistingFloatingIpType) UnmarshalText(data []byte) error {
+	switch ExistingFloatingIpType(data) {
+	case ExistingFloatingIpTypeExisting:
+		*s = ExistingFloatingIpTypeExisting
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Ref: #/components/schemas/ExistingPrimaryNetworkInterface
-type ExistingPrimaryNetworkInterface struct {
-	Type ExistingPrimaryNetworkInterfaceType `json:"type"`
-	// An unattached network interface of this project in the instance type's region. It keeps its security
-	// groups and any elastic IP associated with it. Only one instance may be created when used.
-	NetworkInterfaceID NetworkInterfaceId `json:"network_interface_id"`
+// Ref: #/components/schemas/ExistingPrimaryPort
+type ExistingPrimaryPort struct {
+	Type ExistingPrimaryPortType `json:"type"`
+	// An unattached port of this project in the instance type's region. It keeps its security groups and
+	// any floating IP associated with it. Only one instance may be created when used.
+	PortID PortId `json:"port_id"`
 }
 
 // GetType returns the value of Type.
-func (s *ExistingPrimaryNetworkInterface) GetType() ExistingPrimaryNetworkInterfaceType {
+func (s *ExistingPrimaryPort) GetType() ExistingPrimaryPortType {
 	return s.Type
 }
 
-// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
-func (s *ExistingPrimaryNetworkInterface) GetNetworkInterfaceID() NetworkInterfaceId {
-	return s.NetworkInterfaceID
+// GetPortID returns the value of PortID.
+func (s *ExistingPrimaryPort) GetPortID() PortId {
+	return s.PortID
 }
 
 // SetType sets the value of Type.
-func (s *ExistingPrimaryNetworkInterface) SetType(val ExistingPrimaryNetworkInterfaceType) {
+func (s *ExistingPrimaryPort) SetType(val ExistingPrimaryPortType) {
 	s.Type = val
 }
 
-// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
-func (s *ExistingPrimaryNetworkInterface) SetNetworkInterfaceID(val NetworkInterfaceId) {
-	s.NetworkInterfaceID = val
+// SetPortID sets the value of PortID.
+func (s *ExistingPrimaryPort) SetPortID(val PortId) {
+	s.PortID = val
 }
 
-type ExistingPrimaryNetworkInterfaceType string
+type ExistingPrimaryPortType string
 
 const (
-	ExistingPrimaryNetworkInterfaceTypeExisting ExistingPrimaryNetworkInterfaceType = "existing"
+	ExistingPrimaryPortTypeExisting ExistingPrimaryPortType = "existing"
 )
 
-// AllValues returns all ExistingPrimaryNetworkInterfaceType values.
-func (ExistingPrimaryNetworkInterfaceType) AllValues() []ExistingPrimaryNetworkInterfaceType {
-	return []ExistingPrimaryNetworkInterfaceType{
-		ExistingPrimaryNetworkInterfaceTypeExisting,
+// AllValues returns all ExistingPrimaryPortType values.
+func (ExistingPrimaryPortType) AllValues() []ExistingPrimaryPortType {
+	return []ExistingPrimaryPortType{
+		ExistingPrimaryPortTypeExisting,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s ExistingPrimaryNetworkInterfaceType) MarshalText() ([]byte, error) {
+func (s ExistingPrimaryPortType) MarshalText() ([]byte, error) {
 	switch s {
-	case ExistingPrimaryNetworkInterfaceTypeExisting:
+	case ExistingPrimaryPortTypeExisting:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -4890,10 +1261,10 @@ func (s ExistingPrimaryNetworkInterfaceType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ExistingPrimaryNetworkInterfaceType) UnmarshalText(data []byte) error {
-	switch ExistingPrimaryNetworkInterfaceType(data) {
-	case ExistingPrimaryNetworkInterfaceTypeExisting:
-		*s = ExistingPrimaryNetworkInterfaceTypeExisting
+func (s *ExistingPrimaryPortType) UnmarshalText(data []byte) error {
+	switch ExistingPrimaryPortType(data) {
+	case ExistingPrimaryPortTypeExisting:
+		*s = ExistingPrimaryPortTypeExisting
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4928,32 +1299,7 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
-// Ref: #/components/schemas/FreeSubnetCidr
-type FreeSubnetCidr struct {
-	PrefixLength int64 `json:"prefix_length"`
-	// Null when no CIDR of that prefix length is free.
-	Ipv4Cidr NilString `json:"ipv4_cidr"`
-}
-
-// GetPrefixLength returns the value of PrefixLength.
-func (s *FreeSubnetCidr) GetPrefixLength() int64 {
-	return s.PrefixLength
-}
-
-// GetIpv4Cidr returns the value of Ipv4Cidr.
-func (s *FreeSubnetCidr) GetIpv4Cidr() NilString {
-	return s.Ipv4Cidr
-}
-
-// SetPrefixLength sets the value of PrefixLength.
-func (s *FreeSubnetCidr) SetPrefixLength(val int64) {
-	s.PrefixLength = val
-}
-
-// SetIpv4Cidr sets the value of Ipv4Cidr.
-func (s *FreeSubnetCidr) SetIpv4Cidr(val NilString) {
-	s.Ipv4Cidr = val
-}
+type FloatingIpId string
 
 // Ref: #/components/schemas/GeneratedPassword
 type GeneratedPassword struct {
@@ -5295,12 +1641,11 @@ type Instance struct {
 	// A free-text note about this instance. Empty when never set.
 	Description string `json:"description"`
 	// Private address of the instance.
-	PrivateIP             NilString                `json:"private_ip"`
-	VirtualPrivateCloudID NilVirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	// Elastic IPv4 addresses associated with the primary network interface; an empty array when none are
-	// associated.
-	ElasticIPAddresses []string `json:"elastic_ip_addresses"`
-	RegionID           RegionId `json:"region_id"`
+	PrivateIP NilString    `json:"private_ip"`
+	NetworkID NilNetworkId `json:"network_id"`
+	// Floating IPv4 addresses associated with the primary port; an empty array when none are associated.
+	FloatingIPAddresses []string `json:"floating_ip_addresses"`
+	RegionID            RegionId `json:"region_id"`
 	// `pending` until the instance is created: before the order is accepted no instance exists and
 	// addresses are null. Then `running`. `failed` means the instance was not created; `failure_reason`
 	// states why. The other values are the current state of the instance. A value naming an operation in
@@ -5429,14 +1774,14 @@ func (s *Instance) GetPrivateIP() NilString {
 	return s.PrivateIP
 }
 
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *Instance) GetVirtualPrivateCloudID() NilVirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
+// GetNetworkID returns the value of NetworkID.
+func (s *Instance) GetNetworkID() NilNetworkId {
+	return s.NetworkID
 }
 
-// GetElasticIPAddresses returns the value of ElasticIPAddresses.
-func (s *Instance) GetElasticIPAddresses() []string {
-	return s.ElasticIPAddresses
+// GetFloatingIPAddresses returns the value of FloatingIPAddresses.
+func (s *Instance) GetFloatingIPAddresses() []string {
+	return s.FloatingIPAddresses
 }
 
 // GetRegionID returns the value of RegionID.
@@ -5614,14 +1959,14 @@ func (s *Instance) SetPrivateIP(val NilString) {
 	s.PrivateIP = val
 }
 
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *Instance) SetVirtualPrivateCloudID(val NilVirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
+// SetNetworkID sets the value of NetworkID.
+func (s *Instance) SetNetworkID(val NilNetworkId) {
+	s.NetworkID = val
 }
 
-// SetElasticIPAddresses sets the value of ElasticIPAddresses.
-func (s *Instance) SetElasticIPAddresses(val []string) {
-	s.ElasticIPAddresses = val
+// SetFloatingIPAddresses sets the value of FloatingIPAddresses.
+func (s *Instance) SetFloatingIPAddresses(val []string) {
+	s.FloatingIPAddresses = val
 }
 
 // SetRegionID sets the value of RegionID.
@@ -5782,93 +2127,6 @@ func (s *InstanceAccessState) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// An instance; the elastic IP points at the primary private IPv4 address of its primary network
-// interface.
-// Ref: #/components/schemas/InstanceAssociationTarget
-type InstanceAssociationTarget struct {
-	InstanceID InstanceId `json:"instance_id"`
-}
-
-// GetInstanceID returns the value of InstanceID.
-func (s *InstanceAssociationTarget) GetInstanceID() InstanceId {
-	return s.InstanceID
-}
-
-// SetInstanceID sets the value of InstanceID.
-func (s *InstanceAssociationTarget) SetInstanceID(val InstanceId) {
-	s.InstanceID = val
-}
-
-// `new` buys an elastic IP in the instance's order; `existing` associates one you already hold. One
-// address is associated with one interface, so either creates only one instance.
-// Ref: #/components/schemas/InstanceElasticIp
-// InstanceElasticIp represents sum type.
-type InstanceElasticIp struct {
-	// Type selects the active sum variant, switch on this field.
-	Type              InstanceElasticIpType
-	NewElasticIp      NewElasticIp
-	ExistingElasticIp ExistingElasticIp
-}
-
-// InstanceElasticIpType is oneOf type of InstanceElasticIp.
-type InstanceElasticIpType string
-
-// Possible values for InstanceElasticIpType.
-const (
-	NewElasticIpInstanceElasticIp      InstanceElasticIpType = "new"
-	ExistingElasticIpInstanceElasticIp InstanceElasticIpType = "existing"
-)
-
-// IsNewElasticIp reports whether InstanceElasticIp is NewElasticIp.
-func (s InstanceElasticIp) IsNewElasticIp() bool { return s.Type == NewElasticIpInstanceElasticIp }
-
-// IsExistingElasticIp reports whether InstanceElasticIp is ExistingElasticIp.
-func (s InstanceElasticIp) IsExistingElasticIp() bool {
-	return s.Type == ExistingElasticIpInstanceElasticIp
-}
-
-// SetNewElasticIp sets InstanceElasticIp to NewElasticIp.
-func (s *InstanceElasticIp) SetNewElasticIp(v NewElasticIp) {
-	s.Type = NewElasticIpInstanceElasticIp
-	s.NewElasticIp = v
-}
-
-// GetNewElasticIp returns NewElasticIp and true boolean if InstanceElasticIp is NewElasticIp.
-func (s InstanceElasticIp) GetNewElasticIp() (v NewElasticIp, ok bool) {
-	if !s.IsNewElasticIp() {
-		return v, false
-	}
-	return s.NewElasticIp, true
-}
-
-// NewNewElasticIpInstanceElasticIp returns new InstanceElasticIp from NewElasticIp.
-func NewNewElasticIpInstanceElasticIp(v NewElasticIp) InstanceElasticIp {
-	var s InstanceElasticIp
-	s.SetNewElasticIp(v)
-	return s
-}
-
-// SetExistingElasticIp sets InstanceElasticIp to ExistingElasticIp.
-func (s *InstanceElasticIp) SetExistingElasticIp(v ExistingElasticIp) {
-	s.Type = ExistingElasticIpInstanceElasticIp
-	s.ExistingElasticIp = v
-}
-
-// GetExistingElasticIp returns ExistingElasticIp and true boolean if InstanceElasticIp is ExistingElasticIp.
-func (s InstanceElasticIp) GetExistingElasticIp() (v ExistingElasticIp, ok bool) {
-	if !s.IsExistingElasticIp() {
-		return v, false
-	}
-	return s.ExistingElasticIp, true
-}
-
-// NewExistingElasticIpInstanceElasticIp returns new InstanceElasticIp from ExistingElasticIp.
-func NewExistingElasticIpInstanceElasticIp(v ExistingElasticIp) InstanceElasticIp {
-	var s InstanceElasticIp
-	s.SetExistingElasticIp(v)
-	return s
 }
 
 // Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
@@ -6198,6 +2456,76 @@ func (s *InstanceFamilyListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
+// `new` buys a floating IP in the instance's order; `existing` associates one you already hold. One
+// address is associated with one port, so either creates only one instance.
+// Ref: #/components/schemas/InstanceFloatingIp
+// InstanceFloatingIp represents sum type.
+type InstanceFloatingIp struct {
+	// Type selects the active sum variant, switch on this field.
+	Type               InstanceFloatingIpType
+	NewFloatingIp      NewFloatingIp
+	ExistingFloatingIp ExistingFloatingIp
+}
+
+// InstanceFloatingIpType is oneOf type of InstanceFloatingIp.
+type InstanceFloatingIpType string
+
+// Possible values for InstanceFloatingIpType.
+const (
+	NewFloatingIpInstanceFloatingIp      InstanceFloatingIpType = "new"
+	ExistingFloatingIpInstanceFloatingIp InstanceFloatingIpType = "existing"
+)
+
+// IsNewFloatingIp reports whether InstanceFloatingIp is NewFloatingIp.
+func (s InstanceFloatingIp) IsNewFloatingIp() bool { return s.Type == NewFloatingIpInstanceFloatingIp }
+
+// IsExistingFloatingIp reports whether InstanceFloatingIp is ExistingFloatingIp.
+func (s InstanceFloatingIp) IsExistingFloatingIp() bool {
+	return s.Type == ExistingFloatingIpInstanceFloatingIp
+}
+
+// SetNewFloatingIp sets InstanceFloatingIp to NewFloatingIp.
+func (s *InstanceFloatingIp) SetNewFloatingIp(v NewFloatingIp) {
+	s.Type = NewFloatingIpInstanceFloatingIp
+	s.NewFloatingIp = v
+}
+
+// GetNewFloatingIp returns NewFloatingIp and true boolean if InstanceFloatingIp is NewFloatingIp.
+func (s InstanceFloatingIp) GetNewFloatingIp() (v NewFloatingIp, ok bool) {
+	if !s.IsNewFloatingIp() {
+		return v, false
+	}
+	return s.NewFloatingIp, true
+}
+
+// NewNewFloatingIpInstanceFloatingIp returns new InstanceFloatingIp from NewFloatingIp.
+func NewNewFloatingIpInstanceFloatingIp(v NewFloatingIp) InstanceFloatingIp {
+	var s InstanceFloatingIp
+	s.SetNewFloatingIp(v)
+	return s
+}
+
+// SetExistingFloatingIp sets InstanceFloatingIp to ExistingFloatingIp.
+func (s *InstanceFloatingIp) SetExistingFloatingIp(v ExistingFloatingIp) {
+	s.Type = ExistingFloatingIpInstanceFloatingIp
+	s.ExistingFloatingIp = v
+}
+
+// GetExistingFloatingIp returns ExistingFloatingIp and true boolean if InstanceFloatingIp is ExistingFloatingIp.
+func (s InstanceFloatingIp) GetExistingFloatingIp() (v ExistingFloatingIp, ok bool) {
+	if !s.IsExistingFloatingIp() {
+		return v, false
+	}
+	return s.ExistingFloatingIp, true
+}
+
+// NewExistingFloatingIpInstanceFloatingIp returns new InstanceFloatingIp from ExistingFloatingIp.
+func NewExistingFloatingIpInstanceFloatingIp(v ExistingFloatingIp) InstanceFloatingIp {
+	var s InstanceFloatingIp
+	s.SetExistingFloatingIp(v)
+	return s
+}
+
 type InstanceId string
 
 // Which collection `image_id` belongs to. `public` means `/public-images`, `private` means
@@ -6289,7 +2617,7 @@ func (s *InstanceListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
-type InstanceNetworkInterfaceId string
+type InstancePortId string
 
 // A resource a release set releases.
 // Ref: #/components/schemas/InstanceReleaseResource
@@ -6733,23 +3061,24 @@ type InstanceType struct {
 	ID         InstanceTypeId         `json:"id"`
 	// The instance family the type is a size of, in the same region. It cannot change.
 	InstanceFamilyID InstanceFamilyId `json:"instance_family_id"`
-	// The machine's network rate, in Mbps. Each network interface of the machine is limited to it in both
-	// directions — per interface rather than shared, so a machine with two interfaces has this rate on
-	// each of them; `max_network_interfaces` says how many it may have. Zero is no limit.
+	// The machine's network rate, in Mbps. Each port attached to the machine is limited to it in both
+	// directions — per port rather than shared, so a machine with two ports has this rate on each of
+	// them; `max_ports` says how many it may have. Zero is no limit.
 	//
-	// An elastic IP associated with the machine cannot be bought faster than this rate; asking for more is
+	// A floating IP associated with the machine cannot be bought faster than this rate; asking for more is
 	// refused with `INSTANCE_BANDWIDTH_CEILING`.
 	MaxBandwidthMbps int64 `json:"max_bandwidth_mbps"`
-	MaxElasticIps    int64 `json:"max_elastic_ips"`
-	// Maximum IPv4 addresses (primary and secondary) each attached network interface may hold.
-	MaxIpv4PerNetworkInterface int64    `json:"max_ipv4_per_network_interface"`
-	MaxNetworkInterfaces       int64    `json:"max_network_interfaces"`
-	Name                       string   `json:"name"`
-	MemoryMib                  int64    `json:"memory_mib"`
-	RegionID                   RegionId `json:"region_id"`
-	Vcpus                      int64    `json:"vcpus"`
+	MaxFloatingIps   int64 `json:"max_floating_ips"`
+	// Maximum IPv4 addresses (primary and secondary) each attached port may hold.
+	MaxIpv4PerPort int64    `json:"max_ipv4_per_port"`
+	MaxPorts       int64    `json:"max_ports"`
+	Name           string   `json:"name"`
+	MemoryMib      int64    `json:"memory_mib"`
+	RegionID       RegionId `json:"region_id"`
+	Vcpus          int64    `json:"vcpus"`
 	// The order line an instance of this type is. The boot volume and data volumes bought with it are
-	// order lines of their volume types, and a new elastic IP is the two order lines of its internet line.
+	// order lines of their volume types, and a new floating IP is the two order lines of its internet
+	// line.
 	Billing BillingComponent `json:"billing"`
 }
 
@@ -6778,19 +3107,19 @@ func (s *InstanceType) GetMaxBandwidthMbps() int64 {
 	return s.MaxBandwidthMbps
 }
 
-// GetMaxElasticIps returns the value of MaxElasticIps.
-func (s *InstanceType) GetMaxElasticIps() int64 {
-	return s.MaxElasticIps
+// GetMaxFloatingIps returns the value of MaxFloatingIps.
+func (s *InstanceType) GetMaxFloatingIps() int64 {
+	return s.MaxFloatingIps
 }
 
-// GetMaxIpv4PerNetworkInterface returns the value of MaxIpv4PerNetworkInterface.
-func (s *InstanceType) GetMaxIpv4PerNetworkInterface() int64 {
-	return s.MaxIpv4PerNetworkInterface
+// GetMaxIpv4PerPort returns the value of MaxIpv4PerPort.
+func (s *InstanceType) GetMaxIpv4PerPort() int64 {
+	return s.MaxIpv4PerPort
 }
 
-// GetMaxNetworkInterfaces returns the value of MaxNetworkInterfaces.
-func (s *InstanceType) GetMaxNetworkInterfaces() int64 {
-	return s.MaxNetworkInterfaces
+// GetMaxPorts returns the value of MaxPorts.
+func (s *InstanceType) GetMaxPorts() int64 {
+	return s.MaxPorts
 }
 
 // GetName returns the value of Name.
@@ -6843,19 +3172,19 @@ func (s *InstanceType) SetMaxBandwidthMbps(val int64) {
 	s.MaxBandwidthMbps = val
 }
 
-// SetMaxElasticIps sets the value of MaxElasticIps.
-func (s *InstanceType) SetMaxElasticIps(val int64) {
-	s.MaxElasticIps = val
+// SetMaxFloatingIps sets the value of MaxFloatingIps.
+func (s *InstanceType) SetMaxFloatingIps(val int64) {
+	s.MaxFloatingIps = val
 }
 
-// SetMaxIpv4PerNetworkInterface sets the value of MaxIpv4PerNetworkInterface.
-func (s *InstanceType) SetMaxIpv4PerNetworkInterface(val int64) {
-	s.MaxIpv4PerNetworkInterface = val
+// SetMaxIpv4PerPort sets the value of MaxIpv4PerPort.
+func (s *InstanceType) SetMaxIpv4PerPort(val int64) {
+	s.MaxIpv4PerPort = val
 }
 
-// SetMaxNetworkInterfaces sets the value of MaxNetworkInterfaces.
-func (s *InstanceType) SetMaxNetworkInterfaces(val int64) {
-	s.MaxNetworkInterfaces = val
+// SetMaxPorts sets the value of MaxPorts.
+func (s *InstanceType) SetMaxPorts(val int64) {
+	s.MaxPorts = val
 }
 
 // SetName sets the value of Name.
@@ -6964,7 +3293,7 @@ func (s *InstanceTypeSaleStatus) UnmarshalText(data []byte) error {
 
 type InstanceVolumeId string
 
-// What the internet item of an elastic IP charges for. `bandwidth` charges for the bandwidth ceiling,
+// What the internet item of a floating IP charges for. `bandwidth` charges for the bandwidth ceiling,
 // prepaid for a period or by the Mbit/s-second while the address is associated. `traffic` charges for
 // the bytes sent to the internet, pay-as-you-go only, while the bandwidth is only a ceiling. Inbound
 // traffic is never charged.
@@ -7010,349 +3339,7 @@ func (s *InternetChargeType) UnmarshalText(data []byte) error {
 	}
 }
 
-// The network that elastic IPs and the IPv6 CIDR blocks of virtual private clouds are bought on: the
-// bandwidth that can be chosen, and the Billing Plans they are paid under. An elastic IP is paid under
-// both of its Plans in one order: the address item meters the address while it is associated with
-// nothing, and the internet item pays the bandwidth, prepaid or used while associated, or the traffic
-// sent. An IPv6 CIDR block of a virtual private cloud is paid by the bytes its addresses send, under
-// `ipv6_billing`.
-// Ref: #/components/schemas/InternetLine
-type InternetLine struct {
-	ID          InternetLineId `json:"id"`
-	RegionID    RegionId       `json:"region_id"`
-	Name        string         `json:"name"`
-	Description string         `json:"description"`
-	// The order line every elastic IP of this line has for its address. It is always metered, and meters
-	// the address while no network interface holds it.
-	AddressBilling BillingComponent `json:"address_billing"`
-	// The order line that pays an elastic IP of this line by its `internet_charge_type`, the bandwidth
-	// prepaid or metered while associated, or the traffic. Metered, its quantity is 1 and its meters read
-	// the bandwidth or the traffic.
-	InternetBilling BillingComponent `json:"internet_billing"`
-	// The order line of an IPv6 CIDR block of this line, always metered by the bytes its addresses send to
-	// the internet; null when the line supplies no IPv6.
-	Ipv6Billing NilBillingComponent `json:"ipv6_billing"`
-	// The least bandwidth that can be bought on this line, in Mbps.
-	MinBandwidthMbps int64 `json:"min_bandwidth_mbps"`
-	// The most bandwidth that can be bought on this line, in Mbps, at most 1000. An elastic IP associated
-	// with an instance is also held to the instance type's `max_bandwidth_mbps`.
-	MaxBandwidthMbps int64 `json:"max_bandwidth_mbps"`
-	// `on_sale` accepts new elastic IPs and IPv6 CIDR blocks; `off_sale` accepts none, while what is
-	// already on the line keeps working.
-	SaleStatus InternetLineSaleStatus `json:"sale_status"`
-	// Whether an elastic IP of this line can be bought with `internet_charge_type` `traffic`, billed by
-	// the bytes it sends. `off_sale` refuses it with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`.
-	TrafficSaleStatus InternetLineTrafficSaleStatus `json:"traffic_sale_status"`
-	CreatedAt         time.Time                     `json:"created_at"`
-	UpdatedAt         time.Time                     `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *InternetLine) GetID() InternetLineId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *InternetLine) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetName returns the value of Name.
-func (s *InternetLine) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *InternetLine) GetDescription() string {
-	return s.Description
-}
-
-// GetAddressBilling returns the value of AddressBilling.
-func (s *InternetLine) GetAddressBilling() BillingComponent {
-	return s.AddressBilling
-}
-
-// GetInternetBilling returns the value of InternetBilling.
-func (s *InternetLine) GetInternetBilling() BillingComponent {
-	return s.InternetBilling
-}
-
-// GetIpv6Billing returns the value of Ipv6Billing.
-func (s *InternetLine) GetIpv6Billing() NilBillingComponent {
-	return s.Ipv6Billing
-}
-
-// GetMinBandwidthMbps returns the value of MinBandwidthMbps.
-func (s *InternetLine) GetMinBandwidthMbps() int64 {
-	return s.MinBandwidthMbps
-}
-
-// GetMaxBandwidthMbps returns the value of MaxBandwidthMbps.
-func (s *InternetLine) GetMaxBandwidthMbps() int64 {
-	return s.MaxBandwidthMbps
-}
-
-// GetSaleStatus returns the value of SaleStatus.
-func (s *InternetLine) GetSaleStatus() InternetLineSaleStatus {
-	return s.SaleStatus
-}
-
-// GetTrafficSaleStatus returns the value of TrafficSaleStatus.
-func (s *InternetLine) GetTrafficSaleStatus() InternetLineTrafficSaleStatus {
-	return s.TrafficSaleStatus
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *InternetLine) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *InternetLine) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *InternetLine) SetID(val InternetLineId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *InternetLine) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetName sets the value of Name.
-func (s *InternetLine) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *InternetLine) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetAddressBilling sets the value of AddressBilling.
-func (s *InternetLine) SetAddressBilling(val BillingComponent) {
-	s.AddressBilling = val
-}
-
-// SetInternetBilling sets the value of InternetBilling.
-func (s *InternetLine) SetInternetBilling(val BillingComponent) {
-	s.InternetBilling = val
-}
-
-// SetIpv6Billing sets the value of Ipv6Billing.
-func (s *InternetLine) SetIpv6Billing(val NilBillingComponent) {
-	s.Ipv6Billing = val
-}
-
-// SetMinBandwidthMbps sets the value of MinBandwidthMbps.
-func (s *InternetLine) SetMinBandwidthMbps(val int64) {
-	s.MinBandwidthMbps = val
-}
-
-// SetMaxBandwidthMbps sets the value of MaxBandwidthMbps.
-func (s *InternetLine) SetMaxBandwidthMbps(val int64) {
-	s.MaxBandwidthMbps = val
-}
-
-// SetSaleStatus sets the value of SaleStatus.
-func (s *InternetLine) SetSaleStatus(val InternetLineSaleStatus) {
-	s.SaleStatus = val
-}
-
-// SetTrafficSaleStatus sets the value of TrafficSaleStatus.
-func (s *InternetLine) SetTrafficSaleStatus(val InternetLineTrafficSaleStatus) {
-	s.TrafficSaleStatus = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *InternetLine) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *InternetLine) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
 type InternetLineId string
-
-// Ref: #/components/schemas/InternetLineListResponseBody
-type InternetLineListResponseBody struct {
-	Items      []InternetLine   `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *InternetLineListResponseBody) GetItems() []InternetLine {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *InternetLineListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *InternetLineListResponseBody) SetItems(val []InternetLine) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *InternetLineListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// `on_sale` accepts new elastic IPs and IPv6 CIDR blocks; `off_sale` accepts none, while what is
-// already on the line keeps working.
-type InternetLineSaleStatus string
-
-const (
-	InternetLineSaleStatusOnSale  InternetLineSaleStatus = "on_sale"
-	InternetLineSaleStatusOffSale InternetLineSaleStatus = "off_sale"
-)
-
-// AllValues returns all InternetLineSaleStatus values.
-func (InternetLineSaleStatus) AllValues() []InternetLineSaleStatus {
-	return []InternetLineSaleStatus{
-		InternetLineSaleStatusOnSale,
-		InternetLineSaleStatusOffSale,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InternetLineSaleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case InternetLineSaleStatusOnSale:
-		return []byte(s), nil
-	case InternetLineSaleStatusOffSale:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InternetLineSaleStatus) UnmarshalText(data []byte) error {
-	switch InternetLineSaleStatus(data) {
-	case InternetLineSaleStatusOnSale:
-		*s = InternetLineSaleStatusOnSale
-		return nil
-	case InternetLineSaleStatusOffSale:
-		*s = InternetLineSaleStatusOffSale
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Whether an elastic IP of this line can be bought with `internet_charge_type` `traffic`, billed by
-// the bytes it sends. `off_sale` refuses it with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`.
-type InternetLineTrafficSaleStatus string
-
-const (
-	InternetLineTrafficSaleStatusOnSale  InternetLineTrafficSaleStatus = "on_sale"
-	InternetLineTrafficSaleStatusOffSale InternetLineTrafficSaleStatus = "off_sale"
-)
-
-// AllValues returns all InternetLineTrafficSaleStatus values.
-func (InternetLineTrafficSaleStatus) AllValues() []InternetLineTrafficSaleStatus {
-	return []InternetLineTrafficSaleStatus{
-		InternetLineTrafficSaleStatusOnSale,
-		InternetLineTrafficSaleStatusOffSale,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InternetLineTrafficSaleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case InternetLineTrafficSaleStatusOnSale:
-		return []byte(s), nil
-	case InternetLineTrafficSaleStatusOffSale:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InternetLineTrafficSaleStatus) UnmarshalText(data []byte) error {
-	switch InternetLineTrafficSaleStatus(data) {
-	case InternetLineTrafficSaleStatusOnSale:
-		*s = InternetLineTrafficSaleStatusOnSale
-		return nil
-	case InternetLineTrafficSaleStatusOffSale:
-		*s = InternetLineTrafficSaleStatusOffSale
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A backend target referenced by an explicit private IPv4 address in a subnet of the same virtual
-// private cloud.
-// Ref: #/components/schemas/IpAddressLoadBalancerTargetInput
-type IpAddressLoadBalancerTargetInput struct {
-	Name         OptString       `json:"name"`
-	SubnetID     SubnetId        `json:"subnet_id"`
-	Address      Ipv4HostAddress `json:"address"`
-	ProtocolPort int32           `json:"protocol_port"`
-	AdminStateUp OptBool         `json:"admin_state_up"`
-}
-
-// GetName returns the value of Name.
-func (s *IpAddressLoadBalancerTargetInput) GetName() OptString {
-	return s.Name
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *IpAddressLoadBalancerTargetInput) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetAddress returns the value of Address.
-func (s *IpAddressLoadBalancerTargetInput) GetAddress() Ipv4HostAddress {
-	return s.Address
-}
-
-// GetProtocolPort returns the value of ProtocolPort.
-func (s *IpAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
-	return s.ProtocolPort
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *IpAddressLoadBalancerTargetInput) GetAdminStateUp() OptBool {
-	return s.AdminStateUp
-}
-
-// SetName sets the value of Name.
-func (s *IpAddressLoadBalancerTargetInput) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *IpAddressLoadBalancerTargetInput) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetAddress sets the value of Address.
-func (s *IpAddressLoadBalancerTargetInput) SetAddress(val Ipv4HostAddress) {
-	s.Address = val
-}
-
-// SetProtocolPort sets the value of ProtocolPort.
-func (s *IpAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
-	s.ProtocolPort = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *IpAddressLoadBalancerTargetInput) SetAdminStateUp(val OptBool) {
-	s.AdminStateUp = val
-}
-
-type Ipv4HostAddress string
 
 // The most recent operation started on a resource and how it stands. It is replaced when the next
 // operation starts.
@@ -7708,10 +3695,10 @@ func (s *LaunchTemplateDataVolumeOnInstanceRelease) UnmarshalText(data []byte) e
 	}
 }
 
-// A new elastic IP bought with each instance. An address you already hold serves one instance, so a
+// A new floating IP bought with each instance. An address you already hold serves one instance, so a
 // template cannot name one.
-// Ref: #/components/schemas/LaunchTemplateElasticIp
-type LaunchTemplateElasticIp struct {
+// Ref: #/components/schemas/LaunchTemplateFloatingIp
+type LaunchTemplateFloatingIp struct {
 	LineID        InternetLineId `json:"line_id"`
 	BandwidthMbps int64          `json:"bandwidth_mbps"`
 	// Omitted values use bandwidth charging.
@@ -7719,32 +3706,32 @@ type LaunchTemplateElasticIp struct {
 }
 
 // GetLineID returns the value of LineID.
-func (s *LaunchTemplateElasticIp) GetLineID() InternetLineId {
+func (s *LaunchTemplateFloatingIp) GetLineID() InternetLineId {
 	return s.LineID
 }
 
 // GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *LaunchTemplateElasticIp) GetBandwidthMbps() int64 {
+func (s *LaunchTemplateFloatingIp) GetBandwidthMbps() int64 {
 	return s.BandwidthMbps
 }
 
 // GetInternetChargeType returns the value of InternetChargeType.
-func (s *LaunchTemplateElasticIp) GetInternetChargeType() OptInternetChargeType {
+func (s *LaunchTemplateFloatingIp) GetInternetChargeType() OptInternetChargeType {
 	return s.InternetChargeType
 }
 
 // SetLineID sets the value of LineID.
-func (s *LaunchTemplateElasticIp) SetLineID(val InternetLineId) {
+func (s *LaunchTemplateFloatingIp) SetLineID(val InternetLineId) {
 	s.LineID = val
 }
 
 // SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *LaunchTemplateElasticIp) SetBandwidthMbps(val int64) {
+func (s *LaunchTemplateFloatingIp) SetBandwidthMbps(val int64) {
 	s.BandwidthMbps = val
 }
 
 // SetInternetChargeType sets the value of InternetChargeType.
-func (s *LaunchTemplateElasticIp) SetInternetChargeType(val OptInternetChargeType) {
+func (s *LaunchTemplateFloatingIp) SetInternetChargeType(val OptInternetChargeType) {
 	s.InternetChargeType = val
 }
 
@@ -7776,31 +3763,31 @@ func (s *LaunchTemplateListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
-// A new primary network interface for each instance. An interface you already hold serves one
-// instance, so a template cannot name one.
-// Ref: #/components/schemas/LaunchTemplateNetworkInterface
-type LaunchTemplateNetworkInterface struct {
+// A new primary port for each instance. A port you already hold serves one instance, so a template
+// cannot name one.
+// Ref: #/components/schemas/LaunchTemplatePort
+type LaunchTemplatePort struct {
 	SubnetID         SubnetId          `json:"subnet_id"`
 	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
 }
 
 // GetSubnetID returns the value of SubnetID.
-func (s *LaunchTemplateNetworkInterface) GetSubnetID() SubnetId {
+func (s *LaunchTemplatePort) GetSubnetID() SubnetId {
 	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
-func (s *LaunchTemplateNetworkInterface) GetSecurityGroupIds() []SecurityGroupId {
+func (s *LaunchTemplatePort) GetSecurityGroupIds() []SecurityGroupId {
 	return s.SecurityGroupIds
 }
 
 // SetSubnetID sets the value of SubnetID.
-func (s *LaunchTemplateNetworkInterface) SetSubnetID(val SubnetId) {
+func (s *LaunchTemplatePort) SetSubnetID(val SubnetId) {
 	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
-func (s *LaunchTemplateNetworkInterface) SetSecurityGroupIds(val []SecurityGroupId) {
+func (s *LaunchTemplatePort) SetSecurityGroupIds(val []SecurityGroupId) {
 	s.SecurityGroupIds = val
 }
 
@@ -7843,10 +3830,10 @@ type LaunchTemplateVersion struct {
 	// Summary of the image referenced by `boot_volume.image_id`, including withdrawn or deleted images so
 	// saved versions keep displaying their operating system. Null when `boot_volume` is null or the
 	// referenced image is not accessible to this project.
-	BootImage        OptNilImageSummary                `json:"boot_image"`
-	DataVolumes      []LaunchTemplateDataVolume        `json:"data_volumes"`
-	NetworkInterface NilLaunchTemplateNetworkInterface `json:"network_interface"`
-	ElasticIP        NilLaunchTemplateElasticIp        `json:"elastic_ip"`
+	BootImage   OptNilImageSummary          `json:"boot_image"`
+	DataVolumes []LaunchTemplateDataVolume  `json:"data_volumes"`
+	Port        NilLaunchTemplatePort       `json:"port"`
+	FloatingIP  NilLaunchTemplateFloatingIp `json:"floating_ip"`
 	// Null when the version describes no labels.
 	Labels NilLaunchTemplateVersionLabels `json:"labels"`
 	// Null when the version describes no note.
@@ -7891,14 +3878,14 @@ func (s *LaunchTemplateVersion) GetDataVolumes() []LaunchTemplateDataVolume {
 	return s.DataVolumes
 }
 
-// GetNetworkInterface returns the value of NetworkInterface.
-func (s *LaunchTemplateVersion) GetNetworkInterface() NilLaunchTemplateNetworkInterface {
-	return s.NetworkInterface
+// GetPort returns the value of Port.
+func (s *LaunchTemplateVersion) GetPort() NilLaunchTemplatePort {
+	return s.Port
 }
 
-// GetElasticIP returns the value of ElasticIP.
-func (s *LaunchTemplateVersion) GetElasticIP() NilLaunchTemplateElasticIp {
-	return s.ElasticIP
+// GetFloatingIP returns the value of FloatingIP.
+func (s *LaunchTemplateVersion) GetFloatingIP() NilLaunchTemplateFloatingIp {
+	return s.FloatingIP
 }
 
 // GetLabels returns the value of Labels.
@@ -7956,14 +3943,14 @@ func (s *LaunchTemplateVersion) SetDataVolumes(val []LaunchTemplateDataVolume) {
 	s.DataVolumes = val
 }
 
-// SetNetworkInterface sets the value of NetworkInterface.
-func (s *LaunchTemplateVersion) SetNetworkInterface(val NilLaunchTemplateNetworkInterface) {
-	s.NetworkInterface = val
+// SetPort sets the value of Port.
+func (s *LaunchTemplateVersion) SetPort(val NilLaunchTemplatePort) {
+	s.Port = val
 }
 
-// SetElasticIP sets the value of ElasticIP.
-func (s *LaunchTemplateVersion) SetElasticIP(val NilLaunchTemplateElasticIp) {
-	s.ElasticIP = val
+// SetFloatingIP sets the value of FloatingIP.
+func (s *LaunchTemplateVersion) SetFloatingIP(val NilLaunchTemplateFloatingIp) {
+	s.FloatingIP = val
 }
 
 // SetLabels sets the value of Labels.
@@ -8024,1153 +4011,6 @@ func (s *LaunchTemplateVersionListResponseBody) SetPagination(val OffsetPaginati
 	s.Pagination = val
 }
 
-type ListElasticIPTrafficUsageInterval string
-
-const (
-	ListElasticIPTrafficUsageIntervalHour ListElasticIPTrafficUsageInterval = "hour"
-	ListElasticIPTrafficUsageIntervalDay  ListElasticIPTrafficUsageInterval = "day"
-)
-
-// AllValues returns all ListElasticIPTrafficUsageInterval values.
-func (ListElasticIPTrafficUsageInterval) AllValues() []ListElasticIPTrafficUsageInterval {
-	return []ListElasticIPTrafficUsageInterval{
-		ListElasticIPTrafficUsageIntervalHour,
-		ListElasticIPTrafficUsageIntervalDay,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListElasticIPTrafficUsageInterval) MarshalText() ([]byte, error) {
-	switch s {
-	case ListElasticIPTrafficUsageIntervalHour:
-		return []byte(s), nil
-	case ListElasticIPTrafficUsageIntervalDay:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListElasticIPTrafficUsageInterval) UnmarshalText(data []byte) error {
-	switch ListElasticIPTrafficUsageInterval(data) {
-	case ListElasticIPTrafficUsageIntervalHour:
-		*s = ListElasticIPTrafficUsageIntervalHour
-		return nil
-	case ListElasticIPTrafficUsageIntervalDay:
-		*s = ListElasticIPTrafficUsageIntervalDay
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ListNatGatewayTrafficUsageInterval string
-
-const (
-	ListNatGatewayTrafficUsageIntervalHour ListNatGatewayTrafficUsageInterval = "hour"
-	ListNatGatewayTrafficUsageIntervalDay  ListNatGatewayTrafficUsageInterval = "day"
-)
-
-// AllValues returns all ListNatGatewayTrafficUsageInterval values.
-func (ListNatGatewayTrafficUsageInterval) AllValues() []ListNatGatewayTrafficUsageInterval {
-	return []ListNatGatewayTrafficUsageInterval{
-		ListNatGatewayTrafficUsageIntervalHour,
-		ListNatGatewayTrafficUsageIntervalDay,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListNatGatewayTrafficUsageInterval) MarshalText() ([]byte, error) {
-	switch s {
-	case ListNatGatewayTrafficUsageIntervalHour:
-		return []byte(s), nil
-	case ListNatGatewayTrafficUsageIntervalDay:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListNatGatewayTrafficUsageInterval) UnmarshalText(data []byte) error {
-	switch ListNatGatewayTrafficUsageInterval(data) {
-	case ListNatGatewayTrafficUsageIntervalHour:
-		*s = ListNatGatewayTrafficUsageIntervalHour
-		return nil
-	case ListNatGatewayTrafficUsageIntervalDay:
-		*s = ListNatGatewayTrafficUsageIntervalDay
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ListVirtualPrivateCloudIpv6TrafficUsageInterval string
-
-const (
-	ListVirtualPrivateCloudIpv6TrafficUsageIntervalHour ListVirtualPrivateCloudIpv6TrafficUsageInterval = "hour"
-	ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay  ListVirtualPrivateCloudIpv6TrafficUsageInterval = "day"
-)
-
-// AllValues returns all ListVirtualPrivateCloudIpv6TrafficUsageInterval values.
-func (ListVirtualPrivateCloudIpv6TrafficUsageInterval) AllValues() []ListVirtualPrivateCloudIpv6TrafficUsageInterval {
-	return []ListVirtualPrivateCloudIpv6TrafficUsageInterval{
-		ListVirtualPrivateCloudIpv6TrafficUsageIntervalHour,
-		ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ListVirtualPrivateCloudIpv6TrafficUsageInterval) MarshalText() ([]byte, error) {
-	switch s {
-	case ListVirtualPrivateCloudIpv6TrafficUsageIntervalHour:
-		return []byte(s), nil
-	case ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ListVirtualPrivateCloudIpv6TrafficUsageInterval) UnmarshalText(data []byte) error {
-	switch ListVirtualPrivateCloudIpv6TrafficUsageInterval(data) {
-	case ListVirtualPrivateCloudIpv6TrafficUsageIntervalHour:
-		*s = ListVirtualPrivateCloudIpv6TrafficUsageIntervalHour
-		return nil
-	case ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay:
-		*s = ListVirtualPrivateCloudIpv6TrafficUsageIntervalDay
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet.
-// Ref: #/components/schemas/LoadBalancer
-type LoadBalancer struct {
-	ID                    LoadBalancerId        `json:"id"`
-	RegionID              RegionId              `json:"region_id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	SubnetID              SubnetId              `json:"subnet_id"`
-	Name                  string                `json:"name"`
-	Description           string                `json:"description"`
-	Type                  LoadBalancerType      `json:"type"`
-	// Private IPv4 virtual IP allocated in `subnet_id`; null until provisioned.
-	VipAddress NilIpv4HostAddress `json:"vip_address"`
-	// Associated elastic IP providing public access; null when internal-only.
-	ElasticIPID NilElasticIpId `json:"elastic_ip_id"`
-	// Public IPv4 address of the associated elastic IP; null when internal-only.
-	PublicAddress   NilIpv4HostAddress          `json:"public_address"`
-	AdminStateUp    bool                        `json:"admin_state_up"`
-	Status          LoadBalancerStatus          `json:"status"`
-	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
-	// Deprecated; use `managed_by` instead. Platform service currently managing this load balancer; null
-	// when user-managed.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Lease NilResourceLease `json:"lease"`
-	// Platform service managing this load balancer; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-	// Most recent operation started on this load balancer; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *LoadBalancer) GetID() LoadBalancerId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *LoadBalancer) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *LoadBalancer) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *LoadBalancer) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetName returns the value of Name.
-func (s *LoadBalancer) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *LoadBalancer) GetDescription() string {
-	return s.Description
-}
-
-// GetType returns the value of Type.
-func (s *LoadBalancer) GetType() LoadBalancerType {
-	return s.Type
-}
-
-// GetVipAddress returns the value of VipAddress.
-func (s *LoadBalancer) GetVipAddress() NilIpv4HostAddress {
-	return s.VipAddress
-}
-
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *LoadBalancer) GetElasticIPID() NilElasticIpId {
-	return s.ElasticIPID
-}
-
-// GetPublicAddress returns the value of PublicAddress.
-func (s *LoadBalancer) GetPublicAddress() NilIpv4HostAddress {
-	return s.PublicAddress
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *LoadBalancer) GetAdminStateUp() bool {
-	return s.AdminStateUp
-}
-
-// GetStatus returns the value of Status.
-func (s *LoadBalancer) GetStatus() LoadBalancerStatus {
-	return s.Status
-}
-
-// GetOperatingStatus returns the value of OperatingStatus.
-func (s *LoadBalancer) GetOperatingStatus() LoadBalancerOperatingStatus {
-	return s.OperatingStatus
-}
-
-// GetLease returns the value of Lease.
-func (s *LoadBalancer) GetLease() NilResourceLease {
-	return s.Lease
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *LoadBalancer) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *LoadBalancer) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *LoadBalancer) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *LoadBalancer) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *LoadBalancer) SetID(val LoadBalancerId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *LoadBalancer) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *LoadBalancer) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *LoadBalancer) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetName sets the value of Name.
-func (s *LoadBalancer) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *LoadBalancer) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetType sets the value of Type.
-func (s *LoadBalancer) SetType(val LoadBalancerType) {
-	s.Type = val
-}
-
-// SetVipAddress sets the value of VipAddress.
-func (s *LoadBalancer) SetVipAddress(val NilIpv4HostAddress) {
-	s.VipAddress = val
-}
-
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *LoadBalancer) SetElasticIPID(val NilElasticIpId) {
-	s.ElasticIPID = val
-}
-
-// SetPublicAddress sets the value of PublicAddress.
-func (s *LoadBalancer) SetPublicAddress(val NilIpv4HostAddress) {
-	s.PublicAddress = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *LoadBalancer) SetAdminStateUp(val bool) {
-	s.AdminStateUp = val
-}
-
-// SetStatus sets the value of Status.
-func (s *LoadBalancer) SetStatus(val LoadBalancerStatus) {
-	s.Status = val
-}
-
-// SetOperatingStatus sets the value of OperatingStatus.
-func (s *LoadBalancer) SetOperatingStatus(val LoadBalancerOperatingStatus) {
-	s.OperatingStatus = val
-}
-
-// SetLease sets the value of Lease.
-func (s *LoadBalancer) SetLease(val NilResourceLease) {
-	s.Lease = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *LoadBalancer) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *LoadBalancer) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *LoadBalancer) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *LoadBalancer) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Load distribution algorithm across healthy targets (`source_ip_port` uses equal-cost 5-tuple hash
-// affinity).
-// Ref: #/components/schemas/LoadBalancerAlgorithm
-type LoadBalancerAlgorithm string
-
-const (
-	LoadBalancerAlgorithmSourceIPPort LoadBalancerAlgorithm = "source_ip_port"
-)
-
-// AllValues returns all LoadBalancerAlgorithm values.
-func (LoadBalancerAlgorithm) AllValues() []LoadBalancerAlgorithm {
-	return []LoadBalancerAlgorithm{
-		LoadBalancerAlgorithmSourceIPPort,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerAlgorithm) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerAlgorithmSourceIPPort:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerAlgorithm) UnmarshalText(data []byte) error {
-	switch LoadBalancerAlgorithm(data) {
-	case LoadBalancerAlgorithmSourceIPPort:
-		*s = LoadBalancerAlgorithmSourceIPPort
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A load balancer; the elastic IP points at its virtual IP address.
-// Ref: #/components/schemas/LoadBalancerAssociationTarget
-type LoadBalancerAssociationTarget struct {
-	LoadBalancerID LoadBalancerId `json:"load_balancer_id"`
-}
-
-// GetLoadBalancerID returns the value of LoadBalancerID.
-func (s *LoadBalancerAssociationTarget) GetLoadBalancerID() LoadBalancerId {
-	return s.LoadBalancerID
-}
-
-// SetLoadBalancerID sets the value of LoadBalancerID.
-func (s *LoadBalancerAssociationTarget) SetLoadBalancerID(val LoadBalancerId) {
-	s.LoadBalancerID = val
-}
-
-// Active probe settings for monitoring backend targets on a listener.
-// Ref: #/components/schemas/LoadBalancerHealthCheck
-type LoadBalancerHealthCheck struct {
-	Type LoadBalancerHealthCheckType `json:"type"`
-	// Probe interval in seconds.
-	DelaySeconds OptInt32 `json:"delay_seconds"`
-	// Probe timeout in seconds; must not exceed `delay_seconds`.
-	TimeoutSeconds OptInt32 `json:"timeout_seconds"`
-	// Consecutive successful probes required before marking a target online.
-	MaxRetries OptInt32 `json:"max_retries"`
-	// Consecutive failed probes required before marking a target offline.
-	MaxRetriesDown OptInt32 `json:"max_retries_down"`
-}
-
-// GetType returns the value of Type.
-func (s *LoadBalancerHealthCheck) GetType() LoadBalancerHealthCheckType {
-	return s.Type
-}
-
-// GetDelaySeconds returns the value of DelaySeconds.
-func (s *LoadBalancerHealthCheck) GetDelaySeconds() OptInt32 {
-	return s.DelaySeconds
-}
-
-// GetTimeoutSeconds returns the value of TimeoutSeconds.
-func (s *LoadBalancerHealthCheck) GetTimeoutSeconds() OptInt32 {
-	return s.TimeoutSeconds
-}
-
-// GetMaxRetries returns the value of MaxRetries.
-func (s *LoadBalancerHealthCheck) GetMaxRetries() OptInt32 {
-	return s.MaxRetries
-}
-
-// GetMaxRetriesDown returns the value of MaxRetriesDown.
-func (s *LoadBalancerHealthCheck) GetMaxRetriesDown() OptInt32 {
-	return s.MaxRetriesDown
-}
-
-// SetType sets the value of Type.
-func (s *LoadBalancerHealthCheck) SetType(val LoadBalancerHealthCheckType) {
-	s.Type = val
-}
-
-// SetDelaySeconds sets the value of DelaySeconds.
-func (s *LoadBalancerHealthCheck) SetDelaySeconds(val OptInt32) {
-	s.DelaySeconds = val
-}
-
-// SetTimeoutSeconds sets the value of TimeoutSeconds.
-func (s *LoadBalancerHealthCheck) SetTimeoutSeconds(val OptInt32) {
-	s.TimeoutSeconds = val
-}
-
-// SetMaxRetries sets the value of MaxRetries.
-func (s *LoadBalancerHealthCheck) SetMaxRetries(val OptInt32) {
-	s.MaxRetries = val
-}
-
-// SetMaxRetriesDown sets the value of MaxRetriesDown.
-func (s *LoadBalancerHealthCheck) SetMaxRetriesDown(val OptInt32) {
-	s.MaxRetriesDown = val
-}
-
-// Ref: #/components/schemas/LoadBalancerHealthCheckType
-type LoadBalancerHealthCheckType string
-
-const (
-	LoadBalancerHealthCheckTypeTCP        LoadBalancerHealthCheckType = "tcp"
-	LoadBalancerHealthCheckTypeUDPConnect LoadBalancerHealthCheckType = "udp_connect"
-)
-
-// AllValues returns all LoadBalancerHealthCheckType values.
-func (LoadBalancerHealthCheckType) AllValues() []LoadBalancerHealthCheckType {
-	return []LoadBalancerHealthCheckType{
-		LoadBalancerHealthCheckTypeTCP,
-		LoadBalancerHealthCheckTypeUDPConnect,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerHealthCheckType) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerHealthCheckTypeTCP:
-		return []byte(s), nil
-	case LoadBalancerHealthCheckTypeUDPConnect:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerHealthCheckType) UnmarshalText(data []byte) error {
-	switch LoadBalancerHealthCheckType(data) {
-	case LoadBalancerHealthCheckTypeTCP:
-		*s = LoadBalancerHealthCheckTypeTCP
-		return nil
-	case LoadBalancerHealthCheckTypeUDPConnect:
-		*s = LoadBalancerHealthCheckTypeUDPConnect
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type LoadBalancerId string
-
-// Ref: #/components/schemas/LoadBalancerListResponseBody
-type LoadBalancerListResponseBody struct {
-	Items      []LoadBalancer   `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *LoadBalancerListResponseBody) GetItems() []LoadBalancer {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *LoadBalancerListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *LoadBalancerListResponseBody) SetItems(val []LoadBalancer) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *LoadBalancerListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/LoadBalancerListener
-type LoadBalancerListener struct {
-	ID             LoadBalancerListenerId `json:"id"`
-	LoadBalancerID LoadBalancerId         `json:"load_balancer_id"`
-	Name           string                 `json:"name"`
-	Protocol       LoadBalancerProtocol   `json:"protocol"`
-	ProtocolPort   int32                  `json:"protocol_port"`
-	Algorithm      LoadBalancerAlgorithm  `json:"algorithm"`
-	// Source CIDR allowlist; empty permits all sources.
-	AllowedCidrs    []string                    `json:"allowed_cidrs"`
-	HealthCheck     NilLoadBalancerHealthCheck  `json:"health_check"`
-	AdminStateUp    bool                        `json:"admin_state_up"`
-	Status          LoadBalancerStatus          `json:"status"`
-	OperatingStatus LoadBalancerOperatingStatus `json:"operating_status"`
-	CreatedAt       time.Time                   `json:"created_at"`
-	UpdatedAt       time.Time                   `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *LoadBalancerListener) GetID() LoadBalancerListenerId {
-	return s.ID
-}
-
-// GetLoadBalancerID returns the value of LoadBalancerID.
-func (s *LoadBalancerListener) GetLoadBalancerID() LoadBalancerId {
-	return s.LoadBalancerID
-}
-
-// GetName returns the value of Name.
-func (s *LoadBalancerListener) GetName() string {
-	return s.Name
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *LoadBalancerListener) GetProtocol() LoadBalancerProtocol {
-	return s.Protocol
-}
-
-// GetProtocolPort returns the value of ProtocolPort.
-func (s *LoadBalancerListener) GetProtocolPort() int32 {
-	return s.ProtocolPort
-}
-
-// GetAlgorithm returns the value of Algorithm.
-func (s *LoadBalancerListener) GetAlgorithm() LoadBalancerAlgorithm {
-	return s.Algorithm
-}
-
-// GetAllowedCidrs returns the value of AllowedCidrs.
-func (s *LoadBalancerListener) GetAllowedCidrs() []string {
-	return s.AllowedCidrs
-}
-
-// GetHealthCheck returns the value of HealthCheck.
-func (s *LoadBalancerListener) GetHealthCheck() NilLoadBalancerHealthCheck {
-	return s.HealthCheck
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *LoadBalancerListener) GetAdminStateUp() bool {
-	return s.AdminStateUp
-}
-
-// GetStatus returns the value of Status.
-func (s *LoadBalancerListener) GetStatus() LoadBalancerStatus {
-	return s.Status
-}
-
-// GetOperatingStatus returns the value of OperatingStatus.
-func (s *LoadBalancerListener) GetOperatingStatus() LoadBalancerOperatingStatus {
-	return s.OperatingStatus
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *LoadBalancerListener) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *LoadBalancerListener) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *LoadBalancerListener) SetID(val LoadBalancerListenerId) {
-	s.ID = val
-}
-
-// SetLoadBalancerID sets the value of LoadBalancerID.
-func (s *LoadBalancerListener) SetLoadBalancerID(val LoadBalancerId) {
-	s.LoadBalancerID = val
-}
-
-// SetName sets the value of Name.
-func (s *LoadBalancerListener) SetName(val string) {
-	s.Name = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *LoadBalancerListener) SetProtocol(val LoadBalancerProtocol) {
-	s.Protocol = val
-}
-
-// SetProtocolPort sets the value of ProtocolPort.
-func (s *LoadBalancerListener) SetProtocolPort(val int32) {
-	s.ProtocolPort = val
-}
-
-// SetAlgorithm sets the value of Algorithm.
-func (s *LoadBalancerListener) SetAlgorithm(val LoadBalancerAlgorithm) {
-	s.Algorithm = val
-}
-
-// SetAllowedCidrs sets the value of AllowedCidrs.
-func (s *LoadBalancerListener) SetAllowedCidrs(val []string) {
-	s.AllowedCidrs = val
-}
-
-// SetHealthCheck sets the value of HealthCheck.
-func (s *LoadBalancerListener) SetHealthCheck(val NilLoadBalancerHealthCheck) {
-	s.HealthCheck = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *LoadBalancerListener) SetAdminStateUp(val bool) {
-	s.AdminStateUp = val
-}
-
-// SetStatus sets the value of Status.
-func (s *LoadBalancerListener) SetStatus(val LoadBalancerStatus) {
-	s.Status = val
-}
-
-// SetOperatingStatus sets the value of OperatingStatus.
-func (s *LoadBalancerListener) SetOperatingStatus(val LoadBalancerOperatingStatus) {
-	s.OperatingStatus = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *LoadBalancerListener) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *LoadBalancerListener) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type LoadBalancerListenerId string
-
-// Ref: #/components/schemas/LoadBalancerListenerListResponseBody
-type LoadBalancerListenerListResponseBody struct {
-	Items      []LoadBalancerListener `json:"items"`
-	Pagination OffsetPagination       `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *LoadBalancerListenerListResponseBody) GetItems() []LoadBalancerListener {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *LoadBalancerListenerListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *LoadBalancerListenerListResponseBody) SetItems(val []LoadBalancerListener) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *LoadBalancerListenerListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Observed data-plane health state.
-// Ref: #/components/schemas/LoadBalancerOperatingStatus
-type LoadBalancerOperatingStatus string
-
-const (
-	LoadBalancerOperatingStatusOnline    LoadBalancerOperatingStatus = "online"
-	LoadBalancerOperatingStatusDegraded  LoadBalancerOperatingStatus = "degraded"
-	LoadBalancerOperatingStatusOffline   LoadBalancerOperatingStatus = "offline"
-	LoadBalancerOperatingStatusNoMonitor LoadBalancerOperatingStatus = "no_monitor"
-	LoadBalancerOperatingStatusUnknown   LoadBalancerOperatingStatus = "unknown"
-)
-
-// AllValues returns all LoadBalancerOperatingStatus values.
-func (LoadBalancerOperatingStatus) AllValues() []LoadBalancerOperatingStatus {
-	return []LoadBalancerOperatingStatus{
-		LoadBalancerOperatingStatusOnline,
-		LoadBalancerOperatingStatusDegraded,
-		LoadBalancerOperatingStatusOffline,
-		LoadBalancerOperatingStatusNoMonitor,
-		LoadBalancerOperatingStatusUnknown,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerOperatingStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerOperatingStatusOnline:
-		return []byte(s), nil
-	case LoadBalancerOperatingStatusDegraded:
-		return []byte(s), nil
-	case LoadBalancerOperatingStatusOffline:
-		return []byte(s), nil
-	case LoadBalancerOperatingStatusNoMonitor:
-		return []byte(s), nil
-	case LoadBalancerOperatingStatusUnknown:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerOperatingStatus) UnmarshalText(data []byte) error {
-	switch LoadBalancerOperatingStatus(data) {
-	case LoadBalancerOperatingStatusOnline:
-		*s = LoadBalancerOperatingStatusOnline
-		return nil
-	case LoadBalancerOperatingStatusDegraded:
-		*s = LoadBalancerOperatingStatusDegraded
-		return nil
-	case LoadBalancerOperatingStatusOffline:
-		*s = LoadBalancerOperatingStatusOffline
-		return nil
-	case LoadBalancerOperatingStatusNoMonitor:
-		*s = LoadBalancerOperatingStatusNoMonitor
-		return nil
-	case LoadBalancerOperatingStatusUnknown:
-		*s = LoadBalancerOperatingStatusUnknown
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/LoadBalancerProtocol
-type LoadBalancerProtocol string
-
-const (
-	LoadBalancerProtocolTCP  LoadBalancerProtocol = "tcp"
-	LoadBalancerProtocolUDP  LoadBalancerProtocol = "udp"
-	LoadBalancerProtocolSctp LoadBalancerProtocol = "sctp"
-)
-
-// AllValues returns all LoadBalancerProtocol values.
-func (LoadBalancerProtocol) AllValues() []LoadBalancerProtocol {
-	return []LoadBalancerProtocol{
-		LoadBalancerProtocolTCP,
-		LoadBalancerProtocolUDP,
-		LoadBalancerProtocolSctp,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerProtocol) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerProtocolTCP:
-		return []byte(s), nil
-	case LoadBalancerProtocolUDP:
-		return []byte(s), nil
-	case LoadBalancerProtocolSctp:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerProtocol) UnmarshalText(data []byte) error {
-	switch LoadBalancerProtocol(data) {
-	case LoadBalancerProtocolTCP:
-		*s = LoadBalancerProtocolTCP
-		return nil
-	case LoadBalancerProtocolUDP:
-		*s = LoadBalancerProtocolUDP
-		return nil
-	case LoadBalancerProtocolSctp:
-		*s = LoadBalancerProtocolSctp
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` until created, then `available`. `updating` or `deleting` is shown while an operation
-// runs. `error` means provisioning failed.
-// Ref: #/components/schemas/LoadBalancerStatus
-type LoadBalancerStatus string
-
-const (
-	LoadBalancerStatusPending   LoadBalancerStatus = "pending"
-	LoadBalancerStatusAvailable LoadBalancerStatus = "available"
-	LoadBalancerStatusUpdating  LoadBalancerStatus = "updating"
-	LoadBalancerStatusDeleting  LoadBalancerStatus = "deleting"
-	LoadBalancerStatusError     LoadBalancerStatus = "error"
-	LoadBalancerStatusDeleted   LoadBalancerStatus = "deleted"
-)
-
-// AllValues returns all LoadBalancerStatus values.
-func (LoadBalancerStatus) AllValues() []LoadBalancerStatus {
-	return []LoadBalancerStatus{
-		LoadBalancerStatusPending,
-		LoadBalancerStatusAvailable,
-		LoadBalancerStatusUpdating,
-		LoadBalancerStatusDeleting,
-		LoadBalancerStatusError,
-		LoadBalancerStatusDeleted,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerStatusPending:
-		return []byte(s), nil
-	case LoadBalancerStatusAvailable:
-		return []byte(s), nil
-	case LoadBalancerStatusUpdating:
-		return []byte(s), nil
-	case LoadBalancerStatusDeleting:
-		return []byte(s), nil
-	case LoadBalancerStatusError:
-		return []byte(s), nil
-	case LoadBalancerStatusDeleted:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerStatus) UnmarshalText(data []byte) error {
-	switch LoadBalancerStatus(data) {
-	case LoadBalancerStatusPending:
-		*s = LoadBalancerStatusPending
-		return nil
-	case LoadBalancerStatusAvailable:
-		*s = LoadBalancerStatusAvailable
-		return nil
-	case LoadBalancerStatusUpdating:
-		*s = LoadBalancerStatusUpdating
-		return nil
-	case LoadBalancerStatusDeleting:
-		*s = LoadBalancerStatusDeleting
-		return nil
-	case LoadBalancerStatusError:
-		*s = LoadBalancerStatusError
-		return nil
-	case LoadBalancerStatusDeleted:
-		*s = LoadBalancerStatusDeleted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/LoadBalancerTarget
-type LoadBalancerTarget struct {
-	ID                        LoadBalancerTargetId         `json:"id"`
-	LoadBalancerID            LoadBalancerId               `json:"load_balancer_id"`
-	ListenerID                LoadBalancerListenerId       `json:"listener_id"`
-	Name                      string                       `json:"name"`
-	TargetType                LoadBalancerTargetType       `json:"target_type"`
-	NetworkInterfaceAddressID NilNetworkInterfaceAddressId `json:"network_interface_address_id"`
-	SubnetID                  SubnetId                     `json:"subnet_id"`
-	Address                   Ipv4HostAddress              `json:"address"`
-	ProtocolPort              int32                        `json:"protocol_port"`
-	AdminStateUp              bool                         `json:"admin_state_up"`
-	Status                    LoadBalancerStatus           `json:"status"`
-	OperatingStatus           LoadBalancerOperatingStatus  `json:"operating_status"`
-	CreatedAt                 time.Time                    `json:"created_at"`
-	UpdatedAt                 time.Time                    `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *LoadBalancerTarget) GetID() LoadBalancerTargetId {
-	return s.ID
-}
-
-// GetLoadBalancerID returns the value of LoadBalancerID.
-func (s *LoadBalancerTarget) GetLoadBalancerID() LoadBalancerId {
-	return s.LoadBalancerID
-}
-
-// GetListenerID returns the value of ListenerID.
-func (s *LoadBalancerTarget) GetListenerID() LoadBalancerListenerId {
-	return s.ListenerID
-}
-
-// GetName returns the value of Name.
-func (s *LoadBalancerTarget) GetName() string {
-	return s.Name
-}
-
-// GetTargetType returns the value of TargetType.
-func (s *LoadBalancerTarget) GetTargetType() LoadBalancerTargetType {
-	return s.TargetType
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *LoadBalancerTarget) GetNetworkInterfaceAddressID() NilNetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *LoadBalancerTarget) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetAddress returns the value of Address.
-func (s *LoadBalancerTarget) GetAddress() Ipv4HostAddress {
-	return s.Address
-}
-
-// GetProtocolPort returns the value of ProtocolPort.
-func (s *LoadBalancerTarget) GetProtocolPort() int32 {
-	return s.ProtocolPort
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *LoadBalancerTarget) GetAdminStateUp() bool {
-	return s.AdminStateUp
-}
-
-// GetStatus returns the value of Status.
-func (s *LoadBalancerTarget) GetStatus() LoadBalancerStatus {
-	return s.Status
-}
-
-// GetOperatingStatus returns the value of OperatingStatus.
-func (s *LoadBalancerTarget) GetOperatingStatus() LoadBalancerOperatingStatus {
-	return s.OperatingStatus
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *LoadBalancerTarget) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *LoadBalancerTarget) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *LoadBalancerTarget) SetID(val LoadBalancerTargetId) {
-	s.ID = val
-}
-
-// SetLoadBalancerID sets the value of LoadBalancerID.
-func (s *LoadBalancerTarget) SetLoadBalancerID(val LoadBalancerId) {
-	s.LoadBalancerID = val
-}
-
-// SetListenerID sets the value of ListenerID.
-func (s *LoadBalancerTarget) SetListenerID(val LoadBalancerListenerId) {
-	s.ListenerID = val
-}
-
-// SetName sets the value of Name.
-func (s *LoadBalancerTarget) SetName(val string) {
-	s.Name = val
-}
-
-// SetTargetType sets the value of TargetType.
-func (s *LoadBalancerTarget) SetTargetType(val LoadBalancerTargetType) {
-	s.TargetType = val
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *LoadBalancerTarget) SetNetworkInterfaceAddressID(val NilNetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *LoadBalancerTarget) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetAddress sets the value of Address.
-func (s *LoadBalancerTarget) SetAddress(val Ipv4HostAddress) {
-	s.Address = val
-}
-
-// SetProtocolPort sets the value of ProtocolPort.
-func (s *LoadBalancerTarget) SetProtocolPort(val int32) {
-	s.ProtocolPort = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *LoadBalancerTarget) SetAdminStateUp(val bool) {
-	s.AdminStateUp = val
-}
-
-// SetStatus sets the value of Status.
-func (s *LoadBalancerTarget) SetStatus(val LoadBalancerStatus) {
-	s.Status = val
-}
-
-// SetOperatingStatus sets the value of OperatingStatus.
-func (s *LoadBalancerTarget) SetOperatingStatus(val LoadBalancerOperatingStatus) {
-	s.OperatingStatus = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *LoadBalancerTarget) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *LoadBalancerTarget) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type LoadBalancerTargetId string
-
-// Ref: #/components/schemas/LoadBalancerTargetListResponseBody
-type LoadBalancerTargetListResponseBody struct {
-	Items      []LoadBalancerTarget `json:"items"`
-	Pagination OffsetPagination     `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *LoadBalancerTargetListResponseBody) GetItems() []LoadBalancerTarget {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *LoadBalancerTargetListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *LoadBalancerTargetListResponseBody) SetItems(val []LoadBalancerTarget) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *LoadBalancerTargetListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/LoadBalancerTargetType
-type LoadBalancerTargetType string
-
-const (
-	LoadBalancerTargetTypeNetworkInterfaceAddress LoadBalancerTargetType = "network_interface_address"
-	LoadBalancerTargetTypeIPAddress               LoadBalancerTargetType = "ip_address"
-)
-
-// AllValues returns all LoadBalancerTargetType values.
-func (LoadBalancerTargetType) AllValues() []LoadBalancerTargetType {
-	return []LoadBalancerTargetType{
-		LoadBalancerTargetTypeNetworkInterfaceAddress,
-		LoadBalancerTargetTypeIPAddress,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerTargetType) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerTargetTypeNetworkInterfaceAddress:
-		return []byte(s), nil
-	case LoadBalancerTargetTypeIPAddress:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerTargetType) UnmarshalText(data []byte) error {
-	switch LoadBalancerTargetType(data) {
-	case LoadBalancerTargetTypeNetworkInterfaceAddress:
-		*s = LoadBalancerTargetTypeNetworkInterfaceAddress
-		return nil
-	case LoadBalancerTargetTypeIPAddress:
-		*s = LoadBalancerTargetTypeIPAddress
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Layer-4 Network Load Balancer (NLB) supporting TCP, UDP, and SCTP listeners.
-// Ref: #/components/schemas/LoadBalancerType
-type LoadBalancerType string
-
-const (
-	LoadBalancerTypeNetwork LoadBalancerType = "network"
-)
-
-// AllValues returns all LoadBalancerType values.
-func (LoadBalancerType) AllValues() []LoadBalancerType {
-	return []LoadBalancerType{
-		LoadBalancerTypeNetwork,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerType) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerTypeNetwork:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerType) UnmarshalText(data []byte) error {
-	switch LoadBalancerType(data) {
-	case LoadBalancerTypeNetwork:
-		*s = LoadBalancerTypeNetwork
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Read-only reference to the platform service managing this Compute resource.
 // Ref: #/components/schemas/ManagedBy
 type ManagedBy struct {
@@ -9212,1509 +4052,7 @@ func (s *ManagedBy) SetManagedAt(val time.Time) {
 	s.ManagedAt = val
 }
 
-// Outbound IPv4 NAT gateway attached to a virtual private cloud with a dedicated public IPv4 address.
-// Ref: #/components/schemas/NatGateway
-type NatGateway struct {
-	ID                    NatGatewayId          `json:"id"`
-	RegionID              RegionId              `json:"region_id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	LineID                InternetLineId        `json:"line_id"`
-	Name                  string                `json:"name"`
-	Description           string                `json:"description"`
-	// Public IPv4 egress address; null until allocation completes.
-	Address NilIpv4HostAddress `json:"address"`
-	// When the public IPv4 address was allocated; null until then.
-	AllocatedAt NilDateTime `json:"allocated_at"`
-	// When the public IPv4 address was released; null while held.
-	ReleasedAt NilDateTime `json:"released_at"`
-	// Outbound bandwidth ceiling in Mbit/s; 0 means unlimited.
-	BandwidthMbps      int64              `json:"bandwidth_mbps"`
-	InternetChargeType InternetChargeType `json:"internet_charge_type"`
-	// `pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason`
-	// states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`,
-	// `resuming`, `deleting`) are shown while an operation runs.
-	Status NatGatewayStatus `json:"status"`
-	// Billing Checkout Session that bought this gateway; null when not bought through one.
-	CheckoutSessionID          NilUUID `json:"checkout_session_id"`
-	OrderID                    NilUUID `json:"order_id"`
-	AddressOrderItemID         NilUUID `json:"address_order_item_id"`
-	SubscriptionID             NilUUID `json:"subscription_id"`
-	AddressSubscriptionItemID  NilUUID `json:"address_subscription_item_id"`
-	InternetOrderItemID        NilUUID `json:"internet_order_item_id"`
-	InternetSubscriptionItemID NilUUID `json:"internet_subscription_item_id"`
-	// Subscription items canceled in Billing when deleting this NAT gateway; empty when unbilled.
-	ReleaseSet    []ReleaseSetItem           `json:"release_set"`
-	AccessState   NilNatGatewayAccessState   `json:"access_state"`
-	FailureReason NilNatGatewayFailureReason `json:"failure_reason"`
-	// Deprecated; use `managed_by` instead. Platform service currently managing this NAT gateway; null
-	// when user-managed.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Lease NilResourceLease `json:"lease"`
-	// Platform service managing this NAT gateway; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-	// Most recent operation started on this NAT gateway; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *NatGateway) GetID() NatGatewayId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *NatGateway) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *NatGateway) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetLineID returns the value of LineID.
-func (s *NatGateway) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetName returns the value of Name.
-func (s *NatGateway) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *NatGateway) GetDescription() string {
-	return s.Description
-}
-
-// GetAddress returns the value of Address.
-func (s *NatGateway) GetAddress() NilIpv4HostAddress {
-	return s.Address
-}
-
-// GetAllocatedAt returns the value of AllocatedAt.
-func (s *NatGateway) GetAllocatedAt() NilDateTime {
-	return s.AllocatedAt
-}
-
-// GetReleasedAt returns the value of ReleasedAt.
-func (s *NatGateway) GetReleasedAt() NilDateTime {
-	return s.ReleasedAt
-}
-
-// GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *NatGateway) GetBandwidthMbps() int64 {
-	return s.BandwidthMbps
-}
-
-// GetInternetChargeType returns the value of InternetChargeType.
-func (s *NatGateway) GetInternetChargeType() InternetChargeType {
-	return s.InternetChargeType
-}
-
-// GetStatus returns the value of Status.
-func (s *NatGateway) GetStatus() NatGatewayStatus {
-	return s.Status
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *NatGateway) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *NatGateway) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetAddressOrderItemID returns the value of AddressOrderItemID.
-func (s *NatGateway) GetAddressOrderItemID() NilUUID {
-	return s.AddressOrderItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *NatGateway) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetAddressSubscriptionItemID returns the value of AddressSubscriptionItemID.
-func (s *NatGateway) GetAddressSubscriptionItemID() NilUUID {
-	return s.AddressSubscriptionItemID
-}
-
-// GetInternetOrderItemID returns the value of InternetOrderItemID.
-func (s *NatGateway) GetInternetOrderItemID() NilUUID {
-	return s.InternetOrderItemID
-}
-
-// GetInternetSubscriptionItemID returns the value of InternetSubscriptionItemID.
-func (s *NatGateway) GetInternetSubscriptionItemID() NilUUID {
-	return s.InternetSubscriptionItemID
-}
-
-// GetReleaseSet returns the value of ReleaseSet.
-func (s *NatGateway) GetReleaseSet() []ReleaseSetItem {
-	return s.ReleaseSet
-}
-
-// GetAccessState returns the value of AccessState.
-func (s *NatGateway) GetAccessState() NilNatGatewayAccessState {
-	return s.AccessState
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *NatGateway) GetFailureReason() NilNatGatewayFailureReason {
-	return s.FailureReason
-}
-
-// GetLease returns the value of Lease.
-func (s *NatGateway) GetLease() NilResourceLease {
-	return s.Lease
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *NatGateway) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *NatGateway) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *NatGateway) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *NatGateway) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *NatGateway) SetID(val NatGatewayId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *NatGateway) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *NatGateway) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetLineID sets the value of LineID.
-func (s *NatGateway) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetName sets the value of Name.
-func (s *NatGateway) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *NatGateway) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetAddress sets the value of Address.
-func (s *NatGateway) SetAddress(val NilIpv4HostAddress) {
-	s.Address = val
-}
-
-// SetAllocatedAt sets the value of AllocatedAt.
-func (s *NatGateway) SetAllocatedAt(val NilDateTime) {
-	s.AllocatedAt = val
-}
-
-// SetReleasedAt sets the value of ReleasedAt.
-func (s *NatGateway) SetReleasedAt(val NilDateTime) {
-	s.ReleasedAt = val
-}
-
-// SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *NatGateway) SetBandwidthMbps(val int64) {
-	s.BandwidthMbps = val
-}
-
-// SetInternetChargeType sets the value of InternetChargeType.
-func (s *NatGateway) SetInternetChargeType(val InternetChargeType) {
-	s.InternetChargeType = val
-}
-
-// SetStatus sets the value of Status.
-func (s *NatGateway) SetStatus(val NatGatewayStatus) {
-	s.Status = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *NatGateway) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *NatGateway) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetAddressOrderItemID sets the value of AddressOrderItemID.
-func (s *NatGateway) SetAddressOrderItemID(val NilUUID) {
-	s.AddressOrderItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *NatGateway) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetAddressSubscriptionItemID sets the value of AddressSubscriptionItemID.
-func (s *NatGateway) SetAddressSubscriptionItemID(val NilUUID) {
-	s.AddressSubscriptionItemID = val
-}
-
-// SetInternetOrderItemID sets the value of InternetOrderItemID.
-func (s *NatGateway) SetInternetOrderItemID(val NilUUID) {
-	s.InternetOrderItemID = val
-}
-
-// SetInternetSubscriptionItemID sets the value of InternetSubscriptionItemID.
-func (s *NatGateway) SetInternetSubscriptionItemID(val NilUUID) {
-	s.InternetSubscriptionItemID = val
-}
-
-// SetReleaseSet sets the value of ReleaseSet.
-func (s *NatGateway) SetReleaseSet(val []ReleaseSetItem) {
-	s.ReleaseSet = val
-}
-
-// SetAccessState sets the value of AccessState.
-func (s *NatGateway) SetAccessState(val NilNatGatewayAccessState) {
-	s.AccessState = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *NatGateway) SetFailureReason(val NilNatGatewayFailureReason) {
-	s.FailureReason = val
-}
-
-// SetLease sets the value of Lease.
-func (s *NatGateway) SetLease(val NilResourceLease) {
-	s.Lease = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *NatGateway) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *NatGateway) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *NatGateway) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *NatGateway) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type NatGatewayAccessState string
-
-const (
-	NatGatewayAccessStatePending   NatGatewayAccessState = "pending"
-	NatGatewayAccessStateEnabled   NatGatewayAccessState = "enabled"
-	NatGatewayAccessStateSuspended NatGatewayAccessState = "suspended"
-	NatGatewayAccessStateReclaimed NatGatewayAccessState = "reclaimed"
-)
-
-// AllValues returns all NatGatewayAccessState values.
-func (NatGatewayAccessState) AllValues() []NatGatewayAccessState {
-	return []NatGatewayAccessState{
-		NatGatewayAccessStatePending,
-		NatGatewayAccessStateEnabled,
-		NatGatewayAccessStateSuspended,
-		NatGatewayAccessStateReclaimed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NatGatewayAccessState) MarshalText() ([]byte, error) {
-	switch s {
-	case NatGatewayAccessStatePending:
-		return []byte(s), nil
-	case NatGatewayAccessStateEnabled:
-		return []byte(s), nil
-	case NatGatewayAccessStateSuspended:
-		return []byte(s), nil
-	case NatGatewayAccessStateReclaimed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NatGatewayAccessState) UnmarshalText(data []byte) error {
-	switch NatGatewayAccessState(data) {
-	case NatGatewayAccessStatePending:
-		*s = NatGatewayAccessStatePending
-		return nil
-	case NatGatewayAccessStateEnabled:
-		*s = NatGatewayAccessStateEnabled
-		return nil
-	case NatGatewayAccessStateSuspended:
-		*s = NatGatewayAccessStateSuspended
-		return nil
-	case NatGatewayAccessStateReclaimed:
-		*s = NatGatewayAccessStateReclaimed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/NatGatewayChangeResponseBody
-type NatGatewayChangeResponseBody struct {
-	NatGateway NatGateway `json:"nat_gateway"`
-	// Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go gateways, which
-	// change without checkout.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// Order created when checkout completes; null until then or without checkout.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetNatGateway returns the value of NatGateway.
-func (s *NatGatewayChangeResponseBody) GetNatGateway() NatGateway {
-	return s.NatGateway
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *NatGatewayChangeResponseBody) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *NatGatewayChangeResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetNatGateway sets the value of NatGateway.
-func (s *NatGatewayChangeResponseBody) SetNatGateway(val NatGateway) {
-	s.NatGateway = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *NatGatewayChangeResponseBody) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *NatGatewayChangeResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-type NatGatewayFailureReason string
-
-const (
-	NatGatewayFailureReasonOrderDeclined      NatGatewayFailureReason = "order_declined"
-	NatGatewayFailureReasonOrderCanceled      NatGatewayFailureReason = "order_canceled"
-	NatGatewayFailureReasonOrderExpired       NatGatewayFailureReason = "order_expired"
-	NatGatewayFailureReasonCheckoutExpired    NatGatewayFailureReason = "checkout_expired"
-	NatGatewayFailureReasonProvisioningFailed NatGatewayFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all NatGatewayFailureReason values.
-func (NatGatewayFailureReason) AllValues() []NatGatewayFailureReason {
-	return []NatGatewayFailureReason{
-		NatGatewayFailureReasonOrderDeclined,
-		NatGatewayFailureReasonOrderCanceled,
-		NatGatewayFailureReasonOrderExpired,
-		NatGatewayFailureReasonCheckoutExpired,
-		NatGatewayFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NatGatewayFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case NatGatewayFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case NatGatewayFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case NatGatewayFailureReasonOrderExpired:
-		return []byte(s), nil
-	case NatGatewayFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case NatGatewayFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NatGatewayFailureReason) UnmarshalText(data []byte) error {
-	switch NatGatewayFailureReason(data) {
-	case NatGatewayFailureReasonOrderDeclined:
-		*s = NatGatewayFailureReasonOrderDeclined
-		return nil
-	case NatGatewayFailureReasonOrderCanceled:
-		*s = NatGatewayFailureReasonOrderCanceled
-		return nil
-	case NatGatewayFailureReasonOrderExpired:
-		*s = NatGatewayFailureReasonOrderExpired
-		return nil
-	case NatGatewayFailureReasonCheckoutExpired:
-		*s = NatGatewayFailureReasonCheckoutExpired
-		return nil
-	case NatGatewayFailureReasonProvisioningFailed:
-		*s = NatGatewayFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NatGatewayId string
-
-// Ref: #/components/schemas/NatGatewayListResponseBody
-type NatGatewayListResponseBody struct {
-	Items      []NatGateway     `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *NatGatewayListResponseBody) GetItems() []NatGateway {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *NatGatewayListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *NatGatewayListResponseBody) SetItems(val []NatGateway) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *NatGatewayListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// A resource a release set releases.
-// Ref: #/components/schemas/NatGatewayReleaseResource
-type NatGatewayReleaseResource struct {
-	Type NatGatewayReleaseResourceType `json:"type"`
-	// The identifier of the resource selected by type.
-	ID NatGatewayId `json:"id"`
-	// The current display name of the selected resource.
-	Name string `json:"name"`
-}
-
-// GetType returns the value of Type.
-func (s *NatGatewayReleaseResource) GetType() NatGatewayReleaseResourceType {
-	return s.Type
-}
-
-// GetID returns the value of ID.
-func (s *NatGatewayReleaseResource) GetID() NatGatewayId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *NatGatewayReleaseResource) GetName() string {
-	return s.Name
-}
-
-// SetType sets the value of Type.
-func (s *NatGatewayReleaseResource) SetType(val NatGatewayReleaseResourceType) {
-	s.Type = val
-}
-
-// SetID sets the value of ID.
-func (s *NatGatewayReleaseResource) SetID(val NatGatewayId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *NatGatewayReleaseResource) SetName(val string) {
-	s.Name = val
-}
-
-type NatGatewayReleaseResourceType string
-
-const (
-	NatGatewayReleaseResourceTypeNatGateway NatGatewayReleaseResourceType = "nat_gateway"
-)
-
-// AllValues returns all NatGatewayReleaseResourceType values.
-func (NatGatewayReleaseResourceType) AllValues() []NatGatewayReleaseResourceType {
-	return []NatGatewayReleaseResourceType{
-		NatGatewayReleaseResourceTypeNatGateway,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NatGatewayReleaseResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case NatGatewayReleaseResourceTypeNatGateway:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NatGatewayReleaseResourceType) UnmarshalText(data []byte) error {
-	switch NatGatewayReleaseResourceType(data) {
-	case NatGatewayReleaseResourceTypeNatGateway:
-		*s = NatGatewayReleaseResourceTypeNatGateway
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason`
-// states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`,
-// `resuming`, `deleting`) are shown while an operation runs.
-type NatGatewayStatus string
-
-const (
-	NatGatewayStatusPending                    NatGatewayStatus = "pending"
-	NatGatewayStatusAvailable                  NatGatewayStatus = "available"
-	NatGatewayStatusDeleted                    NatGatewayStatus = "deleted"
-	NatGatewayStatusFailed                     NatGatewayStatus = "failed"
-	NatGatewayStatusError                      NatGatewayStatus = "error"
-	NatGatewayStatusUpdatingBandwidth          NatGatewayStatus = "updating_bandwidth"
-	NatGatewayStatusUpdatingInternetChargeType NatGatewayStatus = "updating_internet_charge_type"
-	NatGatewayStatusSuspending                 NatGatewayStatus = "suspending"
-	NatGatewayStatusResuming                   NatGatewayStatus = "resuming"
-	NatGatewayStatusDeleting                   NatGatewayStatus = "deleting"
-)
-
-// AllValues returns all NatGatewayStatus values.
-func (NatGatewayStatus) AllValues() []NatGatewayStatus {
-	return []NatGatewayStatus{
-		NatGatewayStatusPending,
-		NatGatewayStatusAvailable,
-		NatGatewayStatusDeleted,
-		NatGatewayStatusFailed,
-		NatGatewayStatusError,
-		NatGatewayStatusUpdatingBandwidth,
-		NatGatewayStatusUpdatingInternetChargeType,
-		NatGatewayStatusSuspending,
-		NatGatewayStatusResuming,
-		NatGatewayStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NatGatewayStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case NatGatewayStatusPending:
-		return []byte(s), nil
-	case NatGatewayStatusAvailable:
-		return []byte(s), nil
-	case NatGatewayStatusDeleted:
-		return []byte(s), nil
-	case NatGatewayStatusFailed:
-		return []byte(s), nil
-	case NatGatewayStatusError:
-		return []byte(s), nil
-	case NatGatewayStatusUpdatingBandwidth:
-		return []byte(s), nil
-	case NatGatewayStatusUpdatingInternetChargeType:
-		return []byte(s), nil
-	case NatGatewayStatusSuspending:
-		return []byte(s), nil
-	case NatGatewayStatusResuming:
-		return []byte(s), nil
-	case NatGatewayStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NatGatewayStatus) UnmarshalText(data []byte) error {
-	switch NatGatewayStatus(data) {
-	case NatGatewayStatusPending:
-		*s = NatGatewayStatusPending
-		return nil
-	case NatGatewayStatusAvailable:
-		*s = NatGatewayStatusAvailable
-		return nil
-	case NatGatewayStatusDeleted:
-		*s = NatGatewayStatusDeleted
-		return nil
-	case NatGatewayStatusFailed:
-		*s = NatGatewayStatusFailed
-		return nil
-	case NatGatewayStatusError:
-		*s = NatGatewayStatusError
-		return nil
-	case NatGatewayStatusUpdatingBandwidth:
-		*s = NatGatewayStatusUpdatingBandwidth
-		return nil
-	case NatGatewayStatusUpdatingInternetChargeType:
-		*s = NatGatewayStatusUpdatingInternetChargeType
-		return nil
-	case NatGatewayStatusSuspending:
-		*s = NatGatewayStatusSuspending
-		return nil
-	case NatGatewayStatusResuming:
-		*s = NatGatewayStatusResuming
-		return nil
-	case NatGatewayStatusDeleting:
-		*s = NatGatewayStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/NetworkInterface
-type NetworkInterface struct {
-	ID                    NetworkInterfaceId    `json:"id"`
-	MACAddress            NilString             `json:"mac_address"`
-	Name                  string                `json:"name"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	// Elastic IPv4 addresses associated with this network interface; an empty array when none are
-	// associated.
-	ElasticIPAddresses []string `json:"elastic_ip_addresses"`
-	// The security groups the network interface holds.
-	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
-	// IPv4 and IPv6 addresses of this network interface. Each interface has one primary IPv4 address and
-	// may have secondary IPv4 addresses. When an IPv6 CIDR block is associated with its virtual private
-	// cloud, the interface also receives one primary IPv6 address automatically, including interfaces
-	// created before the association. Disassociating the block removes that IPv6 address without removing
-	// IPv4 addresses.
-	Addresses  []NetworkInterfaceAddress     `json:"addresses"`
-	Attachment NilNetworkInterfaceAttachment `json:"attachment"`
-	// Deprecated; use `managed_by` instead. Platform service currently using this network interface;
-	// absent or null when not managed by another service.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Lease OptNilResourceLease `json:"lease"`
-	// Platform service managing this network interface; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-	// `pending` until the interface is created, then `available`. `error` means its creation failed or it
-	// is broken; delete it and create another. A value naming an operation in progress (`attaching`,
-	// `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`,
-	// `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another
-	// operation until it ends.
-	Status NetworkInterfaceStatus `json:"status"`
-	// The most recent operation started on the network interface; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-}
-
-// GetID returns the value of ID.
-func (s *NetworkInterface) GetID() NetworkInterfaceId {
-	return s.ID
-}
-
-// GetMACAddress returns the value of MACAddress.
-func (s *NetworkInterface) GetMACAddress() NilString {
-	return s.MACAddress
-}
-
-// GetName returns the value of Name.
-func (s *NetworkInterface) GetName() string {
-	return s.Name
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *NetworkInterface) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetElasticIPAddresses returns the value of ElasticIPAddresses.
-func (s *NetworkInterface) GetElasticIPAddresses() []string {
-	return s.ElasticIPAddresses
-}
-
-// GetSecurityGroupIds returns the value of SecurityGroupIds.
-func (s *NetworkInterface) GetSecurityGroupIds() []SecurityGroupId {
-	return s.SecurityGroupIds
-}
-
-// GetAddresses returns the value of Addresses.
-func (s *NetworkInterface) GetAddresses() []NetworkInterfaceAddress {
-	return s.Addresses
-}
-
-// GetAttachment returns the value of Attachment.
-func (s *NetworkInterface) GetAttachment() NilNetworkInterfaceAttachment {
-	return s.Attachment
-}
-
-// GetLease returns the value of Lease.
-func (s *NetworkInterface) GetLease() OptNilResourceLease {
-	return s.Lease
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *NetworkInterface) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetStatus returns the value of Status.
-func (s *NetworkInterface) GetStatus() NetworkInterfaceStatus {
-	return s.Status
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *NetworkInterface) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// SetID sets the value of ID.
-func (s *NetworkInterface) SetID(val NetworkInterfaceId) {
-	s.ID = val
-}
-
-// SetMACAddress sets the value of MACAddress.
-func (s *NetworkInterface) SetMACAddress(val NilString) {
-	s.MACAddress = val
-}
-
-// SetName sets the value of Name.
-func (s *NetworkInterface) SetName(val string) {
-	s.Name = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *NetworkInterface) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetElasticIPAddresses sets the value of ElasticIPAddresses.
-func (s *NetworkInterface) SetElasticIPAddresses(val []string) {
-	s.ElasticIPAddresses = val
-}
-
-// SetSecurityGroupIds sets the value of SecurityGroupIds.
-func (s *NetworkInterface) SetSecurityGroupIds(val []SecurityGroupId) {
-	s.SecurityGroupIds = val
-}
-
-// SetAddresses sets the value of Addresses.
-func (s *NetworkInterface) SetAddresses(val []NetworkInterfaceAddress) {
-	s.Addresses = val
-}
-
-// SetAttachment sets the value of Attachment.
-func (s *NetworkInterface) SetAttachment(val NilNetworkInterfaceAttachment) {
-	s.Attachment = val
-}
-
-// SetLease sets the value of Lease.
-func (s *NetworkInterface) SetLease(val OptNilResourceLease) {
-	s.Lease = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *NetworkInterface) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetStatus sets the value of Status.
-func (s *NetworkInterface) SetStatus(val NetworkInterfaceStatus) {
-	s.Status = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *NetworkInterface) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// An IPv4 or IPv6 address assigned to a network interface. Address roles are defined separately for
-// each IP version.
-// Ref: #/components/schemas/NetworkInterfaceAddress
-type NetworkInterfaceAddress struct {
-	ID       NetworkInterfaceAddressId `json:"id"`
-	SubnetID SubnetId                  `json:"subnet_id"`
-	Address  string                    `json:"address"`
-	// The IP version of the address.
-	IPVersion NetworkInterfaceAddressIPVersion `json:"ip_version"`
-	// `primary` identifies the primary address for its IP version. An interface has one primary IPv4
-	// address and, when IPv6 is configured, one primary IPv6 address. `secondary` applies only to
-	// additional IPv4 addresses. The IPv6 address is managed through the virtual private cloud CIDR block
-	// association, not through the secondary IPv4 address operations.
-	Role       NetworkInterfaceAddressRole  `json:"role"`
-	State      NetworkInterfaceAddressState `json:"state"`
-	AssignedAt NilDateTime                  `json:"assigned_at"`
-	ReleasedAt NilDateTime                  `json:"released_at"`
-}
-
-// GetID returns the value of ID.
-func (s *NetworkInterfaceAddress) GetID() NetworkInterfaceAddressId {
-	return s.ID
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *NetworkInterfaceAddress) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetAddress returns the value of Address.
-func (s *NetworkInterfaceAddress) GetAddress() string {
-	return s.Address
-}
-
-// GetIPVersion returns the value of IPVersion.
-func (s *NetworkInterfaceAddress) GetIPVersion() NetworkInterfaceAddressIPVersion {
-	return s.IPVersion
-}
-
-// GetRole returns the value of Role.
-func (s *NetworkInterfaceAddress) GetRole() NetworkInterfaceAddressRole {
-	return s.Role
-}
-
-// GetState returns the value of State.
-func (s *NetworkInterfaceAddress) GetState() NetworkInterfaceAddressState {
-	return s.State
-}
-
-// GetAssignedAt returns the value of AssignedAt.
-func (s *NetworkInterfaceAddress) GetAssignedAt() NilDateTime {
-	return s.AssignedAt
-}
-
-// GetReleasedAt returns the value of ReleasedAt.
-func (s *NetworkInterfaceAddress) GetReleasedAt() NilDateTime {
-	return s.ReleasedAt
-}
-
-// SetID sets the value of ID.
-func (s *NetworkInterfaceAddress) SetID(val NetworkInterfaceAddressId) {
-	s.ID = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *NetworkInterfaceAddress) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetAddress sets the value of Address.
-func (s *NetworkInterfaceAddress) SetAddress(val string) {
-	s.Address = val
-}
-
-// SetIPVersion sets the value of IPVersion.
-func (s *NetworkInterfaceAddress) SetIPVersion(val NetworkInterfaceAddressIPVersion) {
-	s.IPVersion = val
-}
-
-// SetRole sets the value of Role.
-func (s *NetworkInterfaceAddress) SetRole(val NetworkInterfaceAddressRole) {
-	s.Role = val
-}
-
-// SetState sets the value of State.
-func (s *NetworkInterfaceAddress) SetState(val NetworkInterfaceAddressState) {
-	s.State = val
-}
-
-// SetAssignedAt sets the value of AssignedAt.
-func (s *NetworkInterfaceAddress) SetAssignedAt(val NilDateTime) {
-	s.AssignedAt = val
-}
-
-// SetReleasedAt sets the value of ReleasedAt.
-func (s *NetworkInterfaceAddress) SetReleasedAt(val NilDateTime) {
-	s.ReleasedAt = val
-}
-
-// One private address of a network interface. One interface may hold several private addresses, each
-// with its own elastic IP.
-// Ref: #/components/schemas/NetworkInterfaceAddressAssociationTarget
-type NetworkInterfaceAddressAssociationTarget struct {
-	// An assigned, unreleased IPv4 address on a network interface in this project and region. IPv6
-	// addresses are rejected.
-	NetworkInterfaceAddressID NetworkInterfaceAddressId `json:"network_interface_address_id"`
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *NetworkInterfaceAddressAssociationTarget) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *NetworkInterfaceAddressAssociationTarget) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// The IP version of the address.
-type NetworkInterfaceAddressIPVersion int
-
-const (
-	NetworkInterfaceAddressIPVersion4 NetworkInterfaceAddressIPVersion = 4
-	NetworkInterfaceAddressIPVersion6 NetworkInterfaceAddressIPVersion = 6
-)
-
-// AllValues returns all NetworkInterfaceAddressIPVersion values.
-func (NetworkInterfaceAddressIPVersion) AllValues() []NetworkInterfaceAddressIPVersion {
-	return []NetworkInterfaceAddressIPVersion{
-		NetworkInterfaceAddressIPVersion4,
-		NetworkInterfaceAddressIPVersion6,
-	}
-}
-
-type NetworkInterfaceAddressId string
-
-// A backend target referenced by its managed Compute network interface IPv4 address.
-// Ref: #/components/schemas/NetworkInterfaceAddressLoadBalancerTargetInput
-type NetworkInterfaceAddressLoadBalancerTargetInput struct {
-	Name                      OptString                 `json:"name"`
-	NetworkInterfaceAddressID NetworkInterfaceAddressId `json:"network_interface_address_id"`
-	ProtocolPort              int32                     `json:"protocol_port"`
-	AdminStateUp              OptBool                   `json:"admin_state_up"`
-}
-
-// GetName returns the value of Name.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetName() OptString {
-	return s.Name
-}
-
-// GetNetworkInterfaceAddressID returns the value of NetworkInterfaceAddressID.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetNetworkInterfaceAddressID() NetworkInterfaceAddressId {
-	return s.NetworkInterfaceAddressID
-}
-
-// GetProtocolPort returns the value of ProtocolPort.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetProtocolPort() int32 {
-	return s.ProtocolPort
-}
-
-// GetAdminStateUp returns the value of AdminStateUp.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) GetAdminStateUp() OptBool {
-	return s.AdminStateUp
-}
-
-// SetName sets the value of Name.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetNetworkInterfaceAddressID sets the value of NetworkInterfaceAddressID.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetNetworkInterfaceAddressID(val NetworkInterfaceAddressId) {
-	s.NetworkInterfaceAddressID = val
-}
-
-// SetProtocolPort sets the value of ProtocolPort.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetProtocolPort(val int32) {
-	s.ProtocolPort = val
-}
-
-// SetAdminStateUp sets the value of AdminStateUp.
-func (s *NetworkInterfaceAddressLoadBalancerTargetInput) SetAdminStateUp(val OptBool) {
-	s.AdminStateUp = val
-}
-
-// `primary` identifies the primary address for its IP version. An interface has one primary IPv4
-// address and, when IPv6 is configured, one primary IPv6 address. `secondary` applies only to
-// additional IPv4 addresses. The IPv6 address is managed through the virtual private cloud CIDR block
-// association, not through the secondary IPv4 address operations.
-type NetworkInterfaceAddressRole string
-
-const (
-	NetworkInterfaceAddressRolePrimary   NetworkInterfaceAddressRole = "primary"
-	NetworkInterfaceAddressRoleSecondary NetworkInterfaceAddressRole = "secondary"
-)
-
-// AllValues returns all NetworkInterfaceAddressRole values.
-func (NetworkInterfaceAddressRole) AllValues() []NetworkInterfaceAddressRole {
-	return []NetworkInterfaceAddressRole{
-		NetworkInterfaceAddressRolePrimary,
-		NetworkInterfaceAddressRoleSecondary,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceAddressRole) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceAddressRolePrimary:
-		return []byte(s), nil
-	case NetworkInterfaceAddressRoleSecondary:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceAddressRole) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceAddressRole(data) {
-	case NetworkInterfaceAddressRolePrimary:
-		*s = NetworkInterfaceAddressRolePrimary
-		return nil
-	case NetworkInterfaceAddressRoleSecondary:
-		*s = NetworkInterfaceAddressRoleSecondary
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NetworkInterfaceAddressState string
-
-const (
-	NetworkInterfaceAddressStateReserved NetworkInterfaceAddressState = "reserved"
-	NetworkInterfaceAddressStateAssigned NetworkInterfaceAddressState = "assigned"
-	NetworkInterfaceAddressStateReleased NetworkInterfaceAddressState = "released"
-)
-
-// AllValues returns all NetworkInterfaceAddressState values.
-func (NetworkInterfaceAddressState) AllValues() []NetworkInterfaceAddressState {
-	return []NetworkInterfaceAddressState{
-		NetworkInterfaceAddressStateReserved,
-		NetworkInterfaceAddressStateAssigned,
-		NetworkInterfaceAddressStateReleased,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceAddressState) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceAddressStateReserved:
-		return []byte(s), nil
-	case NetworkInterfaceAddressStateAssigned:
-		return []byte(s), nil
-	case NetworkInterfaceAddressStateReleased:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceAddressState) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceAddressState(data) {
-	case NetworkInterfaceAddressStateReserved:
-		*s = NetworkInterfaceAddressStateReserved
-		return nil
-	case NetworkInterfaceAddressStateAssigned:
-		*s = NetworkInterfaceAddressStateAssigned
-		return nil
-	case NetworkInterfaceAddressStateReleased:
-		*s = NetworkInterfaceAddressStateReleased
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/NetworkInterfaceAttachment
-type NetworkInterfaceAttachment struct {
-	ID                 InstanceNetworkInterfaceId     `json:"id"`
-	InstanceID         InstanceId                     `json:"instance_id"`
-	NetworkInterfaceID NetworkInterfaceId             `json:"network_interface_id"`
-	Role               NetworkInterfaceAttachmentRole `json:"role"`
-	// What releasing the instance does to this interface. `delete` deletes it together with the instance;
-	// `detach` detaches it and leaves it to you. The primary interface created with the instance is
-	// `delete`; an interface you created yourself is `detach`.
-	OnInstanceRelease NetworkInterfaceAttachmentOnInstanceRelease `json:"on_instance_release"`
-	State             NetworkInterfaceAttachmentState             `json:"state"`
-	AttachedAt        NilDateTime                                 `json:"attached_at"`
-	DetachedAt        NilDateTime                                 `json:"detached_at"`
-	ReleasedAt        NilDateTime                                 `json:"released_at"`
-}
-
-// GetID returns the value of ID.
-func (s *NetworkInterfaceAttachment) GetID() InstanceNetworkInterfaceId {
-	return s.ID
-}
-
-// GetInstanceID returns the value of InstanceID.
-func (s *NetworkInterfaceAttachment) GetInstanceID() InstanceId {
-	return s.InstanceID
-}
-
-// GetNetworkInterfaceID returns the value of NetworkInterfaceID.
-func (s *NetworkInterfaceAttachment) GetNetworkInterfaceID() NetworkInterfaceId {
-	return s.NetworkInterfaceID
-}
-
-// GetRole returns the value of Role.
-func (s *NetworkInterfaceAttachment) GetRole() NetworkInterfaceAttachmentRole {
-	return s.Role
-}
-
-// GetOnInstanceRelease returns the value of OnInstanceRelease.
-func (s *NetworkInterfaceAttachment) GetOnInstanceRelease() NetworkInterfaceAttachmentOnInstanceRelease {
-	return s.OnInstanceRelease
-}
-
-// GetState returns the value of State.
-func (s *NetworkInterfaceAttachment) GetState() NetworkInterfaceAttachmentState {
-	return s.State
-}
-
-// GetAttachedAt returns the value of AttachedAt.
-func (s *NetworkInterfaceAttachment) GetAttachedAt() NilDateTime {
-	return s.AttachedAt
-}
-
-// GetDetachedAt returns the value of DetachedAt.
-func (s *NetworkInterfaceAttachment) GetDetachedAt() NilDateTime {
-	return s.DetachedAt
-}
-
-// GetReleasedAt returns the value of ReleasedAt.
-func (s *NetworkInterfaceAttachment) GetReleasedAt() NilDateTime {
-	return s.ReleasedAt
-}
-
-// SetID sets the value of ID.
-func (s *NetworkInterfaceAttachment) SetID(val InstanceNetworkInterfaceId) {
-	s.ID = val
-}
-
-// SetInstanceID sets the value of InstanceID.
-func (s *NetworkInterfaceAttachment) SetInstanceID(val InstanceId) {
-	s.InstanceID = val
-}
-
-// SetNetworkInterfaceID sets the value of NetworkInterfaceID.
-func (s *NetworkInterfaceAttachment) SetNetworkInterfaceID(val NetworkInterfaceId) {
-	s.NetworkInterfaceID = val
-}
-
-// SetRole sets the value of Role.
-func (s *NetworkInterfaceAttachment) SetRole(val NetworkInterfaceAttachmentRole) {
-	s.Role = val
-}
-
-// SetOnInstanceRelease sets the value of OnInstanceRelease.
-func (s *NetworkInterfaceAttachment) SetOnInstanceRelease(val NetworkInterfaceAttachmentOnInstanceRelease) {
-	s.OnInstanceRelease = val
-}
-
-// SetState sets the value of State.
-func (s *NetworkInterfaceAttachment) SetState(val NetworkInterfaceAttachmentState) {
-	s.State = val
-}
-
-// SetAttachedAt sets the value of AttachedAt.
-func (s *NetworkInterfaceAttachment) SetAttachedAt(val NilDateTime) {
-	s.AttachedAt = val
-}
-
-// SetDetachedAt sets the value of DetachedAt.
-func (s *NetworkInterfaceAttachment) SetDetachedAt(val NilDateTime) {
-	s.DetachedAt = val
-}
-
-// SetReleasedAt sets the value of ReleasedAt.
-func (s *NetworkInterfaceAttachment) SetReleasedAt(val NilDateTime) {
-	s.ReleasedAt = val
-}
-
-// Ref: #/components/schemas/NetworkInterfaceAttachmentList
-type NetworkInterfaceAttachmentList struct {
-	Items      []NetworkInterfaceAttachment `json:"items"`
-	Pagination OffsetPagination             `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *NetworkInterfaceAttachmentList) GetItems() []NetworkInterfaceAttachment {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *NetworkInterfaceAttachmentList) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *NetworkInterfaceAttachmentList) SetItems(val []NetworkInterfaceAttachment) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *NetworkInterfaceAttachmentList) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// What releasing the instance does to this interface. `delete` deletes it together with the instance;
-// `detach` detaches it and leaves it to you. The primary interface created with the instance is
-// `delete`; an interface you created yourself is `detach`.
-type NetworkInterfaceAttachmentOnInstanceRelease string
-
-const (
-	NetworkInterfaceAttachmentOnInstanceReleaseDelete NetworkInterfaceAttachmentOnInstanceRelease = "delete"
-	NetworkInterfaceAttachmentOnInstanceReleaseDetach NetworkInterfaceAttachmentOnInstanceRelease = "detach"
-)
-
-// AllValues returns all NetworkInterfaceAttachmentOnInstanceRelease values.
-func (NetworkInterfaceAttachmentOnInstanceRelease) AllValues() []NetworkInterfaceAttachmentOnInstanceRelease {
-	return []NetworkInterfaceAttachmentOnInstanceRelease{
-		NetworkInterfaceAttachmentOnInstanceReleaseDelete,
-		NetworkInterfaceAttachmentOnInstanceReleaseDetach,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceAttachmentOnInstanceRelease) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceAttachmentOnInstanceReleaseDelete:
-		return []byte(s), nil
-	case NetworkInterfaceAttachmentOnInstanceReleaseDetach:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceAttachmentOnInstanceRelease) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceAttachmentOnInstanceRelease(data) {
-	case NetworkInterfaceAttachmentOnInstanceReleaseDelete:
-		*s = NetworkInterfaceAttachmentOnInstanceReleaseDelete
-		return nil
-	case NetworkInterfaceAttachmentOnInstanceReleaseDetach:
-		*s = NetworkInterfaceAttachmentOnInstanceReleaseDetach
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NetworkInterfaceAttachmentRole string
-
-const (
-	NetworkInterfaceAttachmentRolePrimary   NetworkInterfaceAttachmentRole = "primary"
-	NetworkInterfaceAttachmentRoleSecondary NetworkInterfaceAttachmentRole = "secondary"
-)
-
-// AllValues returns all NetworkInterfaceAttachmentRole values.
-func (NetworkInterfaceAttachmentRole) AllValues() []NetworkInterfaceAttachmentRole {
-	return []NetworkInterfaceAttachmentRole{
-		NetworkInterfaceAttachmentRolePrimary,
-		NetworkInterfaceAttachmentRoleSecondary,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceAttachmentRole) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceAttachmentRolePrimary:
-		return []byte(s), nil
-	case NetworkInterfaceAttachmentRoleSecondary:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceAttachmentRole) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceAttachmentRole(data) {
-	case NetworkInterfaceAttachmentRolePrimary:
-		*s = NetworkInterfaceAttachmentRolePrimary
-		return nil
-	case NetworkInterfaceAttachmentRoleSecondary:
-		*s = NetworkInterfaceAttachmentRoleSecondary
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NetworkInterfaceAttachmentState string
-
-const (
-	NetworkInterfaceAttachmentStateReserved NetworkInterfaceAttachmentState = "reserved"
-	NetworkInterfaceAttachmentStateAttached NetworkInterfaceAttachmentState = "attached"
-	NetworkInterfaceAttachmentStateReleased NetworkInterfaceAttachmentState = "released"
-)
-
-// AllValues returns all NetworkInterfaceAttachmentState values.
-func (NetworkInterfaceAttachmentState) AllValues() []NetworkInterfaceAttachmentState {
-	return []NetworkInterfaceAttachmentState{
-		NetworkInterfaceAttachmentStateReserved,
-		NetworkInterfaceAttachmentStateAttached,
-		NetworkInterfaceAttachmentStateReleased,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceAttachmentState) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceAttachmentStateReserved:
-		return []byte(s), nil
-	case NetworkInterfaceAttachmentStateAttached:
-		return []byte(s), nil
-	case NetworkInterfaceAttachmentStateReleased:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceAttachmentState) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceAttachmentState(data) {
-	case NetworkInterfaceAttachmentStateReserved:
-		*s = NetworkInterfaceAttachmentStateReserved
-		return nil
-	case NetworkInterfaceAttachmentStateAttached:
-		*s = NetworkInterfaceAttachmentStateAttached
-		return nil
-	case NetworkInterfaceAttachmentStateReleased:
-		*s = NetworkInterfaceAttachmentStateReleased
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NetworkInterfaceId string
-
-// Ref: #/components/schemas/NetworkInterfaceListResponseBody
-type NetworkInterfaceListResponseBody struct {
-	Items      []NetworkInterface `json:"items"`
-	Pagination OffsetPagination   `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *NetworkInterfaceListResponseBody) GetItems() []NetworkInterface {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *NetworkInterfaceListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *NetworkInterfaceListResponseBody) SetItems(val []NetworkInterface) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *NetworkInterfaceListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// `pending` until the interface is created, then `available`. `error` means its creation failed or it
-// is broken; delete it and create another. A value naming an operation in progress (`attaching`,
-// `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`,
-// `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another
-// operation until it ends.
-type NetworkInterfaceStatus string
-
-const (
-	NetworkInterfaceStatusPending                NetworkInterfaceStatus = "pending"
-	NetworkInterfaceStatusAvailable              NetworkInterfaceStatus = "available"
-	NetworkInterfaceStatusError                  NetworkInterfaceStatus = "error"
-	NetworkInterfaceStatusAttaching              NetworkInterfaceStatus = "attaching"
-	NetworkInterfaceStatusDetaching              NetworkInterfaceStatus = "detaching"
-	NetworkInterfaceStatusAssociatingElasticIP   NetworkInterfaceStatus = "associating_elastic_ip"
-	NetworkInterfaceStatusUpdatingSecurityGroups NetworkInterfaceStatus = "updating_security_groups"
-	NetworkInterfaceStatusAddingAddress          NetworkInterfaceStatus = "adding_address"
-	NetworkInterfaceStatusRemovingAddress        NetworkInterfaceStatus = "removing_address"
-	NetworkInterfaceStatusDeleting               NetworkInterfaceStatus = "deleting"
-)
-
-// AllValues returns all NetworkInterfaceStatus values.
-func (NetworkInterfaceStatus) AllValues() []NetworkInterfaceStatus {
-	return []NetworkInterfaceStatus{
-		NetworkInterfaceStatusPending,
-		NetworkInterfaceStatusAvailable,
-		NetworkInterfaceStatusError,
-		NetworkInterfaceStatusAttaching,
-		NetworkInterfaceStatusDetaching,
-		NetworkInterfaceStatusAssociatingElasticIP,
-		NetworkInterfaceStatusUpdatingSecurityGroups,
-		NetworkInterfaceStatusAddingAddress,
-		NetworkInterfaceStatusRemovingAddress,
-		NetworkInterfaceStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NetworkInterfaceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case NetworkInterfaceStatusPending:
-		return []byte(s), nil
-	case NetworkInterfaceStatusAvailable:
-		return []byte(s), nil
-	case NetworkInterfaceStatusError:
-		return []byte(s), nil
-	case NetworkInterfaceStatusAttaching:
-		return []byte(s), nil
-	case NetworkInterfaceStatusDetaching:
-		return []byte(s), nil
-	case NetworkInterfaceStatusAssociatingElasticIP:
-		return []byte(s), nil
-	case NetworkInterfaceStatusUpdatingSecurityGroups:
-		return []byte(s), nil
-	case NetworkInterfaceStatusAddingAddress:
-		return []byte(s), nil
-	case NetworkInterfaceStatusRemovingAddress:
-		return []byte(s), nil
-	case NetworkInterfaceStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NetworkInterfaceStatus) UnmarshalText(data []byte) error {
-	switch NetworkInterfaceStatus(data) {
-	case NetworkInterfaceStatusPending:
-		*s = NetworkInterfaceStatusPending
-		return nil
-	case NetworkInterfaceStatusAvailable:
-		*s = NetworkInterfaceStatusAvailable
-		return nil
-	case NetworkInterfaceStatusError:
-		*s = NetworkInterfaceStatusError
-		return nil
-	case NetworkInterfaceStatusAttaching:
-		*s = NetworkInterfaceStatusAttaching
-		return nil
-	case NetworkInterfaceStatusDetaching:
-		*s = NetworkInterfaceStatusDetaching
-		return nil
-	case NetworkInterfaceStatusAssociatingElasticIP:
-		*s = NetworkInterfaceStatusAssociatingElasticIP
-		return nil
-	case NetworkInterfaceStatusUpdatingSecurityGroups:
-		*s = NetworkInterfaceStatusUpdatingSecurityGroups
-		return nil
-	case NetworkInterfaceStatusAddingAddress:
-		*s = NetworkInterfaceStatusAddingAddress
-		return nil
-	case NetworkInterfaceStatusRemovingAddress:
-		*s = NetworkInterfaceStatusRemovingAddress
-		return nil
-	case NetworkInterfaceStatusDeleting:
-		*s = NetworkInterfaceStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
+type NetworkId string
 
 // A boot volume created from an image and recorded in the instance order. Its commercial terms are
 // explicit and its release policy does not override them.
@@ -11005,88 +4343,88 @@ func (s *NewDataVolumeOnInstanceRelease) UnmarshalText(data []byte) error {
 	}
 }
 
-// One IPv4 elastic IP created with this bandwidth configuration in the instance's order.
-// Ref: #/components/schemas/NewElasticIp
-type NewElasticIp struct {
-	Type   NewElasticIpType `json:"type"`
-	LineID InternetLineId   `json:"line_id"`
+// One IPv4 floating IP created with this bandwidth configuration in the instance's order.
+// Ref: #/components/schemas/NewFloatingIp
+type NewFloatingIp struct {
+	Type   NewFloatingIpType `json:"type"`
+	LineID InternetLineId    `json:"line_id"`
 	// The ceiling on the traffic the address sends, in Mbit/s. Any whole number of Mbps within the line's
 	// `min_bandwidth_mbps` and `max_bandwidth_mbps`, otherwise refused with
 	// `INTERNET_LINE_BANDWIDTH_RANGE`.
 	BandwidthMbps      int64                 `json:"bandwidth_mbps"`
 	InternetChargeType OptInternetChargeType `json:"internet_charge_type"`
-	// The selected Billing price for the internet item of the elastic IP. Required even when joining an
+	// The selected Billing price for the internet item of the floating IP. Required even when joining an
 	// existing subscription; Billing checks compatibility.
 	Billing BillingChoice `json:"billing"`
 }
 
 // GetType returns the value of Type.
-func (s *NewElasticIp) GetType() NewElasticIpType {
+func (s *NewFloatingIp) GetType() NewFloatingIpType {
 	return s.Type
 }
 
 // GetLineID returns the value of LineID.
-func (s *NewElasticIp) GetLineID() InternetLineId {
+func (s *NewFloatingIp) GetLineID() InternetLineId {
 	return s.LineID
 }
 
 // GetBandwidthMbps returns the value of BandwidthMbps.
-func (s *NewElasticIp) GetBandwidthMbps() int64 {
+func (s *NewFloatingIp) GetBandwidthMbps() int64 {
 	return s.BandwidthMbps
 }
 
 // GetInternetChargeType returns the value of InternetChargeType.
-func (s *NewElasticIp) GetInternetChargeType() OptInternetChargeType {
+func (s *NewFloatingIp) GetInternetChargeType() OptInternetChargeType {
 	return s.InternetChargeType
 }
 
 // GetBilling returns the value of Billing.
-func (s *NewElasticIp) GetBilling() BillingChoice {
+func (s *NewFloatingIp) GetBilling() BillingChoice {
 	return s.Billing
 }
 
 // SetType sets the value of Type.
-func (s *NewElasticIp) SetType(val NewElasticIpType) {
+func (s *NewFloatingIp) SetType(val NewFloatingIpType) {
 	s.Type = val
 }
 
 // SetLineID sets the value of LineID.
-func (s *NewElasticIp) SetLineID(val InternetLineId) {
+func (s *NewFloatingIp) SetLineID(val InternetLineId) {
 	s.LineID = val
 }
 
 // SetBandwidthMbps sets the value of BandwidthMbps.
-func (s *NewElasticIp) SetBandwidthMbps(val int64) {
+func (s *NewFloatingIp) SetBandwidthMbps(val int64) {
 	s.BandwidthMbps = val
 }
 
 // SetInternetChargeType sets the value of InternetChargeType.
-func (s *NewElasticIp) SetInternetChargeType(val OptInternetChargeType) {
+func (s *NewFloatingIp) SetInternetChargeType(val OptInternetChargeType) {
 	s.InternetChargeType = val
 }
 
 // SetBilling sets the value of Billing.
-func (s *NewElasticIp) SetBilling(val BillingChoice) {
+func (s *NewFloatingIp) SetBilling(val BillingChoice) {
 	s.Billing = val
 }
 
-type NewElasticIpType string
+type NewFloatingIpType string
 
 const (
-	NewElasticIpTypeNew NewElasticIpType = "new"
+	NewFloatingIpTypeNew NewFloatingIpType = "new"
 )
 
-// AllValues returns all NewElasticIpType values.
-func (NewElasticIpType) AllValues() []NewElasticIpType {
-	return []NewElasticIpType{
-		NewElasticIpTypeNew,
+// AllValues returns all NewFloatingIpType values.
+func (NewFloatingIpType) AllValues() []NewFloatingIpType {
+	return []NewFloatingIpType{
+		NewFloatingIpTypeNew,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s NewElasticIpType) MarshalText() ([]byte, error) {
+func (s NewFloatingIpType) MarshalText() ([]byte, error) {
 	switch s {
-	case NewElasticIpTypeNew:
+	case NewFloatingIpTypeNew:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -11094,10 +4432,10 @@ func (s NewElasticIpType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NewElasticIpType) UnmarshalText(data []byte) error {
-	switch NewElasticIpType(data) {
-	case NewElasticIpTypeNew:
-		*s = NewElasticIpTypeNew
+func (s *NewFloatingIpType) UnmarshalText(data []byte) error {
+	switch NewFloatingIpType(data) {
+	case NewFloatingIpTypeNew:
+		*s = NewFloatingIpTypeNew
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -11110,11 +4448,11 @@ func (s *NewElasticIpType) UnmarshalText(data []byte) error {
 type NewLaunchTemplateVersion struct {
 	VersionDescription OptString `json:"version_description"`
 	// The instance type, which also names the availability zone an instance of the version is created in.
-	InstanceTypeID   OptInstanceTypeId                 `json:"instance_type_id"`
-	BootVolume       OptLaunchTemplateBootVolume       `json:"boot_volume"`
-	DataVolumes      []LaunchTemplateDataVolume        `json:"data_volumes"`
-	NetworkInterface OptLaunchTemplateNetworkInterface `json:"network_interface"`
-	ElasticIP        OptLaunchTemplateElasticIp        `json:"elastic_ip"`
+	InstanceTypeID OptInstanceTypeId           `json:"instance_type_id"`
+	BootVolume     OptLaunchTemplateBootVolume `json:"boot_volume"`
+	DataVolumes    []LaunchTemplateDataVolume  `json:"data_volumes"`
+	Port           OptLaunchTemplatePort       `json:"port"`
+	FloatingIP     OptLaunchTemplateFloatingIp `json:"floating_ip"`
 	// A key may not contain a colon, whitespace or control characters.
 	Labels      OptNewLaunchTemplateVersionLabels `json:"labels"`
 	Description OptString                         `json:"description"`
@@ -11143,14 +4481,14 @@ func (s *NewLaunchTemplateVersion) GetDataVolumes() []LaunchTemplateDataVolume {
 	return s.DataVolumes
 }
 
-// GetNetworkInterface returns the value of NetworkInterface.
-func (s *NewLaunchTemplateVersion) GetNetworkInterface() OptLaunchTemplateNetworkInterface {
-	return s.NetworkInterface
+// GetPort returns the value of Port.
+func (s *NewLaunchTemplateVersion) GetPort() OptLaunchTemplatePort {
+	return s.Port
 }
 
-// GetElasticIP returns the value of ElasticIP.
-func (s *NewLaunchTemplateVersion) GetElasticIP() OptLaunchTemplateElasticIp {
-	return s.ElasticIP
+// GetFloatingIP returns the value of FloatingIP.
+func (s *NewLaunchTemplateVersion) GetFloatingIP() OptLaunchTemplateFloatingIp {
+	return s.FloatingIP
 }
 
 // GetLabels returns the value of Labels.
@@ -11188,14 +4526,14 @@ func (s *NewLaunchTemplateVersion) SetDataVolumes(val []LaunchTemplateDataVolume
 	s.DataVolumes = val
 }
 
-// SetNetworkInterface sets the value of NetworkInterface.
-func (s *NewLaunchTemplateVersion) SetNetworkInterface(val OptLaunchTemplateNetworkInterface) {
-	s.NetworkInterface = val
+// SetPort sets the value of Port.
+func (s *NewLaunchTemplateVersion) SetPort(val OptLaunchTemplatePort) {
+	s.Port = val
 }
 
-// SetElasticIP sets the value of ElasticIP.
-func (s *NewLaunchTemplateVersion) SetElasticIP(val OptLaunchTemplateElasticIp) {
-	s.ElasticIP = val
+// SetFloatingIP sets the value of FloatingIP.
+func (s *NewLaunchTemplateVersion) SetFloatingIP(val OptLaunchTemplateFloatingIp) {
+	s.FloatingIP = val
 }
 
 // SetLabels sets the value of Labels.
@@ -11225,63 +4563,63 @@ func (s *NewLaunchTemplateVersionLabels) init() NewLaunchTemplateVersionLabels {
 	return m
 }
 
-// Ref: #/components/schemas/NewPrimaryNetworkInterface
-type NewPrimaryNetworkInterface struct {
-	Type NewPrimaryNetworkInterfaceType `json:"type"`
-	// The subnet the interface is created in, in the instance type's region.
+// Ref: #/components/schemas/NewPrimaryPort
+type NewPrimaryPort struct {
+	Type NewPrimaryPortType `json:"type"`
+	// The subnet the port is created in, in the instance type's region.
 	SubnetID SubnetId `json:"subnet_id"`
-	// The security groups of the interface, of the subnet's virtual private cloud. The default security
-	// group is not applied automatically.
+	// The security groups of the port, of the subnet's network. The default security group is not applied
+	// automatically.
 	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
 }
 
 // GetType returns the value of Type.
-func (s *NewPrimaryNetworkInterface) GetType() NewPrimaryNetworkInterfaceType {
+func (s *NewPrimaryPort) GetType() NewPrimaryPortType {
 	return s.Type
 }
 
 // GetSubnetID returns the value of SubnetID.
-func (s *NewPrimaryNetworkInterface) GetSubnetID() SubnetId {
+func (s *NewPrimaryPort) GetSubnetID() SubnetId {
 	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
-func (s *NewPrimaryNetworkInterface) GetSecurityGroupIds() []SecurityGroupId {
+func (s *NewPrimaryPort) GetSecurityGroupIds() []SecurityGroupId {
 	return s.SecurityGroupIds
 }
 
 // SetType sets the value of Type.
-func (s *NewPrimaryNetworkInterface) SetType(val NewPrimaryNetworkInterfaceType) {
+func (s *NewPrimaryPort) SetType(val NewPrimaryPortType) {
 	s.Type = val
 }
 
 // SetSubnetID sets the value of SubnetID.
-func (s *NewPrimaryNetworkInterface) SetSubnetID(val SubnetId) {
+func (s *NewPrimaryPort) SetSubnetID(val SubnetId) {
 	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
-func (s *NewPrimaryNetworkInterface) SetSecurityGroupIds(val []SecurityGroupId) {
+func (s *NewPrimaryPort) SetSecurityGroupIds(val []SecurityGroupId) {
 	s.SecurityGroupIds = val
 }
 
-type NewPrimaryNetworkInterfaceType string
+type NewPrimaryPortType string
 
 const (
-	NewPrimaryNetworkInterfaceTypeNew NewPrimaryNetworkInterfaceType = "new"
+	NewPrimaryPortTypeNew NewPrimaryPortType = "new"
 )
 
-// AllValues returns all NewPrimaryNetworkInterfaceType values.
-func (NewPrimaryNetworkInterfaceType) AllValues() []NewPrimaryNetworkInterfaceType {
-	return []NewPrimaryNetworkInterfaceType{
-		NewPrimaryNetworkInterfaceTypeNew,
+// AllValues returns all NewPrimaryPortType values.
+func (NewPrimaryPortType) AllValues() []NewPrimaryPortType {
+	return []NewPrimaryPortType{
+		NewPrimaryPortTypeNew,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s NewPrimaryNetworkInterfaceType) MarshalText() ([]byte, error) {
+func (s NewPrimaryPortType) MarshalText() ([]byte, error) {
 	switch s {
-	case NewPrimaryNetworkInterfaceTypeNew:
+	case NewPrimaryPortTypeNew:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -11289,149 +4627,14 @@ func (s NewPrimaryNetworkInterfaceType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NewPrimaryNetworkInterfaceType) UnmarshalText(data []byte) error {
-	switch NewPrimaryNetworkInterfaceType(data) {
-	case NewPrimaryNetworkInterfaceTypeNew:
-		*s = NewPrimaryNetworkInterfaceTypeNew
+func (s *NewPrimaryPortType) UnmarshalText(data []byte) error {
+	switch NewPrimaryPortType(data) {
+	case NewPrimaryPortTypeNew:
+		*s = NewPrimaryPortTypeNew
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// NewNilActiveAttackSummary returns new NilActiveAttackSummary with value set to v.
-func NewNilActiveAttackSummary(v ActiveAttackSummary) NilActiveAttackSummary {
-	return NilActiveAttackSummary{
-		Value: v,
-	}
-}
-
-// NilActiveAttackSummary is nullable ActiveAttackSummary.
-type NilActiveAttackSummary struct {
-	Value ActiveAttackSummary
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilActiveAttackSummary) SetTo(v ActiveAttackSummary) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilActiveAttackSummary) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilActiveAttackSummary) SetToNull() {
-	o.Null = true
-	var v ActiveAttackSummary
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilActiveAttackSummary) Get() (v ActiveAttackSummary, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilActiveAttackSummary) Or(d ActiveAttackSummary) ActiveAttackSummary {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilAttackIncidentEndSource returns new NilAttackIncidentEndSource with value set to v.
-func NewNilAttackIncidentEndSource(v AttackIncidentEndSource) NilAttackIncidentEndSource {
-	return NilAttackIncidentEndSource{
-		Value: v,
-	}
-}
-
-// NilAttackIncidentEndSource is nullable AttackIncidentEndSource.
-type NilAttackIncidentEndSource struct {
-	Value AttackIncidentEndSource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilAttackIncidentEndSource) SetTo(v AttackIncidentEndSource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilAttackIncidentEndSource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilAttackIncidentEndSource) SetToNull() {
-	o.Null = true
-	var v AttackIncidentEndSource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilAttackIncidentEndSource) Get() (v AttackIncidentEndSource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilAttackIncidentEndSource) Or(d AttackIncidentEndSource) AttackIncidentEndSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilBillingComponent returns new NilBillingComponent with value set to v.
-func NewNilBillingComponent(v BillingComponent) NilBillingComponent {
-	return NilBillingComponent{
-		Value: v,
-	}
-}
-
-// NilBillingComponent is nullable BillingComponent.
-type NilBillingComponent struct {
-	Value BillingComponent
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilBillingComponent) SetTo(v BillingComponent) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilBillingComponent) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilBillingComponent) SetToNull() {
-	o.Null = true
-	var v BillingComponent
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilBillingComponent) Get() (v BillingComponent, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilBillingComponent) Or(d BillingComponent) BillingComponent {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
 }
 
 // NewNilBool returns new NilBool with value set to v.
@@ -11518,186 +4721,6 @@ func (o NilDateTime) Get() (v time.Time, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilElasticIpAccessState returns new NilElasticIpAccessState with value set to v.
-func NewNilElasticIpAccessState(v ElasticIpAccessState) NilElasticIpAccessState {
-	return NilElasticIpAccessState{
-		Value: v,
-	}
-}
-
-// NilElasticIpAccessState is nullable ElasticIpAccessState.
-type NilElasticIpAccessState struct {
-	Value ElasticIpAccessState
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilElasticIpAccessState) SetTo(v ElasticIpAccessState) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilElasticIpAccessState) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilElasticIpAccessState) SetToNull() {
-	o.Null = true
-	var v ElasticIpAccessState
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilElasticIpAccessState) Get() (v ElasticIpAccessState, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilElasticIpAccessState) Or(d ElasticIpAccessState) ElasticIpAccessState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilElasticIpAssociation returns new NilElasticIpAssociation with value set to v.
-func NewNilElasticIpAssociation(v ElasticIpAssociation) NilElasticIpAssociation {
-	return NilElasticIpAssociation{
-		Value: v,
-	}
-}
-
-// NilElasticIpAssociation is nullable ElasticIpAssociation.
-type NilElasticIpAssociation struct {
-	Value ElasticIpAssociation
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilElasticIpAssociation) SetTo(v ElasticIpAssociation) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilElasticIpAssociation) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilElasticIpAssociation) SetToNull() {
-	o.Null = true
-	var v ElasticIpAssociation
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilElasticIpAssociation) Get() (v ElasticIpAssociation, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilElasticIpAssociation) Or(d ElasticIpAssociation) ElasticIpAssociation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilElasticIpFailureReason returns new NilElasticIpFailureReason with value set to v.
-func NewNilElasticIpFailureReason(v ElasticIpFailureReason) NilElasticIpFailureReason {
-	return NilElasticIpFailureReason{
-		Value: v,
-	}
-}
-
-// NilElasticIpFailureReason is nullable ElasticIpFailureReason.
-type NilElasticIpFailureReason struct {
-	Value ElasticIpFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilElasticIpFailureReason) SetTo(v ElasticIpFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilElasticIpFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilElasticIpFailureReason) SetToNull() {
-	o.Null = true
-	var v ElasticIpFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilElasticIpFailureReason) Get() (v ElasticIpFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilElasticIpFailureReason) Or(d ElasticIpFailureReason) ElasticIpFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilElasticIpId returns new NilElasticIpId with value set to v.
-func NewNilElasticIpId(v ElasticIpId) NilElasticIpId {
-	return NilElasticIpId{
-		Value: v,
-	}
-}
-
-// NilElasticIpId is nullable ElasticIpId.
-type NilElasticIpId struct {
-	Value ElasticIpId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilElasticIpId) SetTo(v ElasticIpId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilElasticIpId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilElasticIpId) SetToNull() {
-	o.Null = true
-	var v ElasticIpId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilElasticIpId) Get() (v ElasticIpId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilElasticIpId) Or(d ElasticIpId) ElasticIpId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12019,51 +5042,6 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
-// NewNilIpv4HostAddress returns new NilIpv4HostAddress with value set to v.
-func NewNilIpv4HostAddress(v Ipv4HostAddress) NilIpv4HostAddress {
-	return NilIpv4HostAddress{
-		Value: v,
-	}
-}
-
-// NilIpv4HostAddress is nullable Ipv4HostAddress.
-type NilIpv4HostAddress struct {
-	Value Ipv4HostAddress
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilIpv4HostAddress) SetTo(v Ipv4HostAddress) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilIpv4HostAddress) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilIpv4HostAddress) SetToNull() {
-	o.Null = true
-	var v Ipv4HostAddress
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilIpv4HostAddress) Get() (v Ipv4HostAddress, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilIpv4HostAddress) Or(d Ipv4HostAddress) Ipv4HostAddress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilLatestOperation returns new NilLatestOperation with value set to v.
 func NewNilLatestOperation(v LatestOperation) NilLatestOperation {
 	return NilLatestOperation{
@@ -12154,37 +5132,37 @@ func (o NilLaunchTemplateBootVolume) Or(d LaunchTemplateBootVolume) LaunchTempla
 	return d
 }
 
-// NewNilLaunchTemplateElasticIp returns new NilLaunchTemplateElasticIp with value set to v.
-func NewNilLaunchTemplateElasticIp(v LaunchTemplateElasticIp) NilLaunchTemplateElasticIp {
-	return NilLaunchTemplateElasticIp{
+// NewNilLaunchTemplateFloatingIp returns new NilLaunchTemplateFloatingIp with value set to v.
+func NewNilLaunchTemplateFloatingIp(v LaunchTemplateFloatingIp) NilLaunchTemplateFloatingIp {
+	return NilLaunchTemplateFloatingIp{
 		Value: v,
 	}
 }
 
-// NilLaunchTemplateElasticIp is nullable LaunchTemplateElasticIp.
-type NilLaunchTemplateElasticIp struct {
-	Value LaunchTemplateElasticIp
+// NilLaunchTemplateFloatingIp is nullable LaunchTemplateFloatingIp.
+type NilLaunchTemplateFloatingIp struct {
+	Value LaunchTemplateFloatingIp
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilLaunchTemplateElasticIp) SetTo(v LaunchTemplateElasticIp) {
+func (o *NilLaunchTemplateFloatingIp) SetTo(v LaunchTemplateFloatingIp) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilLaunchTemplateElasticIp) IsNull() bool { return o.Null }
+func (o NilLaunchTemplateFloatingIp) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilLaunchTemplateElasticIp) SetToNull() {
+func (o *NilLaunchTemplateFloatingIp) SetToNull() {
 	o.Null = true
-	var v LaunchTemplateElasticIp
+	var v LaunchTemplateFloatingIp
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilLaunchTemplateElasticIp) Get() (v LaunchTemplateElasticIp, ok bool) {
+func (o NilLaunchTemplateFloatingIp) Get() (v LaunchTemplateFloatingIp, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -12192,7 +5170,7 @@ func (o NilLaunchTemplateElasticIp) Get() (v LaunchTemplateElasticIp, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilLaunchTemplateElasticIp) Or(d LaunchTemplateElasticIp) LaunchTemplateElasticIp {
+func (o NilLaunchTemplateFloatingIp) Or(d LaunchTemplateFloatingIp) LaunchTemplateFloatingIp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12244,37 +5222,37 @@ func (o NilLaunchTemplateId) Or(d LaunchTemplateId) LaunchTemplateId {
 	return d
 }
 
-// NewNilLaunchTemplateNetworkInterface returns new NilLaunchTemplateNetworkInterface with value set to v.
-func NewNilLaunchTemplateNetworkInterface(v LaunchTemplateNetworkInterface) NilLaunchTemplateNetworkInterface {
-	return NilLaunchTemplateNetworkInterface{
+// NewNilLaunchTemplatePort returns new NilLaunchTemplatePort with value set to v.
+func NewNilLaunchTemplatePort(v LaunchTemplatePort) NilLaunchTemplatePort {
+	return NilLaunchTemplatePort{
 		Value: v,
 	}
 }
 
-// NilLaunchTemplateNetworkInterface is nullable LaunchTemplateNetworkInterface.
-type NilLaunchTemplateNetworkInterface struct {
-	Value LaunchTemplateNetworkInterface
+// NilLaunchTemplatePort is nullable LaunchTemplatePort.
+type NilLaunchTemplatePort struct {
+	Value LaunchTemplatePort
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilLaunchTemplateNetworkInterface) SetTo(v LaunchTemplateNetworkInterface) {
+func (o *NilLaunchTemplatePort) SetTo(v LaunchTemplatePort) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilLaunchTemplateNetworkInterface) IsNull() bool { return o.Null }
+func (o NilLaunchTemplatePort) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilLaunchTemplateNetworkInterface) SetToNull() {
+func (o *NilLaunchTemplatePort) SetToNull() {
 	o.Null = true
-	var v LaunchTemplateNetworkInterface
+	var v LaunchTemplatePort
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilLaunchTemplateNetworkInterface) Get() (v LaunchTemplateNetworkInterface, ok bool) {
+func (o NilLaunchTemplatePort) Get() (v LaunchTemplatePort, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -12282,7 +5260,7 @@ func (o NilLaunchTemplateNetworkInterface) Get() (v LaunchTemplateNetworkInterfa
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilLaunchTemplateNetworkInterface) Or(d LaunchTemplateNetworkInterface) LaunchTemplateNetworkInterface {
+func (o NilLaunchTemplatePort) Or(d LaunchTemplatePort) LaunchTemplatePort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12334,37 +5312,37 @@ func (o NilLaunchTemplateVersionLabels) Or(d LaunchTemplateVersionLabels) Launch
 	return d
 }
 
-// NewNilLoadBalancerHealthCheck returns new NilLoadBalancerHealthCheck with value set to v.
-func NewNilLoadBalancerHealthCheck(v LoadBalancerHealthCheck) NilLoadBalancerHealthCheck {
-	return NilLoadBalancerHealthCheck{
+// NewNilNetworkId returns new NilNetworkId with value set to v.
+func NewNilNetworkId(v NetworkId) NilNetworkId {
+	return NilNetworkId{
 		Value: v,
 	}
 }
 
-// NilLoadBalancerHealthCheck is nullable LoadBalancerHealthCheck.
-type NilLoadBalancerHealthCheck struct {
-	Value LoadBalancerHealthCheck
+// NilNetworkId is nullable NetworkId.
+type NilNetworkId struct {
+	Value NetworkId
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilLoadBalancerHealthCheck) SetTo(v LoadBalancerHealthCheck) {
+func (o *NilNetworkId) SetTo(v NetworkId) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilLoadBalancerHealthCheck) IsNull() bool { return o.Null }
+func (o NilNetworkId) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilLoadBalancerHealthCheck) SetToNull() {
+func (o *NilNetworkId) SetToNull() {
 	o.Null = true
-	var v LoadBalancerHealthCheck
+	var v NetworkId
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilLoadBalancerHealthCheck) Get() (v LoadBalancerHealthCheck, ok bool) {
+func (o NilNetworkId) Get() (v NetworkId, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -12372,232 +5350,7 @@ func (o NilLoadBalancerHealthCheck) Get() (v LoadBalancerHealthCheck, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilLoadBalancerHealthCheck) Or(d LoadBalancerHealthCheck) LoadBalancerHealthCheck {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNatGatewayAccessState returns new NilNatGatewayAccessState with value set to v.
-func NewNilNatGatewayAccessState(v NatGatewayAccessState) NilNatGatewayAccessState {
-	return NilNatGatewayAccessState{
-		Value: v,
-	}
-}
-
-// NilNatGatewayAccessState is nullable NatGatewayAccessState.
-type NilNatGatewayAccessState struct {
-	Value NatGatewayAccessState
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilNatGatewayAccessState) SetTo(v NatGatewayAccessState) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilNatGatewayAccessState) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilNatGatewayAccessState) SetToNull() {
-	o.Null = true
-	var v NatGatewayAccessState
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilNatGatewayAccessState) Get() (v NatGatewayAccessState, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilNatGatewayAccessState) Or(d NatGatewayAccessState) NatGatewayAccessState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNatGatewayFailureReason returns new NilNatGatewayFailureReason with value set to v.
-func NewNilNatGatewayFailureReason(v NatGatewayFailureReason) NilNatGatewayFailureReason {
-	return NilNatGatewayFailureReason{
-		Value: v,
-	}
-}
-
-// NilNatGatewayFailureReason is nullable NatGatewayFailureReason.
-type NilNatGatewayFailureReason struct {
-	Value NatGatewayFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilNatGatewayFailureReason) SetTo(v NatGatewayFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilNatGatewayFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilNatGatewayFailureReason) SetToNull() {
-	o.Null = true
-	var v NatGatewayFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilNatGatewayFailureReason) Get() (v NatGatewayFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilNatGatewayFailureReason) Or(d NatGatewayFailureReason) NatGatewayFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNetworkInterfaceAddressId returns new NilNetworkInterfaceAddressId with value set to v.
-func NewNilNetworkInterfaceAddressId(v NetworkInterfaceAddressId) NilNetworkInterfaceAddressId {
-	return NilNetworkInterfaceAddressId{
-		Value: v,
-	}
-}
-
-// NilNetworkInterfaceAddressId is nullable NetworkInterfaceAddressId.
-type NilNetworkInterfaceAddressId struct {
-	Value NetworkInterfaceAddressId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilNetworkInterfaceAddressId) SetTo(v NetworkInterfaceAddressId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilNetworkInterfaceAddressId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilNetworkInterfaceAddressId) SetToNull() {
-	o.Null = true
-	var v NetworkInterfaceAddressId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilNetworkInterfaceAddressId) Get() (v NetworkInterfaceAddressId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilNetworkInterfaceAddressId) Or(d NetworkInterfaceAddressId) NetworkInterfaceAddressId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNetworkInterfaceAttachment returns new NilNetworkInterfaceAttachment with value set to v.
-func NewNilNetworkInterfaceAttachment(v NetworkInterfaceAttachment) NilNetworkInterfaceAttachment {
-	return NilNetworkInterfaceAttachment{
-		Value: v,
-	}
-}
-
-// NilNetworkInterfaceAttachment is nullable NetworkInterfaceAttachment.
-type NilNetworkInterfaceAttachment struct {
-	Value NetworkInterfaceAttachment
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilNetworkInterfaceAttachment) SetTo(v NetworkInterfaceAttachment) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilNetworkInterfaceAttachment) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilNetworkInterfaceAttachment) SetToNull() {
-	o.Null = true
-	var v NetworkInterfaceAttachment
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilNetworkInterfaceAttachment) Get() (v NetworkInterfaceAttachment, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilNetworkInterfaceAttachment) Or(d NetworkInterfaceAttachment) NetworkInterfaceAttachment {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNetworkInterfaceId returns new NilNetworkInterfaceId with value set to v.
-func NewNilNetworkInterfaceId(v NetworkInterfaceId) NilNetworkInterfaceId {
-	return NilNetworkInterfaceId{
-		Value: v,
-	}
-}
-
-// NilNetworkInterfaceId is nullable NetworkInterfaceId.
-type NilNetworkInterfaceId struct {
-	Value NetworkInterfaceId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilNetworkInterfaceId) SetTo(v NetworkInterfaceId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilNetworkInterfaceId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilNetworkInterfaceId) SetToNull() {
-	o.Null = true
-	var v NetworkInterfaceId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilNetworkInterfaceId) Get() (v NetworkInterfaceId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilNetworkInterfaceId) Or(d NetworkInterfaceId) NetworkInterfaceId {
+func (o NilNetworkId) Or(d NetworkId) NetworkId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12643,96 +5396,6 @@ func (o NilPrivateImageResourceFailureReason) Get() (v PrivateImageResourceFailu
 
 // Or returns value if set, or given parameter if does not.
 func (o NilPrivateImageResourceFailureReason) Or(d PrivateImageResourceFailureReason) PrivateImageResourceFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilPrivateLinkServiceId returns new NilPrivateLinkServiceId with value set to v.
-func NewNilPrivateLinkServiceId(v PrivateLinkServiceId) NilPrivateLinkServiceId {
-	return NilPrivateLinkServiceId{
-		Value: v,
-	}
-}
-
-// NilPrivateLinkServiceId is nullable PrivateLinkServiceId.
-type NilPrivateLinkServiceId struct {
-	Value PrivateLinkServiceId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilPrivateLinkServiceId) SetTo(v PrivateLinkServiceId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilPrivateLinkServiceId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilPrivateLinkServiceId) SetToNull() {
-	o.Null = true
-	var v PrivateLinkServiceId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilPrivateLinkServiceId) Get() (v PrivateLinkServiceId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilPrivateLinkServiceId) Or(d PrivateLinkServiceId) PrivateLinkServiceId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilResourceLease returns new NilResourceLease with value set to v.
-func NewNilResourceLease(v ResourceLease) NilResourceLease {
-	return NilResourceLease{
-		Value: v,
-	}
-}
-
-// NilResourceLease is nullable ResourceLease.
-type NilResourceLease struct {
-	Value ResourceLease
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilResourceLease) SetTo(v ResourceLease) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilResourceLease) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilResourceLease) SetToNull() {
-	o.Null = true
-	var v ResourceLease
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilResourceLease) Get() (v ResourceLease, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilResourceLease) Or(d ResourceLease) ResourceLease {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12874,276 +5537,6 @@ func (o NilUUID) Or(d uuid.UUID) uuid.UUID {
 	return d
 }
 
-// NewNilVirtualPrivateCloudId returns new NilVirtualPrivateCloudId with value set to v.
-func NewNilVirtualPrivateCloudId(v VirtualPrivateCloudId) NilVirtualPrivateCloudId {
-	return NilVirtualPrivateCloudId{
-		Value: v,
-	}
-}
-
-// NilVirtualPrivateCloudId is nullable VirtualPrivateCloudId.
-type NilVirtualPrivateCloudId struct {
-	Value VirtualPrivateCloudId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVirtualPrivateCloudId) SetTo(v VirtualPrivateCloudId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVirtualPrivateCloudId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVirtualPrivateCloudId) SetToNull() {
-	o.Null = true
-	var v VirtualPrivateCloudId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVirtualPrivateCloudId) Get() (v VirtualPrivateCloudId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVirtualPrivateCloudId) Or(d VirtualPrivateCloudId) VirtualPrivateCloudId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVirtualPrivateCloudIpv6CidrBlockAccessState returns new NilVirtualPrivateCloudIpv6CidrBlockAccessState with value set to v.
-func NewNilVirtualPrivateCloudIpv6CidrBlockAccessState(v VirtualPrivateCloudIpv6CidrBlockAccessState) NilVirtualPrivateCloudIpv6CidrBlockAccessState {
-	return NilVirtualPrivateCloudIpv6CidrBlockAccessState{
-		Value: v,
-	}
-}
-
-// NilVirtualPrivateCloudIpv6CidrBlockAccessState is nullable VirtualPrivateCloudIpv6CidrBlockAccessState.
-type NilVirtualPrivateCloudIpv6CidrBlockAccessState struct {
-	Value VirtualPrivateCloudIpv6CidrBlockAccessState
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVirtualPrivateCloudIpv6CidrBlockAccessState) SetTo(v VirtualPrivateCloudIpv6CidrBlockAccessState) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVirtualPrivateCloudIpv6CidrBlockAccessState) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVirtualPrivateCloudIpv6CidrBlockAccessState) SetToNull() {
-	o.Null = true
-	var v VirtualPrivateCloudIpv6CidrBlockAccessState
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVirtualPrivateCloudIpv6CidrBlockAccessState) Get() (v VirtualPrivateCloudIpv6CidrBlockAccessState, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVirtualPrivateCloudIpv6CidrBlockAccessState) Or(d VirtualPrivateCloudIpv6CidrBlockAccessState) VirtualPrivateCloudIpv6CidrBlockAccessState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVirtualPrivateCloudIpv6CidrBlockFailureReason returns new NilVirtualPrivateCloudIpv6CidrBlockFailureReason with value set to v.
-func NewNilVirtualPrivateCloudIpv6CidrBlockFailureReason(v VirtualPrivateCloudIpv6CidrBlockFailureReason) NilVirtualPrivateCloudIpv6CidrBlockFailureReason {
-	return NilVirtualPrivateCloudIpv6CidrBlockFailureReason{
-		Value: v,
-	}
-}
-
-// NilVirtualPrivateCloudIpv6CidrBlockFailureReason is nullable VirtualPrivateCloudIpv6CidrBlockFailureReason.
-type NilVirtualPrivateCloudIpv6CidrBlockFailureReason struct {
-	Value VirtualPrivateCloudIpv6CidrBlockFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVirtualPrivateCloudIpv6CidrBlockFailureReason) SetTo(v VirtualPrivateCloudIpv6CidrBlockFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVirtualPrivateCloudIpv6CidrBlockFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVirtualPrivateCloudIpv6CidrBlockFailureReason) SetToNull() {
-	o.Null = true
-	var v VirtualPrivateCloudIpv6CidrBlockFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVirtualPrivateCloudIpv6CidrBlockFailureReason) Get() (v VirtualPrivateCloudIpv6CidrBlockFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVirtualPrivateCloudIpv6CidrBlockFailureReason) Or(d VirtualPrivateCloudIpv6CidrBlockFailureReason) VirtualPrivateCloudIpv6CidrBlockFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVirtualPrivateCloudPeeringId returns new NilVirtualPrivateCloudPeeringId with value set to v.
-func NewNilVirtualPrivateCloudPeeringId(v VirtualPrivateCloudPeeringId) NilVirtualPrivateCloudPeeringId {
-	return NilVirtualPrivateCloudPeeringId{
-		Value: v,
-	}
-}
-
-// NilVirtualPrivateCloudPeeringId is nullable VirtualPrivateCloudPeeringId.
-type NilVirtualPrivateCloudPeeringId struct {
-	Value VirtualPrivateCloudPeeringId
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVirtualPrivateCloudPeeringId) SetTo(v VirtualPrivateCloudPeeringId) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVirtualPrivateCloudPeeringId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVirtualPrivateCloudPeeringId) SetToNull() {
-	o.Null = true
-	var v VirtualPrivateCloudPeeringId
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVirtualPrivateCloudPeeringId) Get() (v VirtualPrivateCloudPeeringId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVirtualPrivateCloudPeeringId) Or(d VirtualPrivateCloudPeeringId) VirtualPrivateCloudPeeringId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVolumeAttachment returns new NilVolumeAttachment with value set to v.
-func NewNilVolumeAttachment(v VolumeAttachment) NilVolumeAttachment {
-	return NilVolumeAttachment{
-		Value: v,
-	}
-}
-
-// NilVolumeAttachment is nullable VolumeAttachment.
-type NilVolumeAttachment struct {
-	Value VolumeAttachment
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVolumeAttachment) SetTo(v VolumeAttachment) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVolumeAttachment) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVolumeAttachment) SetToNull() {
-	o.Null = true
-	var v VolumeAttachment
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVolumeAttachment) Get() (v VolumeAttachment, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVolumeAttachment) Or(d VolumeAttachment) VolumeAttachment {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVolumeBackupResourceFailureReason returns new NilVolumeBackupResourceFailureReason with value set to v.
-func NewNilVolumeBackupResourceFailureReason(v VolumeBackupResourceFailureReason) NilVolumeBackupResourceFailureReason {
-	return NilVolumeBackupResourceFailureReason{
-		Value: v,
-	}
-}
-
-// NilVolumeBackupResourceFailureReason is nullable VolumeBackupResourceFailureReason.
-type NilVolumeBackupResourceFailureReason struct {
-	Value VolumeBackupResourceFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVolumeBackupResourceFailureReason) SetTo(v VolumeBackupResourceFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVolumeBackupResourceFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVolumeBackupResourceFailureReason) SetToNull() {
-	o.Null = true
-	var v VolumeBackupResourceFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVolumeBackupResourceFailureReason) Get() (v VolumeBackupResourceFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVolumeBackupResourceFailureReason) Or(d VolumeBackupResourceFailureReason) VolumeBackupResourceFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilVolumeId returns new NilVolumeId with value set to v.
 func NewNilVolumeId(v VolumeId) NilVolumeId {
 	return NilVolumeId{
@@ -13234,141 +5627,6 @@ func (o NilVolumePerformance) Or(d VolumePerformance) VolumePerformance {
 	return d
 }
 
-// NewNilVolumeResourceAccessState returns new NilVolumeResourceAccessState with value set to v.
-func NewNilVolumeResourceAccessState(v VolumeResourceAccessState) NilVolumeResourceAccessState {
-	return NilVolumeResourceAccessState{
-		Value: v,
-	}
-}
-
-// NilVolumeResourceAccessState is nullable VolumeResourceAccessState.
-type NilVolumeResourceAccessState struct {
-	Value VolumeResourceAccessState
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVolumeResourceAccessState) SetTo(v VolumeResourceAccessState) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVolumeResourceAccessState) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVolumeResourceAccessState) SetToNull() {
-	o.Null = true
-	var v VolumeResourceAccessState
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVolumeResourceAccessState) Get() (v VolumeResourceAccessState, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVolumeResourceAccessState) Or(d VolumeResourceAccessState) VolumeResourceAccessState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVolumeResourceFailureReason returns new NilVolumeResourceFailureReason with value set to v.
-func NewNilVolumeResourceFailureReason(v VolumeResourceFailureReason) NilVolumeResourceFailureReason {
-	return NilVolumeResourceFailureReason{
-		Value: v,
-	}
-}
-
-// NilVolumeResourceFailureReason is nullable VolumeResourceFailureReason.
-type NilVolumeResourceFailureReason struct {
-	Value VolumeResourceFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVolumeResourceFailureReason) SetTo(v VolumeResourceFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVolumeResourceFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVolumeResourceFailureReason) SetToNull() {
-	o.Null = true
-	var v VolumeResourceFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVolumeResourceFailureReason) Get() (v VolumeResourceFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVolumeResourceFailureReason) Or(d VolumeResourceFailureReason) VolumeResourceFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVolumeSnapshotResourceFailureReason returns new NilVolumeSnapshotResourceFailureReason with value set to v.
-func NewNilVolumeSnapshotResourceFailureReason(v VolumeSnapshotResourceFailureReason) NilVolumeSnapshotResourceFailureReason {
-	return NilVolumeSnapshotResourceFailureReason{
-		Value: v,
-	}
-}
-
-// NilVolumeSnapshotResourceFailureReason is nullable VolumeSnapshotResourceFailureReason.
-type NilVolumeSnapshotResourceFailureReason struct {
-	Value VolumeSnapshotResourceFailureReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVolumeSnapshotResourceFailureReason) SetTo(v VolumeSnapshotResourceFailureReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVolumeSnapshotResourceFailureReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVolumeSnapshotResourceFailureReason) SetToNull() {
-	o.Null = true
-	var v VolumeSnapshotResourceFailureReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVolumeSnapshotResourceFailureReason) Get() (v VolumeSnapshotResourceFailureReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVolumeSnapshotResourceFailureReason) Or(d VolumeSnapshotResourceFailureReason) VolumeSnapshotResourceFailureReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // Pagination metadata for stable numbered pages. total_count is returned only when the operation can
 // determine it without an unbounded scan.
 // Ref: #/components/schemas/OffsetPagination
@@ -13406,98 +5664,6 @@ func (s *OffsetPagination) SetPageSize(val int64) {
 // SetTotalCount sets the value of TotalCount.
 func (s *OffsetPagination) SetTotalCount(val OptInt64) {
 	s.TotalCount = val
-}
-
-// NewOptAttackIncidentStatus returns new OptAttackIncidentStatus with value set to v.
-func NewOptAttackIncidentStatus(v AttackIncidentStatus) OptAttackIncidentStatus {
-	return OptAttackIncidentStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAttackIncidentStatus is optional AttackIncidentStatus.
-type OptAttackIncidentStatus struct {
-	Value AttackIncidentStatus
-	Set   bool
-}
-
-// IsSet returns true if OptAttackIncidentStatus was set.
-func (o OptAttackIncidentStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAttackIncidentStatus) Reset() {
-	var v AttackIncidentStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAttackIncidentStatus) SetTo(v AttackIncidentStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAttackIncidentStatus) Get() (v AttackIncidentStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAttackIncidentStatus) Or(d AttackIncidentStatus) AttackIncidentStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAttackMitigationAction returns new OptAttackMitigationAction with value set to v.
-func NewOptAttackMitigationAction(v AttackMitigationAction) OptAttackMitigationAction {
-	return OptAttackMitigationAction{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAttackMitigationAction is optional AttackMitigationAction.
-type OptAttackMitigationAction struct {
-	Value AttackMitigationAction
-	Set   bool
-}
-
-// IsSet returns true if OptAttackMitigationAction was set.
-func (o OptAttackMitigationAction) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAttackMitigationAction) Reset() {
-	var v AttackMitigationAction
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAttackMitigationAction) SetTo(v AttackMitigationAction) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAttackMitigationAction) Get() (v AttackMitigationAction, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAttackMitigationAction) Or(d AttackMitigationAction) AttackMitigationAction {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
 }
 
 // NewOptAvailabilityZoneId returns new OptAvailabilityZoneId with value set to v.
@@ -13730,190 +5896,6 @@ func (o OptCreateInstanceRequestBodyLabels) Or(d CreateInstanceRequestBodyLabels
 	return d
 }
 
-// NewOptCreateVirtualPrivateCloudRequestBodyMtu returns new OptCreateVirtualPrivateCloudRequestBodyMtu with value set to v.
-func NewOptCreateVirtualPrivateCloudRequestBodyMtu(v CreateVirtualPrivateCloudRequestBodyMtu) OptCreateVirtualPrivateCloudRequestBodyMtu {
-	return OptCreateVirtualPrivateCloudRequestBodyMtu{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateVirtualPrivateCloudRequestBodyMtu is optional CreateVirtualPrivateCloudRequestBodyMtu.
-type OptCreateVirtualPrivateCloudRequestBodyMtu struct {
-	Value CreateVirtualPrivateCloudRequestBodyMtu
-	Set   bool
-}
-
-// IsSet returns true if OptCreateVirtualPrivateCloudRequestBodyMtu was set.
-func (o OptCreateVirtualPrivateCloudRequestBodyMtu) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateVirtualPrivateCloudRequestBodyMtu) Reset() {
-	var v CreateVirtualPrivateCloudRequestBodyMtu
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateVirtualPrivateCloudRequestBodyMtu) SetTo(v CreateVirtualPrivateCloudRequestBodyMtu) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateVirtualPrivateCloudRequestBodyMtu) Get() (v CreateVirtualPrivateCloudRequestBodyMtu, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateVirtualPrivateCloudRequestBodyMtu) Or(d CreateVirtualPrivateCloudRequestBodyMtu) CreateVirtualPrivateCloudRequestBodyMtu {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptDateTime returns new OptDateTime with value set to v.
-func NewOptDateTime(v time.Time) OptDateTime {
-	return OptDateTime{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptDateTime is optional time.Time.
-type OptDateTime struct {
-	Value time.Time
-	Set   bool
-}
-
-// IsSet returns true if OptDateTime was set.
-func (o OptDateTime) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptDateTime) Reset() {
-	var v time.Time
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptDateTime) SetTo(v time.Time) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptDateTime) Get() (v time.Time, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptDateTime) Or(d time.Time) time.Time {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptElasticIpId returns new OptElasticIpId with value set to v.
-func NewOptElasticIpId(v ElasticIpId) OptElasticIpId {
-	return OptElasticIpId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptElasticIpId is optional ElasticIpId.
-type OptElasticIpId struct {
-	Value ElasticIpId
-	Set   bool
-}
-
-// IsSet returns true if OptElasticIpId was set.
-func (o OptElasticIpId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptElasticIpId) Reset() {
-	var v ElasticIpId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptElasticIpId) SetTo(v ElasticIpId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptElasticIpId) Get() (v ElasticIpId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptElasticIpId) Or(d ElasticIpId) ElasticIpId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptElasticIpPortForwardingProtocol returns new OptElasticIpPortForwardingProtocol with value set to v.
-func NewOptElasticIpPortForwardingProtocol(v ElasticIpPortForwardingProtocol) OptElasticIpPortForwardingProtocol {
-	return OptElasticIpPortForwardingProtocol{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptElasticIpPortForwardingProtocol is optional ElasticIpPortForwardingProtocol.
-type OptElasticIpPortForwardingProtocol struct {
-	Value ElasticIpPortForwardingProtocol
-	Set   bool
-}
-
-// IsSet returns true if OptElasticIpPortForwardingProtocol was set.
-func (o OptElasticIpPortForwardingProtocol) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptElasticIpPortForwardingProtocol) Reset() {
-	var v ElasticIpPortForwardingProtocol
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptElasticIpPortForwardingProtocol) SetTo(v ElasticIpPortForwardingProtocol) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptElasticIpPortForwardingProtocol) Get() (v ElasticIpPortForwardingProtocol, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptElasticIpPortForwardingProtocol) Or(d ElasticIpPortForwardingProtocol) ElasticIpPortForwardingProtocol {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -13954,52 +5936,6 @@ func (o OptErrorStatusMetadata) Get() (v ErrorStatusMetadata, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptErrorStatusMetadata) Or(d ErrorStatusMetadata) ErrorStatusMetadata {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptInstanceElasticIp returns new OptInstanceElasticIp with value set to v.
-func NewOptInstanceElasticIp(v InstanceElasticIp) OptInstanceElasticIp {
-	return OptInstanceElasticIp{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptInstanceElasticIp is optional InstanceElasticIp.
-type OptInstanceElasticIp struct {
-	Value InstanceElasticIp
-	Set   bool
-}
-
-// IsSet returns true if OptInstanceElasticIp was set.
-func (o OptInstanceElasticIp) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptInstanceElasticIp) Reset() {
-	var v InstanceElasticIp
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptInstanceElasticIp) SetTo(v InstanceElasticIp) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptInstanceElasticIp) Get() (v InstanceElasticIp, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptInstanceElasticIp) Or(d InstanceElasticIp) InstanceElasticIp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14052,38 +5988,38 @@ func (o OptInstanceFamilyId) Or(d InstanceFamilyId) InstanceFamilyId {
 	return d
 }
 
-// NewOptInstanceId returns new OptInstanceId with value set to v.
-func NewOptInstanceId(v InstanceId) OptInstanceId {
-	return OptInstanceId{
+// NewOptInstanceFloatingIp returns new OptInstanceFloatingIp with value set to v.
+func NewOptInstanceFloatingIp(v InstanceFloatingIp) OptInstanceFloatingIp {
+	return OptInstanceFloatingIp{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptInstanceId is optional InstanceId.
-type OptInstanceId struct {
-	Value InstanceId
+// OptInstanceFloatingIp is optional InstanceFloatingIp.
+type OptInstanceFloatingIp struct {
+	Value InstanceFloatingIp
 	Set   bool
 }
 
-// IsSet returns true if OptInstanceId was set.
-func (o OptInstanceId) IsSet() bool { return o.Set }
+// IsSet returns true if OptInstanceFloatingIp was set.
+func (o OptInstanceFloatingIp) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptInstanceId) Reset() {
-	var v InstanceId
+func (o *OptInstanceFloatingIp) Reset() {
+	var v InstanceFloatingIp
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptInstanceId) SetTo(v InstanceId) {
+func (o *OptInstanceFloatingIp) SetTo(v InstanceFloatingIp) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptInstanceId) Get() (v InstanceId, ok bool) {
+func (o OptInstanceFloatingIp) Get() (v InstanceFloatingIp, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -14091,7 +6027,7 @@ func (o OptInstanceId) Get() (v InstanceId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptInstanceId) Or(d InstanceId) InstanceId {
+func (o OptInstanceFloatingIp) Or(d InstanceFloatingIp) InstanceFloatingIp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14138,52 +6074,6 @@ func (o OptInstanceTypeId) Get() (v InstanceTypeId, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInstanceTypeId) Or(d InstanceTypeId) InstanceTypeId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptInt32 returns new OptInt32 with value set to v.
-func NewOptInt32(v int32) OptInt32 {
-	return OptInt32{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptInt32 is optional int32.
-type OptInt32 struct {
-	Value int32
-	Set   bool
-}
-
-// IsSet returns true if OptInt32 was set.
-func (o OptInt32) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptInt32) Reset() {
-	var v int32
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptInt32) SetTo(v int32) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptInt32) Get() (v int32, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptInt32) Or(d int32) int32 {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14276,52 +6166,6 @@ func (o OptInternetChargeType) Get() (v InternetChargeType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInternetChargeType) Or(d InternetChargeType) InternetChargeType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptIpv4HostAddress returns new OptIpv4HostAddress with value set to v.
-func NewOptIpv4HostAddress(v Ipv4HostAddress) OptIpv4HostAddress {
-	return OptIpv4HostAddress{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptIpv4HostAddress is optional Ipv4HostAddress.
-type OptIpv4HostAddress struct {
-	Value Ipv4HostAddress
-	Set   bool
-}
-
-// IsSet returns true if OptIpv4HostAddress was set.
-func (o OptIpv4HostAddress) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptIpv4HostAddress) Reset() {
-	var v Ipv4HostAddress
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptIpv4HostAddress) SetTo(v Ipv4HostAddress) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptIpv4HostAddress) Get() (v Ipv4HostAddress, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptIpv4HostAddress) Or(d Ipv4HostAddress) Ipv4HostAddress {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14466,38 +6310,38 @@ func (o OptLaunchTemplateDataVolumeOnInstanceRelease) Or(d LaunchTemplateDataVol
 	return d
 }
 
-// NewOptLaunchTemplateElasticIp returns new OptLaunchTemplateElasticIp with value set to v.
-func NewOptLaunchTemplateElasticIp(v LaunchTemplateElasticIp) OptLaunchTemplateElasticIp {
-	return OptLaunchTemplateElasticIp{
+// NewOptLaunchTemplateFloatingIp returns new OptLaunchTemplateFloatingIp with value set to v.
+func NewOptLaunchTemplateFloatingIp(v LaunchTemplateFloatingIp) OptLaunchTemplateFloatingIp {
+	return OptLaunchTemplateFloatingIp{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptLaunchTemplateElasticIp is optional LaunchTemplateElasticIp.
-type OptLaunchTemplateElasticIp struct {
-	Value LaunchTemplateElasticIp
+// OptLaunchTemplateFloatingIp is optional LaunchTemplateFloatingIp.
+type OptLaunchTemplateFloatingIp struct {
+	Value LaunchTemplateFloatingIp
 	Set   bool
 }
 
-// IsSet returns true if OptLaunchTemplateElasticIp was set.
-func (o OptLaunchTemplateElasticIp) IsSet() bool { return o.Set }
+// IsSet returns true if OptLaunchTemplateFloatingIp was set.
+func (o OptLaunchTemplateFloatingIp) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptLaunchTemplateElasticIp) Reset() {
-	var v LaunchTemplateElasticIp
+func (o *OptLaunchTemplateFloatingIp) Reset() {
+	var v LaunchTemplateFloatingIp
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptLaunchTemplateElasticIp) SetTo(v LaunchTemplateElasticIp) {
+func (o *OptLaunchTemplateFloatingIp) SetTo(v LaunchTemplateFloatingIp) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptLaunchTemplateElasticIp) Get() (v LaunchTemplateElasticIp, ok bool) {
+func (o OptLaunchTemplateFloatingIp) Get() (v LaunchTemplateFloatingIp, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -14505,45 +6349,45 @@ func (o OptLaunchTemplateElasticIp) Get() (v LaunchTemplateElasticIp, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptLaunchTemplateElasticIp) Or(d LaunchTemplateElasticIp) LaunchTemplateElasticIp {
+func (o OptLaunchTemplateFloatingIp) Or(d LaunchTemplateFloatingIp) LaunchTemplateFloatingIp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptLaunchTemplateNetworkInterface returns new OptLaunchTemplateNetworkInterface with value set to v.
-func NewOptLaunchTemplateNetworkInterface(v LaunchTemplateNetworkInterface) OptLaunchTemplateNetworkInterface {
-	return OptLaunchTemplateNetworkInterface{
+// NewOptLaunchTemplatePort returns new OptLaunchTemplatePort with value set to v.
+func NewOptLaunchTemplatePort(v LaunchTemplatePort) OptLaunchTemplatePort {
+	return OptLaunchTemplatePort{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptLaunchTemplateNetworkInterface is optional LaunchTemplateNetworkInterface.
-type OptLaunchTemplateNetworkInterface struct {
-	Value LaunchTemplateNetworkInterface
+// OptLaunchTemplatePort is optional LaunchTemplatePort.
+type OptLaunchTemplatePort struct {
+	Value LaunchTemplatePort
 	Set   bool
 }
 
-// IsSet returns true if OptLaunchTemplateNetworkInterface was set.
-func (o OptLaunchTemplateNetworkInterface) IsSet() bool { return o.Set }
+// IsSet returns true if OptLaunchTemplatePort was set.
+func (o OptLaunchTemplatePort) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptLaunchTemplateNetworkInterface) Reset() {
-	var v LaunchTemplateNetworkInterface
+func (o *OptLaunchTemplatePort) Reset() {
+	var v LaunchTemplatePort
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptLaunchTemplateNetworkInterface) SetTo(v LaunchTemplateNetworkInterface) {
+func (o *OptLaunchTemplatePort) SetTo(v LaunchTemplatePort) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptLaunchTemplateNetworkInterface) Get() (v LaunchTemplateNetworkInterface, ok bool) {
+func (o OptLaunchTemplatePort) Get() (v LaunchTemplatePort, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -14551,7 +6395,7 @@ func (o OptLaunchTemplateNetworkInterface) Get() (v LaunchTemplateNetworkInterfa
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptLaunchTemplateNetworkInterface) Or(d LaunchTemplateNetworkInterface) LaunchTemplateNetworkInterface {
+func (o OptLaunchTemplatePort) Or(d LaunchTemplatePort) LaunchTemplatePort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14598,328 +6442,6 @@ func (o OptLaunchTemplateReference) Get() (v LaunchTemplateReference, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptLaunchTemplateReference) Or(d LaunchTemplateReference) LaunchTemplateReference {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListElasticIPTrafficUsageInterval returns new OptListElasticIPTrafficUsageInterval with value set to v.
-func NewOptListElasticIPTrafficUsageInterval(v ListElasticIPTrafficUsageInterval) OptListElasticIPTrafficUsageInterval {
-	return OptListElasticIPTrafficUsageInterval{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListElasticIPTrafficUsageInterval is optional ListElasticIPTrafficUsageInterval.
-type OptListElasticIPTrafficUsageInterval struct {
-	Value ListElasticIPTrafficUsageInterval
-	Set   bool
-}
-
-// IsSet returns true if OptListElasticIPTrafficUsageInterval was set.
-func (o OptListElasticIPTrafficUsageInterval) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListElasticIPTrafficUsageInterval) Reset() {
-	var v ListElasticIPTrafficUsageInterval
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListElasticIPTrafficUsageInterval) SetTo(v ListElasticIPTrafficUsageInterval) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListElasticIPTrafficUsageInterval) Get() (v ListElasticIPTrafficUsageInterval, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListElasticIPTrafficUsageInterval) Or(d ListElasticIPTrafficUsageInterval) ListElasticIPTrafficUsageInterval {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListNatGatewayTrafficUsageInterval returns new OptListNatGatewayTrafficUsageInterval with value set to v.
-func NewOptListNatGatewayTrafficUsageInterval(v ListNatGatewayTrafficUsageInterval) OptListNatGatewayTrafficUsageInterval {
-	return OptListNatGatewayTrafficUsageInterval{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListNatGatewayTrafficUsageInterval is optional ListNatGatewayTrafficUsageInterval.
-type OptListNatGatewayTrafficUsageInterval struct {
-	Value ListNatGatewayTrafficUsageInterval
-	Set   bool
-}
-
-// IsSet returns true if OptListNatGatewayTrafficUsageInterval was set.
-func (o OptListNatGatewayTrafficUsageInterval) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListNatGatewayTrafficUsageInterval) Reset() {
-	var v ListNatGatewayTrafficUsageInterval
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListNatGatewayTrafficUsageInterval) SetTo(v ListNatGatewayTrafficUsageInterval) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListNatGatewayTrafficUsageInterval) Get() (v ListNatGatewayTrafficUsageInterval, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListNatGatewayTrafficUsageInterval) Or(d ListNatGatewayTrafficUsageInterval) ListNatGatewayTrafficUsageInterval {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptListVirtualPrivateCloudIpv6TrafficUsageInterval returns new OptListVirtualPrivateCloudIpv6TrafficUsageInterval with value set to v.
-func NewOptListVirtualPrivateCloudIpv6TrafficUsageInterval(v ListVirtualPrivateCloudIpv6TrafficUsageInterval) OptListVirtualPrivateCloudIpv6TrafficUsageInterval {
-	return OptListVirtualPrivateCloudIpv6TrafficUsageInterval{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptListVirtualPrivateCloudIpv6TrafficUsageInterval is optional ListVirtualPrivateCloudIpv6TrafficUsageInterval.
-type OptListVirtualPrivateCloudIpv6TrafficUsageInterval struct {
-	Value ListVirtualPrivateCloudIpv6TrafficUsageInterval
-	Set   bool
-}
-
-// IsSet returns true if OptListVirtualPrivateCloudIpv6TrafficUsageInterval was set.
-func (o OptListVirtualPrivateCloudIpv6TrafficUsageInterval) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptListVirtualPrivateCloudIpv6TrafficUsageInterval) Reset() {
-	var v ListVirtualPrivateCloudIpv6TrafficUsageInterval
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptListVirtualPrivateCloudIpv6TrafficUsageInterval) SetTo(v ListVirtualPrivateCloudIpv6TrafficUsageInterval) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptListVirtualPrivateCloudIpv6TrafficUsageInterval) Get() (v ListVirtualPrivateCloudIpv6TrafficUsageInterval, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptListVirtualPrivateCloudIpv6TrafficUsageInterval) Or(d ListVirtualPrivateCloudIpv6TrafficUsageInterval) ListVirtualPrivateCloudIpv6TrafficUsageInterval {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptLoadBalancerAlgorithm returns new OptLoadBalancerAlgorithm with value set to v.
-func NewOptLoadBalancerAlgorithm(v LoadBalancerAlgorithm) OptLoadBalancerAlgorithm {
-	return OptLoadBalancerAlgorithm{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptLoadBalancerAlgorithm is optional LoadBalancerAlgorithm.
-type OptLoadBalancerAlgorithm struct {
-	Value LoadBalancerAlgorithm
-	Set   bool
-}
-
-// IsSet returns true if OptLoadBalancerAlgorithm was set.
-func (o OptLoadBalancerAlgorithm) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptLoadBalancerAlgorithm) Reset() {
-	var v LoadBalancerAlgorithm
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptLoadBalancerAlgorithm) SetTo(v LoadBalancerAlgorithm) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptLoadBalancerAlgorithm) Get() (v LoadBalancerAlgorithm, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptLoadBalancerAlgorithm) Or(d LoadBalancerAlgorithm) LoadBalancerAlgorithm {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptLoadBalancerType returns new OptLoadBalancerType with value set to v.
-func NewOptLoadBalancerType(v LoadBalancerType) OptLoadBalancerType {
-	return OptLoadBalancerType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptLoadBalancerType is optional LoadBalancerType.
-type OptLoadBalancerType struct {
-	Value LoadBalancerType
-	Set   bool
-}
-
-// IsSet returns true if OptLoadBalancerType was set.
-func (o OptLoadBalancerType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptLoadBalancerType) Reset() {
-	var v LoadBalancerType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptLoadBalancerType) SetTo(v LoadBalancerType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptLoadBalancerType) Get() (v LoadBalancerType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptLoadBalancerType) Or(d LoadBalancerType) LoadBalancerType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNetworkInterfaceAddressId returns new OptNetworkInterfaceAddressId with value set to v.
-func NewOptNetworkInterfaceAddressId(v NetworkInterfaceAddressId) OptNetworkInterfaceAddressId {
-	return OptNetworkInterfaceAddressId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNetworkInterfaceAddressId is optional NetworkInterfaceAddressId.
-type OptNetworkInterfaceAddressId struct {
-	Value NetworkInterfaceAddressId
-	Set   bool
-}
-
-// IsSet returns true if OptNetworkInterfaceAddressId was set.
-func (o OptNetworkInterfaceAddressId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNetworkInterfaceAddressId) Reset() {
-	var v NetworkInterfaceAddressId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNetworkInterfaceAddressId) SetTo(v NetworkInterfaceAddressId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNetworkInterfaceAddressId) Get() (v NetworkInterfaceAddressId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNetworkInterfaceAddressId) Or(d NetworkInterfaceAddressId) NetworkInterfaceAddressId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNetworkInterfaceId returns new OptNetworkInterfaceId with value set to v.
-func NewOptNetworkInterfaceId(v NetworkInterfaceId) OptNetworkInterfaceId {
-	return OptNetworkInterfaceId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNetworkInterfaceId is optional NetworkInterfaceId.
-type OptNetworkInterfaceId struct {
-	Value NetworkInterfaceId
-	Set   bool
-}
-
-// IsSet returns true if OptNetworkInterfaceId was set.
-func (o OptNetworkInterfaceId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNetworkInterfaceId) Reset() {
-	var v NetworkInterfaceId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNetworkInterfaceId) SetTo(v NetworkInterfaceId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNetworkInterfaceId) Get() (v NetworkInterfaceId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNetworkInterfaceId) Or(d NetworkInterfaceId) NetworkInterfaceId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15132,142 +6654,6 @@ func (o OptNilImageSummary) Or(d ImageSummary) ImageSummary {
 	return d
 }
 
-// NewOptNilLoadBalancerHealthCheck returns new OptNilLoadBalancerHealthCheck with value set to v.
-func NewOptNilLoadBalancerHealthCheck(v LoadBalancerHealthCheck) OptNilLoadBalancerHealthCheck {
-	return OptNilLoadBalancerHealthCheck{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilLoadBalancerHealthCheck is optional nullable LoadBalancerHealthCheck.
-type OptNilLoadBalancerHealthCheck struct {
-	Value LoadBalancerHealthCheck
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilLoadBalancerHealthCheck was set.
-func (o OptNilLoadBalancerHealthCheck) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilLoadBalancerHealthCheck) Reset() {
-	var v LoadBalancerHealthCheck
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilLoadBalancerHealthCheck) SetTo(v LoadBalancerHealthCheck) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilLoadBalancerHealthCheck) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilLoadBalancerHealthCheck) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v LoadBalancerHealthCheck
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilLoadBalancerHealthCheck) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilLoadBalancerHealthCheck) Get() (v LoadBalancerHealthCheck, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilLoadBalancerHealthCheck) Or(d LoadBalancerHealthCheck) LoadBalancerHealthCheck {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilLoadBalancerId returns new OptNilLoadBalancerId with value set to v.
-func NewOptNilLoadBalancerId(v LoadBalancerId) OptNilLoadBalancerId {
-	return OptNilLoadBalancerId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilLoadBalancerId is optional nullable LoadBalancerId.
-type OptNilLoadBalancerId struct {
-	Value LoadBalancerId
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilLoadBalancerId was set.
-func (o OptNilLoadBalancerId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilLoadBalancerId) Reset() {
-	var v LoadBalancerId
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilLoadBalancerId) SetTo(v LoadBalancerId) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilLoadBalancerId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilLoadBalancerId) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v LoadBalancerId
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilLoadBalancerId) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilLoadBalancerId) Get() (v LoadBalancerId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilLoadBalancerId) Or(d LoadBalancerId) LoadBalancerId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilManagedBy returns new OptNilManagedBy with value set to v.
 func NewOptNilManagedBy(v ManagedBy) OptNilManagedBy {
 	return OptNilManagedBy{
@@ -15336,142 +6722,6 @@ func (o OptNilManagedBy) Or(d ManagedBy) ManagedBy {
 	return d
 }
 
-// NewOptNilResourceLease returns new OptNilResourceLease with value set to v.
-func NewOptNilResourceLease(v ResourceLease) OptNilResourceLease {
-	return OptNilResourceLease{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilResourceLease is optional nullable ResourceLease.
-type OptNilResourceLease struct {
-	Value ResourceLease
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilResourceLease was set.
-func (o OptNilResourceLease) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilResourceLease) Reset() {
-	var v ResourceLease
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilResourceLease) SetTo(v ResourceLease) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilResourceLease) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilResourceLease) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v ResourceLease
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilResourceLease) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilResourceLease) Get() (v ResourceLease, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilResourceLease) Or(d ResourceLease) ResourceLease {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilVirtualPrivateCloudId returns new OptNilVirtualPrivateCloudId with value set to v.
-func NewOptNilVirtualPrivateCloudId(v VirtualPrivateCloudId) OptNilVirtualPrivateCloudId {
-	return OptNilVirtualPrivateCloudId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilVirtualPrivateCloudId is optional nullable VirtualPrivateCloudId.
-type OptNilVirtualPrivateCloudId struct {
-	Value VirtualPrivateCloudId
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilVirtualPrivateCloudId was set.
-func (o OptNilVirtualPrivateCloudId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilVirtualPrivateCloudId) Reset() {
-	var v VirtualPrivateCloudId
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilVirtualPrivateCloudId) SetTo(v VirtualPrivateCloudId) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilVirtualPrivateCloudId) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilVirtualPrivateCloudId) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v VirtualPrivateCloudId
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilVirtualPrivateCloudId) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilVirtualPrivateCloudId) Get() (v VirtualPrivateCloudId, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilVirtualPrivateCloudId) Or(d VirtualPrivateCloudId) VirtualPrivateCloudId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptPasswordChoice returns new OptPasswordChoice with value set to v.
 func NewOptPasswordChoice(v PasswordChoice) OptPasswordChoice {
 	return OptPasswordChoice{
@@ -15518,38 +6768,38 @@ func (o OptPasswordChoice) Or(d PasswordChoice) PasswordChoice {
 	return d
 }
 
-// NewOptPrimaryNetworkInterface returns new OptPrimaryNetworkInterface with value set to v.
-func NewOptPrimaryNetworkInterface(v PrimaryNetworkInterface) OptPrimaryNetworkInterface {
-	return OptPrimaryNetworkInterface{
+// NewOptPrimaryPort returns new OptPrimaryPort with value set to v.
+func NewOptPrimaryPort(v PrimaryPort) OptPrimaryPort {
+	return OptPrimaryPort{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptPrimaryNetworkInterface is optional PrimaryNetworkInterface.
-type OptPrimaryNetworkInterface struct {
-	Value PrimaryNetworkInterface
+// OptPrimaryPort is optional PrimaryPort.
+type OptPrimaryPort struct {
+	Value PrimaryPort
 	Set   bool
 }
 
-// IsSet returns true if OptPrimaryNetworkInterface was set.
-func (o OptPrimaryNetworkInterface) IsSet() bool { return o.Set }
+// IsSet returns true if OptPrimaryPort was set.
+func (o OptPrimaryPort) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptPrimaryNetworkInterface) Reset() {
-	var v PrimaryNetworkInterface
+func (o *OptPrimaryPort) Reset() {
+	var v PrimaryPort
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptPrimaryNetworkInterface) SetTo(v PrimaryNetworkInterface) {
+func (o *OptPrimaryPort) SetTo(v PrimaryPort) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptPrimaryNetworkInterface) Get() (v PrimaryNetworkInterface, ok bool) {
+func (o OptPrimaryPort) Get() (v PrimaryPort, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -15557,53 +6807,7 @@ func (o OptPrimaryNetworkInterface) Get() (v PrimaryNetworkInterface, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptPrimaryNetworkInterface) Or(d PrimaryNetworkInterface) PrimaryNetworkInterface {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptPrivateLinkServiceId returns new OptPrivateLinkServiceId with value set to v.
-func NewOptPrivateLinkServiceId(v PrivateLinkServiceId) OptPrivateLinkServiceId {
-	return OptPrivateLinkServiceId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptPrivateLinkServiceId is optional PrivateLinkServiceId.
-type OptPrivateLinkServiceId struct {
-	Value PrivateLinkServiceId
-	Set   bool
-}
-
-// IsSet returns true if OptPrivateLinkServiceId was set.
-func (o OptPrivateLinkServiceId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptPrivateLinkServiceId) Reset() {
-	var v PrivateLinkServiceId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptPrivateLinkServiceId) SetTo(v PrivateLinkServiceId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptPrivateLinkServiceId) Get() (v PrivateLinkServiceId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptPrivateLinkServiceId) Or(d PrivateLinkServiceId) PrivateLinkServiceId {
+func (o OptPrimaryPort) Or(d PrimaryPort) PrimaryPort {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15702,98 +6906,6 @@ func (o OptString) Or(d string) string {
 	return d
 }
 
-// NewOptSubnetId returns new OptSubnetId with value set to v.
-func NewOptSubnetId(v SubnetId) OptSubnetId {
-	return OptSubnetId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSubnetId is optional SubnetId.
-type OptSubnetId struct {
-	Value SubnetId
-	Set   bool
-}
-
-// IsSet returns true if OptSubnetId was set.
-func (o OptSubnetId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSubnetId) Reset() {
-	var v SubnetId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSubnetId) SetTo(v SubnetId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSubnetId) Get() (v SubnetId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSubnetId) Or(d SubnetId) SubnetId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptUnbindVirtualIpRequestBody returns new OptUnbindVirtualIpRequestBody with value set to v.
-func NewOptUnbindVirtualIpRequestBody(v UnbindVirtualIpRequestBody) OptUnbindVirtualIpRequestBody {
-	return OptUnbindVirtualIpRequestBody{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptUnbindVirtualIpRequestBody is optional UnbindVirtualIpRequestBody.
-type OptUnbindVirtualIpRequestBody struct {
-	Value UnbindVirtualIpRequestBody
-	Set   bool
-}
-
-// IsSet returns true if OptUnbindVirtualIpRequestBody was set.
-func (o OptUnbindVirtualIpRequestBody) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptUnbindVirtualIpRequestBody) Reset() {
-	var v UnbindVirtualIpRequestBody
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptUnbindVirtualIpRequestBody) SetTo(v UnbindVirtualIpRequestBody) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptUnbindVirtualIpRequestBody) Get() (v UnbindVirtualIpRequestBody, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptUnbindVirtualIpRequestBody) Or(d UnbindVirtualIpRequestBody) UnbindVirtualIpRequestBody {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptUpdateInstanceRequestBodyLabels returns new OptUpdateInstanceRequestBodyLabels with value set to v.
 func NewOptUpdateInstanceRequestBodyLabels(v UpdateInstanceRequestBodyLabels) OptUpdateInstanceRequestBodyLabels {
 	return OptUpdateInstanceRequestBodyLabels{
@@ -15834,190 +6946,6 @@ func (o OptUpdateInstanceRequestBodyLabels) Get() (v UpdateInstanceRequestBodyLa
 
 // Or returns value if set, or given parameter if does not.
 func (o OptUpdateInstanceRequestBodyLabels) Or(d UpdateInstanceRequestBodyLabels) UpdateInstanceRequestBodyLabels {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptVirtualPrivateCloudId returns new OptVirtualPrivateCloudId with value set to v.
-func NewOptVirtualPrivateCloudId(v VirtualPrivateCloudId) OptVirtualPrivateCloudId {
-	return OptVirtualPrivateCloudId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptVirtualPrivateCloudId is optional VirtualPrivateCloudId.
-type OptVirtualPrivateCloudId struct {
-	Value VirtualPrivateCloudId
-	Set   bool
-}
-
-// IsSet returns true if OptVirtualPrivateCloudId was set.
-func (o OptVirtualPrivateCloudId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptVirtualPrivateCloudId) Reset() {
-	var v VirtualPrivateCloudId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptVirtualPrivateCloudId) SetTo(v VirtualPrivateCloudId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptVirtualPrivateCloudId) Get() (v VirtualPrivateCloudId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptVirtualPrivateCloudId) Or(d VirtualPrivateCloudId) VirtualPrivateCloudId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptVolumeBackupId returns new OptVolumeBackupId with value set to v.
-func NewOptVolumeBackupId(v VolumeBackupId) OptVolumeBackupId {
-	return OptVolumeBackupId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptVolumeBackupId is optional VolumeBackupId.
-type OptVolumeBackupId struct {
-	Value VolumeBackupId
-	Set   bool
-}
-
-// IsSet returns true if OptVolumeBackupId was set.
-func (o OptVolumeBackupId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptVolumeBackupId) Reset() {
-	var v VolumeBackupId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptVolumeBackupId) SetTo(v VolumeBackupId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptVolumeBackupId) Get() (v VolumeBackupId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptVolumeBackupId) Or(d VolumeBackupId) VolumeBackupId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptVolumeId returns new OptVolumeId with value set to v.
-func NewOptVolumeId(v VolumeId) OptVolumeId {
-	return OptVolumeId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptVolumeId is optional VolumeId.
-type OptVolumeId struct {
-	Value VolumeId
-	Set   bool
-}
-
-// IsSet returns true if OptVolumeId was set.
-func (o OptVolumeId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptVolumeId) Reset() {
-	var v VolumeId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptVolumeId) SetTo(v VolumeId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptVolumeId) Get() (v VolumeId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptVolumeId) Or(d VolumeId) VolumeId {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptVolumeSnapshotId returns new OptVolumeSnapshotId with value set to v.
-func NewOptVolumeSnapshotId(v VolumeSnapshotId) OptVolumeSnapshotId {
-	return OptVolumeSnapshotId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptVolumeSnapshotId is optional VolumeSnapshotId.
-type OptVolumeSnapshotId struct {
-	Value VolumeSnapshotId
-	Set   bool
-}
-
-// IsSet returns true if OptVolumeSnapshotId was set.
-func (o OptVolumeSnapshotId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptVolumeSnapshotId) Reset() {
-	var v VolumeSnapshotId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptVolumeSnapshotId) SetTo(v VolumeSnapshotId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptVolumeSnapshotId) Get() (v VolumeSnapshotId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptVolumeSnapshotId) Or(d VolumeSnapshotId) VolumeSnapshotId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16094,127 +7022,336 @@ func NewSuppliedPasswordPasswordChoice(v SuppliedPassword) PasswordChoice {
 	return s
 }
 
-// One performance metric of a volume type for a volume of `size_gib`,
-// `max(min, min(max, base + size_gib × per_gib))`. A `per_gib` of zero is a fixed performance, and a
-// `min` of zero is no floor.
-// Ref: #/components/schemas/PerformanceFormula
-type PerformanceFormula struct {
-	Min    int64 `json:"min"`
-	Base   int64 `json:"base"`
-	PerGib int64 `json:"per_gib"`
-	Max    int64 `json:"max"`
+// Ref: #/components/schemas/PortAttachment
+type PortAttachment struct {
+	ID         InstancePortId     `json:"id"`
+	InstanceID InstanceId         `json:"instance_id"`
+	PortID     PortId             `json:"port_id"`
+	Role       PortAttachmentRole `json:"role"`
+	// What releasing the instance does to this port. `delete` deletes it together with the instance;
+	// `detach` detaches it and leaves it to you.
+	OnInstanceRelease PortAttachmentOnInstanceRelease `json:"on_instance_release"`
+	State             PortAttachmentState             `json:"state"`
+	AttachedAt        NilDateTime                     `json:"attached_at"`
+	DetachedAt        NilDateTime                     `json:"detached_at"`
+	ReleasedAt        NilDateTime                     `json:"released_at"`
 }
 
-// GetMin returns the value of Min.
-func (s *PerformanceFormula) GetMin() int64 {
-	return s.Min
+// GetID returns the value of ID.
+func (s *PortAttachment) GetID() InstancePortId {
+	return s.ID
 }
 
-// GetBase returns the value of Base.
-func (s *PerformanceFormula) GetBase() int64 {
-	return s.Base
+// GetInstanceID returns the value of InstanceID.
+func (s *PortAttachment) GetInstanceID() InstanceId {
+	return s.InstanceID
 }
 
-// GetPerGib returns the value of PerGib.
-func (s *PerformanceFormula) GetPerGib() int64 {
-	return s.PerGib
+// GetPortID returns the value of PortID.
+func (s *PortAttachment) GetPortID() PortId {
+	return s.PortID
 }
 
-// GetMax returns the value of Max.
-func (s *PerformanceFormula) GetMax() int64 {
-	return s.Max
+// GetRole returns the value of Role.
+func (s *PortAttachment) GetRole() PortAttachmentRole {
+	return s.Role
 }
 
-// SetMin sets the value of Min.
-func (s *PerformanceFormula) SetMin(val int64) {
-	s.Min = val
+// GetOnInstanceRelease returns the value of OnInstanceRelease.
+func (s *PortAttachment) GetOnInstanceRelease() PortAttachmentOnInstanceRelease {
+	return s.OnInstanceRelease
 }
 
-// SetBase sets the value of Base.
-func (s *PerformanceFormula) SetBase(val int64) {
-	s.Base = val
+// GetState returns the value of State.
+func (s *PortAttachment) GetState() PortAttachmentState {
+	return s.State
 }
 
-// SetPerGib sets the value of PerGib.
-func (s *PerformanceFormula) SetPerGib(val int64) {
-	s.PerGib = val
+// GetAttachedAt returns the value of AttachedAt.
+func (s *PortAttachment) GetAttachedAt() NilDateTime {
+	return s.AttachedAt
 }
 
-// SetMax sets the value of Max.
-func (s *PerformanceFormula) SetMax(val int64) {
-	s.Max = val
+// GetDetachedAt returns the value of DetachedAt.
+func (s *PortAttachment) GetDetachedAt() NilDateTime {
+	return s.DetachedAt
 }
 
-// The instance's primary network interface, its network location. `new` creates one in a subnet,
-// deleted with the instance; `existing` uses one you already hold, detached and kept when the instance
-// is released.
-// Ref: #/components/schemas/PrimaryNetworkInterface
-// PrimaryNetworkInterface represents sum type.
-type PrimaryNetworkInterface struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                            PrimaryNetworkInterfaceType
-	NewPrimaryNetworkInterface      NewPrimaryNetworkInterface
-	ExistingPrimaryNetworkInterface ExistingPrimaryNetworkInterface
+// GetReleasedAt returns the value of ReleasedAt.
+func (s *PortAttachment) GetReleasedAt() NilDateTime {
+	return s.ReleasedAt
 }
 
-// PrimaryNetworkInterfaceType is oneOf type of PrimaryNetworkInterface.
-type PrimaryNetworkInterfaceType string
+// SetID sets the value of ID.
+func (s *PortAttachment) SetID(val InstancePortId) {
+	s.ID = val
+}
 
-// Possible values for PrimaryNetworkInterfaceType.
+// SetInstanceID sets the value of InstanceID.
+func (s *PortAttachment) SetInstanceID(val InstanceId) {
+	s.InstanceID = val
+}
+
+// SetPortID sets the value of PortID.
+func (s *PortAttachment) SetPortID(val PortId) {
+	s.PortID = val
+}
+
+// SetRole sets the value of Role.
+func (s *PortAttachment) SetRole(val PortAttachmentRole) {
+	s.Role = val
+}
+
+// SetOnInstanceRelease sets the value of OnInstanceRelease.
+func (s *PortAttachment) SetOnInstanceRelease(val PortAttachmentOnInstanceRelease) {
+	s.OnInstanceRelease = val
+}
+
+// SetState sets the value of State.
+func (s *PortAttachment) SetState(val PortAttachmentState) {
+	s.State = val
+}
+
+// SetAttachedAt sets the value of AttachedAt.
+func (s *PortAttachment) SetAttachedAt(val NilDateTime) {
+	s.AttachedAt = val
+}
+
+// SetDetachedAt sets the value of DetachedAt.
+func (s *PortAttachment) SetDetachedAt(val NilDateTime) {
+	s.DetachedAt = val
+}
+
+// SetReleasedAt sets the value of ReleasedAt.
+func (s *PortAttachment) SetReleasedAt(val NilDateTime) {
+	s.ReleasedAt = val
+}
+
+// Ref: #/components/schemas/PortAttachmentList
+type PortAttachmentList struct {
+	Items      []PortAttachment `json:"items"`
+	Pagination OffsetPagination `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *PortAttachmentList) GetItems() []PortAttachment {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *PortAttachmentList) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *PortAttachmentList) SetItems(val []PortAttachment) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *PortAttachmentList) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+// What releasing the instance does to this port. `delete` deletes it together with the instance;
+// `detach` detaches it and leaves it to you.
+type PortAttachmentOnInstanceRelease string
+
 const (
-	NewPrimaryNetworkInterfacePrimaryNetworkInterface      PrimaryNetworkInterfaceType = "new"
-	ExistingPrimaryNetworkInterfacePrimaryNetworkInterface PrimaryNetworkInterfaceType = "existing"
+	PortAttachmentOnInstanceReleaseDelete PortAttachmentOnInstanceRelease = "delete"
+	PortAttachmentOnInstanceReleaseDetach PortAttachmentOnInstanceRelease = "detach"
 )
 
-// IsNewPrimaryNetworkInterface reports whether PrimaryNetworkInterface is NewPrimaryNetworkInterface.
-func (s PrimaryNetworkInterface) IsNewPrimaryNetworkInterface() bool {
-	return s.Type == NewPrimaryNetworkInterfacePrimaryNetworkInterface
+// AllValues returns all PortAttachmentOnInstanceRelease values.
+func (PortAttachmentOnInstanceRelease) AllValues() []PortAttachmentOnInstanceRelease {
+	return []PortAttachmentOnInstanceRelease{
+		PortAttachmentOnInstanceReleaseDelete,
+		PortAttachmentOnInstanceReleaseDetach,
+	}
 }
 
-// IsExistingPrimaryNetworkInterface reports whether PrimaryNetworkInterface is ExistingPrimaryNetworkInterface.
-func (s PrimaryNetworkInterface) IsExistingPrimaryNetworkInterface() bool {
-	return s.Type == ExistingPrimaryNetworkInterfacePrimaryNetworkInterface
+// MarshalText implements encoding.TextMarshaler.
+func (s PortAttachmentOnInstanceRelease) MarshalText() ([]byte, error) {
+	switch s {
+	case PortAttachmentOnInstanceReleaseDelete:
+		return []byte(s), nil
+	case PortAttachmentOnInstanceReleaseDetach:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
 }
 
-// SetNewPrimaryNetworkInterface sets PrimaryNetworkInterface to NewPrimaryNetworkInterface.
-func (s *PrimaryNetworkInterface) SetNewPrimaryNetworkInterface(v NewPrimaryNetworkInterface) {
-	s.Type = NewPrimaryNetworkInterfacePrimaryNetworkInterface
-	s.NewPrimaryNetworkInterface = v
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PortAttachmentOnInstanceRelease) UnmarshalText(data []byte) error {
+	switch PortAttachmentOnInstanceRelease(data) {
+	case PortAttachmentOnInstanceReleaseDelete:
+		*s = PortAttachmentOnInstanceReleaseDelete
+		return nil
+	case PortAttachmentOnInstanceReleaseDetach:
+		*s = PortAttachmentOnInstanceReleaseDetach
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
-// GetNewPrimaryNetworkInterface returns NewPrimaryNetworkInterface and true boolean if PrimaryNetworkInterface is NewPrimaryNetworkInterface.
-func (s PrimaryNetworkInterface) GetNewPrimaryNetworkInterface() (v NewPrimaryNetworkInterface, ok bool) {
-	if !s.IsNewPrimaryNetworkInterface() {
+type PortAttachmentRole string
+
+const (
+	PortAttachmentRolePrimary   PortAttachmentRole = "primary"
+	PortAttachmentRoleSecondary PortAttachmentRole = "secondary"
+)
+
+// AllValues returns all PortAttachmentRole values.
+func (PortAttachmentRole) AllValues() []PortAttachmentRole {
+	return []PortAttachmentRole{
+		PortAttachmentRolePrimary,
+		PortAttachmentRoleSecondary,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PortAttachmentRole) MarshalText() ([]byte, error) {
+	switch s {
+	case PortAttachmentRolePrimary:
+		return []byte(s), nil
+	case PortAttachmentRoleSecondary:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PortAttachmentRole) UnmarshalText(data []byte) error {
+	switch PortAttachmentRole(data) {
+	case PortAttachmentRolePrimary:
+		*s = PortAttachmentRolePrimary
+		return nil
+	case PortAttachmentRoleSecondary:
+		*s = PortAttachmentRoleSecondary
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PortAttachmentState string
+
+const (
+	PortAttachmentStateReserved PortAttachmentState = "reserved"
+	PortAttachmentStateAttached PortAttachmentState = "attached"
+	PortAttachmentStateReleased PortAttachmentState = "released"
+)
+
+// AllValues returns all PortAttachmentState values.
+func (PortAttachmentState) AllValues() []PortAttachmentState {
+	return []PortAttachmentState{
+		PortAttachmentStateReserved,
+		PortAttachmentStateAttached,
+		PortAttachmentStateReleased,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PortAttachmentState) MarshalText() ([]byte, error) {
+	switch s {
+	case PortAttachmentStateReserved:
+		return []byte(s), nil
+	case PortAttachmentStateAttached:
+		return []byte(s), nil
+	case PortAttachmentStateReleased:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PortAttachmentState) UnmarshalText(data []byte) error {
+	switch PortAttachmentState(data) {
+	case PortAttachmentStateReserved:
+		*s = PortAttachmentStateReserved
+		return nil
+	case PortAttachmentStateAttached:
+		*s = PortAttachmentStateAttached
+		return nil
+	case PortAttachmentStateReleased:
+		*s = PortAttachmentStateReleased
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type PortId string
+
+// The instance's primary port, its network location. `new` creates one in a subnet, deleted with the
+// instance; `existing` uses one you already hold, detached and kept when the instance is released.
+// Ref: #/components/schemas/PrimaryPort
+// PrimaryPort represents sum type.
+type PrimaryPort struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                PrimaryPortType
+	NewPrimaryPort      NewPrimaryPort
+	ExistingPrimaryPort ExistingPrimaryPort
+}
+
+// PrimaryPortType is oneOf type of PrimaryPort.
+type PrimaryPortType string
+
+// Possible values for PrimaryPortType.
+const (
+	NewPrimaryPortPrimaryPort      PrimaryPortType = "new"
+	ExistingPrimaryPortPrimaryPort PrimaryPortType = "existing"
+)
+
+// IsNewPrimaryPort reports whether PrimaryPort is NewPrimaryPort.
+func (s PrimaryPort) IsNewPrimaryPort() bool { return s.Type == NewPrimaryPortPrimaryPort }
+
+// IsExistingPrimaryPort reports whether PrimaryPort is ExistingPrimaryPort.
+func (s PrimaryPort) IsExistingPrimaryPort() bool { return s.Type == ExistingPrimaryPortPrimaryPort }
+
+// SetNewPrimaryPort sets PrimaryPort to NewPrimaryPort.
+func (s *PrimaryPort) SetNewPrimaryPort(v NewPrimaryPort) {
+	s.Type = NewPrimaryPortPrimaryPort
+	s.NewPrimaryPort = v
+}
+
+// GetNewPrimaryPort returns NewPrimaryPort and true boolean if PrimaryPort is NewPrimaryPort.
+func (s PrimaryPort) GetNewPrimaryPort() (v NewPrimaryPort, ok bool) {
+	if !s.IsNewPrimaryPort() {
 		return v, false
 	}
-	return s.NewPrimaryNetworkInterface, true
+	return s.NewPrimaryPort, true
 }
 
-// NewNewPrimaryNetworkInterfacePrimaryNetworkInterface returns new PrimaryNetworkInterface from NewPrimaryNetworkInterface.
-func NewNewPrimaryNetworkInterfacePrimaryNetworkInterface(v NewPrimaryNetworkInterface) PrimaryNetworkInterface {
-	var s PrimaryNetworkInterface
-	s.SetNewPrimaryNetworkInterface(v)
+// NewNewPrimaryPortPrimaryPort returns new PrimaryPort from NewPrimaryPort.
+func NewNewPrimaryPortPrimaryPort(v NewPrimaryPort) PrimaryPort {
+	var s PrimaryPort
+	s.SetNewPrimaryPort(v)
 	return s
 }
 
-// SetExistingPrimaryNetworkInterface sets PrimaryNetworkInterface to ExistingPrimaryNetworkInterface.
-func (s *PrimaryNetworkInterface) SetExistingPrimaryNetworkInterface(v ExistingPrimaryNetworkInterface) {
-	s.Type = ExistingPrimaryNetworkInterfacePrimaryNetworkInterface
-	s.ExistingPrimaryNetworkInterface = v
+// SetExistingPrimaryPort sets PrimaryPort to ExistingPrimaryPort.
+func (s *PrimaryPort) SetExistingPrimaryPort(v ExistingPrimaryPort) {
+	s.Type = ExistingPrimaryPortPrimaryPort
+	s.ExistingPrimaryPort = v
 }
 
-// GetExistingPrimaryNetworkInterface returns ExistingPrimaryNetworkInterface and true boolean if PrimaryNetworkInterface is ExistingPrimaryNetworkInterface.
-func (s PrimaryNetworkInterface) GetExistingPrimaryNetworkInterface() (v ExistingPrimaryNetworkInterface, ok bool) {
-	if !s.IsExistingPrimaryNetworkInterface() {
+// GetExistingPrimaryPort returns ExistingPrimaryPort and true boolean if PrimaryPort is ExistingPrimaryPort.
+func (s PrimaryPort) GetExistingPrimaryPort() (v ExistingPrimaryPort, ok bool) {
+	if !s.IsExistingPrimaryPort() {
 		return v, false
 	}
-	return s.ExistingPrimaryNetworkInterface, true
+	return s.ExistingPrimaryPort, true
 }
 
-// NewExistingPrimaryNetworkInterfacePrimaryNetworkInterface returns new PrimaryNetworkInterface from ExistingPrimaryNetworkInterface.
-func NewExistingPrimaryNetworkInterfacePrimaryNetworkInterface(v ExistingPrimaryNetworkInterface) PrimaryNetworkInterface {
-	var s PrimaryNetworkInterface
-	s.SetExistingPrimaryNetworkInterface(v)
+// NewExistingPrimaryPortPrimaryPort returns new PrimaryPort from ExistingPrimaryPort.
+func NewExistingPrimaryPortPrimaryPort(v ExistingPrimaryPort) PrimaryPort {
+	var s PrimaryPort
+	s.SetExistingPrimaryPort(v)
 	return s
 }
 
@@ -16774,598 +7911,6 @@ func (s *PrivateImageResourceStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// A private VPC endpoint connecting a subnet to a platform service over a private IPv4 address.
-// Ref: #/components/schemas/PrivateLinkEndpoint
-type PrivateLinkEndpoint struct {
-	ID                    PrivateLinkEndpointId `json:"id"`
-	RegionID              RegionId              `json:"region_id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	SubnetID              SubnetId              `json:"subnet_id"`
-	// Target PrivateLink service identifier; null for dedicated platform-managed endpoints.
-	ServiceID   NilPrivateLinkServiceId `json:"service_id"`
-	Name        string                  `json:"name"`
-	Description string                  `json:"description"`
-	// Private IPv4 address allocated in `subnet_id`; null until provisioned.
-	Address   NilIpv4HostAddress            `json:"address"`
-	Listeners []PrivateLinkEndpointListener `json:"listeners"`
-	// Deprecated; use `managed_by` instead. Platform service currently managing this endpoint; null when
-	// user-managed.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Lease NilResourceLease `json:"lease"`
-	// Platform service managing this endpoint; absent or null when user-managed.
-	ManagedBy OptNilManagedBy           `json:"managed_by"`
-	Status    PrivateLinkEndpointStatus `json:"status"`
-	// Most recent operation started on this endpoint; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *PrivateLinkEndpoint) GetID() PrivateLinkEndpointId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *PrivateLinkEndpoint) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *PrivateLinkEndpoint) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *PrivateLinkEndpoint) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetServiceID returns the value of ServiceID.
-func (s *PrivateLinkEndpoint) GetServiceID() NilPrivateLinkServiceId {
-	return s.ServiceID
-}
-
-// GetName returns the value of Name.
-func (s *PrivateLinkEndpoint) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *PrivateLinkEndpoint) GetDescription() string {
-	return s.Description
-}
-
-// GetAddress returns the value of Address.
-func (s *PrivateLinkEndpoint) GetAddress() NilIpv4HostAddress {
-	return s.Address
-}
-
-// GetListeners returns the value of Listeners.
-func (s *PrivateLinkEndpoint) GetListeners() []PrivateLinkEndpointListener {
-	return s.Listeners
-}
-
-// GetLease returns the value of Lease.
-func (s *PrivateLinkEndpoint) GetLease() NilResourceLease {
-	return s.Lease
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *PrivateLinkEndpoint) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetStatus returns the value of Status.
-func (s *PrivateLinkEndpoint) GetStatus() PrivateLinkEndpointStatus {
-	return s.Status
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *PrivateLinkEndpoint) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PrivateLinkEndpoint) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PrivateLinkEndpoint) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PrivateLinkEndpoint) SetID(val PrivateLinkEndpointId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *PrivateLinkEndpoint) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *PrivateLinkEndpoint) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *PrivateLinkEndpoint) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetServiceID sets the value of ServiceID.
-func (s *PrivateLinkEndpoint) SetServiceID(val NilPrivateLinkServiceId) {
-	s.ServiceID = val
-}
-
-// SetName sets the value of Name.
-func (s *PrivateLinkEndpoint) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *PrivateLinkEndpoint) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetAddress sets the value of Address.
-func (s *PrivateLinkEndpoint) SetAddress(val NilIpv4HostAddress) {
-	s.Address = val
-}
-
-// SetListeners sets the value of Listeners.
-func (s *PrivateLinkEndpoint) SetListeners(val []PrivateLinkEndpointListener) {
-	s.Listeners = val
-}
-
-// SetLease sets the value of Lease.
-func (s *PrivateLinkEndpoint) SetLease(val NilResourceLease) {
-	s.Lease = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *PrivateLinkEndpoint) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetStatus sets the value of Status.
-func (s *PrivateLinkEndpoint) SetStatus(val PrivateLinkEndpointStatus) {
-	s.Status = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *PrivateLinkEndpoint) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PrivateLinkEndpoint) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PrivateLinkEndpoint) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type PrivateLinkEndpointId string
-
-// Ref: #/components/schemas/PrivateLinkEndpointListResponseBody
-type PrivateLinkEndpointListResponseBody struct {
-	Items      []PrivateLinkEndpoint `json:"items"`
-	Pagination OffsetPagination      `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *PrivateLinkEndpointListResponseBody) GetItems() []PrivateLinkEndpoint {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *PrivateLinkEndpointListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *PrivateLinkEndpointListResponseBody) SetItems(val []PrivateLinkEndpoint) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *PrivateLinkEndpointListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// One TCP port exposed on a PrivateLink endpoint's private IPv4 address.
-// Ref: #/components/schemas/PrivateLinkEndpointListener
-type PrivateLinkEndpointListener struct {
-	ID       PrivateLinkEndpointListenerId `json:"id"`
-	Name     string                        `json:"name"`
-	Protocol PrivateLinkProtocol           `json:"protocol"`
-	Port     int32                         `json:"port"`
-}
-
-// GetID returns the value of ID.
-func (s *PrivateLinkEndpointListener) GetID() PrivateLinkEndpointListenerId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *PrivateLinkEndpointListener) GetName() string {
-	return s.Name
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *PrivateLinkEndpointListener) GetProtocol() PrivateLinkProtocol {
-	return s.Protocol
-}
-
-// GetPort returns the value of Port.
-func (s *PrivateLinkEndpointListener) GetPort() int32 {
-	return s.Port
-}
-
-// SetID sets the value of ID.
-func (s *PrivateLinkEndpointListener) SetID(val PrivateLinkEndpointListenerId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *PrivateLinkEndpointListener) SetName(val string) {
-	s.Name = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *PrivateLinkEndpointListener) SetProtocol(val PrivateLinkProtocol) {
-	s.Protocol = val
-}
-
-// SetPort sets the value of Port.
-func (s *PrivateLinkEndpointListener) SetPort(val int32) {
-	s.Port = val
-}
-
-type PrivateLinkEndpointListenerId string
-
-// `pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while
-// an operation runs. `error` means provisioning failed; delete it and create another.
-// Ref: #/components/schemas/PrivateLinkEndpointStatus
-type PrivateLinkEndpointStatus string
-
-const (
-	PrivateLinkEndpointStatusPending   PrivateLinkEndpointStatus = "pending"
-	PrivateLinkEndpointStatusCreating  PrivateLinkEndpointStatus = "creating"
-	PrivateLinkEndpointStatusAvailable PrivateLinkEndpointStatus = "available"
-	PrivateLinkEndpointStatusUpdating  PrivateLinkEndpointStatus = "updating"
-	PrivateLinkEndpointStatusDeleting  PrivateLinkEndpointStatus = "deleting"
-	PrivateLinkEndpointStatusError     PrivateLinkEndpointStatus = "error"
-	PrivateLinkEndpointStatusDeleted   PrivateLinkEndpointStatus = "deleted"
-)
-
-// AllValues returns all PrivateLinkEndpointStatus values.
-func (PrivateLinkEndpointStatus) AllValues() []PrivateLinkEndpointStatus {
-	return []PrivateLinkEndpointStatus{
-		PrivateLinkEndpointStatusPending,
-		PrivateLinkEndpointStatusCreating,
-		PrivateLinkEndpointStatusAvailable,
-		PrivateLinkEndpointStatusUpdating,
-		PrivateLinkEndpointStatusDeleting,
-		PrivateLinkEndpointStatusError,
-		PrivateLinkEndpointStatusDeleted,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PrivateLinkEndpointStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case PrivateLinkEndpointStatusPending:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusCreating:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusAvailable:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusUpdating:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusDeleting:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusError:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusDeleted:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PrivateLinkEndpointStatus) UnmarshalText(data []byte) error {
-	switch PrivateLinkEndpointStatus(data) {
-	case PrivateLinkEndpointStatusPending:
-		*s = PrivateLinkEndpointStatusPending
-		return nil
-	case PrivateLinkEndpointStatusCreating:
-		*s = PrivateLinkEndpointStatusCreating
-		return nil
-	case PrivateLinkEndpointStatusAvailable:
-		*s = PrivateLinkEndpointStatusAvailable
-		return nil
-	case PrivateLinkEndpointStatusUpdating:
-		*s = PrivateLinkEndpointStatusUpdating
-		return nil
-	case PrivateLinkEndpointStatusDeleting:
-		*s = PrivateLinkEndpointStatusDeleting
-		return nil
-	case PrivateLinkEndpointStatusError:
-		*s = PrivateLinkEndpointStatusError
-		return nil
-	case PrivateLinkEndpointStatusDeleted:
-		*s = PrivateLinkEndpointStatusDeleted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Transport protocol exposed by a PrivateLink listener.
-// Ref: #/components/schemas/PrivateLinkProtocol
-type PrivateLinkProtocol string
-
-const (
-	PrivateLinkProtocolTCP PrivateLinkProtocol = "tcp"
-)
-
-// AllValues returns all PrivateLinkProtocol values.
-func (PrivateLinkProtocol) AllValues() []PrivateLinkProtocol {
-	return []PrivateLinkProtocol{
-		PrivateLinkProtocolTCP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PrivateLinkProtocol) MarshalText() ([]byte, error) {
-	switch s {
-	case PrivateLinkProtocolTCP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PrivateLinkProtocol) UnmarshalText(data []byte) error {
-	switch PrivateLinkProtocol(data) {
-	case PrivateLinkProtocolTCP:
-		*s = PrivateLinkProtocolTCP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A platform service available for private VPC connectivity within a region.
-// Ref: #/components/schemas/PrivateLinkService
-type PrivateLinkService struct {
-	ID          PrivateLinkServiceId `json:"id"`
-	RegionID    RegionId             `json:"region_id"`
-	Name        string               `json:"name"`
-	Description string               `json:"description"`
-	// Platform service category providing this PrivateLink service.
-	OwnerService string                       `json:"owner_service"`
-	Listeners    []PrivateLinkServiceListener `json:"listeners"`
-	Status       PrivateLinkServiceStatus     `json:"status"`
-	CreatedAt    time.Time                    `json:"created_at"`
-	UpdatedAt    time.Time                    `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *PrivateLinkService) GetID() PrivateLinkServiceId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *PrivateLinkService) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetName returns the value of Name.
-func (s *PrivateLinkService) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *PrivateLinkService) GetDescription() string {
-	return s.Description
-}
-
-// GetOwnerService returns the value of OwnerService.
-func (s *PrivateLinkService) GetOwnerService() string {
-	return s.OwnerService
-}
-
-// GetListeners returns the value of Listeners.
-func (s *PrivateLinkService) GetListeners() []PrivateLinkServiceListener {
-	return s.Listeners
-}
-
-// GetStatus returns the value of Status.
-func (s *PrivateLinkService) GetStatus() PrivateLinkServiceStatus {
-	return s.Status
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *PrivateLinkService) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *PrivateLinkService) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *PrivateLinkService) SetID(val PrivateLinkServiceId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *PrivateLinkService) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetName sets the value of Name.
-func (s *PrivateLinkService) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *PrivateLinkService) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetOwnerService sets the value of OwnerService.
-func (s *PrivateLinkService) SetOwnerService(val string) {
-	s.OwnerService = val
-}
-
-// SetListeners sets the value of Listeners.
-func (s *PrivateLinkService) SetListeners(val []PrivateLinkServiceListener) {
-	s.Listeners = val
-}
-
-// SetStatus sets the value of Status.
-func (s *PrivateLinkService) SetStatus(val PrivateLinkServiceStatus) {
-	s.Status = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *PrivateLinkService) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *PrivateLinkService) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type PrivateLinkServiceId string
-
-// Ref: #/components/schemas/PrivateLinkServiceListResponseBody
-type PrivateLinkServiceListResponseBody struct {
-	Items      []PrivateLinkService `json:"items"`
-	Pagination OffsetPagination     `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *PrivateLinkServiceListResponseBody) GetItems() []PrivateLinkService {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *PrivateLinkServiceListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *PrivateLinkServiceListResponseBody) SetItems(val []PrivateLinkService) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *PrivateLinkServiceListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// One TCP port exposed by a PrivateLink service.
-// Ref: #/components/schemas/PrivateLinkServiceListener
-type PrivateLinkServiceListener struct {
-	ID       PrivateLinkServiceListenerId `json:"id"`
-	Name     string                       `json:"name"`
-	Protocol PrivateLinkProtocol          `json:"protocol"`
-	Port     int32                        `json:"port"`
-}
-
-// GetID returns the value of ID.
-func (s *PrivateLinkServiceListener) GetID() PrivateLinkServiceListenerId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *PrivateLinkServiceListener) GetName() string {
-	return s.Name
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *PrivateLinkServiceListener) GetProtocol() PrivateLinkProtocol {
-	return s.Protocol
-}
-
-// GetPort returns the value of Port.
-func (s *PrivateLinkServiceListener) GetPort() int32 {
-	return s.Port
-}
-
-// SetID sets the value of ID.
-func (s *PrivateLinkServiceListener) SetID(val PrivateLinkServiceListenerId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *PrivateLinkServiceListener) SetName(val string) {
-	s.Name = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *PrivateLinkServiceListener) SetProtocol(val PrivateLinkProtocol) {
-	s.Protocol = val
-}
-
-// SetPort sets the value of Port.
-func (s *PrivateLinkServiceListener) SetPort(val int32) {
-	s.Port = val
-}
-
-type PrivateLinkServiceListenerId string
-
-// Availability state of a PrivateLink service.
-// Ref: #/components/schemas/PrivateLinkServiceStatus
-type PrivateLinkServiceStatus string
-
-const (
-	PrivateLinkServiceStatusActive PrivateLinkServiceStatus = "active"
-)
-
-// AllValues returns all PrivateLinkServiceStatus values.
-func (PrivateLinkServiceStatus) AllValues() []PrivateLinkServiceStatus {
-	return []PrivateLinkServiceStatus{
-		PrivateLinkServiceStatusActive,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PrivateLinkServiceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case PrivateLinkServiceStatusActive:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PrivateLinkServiceStatus) UnmarshalText(data []byte) error {
-	switch PrivateLinkServiceStatus(data) {
-	case PrivateLinkServiceStatusActive:
-		*s = PrivateLinkServiceStatusActive
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The limit in force for one IAM platform project on one resource in one region. This representation
 // contains no usage.
 // Ref: #/components/schemas/ProjectQuota
@@ -17695,33 +8240,17 @@ func (s *PublicImageResourceSaleStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// The resource or capacity constrained by a project quota in a region. Platform defaults: instances=5;
-// vcpus=16; memory_mib=32768; volumes=20; volume_gib=500; virtual_private_clouds=3;
-// virtual_private_cloud_subnets=20; network_interfaces=20; elastic_ips=3; nat_gateways=3;
-// load_balancers=5; private_link_endpoints=10; security_groups=10; security_group_rules=100;
-// volume_snapshots=20; volume_backups=20; private_images=20. memory_mib is measured in MiB and
-// volume_gib in GiB. A zero limit permits no additional capacity; it is not unlimited.
+// The Compute resource or capacity constrained by a project quota in a region. Platform defaults:
+// instances=5; vcpus=16; memory_mib=32768; private_images=20. memory_mib is measured in MiB. A zero
+// limit permits no additional capacity; it is not unlimited.
 // Ref: #/components/schemas/QuotaResourceType
 type QuotaResourceType string
 
 const (
-	QuotaResourceTypeInstances                  QuotaResourceType = "instances"
-	QuotaResourceTypeVcpus                      QuotaResourceType = "vcpus"
-	QuotaResourceTypeMemoryMib                  QuotaResourceType = "memory_mib"
-	QuotaResourceTypeVolumes                    QuotaResourceType = "volumes"
-	QuotaResourceTypeVolumeGib                  QuotaResourceType = "volume_gib"
-	QuotaResourceTypeVirtualPrivateClouds       QuotaResourceType = "virtual_private_clouds"
-	QuotaResourceTypeVirtualPrivateCloudSubnets QuotaResourceType = "virtual_private_cloud_subnets"
-	QuotaResourceTypeNetworkInterfaces          QuotaResourceType = "network_interfaces"
-	QuotaResourceTypeElasticIps                 QuotaResourceType = "elastic_ips"
-	QuotaResourceTypeNatGateways                QuotaResourceType = "nat_gateways"
-	QuotaResourceTypeLoadBalancers              QuotaResourceType = "load_balancers"
-	QuotaResourceTypePrivateLinkEndpoints       QuotaResourceType = "private_link_endpoints"
-	QuotaResourceTypeSecurityGroups             QuotaResourceType = "security_groups"
-	QuotaResourceTypeSecurityGroupRules         QuotaResourceType = "security_group_rules"
-	QuotaResourceTypeVolumeSnapshots            QuotaResourceType = "volume_snapshots"
-	QuotaResourceTypeVolumeBackups              QuotaResourceType = "volume_backups"
-	QuotaResourceTypePrivateImages              QuotaResourceType = "private_images"
+	QuotaResourceTypeInstances     QuotaResourceType = "instances"
+	QuotaResourceTypeVcpus         QuotaResourceType = "vcpus"
+	QuotaResourceTypeMemoryMib     QuotaResourceType = "memory_mib"
+	QuotaResourceTypePrivateImages QuotaResourceType = "private_images"
 )
 
 // AllValues returns all QuotaResourceType values.
@@ -17730,19 +8259,6 @@ func (QuotaResourceType) AllValues() []QuotaResourceType {
 		QuotaResourceTypeInstances,
 		QuotaResourceTypeVcpus,
 		QuotaResourceTypeMemoryMib,
-		QuotaResourceTypeVolumes,
-		QuotaResourceTypeVolumeGib,
-		QuotaResourceTypeVirtualPrivateClouds,
-		QuotaResourceTypeVirtualPrivateCloudSubnets,
-		QuotaResourceTypeNetworkInterfaces,
-		QuotaResourceTypeElasticIps,
-		QuotaResourceTypeNatGateways,
-		QuotaResourceTypeLoadBalancers,
-		QuotaResourceTypePrivateLinkEndpoints,
-		QuotaResourceTypeSecurityGroups,
-		QuotaResourceTypeSecurityGroupRules,
-		QuotaResourceTypeVolumeSnapshots,
-		QuotaResourceTypeVolumeBackups,
 		QuotaResourceTypePrivateImages,
 	}
 }
@@ -17755,32 +8271,6 @@ func (s QuotaResourceType) MarshalText() ([]byte, error) {
 	case QuotaResourceTypeVcpus:
 		return []byte(s), nil
 	case QuotaResourceTypeMemoryMib:
-		return []byte(s), nil
-	case QuotaResourceTypeVolumes:
-		return []byte(s), nil
-	case QuotaResourceTypeVolumeGib:
-		return []byte(s), nil
-	case QuotaResourceTypeVirtualPrivateClouds:
-		return []byte(s), nil
-	case QuotaResourceTypeVirtualPrivateCloudSubnets:
-		return []byte(s), nil
-	case QuotaResourceTypeNetworkInterfaces:
-		return []byte(s), nil
-	case QuotaResourceTypeElasticIps:
-		return []byte(s), nil
-	case QuotaResourceTypeNatGateways:
-		return []byte(s), nil
-	case QuotaResourceTypeLoadBalancers:
-		return []byte(s), nil
-	case QuotaResourceTypePrivateLinkEndpoints:
-		return []byte(s), nil
-	case QuotaResourceTypeSecurityGroups:
-		return []byte(s), nil
-	case QuotaResourceTypeSecurityGroupRules:
-		return []byte(s), nil
-	case QuotaResourceTypeVolumeSnapshots:
-		return []byte(s), nil
-	case QuotaResourceTypeVolumeBackups:
 		return []byte(s), nil
 	case QuotaResourceTypePrivateImages:
 		return []byte(s), nil
@@ -17800,45 +8290,6 @@ func (s *QuotaResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case QuotaResourceTypeMemoryMib:
 		*s = QuotaResourceTypeMemoryMib
-		return nil
-	case QuotaResourceTypeVolumes:
-		*s = QuotaResourceTypeVolumes
-		return nil
-	case QuotaResourceTypeVolumeGib:
-		*s = QuotaResourceTypeVolumeGib
-		return nil
-	case QuotaResourceTypeVirtualPrivateClouds:
-		*s = QuotaResourceTypeVirtualPrivateClouds
-		return nil
-	case QuotaResourceTypeVirtualPrivateCloudSubnets:
-		*s = QuotaResourceTypeVirtualPrivateCloudSubnets
-		return nil
-	case QuotaResourceTypeNetworkInterfaces:
-		*s = QuotaResourceTypeNetworkInterfaces
-		return nil
-	case QuotaResourceTypeElasticIps:
-		*s = QuotaResourceTypeElasticIps
-		return nil
-	case QuotaResourceTypeNatGateways:
-		*s = QuotaResourceTypeNatGateways
-		return nil
-	case QuotaResourceTypeLoadBalancers:
-		*s = QuotaResourceTypeLoadBalancers
-		return nil
-	case QuotaResourceTypePrivateLinkEndpoints:
-		*s = QuotaResourceTypePrivateLinkEndpoints
-		return nil
-	case QuotaResourceTypeSecurityGroups:
-		*s = QuotaResourceTypeSecurityGroups
-		return nil
-	case QuotaResourceTypeSecurityGroupRules:
-		*s = QuotaResourceTypeSecurityGroupRules
-		return nil
-	case QuotaResourceTypeVolumeSnapshots:
-		*s = QuotaResourceTypeVolumeSnapshots
-		return nil
-	case QuotaResourceTypeVolumeBackups:
-		*s = QuotaResourceTypeVolumeBackups
 		return nil
 	case QuotaResourceTypePrivateImages:
 		*s = QuotaResourceTypePrivateImages
@@ -17999,163 +8450,85 @@ func (s *RebuildInstanceResponseBody) SetPassword(val NilString) {
 	s.Password = val
 }
 
-type RegionId string
-
-// Ref: #/components/schemas/RegionListResponseBody
-type RegionListResponseBody struct {
-	Items      []RegionResource `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *RegionListResponseBody) GetItems() []RegionResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *RegionListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *RegionListResponseBody) SetItems(val []RegionResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *RegionListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/RegionResource
-type RegionResource struct {
-	// MTU values supported for new virtual private clouds in this region.
-	VpcMtuOptions []RegionResourceVpcMtuOptionsItem `json:"vpc_mtu_options"`
-	// ISO 3166-1 alpha-2 country this region sits in. Two letters, uppercase.
-	CountryCode string `json:"country_code"`
-	// Display name for this place, shown to tenants (Hong Kong). The stable handle is code.
-	Name string `json:"name"`
-	// The region's code, the way the outside world names this place (hk-1). Stable and human-written;
-	// addressing is by id.
-	Code string   `json:"code"`
-	ID   RegionId `json:"id"`
-	// The line every snapshot in this region is, metered on the size it stores.
-	VolumeSnapshotBilling BillingComponent `json:"volume_snapshot_billing"`
-	// The line every volume backup in this region is, metered on the size it stores.
-	VolumeBackupBilling BillingComponent `json:"volume_backup_billing"`
+// Compute service availability, active availability zones, and private image Billing Component
+// reference for one region.
+// Ref: #/components/schemas/RegionCapability
+type RegionCapability struct {
+	RegionID RegionId `json:"region_id"`
+	// Canonical availability zone identifiers accepting Compute instances in this region.
+	AvailabilityZoneIds []AvailabilityZoneId `json:"availability_zone_ids"`
 	// The line every private image in this region is, metered each second it is stored under its
 	// `billing_position`.
 	PrivateImageBilling BillingComponent `json:"private_image_billing"`
 }
 
-// GetVpcMtuOptions returns the value of VpcMtuOptions.
-func (s *RegionResource) GetVpcMtuOptions() []RegionResourceVpcMtuOptionsItem {
-	return s.VpcMtuOptions
+// GetRegionID returns the value of RegionID.
+func (s *RegionCapability) GetRegionID() RegionId {
+	return s.RegionID
 }
 
-// GetCountryCode returns the value of CountryCode.
-func (s *RegionResource) GetCountryCode() string {
-	return s.CountryCode
-}
-
-// GetName returns the value of Name.
-func (s *RegionResource) GetName() string {
-	return s.Name
-}
-
-// GetCode returns the value of Code.
-func (s *RegionResource) GetCode() string {
-	return s.Code
-}
-
-// GetID returns the value of ID.
-func (s *RegionResource) GetID() RegionId {
-	return s.ID
-}
-
-// GetVolumeSnapshotBilling returns the value of VolumeSnapshotBilling.
-func (s *RegionResource) GetVolumeSnapshotBilling() BillingComponent {
-	return s.VolumeSnapshotBilling
-}
-
-// GetVolumeBackupBilling returns the value of VolumeBackupBilling.
-func (s *RegionResource) GetVolumeBackupBilling() BillingComponent {
-	return s.VolumeBackupBilling
+// GetAvailabilityZoneIds returns the value of AvailabilityZoneIds.
+func (s *RegionCapability) GetAvailabilityZoneIds() []AvailabilityZoneId {
+	return s.AvailabilityZoneIds
 }
 
 // GetPrivateImageBilling returns the value of PrivateImageBilling.
-func (s *RegionResource) GetPrivateImageBilling() BillingComponent {
+func (s *RegionCapability) GetPrivateImageBilling() BillingComponent {
 	return s.PrivateImageBilling
 }
 
-// SetVpcMtuOptions sets the value of VpcMtuOptions.
-func (s *RegionResource) SetVpcMtuOptions(val []RegionResourceVpcMtuOptionsItem) {
-	s.VpcMtuOptions = val
+// SetRegionID sets the value of RegionID.
+func (s *RegionCapability) SetRegionID(val RegionId) {
+	s.RegionID = val
 }
 
-// SetCountryCode sets the value of CountryCode.
-func (s *RegionResource) SetCountryCode(val string) {
-	s.CountryCode = val
-}
-
-// SetName sets the value of Name.
-func (s *RegionResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetCode sets the value of Code.
-func (s *RegionResource) SetCode(val string) {
-	s.Code = val
-}
-
-// SetID sets the value of ID.
-func (s *RegionResource) SetID(val RegionId) {
-	s.ID = val
-}
-
-// SetVolumeSnapshotBilling sets the value of VolumeSnapshotBilling.
-func (s *RegionResource) SetVolumeSnapshotBilling(val BillingComponent) {
-	s.VolumeSnapshotBilling = val
-}
-
-// SetVolumeBackupBilling sets the value of VolumeBackupBilling.
-func (s *RegionResource) SetVolumeBackupBilling(val BillingComponent) {
-	s.VolumeBackupBilling = val
+// SetAvailabilityZoneIds sets the value of AvailabilityZoneIds.
+func (s *RegionCapability) SetAvailabilityZoneIds(val []AvailabilityZoneId) {
+	s.AvailabilityZoneIds = val
 }
 
 // SetPrivateImageBilling sets the value of PrivateImageBilling.
-func (s *RegionResource) SetPrivateImageBilling(val BillingComponent) {
+func (s *RegionCapability) SetPrivateImageBilling(val BillingComponent) {
 	s.PrivateImageBilling = val
 }
 
-type RegionResourceVpcMtuOptionsItem int64
-
-const (
-	RegionResourceVpcMtuOptionsItem1500 RegionResourceVpcMtuOptionsItem = 1500
-	RegionResourceVpcMtuOptionsItem9000 RegionResourceVpcMtuOptionsItem = 9000
-)
-
-// AllValues returns all RegionResourceVpcMtuOptionsItem values.
-func (RegionResourceVpcMtuOptionsItem) AllValues() []RegionResourceVpcMtuOptionsItem {
-	return []RegionResourceVpcMtuOptionsItem{
-		RegionResourceVpcMtuOptionsItem1500,
-		RegionResourceVpcMtuOptionsItem9000,
-	}
+// Ref: #/components/schemas/RegionCapabilityListResponseBody
+type RegionCapabilityListResponseBody struct {
+	Items      []RegionCapability `json:"items"`
+	Pagination OffsetPagination   `json:"pagination"`
 }
+
+// GetItems returns the value of Items.
+func (s *RegionCapabilityListResponseBody) GetItems() []RegionCapability {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *RegionCapabilityListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *RegionCapabilityListResponseBody) SetItems(val []RegionCapability) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *RegionCapabilityListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
+}
+
+type RegionId string
 
 // A resource a release set releases.
 // Ref: #/components/schemas/ReleaseResource
 // ReleaseResource represents sum type.
 type ReleaseResource struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                          ReleaseResourceType
-	InstanceReleaseResource       InstanceReleaseResource
-	VolumeReleaseResource         VolumeReleaseResource
-	ElasticIpReleaseResource      ElasticIpReleaseResource
-	NatGatewayReleaseResource     NatGatewayReleaseResource
-	VolumeSnapshotReleaseResource VolumeSnapshotReleaseResource
-	VolumeBackupReleaseResource   VolumeBackupReleaseResource
-	PrivateImageReleaseResource   PrivateImageReleaseResource
+	Type                        ReleaseResourceType
+	InstanceReleaseResource     InstanceReleaseResource
+	VolumeReleaseResource       VolumeReleaseResource
+	PrivateImageReleaseResource PrivateImageReleaseResource
 }
 
 // ReleaseResourceType is oneOf type of ReleaseResource.
@@ -18163,13 +8536,9 @@ type ReleaseResourceType string
 
 // Possible values for ReleaseResourceType.
 const (
-	InstanceReleaseResourceReleaseResource       ReleaseResourceType = "instance"
-	VolumeReleaseResourceReleaseResource         ReleaseResourceType = "volume"
-	ElasticIpReleaseResourceReleaseResource      ReleaseResourceType = "elastic_ip"
-	NatGatewayReleaseResourceReleaseResource     ReleaseResourceType = "nat_gateway"
-	VolumeSnapshotReleaseResourceReleaseResource ReleaseResourceType = "volume_snapshot"
-	VolumeBackupReleaseResourceReleaseResource   ReleaseResourceType = "volume_backup"
-	PrivateImageReleaseResourceReleaseResource   ReleaseResourceType = "private_image"
+	InstanceReleaseResourceReleaseResource     ReleaseResourceType = "instance"
+	VolumeReleaseResourceReleaseResource       ReleaseResourceType = "volume"
+	PrivateImageReleaseResourceReleaseResource ReleaseResourceType = "private_image"
 )
 
 // IsInstanceReleaseResource reports whether ReleaseResource is InstanceReleaseResource.
@@ -18180,26 +8549,6 @@ func (s ReleaseResource) IsInstanceReleaseResource() bool {
 // IsVolumeReleaseResource reports whether ReleaseResource is VolumeReleaseResource.
 func (s ReleaseResource) IsVolumeReleaseResource() bool {
 	return s.Type == VolumeReleaseResourceReleaseResource
-}
-
-// IsElasticIpReleaseResource reports whether ReleaseResource is ElasticIpReleaseResource.
-func (s ReleaseResource) IsElasticIpReleaseResource() bool {
-	return s.Type == ElasticIpReleaseResourceReleaseResource
-}
-
-// IsNatGatewayReleaseResource reports whether ReleaseResource is NatGatewayReleaseResource.
-func (s ReleaseResource) IsNatGatewayReleaseResource() bool {
-	return s.Type == NatGatewayReleaseResourceReleaseResource
-}
-
-// IsVolumeSnapshotReleaseResource reports whether ReleaseResource is VolumeSnapshotReleaseResource.
-func (s ReleaseResource) IsVolumeSnapshotReleaseResource() bool {
-	return s.Type == VolumeSnapshotReleaseResourceReleaseResource
-}
-
-// IsVolumeBackupReleaseResource reports whether ReleaseResource is VolumeBackupReleaseResource.
-func (s ReleaseResource) IsVolumeBackupReleaseResource() bool {
-	return s.Type == VolumeBackupReleaseResourceReleaseResource
 }
 
 // IsPrivateImageReleaseResource reports whether ReleaseResource is PrivateImageReleaseResource.
@@ -18246,90 +8595,6 @@ func (s ReleaseResource) GetVolumeReleaseResource() (v VolumeReleaseResource, ok
 func NewVolumeReleaseResourceReleaseResource(v VolumeReleaseResource) ReleaseResource {
 	var s ReleaseResource
 	s.SetVolumeReleaseResource(v)
-	return s
-}
-
-// SetElasticIpReleaseResource sets ReleaseResource to ElasticIpReleaseResource.
-func (s *ReleaseResource) SetElasticIpReleaseResource(v ElasticIpReleaseResource) {
-	s.Type = ElasticIpReleaseResourceReleaseResource
-	s.ElasticIpReleaseResource = v
-}
-
-// GetElasticIpReleaseResource returns ElasticIpReleaseResource and true boolean if ReleaseResource is ElasticIpReleaseResource.
-func (s ReleaseResource) GetElasticIpReleaseResource() (v ElasticIpReleaseResource, ok bool) {
-	if !s.IsElasticIpReleaseResource() {
-		return v, false
-	}
-	return s.ElasticIpReleaseResource, true
-}
-
-// NewElasticIpReleaseResourceReleaseResource returns new ReleaseResource from ElasticIpReleaseResource.
-func NewElasticIpReleaseResourceReleaseResource(v ElasticIpReleaseResource) ReleaseResource {
-	var s ReleaseResource
-	s.SetElasticIpReleaseResource(v)
-	return s
-}
-
-// SetNatGatewayReleaseResource sets ReleaseResource to NatGatewayReleaseResource.
-func (s *ReleaseResource) SetNatGatewayReleaseResource(v NatGatewayReleaseResource) {
-	s.Type = NatGatewayReleaseResourceReleaseResource
-	s.NatGatewayReleaseResource = v
-}
-
-// GetNatGatewayReleaseResource returns NatGatewayReleaseResource and true boolean if ReleaseResource is NatGatewayReleaseResource.
-func (s ReleaseResource) GetNatGatewayReleaseResource() (v NatGatewayReleaseResource, ok bool) {
-	if !s.IsNatGatewayReleaseResource() {
-		return v, false
-	}
-	return s.NatGatewayReleaseResource, true
-}
-
-// NewNatGatewayReleaseResourceReleaseResource returns new ReleaseResource from NatGatewayReleaseResource.
-func NewNatGatewayReleaseResourceReleaseResource(v NatGatewayReleaseResource) ReleaseResource {
-	var s ReleaseResource
-	s.SetNatGatewayReleaseResource(v)
-	return s
-}
-
-// SetVolumeSnapshotReleaseResource sets ReleaseResource to VolumeSnapshotReleaseResource.
-func (s *ReleaseResource) SetVolumeSnapshotReleaseResource(v VolumeSnapshotReleaseResource) {
-	s.Type = VolumeSnapshotReleaseResourceReleaseResource
-	s.VolumeSnapshotReleaseResource = v
-}
-
-// GetVolumeSnapshotReleaseResource returns VolumeSnapshotReleaseResource and true boolean if ReleaseResource is VolumeSnapshotReleaseResource.
-func (s ReleaseResource) GetVolumeSnapshotReleaseResource() (v VolumeSnapshotReleaseResource, ok bool) {
-	if !s.IsVolumeSnapshotReleaseResource() {
-		return v, false
-	}
-	return s.VolumeSnapshotReleaseResource, true
-}
-
-// NewVolumeSnapshotReleaseResourceReleaseResource returns new ReleaseResource from VolumeSnapshotReleaseResource.
-func NewVolumeSnapshotReleaseResourceReleaseResource(v VolumeSnapshotReleaseResource) ReleaseResource {
-	var s ReleaseResource
-	s.SetVolumeSnapshotReleaseResource(v)
-	return s
-}
-
-// SetVolumeBackupReleaseResource sets ReleaseResource to VolumeBackupReleaseResource.
-func (s *ReleaseResource) SetVolumeBackupReleaseResource(v VolumeBackupReleaseResource) {
-	s.Type = VolumeBackupReleaseResourceReleaseResource
-	s.VolumeBackupReleaseResource = v
-}
-
-// GetVolumeBackupReleaseResource returns VolumeBackupReleaseResource and true boolean if ReleaseResource is VolumeBackupReleaseResource.
-func (s ReleaseResource) GetVolumeBackupReleaseResource() (v VolumeBackupReleaseResource, ok bool) {
-	if !s.IsVolumeBackupReleaseResource() {
-		return v, false
-	}
-	return s.VolumeBackupReleaseResource, true
-}
-
-// NewVolumeBackupReleaseResourceReleaseResource returns new ReleaseResource from VolumeBackupReleaseResource.
-func NewVolumeBackupReleaseResourceReleaseResource(v VolumeBackupReleaseResource) ReleaseResource {
-	var s ReleaseResource
-	s.SetVolumeBackupReleaseResource(v)
 	return s
 }
 
@@ -18391,38 +8656,6 @@ func (s *ReleaseSetItem) SetSubscriptionID(val uuid.UUID) {
 // SetResource sets the value of Resource.
 func (s *ReleaseSetItem) SetResource(val ReleaseResource) {
 	s.Resource = val
-}
-
-// Ref: #/components/schemas/ReplaceLoadBalancerListenerTargetsRequestBody
-type ReplaceLoadBalancerListenerTargetsRequestBody struct {
-	// Complete new set of backend targets for this listener.
-	Targets []CreateLoadBalancerTargetRequestBody `json:"targets"`
-}
-
-// GetTargets returns the value of Targets.
-func (s *ReplaceLoadBalancerListenerTargetsRequestBody) GetTargets() []CreateLoadBalancerTargetRequestBody {
-	return s.Targets
-}
-
-// SetTargets sets the value of Targets.
-func (s *ReplaceLoadBalancerListenerTargetsRequestBody) SetTargets(val []CreateLoadBalancerTargetRequestBody) {
-	s.Targets = val
-}
-
-// Ref: #/components/schemas/ReplaceNetworkInterfaceSecurityGroupsRequestBody
-type ReplaceNetworkInterfaceSecurityGroupsRequestBody struct {
-	// The complete new set of security groups, of the network interface's virtual private cloud.
-	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
-}
-
-// GetSecurityGroupIds returns the value of SecurityGroupIds.
-func (s *ReplaceNetworkInterfaceSecurityGroupsRequestBody) GetSecurityGroupIds() []SecurityGroupId {
-	return s.SecurityGroupIds
-}
-
-// SetSecurityGroupIds sets the value of SecurityGroupIds.
-func (s *ReplaceNetworkInterfaceSecurityGroupsRequestBody) SetSecurityGroupIds(val []SecurityGroupId) {
-	s.SecurityGroupIds = val
 }
 
 // Ref: #/components/schemas/RescueInstanceResponseBody
@@ -18528,97 +8761,6 @@ func (s *ResizeInstanceResponseBody) SetCheckoutSessionID(val uuid.UUID) {
 // SetOrderID sets the value of OrderID.
 func (s *ResizeInstanceResponseBody) SetOrderID(val NilUUID) {
 	s.OrderID = val
-}
-
-// Ref: #/components/schemas/ResizeVolumeRequestBody
-type ResizeVolumeRequestBody struct {
-	// The new capacity. Must be larger than the current capacity.
-	SizeGib int64 `json:"size_gib"`
-}
-
-// GetSizeGib returns the value of SizeGib.
-func (s *ResizeVolumeRequestBody) GetSizeGib() int64 {
-	return s.SizeGib
-}
-
-// SetSizeGib sets the value of SizeGib.
-func (s *ResizeVolumeRequestBody) SetSizeGib(val int64) {
-	s.SizeGib = val
-}
-
-// Read-only reference to the platform service currently using this Compute resource. Deprecated:
-// superseded by ManagedBy (managed_by). Retained for backward compatibility.
-//
-// Deprecated: schema marks this type as deprecated.
-// Ref: #/components/schemas/ResourceLease
-type ResourceLease struct {
-	// Name of the platform service using this resource.
-	Service string `json:"service"`
-	// Identifier of the resource using this resource.
-	ResourceID string    `json:"resource_id"`
-	LeasedAt   time.Time `json:"leased_at"`
-}
-
-// GetService returns the value of Service.
-func (s *ResourceLease) GetService() string {
-	return s.Service
-}
-
-// GetResourceID returns the value of ResourceID.
-func (s *ResourceLease) GetResourceID() string {
-	return s.ResourceID
-}
-
-// GetLeasedAt returns the value of LeasedAt.
-func (s *ResourceLease) GetLeasedAt() time.Time {
-	return s.LeasedAt
-}
-
-// SetService sets the value of Service.
-func (s *ResourceLease) SetService(val string) {
-	s.Service = val
-}
-
-// SetResourceID sets the value of ResourceID.
-func (s *ResourceLease) SetResourceID(val string) {
-	s.ResourceID = val
-}
-
-// SetLeasedAt sets the value of LeasedAt.
-func (s *ResourceLease) SetLeasedAt(val time.Time) {
-	s.LeasedAt = val
-}
-
-// Ref: #/components/schemas/RetypeVolumeRequestBody
-type RetypeVolumeRequestBody struct {
-	// The volume type to move the detached volume to, at its current capacity.
-	VolumeTypeID VolumeTypeId `json:"volume_type_id"`
-}
-
-// GetVolumeTypeID returns the value of VolumeTypeID.
-func (s *RetypeVolumeRequestBody) GetVolumeTypeID() VolumeTypeId {
-	return s.VolumeTypeID
-}
-
-// SetVolumeTypeID sets the value of VolumeTypeID.
-func (s *RetypeVolumeRequestBody) SetVolumeTypeID(val VolumeTypeId) {
-	s.VolumeTypeID = val
-}
-
-// Ref: #/components/schemas/RevertVolumeRequestBody
-type RevertVolumeRequestBody struct {
-	// Must be the most recent snapshot of the volume.
-	VolumeSnapshotID VolumeSnapshotId `json:"volume_snapshot_id"`
-}
-
-// GetVolumeSnapshotID returns the value of VolumeSnapshotID.
-func (s *RevertVolumeRequestBody) GetVolumeSnapshotID() VolumeSnapshotId {
-	return s.VolumeSnapshotID
-}
-
-// SetVolumeSnapshotID sets the value of VolumeSnapshotID.
-func (s *RevertVolumeRequestBody) SetVolumeSnapshotID(val VolumeSnapshotId) {
-	s.VolumeSnapshotID = val
 }
 
 // Ref: #/components/schemas/RunInstanceCommandRequestBody
@@ -18738,320 +8880,7 @@ func (s *ScopedTokenAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
-// Ref: #/components/schemas/SecurityGroup
-type SecurityGroup struct {
-	ID                    SecurityGroupId       `json:"id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	Name                  string                `json:"name"`
-	Description           string                `json:"description"`
-	// The default security group goes with its virtual private cloud and cannot be deleted on its own.
-	IsDefault bool      `json:"is_default"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *SecurityGroup) GetID() SecurityGroupId {
-	return s.ID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *SecurityGroup) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetName returns the value of Name.
-func (s *SecurityGroup) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *SecurityGroup) GetDescription() string {
-	return s.Description
-}
-
-// GetIsDefault returns the value of IsDefault.
-func (s *SecurityGroup) GetIsDefault() bool {
-	return s.IsDefault
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SecurityGroup) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *SecurityGroup) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SecurityGroup) SetID(val SecurityGroupId) {
-	s.ID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *SecurityGroup) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetName sets the value of Name.
-func (s *SecurityGroup) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *SecurityGroup) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetIsDefault sets the value of IsDefault.
-func (s *SecurityGroup) SetIsDefault(val bool) {
-	s.IsDefault = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SecurityGroup) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *SecurityGroup) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
 type SecurityGroupId string
-
-type SecurityGroupIdOrWildcard string
-
-// Ref: #/components/schemas/SecurityGroupListResponseBody
-type SecurityGroupListResponseBody struct {
-	Items      []SecurityGroup  `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *SecurityGroupListResponseBody) GetItems() []SecurityGroup {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *SecurityGroupListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *SecurityGroupListResponseBody) SetItems(val []SecurityGroup) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *SecurityGroupListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/SecurityGroupRule
-type SecurityGroupRule struct {
-	ID              SecurityGroupRuleId        `json:"id"`
-	SecurityGroupID SecurityGroupId            `json:"security_group_id"`
-	Direction       SecurityGroupRuleDirection `json:"direction"`
-	IPVersion       SecurityGroupRuleIPVersion `json:"ip_version"`
-	// Null for every protocol.
-	Protocol NilString `json:"protocol"`
-	// The first port, or the ICMP type when the protocol is ICMP. Null for every port.
-	PortRangeMin NilInt64 `json:"port_range_min"`
-	// The last port, or the ICMP code when the protocol is ICMP. Null for every port.
-	PortRangeMax NilInt64 `json:"port_range_max"`
-	// Null for every address.
-	RemoteCidr  NilString `json:"remote_cidr"`
-	Description string    `json:"description"`
-	CreatedAt   time.Time `json:"created_at"`
-}
-
-// GetID returns the value of ID.
-func (s *SecurityGroupRule) GetID() SecurityGroupRuleId {
-	return s.ID
-}
-
-// GetSecurityGroupID returns the value of SecurityGroupID.
-func (s *SecurityGroupRule) GetSecurityGroupID() SecurityGroupId {
-	return s.SecurityGroupID
-}
-
-// GetDirection returns the value of Direction.
-func (s *SecurityGroupRule) GetDirection() SecurityGroupRuleDirection {
-	return s.Direction
-}
-
-// GetIPVersion returns the value of IPVersion.
-func (s *SecurityGroupRule) GetIPVersion() SecurityGroupRuleIPVersion {
-	return s.IPVersion
-}
-
-// GetProtocol returns the value of Protocol.
-func (s *SecurityGroupRule) GetProtocol() NilString {
-	return s.Protocol
-}
-
-// GetPortRangeMin returns the value of PortRangeMin.
-func (s *SecurityGroupRule) GetPortRangeMin() NilInt64 {
-	return s.PortRangeMin
-}
-
-// GetPortRangeMax returns the value of PortRangeMax.
-func (s *SecurityGroupRule) GetPortRangeMax() NilInt64 {
-	return s.PortRangeMax
-}
-
-// GetRemoteCidr returns the value of RemoteCidr.
-func (s *SecurityGroupRule) GetRemoteCidr() NilString {
-	return s.RemoteCidr
-}
-
-// GetDescription returns the value of Description.
-func (s *SecurityGroupRule) GetDescription() string {
-	return s.Description
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SecurityGroupRule) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SecurityGroupRule) SetID(val SecurityGroupRuleId) {
-	s.ID = val
-}
-
-// SetSecurityGroupID sets the value of SecurityGroupID.
-func (s *SecurityGroupRule) SetSecurityGroupID(val SecurityGroupId) {
-	s.SecurityGroupID = val
-}
-
-// SetDirection sets the value of Direction.
-func (s *SecurityGroupRule) SetDirection(val SecurityGroupRuleDirection) {
-	s.Direction = val
-}
-
-// SetIPVersion sets the value of IPVersion.
-func (s *SecurityGroupRule) SetIPVersion(val SecurityGroupRuleIPVersion) {
-	s.IPVersion = val
-}
-
-// SetProtocol sets the value of Protocol.
-func (s *SecurityGroupRule) SetProtocol(val NilString) {
-	s.Protocol = val
-}
-
-// SetPortRangeMin sets the value of PortRangeMin.
-func (s *SecurityGroupRule) SetPortRangeMin(val NilInt64) {
-	s.PortRangeMin = val
-}
-
-// SetPortRangeMax sets the value of PortRangeMax.
-func (s *SecurityGroupRule) SetPortRangeMax(val NilInt64) {
-	s.PortRangeMax = val
-}
-
-// SetRemoteCidr sets the value of RemoteCidr.
-func (s *SecurityGroupRule) SetRemoteCidr(val NilString) {
-	s.RemoteCidr = val
-}
-
-// SetDescription sets the value of Description.
-func (s *SecurityGroupRule) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SecurityGroupRule) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// Ref: #/components/schemas/SecurityGroupRuleDirection
-type SecurityGroupRuleDirection string
-
-const (
-	SecurityGroupRuleDirectionIngress SecurityGroupRuleDirection = "ingress"
-	SecurityGroupRuleDirectionEgress  SecurityGroupRuleDirection = "egress"
-)
-
-// AllValues returns all SecurityGroupRuleDirection values.
-func (SecurityGroupRuleDirection) AllValues() []SecurityGroupRuleDirection {
-	return []SecurityGroupRuleDirection{
-		SecurityGroupRuleDirectionIngress,
-		SecurityGroupRuleDirectionEgress,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SecurityGroupRuleDirection) MarshalText() ([]byte, error) {
-	switch s {
-	case SecurityGroupRuleDirectionIngress:
-		return []byte(s), nil
-	case SecurityGroupRuleDirectionEgress:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SecurityGroupRuleDirection) UnmarshalText(data []byte) error {
-	switch SecurityGroupRuleDirection(data) {
-	case SecurityGroupRuleDirectionIngress:
-		*s = SecurityGroupRuleDirectionIngress
-		return nil
-	case SecurityGroupRuleDirectionEgress:
-		*s = SecurityGroupRuleDirectionEgress
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SecurityGroupRuleIPVersion int64
-
-const (
-	SecurityGroupRuleIPVersion4 SecurityGroupRuleIPVersion = 4
-	SecurityGroupRuleIPVersion6 SecurityGroupRuleIPVersion = 6
-)
-
-// AllValues returns all SecurityGroupRuleIPVersion values.
-func (SecurityGroupRuleIPVersion) AllValues() []SecurityGroupRuleIPVersion {
-	return []SecurityGroupRuleIPVersion{
-		SecurityGroupRuleIPVersion4,
-		SecurityGroupRuleIPVersion6,
-	}
-}
-
-type SecurityGroupRuleId string
-
-// Ref: #/components/schemas/SecurityGroupRuleListResponseBody
-type SecurityGroupRuleListResponseBody struct {
-	Items      []SecurityGroupRule `json:"items"`
-	Pagination OffsetPagination    `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *SecurityGroupRuleListResponseBody) GetItems() []SecurityGroupRule {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *SecurityGroupRuleListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *SecurityGroupRuleListResponseBody) SetItems(val []SecurityGroupRule) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *SecurityGroupRuleListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
 
 type SubnetId string
 
@@ -19115,102 +8944,6 @@ func (s *SuppliedPasswordType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// The traffic sent to the internet in one interval.
-// Ref: #/components/schemas/TrafficUsage
-type TrafficUsage struct {
-	// The start of the interval, in UTC.
-	StartTime     time.Time `json:"start_time"`
-	EgressBytes   int64     `json:"egress_bytes"`
-	EgressPackets int64     `json:"egress_packets"`
-}
-
-// GetStartTime returns the value of StartTime.
-func (s *TrafficUsage) GetStartTime() time.Time {
-	return s.StartTime
-}
-
-// GetEgressBytes returns the value of EgressBytes.
-func (s *TrafficUsage) GetEgressBytes() int64 {
-	return s.EgressBytes
-}
-
-// GetEgressPackets returns the value of EgressPackets.
-func (s *TrafficUsage) GetEgressPackets() int64 {
-	return s.EgressPackets
-}
-
-// SetStartTime sets the value of StartTime.
-func (s *TrafficUsage) SetStartTime(val time.Time) {
-	s.StartTime = val
-}
-
-// SetEgressBytes sets the value of EgressBytes.
-func (s *TrafficUsage) SetEgressBytes(val int64) {
-	s.EgressBytes = val
-}
-
-// SetEgressPackets sets the value of EgressPackets.
-func (s *TrafficUsage) SetEgressPackets(val int64) {
-	s.EgressPackets = val
-}
-
-// Ref: #/components/schemas/TrafficUsageListResponseBody
-type TrafficUsageListResponseBody struct {
-	Items      []TrafficUsage   `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *TrafficUsageListResponseBody) GetItems() []TrafficUsage {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *TrafficUsageListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *TrafficUsageListResponseBody) SetItems(val []TrafficUsage) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *TrafficUsageListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/UnbindVirtualIpRequestBody
-type UnbindVirtualIpRequestBody struct {
-	// Optional optimistic concurrency check against the current `generation`.
-	ExpectedGeneration OptInt64 `json:"expected_generation"`
-}
-
-// GetExpectedGeneration returns the value of ExpectedGeneration.
-func (s *UnbindVirtualIpRequestBody) GetExpectedGeneration() OptInt64 {
-	return s.ExpectedGeneration
-}
-
-// SetExpectedGeneration sets the value of ExpectedGeneration.
-func (s *UnbindVirtualIpRequestBody) SetExpectedGeneration(val OptInt64) {
-	s.ExpectedGeneration = val
-}
-
-// Ref: #/components/schemas/UpdateElasticIpPortForwardingRequestBody
-type UpdateElasticIpPortForwardingRequestBody struct {
-	Description string `json:"description"`
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateElasticIpPortForwardingRequestBody) GetDescription() string {
-	return s.Description
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateElasticIpPortForwardingRequestBody) SetDescription(val string) {
-	s.Description = val
 }
 
 // The descriptive fields of an instance, all optional, at least one required.
@@ -19306,92 +9039,6 @@ func (s *UpdateLaunchTemplateRequestBody) SetDefaultVersionNumber(val OptInt64) 
 	s.DefaultVersionNumber = val
 }
 
-// Descriptive fields of a listener; at least one must be provided.
-// Ref: #/components/schemas/UpdateLoadBalancerListenerRequestBody
-type UpdateLoadBalancerListenerRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateLoadBalancerListenerRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateLoadBalancerListenerRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// Descriptive fields of a load balancer; at least one must be provided.
-// Ref: #/components/schemas/UpdateLoadBalancerRequestBody
-type UpdateLoadBalancerRequestBody struct {
-	Name        OptString `json:"name"`
-	Description OptString `json:"description"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateLoadBalancerRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateLoadBalancerRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetName sets the value of Name.
-func (s *UpdateLoadBalancerRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateLoadBalancerRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Descriptive fields of a NAT gateway; at least one must be provided.
-// Ref: #/components/schemas/UpdateNatGatewayRequestBody
-type UpdateNatGatewayRequestBody struct {
-	Name        OptString `json:"name"`
-	Description OptString `json:"description"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateNatGatewayRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateNatGatewayRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetName sets the value of Name.
-func (s *UpdateNatGatewayRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateNatGatewayRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// The descriptive fields of a network interface, all optional, at least one required.
-// Ref: #/components/schemas/UpdateNetworkInterfaceRequestBody
-type UpdateNetworkInterfaceRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateNetworkInterfaceRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateNetworkInterfaceRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
 // Ref: #/components/schemas/UpdatePrivateImageRequestBody
 type UpdatePrivateImageRequestBody struct {
 	Name string `json:"name"`
@@ -19407,1578 +9054,6 @@ func (s *UpdatePrivateImageRequestBody) SetName(val string) {
 	s.Name = val
 }
 
-// Descriptive fields of a PrivateLink endpoint; at least one must be provided.
-// Ref: #/components/schemas/UpdatePrivateLinkEndpointRequestBody
-type UpdatePrivateLinkEndpointRequestBody struct {
-	Name        OptString `json:"name"`
-	Description OptString `json:"description"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdatePrivateLinkEndpointRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdatePrivateLinkEndpointRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetName sets the value of Name.
-func (s *UpdatePrivateLinkEndpointRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdatePrivateLinkEndpointRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// Ref: #/components/schemas/UpdateSecurityGroupRequestBody
-type UpdateSecurityGroupRequestBody struct {
-	Name        OptString `json:"name"`
-	Description OptString `json:"description"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateSecurityGroupRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *UpdateSecurityGroupRequestBody) GetDescription() OptString {
-	return s.Description
-}
-
-// SetName sets the value of Name.
-func (s *UpdateSecurityGroupRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *UpdateSecurityGroupRequestBody) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// The descriptive fields of a virtual IP, all optional, at least one required.
-// Ref: #/components/schemas/UpdateVirtualIpRequestBody
-type UpdateVirtualIpRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVirtualIpRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVirtualIpRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// Ref: #/components/schemas/UpdateVirtualPrivateCloudRequestBody
-type UpdateVirtualPrivateCloudRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVirtualPrivateCloudRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVirtualPrivateCloudRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// Ref: #/components/schemas/UpdateVirtualPrivateCloudSubnetRequestBody
-type UpdateVirtualPrivateCloudSubnetRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVirtualPrivateCloudSubnetRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVirtualPrivateCloudSubnetRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// The mutable fields of a volume backup. At least one must be given.
-// Ref: #/components/schemas/UpdateVolumeBackupRequestBody
-type UpdateVolumeBackupRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVolumeBackupRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVolumeBackupRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// The descriptive fields of a volume, all optional, at least one required.
-// Ref: #/components/schemas/UpdateVolumeRequestBody
-type UpdateVolumeRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVolumeRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVolumeRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// The mutable fields of a snapshot. At least one must be given.
-// Ref: #/components/schemas/UpdateVolumeSnapshotRequestBody
-type UpdateVolumeSnapshotRequestBody struct {
-	Name OptString `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *UpdateVolumeSnapshotRequestBody) GetName() OptString {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *UpdateVolumeSnapshotRequestBody) SetName(val OptString) {
-	s.Name = val
-}
-
-// Ref: #/components/schemas/VirtualIp
-type VirtualIp struct {
-	ID                    VirtualIpId           `json:"id"`
-	RegionID              RegionId              `json:"region_id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	SubnetID              SubnetId              `json:"subnet_id"`
-	Name                  string                `json:"name"`
-	// Reserved private IPv4 address; null until allocated.
-	Address NilString `json:"address"`
-	// The network interface currently holding this virtual IP; null when unbound.
-	BoundNetworkInterfaceID NilNetworkInterfaceId `json:"bound_network_interface_id"`
-	// Monotonically increasing binding generation incremented on every bind and unbind.
-	Generation int64 `json:"generation"`
-	// Deprecated; use `managed_by` instead. Platform service currently managing this virtual IP; absent or
-	// null when user-managed.
-	//
-	// Deprecated: schema marks this property as deprecated.
-	Lease OptNilResourceLease `json:"lease"`
-	// Platform service managing this virtual IP; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-	// `pending` until created, then `available`. `error` means creation failed; delete it and create
-	// another. `deleting` is shown while deletion runs.
-	Status VirtualIpStatus `json:"status"`
-	// The most recent operation started on the virtual IP; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *VirtualIp) GetID() VirtualIpId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VirtualIp) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *VirtualIp) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetSubnetID returns the value of SubnetID.
-func (s *VirtualIp) GetSubnetID() SubnetId {
-	return s.SubnetID
-}
-
-// GetName returns the value of Name.
-func (s *VirtualIp) GetName() string {
-	return s.Name
-}
-
-// GetAddress returns the value of Address.
-func (s *VirtualIp) GetAddress() NilString {
-	return s.Address
-}
-
-// GetBoundNetworkInterfaceID returns the value of BoundNetworkInterfaceID.
-func (s *VirtualIp) GetBoundNetworkInterfaceID() NilNetworkInterfaceId {
-	return s.BoundNetworkInterfaceID
-}
-
-// GetGeneration returns the value of Generation.
-func (s *VirtualIp) GetGeneration() int64 {
-	return s.Generation
-}
-
-// GetLease returns the value of Lease.
-func (s *VirtualIp) GetLease() OptNilResourceLease {
-	return s.Lease
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *VirtualIp) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// GetStatus returns the value of Status.
-func (s *VirtualIp) GetStatus() VirtualIpStatus {
-	return s.Status
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VirtualIp) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualIp) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *VirtualIp) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *VirtualIp) SetID(val VirtualIpId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VirtualIp) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *VirtualIp) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetSubnetID sets the value of SubnetID.
-func (s *VirtualIp) SetSubnetID(val SubnetId) {
-	s.SubnetID = val
-}
-
-// SetName sets the value of Name.
-func (s *VirtualIp) SetName(val string) {
-	s.Name = val
-}
-
-// SetAddress sets the value of Address.
-func (s *VirtualIp) SetAddress(val NilString) {
-	s.Address = val
-}
-
-// SetBoundNetworkInterfaceID sets the value of BoundNetworkInterfaceID.
-func (s *VirtualIp) SetBoundNetworkInterfaceID(val NilNetworkInterfaceId) {
-	s.BoundNetworkInterfaceID = val
-}
-
-// SetGeneration sets the value of Generation.
-func (s *VirtualIp) SetGeneration(val int64) {
-	s.Generation = val
-}
-
-// SetLease sets the value of Lease.
-func (s *VirtualIp) SetLease(val OptNilResourceLease) {
-	s.Lease = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *VirtualIp) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VirtualIp) SetStatus(val VirtualIpStatus) {
-	s.Status = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VirtualIp) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualIp) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *VirtualIp) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-type VirtualIpId string
-
-// Ref: #/components/schemas/VirtualIpListResponseBody
-type VirtualIpListResponseBody struct {
-	Items      []VirtualIp      `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VirtualIpListResponseBody) GetItems() []VirtualIp {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VirtualIpListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VirtualIpListResponseBody) SetItems(val []VirtualIp) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VirtualIpListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// `pending` until created, then `available`. `error` means creation failed; delete it and create
-// another. `deleting` is shown while deletion runs.
-type VirtualIpStatus string
-
-const (
-	VirtualIpStatusPending   VirtualIpStatus = "pending"
-	VirtualIpStatusAvailable VirtualIpStatus = "available"
-	VirtualIpStatusError     VirtualIpStatus = "error"
-	VirtualIpStatusDeleting  VirtualIpStatus = "deleting"
-)
-
-// AllValues returns all VirtualIpStatus values.
-func (VirtualIpStatus) AllValues() []VirtualIpStatus {
-	return []VirtualIpStatus{
-		VirtualIpStatusPending,
-		VirtualIpStatusAvailable,
-		VirtualIpStatusError,
-		VirtualIpStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualIpStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualIpStatusPending:
-		return []byte(s), nil
-	case VirtualIpStatusAvailable:
-		return []byte(s), nil
-	case VirtualIpStatusError:
-		return []byte(s), nil
-	case VirtualIpStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualIpStatus) UnmarshalText(data []byte) error {
-	switch VirtualIpStatus(data) {
-	case VirtualIpStatusPending:
-		*s = VirtualIpStatusPending
-		return nil
-	case VirtualIpStatusAvailable:
-		*s = VirtualIpStatusAvailable
-		return nil
-	case VirtualIpStatusError:
-		*s = VirtualIpStatusError
-		return nil
-	case VirtualIpStatusDeleting:
-		*s = VirtualIpStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloud
-type VirtualPrivateCloud struct {
-	// Network MTU of the virtual private cloud.
-	Mtu      int64                 `json:"mtu"`
-	ID       VirtualPrivateCloudId `json:"id"`
-	RegionID RegionId              `json:"region_id"`
-	Name     string                `json:"name"`
-	Ipv4Cidr string                `json:"ipv4_cidr"`
-	// The IPv6 CIDR block associations, including pending and failed associations. Empty when no
-	// associations remain.
-	Ipv6CidrBlocks []VirtualPrivateCloudIpv6CidrBlock `json:"ipv6_cidr_blocks"`
-	// `available` from creation. `failed` means the network is broken; instances cannot be created in it
-	// then and are refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE`. `deleting` from the moment its
-	// deletion began until it is gone: subnets, security groups and routes in it can no longer be created,
-	// changed or deleted, and are refused with `VIRTUAL_PRIVATE_CLOUD_DELETING`. A deletion that stopped
-	// before the end leaves it `deleting`, and deleting it again resumes from where it stopped. `creating`
-	// names the operation in progress. Associating and disassociating an IPv6 CIDR block are shown in that
-	// block's `state`.
-	Status    VirtualPrivateCloudStatus `json:"status"`
-	CreatedAt time.Time                 `json:"created_at"`
-	UpdatedAt time.Time                 `json:"updated_at"`
-	// The most recent operation started on the virtual private cloud; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-}
-
-// GetMtu returns the value of Mtu.
-func (s *VirtualPrivateCloud) GetMtu() int64 {
-	return s.Mtu
-}
-
-// GetID returns the value of ID.
-func (s *VirtualPrivateCloud) GetID() VirtualPrivateCloudId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VirtualPrivateCloud) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetName returns the value of Name.
-func (s *VirtualPrivateCloud) GetName() string {
-	return s.Name
-}
-
-// GetIpv4Cidr returns the value of Ipv4Cidr.
-func (s *VirtualPrivateCloud) GetIpv4Cidr() string {
-	return s.Ipv4Cidr
-}
-
-// GetIpv6CidrBlocks returns the value of Ipv6CidrBlocks.
-func (s *VirtualPrivateCloud) GetIpv6CidrBlocks() []VirtualPrivateCloudIpv6CidrBlock {
-	return s.Ipv6CidrBlocks
-}
-
-// GetStatus returns the value of Status.
-func (s *VirtualPrivateCloud) GetStatus() VirtualPrivateCloudStatus {
-	return s.Status
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualPrivateCloud) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *VirtualPrivateCloud) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VirtualPrivateCloud) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// SetMtu sets the value of Mtu.
-func (s *VirtualPrivateCloud) SetMtu(val int64) {
-	s.Mtu = val
-}
-
-// SetID sets the value of ID.
-func (s *VirtualPrivateCloud) SetID(val VirtualPrivateCloudId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VirtualPrivateCloud) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetName sets the value of Name.
-func (s *VirtualPrivateCloud) SetName(val string) {
-	s.Name = val
-}
-
-// SetIpv4Cidr sets the value of Ipv4Cidr.
-func (s *VirtualPrivateCloud) SetIpv4Cidr(val string) {
-	s.Ipv4Cidr = val
-}
-
-// SetIpv6CidrBlocks sets the value of Ipv6CidrBlocks.
-func (s *VirtualPrivateCloud) SetIpv6CidrBlocks(val []VirtualPrivateCloudIpv6CidrBlock) {
-	s.Ipv6CidrBlocks = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VirtualPrivateCloud) SetStatus(val VirtualPrivateCloudStatus) {
-	s.Status = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualPrivateCloud) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *VirtualPrivateCloud) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VirtualPrivateCloud) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-type VirtualPrivateCloudId string
-
-type VirtualPrivateCloudIdOrWildcard string
-
-// An IPv6 CIDR block associated with a virtual private cloud. Its addresses reach the internet, and
-// the bytes they send there are billed by one metered item of a Billing subscription of its own.
-// Ref: #/components/schemas/VirtualPrivateCloudIpv6CidrBlock
-type VirtualPrivateCloudIpv6CidrBlock struct {
-	ID VirtualPrivateCloudIpv6CidrBlockId `json:"id"`
-	// The /56, from which each subnet takes a /64; null until the block is allocated.
-	Cidr NilString `json:"cidr"`
-	// The internet line the block belongs to.
-	LineID InternetLineId `json:"line_id"`
-	// `pending` until the order is accepted. `associating` while the block, subnet IPv6 ranges and network
-	// interface IPv6 addresses are being configured. `associated` after this configuration is complete.
-	// `disassociating` while the IPv6 configuration is being removed. `failed` after unsuccessful
-	// provisioning has been cleaned up; `failure_reason` identifies the cause. A failed association can be
-	// removed by disassociating it.
-	State VirtualPrivateCloudIpv6CidrBlockState `json:"state"`
-	// Why the association failed; null unless `state` is `failed`. `checkout_expired` means checkout was
-	// not completed before its Checkout Session expired. `provisioning_failed` means the association
-	// failed after the order was accepted, and its charge is refunded.
-	FailureReason NilVirtualPrivateCloudIpv6CidrBlockFailureReason `json:"failure_reason"`
-	// `pending` while initial internet access is not yet enabled. `enabled` when IPv6 internet access is
-	// available under the traffic subscription. `suspended` when billing restrictions disable internet
-	// access; assigned IPv6 addresses and communication within the virtual private cloud are preserved,
-	// subject to security group rules. Resolving the billing restriction restores internet access without
-	// reallocating addresses. `reclaimed` when the subscription requires permanent release; the block is
-	// then disassociated, removing its network interface addresses and subnet IPv6 ranges while preserving
-	// IPv4 configuration. Null when no access entitlement exists.
-	AccessState NilVirtualPrivateCloudIpv6CidrBlockAccessState `json:"access_state"`
-	// The Billing Checkout Session that bought the block.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// The order created when checkout completes; null until then.
-	OrderID NilUUID `json:"order_id"`
-	// The Billing subscription of the block's traffic; null until the order is accepted.
-	SubscriptionID NilUUID `json:"subscription_id"`
-	// The metered subscription item of the block's traffic; null until the order is accepted.
-	SubscriptionItemID NilUUID   `json:"subscription_item_id"`
-	CreatedAt          time.Time `json:"created_at"`
-}
-
-// GetID returns the value of ID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetID() VirtualPrivateCloudIpv6CidrBlockId {
-	return s.ID
-}
-
-// GetCidr returns the value of Cidr.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetCidr() NilString {
-	return s.Cidr
-}
-
-// GetLineID returns the value of LineID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetLineID() InternetLineId {
-	return s.LineID
-}
-
-// GetState returns the value of State.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetState() VirtualPrivateCloudIpv6CidrBlockState {
-	return s.State
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetFailureReason() NilVirtualPrivateCloudIpv6CidrBlockFailureReason {
-	return s.FailureReason
-}
-
-// GetAccessState returns the value of AccessState.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetAccessState() NilVirtualPrivateCloudIpv6CidrBlockAccessState {
-	return s.AccessState
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetSubscriptionItemID() NilUUID {
-	return s.SubscriptionItemID
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualPrivateCloudIpv6CidrBlock) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetID(val VirtualPrivateCloudIpv6CidrBlockId) {
-	s.ID = val
-}
-
-// SetCidr sets the value of Cidr.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetCidr(val NilString) {
-	s.Cidr = val
-}
-
-// SetLineID sets the value of LineID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetLineID(val InternetLineId) {
-	s.LineID = val
-}
-
-// SetState sets the value of State.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetState(val VirtualPrivateCloudIpv6CidrBlockState) {
-	s.State = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetFailureReason(val NilVirtualPrivateCloudIpv6CidrBlockFailureReason) {
-	s.FailureReason = val
-}
-
-// SetAccessState sets the value of AccessState.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetAccessState(val NilVirtualPrivateCloudIpv6CidrBlockAccessState) {
-	s.AccessState = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetSubscriptionItemID(val NilUUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualPrivateCloudIpv6CidrBlock) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// `pending` while initial internet access is not yet enabled. `enabled` when IPv6 internet access is
-// available under the traffic subscription. `suspended` when billing restrictions disable internet
-// access; assigned IPv6 addresses and communication within the virtual private cloud are preserved,
-// subject to security group rules. Resolving the billing restriction restores internet access without
-// reallocating addresses. `reclaimed` when the subscription requires permanent release; the block is
-// then disassociated, removing its network interface addresses and subnet IPv6 ranges while preserving
-// IPv4 configuration. Null when no access entitlement exists.
-type VirtualPrivateCloudIpv6CidrBlockAccessState string
-
-const (
-	VirtualPrivateCloudIpv6CidrBlockAccessStatePending   VirtualPrivateCloudIpv6CidrBlockAccessState = "pending"
-	VirtualPrivateCloudIpv6CidrBlockAccessStateEnabled   VirtualPrivateCloudIpv6CidrBlockAccessState = "enabled"
-	VirtualPrivateCloudIpv6CidrBlockAccessStateSuspended VirtualPrivateCloudIpv6CidrBlockAccessState = "suspended"
-	VirtualPrivateCloudIpv6CidrBlockAccessStateReclaimed VirtualPrivateCloudIpv6CidrBlockAccessState = "reclaimed"
-)
-
-// AllValues returns all VirtualPrivateCloudIpv6CidrBlockAccessState values.
-func (VirtualPrivateCloudIpv6CidrBlockAccessState) AllValues() []VirtualPrivateCloudIpv6CidrBlockAccessState {
-	return []VirtualPrivateCloudIpv6CidrBlockAccessState{
-		VirtualPrivateCloudIpv6CidrBlockAccessStatePending,
-		VirtualPrivateCloudIpv6CidrBlockAccessStateEnabled,
-		VirtualPrivateCloudIpv6CidrBlockAccessStateSuspended,
-		VirtualPrivateCloudIpv6CidrBlockAccessStateReclaimed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudIpv6CidrBlockAccessState) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudIpv6CidrBlockAccessStatePending:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateEnabled:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateSuspended:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateReclaimed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudIpv6CidrBlockAccessState) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudIpv6CidrBlockAccessState(data) {
-	case VirtualPrivateCloudIpv6CidrBlockAccessStatePending:
-		*s = VirtualPrivateCloudIpv6CidrBlockAccessStatePending
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateEnabled:
-		*s = VirtualPrivateCloudIpv6CidrBlockAccessStateEnabled
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateSuspended:
-		*s = VirtualPrivateCloudIpv6CidrBlockAccessStateSuspended
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockAccessStateReclaimed:
-		*s = VirtualPrivateCloudIpv6CidrBlockAccessStateReclaimed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Why the association failed; null unless `state` is `failed`. `checkout_expired` means checkout was
-// not completed before its Checkout Session expired. `provisioning_failed` means the association
-// failed after the order was accepted, and its charge is refunded.
-type VirtualPrivateCloudIpv6CidrBlockFailureReason string
-
-const (
-	VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderDeclined      VirtualPrivateCloudIpv6CidrBlockFailureReason = "order_declined"
-	VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderCanceled      VirtualPrivateCloudIpv6CidrBlockFailureReason = "order_canceled"
-	VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderExpired       VirtualPrivateCloudIpv6CidrBlockFailureReason = "order_expired"
-	VirtualPrivateCloudIpv6CidrBlockFailureReasonCheckoutExpired    VirtualPrivateCloudIpv6CidrBlockFailureReason = "checkout_expired"
-	VirtualPrivateCloudIpv6CidrBlockFailureReasonProvisioningFailed VirtualPrivateCloudIpv6CidrBlockFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all VirtualPrivateCloudIpv6CidrBlockFailureReason values.
-func (VirtualPrivateCloudIpv6CidrBlockFailureReason) AllValues() []VirtualPrivateCloudIpv6CidrBlockFailureReason {
-	return []VirtualPrivateCloudIpv6CidrBlockFailureReason{
-		VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderDeclined,
-		VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderCanceled,
-		VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderExpired,
-		VirtualPrivateCloudIpv6CidrBlockFailureReasonCheckoutExpired,
-		VirtualPrivateCloudIpv6CidrBlockFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudIpv6CidrBlockFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderExpired:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudIpv6CidrBlockFailureReason) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudIpv6CidrBlockFailureReason(data) {
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderDeclined:
-		*s = VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderDeclined
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderCanceled:
-		*s = VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderCanceled
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderExpired:
-		*s = VirtualPrivateCloudIpv6CidrBlockFailureReasonOrderExpired
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonCheckoutExpired:
-		*s = VirtualPrivateCloudIpv6CidrBlockFailureReasonCheckoutExpired
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockFailureReasonProvisioningFailed:
-		*s = VirtualPrivateCloudIpv6CidrBlockFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type VirtualPrivateCloudIpv6CidrBlockId string
-
-// `pending` until the order is accepted. `associating` while the block, subnet IPv6 ranges and network
-// interface IPv6 addresses are being configured. `associated` after this configuration is complete.
-// `disassociating` while the IPv6 configuration is being removed. `failed` after unsuccessful
-// provisioning has been cleaned up; `failure_reason` identifies the cause. A failed association can be
-// removed by disassociating it.
-type VirtualPrivateCloudIpv6CidrBlockState string
-
-const (
-	VirtualPrivateCloudIpv6CidrBlockStatePending        VirtualPrivateCloudIpv6CidrBlockState = "pending"
-	VirtualPrivateCloudIpv6CidrBlockStateAssociating    VirtualPrivateCloudIpv6CidrBlockState = "associating"
-	VirtualPrivateCloudIpv6CidrBlockStateAssociated     VirtualPrivateCloudIpv6CidrBlockState = "associated"
-	VirtualPrivateCloudIpv6CidrBlockStateDisassociating VirtualPrivateCloudIpv6CidrBlockState = "disassociating"
-	VirtualPrivateCloudIpv6CidrBlockStateFailed         VirtualPrivateCloudIpv6CidrBlockState = "failed"
-)
-
-// AllValues returns all VirtualPrivateCloudIpv6CidrBlockState values.
-func (VirtualPrivateCloudIpv6CidrBlockState) AllValues() []VirtualPrivateCloudIpv6CidrBlockState {
-	return []VirtualPrivateCloudIpv6CidrBlockState{
-		VirtualPrivateCloudIpv6CidrBlockStatePending,
-		VirtualPrivateCloudIpv6CidrBlockStateAssociating,
-		VirtualPrivateCloudIpv6CidrBlockStateAssociated,
-		VirtualPrivateCloudIpv6CidrBlockStateDisassociating,
-		VirtualPrivateCloudIpv6CidrBlockStateFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudIpv6CidrBlockState) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudIpv6CidrBlockStatePending:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockStateAssociating:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockStateAssociated:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockStateDisassociating:
-		return []byte(s), nil
-	case VirtualPrivateCloudIpv6CidrBlockStateFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudIpv6CidrBlockState) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudIpv6CidrBlockState(data) {
-	case VirtualPrivateCloudIpv6CidrBlockStatePending:
-		*s = VirtualPrivateCloudIpv6CidrBlockStatePending
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockStateAssociating:
-		*s = VirtualPrivateCloudIpv6CidrBlockStateAssociating
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockStateAssociated:
-		*s = VirtualPrivateCloudIpv6CidrBlockStateAssociated
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockStateDisassociating:
-		*s = VirtualPrivateCloudIpv6CidrBlockStateDisassociating
-		return nil
-	case VirtualPrivateCloudIpv6CidrBlockStateFailed:
-		*s = VirtualPrivateCloudIpv6CidrBlockStateFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloudListResponseBody
-type VirtualPrivateCloudListResponseBody struct {
-	Items      []VirtualPrivateCloud `json:"items"`
-	Pagination OffsetPagination      `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VirtualPrivateCloudListResponseBody) GetItems() []VirtualPrivateCloud {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VirtualPrivateCloudListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VirtualPrivateCloudListResponseBody) SetItems(val []VirtualPrivateCloud) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VirtualPrivateCloudListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-type VirtualPrivateCloudPeeringId string
-
-// Ref: #/components/schemas/VirtualPrivateCloudPeeringListResponseBody
-type VirtualPrivateCloudPeeringListResponseBody struct {
-	Items      []VirtualPrivateCloudPeeringResource `json:"items"`
-	Pagination OffsetPagination                     `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VirtualPrivateCloudPeeringListResponseBody) GetItems() []VirtualPrivateCloudPeeringResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VirtualPrivateCloudPeeringListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VirtualPrivateCloudPeeringListResponseBody) SetItems(val []VirtualPrivateCloudPeeringResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VirtualPrivateCloudPeeringListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloudPeeringResource
-type VirtualPrivateCloudPeeringResource struct {
-	ID                             VirtualPrivateCloudPeeringId `json:"id"`
-	Name                           string                       `json:"name"`
-	RegionID                       RegionId                     `json:"region_id"`
-	RequesterProjectID             uuid.UUID                    `json:"requester_project_id"`
-	AccepterProjectID              uuid.UUID                    `json:"accepter_project_id"`
-	RequesterVirtualPrivateCloudID VirtualPrivateCloudId        `json:"requester_virtual_private_cloud_id"`
-	AccepterVirtualPrivateCloudID  VirtualPrivateCloudId        `json:"accepter_virtual_private_cloud_id"`
-	// The accepter project's decision. `pending` until it decides; `accept-virtual-private-cloud-peering`
-	// and `reject-virtual-private-cloud-peering` make it `accepted` or `rejected`. A rejected peering is
-	// `deleted`.
-	Acceptance VirtualPrivateCloudPeeringResourceAcceptance `json:"acceptance"`
-	// `pending` until the connectivity exists: while acceptance is pending, and after it is accepted while
-	// the link is built (`provisioning`). Then `active`. `failed` means the link could not be built;
-	// `failure_reason` states why. `deleted` once deleted or rejected. `deleting` runs until the link and
-	// its peer routes are gone.
-	Status    VirtualPrivateCloudPeeringResourceStatus `json:"status"`
-	CreatedAt time.Time                                `json:"created_at"`
-	// Why provisioning failed; null unless `status` is `failed`.
-	FailureReason NilString `json:"failure_reason"`
-	// The most recent operation started on the peering; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-}
-
-// GetID returns the value of ID.
-func (s *VirtualPrivateCloudPeeringResource) GetID() VirtualPrivateCloudPeeringId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VirtualPrivateCloudPeeringResource) GetName() string {
-	return s.Name
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VirtualPrivateCloudPeeringResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetRequesterProjectID returns the value of RequesterProjectID.
-func (s *VirtualPrivateCloudPeeringResource) GetRequesterProjectID() uuid.UUID {
-	return s.RequesterProjectID
-}
-
-// GetAccepterProjectID returns the value of AccepterProjectID.
-func (s *VirtualPrivateCloudPeeringResource) GetAccepterProjectID() uuid.UUID {
-	return s.AccepterProjectID
-}
-
-// GetRequesterVirtualPrivateCloudID returns the value of RequesterVirtualPrivateCloudID.
-func (s *VirtualPrivateCloudPeeringResource) GetRequesterVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.RequesterVirtualPrivateCloudID
-}
-
-// GetAccepterVirtualPrivateCloudID returns the value of AccepterVirtualPrivateCloudID.
-func (s *VirtualPrivateCloudPeeringResource) GetAccepterVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.AccepterVirtualPrivateCloudID
-}
-
-// GetAcceptance returns the value of Acceptance.
-func (s *VirtualPrivateCloudPeeringResource) GetAcceptance() VirtualPrivateCloudPeeringResourceAcceptance {
-	return s.Acceptance
-}
-
-// GetStatus returns the value of Status.
-func (s *VirtualPrivateCloudPeeringResource) GetStatus() VirtualPrivateCloudPeeringResourceStatus {
-	return s.Status
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualPrivateCloudPeeringResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *VirtualPrivateCloudPeeringResource) GetFailureReason() NilString {
-	return s.FailureReason
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VirtualPrivateCloudPeeringResource) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// SetID sets the value of ID.
-func (s *VirtualPrivateCloudPeeringResource) SetID(val VirtualPrivateCloudPeeringId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VirtualPrivateCloudPeeringResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VirtualPrivateCloudPeeringResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetRequesterProjectID sets the value of RequesterProjectID.
-func (s *VirtualPrivateCloudPeeringResource) SetRequesterProjectID(val uuid.UUID) {
-	s.RequesterProjectID = val
-}
-
-// SetAccepterProjectID sets the value of AccepterProjectID.
-func (s *VirtualPrivateCloudPeeringResource) SetAccepterProjectID(val uuid.UUID) {
-	s.AccepterProjectID = val
-}
-
-// SetRequesterVirtualPrivateCloudID sets the value of RequesterVirtualPrivateCloudID.
-func (s *VirtualPrivateCloudPeeringResource) SetRequesterVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.RequesterVirtualPrivateCloudID = val
-}
-
-// SetAccepterVirtualPrivateCloudID sets the value of AccepterVirtualPrivateCloudID.
-func (s *VirtualPrivateCloudPeeringResource) SetAccepterVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.AccepterVirtualPrivateCloudID = val
-}
-
-// SetAcceptance sets the value of Acceptance.
-func (s *VirtualPrivateCloudPeeringResource) SetAcceptance(val VirtualPrivateCloudPeeringResourceAcceptance) {
-	s.Acceptance = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VirtualPrivateCloudPeeringResource) SetStatus(val VirtualPrivateCloudPeeringResourceStatus) {
-	s.Status = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualPrivateCloudPeeringResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *VirtualPrivateCloudPeeringResource) SetFailureReason(val NilString) {
-	s.FailureReason = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VirtualPrivateCloudPeeringResource) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// The accepter project's decision. `pending` until it decides; `accept-virtual-private-cloud-peering`
-// and `reject-virtual-private-cloud-peering` make it `accepted` or `rejected`. A rejected peering is
-// `deleted`.
-type VirtualPrivateCloudPeeringResourceAcceptance string
-
-const (
-	VirtualPrivateCloudPeeringResourceAcceptancePending  VirtualPrivateCloudPeeringResourceAcceptance = "pending"
-	VirtualPrivateCloudPeeringResourceAcceptanceAccepted VirtualPrivateCloudPeeringResourceAcceptance = "accepted"
-	VirtualPrivateCloudPeeringResourceAcceptanceRejected VirtualPrivateCloudPeeringResourceAcceptance = "rejected"
-)
-
-// AllValues returns all VirtualPrivateCloudPeeringResourceAcceptance values.
-func (VirtualPrivateCloudPeeringResourceAcceptance) AllValues() []VirtualPrivateCloudPeeringResourceAcceptance {
-	return []VirtualPrivateCloudPeeringResourceAcceptance{
-		VirtualPrivateCloudPeeringResourceAcceptancePending,
-		VirtualPrivateCloudPeeringResourceAcceptanceAccepted,
-		VirtualPrivateCloudPeeringResourceAcceptanceRejected,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudPeeringResourceAcceptance) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudPeeringResourceAcceptancePending:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceAcceptanceAccepted:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceAcceptanceRejected:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudPeeringResourceAcceptance) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudPeeringResourceAcceptance(data) {
-	case VirtualPrivateCloudPeeringResourceAcceptancePending:
-		*s = VirtualPrivateCloudPeeringResourceAcceptancePending
-		return nil
-	case VirtualPrivateCloudPeeringResourceAcceptanceAccepted:
-		*s = VirtualPrivateCloudPeeringResourceAcceptanceAccepted
-		return nil
-	case VirtualPrivateCloudPeeringResourceAcceptanceRejected:
-		*s = VirtualPrivateCloudPeeringResourceAcceptanceRejected
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` until the connectivity exists: while acceptance is pending, and after it is accepted while
-// the link is built (`provisioning`). Then `active`. `failed` means the link could not be built;
-// `failure_reason` states why. `deleted` once deleted or rejected. `deleting` runs until the link and
-// its peer routes are gone.
-type VirtualPrivateCloudPeeringResourceStatus string
-
-const (
-	VirtualPrivateCloudPeeringResourceStatusPending      VirtualPrivateCloudPeeringResourceStatus = "pending"
-	VirtualPrivateCloudPeeringResourceStatusActive       VirtualPrivateCloudPeeringResourceStatus = "active"
-	VirtualPrivateCloudPeeringResourceStatusDeleted      VirtualPrivateCloudPeeringResourceStatus = "deleted"
-	VirtualPrivateCloudPeeringResourceStatusFailed       VirtualPrivateCloudPeeringResourceStatus = "failed"
-	VirtualPrivateCloudPeeringResourceStatusProvisioning VirtualPrivateCloudPeeringResourceStatus = "provisioning"
-	VirtualPrivateCloudPeeringResourceStatusDeleting     VirtualPrivateCloudPeeringResourceStatus = "deleting"
-)
-
-// AllValues returns all VirtualPrivateCloudPeeringResourceStatus values.
-func (VirtualPrivateCloudPeeringResourceStatus) AllValues() []VirtualPrivateCloudPeeringResourceStatus {
-	return []VirtualPrivateCloudPeeringResourceStatus{
-		VirtualPrivateCloudPeeringResourceStatusPending,
-		VirtualPrivateCloudPeeringResourceStatusActive,
-		VirtualPrivateCloudPeeringResourceStatusDeleted,
-		VirtualPrivateCloudPeeringResourceStatusFailed,
-		VirtualPrivateCloudPeeringResourceStatusProvisioning,
-		VirtualPrivateCloudPeeringResourceStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudPeeringResourceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudPeeringResourceStatusPending:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceStatusActive:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceStatusDeleted:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceStatusFailed:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceStatusProvisioning:
-		return []byte(s), nil
-	case VirtualPrivateCloudPeeringResourceStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudPeeringResourceStatus) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudPeeringResourceStatus(data) {
-	case VirtualPrivateCloudPeeringResourceStatusPending:
-		*s = VirtualPrivateCloudPeeringResourceStatusPending
-		return nil
-	case VirtualPrivateCloudPeeringResourceStatusActive:
-		*s = VirtualPrivateCloudPeeringResourceStatusActive
-		return nil
-	case VirtualPrivateCloudPeeringResourceStatusDeleted:
-		*s = VirtualPrivateCloudPeeringResourceStatusDeleted
-		return nil
-	case VirtualPrivateCloudPeeringResourceStatusFailed:
-		*s = VirtualPrivateCloudPeeringResourceStatusFailed
-		return nil
-	case VirtualPrivateCloudPeeringResourceStatusProvisioning:
-		*s = VirtualPrivateCloudPeeringResourceStatusProvisioning
-		return nil
-	case VirtualPrivateCloudPeeringResourceStatusDeleting:
-		*s = VirtualPrivateCloudPeeringResourceStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type VirtualPrivateCloudRouteId string
-
-// Ref: #/components/schemas/VirtualPrivateCloudRouteListResponseBody
-type VirtualPrivateCloudRouteListResponseBody struct {
-	Items      []VirtualPrivateCloudRouteResource `json:"items"`
-	Pagination OffsetPagination                   `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VirtualPrivateCloudRouteListResponseBody) GetItems() []VirtualPrivateCloudRouteResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VirtualPrivateCloudRouteListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VirtualPrivateCloudRouteListResponseBody) SetItems(val []VirtualPrivateCloudRouteResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VirtualPrivateCloudRouteListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloudRouteResource
-type VirtualPrivateCloudRouteResource struct {
-	ID                    VirtualPrivateCloudRouteId   `json:"id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId        `json:"virtual_private_cloud_id"`
-	Type                  VirtualPrivateCloudRouteType `json:"type"`
-	DestinationCidr       string                       `json:"destination_cidr"`
-	// The private address traffic is sent to. Null for a peering route, whose next hop is the platform's
-	// side of the peering link.
-	NextHopAddress NilString `json:"next_hop_address"`
-	// The peering that wrote the route, null for a tenant route.
-	VirtualPrivateCloudPeeringID NilVirtualPrivateCloudPeeringId `json:"virtual_private_cloud_peering_id"`
-	Description                  string                          `json:"description"`
-	CreatedAt                    time.Time                       `json:"created_at"`
-}
-
-// GetID returns the value of ID.
-func (s *VirtualPrivateCloudRouteResource) GetID() VirtualPrivateCloudRouteId {
-	return s.ID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *VirtualPrivateCloudRouteResource) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetType returns the value of Type.
-func (s *VirtualPrivateCloudRouteResource) GetType() VirtualPrivateCloudRouteType {
-	return s.Type
-}
-
-// GetDestinationCidr returns the value of DestinationCidr.
-func (s *VirtualPrivateCloudRouteResource) GetDestinationCidr() string {
-	return s.DestinationCidr
-}
-
-// GetNextHopAddress returns the value of NextHopAddress.
-func (s *VirtualPrivateCloudRouteResource) GetNextHopAddress() NilString {
-	return s.NextHopAddress
-}
-
-// GetVirtualPrivateCloudPeeringID returns the value of VirtualPrivateCloudPeeringID.
-func (s *VirtualPrivateCloudRouteResource) GetVirtualPrivateCloudPeeringID() NilVirtualPrivateCloudPeeringId {
-	return s.VirtualPrivateCloudPeeringID
-}
-
-// GetDescription returns the value of Description.
-func (s *VirtualPrivateCloudRouteResource) GetDescription() string {
-	return s.Description
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualPrivateCloudRouteResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *VirtualPrivateCloudRouteResource) SetID(val VirtualPrivateCloudRouteId) {
-	s.ID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *VirtualPrivateCloudRouteResource) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetType sets the value of Type.
-func (s *VirtualPrivateCloudRouteResource) SetType(val VirtualPrivateCloudRouteType) {
-	s.Type = val
-}
-
-// SetDestinationCidr sets the value of DestinationCidr.
-func (s *VirtualPrivateCloudRouteResource) SetDestinationCidr(val string) {
-	s.DestinationCidr = val
-}
-
-// SetNextHopAddress sets the value of NextHopAddress.
-func (s *VirtualPrivateCloudRouteResource) SetNextHopAddress(val NilString) {
-	s.NextHopAddress = val
-}
-
-// SetVirtualPrivateCloudPeeringID sets the value of VirtualPrivateCloudPeeringID.
-func (s *VirtualPrivateCloudRouteResource) SetVirtualPrivateCloudPeeringID(val NilVirtualPrivateCloudPeeringId) {
-	s.VirtualPrivateCloudPeeringID = val
-}
-
-// SetDescription sets the value of Description.
-func (s *VirtualPrivateCloudRouteResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualPrivateCloudRouteResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// Who put the route there. A `tenant` route is created and deleted by the project; a `peering` route
-// is installed by an active peering and removed with it; a `platform_lease` route is installed by a
-// platform network interface prefix lease (such as a VPC-native Kubernetes Pod CIDR) and removed with
-// it.
-// Ref: #/components/schemas/VirtualPrivateCloudRouteType
-type VirtualPrivateCloudRouteType string
-
-const (
-	VirtualPrivateCloudRouteTypeTenant        VirtualPrivateCloudRouteType = "tenant"
-	VirtualPrivateCloudRouteTypePeering       VirtualPrivateCloudRouteType = "peering"
-	VirtualPrivateCloudRouteTypePlatformLease VirtualPrivateCloudRouteType = "platform_lease"
-)
-
-// AllValues returns all VirtualPrivateCloudRouteType values.
-func (VirtualPrivateCloudRouteType) AllValues() []VirtualPrivateCloudRouteType {
-	return []VirtualPrivateCloudRouteType{
-		VirtualPrivateCloudRouteTypeTenant,
-		VirtualPrivateCloudRouteTypePeering,
-		VirtualPrivateCloudRouteTypePlatformLease,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudRouteType) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudRouteTypeTenant:
-		return []byte(s), nil
-	case VirtualPrivateCloudRouteTypePeering:
-		return []byte(s), nil
-	case VirtualPrivateCloudRouteTypePlatformLease:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudRouteType) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudRouteType(data) {
-	case VirtualPrivateCloudRouteTypeTenant:
-		*s = VirtualPrivateCloudRouteTypeTenant
-		return nil
-	case VirtualPrivateCloudRouteTypePeering:
-		*s = VirtualPrivateCloudRouteTypePeering
-		return nil
-	case VirtualPrivateCloudRouteTypePlatformLease:
-		*s = VirtualPrivateCloudRouteTypePlatformLease
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `available` from creation. `failed` means the network is broken; instances cannot be created in it
-// then and are refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE`. `deleting` from the moment its
-// deletion began until it is gone: subnets, security groups and routes in it can no longer be created,
-// changed or deleted, and are refused with `VIRTUAL_PRIVATE_CLOUD_DELETING`. A deletion that stopped
-// before the end leaves it `deleting`, and deleting it again resumes from where it stopped. `creating`
-// names the operation in progress. Associating and disassociating an IPv6 CIDR block are shown in that
-// block's `state`.
-type VirtualPrivateCloudStatus string
-
-const (
-	VirtualPrivateCloudStatusAvailable VirtualPrivateCloudStatus = "available"
-	VirtualPrivateCloudStatusDeleting  VirtualPrivateCloudStatus = "deleting"
-	VirtualPrivateCloudStatusFailed    VirtualPrivateCloudStatus = "failed"
-	VirtualPrivateCloudStatusCreating  VirtualPrivateCloudStatus = "creating"
-)
-
-// AllValues returns all VirtualPrivateCloudStatus values.
-func (VirtualPrivateCloudStatus) AllValues() []VirtualPrivateCloudStatus {
-	return []VirtualPrivateCloudStatus{
-		VirtualPrivateCloudStatusAvailable,
-		VirtualPrivateCloudStatusDeleting,
-		VirtualPrivateCloudStatusFailed,
-		VirtualPrivateCloudStatusCreating,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VirtualPrivateCloudStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VirtualPrivateCloudStatusAvailable:
-		return []byte(s), nil
-	case VirtualPrivateCloudStatusDeleting:
-		return []byte(s), nil
-	case VirtualPrivateCloudStatusFailed:
-		return []byte(s), nil
-	case VirtualPrivateCloudStatusCreating:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VirtualPrivateCloudStatus) UnmarshalText(data []byte) error {
-	switch VirtualPrivateCloudStatus(data) {
-	case VirtualPrivateCloudStatusAvailable:
-		*s = VirtualPrivateCloudStatusAvailable
-		return nil
-	case VirtualPrivateCloudStatusDeleting:
-		*s = VirtualPrivateCloudStatusDeleting
-		return nil
-	case VirtualPrivateCloudStatusFailed:
-		*s = VirtualPrivateCloudStatusFailed
-		return nil
-	case VirtualPrivateCloudStatusCreating:
-		*s = VirtualPrivateCloudStatusCreating
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloudSubnet
-type VirtualPrivateCloudSubnet struct {
-	ID                    SubnetId              `json:"id"`
-	VirtualPrivateCloudID VirtualPrivateCloudId `json:"virtual_private_cloud_id"`
-	Name                  string                `json:"name"`
-	// The subnet's IPv4 range.
-	Ipv4Cidr string `json:"ipv4_cidr"`
-	// The IPv4 gateway address of the subnet.
-	Ipv4GatewayAddress NilString `json:"ipv4_gateway_address"`
-	// The subnet's /64 allocated from the virtual private cloud's IPv6 CIDR block; null when no IPv6 range
-	// is configured. Existing and newly created subnets receive their range automatically. Each existing
-	// and newly created network interface receives one IPv6 address from this range, in addition to its
-	// IPv4 addresses. Disassociating the block removes this range and its network interface IPv6 addresses
-	// while preserving IPv4 configuration.
-	Ipv6Cidr NilString `json:"ipv6_cidr"`
-	// The IPv6 gateway address of the subnet, the first address of its /64; null without IPv6.
-	Ipv6GatewayAddress NilString `json:"ipv6_gateway_address"`
-	CreatedAt          time.Time `json:"created_at"`
-	UpdatedAt          time.Time `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *VirtualPrivateCloudSubnet) GetID() SubnetId {
-	return s.ID
-}
-
-// GetVirtualPrivateCloudID returns the value of VirtualPrivateCloudID.
-func (s *VirtualPrivateCloudSubnet) GetVirtualPrivateCloudID() VirtualPrivateCloudId {
-	return s.VirtualPrivateCloudID
-}
-
-// GetName returns the value of Name.
-func (s *VirtualPrivateCloudSubnet) GetName() string {
-	return s.Name
-}
-
-// GetIpv4Cidr returns the value of Ipv4Cidr.
-func (s *VirtualPrivateCloudSubnet) GetIpv4Cidr() string {
-	return s.Ipv4Cidr
-}
-
-// GetIpv4GatewayAddress returns the value of Ipv4GatewayAddress.
-func (s *VirtualPrivateCloudSubnet) GetIpv4GatewayAddress() NilString {
-	return s.Ipv4GatewayAddress
-}
-
-// GetIpv6Cidr returns the value of Ipv6Cidr.
-func (s *VirtualPrivateCloudSubnet) GetIpv6Cidr() NilString {
-	return s.Ipv6Cidr
-}
-
-// GetIpv6GatewayAddress returns the value of Ipv6GatewayAddress.
-func (s *VirtualPrivateCloudSubnet) GetIpv6GatewayAddress() NilString {
-	return s.Ipv6GatewayAddress
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VirtualPrivateCloudSubnet) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *VirtualPrivateCloudSubnet) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *VirtualPrivateCloudSubnet) SetID(val SubnetId) {
-	s.ID = val
-}
-
-// SetVirtualPrivateCloudID sets the value of VirtualPrivateCloudID.
-func (s *VirtualPrivateCloudSubnet) SetVirtualPrivateCloudID(val VirtualPrivateCloudId) {
-	s.VirtualPrivateCloudID = val
-}
-
-// SetName sets the value of Name.
-func (s *VirtualPrivateCloudSubnet) SetName(val string) {
-	s.Name = val
-}
-
-// SetIpv4Cidr sets the value of Ipv4Cidr.
-func (s *VirtualPrivateCloudSubnet) SetIpv4Cidr(val string) {
-	s.Ipv4Cidr = val
-}
-
-// SetIpv4GatewayAddress sets the value of Ipv4GatewayAddress.
-func (s *VirtualPrivateCloudSubnet) SetIpv4GatewayAddress(val NilString) {
-	s.Ipv4GatewayAddress = val
-}
-
-// SetIpv6Cidr sets the value of Ipv6Cidr.
-func (s *VirtualPrivateCloudSubnet) SetIpv6Cidr(val NilString) {
-	s.Ipv6Cidr = val
-}
-
-// SetIpv6GatewayAddress sets the value of Ipv6GatewayAddress.
-func (s *VirtualPrivateCloudSubnet) SetIpv6GatewayAddress(val NilString) {
-	s.Ipv6GatewayAddress = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VirtualPrivateCloudSubnet) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *VirtualPrivateCloudSubnet) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/VirtualPrivateCloudSubnetListResponseBody
-type VirtualPrivateCloudSubnetListResponseBody struct {
-	Items      []VirtualPrivateCloudSubnet `json:"items"`
-	Pagination OffsetPagination            `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VirtualPrivateCloudSubnetListResponseBody) GetItems() []VirtualPrivateCloudSubnet {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VirtualPrivateCloudSubnetListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VirtualPrivateCloudSubnetListResponseBody) SetItems(val []VirtualPrivateCloudSubnet) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VirtualPrivateCloudSubnetListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
 // Ref: #/components/schemas/VolumeAttachment
 type VolumeAttachment struct {
 	ID         InstanceVolumeId     `json:"id"`
@@ -20986,16 +9061,14 @@ type VolumeAttachment struct {
 	VolumeID   VolumeId             `json:"volume_id"`
 	Role       VolumeAttachmentRole `json:"role"`
 	// What releasing the instance does to this volume. `delete` deletes it together with the instance;
-	// `detach` detaches it and leaves it to you. A volume you attached, or booted the instance from, is
-	// `detach`; a volume bought with the instance follows the choice made when it was bought.
+	// `detach` detaches it and leaves it to you.
 	OnInstanceRelease VolumeAttachmentOnInstanceRelease `json:"on_instance_release"`
 	State             VolumeAttachmentState             `json:"state"`
 	AttachedAt        NilDateTime                       `json:"attached_at"`
 	DetachedAt        NilDateTime                       `json:"detached_at"`
 	ReleasedAt        NilDateTime                       `json:"released_at"`
 	Device            NilString                         `json:"device"`
-	// The volume's performance in effect on this attachment, as it was when the attachment was made. Null
-	// until the attachment is made.
+	// The volume's performance in effect on this attachment; null until attached.
 	Performance NilVolumePerformance `json:"performance"`
 }
 
@@ -21136,8 +9209,7 @@ func (s *VolumeAttachmentList) SetPagination(val OffsetPagination) {
 }
 
 // What releasing the instance does to this volume. `delete` deletes it together with the instance;
-// `detach` detaches it and leaves it to you. A volume you attached, or booted the instance from, is
-// `detach`; a volume bought with the instance follows the choice made when it was bought.
+// `detach` detaches it and leaves it to you.
 type VolumeAttachmentOnInstanceRelease string
 
 const (
@@ -21268,538 +9340,9 @@ func (s *VolumeAttachmentState) UnmarshalText(data []byte) error {
 	}
 }
 
-type VolumeBackupId string
-
-// Ref: #/components/schemas/VolumeBackupListResponseBody
-type VolumeBackupListResponseBody struct {
-	Items      []VolumeBackupResource `json:"items"`
-	Pagination OffsetPagination       `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VolumeBackupListResponseBody) GetItems() []VolumeBackupResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VolumeBackupListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VolumeBackupListResponseBody) SetItems(val []VolumeBackupResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VolumeBackupListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// A resource a release set releases.
-// Ref: #/components/schemas/VolumeBackupReleaseResource
-type VolumeBackupReleaseResource struct {
-	Type VolumeBackupReleaseResourceType `json:"type"`
-	// The identifier of the resource selected by type.
-	ID VolumeBackupId `json:"id"`
-	// The current display name of the selected resource.
-	Name string `json:"name"`
-}
-
-// GetType returns the value of Type.
-func (s *VolumeBackupReleaseResource) GetType() VolumeBackupReleaseResourceType {
-	return s.Type
-}
-
-// GetID returns the value of ID.
-func (s *VolumeBackupReleaseResource) GetID() VolumeBackupId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VolumeBackupReleaseResource) GetName() string {
-	return s.Name
-}
-
-// SetType sets the value of Type.
-func (s *VolumeBackupReleaseResource) SetType(val VolumeBackupReleaseResourceType) {
-	s.Type = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeBackupReleaseResource) SetID(val VolumeBackupId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeBackupReleaseResource) SetName(val string) {
-	s.Name = val
-}
-
-type VolumeBackupReleaseResourceType string
-
-const (
-	VolumeBackupReleaseResourceTypeVolumeBackup VolumeBackupReleaseResourceType = "volume_backup"
-)
-
-// AllValues returns all VolumeBackupReleaseResourceType values.
-func (VolumeBackupReleaseResourceType) AllValues() []VolumeBackupReleaseResourceType {
-	return []VolumeBackupReleaseResourceType{
-		VolumeBackupReleaseResourceTypeVolumeBackup,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeBackupReleaseResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeBackupReleaseResourceTypeVolumeBackup:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeBackupReleaseResourceType) UnmarshalText(data []byte) error {
-	switch VolumeBackupReleaseResourceType(data) {
-	case VolumeBackupReleaseResourceTypeVolumeBackup:
-		*s = VolumeBackupReleaseResourceTypeVolumeBackup
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A retained copy of a volume, restorable after its source volume is deleted. Compute project quotas
-// constrain its count; retained storage is metered independently.
-// Ref: #/components/schemas/VolumeBackupResource
-type VolumeBackupResource struct {
-	CreatedAt time.Time      `json:"created_at"`
-	ID        VolumeBackupId `json:"id"`
-	Name      string         `json:"name"`
-	RegionID  RegionId       `json:"region_id"`
-	// Capacity of the source volume when the backup was created. A restored volume cannot be smaller than
-	// this.
-	SizeGib int64 `json:"size_gib"`
-	// The capacity metered for this backup, in GiB: the size of the source volume when the backup was
-	// taken. Usage is this capacity multiplied by the time the backup is retained.
-	CapacityGib int64 `json:"capacity_gib"`
-	// The volume this backup was taken from. The backup remains usable after that volume is deleted.
-	SourceVolumeID VolumeId `json:"source_volume_id"`
-	// `pending` from the purchase until the backup is taken, then `available`. `failed` means the backup
-	// was not created. A value naming an operation in progress (`restoring`, `deleting`) is shown while
-	// that operation runs; the backup refuses another operation until it ends.
-	Status VolumeBackupResourceStatus `json:"status"`
-	// Availability zone of the source volume. A restore may target another zone in the same region.
-	SourceAvailabilityZoneID AvailabilityZoneId `json:"source_availability_zone_id"`
-	// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-	// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-	// order was accepted, and the charge for this backup is refunded.
-	FailureReason NilVolumeBackupResourceFailureReason `json:"failure_reason"`
-	// The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null
-	// until its checkout completes. Null when the resource was not bought through one.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// The Billing order that bought this resource; null until checkout completes.
-	OrderID NilUUID `json:"order_id"`
-	// The Billing order item for this resource.
-	OrderItemID NilUUID `json:"order_item_id"`
-	// The Billing subscription of this resource; its presence alone does not imply delivery.
-	SubscriptionID NilUUID `json:"subscription_id"`
-	// The resource's item of that subscription.
-	SubscriptionItemID NilUUID `json:"subscription_item_id"`
-	// The subscription item canceled in Billing when deleting this volume backup (pass it to Billing's
-	// `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no
-	// subscription item pays for it, and once it is released.
-	ReleaseSet []ReleaseSetItem `json:"release_set"`
-	// The most recent operation started on the backup; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VolumeBackupResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetID returns the value of ID.
-func (s *VolumeBackupResource) GetID() VolumeBackupId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VolumeBackupResource) GetName() string {
-	return s.Name
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VolumeBackupResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetSizeGib returns the value of SizeGib.
-func (s *VolumeBackupResource) GetSizeGib() int64 {
-	return s.SizeGib
-}
-
-// GetCapacityGib returns the value of CapacityGib.
-func (s *VolumeBackupResource) GetCapacityGib() int64 {
-	return s.CapacityGib
-}
-
-// GetSourceVolumeID returns the value of SourceVolumeID.
-func (s *VolumeBackupResource) GetSourceVolumeID() VolumeId {
-	return s.SourceVolumeID
-}
-
-// GetStatus returns the value of Status.
-func (s *VolumeBackupResource) GetStatus() VolumeBackupResourceStatus {
-	return s.Status
-}
-
-// GetSourceAvailabilityZoneID returns the value of SourceAvailabilityZoneID.
-func (s *VolumeBackupResource) GetSourceAvailabilityZoneID() AvailabilityZoneId {
-	return s.SourceAvailabilityZoneID
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *VolumeBackupResource) GetFailureReason() NilVolumeBackupResourceFailureReason {
-	return s.FailureReason
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *VolumeBackupResource) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *VolumeBackupResource) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetOrderItemID returns the value of OrderItemID.
-func (s *VolumeBackupResource) GetOrderItemID() NilUUID {
-	return s.OrderItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *VolumeBackupResource) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *VolumeBackupResource) GetSubscriptionItemID() NilUUID {
-	return s.SubscriptionItemID
-}
-
-// GetReleaseSet returns the value of ReleaseSet.
-func (s *VolumeBackupResource) GetReleaseSet() []ReleaseSetItem {
-	return s.ReleaseSet
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VolumeBackupResource) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VolumeBackupResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeBackupResource) SetID(val VolumeBackupId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeBackupResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VolumeBackupResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetSizeGib sets the value of SizeGib.
-func (s *VolumeBackupResource) SetSizeGib(val int64) {
-	s.SizeGib = val
-}
-
-// SetCapacityGib sets the value of CapacityGib.
-func (s *VolumeBackupResource) SetCapacityGib(val int64) {
-	s.CapacityGib = val
-}
-
-// SetSourceVolumeID sets the value of SourceVolumeID.
-func (s *VolumeBackupResource) SetSourceVolumeID(val VolumeId) {
-	s.SourceVolumeID = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VolumeBackupResource) SetStatus(val VolumeBackupResourceStatus) {
-	s.Status = val
-}
-
-// SetSourceAvailabilityZoneID sets the value of SourceAvailabilityZoneID.
-func (s *VolumeBackupResource) SetSourceAvailabilityZoneID(val AvailabilityZoneId) {
-	s.SourceAvailabilityZoneID = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *VolumeBackupResource) SetFailureReason(val NilVolumeBackupResourceFailureReason) {
-	s.FailureReason = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *VolumeBackupResource) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *VolumeBackupResource) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetOrderItemID sets the value of OrderItemID.
-func (s *VolumeBackupResource) SetOrderItemID(val NilUUID) {
-	s.OrderItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *VolumeBackupResource) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *VolumeBackupResource) SetSubscriptionItemID(val NilUUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetReleaseSet sets the value of ReleaseSet.
-func (s *VolumeBackupResource) SetReleaseSet(val []ReleaseSetItem) {
-	s.ReleaseSet = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VolumeBackupResource) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-// order was accepted, and the charge for this backup is refunded.
-type VolumeBackupResourceFailureReason string
-
-const (
-	VolumeBackupResourceFailureReasonOrderDeclined      VolumeBackupResourceFailureReason = "order_declined"
-	VolumeBackupResourceFailureReasonOrderCanceled      VolumeBackupResourceFailureReason = "order_canceled"
-	VolumeBackupResourceFailureReasonOrderExpired       VolumeBackupResourceFailureReason = "order_expired"
-	VolumeBackupResourceFailureReasonCheckoutExpired    VolumeBackupResourceFailureReason = "checkout_expired"
-	VolumeBackupResourceFailureReasonProvisioningFailed VolumeBackupResourceFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all VolumeBackupResourceFailureReason values.
-func (VolumeBackupResourceFailureReason) AllValues() []VolumeBackupResourceFailureReason {
-	return []VolumeBackupResourceFailureReason{
-		VolumeBackupResourceFailureReasonOrderDeclined,
-		VolumeBackupResourceFailureReasonOrderCanceled,
-		VolumeBackupResourceFailureReasonOrderExpired,
-		VolumeBackupResourceFailureReasonCheckoutExpired,
-		VolumeBackupResourceFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeBackupResourceFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeBackupResourceFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case VolumeBackupResourceFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case VolumeBackupResourceFailureReasonOrderExpired:
-		return []byte(s), nil
-	case VolumeBackupResourceFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case VolumeBackupResourceFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeBackupResourceFailureReason) UnmarshalText(data []byte) error {
-	switch VolumeBackupResourceFailureReason(data) {
-	case VolumeBackupResourceFailureReasonOrderDeclined:
-		*s = VolumeBackupResourceFailureReasonOrderDeclined
-		return nil
-	case VolumeBackupResourceFailureReasonOrderCanceled:
-		*s = VolumeBackupResourceFailureReasonOrderCanceled
-		return nil
-	case VolumeBackupResourceFailureReasonOrderExpired:
-		*s = VolumeBackupResourceFailureReasonOrderExpired
-		return nil
-	case VolumeBackupResourceFailureReasonCheckoutExpired:
-		*s = VolumeBackupResourceFailureReasonCheckoutExpired
-		return nil
-	case VolumeBackupResourceFailureReasonProvisioningFailed:
-		*s = VolumeBackupResourceFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` from the purchase until the backup is taken, then `available`. `failed` means the backup
-// was not created. A value naming an operation in progress (`restoring`, `deleting`) is shown while
-// that operation runs; the backup refuses another operation until it ends.
-type VolumeBackupResourceStatus string
-
-const (
-	VolumeBackupResourceStatusPending   VolumeBackupResourceStatus = "pending"
-	VolumeBackupResourceStatusAvailable VolumeBackupResourceStatus = "available"
-	VolumeBackupResourceStatusDeleted   VolumeBackupResourceStatus = "deleted"
-	VolumeBackupResourceStatusFailed    VolumeBackupResourceStatus = "failed"
-	VolumeBackupResourceStatusError     VolumeBackupResourceStatus = "error"
-	VolumeBackupResourceStatusRestoring VolumeBackupResourceStatus = "restoring"
-	VolumeBackupResourceStatusDeleting  VolumeBackupResourceStatus = "deleting"
-)
-
-// AllValues returns all VolumeBackupResourceStatus values.
-func (VolumeBackupResourceStatus) AllValues() []VolumeBackupResourceStatus {
-	return []VolumeBackupResourceStatus{
-		VolumeBackupResourceStatusPending,
-		VolumeBackupResourceStatusAvailable,
-		VolumeBackupResourceStatusDeleted,
-		VolumeBackupResourceStatusFailed,
-		VolumeBackupResourceStatusError,
-		VolumeBackupResourceStatusRestoring,
-		VolumeBackupResourceStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeBackupResourceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeBackupResourceStatusPending:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusAvailable:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusDeleted:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusFailed:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusError:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusRestoring:
-		return []byte(s), nil
-	case VolumeBackupResourceStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeBackupResourceStatus) UnmarshalText(data []byte) error {
-	switch VolumeBackupResourceStatus(data) {
-	case VolumeBackupResourceStatusPending:
-		*s = VolumeBackupResourceStatusPending
-		return nil
-	case VolumeBackupResourceStatusAvailable:
-		*s = VolumeBackupResourceStatusAvailable
-		return nil
-	case VolumeBackupResourceStatusDeleted:
-		*s = VolumeBackupResourceStatusDeleted
-		return nil
-	case VolumeBackupResourceStatusFailed:
-		*s = VolumeBackupResourceStatusFailed
-		return nil
-	case VolumeBackupResourceStatusError:
-		*s = VolumeBackupResourceStatusError
-		return nil
-	case VolumeBackupResourceStatusRestoring:
-		*s = VolumeBackupResourceStatusRestoring
-		return nil
-	case VolumeBackupResourceStatusDeleting:
-		*s = VolumeBackupResourceStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The volume and the Checkout Session for its resize or type change. The volume keeps its current size
-// and type until the change is applied.
-// Ref: #/components/schemas/VolumeChangeResponseBody
-type VolumeChangeResponseBody struct {
-	Volume VolumeResource `json:"volume"`
-	// The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in
-	// Billing.
-	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
-	OrderID NilUUID `json:"order_id"`
-}
-
-// GetVolume returns the value of Volume.
-func (s *VolumeChangeResponseBody) GetVolume() VolumeResource {
-	return s.Volume
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *VolumeChangeResponseBody) GetCheckoutSessionID() uuid.UUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *VolumeChangeResponseBody) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// SetVolume sets the value of Volume.
-func (s *VolumeChangeResponseBody) SetVolume(val VolumeResource) {
-	s.Volume = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *VolumeChangeResponseBody) SetCheckoutSessionID(val uuid.UUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *VolumeChangeResponseBody) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
 type VolumeId string
 
-// Ref: #/components/schemas/VolumeListResponseBody
-type VolumeListResponseBody struct {
-	Items      []VolumeResource `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VolumeListResponseBody) GetItems() []VolumeResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VolumeListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VolumeListResponseBody) SetItems(val []VolumeResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VolumeListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// A volume's limits.
+// Effective IOPS and throughput limits on a volume attachment.
 // Ref: #/components/schemas/VolumePerformance
 type VolumePerformance struct {
 	Iops                     int64 `json:"iops"`
@@ -21900,1254 +9443,4 @@ func (s *VolumeReleaseResourceType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/VolumeResource
-type VolumeResource struct {
-	// Availability zone the volume actually resides in. An instance must be in the same zone to attach it.
-	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
-	CreatedAt          time.Time          `json:"created_at"`
-	VolumeTypeID       VolumeTypeId       `json:"volume_type_id"`
-	ID                 VolumeId           `json:"id"`
-	Name               string             `json:"name"`
-	RegionID           RegionId           `json:"region_id"`
-	SizeGib            int64              `json:"size_gib"`
-	Performance        VolumePerformance  `json:"performance"`
-	// `pending` until the volume is created, with no storage allocated before the order is accepted; then
-	// `available`, or `in_use` once attached. `failed` means the volume was not created; `failure_reason`
-	// states why. `error` means the volume is broken. A value naming an operation in progress (`resizing`,
-	// `retyping`, `reverting`, `attaching`, `detaching`, `suspending`, `resuming`, `deleting`) is shown
-	// while that operation runs; the volume refuses another operation until it ends.
-	Status VolumeResourceStatus `json:"status"`
-	// The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null
-	// until its checkout completes. Null when the resource was not bought through one.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	OrderID           NilUUID `json:"order_id"`
-	// The Billing order item for this resource.
-	OrderItemID NilUUID `json:"order_item_id"`
-	// The Billing subscription the resource renews under: its own, or the instance's when it was bought
-	// with or for one. Read it in Billing for the term end, automatic renewal and renewal. It may still be
-	// pending; its presence does not imply delivery or metering. Null when no subscription is associated.
-	SubscriptionID NilUUID `json:"subscription_id"`
-	// The resource's item of that subscription. Null when no subscription is associated.
-	SubscriptionItemID NilUUID `json:"subscription_item_id"`
-	// The subscription items canceled in Billing when deleting this volume (pass them to Billing's
-	// `preview-cancellation` to preview refunds): its own, each with the resource it pays for. Snapshots
-	// have their own subscription items when metered separately. A boot volume with
-	// `on_instance_release: delete` is released only with its instance, so for a boot volume the set is
-	// that of the instance. Items that have ended are not listed, and the set is empty when no item pays
-	// for any of them.
-	ReleaseSet  []ReleaseSetItem             `json:"release_set"`
-	AccessState NilVolumeResourceAccessState `json:"access_state"`
-	// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-	// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-	// order was accepted, and the charge for this volume is refunded.
-	FailureReason NilVolumeResourceFailureReason `json:"failure_reason"`
-	Attachment    NilVolumeAttachment            `json:"attachment"`
-	// The most recent operation started on the volume; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	// Platform service managing this volume; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-}
-
-// GetAvailabilityZoneID returns the value of AvailabilityZoneID.
-func (s *VolumeResource) GetAvailabilityZoneID() AvailabilityZoneId {
-	return s.AvailabilityZoneID
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VolumeResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetVolumeTypeID returns the value of VolumeTypeID.
-func (s *VolumeResource) GetVolumeTypeID() VolumeTypeId {
-	return s.VolumeTypeID
-}
-
-// GetID returns the value of ID.
-func (s *VolumeResource) GetID() VolumeId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VolumeResource) GetName() string {
-	return s.Name
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VolumeResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetSizeGib returns the value of SizeGib.
-func (s *VolumeResource) GetSizeGib() int64 {
-	return s.SizeGib
-}
-
-// GetPerformance returns the value of Performance.
-func (s *VolumeResource) GetPerformance() VolumePerformance {
-	return s.Performance
-}
-
-// GetStatus returns the value of Status.
-func (s *VolumeResource) GetStatus() VolumeResourceStatus {
-	return s.Status
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *VolumeResource) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *VolumeResource) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetOrderItemID returns the value of OrderItemID.
-func (s *VolumeResource) GetOrderItemID() NilUUID {
-	return s.OrderItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *VolumeResource) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *VolumeResource) GetSubscriptionItemID() NilUUID {
-	return s.SubscriptionItemID
-}
-
-// GetReleaseSet returns the value of ReleaseSet.
-func (s *VolumeResource) GetReleaseSet() []ReleaseSetItem {
-	return s.ReleaseSet
-}
-
-// GetAccessState returns the value of AccessState.
-func (s *VolumeResource) GetAccessState() NilVolumeResourceAccessState {
-	return s.AccessState
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *VolumeResource) GetFailureReason() NilVolumeResourceFailureReason {
-	return s.FailureReason
-}
-
-// GetAttachment returns the value of Attachment.
-func (s *VolumeResource) GetAttachment() NilVolumeAttachment {
-	return s.Attachment
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VolumeResource) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *VolumeResource) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// SetAvailabilityZoneID sets the value of AvailabilityZoneID.
-func (s *VolumeResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
-	s.AvailabilityZoneID = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VolumeResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetVolumeTypeID sets the value of VolumeTypeID.
-func (s *VolumeResource) SetVolumeTypeID(val VolumeTypeId) {
-	s.VolumeTypeID = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeResource) SetID(val VolumeId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VolumeResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetSizeGib sets the value of SizeGib.
-func (s *VolumeResource) SetSizeGib(val int64) {
-	s.SizeGib = val
-}
-
-// SetPerformance sets the value of Performance.
-func (s *VolumeResource) SetPerformance(val VolumePerformance) {
-	s.Performance = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VolumeResource) SetStatus(val VolumeResourceStatus) {
-	s.Status = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *VolumeResource) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *VolumeResource) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetOrderItemID sets the value of OrderItemID.
-func (s *VolumeResource) SetOrderItemID(val NilUUID) {
-	s.OrderItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *VolumeResource) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *VolumeResource) SetSubscriptionItemID(val NilUUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetReleaseSet sets the value of ReleaseSet.
-func (s *VolumeResource) SetReleaseSet(val []ReleaseSetItem) {
-	s.ReleaseSet = val
-}
-
-// SetAccessState sets the value of AccessState.
-func (s *VolumeResource) SetAccessState(val NilVolumeResourceAccessState) {
-	s.AccessState = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *VolumeResource) SetFailureReason(val NilVolumeResourceFailureReason) {
-	s.FailureReason = val
-}
-
-// SetAttachment sets the value of Attachment.
-func (s *VolumeResource) SetAttachment(val NilVolumeAttachment) {
-	s.Attachment = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VolumeResource) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *VolumeResource) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-type VolumeResourceAccessState string
-
-const (
-	VolumeResourceAccessStatePending   VolumeResourceAccessState = "pending"
-	VolumeResourceAccessStateEnabled   VolumeResourceAccessState = "enabled"
-	VolumeResourceAccessStateSuspended VolumeResourceAccessState = "suspended"
-	VolumeResourceAccessStateReclaimed VolumeResourceAccessState = "reclaimed"
-)
-
-// AllValues returns all VolumeResourceAccessState values.
-func (VolumeResourceAccessState) AllValues() []VolumeResourceAccessState {
-	return []VolumeResourceAccessState{
-		VolumeResourceAccessStatePending,
-		VolumeResourceAccessStateEnabled,
-		VolumeResourceAccessStateSuspended,
-		VolumeResourceAccessStateReclaimed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeResourceAccessState) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeResourceAccessStatePending:
-		return []byte(s), nil
-	case VolumeResourceAccessStateEnabled:
-		return []byte(s), nil
-	case VolumeResourceAccessStateSuspended:
-		return []byte(s), nil
-	case VolumeResourceAccessStateReclaimed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeResourceAccessState) UnmarshalText(data []byte) error {
-	switch VolumeResourceAccessState(data) {
-	case VolumeResourceAccessStatePending:
-		*s = VolumeResourceAccessStatePending
-		return nil
-	case VolumeResourceAccessStateEnabled:
-		*s = VolumeResourceAccessStateEnabled
-		return nil
-	case VolumeResourceAccessStateSuspended:
-		*s = VolumeResourceAccessStateSuspended
-		return nil
-	case VolumeResourceAccessStateReclaimed:
-		*s = VolumeResourceAccessStateReclaimed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-// order was accepted, and the charge for this volume is refunded.
-type VolumeResourceFailureReason string
-
-const (
-	VolumeResourceFailureReasonOrderDeclined      VolumeResourceFailureReason = "order_declined"
-	VolumeResourceFailureReasonOrderCanceled      VolumeResourceFailureReason = "order_canceled"
-	VolumeResourceFailureReasonOrderExpired       VolumeResourceFailureReason = "order_expired"
-	VolumeResourceFailureReasonCheckoutExpired    VolumeResourceFailureReason = "checkout_expired"
-	VolumeResourceFailureReasonProvisioningFailed VolumeResourceFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all VolumeResourceFailureReason values.
-func (VolumeResourceFailureReason) AllValues() []VolumeResourceFailureReason {
-	return []VolumeResourceFailureReason{
-		VolumeResourceFailureReasonOrderDeclined,
-		VolumeResourceFailureReasonOrderCanceled,
-		VolumeResourceFailureReasonOrderExpired,
-		VolumeResourceFailureReasonCheckoutExpired,
-		VolumeResourceFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeResourceFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeResourceFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case VolumeResourceFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case VolumeResourceFailureReasonOrderExpired:
-		return []byte(s), nil
-	case VolumeResourceFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case VolumeResourceFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeResourceFailureReason) UnmarshalText(data []byte) error {
-	switch VolumeResourceFailureReason(data) {
-	case VolumeResourceFailureReasonOrderDeclined:
-		*s = VolumeResourceFailureReasonOrderDeclined
-		return nil
-	case VolumeResourceFailureReasonOrderCanceled:
-		*s = VolumeResourceFailureReasonOrderCanceled
-		return nil
-	case VolumeResourceFailureReasonOrderExpired:
-		*s = VolumeResourceFailureReasonOrderExpired
-		return nil
-	case VolumeResourceFailureReasonCheckoutExpired:
-		*s = VolumeResourceFailureReasonCheckoutExpired
-		return nil
-	case VolumeResourceFailureReasonProvisioningFailed:
-		*s = VolumeResourceFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` until the volume is created, with no storage allocated before the order is accepted; then
-// `available`, or `in_use` once attached. `failed` means the volume was not created; `failure_reason`
-// states why. `error` means the volume is broken. A value naming an operation in progress (`resizing`,
-// `retyping`, `reverting`, `attaching`, `detaching`, `suspending`, `resuming`, `deleting`) is shown
-// while that operation runs; the volume refuses another operation until it ends.
-type VolumeResourceStatus string
-
-const (
-	VolumeResourceStatusPending    VolumeResourceStatus = "pending"
-	VolumeResourceStatusAvailable  VolumeResourceStatus = "available"
-	VolumeResourceStatusInUse      VolumeResourceStatus = "in_use"
-	VolumeResourceStatusDeleted    VolumeResourceStatus = "deleted"
-	VolumeResourceStatusFailed     VolumeResourceStatus = "failed"
-	VolumeResourceStatusError      VolumeResourceStatus = "error"
-	VolumeResourceStatusResizing   VolumeResourceStatus = "resizing"
-	VolumeResourceStatusRetyping   VolumeResourceStatus = "retyping"
-	VolumeResourceStatusReverting  VolumeResourceStatus = "reverting"
-	VolumeResourceStatusAttaching  VolumeResourceStatus = "attaching"
-	VolumeResourceStatusDetaching  VolumeResourceStatus = "detaching"
-	VolumeResourceStatusSuspending VolumeResourceStatus = "suspending"
-	VolumeResourceStatusResuming   VolumeResourceStatus = "resuming"
-	VolumeResourceStatusDeleting   VolumeResourceStatus = "deleting"
-)
-
-// AllValues returns all VolumeResourceStatus values.
-func (VolumeResourceStatus) AllValues() []VolumeResourceStatus {
-	return []VolumeResourceStatus{
-		VolumeResourceStatusPending,
-		VolumeResourceStatusAvailable,
-		VolumeResourceStatusInUse,
-		VolumeResourceStatusDeleted,
-		VolumeResourceStatusFailed,
-		VolumeResourceStatusError,
-		VolumeResourceStatusResizing,
-		VolumeResourceStatusRetyping,
-		VolumeResourceStatusReverting,
-		VolumeResourceStatusAttaching,
-		VolumeResourceStatusDetaching,
-		VolumeResourceStatusSuspending,
-		VolumeResourceStatusResuming,
-		VolumeResourceStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeResourceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeResourceStatusPending:
-		return []byte(s), nil
-	case VolumeResourceStatusAvailable:
-		return []byte(s), nil
-	case VolumeResourceStatusInUse:
-		return []byte(s), nil
-	case VolumeResourceStatusDeleted:
-		return []byte(s), nil
-	case VolumeResourceStatusFailed:
-		return []byte(s), nil
-	case VolumeResourceStatusError:
-		return []byte(s), nil
-	case VolumeResourceStatusResizing:
-		return []byte(s), nil
-	case VolumeResourceStatusRetyping:
-		return []byte(s), nil
-	case VolumeResourceStatusReverting:
-		return []byte(s), nil
-	case VolumeResourceStatusAttaching:
-		return []byte(s), nil
-	case VolumeResourceStatusDetaching:
-		return []byte(s), nil
-	case VolumeResourceStatusSuspending:
-		return []byte(s), nil
-	case VolumeResourceStatusResuming:
-		return []byte(s), nil
-	case VolumeResourceStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeResourceStatus) UnmarshalText(data []byte) error {
-	switch VolumeResourceStatus(data) {
-	case VolumeResourceStatusPending:
-		*s = VolumeResourceStatusPending
-		return nil
-	case VolumeResourceStatusAvailable:
-		*s = VolumeResourceStatusAvailable
-		return nil
-	case VolumeResourceStatusInUse:
-		*s = VolumeResourceStatusInUse
-		return nil
-	case VolumeResourceStatusDeleted:
-		*s = VolumeResourceStatusDeleted
-		return nil
-	case VolumeResourceStatusFailed:
-		*s = VolumeResourceStatusFailed
-		return nil
-	case VolumeResourceStatusError:
-		*s = VolumeResourceStatusError
-		return nil
-	case VolumeResourceStatusResizing:
-		*s = VolumeResourceStatusResizing
-		return nil
-	case VolumeResourceStatusRetyping:
-		*s = VolumeResourceStatusRetyping
-		return nil
-	case VolumeResourceStatusReverting:
-		*s = VolumeResourceStatusReverting
-		return nil
-	case VolumeResourceStatusAttaching:
-		*s = VolumeResourceStatusAttaching
-		return nil
-	case VolumeResourceStatusDetaching:
-		*s = VolumeResourceStatusDetaching
-		return nil
-	case VolumeResourceStatusSuspending:
-		*s = VolumeResourceStatusSuspending
-		return nil
-	case VolumeResourceStatusResuming:
-		*s = VolumeResourceStatusResuming
-		return nil
-	case VolumeResourceStatusDeleting:
-		*s = VolumeResourceStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type VolumeSnapshotId string
-
-// Ref: #/components/schemas/VolumeSnapshotListResponseBody
-type VolumeSnapshotListResponseBody struct {
-	Items      []VolumeSnapshotResource `json:"items"`
-	Pagination OffsetPagination         `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VolumeSnapshotListResponseBody) GetItems() []VolumeSnapshotResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VolumeSnapshotListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VolumeSnapshotListResponseBody) SetItems(val []VolumeSnapshotResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VolumeSnapshotListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// A resource a release set releases.
-// Ref: #/components/schemas/VolumeSnapshotReleaseResource
-type VolumeSnapshotReleaseResource struct {
-	Type VolumeSnapshotReleaseResourceType `json:"type"`
-	// The identifier of the resource selected by type.
-	ID VolumeSnapshotId `json:"id"`
-	// The current display name of the selected resource.
-	Name string `json:"name"`
-}
-
-// GetType returns the value of Type.
-func (s *VolumeSnapshotReleaseResource) GetType() VolumeSnapshotReleaseResourceType {
-	return s.Type
-}
-
-// GetID returns the value of ID.
-func (s *VolumeSnapshotReleaseResource) GetID() VolumeSnapshotId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VolumeSnapshotReleaseResource) GetName() string {
-	return s.Name
-}
-
-// SetType sets the value of Type.
-func (s *VolumeSnapshotReleaseResource) SetType(val VolumeSnapshotReleaseResourceType) {
-	s.Type = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeSnapshotReleaseResource) SetID(val VolumeSnapshotId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeSnapshotReleaseResource) SetName(val string) {
-	s.Name = val
-}
-
-type VolumeSnapshotReleaseResourceType string
-
-const (
-	VolumeSnapshotReleaseResourceTypeVolumeSnapshot VolumeSnapshotReleaseResourceType = "volume_snapshot"
-)
-
-// AllValues returns all VolumeSnapshotReleaseResourceType values.
-func (VolumeSnapshotReleaseResourceType) AllValues() []VolumeSnapshotReleaseResourceType {
-	return []VolumeSnapshotReleaseResourceType{
-		VolumeSnapshotReleaseResourceTypeVolumeSnapshot,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeSnapshotReleaseResourceType) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeSnapshotReleaseResourceTypeVolumeSnapshot:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeSnapshotReleaseResourceType) UnmarshalText(data []byte) error {
-	switch VolumeSnapshotReleaseResourceType(data) {
-	case VolumeSnapshotReleaseResourceTypeVolumeSnapshot:
-		*s = VolumeSnapshotReleaseResourceTypeVolumeSnapshot
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A snapshot of a volume. Compute project quotas constrain its count; retained storage is metered
-// independently of that quota.
-// Ref: #/components/schemas/VolumeSnapshotResource
-type VolumeSnapshotResource struct {
-	// A volume restored from this snapshot must reside in this availability zone.
-	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
-	CreatedAt          time.Time          `json:"created_at"`
-	VolumeID           VolumeId           `json:"volume_id"`
-	ID                 VolumeSnapshotId   `json:"id"`
-	Name               string             `json:"name"`
-	RegionID           RegionId           `json:"region_id"`
-	// Capacity of the source volume when the snapshot was created. A volume restored from it cannot be
-	// smaller.
-	SizeGib int64 `json:"size_gib"`
-	// `pending` once a quota slot is reserved and until the snapshot is taken; then `available`. `failed`
-	// means the snapshot was not created; its slot is released once no snapshot data remains. `error`
-	// means the snapshot is broken. A value naming an operation in progress (`restoring`, `deleting`) is
-	// shown while that operation runs; the snapshot refuses another operation until it ends.
-	Status VolumeSnapshotResourceStatus `json:"status"`
-	// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-	// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-	// order was accepted, and the charge for this snapshot is refunded.
-	FailureReason NilVolumeSnapshotResourceFailureReason `json:"failure_reason"`
-	// The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null
-	// until its checkout completes. Null when the resource was not bought through one.
-	CheckoutSessionID NilUUID `json:"checkout_session_id"`
-	// The Billing order that bought this resource; null until checkout completes.
-	OrderID NilUUID `json:"order_id"`
-	// The Billing order item for this resource.
-	OrderItemID NilUUID `json:"order_item_id"`
-	// The Billing subscription of this resource; its presence alone does not imply delivery.
-	SubscriptionID NilUUID `json:"subscription_id"`
-	// The resource's item of that subscription.
-	SubscriptionItemID NilUUID `json:"subscription_item_id"`
-	// The subscription item canceled in Billing when deleting this snapshot (pass it to Billing's
-	// `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no
-	// subscription item pays for it, and once it is released.
-	ReleaseSet []ReleaseSetItem `json:"release_set"`
-	// The most recent operation started on the snapshot; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	// Platform service managing this snapshot; absent or null when user-managed.
-	ManagedBy OptNilManagedBy `json:"managed_by"`
-}
-
-// GetAvailabilityZoneID returns the value of AvailabilityZoneID.
-func (s *VolumeSnapshotResource) GetAvailabilityZoneID() AvailabilityZoneId {
-	return s.AvailabilityZoneID
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *VolumeSnapshotResource) GetCreatedAt() time.Time {
-	return s.CreatedAt
-}
-
-// GetVolumeID returns the value of VolumeID.
-func (s *VolumeSnapshotResource) GetVolumeID() VolumeId {
-	return s.VolumeID
-}
-
-// GetID returns the value of ID.
-func (s *VolumeSnapshotResource) GetID() VolumeSnapshotId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *VolumeSnapshotResource) GetName() string {
-	return s.Name
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VolumeSnapshotResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetSizeGib returns the value of SizeGib.
-func (s *VolumeSnapshotResource) GetSizeGib() int64 {
-	return s.SizeGib
-}
-
-// GetStatus returns the value of Status.
-func (s *VolumeSnapshotResource) GetStatus() VolumeSnapshotResourceStatus {
-	return s.Status
-}
-
-// GetFailureReason returns the value of FailureReason.
-func (s *VolumeSnapshotResource) GetFailureReason() NilVolumeSnapshotResourceFailureReason {
-	return s.FailureReason
-}
-
-// GetCheckoutSessionID returns the value of CheckoutSessionID.
-func (s *VolumeSnapshotResource) GetCheckoutSessionID() NilUUID {
-	return s.CheckoutSessionID
-}
-
-// GetOrderID returns the value of OrderID.
-func (s *VolumeSnapshotResource) GetOrderID() NilUUID {
-	return s.OrderID
-}
-
-// GetOrderItemID returns the value of OrderItemID.
-func (s *VolumeSnapshotResource) GetOrderItemID() NilUUID {
-	return s.OrderItemID
-}
-
-// GetSubscriptionID returns the value of SubscriptionID.
-func (s *VolumeSnapshotResource) GetSubscriptionID() NilUUID {
-	return s.SubscriptionID
-}
-
-// GetSubscriptionItemID returns the value of SubscriptionItemID.
-func (s *VolumeSnapshotResource) GetSubscriptionItemID() NilUUID {
-	return s.SubscriptionItemID
-}
-
-// GetReleaseSet returns the value of ReleaseSet.
-func (s *VolumeSnapshotResource) GetReleaseSet() []ReleaseSetItem {
-	return s.ReleaseSet
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *VolumeSnapshotResource) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
-}
-
-// GetManagedBy returns the value of ManagedBy.
-func (s *VolumeSnapshotResource) GetManagedBy() OptNilManagedBy {
-	return s.ManagedBy
-}
-
-// SetAvailabilityZoneID sets the value of AvailabilityZoneID.
-func (s *VolumeSnapshotResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
-	s.AvailabilityZoneID = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *VolumeSnapshotResource) SetCreatedAt(val time.Time) {
-	s.CreatedAt = val
-}
-
-// SetVolumeID sets the value of VolumeID.
-func (s *VolumeSnapshotResource) SetVolumeID(val VolumeId) {
-	s.VolumeID = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeSnapshotResource) SetID(val VolumeSnapshotId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeSnapshotResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VolumeSnapshotResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetSizeGib sets the value of SizeGib.
-func (s *VolumeSnapshotResource) SetSizeGib(val int64) {
-	s.SizeGib = val
-}
-
-// SetStatus sets the value of Status.
-func (s *VolumeSnapshotResource) SetStatus(val VolumeSnapshotResourceStatus) {
-	s.Status = val
-}
-
-// SetFailureReason sets the value of FailureReason.
-func (s *VolumeSnapshotResource) SetFailureReason(val NilVolumeSnapshotResourceFailureReason) {
-	s.FailureReason = val
-}
-
-// SetCheckoutSessionID sets the value of CheckoutSessionID.
-func (s *VolumeSnapshotResource) SetCheckoutSessionID(val NilUUID) {
-	s.CheckoutSessionID = val
-}
-
-// SetOrderID sets the value of OrderID.
-func (s *VolumeSnapshotResource) SetOrderID(val NilUUID) {
-	s.OrderID = val
-}
-
-// SetOrderItemID sets the value of OrderItemID.
-func (s *VolumeSnapshotResource) SetOrderItemID(val NilUUID) {
-	s.OrderItemID = val
-}
-
-// SetSubscriptionID sets the value of SubscriptionID.
-func (s *VolumeSnapshotResource) SetSubscriptionID(val NilUUID) {
-	s.SubscriptionID = val
-}
-
-// SetSubscriptionItemID sets the value of SubscriptionItemID.
-func (s *VolumeSnapshotResource) SetSubscriptionItemID(val NilUUID) {
-	s.SubscriptionItemID = val
-}
-
-// SetReleaseSet sets the value of ReleaseSet.
-func (s *VolumeSnapshotResource) SetReleaseSet(val []ReleaseSetItem) {
-	s.ReleaseSet = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *VolumeSnapshotResource) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
-}
-
-// SetManagedBy sets the value of ManagedBy.
-func (s *VolumeSnapshotResource) SetManagedBy(val OptNilManagedBy) {
-	s.ManagedBy = val
-}
-
-// Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not
-// completed before its Checkout Session expired. `provisioning_failed` means creation failed after the
-// order was accepted, and the charge for this snapshot is refunded.
-type VolumeSnapshotResourceFailureReason string
-
-const (
-	VolumeSnapshotResourceFailureReasonOrderDeclined      VolumeSnapshotResourceFailureReason = "order_declined"
-	VolumeSnapshotResourceFailureReasonOrderCanceled      VolumeSnapshotResourceFailureReason = "order_canceled"
-	VolumeSnapshotResourceFailureReasonOrderExpired       VolumeSnapshotResourceFailureReason = "order_expired"
-	VolumeSnapshotResourceFailureReasonCheckoutExpired    VolumeSnapshotResourceFailureReason = "checkout_expired"
-	VolumeSnapshotResourceFailureReasonProvisioningFailed VolumeSnapshotResourceFailureReason = "provisioning_failed"
-)
-
-// AllValues returns all VolumeSnapshotResourceFailureReason values.
-func (VolumeSnapshotResourceFailureReason) AllValues() []VolumeSnapshotResourceFailureReason {
-	return []VolumeSnapshotResourceFailureReason{
-		VolumeSnapshotResourceFailureReasonOrderDeclined,
-		VolumeSnapshotResourceFailureReasonOrderCanceled,
-		VolumeSnapshotResourceFailureReasonOrderExpired,
-		VolumeSnapshotResourceFailureReasonCheckoutExpired,
-		VolumeSnapshotResourceFailureReasonProvisioningFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeSnapshotResourceFailureReason) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeSnapshotResourceFailureReasonOrderDeclined:
-		return []byte(s), nil
-	case VolumeSnapshotResourceFailureReasonOrderCanceled:
-		return []byte(s), nil
-	case VolumeSnapshotResourceFailureReasonOrderExpired:
-		return []byte(s), nil
-	case VolumeSnapshotResourceFailureReasonCheckoutExpired:
-		return []byte(s), nil
-	case VolumeSnapshotResourceFailureReasonProvisioningFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeSnapshotResourceFailureReason) UnmarshalText(data []byte) error {
-	switch VolumeSnapshotResourceFailureReason(data) {
-	case VolumeSnapshotResourceFailureReasonOrderDeclined:
-		*s = VolumeSnapshotResourceFailureReasonOrderDeclined
-		return nil
-	case VolumeSnapshotResourceFailureReasonOrderCanceled:
-		*s = VolumeSnapshotResourceFailureReasonOrderCanceled
-		return nil
-	case VolumeSnapshotResourceFailureReasonOrderExpired:
-		*s = VolumeSnapshotResourceFailureReasonOrderExpired
-		return nil
-	case VolumeSnapshotResourceFailureReasonCheckoutExpired:
-		*s = VolumeSnapshotResourceFailureReasonCheckoutExpired
-		return nil
-	case VolumeSnapshotResourceFailureReasonProvisioningFailed:
-		*s = VolumeSnapshotResourceFailureReasonProvisioningFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `pending` once a quota slot is reserved and until the snapshot is taken; then `available`. `failed`
-// means the snapshot was not created; its slot is released once no snapshot data remains. `error`
-// means the snapshot is broken. A value naming an operation in progress (`restoring`, `deleting`) is
-// shown while that operation runs; the snapshot refuses another operation until it ends.
-type VolumeSnapshotResourceStatus string
-
-const (
-	VolumeSnapshotResourceStatusPending   VolumeSnapshotResourceStatus = "pending"
-	VolumeSnapshotResourceStatusAvailable VolumeSnapshotResourceStatus = "available"
-	VolumeSnapshotResourceStatusDeleted   VolumeSnapshotResourceStatus = "deleted"
-	VolumeSnapshotResourceStatusFailed    VolumeSnapshotResourceStatus = "failed"
-	VolumeSnapshotResourceStatusError     VolumeSnapshotResourceStatus = "error"
-	VolumeSnapshotResourceStatusRestoring VolumeSnapshotResourceStatus = "restoring"
-	VolumeSnapshotResourceStatusDeleting  VolumeSnapshotResourceStatus = "deleting"
-)
-
-// AllValues returns all VolumeSnapshotResourceStatus values.
-func (VolumeSnapshotResourceStatus) AllValues() []VolumeSnapshotResourceStatus {
-	return []VolumeSnapshotResourceStatus{
-		VolumeSnapshotResourceStatusPending,
-		VolumeSnapshotResourceStatusAvailable,
-		VolumeSnapshotResourceStatusDeleted,
-		VolumeSnapshotResourceStatusFailed,
-		VolumeSnapshotResourceStatusError,
-		VolumeSnapshotResourceStatusRestoring,
-		VolumeSnapshotResourceStatusDeleting,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeSnapshotResourceStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeSnapshotResourceStatusPending:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusAvailable:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusDeleted:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusFailed:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusError:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusRestoring:
-		return []byte(s), nil
-	case VolumeSnapshotResourceStatusDeleting:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeSnapshotResourceStatus) UnmarshalText(data []byte) error {
-	switch VolumeSnapshotResourceStatus(data) {
-	case VolumeSnapshotResourceStatusPending:
-		*s = VolumeSnapshotResourceStatusPending
-		return nil
-	case VolumeSnapshotResourceStatusAvailable:
-		*s = VolumeSnapshotResourceStatusAvailable
-		return nil
-	case VolumeSnapshotResourceStatusDeleted:
-		*s = VolumeSnapshotResourceStatusDeleted
-		return nil
-	case VolumeSnapshotResourceStatusFailed:
-		*s = VolumeSnapshotResourceStatusFailed
-		return nil
-	case VolumeSnapshotResourceStatusError:
-		*s = VolumeSnapshotResourceStatusError
-		return nil
-	case VolumeSnapshotResourceStatusRestoring:
-		*s = VolumeSnapshotResourceStatusRestoring
-		return nil
-	case VolumeSnapshotResourceStatusDeleting:
-		*s = VolumeSnapshotResourceStatusDeleting
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 type VolumeTypeId string
-
-// Ref: #/components/schemas/VolumeTypeListResponseBody
-type VolumeTypeListResponseBody struct {
-	Items      []VolumeTypeResource `json:"items"`
-	Pagination OffsetPagination     `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *VolumeTypeListResponseBody) GetItems() []VolumeTypeResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *VolumeTypeListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *VolumeTypeListResponseBody) SetItems(val []VolumeTypeResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *VolumeTypeListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Performance limits for a volume of this type, calculated from its size. For example, a base of 1800
-// IOPS, an increase of 50 IOPS per GiB and a maximum of 50000 IOPS give
-// `min(50000, 1800 + 50 × size_gib)`. A minimum of 3000 IOPS adds a floor:
-// `max(3000, min(50000, 1800 + 50 × size_gib))`.
-//
-// A volume's own performance, computed from these for its size, is on the volume. Growing a volume
-// raises it, and the new performance applies from the volume's next attachment or the next start of
-// its stopped instance.
-// Ref: #/components/schemas/VolumeTypePerformance
-type VolumeTypePerformance struct {
-	Iops                     PerformanceFormula `json:"iops"`
-	ThroughputBytesPerSecond PerformanceFormula `json:"throughput_bytes_per_second"`
-}
-
-// GetIops returns the value of Iops.
-func (s *VolumeTypePerformance) GetIops() PerformanceFormula {
-	return s.Iops
-}
-
-// GetThroughputBytesPerSecond returns the value of ThroughputBytesPerSecond.
-func (s *VolumeTypePerformance) GetThroughputBytesPerSecond() PerformanceFormula {
-	return s.ThroughputBytesPerSecond
-}
-
-// SetIops sets the value of Iops.
-func (s *VolumeTypePerformance) SetIops(val PerformanceFormula) {
-	s.Iops = val
-}
-
-// SetThroughputBytesPerSecond sets the value of ThroughputBytesPerSecond.
-func (s *VolumeTypePerformance) SetThroughputBytesPerSecond(val PerformanceFormula) {
-	s.ThroughputBytesPerSecond = val
-}
-
-// Ref: #/components/schemas/VolumeTypeResource
-type VolumeTypeResource struct {
-	// The availability zone the type belongs to, where a volume of it is created; only an instance of the
-	// same zone can attach it.
-	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
-	// `on_sale` accepts new orders. `sold_out` takes no new orders for now while the type stays listed.
-	// `off_sale` means the type was withdrawn: it is hidden from listing and takes no new orders, while
-	// volumes already on it keep working and can still be resized.
-	SaleStatus  VolumeTypeResourceSaleStatus `json:"sale_status"`
-	ID          VolumeTypeId                 `json:"id"`
-	MaxSizeGib  int64                        `json:"max_size_gib"`
-	Medium      VolumeTypeResourceMedium     `json:"medium"`
-	MinSizeGib  int64                        `json:"min_size_gib"`
-	Name        string                       `json:"name"`
-	RegionID    RegionId                     `json:"region_id"`
-	SizeStepGib int64                        `json:"size_step_gib"`
-	Performance VolumeTypePerformance        `json:"performance"`
-	// The line a volume of this type is, whether bought on its own or as the boot volume or a data volume
-	// of an instance.
-	Billing BillingComponent `json:"billing"`
-}
-
-// GetAvailabilityZoneID returns the value of AvailabilityZoneID.
-func (s *VolumeTypeResource) GetAvailabilityZoneID() AvailabilityZoneId {
-	return s.AvailabilityZoneID
-}
-
-// GetSaleStatus returns the value of SaleStatus.
-func (s *VolumeTypeResource) GetSaleStatus() VolumeTypeResourceSaleStatus {
-	return s.SaleStatus
-}
-
-// GetID returns the value of ID.
-func (s *VolumeTypeResource) GetID() VolumeTypeId {
-	return s.ID
-}
-
-// GetMaxSizeGib returns the value of MaxSizeGib.
-func (s *VolumeTypeResource) GetMaxSizeGib() int64 {
-	return s.MaxSizeGib
-}
-
-// GetMedium returns the value of Medium.
-func (s *VolumeTypeResource) GetMedium() VolumeTypeResourceMedium {
-	return s.Medium
-}
-
-// GetMinSizeGib returns the value of MinSizeGib.
-func (s *VolumeTypeResource) GetMinSizeGib() int64 {
-	return s.MinSizeGib
-}
-
-// GetName returns the value of Name.
-func (s *VolumeTypeResource) GetName() string {
-	return s.Name
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VolumeTypeResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetSizeStepGib returns the value of SizeStepGib.
-func (s *VolumeTypeResource) GetSizeStepGib() int64 {
-	return s.SizeStepGib
-}
-
-// GetPerformance returns the value of Performance.
-func (s *VolumeTypeResource) GetPerformance() VolumeTypePerformance {
-	return s.Performance
-}
-
-// GetBilling returns the value of Billing.
-func (s *VolumeTypeResource) GetBilling() BillingComponent {
-	return s.Billing
-}
-
-// SetAvailabilityZoneID sets the value of AvailabilityZoneID.
-func (s *VolumeTypeResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
-	s.AvailabilityZoneID = val
-}
-
-// SetSaleStatus sets the value of SaleStatus.
-func (s *VolumeTypeResource) SetSaleStatus(val VolumeTypeResourceSaleStatus) {
-	s.SaleStatus = val
-}
-
-// SetID sets the value of ID.
-func (s *VolumeTypeResource) SetID(val VolumeTypeId) {
-	s.ID = val
-}
-
-// SetMaxSizeGib sets the value of MaxSizeGib.
-func (s *VolumeTypeResource) SetMaxSizeGib(val int64) {
-	s.MaxSizeGib = val
-}
-
-// SetMedium sets the value of Medium.
-func (s *VolumeTypeResource) SetMedium(val VolumeTypeResourceMedium) {
-	s.Medium = val
-}
-
-// SetMinSizeGib sets the value of MinSizeGib.
-func (s *VolumeTypeResource) SetMinSizeGib(val int64) {
-	s.MinSizeGib = val
-}
-
-// SetName sets the value of Name.
-func (s *VolumeTypeResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VolumeTypeResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetSizeStepGib sets the value of SizeStepGib.
-func (s *VolumeTypeResource) SetSizeStepGib(val int64) {
-	s.SizeStepGib = val
-}
-
-// SetPerformance sets the value of Performance.
-func (s *VolumeTypeResource) SetPerformance(val VolumeTypePerformance) {
-	s.Performance = val
-}
-
-// SetBilling sets the value of Billing.
-func (s *VolumeTypeResource) SetBilling(val BillingComponent) {
-	s.Billing = val
-}
-
-type VolumeTypeResourceMedium string
-
-const (
-	VolumeTypeResourceMediumSsd  VolumeTypeResourceMedium = "ssd"
-	VolumeTypeResourceMediumHdd  VolumeTypeResourceMedium = "hdd"
-	VolumeTypeResourceMediumNvme VolumeTypeResourceMedium = "nvme"
-)
-
-// AllValues returns all VolumeTypeResourceMedium values.
-func (VolumeTypeResourceMedium) AllValues() []VolumeTypeResourceMedium {
-	return []VolumeTypeResourceMedium{
-		VolumeTypeResourceMediumSsd,
-		VolumeTypeResourceMediumHdd,
-		VolumeTypeResourceMediumNvme,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeTypeResourceMedium) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeTypeResourceMediumSsd:
-		return []byte(s), nil
-	case VolumeTypeResourceMediumHdd:
-		return []byte(s), nil
-	case VolumeTypeResourceMediumNvme:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeTypeResourceMedium) UnmarshalText(data []byte) error {
-	switch VolumeTypeResourceMedium(data) {
-	case VolumeTypeResourceMediumSsd:
-		*s = VolumeTypeResourceMediumSsd
-		return nil
-	case VolumeTypeResourceMediumHdd:
-		*s = VolumeTypeResourceMediumHdd
-		return nil
-	case VolumeTypeResourceMediumNvme:
-		*s = VolumeTypeResourceMediumNvme
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// `on_sale` accepts new orders. `sold_out` takes no new orders for now while the type stays listed.
-// `off_sale` means the type was withdrawn: it is hidden from listing and takes no new orders, while
-// volumes already on it keep working and can still be resized.
-type VolumeTypeResourceSaleStatus string
-
-const (
-	VolumeTypeResourceSaleStatusOnSale  VolumeTypeResourceSaleStatus = "on_sale"
-	VolumeTypeResourceSaleStatusSoldOut VolumeTypeResourceSaleStatus = "sold_out"
-	VolumeTypeResourceSaleStatusOffSale VolumeTypeResourceSaleStatus = "off_sale"
-)
-
-// AllValues returns all VolumeTypeResourceSaleStatus values.
-func (VolumeTypeResourceSaleStatus) AllValues() []VolumeTypeResourceSaleStatus {
-	return []VolumeTypeResourceSaleStatus{
-		VolumeTypeResourceSaleStatusOnSale,
-		VolumeTypeResourceSaleStatusSoldOut,
-		VolumeTypeResourceSaleStatusOffSale,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VolumeTypeResourceSaleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case VolumeTypeResourceSaleStatusOnSale:
-		return []byte(s), nil
-	case VolumeTypeResourceSaleStatusSoldOut:
-		return []byte(s), nil
-	case VolumeTypeResourceSaleStatusOffSale:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VolumeTypeResourceSaleStatus) UnmarshalText(data []byte) error {
-	switch VolumeTypeResourceSaleStatus(data) {
-	case VolumeTypeResourceSaleStatusOnSale:
-		*s = VolumeTypeResourceSaleStatusOnSale
-		return nil
-	case VolumeTypeResourceSaleStatusSoldOut:
-		*s = VolumeTypeResourceSaleStatusSoldOut
-		return nil
-	case VolumeTypeResourceSaleStatusOffSale:
-		*s = VolumeTypeResourceSaleStatusOffSale
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
