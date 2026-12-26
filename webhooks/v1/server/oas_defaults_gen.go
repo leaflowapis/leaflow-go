@@ -3,18 +3,6 @@
 package webhooksv1server
 
 // setDefaults set default value of fields.
-func (s *CreateEndpointRequestBody) setDefaults() {
-	{
-		val := int32(20)
-		s.RateLimitRps.SetTo(val)
-	}
-	{
-		val := int32(5)
-		s.MaxConcurrency.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
 func (s *RecoverEndpointRequestBody) setDefaults() {
 	{
 		val := int32(50000)

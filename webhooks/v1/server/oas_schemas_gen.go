@@ -357,10 +357,8 @@ type CreateEndpointRequestBody struct {
 	Name        string    `json:"name"`
 	Description OptString `json:"description"`
 	// HTTPS destination URL without userinfo, fragment, or raw IP literals.
-	URL            string             `json:"url"`
-	Subscriptions  []SubscriptionRule `json:"subscriptions"`
-	RateLimitRps   OptInt32           `json:"rate_limit_rps"`
-	MaxConcurrency OptInt32           `json:"max_concurrency"`
+	URL           string             `json:"url"`
+	Subscriptions []SubscriptionRule `json:"subscriptions"`
 }
 
 // GetName returns the value of Name.
@@ -383,16 +381,6 @@ func (s *CreateEndpointRequestBody) GetSubscriptions() []SubscriptionRule {
 	return s.Subscriptions
 }
 
-// GetRateLimitRps returns the value of RateLimitRps.
-func (s *CreateEndpointRequestBody) GetRateLimitRps() OptInt32 {
-	return s.RateLimitRps
-}
-
-// GetMaxConcurrency returns the value of MaxConcurrency.
-func (s *CreateEndpointRequestBody) GetMaxConcurrency() OptInt32 {
-	return s.MaxConcurrency
-}
-
 // SetName sets the value of Name.
 func (s *CreateEndpointRequestBody) SetName(val string) {
 	s.Name = val
@@ -411,16 +399,6 @@ func (s *CreateEndpointRequestBody) SetURL(val string) {
 // SetSubscriptions sets the value of Subscriptions.
 func (s *CreateEndpointRequestBody) SetSubscriptions(val []SubscriptionRule) {
 	s.Subscriptions = val
-}
-
-// SetRateLimitRps sets the value of RateLimitRps.
-func (s *CreateEndpointRequestBody) SetRateLimitRps(val OptInt32) {
-	s.RateLimitRps = val
-}
-
-// SetMaxConcurrency sets the value of MaxConcurrency.
-func (s *CreateEndpointRequestBody) SetMaxConcurrency(val OptInt32) {
-	s.MaxConcurrency = val
 }
 
 // Pagination metadata for keyset traversal. Pass next_cursor as cursor to read the following page;
@@ -713,15 +691,16 @@ type EndpointResource struct {
 	URL                     string             `json:"url"`
 	Status                  EndpointStatus     `json:"status"`
 	Subscriptions           []SubscriptionRule `json:"subscriptions"`
-	RateLimitRps            int32              `json:"rate_limit_rps"`
-	MaxConcurrency          int32              `json:"max_concurrency"`
 	HasPreviousSecret       bool               `json:"has_previous_secret"`
 	PreviousSecretExpiresAt OptDateTime        `json:"previous_secret_expires_at"`
 	DisabledReason          OptString          `json:"disabled_reason"`
 	FirstFailingAt          OptDateTime        `json:"first_failing_at"`
-	AutoDisabledAt          OptDateTime        `json:"auto_disabled_at"`
-	CreatedAt               time.Time          `json:"created_at"`
-	UpdatedAt               time.Time          `json:"updated_at"`
+	// Estimated timestamp when a continuously failing enabled endpoint will be automatically disabled if
+	// no delivery succeeds.
+	ScheduledDisableAt OptDateTime `json:"scheduled_disable_at"`
+	AutoDisabledAt     OptDateTime `json:"auto_disabled_at"`
+	CreatedAt          time.Time   `json:"created_at"`
+	UpdatedAt          time.Time   `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -754,16 +733,6 @@ func (s *EndpointResource) GetSubscriptions() []SubscriptionRule {
 	return s.Subscriptions
 }
 
-// GetRateLimitRps returns the value of RateLimitRps.
-func (s *EndpointResource) GetRateLimitRps() int32 {
-	return s.RateLimitRps
-}
-
-// GetMaxConcurrency returns the value of MaxConcurrency.
-func (s *EndpointResource) GetMaxConcurrency() int32 {
-	return s.MaxConcurrency
-}
-
 // GetHasPreviousSecret returns the value of HasPreviousSecret.
 func (s *EndpointResource) GetHasPreviousSecret() bool {
 	return s.HasPreviousSecret
@@ -782,6 +751,11 @@ func (s *EndpointResource) GetDisabledReason() OptString {
 // GetFirstFailingAt returns the value of FirstFailingAt.
 func (s *EndpointResource) GetFirstFailingAt() OptDateTime {
 	return s.FirstFailingAt
+}
+
+// GetScheduledDisableAt returns the value of ScheduledDisableAt.
+func (s *EndpointResource) GetScheduledDisableAt() OptDateTime {
+	return s.ScheduledDisableAt
 }
 
 // GetAutoDisabledAt returns the value of AutoDisabledAt.
@@ -829,16 +803,6 @@ func (s *EndpointResource) SetSubscriptions(val []SubscriptionRule) {
 	s.Subscriptions = val
 }
 
-// SetRateLimitRps sets the value of RateLimitRps.
-func (s *EndpointResource) SetRateLimitRps(val int32) {
-	s.RateLimitRps = val
-}
-
-// SetMaxConcurrency sets the value of MaxConcurrency.
-func (s *EndpointResource) SetMaxConcurrency(val int32) {
-	s.MaxConcurrency = val
-}
-
 // SetHasPreviousSecret sets the value of HasPreviousSecret.
 func (s *EndpointResource) SetHasPreviousSecret(val bool) {
 	s.HasPreviousSecret = val
@@ -857,6 +821,11 @@ func (s *EndpointResource) SetDisabledReason(val OptString) {
 // SetFirstFailingAt sets the value of FirstFailingAt.
 func (s *EndpointResource) SetFirstFailingAt(val OptDateTime) {
 	s.FirstFailingAt = val
+}
+
+// SetScheduledDisableAt sets the value of ScheduledDisableAt.
+func (s *EndpointResource) SetScheduledDisableAt(val OptDateTime) {
+	s.ScheduledDisableAt = val
 }
 
 // SetAutoDisabledAt sets the value of AutoDisabledAt.
@@ -3267,12 +3236,10 @@ func (s *TriggerSource) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/UpdateEndpointRequestBody
 type UpdateEndpointRequestBody struct {
-	Name           OptString          `json:"name"`
-	Description    OptString          `json:"description"`
-	URL            OptString          `json:"url"`
-	Subscriptions  []SubscriptionRule `json:"subscriptions"`
-	RateLimitRps   OptInt32           `json:"rate_limit_rps"`
-	MaxConcurrency OptInt32           `json:"max_concurrency"`
+	Name          OptString          `json:"name"`
+	Description   OptString          `json:"description"`
+	URL           OptString          `json:"url"`
+	Subscriptions []SubscriptionRule `json:"subscriptions"`
 }
 
 // GetName returns the value of Name.
@@ -3295,16 +3262,6 @@ func (s *UpdateEndpointRequestBody) GetSubscriptions() []SubscriptionRule {
 	return s.Subscriptions
 }
 
-// GetRateLimitRps returns the value of RateLimitRps.
-func (s *UpdateEndpointRequestBody) GetRateLimitRps() OptInt32 {
-	return s.RateLimitRps
-}
-
-// GetMaxConcurrency returns the value of MaxConcurrency.
-func (s *UpdateEndpointRequestBody) GetMaxConcurrency() OptInt32 {
-	return s.MaxConcurrency
-}
-
 // SetName sets the value of Name.
 func (s *UpdateEndpointRequestBody) SetName(val OptString) {
 	s.Name = val
@@ -3323,14 +3280,4 @@ func (s *UpdateEndpointRequestBody) SetURL(val OptString) {
 // SetSubscriptions sets the value of Subscriptions.
 func (s *UpdateEndpointRequestBody) SetSubscriptions(val []SubscriptionRule) {
 	s.Subscriptions = val
-}
-
-// SetRateLimitRps sets the value of RateLimitRps.
-func (s *UpdateEndpointRequestBody) SetRateLimitRps(val OptInt32) {
-	s.RateLimitRps = val
-}
-
-// SetMaxConcurrency sets the value of MaxConcurrency.
-func (s *UpdateEndpointRequestBody) SetMaxConcurrency(val OptInt32) {
-	s.MaxConcurrency = val
 }

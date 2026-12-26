@@ -644,27 +644,13 @@ func (s *CreateEndpointRequestBody) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
-	{
-		if s.RateLimitRps.Set {
-			e.FieldStart("rate_limit_rps")
-			s.RateLimitRps.Encode(e)
-		}
-	}
-	{
-		if s.MaxConcurrency.Set {
-			e.FieldStart("max_concurrency")
-			s.MaxConcurrency.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfCreateEndpointRequestBody = [6]string{
+var jsonFieldsNameOfCreateEndpointRequestBody = [4]string{
 	0: "name",
 	1: "description",
 	2: "url",
 	3: "subscriptions",
-	4: "rate_limit_rps",
-	5: "max_concurrency",
 }
 
 // Decode decodes CreateEndpointRequestBody from json.
@@ -673,7 +659,6 @@ func (s *CreateEndpointRequestBody) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode CreateEndpointRequestBody to nil")
 	}
 	var requiredBitSet [1]uint8
-	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -728,26 +713,6 @@ func (s *CreateEndpointRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscriptions\"")
-			}
-		case "rate_limit_rps":
-			if err := func() error {
-				s.RateLimitRps.Reset()
-				if err := s.RateLimitRps.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"rate_limit_rps\"")
-			}
-		case "max_concurrency":
-			if err := func() error {
-				s.MaxConcurrency.Reset()
-				if err := s.MaxConcurrency.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_concurrency\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -1526,14 +1491,6 @@ func (s *EndpointResource) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		e.FieldStart("rate_limit_rps")
-		e.Int32(s.RateLimitRps)
-	}
-	{
-		e.FieldStart("max_concurrency")
-		e.Int32(s.MaxConcurrency)
-	}
-	{
 		e.FieldStart("has_previous_secret")
 		e.Bool(s.HasPreviousSecret)
 	}
@@ -1556,6 +1513,12 @@ func (s *EndpointResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ScheduledDisableAt.Set {
+			e.FieldStart("scheduled_disable_at")
+			s.ScheduledDisableAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
 		if s.AutoDisabledAt.Set {
 			e.FieldStart("auto_disabled_at")
 			s.AutoDisabledAt.Encode(e, json.EncodeDateTime)
@@ -1571,22 +1534,21 @@ func (s *EndpointResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEndpointResource = [15]string{
+var jsonFieldsNameOfEndpointResource = [14]string{
 	0:  "id",
 	1:  "name",
 	2:  "description",
 	3:  "url",
 	4:  "status",
 	5:  "subscriptions",
-	6:  "rate_limit_rps",
-	7:  "max_concurrency",
-	8:  "has_previous_secret",
-	9:  "previous_secret_expires_at",
-	10: "disabled_reason",
-	11: "first_failing_at",
-	12: "auto_disabled_at",
-	13: "created_at",
-	14: "updated_at",
+	6:  "has_previous_secret",
+	7:  "previous_secret_expires_at",
+	8:  "disabled_reason",
+	9:  "first_failing_at",
+	10: "scheduled_disable_at",
+	11: "auto_disabled_at",
+	12: "created_at",
+	13: "updated_at",
 }
 
 // Decode decodes EndpointResource from json.
@@ -1674,32 +1636,8 @@ func (s *EndpointResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscriptions\"")
 			}
-		case "rate_limit_rps":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Int32()
-				s.RateLimitRps = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"rate_limit_rps\"")
-			}
-		case "max_concurrency":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Int32()
-				s.MaxConcurrency = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_concurrency\"")
-			}
 		case "has_previous_secret":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.HasPreviousSecret = bool(v)
@@ -1740,6 +1678,16 @@ func (s *EndpointResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"first_failing_at\"")
 			}
+		case "scheduled_disable_at":
+			if err := func() error {
+				s.ScheduledDisableAt.Reset()
+				if err := s.ScheduledDisableAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scheduled_disable_at\"")
+			}
 		case "auto_disabled_at":
 			if err := func() error {
 				s.AutoDisabledAt.Reset()
@@ -1751,7 +1699,7 @@ func (s *EndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"auto_disabled_at\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -1763,7 +1711,7 @@ func (s *EndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -1784,8 +1732,8 @@ func (s *EndpointResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111111,
-		0b01100001,
+		0b01111111,
+		0b00110000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6312,27 +6260,13 @@ func (s *UpdateEndpointRequestBody) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
-	{
-		if s.RateLimitRps.Set {
-			e.FieldStart("rate_limit_rps")
-			s.RateLimitRps.Encode(e)
-		}
-	}
-	{
-		if s.MaxConcurrency.Set {
-			e.FieldStart("max_concurrency")
-			s.MaxConcurrency.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfUpdateEndpointRequestBody = [6]string{
+var jsonFieldsNameOfUpdateEndpointRequestBody = [4]string{
 	0: "name",
 	1: "description",
 	2: "url",
 	3: "subscriptions",
-	4: "rate_limit_rps",
-	5: "max_concurrency",
 }
 
 // Decode decodes UpdateEndpointRequestBody from json.
@@ -6391,26 +6325,6 @@ func (s *UpdateEndpointRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscriptions\"")
-			}
-		case "rate_limit_rps":
-			if err := func() error {
-				s.RateLimitRps.Reset()
-				if err := s.RateLimitRps.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"rate_limit_rps\"")
-			}
-		case "max_concurrency":
-			if err := func() error {
-				s.MaxConcurrency.Reset()
-				if err := s.MaxConcurrency.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_concurrency\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

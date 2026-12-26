@@ -166,8 +166,8 @@ type Handler interface {
 	TestEndpoint(ctx context.Context, params TestEndpointParams) (*TestEndpointResponseBody, error)
 	// UpdateEndpoint implements update-endpoint operation.
 	//
-	// Updates endpoint metadata, URL, subscriptions, or rate limits. At least one field must be supplied.
-	// When `subscriptions` is provided, it replaces the endpoint's full subscription set. Administratively
+	// Updates endpoint metadata, URL, or subscriptions. At least one field must be supplied. When
+	// `subscriptions` is provided, it replaces the endpoint's full subscription set. Administratively
 	// suspended endpoints cannot be updated. Requires `webhooks:endpoint.manage`.
 	//
 	// PATCH /api/v1/endpoints/{endpointId}
