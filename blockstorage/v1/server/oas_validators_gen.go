@@ -12,13 +12,13 @@ import (
 func (s AvailabilityZoneId) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
-		MinLength:     29,
+		MinLength:     31,
 		MinLengthSet:  true,
-		MaxLength:     29,
+		MaxLength:     31,
 		MaxLengthSet:  true,
 		Email:         false,
 		Hostname:      false,
-		Regex:         regexMap["^az_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"],
+		Regex:         regexMap["^zone_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"],
 		MinNumeric:    0,
 		MinNumericSet: false,
 		MaxNumeric:    0,

@@ -19,13 +19,13 @@ import (
 
 var regexMap = map[string]ogenregex.Regexp{
 	"^[0-9]{1,15}([.][0-9]{1,10})?$":                        ogenregex.MustCompile("^[0-9]{1,15}([.][0-9]{1,10})?$"),
-	"^az_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":      ogenregex.MustCompile("^az_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^region_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":  ogenregex.MustCompile("^region_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^vol_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":     ogenregex.MustCompile("^vol_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^volatt_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":  ogenregex.MustCompile("^volatt_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^volbkp_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":  ogenregex.MustCompile("^volbkp_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^volsnap_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$": ogenregex.MustCompile("^volsnap_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 	"^voltype_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$": ogenregex.MustCompile("^voltype_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
+	"^zone_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$":    ogenregex.MustCompile("^zone_[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$"),
 }
 var (
 	// Allocate option closure once.
