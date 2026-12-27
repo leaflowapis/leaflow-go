@@ -262,63 +262,6 @@ func (s *BillingQuantity) SetMetered(val OptBillingLineQuantity) {
 	s.Metered = val
 }
 
-// Billing lifecycle status of a billable block storage resource.
-//
-//   - `active`: Subscription is active and storage access is enabled.
-//   - `suspended`: Access or new attachment is restricted due to billing suspension while data remains
-//     retained.
-//   - `terminated`: Subscription has been terminated and the resource is pending or has completed
-//     reclamation.
-//
-// Ref: #/components/schemas/BillingStatus
-type BillingStatus string
-
-const (
-	BillingStatusActive     BillingStatus = "active"
-	BillingStatusSuspended  BillingStatus = "suspended"
-	BillingStatusTerminated BillingStatus = "terminated"
-)
-
-// AllValues returns all BillingStatus values.
-func (BillingStatus) AllValues() []BillingStatus {
-	return []BillingStatus{
-		BillingStatusActive,
-		BillingStatusSuspended,
-		BillingStatusTerminated,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s BillingStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case BillingStatusActive:
-		return []byte(s), nil
-	case BillingStatusSuspended:
-		return []byte(s), nil
-	case BillingStatusTerminated:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *BillingStatus) UnmarshalText(data []byte) error {
-	switch BillingStatus(data) {
-	case BillingStatusActive:
-		*s = BillingStatusActive
-		return nil
-	case BillingStatusSuspended:
-		*s = BillingStatusSuspended
-		return nil
-	case BillingStatusTerminated:
-		*s = BillingStatusTerminated
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Shared checkout choices for a product purchase. The service may set them or forward its client's
 // choices unchanged; it does not need to read them, and Billing validates them. Omitting this object
 // or mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes
@@ -1281,51 +1224,6 @@ func (o NilBillingComponent) Get() (v BillingComponent, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilBillingComponent) Or(d BillingComponent) BillingComponent {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilBillingStatus returns new NilBillingStatus with value set to v.
-func NewNilBillingStatus(v BillingStatus) NilBillingStatus {
-	return NilBillingStatus{
-		Value: v,
-	}
-}
-
-// NilBillingStatus is nullable BillingStatus.
-type NilBillingStatus struct {
-	Value BillingStatus
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilBillingStatus) SetTo(v BillingStatus) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilBillingStatus) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilBillingStatus) SetToNull() {
-	o.Null = true
-	var v BillingStatus
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilBillingStatus) Get() (v BillingStatus, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilBillingStatus) Or(d BillingStatus) BillingStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -3358,8 +3256,6 @@ type Volume struct {
 	Attachments []VolumeAttachment `json:"attachments"`
 	// Billing subscription UUID backing this volume; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Billing lifecycle status; null when unbilled.
-	BillingStatus NilBillingStatus `json:"billing_status"`
 	// Platform controller kind stewarding this volume's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -3443,11 +3339,6 @@ func (s *Volume) GetAttachments() []VolumeAttachment {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *Volume) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetBillingStatus returns the value of BillingStatus.
-func (s *Volume) GetBillingStatus() NilBillingStatus {
-	return s.BillingStatus
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -3553,11 +3444,6 @@ func (s *Volume) SetAttachments(val []VolumeAttachment) {
 // SetSubscriptionID sets the value of SubscriptionID.
 func (s *Volume) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
-}
-
-// SetBillingStatus sets the value of BillingStatus.
-func (s *Volume) SetBillingStatus(val NilBillingStatus) {
-	s.BillingStatus = val
 }
 
 // SetControllerType sets the value of ControllerType.
@@ -3920,8 +3806,6 @@ type VolumeBackup struct {
 	FailureReason NilFailureReason `json:"failure_reason"`
 	// Billing subscription UUID backing this backup; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Billing lifecycle status; null when unbilled.
-	BillingStatus NilBillingStatus `json:"billing_status"`
 	// Platform controller kind stewarding this backup's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -3985,11 +3869,6 @@ func (s *VolumeBackup) GetFailureReason() NilFailureReason {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *VolumeBackup) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetBillingStatus returns the value of BillingStatus.
-func (s *VolumeBackup) GetBillingStatus() NilBillingStatus {
-	return s.BillingStatus
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -4077,11 +3956,6 @@ func (s *VolumeBackup) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
 }
 
-// SetBillingStatus sets the value of BillingStatus.
-func (s *VolumeBackup) SetBillingStatus(val NilBillingStatus) {
-	s.BillingStatus = val
-}
-
 // SetControllerType sets the value of ControllerType.
 func (s *VolumeBackup) SetControllerType(val NilString) {
 	s.ControllerType = val
@@ -4147,6 +4021,7 @@ type VolumeBackupStatus string
 const (
 	VolumeBackupStatusPending   VolumeBackupStatus = "pending"
 	VolumeBackupStatusAvailable VolumeBackupStatus = "available"
+	VolumeBackupStatusSuspended VolumeBackupStatus = "suspended"
 	VolumeBackupStatusRestoring VolumeBackupStatus = "restoring"
 	VolumeBackupStatusDeleting  VolumeBackupStatus = "deleting"
 	VolumeBackupStatusDeleted   VolumeBackupStatus = "deleted"
@@ -4159,6 +4034,7 @@ func (VolumeBackupStatus) AllValues() []VolumeBackupStatus {
 	return []VolumeBackupStatus{
 		VolumeBackupStatusPending,
 		VolumeBackupStatusAvailable,
+		VolumeBackupStatusSuspended,
 		VolumeBackupStatusRestoring,
 		VolumeBackupStatusDeleting,
 		VolumeBackupStatusDeleted,
@@ -4173,6 +4049,8 @@ func (s VolumeBackupStatus) MarshalText() ([]byte, error) {
 	case VolumeBackupStatusPending:
 		return []byte(s), nil
 	case VolumeBackupStatusAvailable:
+		return []byte(s), nil
+	case VolumeBackupStatusSuspended:
 		return []byte(s), nil
 	case VolumeBackupStatusRestoring:
 		return []byte(s), nil
@@ -4197,6 +4075,9 @@ func (s *VolumeBackupStatus) UnmarshalText(data []byte) error {
 		return nil
 	case VolumeBackupStatusAvailable:
 		*s = VolumeBackupStatusAvailable
+		return nil
+	case VolumeBackupStatusSuspended:
+		*s = VolumeBackupStatusSuspended
 		return nil
 	case VolumeBackupStatusRestoring:
 		*s = VolumeBackupStatusRestoring
@@ -4378,8 +4259,6 @@ type VolumeSnapshot struct {
 	FailureReason NilFailureReason `json:"failure_reason"`
 	// Billing subscription UUID backing this snapshot; null when unbilled.
 	SubscriptionID NilUUID `json:"subscription_id"`
-	// Billing lifecycle status; null when unbilled.
-	BillingStatus NilBillingStatus `json:"billing_status"`
 	// Platform controller kind stewarding this snapshot's lifecycle; null when user-controlled.
 	ControllerType NilString `json:"controller_type"`
 	// Platform controller resource identifier; null when user-controlled.
@@ -4438,11 +4317,6 @@ func (s *VolumeSnapshot) GetFailureReason() NilFailureReason {
 // GetSubscriptionID returns the value of SubscriptionID.
 func (s *VolumeSnapshot) GetSubscriptionID() NilUUID {
 	return s.SubscriptionID
-}
-
-// GetBillingStatus returns the value of BillingStatus.
-func (s *VolumeSnapshot) GetBillingStatus() NilBillingStatus {
-	return s.BillingStatus
 }
 
 // GetControllerType returns the value of ControllerType.
@@ -4525,11 +4399,6 @@ func (s *VolumeSnapshot) SetSubscriptionID(val NilUUID) {
 	s.SubscriptionID = val
 }
 
-// SetBillingStatus sets the value of BillingStatus.
-func (s *VolumeSnapshot) SetBillingStatus(val NilBillingStatus) {
-	s.BillingStatus = val
-}
-
 // SetControllerType sets the value of ControllerType.
 func (s *VolumeSnapshot) SetControllerType(val NilString) {
 	s.ControllerType = val
@@ -4595,6 +4464,7 @@ type VolumeSnapshotStatus string
 const (
 	VolumeSnapshotStatusPending   VolumeSnapshotStatus = "pending"
 	VolumeSnapshotStatusAvailable VolumeSnapshotStatus = "available"
+	VolumeSnapshotStatusSuspended VolumeSnapshotStatus = "suspended"
 	VolumeSnapshotStatusRestoring VolumeSnapshotStatus = "restoring"
 	VolumeSnapshotStatusDeleting  VolumeSnapshotStatus = "deleting"
 	VolumeSnapshotStatusDeleted   VolumeSnapshotStatus = "deleted"
@@ -4607,6 +4477,7 @@ func (VolumeSnapshotStatus) AllValues() []VolumeSnapshotStatus {
 	return []VolumeSnapshotStatus{
 		VolumeSnapshotStatusPending,
 		VolumeSnapshotStatusAvailable,
+		VolumeSnapshotStatusSuspended,
 		VolumeSnapshotStatusRestoring,
 		VolumeSnapshotStatusDeleting,
 		VolumeSnapshotStatusDeleted,
@@ -4621,6 +4492,8 @@ func (s VolumeSnapshotStatus) MarshalText() ([]byte, error) {
 	case VolumeSnapshotStatusPending:
 		return []byte(s), nil
 	case VolumeSnapshotStatusAvailable:
+		return []byte(s), nil
+	case VolumeSnapshotStatusSuspended:
 		return []byte(s), nil
 	case VolumeSnapshotStatusRestoring:
 		return []byte(s), nil
@@ -4645,6 +4518,9 @@ func (s *VolumeSnapshotStatus) UnmarshalText(data []byte) error {
 		return nil
 	case VolumeSnapshotStatusAvailable:
 		*s = VolumeSnapshotStatusAvailable
+		return nil
+	case VolumeSnapshotStatusSuspended:
+		*s = VolumeSnapshotStatusSuspended
 		return nil
 	case VolumeSnapshotStatusRestoring:
 		*s = VolumeSnapshotStatusRestoring
@@ -4678,6 +4554,7 @@ const (
 	VolumeStatusPending    VolumeStatus = "pending"
 	VolumeStatusAvailable  VolumeStatus = "available"
 	VolumeStatusInUse      VolumeStatus = "in_use"
+	VolumeStatusSuspended  VolumeStatus = "suspended"
 	VolumeStatusResizing   VolumeStatus = "resizing"
 	VolumeStatusRetyping   VolumeStatus = "retyping"
 	VolumeStatusReverting  VolumeStatus = "reverting"
@@ -4697,6 +4574,7 @@ func (VolumeStatus) AllValues() []VolumeStatus {
 		VolumeStatusPending,
 		VolumeStatusAvailable,
 		VolumeStatusInUse,
+		VolumeStatusSuspended,
 		VolumeStatusResizing,
 		VolumeStatusRetyping,
 		VolumeStatusReverting,
@@ -4719,6 +4597,8 @@ func (s VolumeStatus) MarshalText() ([]byte, error) {
 	case VolumeStatusAvailable:
 		return []byte(s), nil
 	case VolumeStatusInUse:
+		return []byte(s), nil
+	case VolumeStatusSuspended:
 		return []byte(s), nil
 	case VolumeStatusResizing:
 		return []byte(s), nil
@@ -4758,6 +4638,9 @@ func (s *VolumeStatus) UnmarshalText(data []byte) error {
 		return nil
 	case VolumeStatusInUse:
 		*s = VolumeStatusInUse
+		return nil
+	case VolumeStatusSuspended:
+		*s = VolumeStatusSuspended
 		return nil
 	case VolumeStatusResizing:
 		*s = VolumeStatusResizing

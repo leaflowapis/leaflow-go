@@ -186,19 +186,6 @@ func (s *BillingQuantity) Validate() error {
 	return nil
 }
 
-func (s BillingStatus) Validate() error {
-	switch s {
-	case "active":
-		return nil
-	case "suspended":
-		return nil
-	case "terminated":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *CheckoutOptions) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -1976,24 +1963,6 @@ func (s *Volume) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.BillingStatus.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "billing_status",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ControllerType.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -2512,24 +2481,6 @@ func (s *VolumeBackup) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.BillingStatus.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "billing_status",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ControllerType.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -2700,6 +2651,8 @@ func (s VolumeBackupStatus) Validate() error {
 	case "pending":
 		return nil
 	case "available":
+		return nil
+	case "suspended":
 		return nil
 	case "restoring":
 		return nil
@@ -2978,24 +2931,6 @@ func (s *VolumeSnapshot) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.BillingStatus.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "billing_status",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ControllerType.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -3167,6 +3102,8 @@ func (s VolumeSnapshotStatus) Validate() error {
 		return nil
 	case "available":
 		return nil
+	case "suspended":
+		return nil
 	case "restoring":
 		return nil
 	case "deleting":
@@ -3189,6 +3126,8 @@ func (s VolumeStatus) Validate() error {
 	case "available":
 		return nil
 	case "in_use":
+		return nil
+	case "suspended":
 		return nil
 	case "resizing":
 		return nil
