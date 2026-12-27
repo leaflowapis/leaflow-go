@@ -199,6 +199,10 @@ func (s AddonType) Validate() error {
 	switch s {
 	case "cilium":
 		return nil
+	case "grove_cni":
+		return nil
+	case "kube_proxy":
+		return nil
 	case "coredns":
 		return nil
 	case "metrics_server":
@@ -605,13 +609,13 @@ func (s *ClusterResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.VpcID.Validate(); err != nil {
+		if err := s.NetworkID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "vpc_id",
+			Name:  "network_id",
 			Error: err,
 		})
 	}
@@ -634,6 +638,31 @@ func (s *ClusterResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "cluster_security_group_id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.PodSubnetIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "pod_subnet_ids",
 			Error: err,
 		})
 	}
@@ -1031,6 +1060,8 @@ func (s CniType) Validate() error {
 		return nil
 	case "cilium_eni":
 		return nil
+	case "grove_vpc":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -1312,13 +1343,13 @@ func (s *CreateClusterRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.VpcID.Validate(); err != nil {
+		if err := s.NetworkID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "vpc_id",
+			Name:  "network_id",
 			Error: err,
 		})
 	}
@@ -1378,6 +1409,42 @@ func (s *CreateClusterRequestBody) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "pod_cidr",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.PodSubnetIds == nil {
+			return nil // optional
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    16,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.PodSubnetIds)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.PodSubnetIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "pod_subnet_ids",
 			Error: err,
 		})
 	}
@@ -1692,15 +1759,6 @@ func (s *DrainNodeRequestBody) Validate() error {
 	return nil
 }
 
-func (s EgressMode) Validate() error {
-	switch s {
-	case "vpc_only":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s EnablementFailureReason) Validate() error {
 	switch s {
 	case "order_declined":
@@ -1990,24 +2048,6 @@ func (s *InitialNodePoolInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "security_group_ids",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.EgressMode.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "egress_mode",
 			Error: err,
 		})
 	}
@@ -2418,6 +2458,26 @@ func (s *LoadBalancerRateItem) Validate() error {
 	return nil
 }
 
+func (s NetworkId) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     0,
+		MaxLengthSet:  false,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^net_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
 func (s NodeId) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -2712,17 +2772,6 @@ func (s *NodePoolResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "allowed_node_spec_ids",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.EgressMode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "egress_mode",
 			Error: err,
 		})
 	}
@@ -4273,26 +4322,6 @@ func (s *VolumeTypeRateItem) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s VpcId) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     0,
-		MinLengthSet:  false,
-		MaxLength:     0,
-		MaxLengthSet:  false,
-		Email:         false,
-		Hostname:      false,
-		Regex:         regexMap["^vpc_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
 	}
 	return nil
 }

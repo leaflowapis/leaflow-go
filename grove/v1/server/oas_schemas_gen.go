@@ -309,6 +309,8 @@ type AddonType string
 
 const (
 	AddonTypeCilium        AddonType = "cilium"
+	AddonTypeGroveCni      AddonType = "grove_cni"
+	AddonTypeKubeProxy     AddonType = "kube_proxy"
 	AddonTypeCoredns       AddonType = "coredns"
 	AddonTypeMetricsServer AddonType = "metrics_server"
 	AddonTypeCsi           AddonType = "csi"
@@ -322,6 +324,8 @@ const (
 func (AddonType) AllValues() []AddonType {
 	return []AddonType{
 		AddonTypeCilium,
+		AddonTypeGroveCni,
+		AddonTypeKubeProxy,
 		AddonTypeCoredns,
 		AddonTypeMetricsServer,
 		AddonTypeCsi,
@@ -336,6 +340,10 @@ func (AddonType) AllValues() []AddonType {
 func (s AddonType) MarshalText() ([]byte, error) {
 	switch s {
 	case AddonTypeCilium:
+		return []byte(s), nil
+	case AddonTypeGroveCni:
+		return []byte(s), nil
+	case AddonTypeKubeProxy:
 		return []byte(s), nil
 	case AddonTypeCoredns:
 		return []byte(s), nil
@@ -361,6 +369,12 @@ func (s *AddonType) UnmarshalText(data []byte) error {
 	switch AddonType(data) {
 	case AddonTypeCilium:
 		*s = AddonTypeCilium
+		return nil
+	case AddonTypeGroveCni:
+		*s = AddonTypeGroveCni
+		return nil
+	case AddonTypeKubeProxy:
+		*s = AddonTypeKubeProxy
 		return nil
 	case AddonTypeCoredns:
 		*s = AddonTypeCoredns
@@ -903,10 +917,11 @@ type ClusterResource struct {
 	Description              string                `json:"description"`
 	KubernetesVersion        string                `json:"kubernetes_version"`
 	ControlPlaneTier         ControlPlaneTier      `json:"control_plane_tier"`
-	VpcID                    VpcId                 `json:"vpc_id"`
+	NetworkID                NetworkId             `json:"network_id"`
 	DefaultSubnetID          SubnetId              `json:"default_subnet_id"`
 	ClusterSecurityGroupID   SecurityGroupId       `json:"cluster_security_group_id"`
 	PodCidr                  string                `json:"pod_cidr"`
+	PodSubnetIds             []SubnetId            `json:"pod_subnet_ids"`
 	ServiceCidr              string                `json:"service_cidr"`
 	CniType                  CniType               `json:"cni_type"`
 	APIServerEndpoint        string                `json:"api_server_endpoint"`
@@ -959,9 +974,9 @@ func (s *ClusterResource) GetControlPlaneTier() ControlPlaneTier {
 	return s.ControlPlaneTier
 }
 
-// GetVpcID returns the value of VpcID.
-func (s *ClusterResource) GetVpcID() VpcId {
-	return s.VpcID
+// GetNetworkID returns the value of NetworkID.
+func (s *ClusterResource) GetNetworkID() NetworkId {
+	return s.NetworkID
 }
 
 // GetDefaultSubnetID returns the value of DefaultSubnetID.
@@ -977,6 +992,11 @@ func (s *ClusterResource) GetClusterSecurityGroupID() SecurityGroupId {
 // GetPodCidr returns the value of PodCidr.
 func (s *ClusterResource) GetPodCidr() string {
 	return s.PodCidr
+}
+
+// GetPodSubnetIds returns the value of PodSubnetIds.
+func (s *ClusterResource) GetPodSubnetIds() []SubnetId {
+	return s.PodSubnetIds
 }
 
 // GetServiceCidr returns the value of ServiceCidr.
@@ -1109,9 +1129,9 @@ func (s *ClusterResource) SetControlPlaneTier(val ControlPlaneTier) {
 	s.ControlPlaneTier = val
 }
 
-// SetVpcID sets the value of VpcID.
-func (s *ClusterResource) SetVpcID(val VpcId) {
-	s.VpcID = val
+// SetNetworkID sets the value of NetworkID.
+func (s *ClusterResource) SetNetworkID(val NetworkId) {
+	s.NetworkID = val
 }
 
 // SetDefaultSubnetID sets the value of DefaultSubnetID.
@@ -1127,6 +1147,11 @@ func (s *ClusterResource) SetClusterSecurityGroupID(val SecurityGroupId) {
 // SetPodCidr sets the value of PodCidr.
 func (s *ClusterResource) SetPodCidr(val string) {
 	s.PodCidr = val
+}
+
+// SetPodSubnetIds sets the value of PodSubnetIds.
+func (s *ClusterResource) SetPodSubnetIds(val []SubnetId) {
+	s.PodSubnetIds = val
 }
 
 // SetServiceCidr sets the value of ServiceCidr.
@@ -1754,6 +1779,7 @@ type CniType string
 const (
 	CniTypeCiliumOverlay CniType = "cilium_overlay"
 	CniTypeCiliumEni     CniType = "cilium_eni"
+	CniTypeGroveVpc      CniType = "grove_vpc"
 )
 
 // AllValues returns all CniType values.
@@ -1761,6 +1787,7 @@ func (CniType) AllValues() []CniType {
 	return []CniType{
 		CniTypeCiliumOverlay,
 		CniTypeCiliumEni,
+		CniTypeGroveVpc,
 	}
 }
 
@@ -1770,6 +1797,8 @@ func (s CniType) MarshalText() ([]byte, error) {
 	case CniTypeCiliumOverlay:
 		return []byte(s), nil
 	case CniTypeCiliumEni:
+		return []byte(s), nil
+	case CniTypeGroveVpc:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1784,6 +1813,9 @@ func (s *CniType) UnmarshalText(data []byte) error {
 		return nil
 	case CniTypeCiliumEni:
 		*s = CniTypeCiliumEni
+		return nil
+	case CniTypeGroveVpc:
+		*s = CniTypeGroveVpc
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1968,16 +2000,21 @@ type CreateClusterRequestBody struct {
 	Description            OptString           `json:"description"`
 	KubernetesVersion      OptString           `json:"kubernetes_version"`
 	ControlPlaneTier       OptControlPlaneTier `json:"control_plane_tier"`
-	VpcID                  VpcId               `json:"vpc_id"`
+	NetworkID              NetworkId           `json:"network_id"`
 	DefaultSubnetID        SubnetId            `json:"default_subnet_id"`
 	ClusterSecurityGroupID OptSecurityGroupId  `json:"cluster_security_group_id"`
-	PodCidr                OptString           `json:"pod_cidr"`
-	ServiceCidr            OptString           `json:"service_cidr"`
-	CniType                OptCniType          `json:"cni_type"`
-	APIServerPublicAccess  OptBool             `json:"api_server_public_access"`
-	APIServerAllowedCidrs  []string            `json:"api_server_allowed_cidrs"`
-	// Provisions a dedicated VPC Private Endpoint (Compute VirtualIP + isolated L4 pass-through proxy)
-	// inside the cluster VPC. At least one of public or private access must be enabled.
+	// Cluster Pod IPv4 CIDR for `cilium_overlay` and `cilium_eni` modes. In `grove_vpc` mode this is
+	// automatically derived from the primary `pod_subnet_ids` entry.
+	PodCidr OptString `json:"pod_cidr"`
+	// One or more Fabric Subnet IDs inside `network_id` from which real VPC Pod IPv4 addresses are
+	// allocated. Required when `cni_type` is `grove_vpc`.
+	PodSubnetIds          []SubnetId `json:"pod_subnet_ids"`
+	ServiceCidr           OptString  `json:"service_cidr"`
+	CniType               OptCniType `json:"cni_type"`
+	APIServerPublicAccess OptBool    `json:"api_server_public_access"`
+	APIServerAllowedCidrs []string   `json:"api_server_allowed_cidrs"`
+	// Provisions a dedicated private endpoint (Fabric VirtualIP + isolated L4 pass-through proxy) inside
+	// the cluster network. At least one of public or private access must be enabled.
 	APIServerPrivateAccess   OptBool                           `json:"api_server_private_access"`
 	APIServerPrivateSubnetID OptSubnetId                       `json:"api_server_private_subnet_id"`
 	Labels                   OptCreateClusterRequestBodyLabels `json:"labels"`
@@ -2009,9 +2046,9 @@ func (s *CreateClusterRequestBody) GetControlPlaneTier() OptControlPlaneTier {
 	return s.ControlPlaneTier
 }
 
-// GetVpcID returns the value of VpcID.
-func (s *CreateClusterRequestBody) GetVpcID() VpcId {
-	return s.VpcID
+// GetNetworkID returns the value of NetworkID.
+func (s *CreateClusterRequestBody) GetNetworkID() NetworkId {
+	return s.NetworkID
 }
 
 // GetDefaultSubnetID returns the value of DefaultSubnetID.
@@ -2027,6 +2064,11 @@ func (s *CreateClusterRequestBody) GetClusterSecurityGroupID() OptSecurityGroupI
 // GetPodCidr returns the value of PodCidr.
 func (s *CreateClusterRequestBody) GetPodCidr() OptString {
 	return s.PodCidr
+}
+
+// GetPodSubnetIds returns the value of PodSubnetIds.
+func (s *CreateClusterRequestBody) GetPodSubnetIds() []SubnetId {
+	return s.PodSubnetIds
 }
 
 // GetServiceCidr returns the value of ServiceCidr.
@@ -2094,9 +2136,9 @@ func (s *CreateClusterRequestBody) SetControlPlaneTier(val OptControlPlaneTier) 
 	s.ControlPlaneTier = val
 }
 
-// SetVpcID sets the value of VpcID.
-func (s *CreateClusterRequestBody) SetVpcID(val VpcId) {
-	s.VpcID = val
+// SetNetworkID sets the value of NetworkID.
+func (s *CreateClusterRequestBody) SetNetworkID(val NetworkId) {
+	s.NetworkID = val
 }
 
 // SetDefaultSubnetID sets the value of DefaultSubnetID.
@@ -2112,6 +2154,11 @@ func (s *CreateClusterRequestBody) SetClusterSecurityGroupID(val OptSecurityGrou
 // SetPodCidr sets the value of PodCidr.
 func (s *CreateClusterRequestBody) SetPodCidr(val OptString) {
 	s.PodCidr = val
+}
+
+// SetPodSubnetIds sets the value of PodSubnetIds.
+func (s *CreateClusterRequestBody) SetPodSubnetIds(val []SubnetId) {
+	s.PodSubnetIds = val
 }
 
 // SetServiceCidr sets the value of ServiceCidr.
@@ -2244,41 +2291,6 @@ func (s *DrainNodeRequestBody) SetTimeoutSeconds(val OptInt64) {
 // SetForce sets the value of Force.
 func (s *DrainNodeRequestBody) SetForce(val OptBool) {
 	s.Force = val
-}
-
-// Ref: #/components/schemas/EgressMode
-type EgressMode string
-
-const (
-	EgressModeVpcOnly EgressMode = "vpc_only"
-)
-
-// AllValues returns all EgressMode values.
-func (EgressMode) AllValues() []EgressMode {
-	return []EgressMode{
-		EgressModeVpcOnly,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EgressMode) MarshalText() ([]byte, error) {
-	switch s {
-	case EgressModeVpcOnly:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EgressMode) UnmarshalText(data []byte) error {
-	switch EgressMode(data) {
-	case EgressModeVpcOnly:
-		*s = EgressModeVpcOnly
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/EnablementFailureReason
@@ -2737,7 +2749,6 @@ type InitialNodePoolInput struct {
 	AllowedNodeSpecIds   []NodeSpecId                      `json:"allowed_node_spec_ids"`
 	SubnetID             OptSubnetId                       `json:"subnet_id"`
 	SecurityGroupIds     []SecurityGroupId                 `json:"security_group_ids"`
-	EgressMode           OptEgressMode                     `json:"egress_mode"`
 	DesiredCount         int64                             `json:"desired_count"`
 	MinCount             OptInt64                          `json:"min_count"`
 	MaxCount             OptInt64                          `json:"max_count"`
@@ -2784,11 +2795,6 @@ func (s *InitialNodePoolInput) GetSubnetID() OptSubnetId {
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
 func (s *InitialNodePoolInput) GetSecurityGroupIds() []SecurityGroupId {
 	return s.SecurityGroupIds
-}
-
-// GetEgressMode returns the value of EgressMode.
-func (s *InitialNodePoolInput) GetEgressMode() OptEgressMode {
-	return s.EgressMode
 }
 
 // GetDesiredCount returns the value of DesiredCount.
@@ -2859,11 +2865,6 @@ func (s *InitialNodePoolInput) SetSubnetID(val OptSubnetId) {
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
 func (s *InitialNodePoolInput) SetSecurityGroupIds(val []SecurityGroupId) {
 	s.SecurityGroupIds = val
-}
-
-// SetEgressMode sets the value of EgressMode.
-func (s *InitialNodePoolInput) SetEgressMode(val OptEgressMode) {
-	s.EgressMode = val
 }
 
 // SetDesiredCount sets the value of DesiredCount.
@@ -3235,6 +3236,8 @@ func (s *LoadBalancerRateItem) SetHourlyAmount(val string) {
 	s.HourlyAmount = val
 }
 
+type NetworkId string
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -3350,7 +3353,6 @@ type NodePoolResource struct {
 	BootDiskSizeGib      OptNilInt64                `json:"boot_disk_size_gib"`
 	AllowedNodeSpecIds   []NodeSpecId               `json:"allowed_node_spec_ids"`
 	KubernetesVersion    string                     `json:"kubernetes_version"`
-	EgressMode           EgressMode                 `json:"egress_mode"`
 	DesiredCount         int64                      `json:"desired_count"`
 	CurrentCount         int64                      `json:"current_count"`
 	ReadyCount           int64                      `json:"ready_count"`
@@ -3422,11 +3424,6 @@ func (s *NodePoolResource) GetAllowedNodeSpecIds() []NodeSpecId {
 // GetKubernetesVersion returns the value of KubernetesVersion.
 func (s *NodePoolResource) GetKubernetesVersion() string {
 	return s.KubernetesVersion
-}
-
-// GetEgressMode returns the value of EgressMode.
-func (s *NodePoolResource) GetEgressMode() EgressMode {
-	return s.EgressMode
 }
 
 // GetDesiredCount returns the value of DesiredCount.
@@ -3542,11 +3539,6 @@ func (s *NodePoolResource) SetAllowedNodeSpecIds(val []NodeSpecId) {
 // SetKubernetesVersion sets the value of KubernetesVersion.
 func (s *NodePoolResource) SetKubernetesVersion(val string) {
 	s.KubernetesVersion = val
-}
-
-// SetEgressMode sets the value of EgressMode.
-func (s *NodePoolResource) SetEgressMode(val EgressMode) {
-	s.EgressMode = val
 }
 
 // SetDesiredCount sets the value of DesiredCount.
@@ -3694,7 +3686,7 @@ type NodeResource struct {
 	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
 	NodeSpecID         NodeSpecId         `json:"node_spec_id"`
 	BootDiskSizeGib    OptNilInt64        `json:"boot_disk_size_gib"`
-	VpcIP              OptNilString       `json:"vpc_ip"`
+	NetworkIP          OptNilString       `json:"network_ip"`
 	// Delegated per-node Pod CIDR (e.g. 10.244.0.0/26) when cluster uses VPC-native Pod IP routing
 	// (cilium_eni).
 	PodCidr           OptNilString   `json:"pod_cidr"`
@@ -3741,9 +3733,9 @@ func (s *NodeResource) GetBootDiskSizeGib() OptNilInt64 {
 	return s.BootDiskSizeGib
 }
 
-// GetVpcIP returns the value of VpcIP.
-func (s *NodeResource) GetVpcIP() OptNilString {
-	return s.VpcIP
+// GetNetworkIP returns the value of NetworkIP.
+func (s *NodeResource) GetNetworkIP() OptNilString {
+	return s.NetworkIP
 }
 
 // GetPodCidr returns the value of PodCidr.
@@ -3816,9 +3808,9 @@ func (s *NodeResource) SetBootDiskSizeGib(val OptNilInt64) {
 	s.BootDiskSizeGib = val
 }
 
-// SetVpcIP sets the value of VpcIP.
-func (s *NodeResource) SetVpcIP(val OptNilString) {
-	s.VpcIP = val
+// SetNetworkIP sets the value of NetworkIP.
+func (s *NodeResource) SetNetworkIP(val OptNilString) {
+	s.NetworkIP = val
 }
 
 // SetPodCidr sets the value of PodCidr.
@@ -4706,52 +4698,6 @@ func (o OptDrainNodeRequestBody) Get() (v DrainNodeRequestBody, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDrainNodeRequestBody) Or(d DrainNodeRequestBody) DrainNodeRequestBody {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEgressMode returns new OptEgressMode with value set to v.
-func NewOptEgressMode(v EgressMode) OptEgressMode {
-	return OptEgressMode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEgressMode is optional EgressMode.
-type OptEgressMode struct {
-	Value EgressMode
-	Set   bool
-}
-
-// IsSet returns true if OptEgressMode was set.
-func (o OptEgressMode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEgressMode) Reset() {
-	var v EgressMode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEgressMode) SetTo(v EgressMode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEgressMode) Get() (v EgressMode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEgressMode) Or(d EgressMode) EgressMode {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -6850,8 +6796,6 @@ func (s *VolumeTypeRateItem) SetGibHourlyAmount(val string) {
 func (s *VolumeTypeRateItem) SetGibMonthlyAmount(val string) {
 	s.GibMonthlyAmount = val
 }
-
-type VpcId string
 
 // Ref: #/components/schemas/WorkloadIdentityBindingResource
 type WorkloadIdentityBindingResource struct {

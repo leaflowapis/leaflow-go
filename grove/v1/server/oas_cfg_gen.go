@@ -31,12 +31,12 @@ var regexMap = map[string]ogenregex.Regexp{
 	"^gspec_[0-7][0-9a-hjkmnp-tv-z]{25}$":   ogenregex.MustCompile("^gspec_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^gver_[0-7][0-9a-hjkmnp-tv-z]{25}$":    ogenregex.MustCompile("^gver_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^gvol_[0-7][0-9a-hjkmnp-tv-z]{25}$":    ogenregex.MustCompile("^gvol_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
+	"^net_[0-7][0-9a-hjkmnp-tv-z]{25}$":     ogenregex.MustCompile("^net_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^region_[0-7][0-9a-hjkmnp-tv-z]{25}$":  ogenregex.MustCompile("^region_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^sg_[0-7][0-9a-hjkmnp-tv-z]{25}$":      ogenregex.MustCompile("^sg_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^subnet_[0-7][0-9a-hjkmnp-tv-z]{25}$":  ogenregex.MustCompile("^subnet_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^voltype_[0-7][0-9a-hjkmnp-tv-z]{25}$": ogenregex.MustCompile("^voltype_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^voltype_[0-9a-hjkmnp-tv-z]{26}$":      ogenregex.MustCompile("^voltype_[0-9a-hjkmnp-tv-z]{26}$"),
-	"^vpc_[0-7][0-9a-hjkmnp-tv-z]{25}$":     ogenregex.MustCompile("^vpc_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 	"^zone_[0-7][0-9a-hjkmnp-tv-z]{25}$":    ogenregex.MustCompile("^zone_[0-7][0-9a-hjkmnp-tv-z]{25}$"),
 }
 var (

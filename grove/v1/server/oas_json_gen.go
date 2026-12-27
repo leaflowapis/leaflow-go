@@ -677,6 +677,10 @@ func (s *AddonType) Decode(d *jx.Decoder) error {
 	switch AddonType(v) {
 	case AddonTypeCilium:
 		*s = AddonTypeCilium
+	case AddonTypeGroveCni:
+		*s = AddonTypeGroveCni
+	case AddonTypeKubeProxy:
+		*s = AddonTypeKubeProxy
 	case AddonTypeCoredns:
 		*s = AddonTypeCoredns
 	case AddonTypeMetricsServer:
@@ -1729,8 +1733,8 @@ func (s *ClusterResource) encodeFields(e *jx.Encoder) {
 		s.ControlPlaneTier.Encode(e)
 	}
 	{
-		e.FieldStart("vpc_id")
-		s.VpcID.Encode(e)
+		e.FieldStart("network_id")
+		s.NetworkID.Encode(e)
 	}
 	{
 		e.FieldStart("default_subnet_id")
@@ -1743,6 +1747,16 @@ func (s *ClusterResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("pod_cidr")
 		e.Str(s.PodCidr)
+	}
+	{
+		if s.PodSubnetIds != nil {
+			e.FieldStart("pod_subnet_ids")
+			e.ArrStart()
+			for _, elem := range s.PodSubnetIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
 	}
 	{
 		e.FieldStart("service_cidr")
@@ -1840,37 +1854,38 @@ func (s *ClusterResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfClusterResource = [30]string{
+var jsonFieldsNameOfClusterResource = [31]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "name",
 	3:  "description",
 	4:  "kubernetes_version",
 	5:  "control_plane_tier",
-	6:  "vpc_id",
+	6:  "network_id",
 	7:  "default_subnet_id",
 	8:  "cluster_security_group_id",
 	9:  "pod_cidr",
-	10: "service_cidr",
-	11: "cni_type",
-	12: "api_server_endpoint",
-	13: "api_server_public_access",
-	14: "api_server_allowed_cidrs",
-	15: "api_server_private_access",
-	16: "api_server_private_subnet_id",
-	17: "api_server_private_ip",
-	18: "api_server_private_endpoint",
-	19: "ca_cert_pem",
-	20: "oidc_issuer_url",
-	21: "credential_generation",
-	22: "status",
-	23: "status_message",
-	24: "access_state",
-	25: "node_count",
-	26: "ready_node_count",
-	27: "labels",
-	28: "created_at",
-	29: "updated_at",
+	10: "pod_subnet_ids",
+	11: "service_cidr",
+	12: "cni_type",
+	13: "api_server_endpoint",
+	14: "api_server_public_access",
+	15: "api_server_allowed_cidrs",
+	16: "api_server_private_access",
+	17: "api_server_private_subnet_id",
+	18: "api_server_private_ip",
+	19: "api_server_private_endpoint",
+	20: "ca_cert_pem",
+	21: "oidc_issuer_url",
+	22: "credential_generation",
+	23: "status",
+	24: "status_message",
+	25: "access_state",
+	26: "node_count",
+	27: "ready_node_count",
+	28: "labels",
+	29: "created_at",
+	30: "updated_at",
 }
 
 // Decode decodes ClusterResource from json.
@@ -1948,15 +1963,15 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"control_plane_tier\"")
 			}
-		case "vpc_id":
+		case "network_id":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				if err := s.VpcID.Decode(d); err != nil {
+				if err := s.NetworkID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_id\"")
+				return errors.Wrap(err, "decode field \"network_id\"")
 			}
 		case "default_subnet_id":
 			requiredBitSet[0] |= 1 << 7
@@ -1990,8 +2005,25 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"pod_cidr\"")
 			}
+		case "pod_subnet_ids":
+			if err := func() error {
+				s.PodSubnetIds = make([]SubnetId, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SubnetId
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.PodSubnetIds = append(s.PodSubnetIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pod_subnet_ids\"")
+			}
 		case "service_cidr":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.ServiceCidr = string(v)
@@ -2003,7 +2035,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"service_cidr\"")
 			}
 		case "cni_type":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CniType.Decode(d); err != nil {
 					return err
@@ -2013,7 +2045,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"cni_type\"")
 			}
 		case "api_server_endpoint":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.APIServerEndpoint = string(v)
@@ -2025,7 +2057,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"api_server_endpoint\"")
 			}
 		case "api_server_public_access":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.APIServerPublicAccess = bool(v)
@@ -2037,7 +2069,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"api_server_public_access\"")
 			}
 		case "api_server_allowed_cidrs":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.APIServerAllowedCidrs = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -2057,7 +2089,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"api_server_allowed_cidrs\"")
 			}
 		case "api_server_private_access":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.APIServerPrivateAccess = bool(v)
@@ -2119,7 +2151,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"oidc_issuer_url\"")
 			}
 		case "credential_generation":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.CredentialGeneration = int64(v)
@@ -2131,7 +2163,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"credential_generation\"")
 			}
 		case "status":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -2141,7 +2173,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "status_message":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.StatusMessage = string(v)
@@ -2153,7 +2185,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status_message\"")
 			}
 		case "access_state":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.AccessState.Decode(d); err != nil {
 					return err
@@ -2163,7 +2195,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"access_state\"")
 			}
 		case "node_count":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.NodeCount = int64(v)
@@ -2175,7 +2207,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"node_count\"")
 			}
 		case "ready_node_count":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
 				s.ReadyNodeCount = int64(v)
@@ -2187,7 +2219,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"ready_node_count\"")
 			}
 		case "labels":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -2197,7 +2229,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "created_at":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -2209,7 +2241,7 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -2231,9 +2263,9 @@ func (s *ClusterResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [4]uint8{
 		0b11111111,
-		0b11111111,
-		0b11100000,
-		0b00111111,
+		0b11111011,
+		0b11000001,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3309,6 +3341,8 @@ func (s *CniType) Decode(d *jx.Decoder) error {
 		*s = CniTypeCiliumOverlay
 	case CniTypeCiliumEni:
 		*s = CniTypeCiliumEni
+	case CniTypeGroveVpc:
+		*s = CniTypeGroveVpc
 	default:
 		*s = CniType(v)
 	}
@@ -3755,8 +3789,8 @@ func (s *CreateClusterRequestBody) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		e.FieldStart("vpc_id")
-		s.VpcID.Encode(e)
+		e.FieldStart("network_id")
+		s.NetworkID.Encode(e)
 	}
 	{
 		e.FieldStart("default_subnet_id")
@@ -3772,6 +3806,16 @@ func (s *CreateClusterRequestBody) encodeFields(e *jx.Encoder) {
 		if s.PodCidr.Set {
 			e.FieldStart("pod_cidr")
 			s.PodCidr.Encode(e)
+		}
+	}
+	{
+		if s.PodSubnetIds != nil {
+			e.FieldStart("pod_subnet_ids")
+			e.ArrStart()
+			for _, elem := range s.PodSubnetIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -3826,24 +3870,25 @@ func (s *CreateClusterRequestBody) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateClusterRequestBody = [17]string{
+var jsonFieldsNameOfCreateClusterRequestBody = [18]string{
 	0:  "region_id",
 	1:  "name",
 	2:  "description",
 	3:  "kubernetes_version",
 	4:  "control_plane_tier",
-	5:  "vpc_id",
+	5:  "network_id",
 	6:  "default_subnet_id",
 	7:  "cluster_security_group_id",
 	8:  "pod_cidr",
-	9:  "service_cidr",
-	10: "cni_type",
-	11: "api_server_public_access",
-	12: "api_server_allowed_cidrs",
-	13: "api_server_private_access",
-	14: "api_server_private_subnet_id",
-	15: "labels",
-	16: "initial_node_pool",
+	9:  "pod_subnet_ids",
+	10: "service_cidr",
+	11: "cni_type",
+	12: "api_server_public_access",
+	13: "api_server_allowed_cidrs",
+	14: "api_server_private_access",
+	15: "api_server_private_subnet_id",
+	16: "labels",
+	17: "initial_node_pool",
 }
 
 // Decode decodes CreateClusterRequestBody from json.
@@ -3908,15 +3953,15 @@ func (s *CreateClusterRequestBody) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"control_plane_tier\"")
 			}
-		case "vpc_id":
+		case "network_id":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.VpcID.Decode(d); err != nil {
+				if err := s.NetworkID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_id\"")
+				return errors.Wrap(err, "decode field \"network_id\"")
 			}
 		case "default_subnet_id":
 			requiredBitSet[0] |= 1 << 6
@@ -3947,6 +3992,23 @@ func (s *CreateClusterRequestBody) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"pod_cidr\"")
+			}
+		case "pod_subnet_ids":
+			if err := func() error {
+				s.PodSubnetIds = make([]SubnetId, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SubnetId
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.PodSubnetIds = append(s.PodSubnetIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pod_subnet_ids\"")
 			}
 		case "service_cidr":
 			if err := func() error {
@@ -4028,7 +4090,7 @@ func (s *CreateClusterRequestBody) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "initial_node_pool":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.InitialNodePool.Decode(d); err != nil {
 					return err
@@ -4049,7 +4111,7 @@ func (s *CreateClusterRequestBody) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b01100011,
 		0b00000000,
-		0b00000001,
+		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -4375,44 +4437,6 @@ func (s *DrainNodeRequestBody) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DrainNodeRequestBody) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EgressMode as json.
-func (s EgressMode) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes EgressMode from json.
-func (s *EgressMode) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EgressMode to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch EgressMode(v) {
-	case EgressModeVpcOnly:
-		*s = EgressModeVpcOnly
-	default:
-		*s = EgressMode(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EgressMode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EgressMode) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -5323,12 +5347,6 @@ func (s *InitialNodePoolInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.EgressMode.Set {
-			e.FieldStart("egress_mode")
-			s.EgressMode.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("desired_count")
 		e.Int64(s.DesiredCount)
 	}
@@ -5368,7 +5386,7 @@ func (s *InitialNodePoolInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfInitialNodePoolInput = [15]string{
+var jsonFieldsNameOfInitialNodePoolInput = [14]string{
 	0:  "name",
 	1:  "provisioning_mode",
 	2:  "node_spec_id",
@@ -5377,13 +5395,12 @@ var jsonFieldsNameOfInitialNodePoolInput = [15]string{
 	5:  "allowed_node_spec_ids",
 	6:  "subnet_id",
 	7:  "security_group_ids",
-	8:  "egress_mode",
-	9:  "desired_count",
-	10: "min_count",
-	11: "max_count",
-	12: "auto_repair",
-	13: "node_labels",
-	14: "node_taints",
+	8:  "desired_count",
+	9:  "min_count",
+	10: "max_count",
+	11: "auto_repair",
+	12: "node_labels",
+	13: "node_taints",
 }
 
 // Decode decodes InitialNodePoolInput from json.
@@ -5492,18 +5509,8 @@ func (s *InitialNodePoolInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"security_group_ids\"")
 			}
-		case "egress_mode":
-			if err := func() error {
-				s.EgressMode.Reset()
-				if err := s.EgressMode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_mode\"")
-			}
 		case "desired_count":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int64()
 				s.DesiredCount = int64(v)
@@ -5582,7 +5589,7 @@ func (s *InitialNodePoolInput) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b00000101,
-		0b00000010,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6475,6 +6482,46 @@ func (s *LoadBalancerRateItem) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes NetworkId as json.
+func (s NetworkId) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes NetworkId from json.
+func (s *NetworkId) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode NetworkId to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = NetworkId(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NetworkId) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NetworkId) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes string as json.
 func (o NilString) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -6915,10 +6962,6 @@ func (s *NodePoolResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.KubernetesVersion)
 	}
 	{
-		e.FieldStart("egress_mode")
-		s.EgressMode.Encode(e)
-	}
-	{
 		e.FieldStart("desired_count")
 		e.Int64(s.DesiredCount)
 	}
@@ -6968,7 +7011,7 @@ func (s *NodePoolResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfNodePoolResource = [24]string{
+var jsonFieldsNameOfNodePoolResource = [23]string{
 	0:  "id",
 	1:  "cluster_id",
 	2:  "name",
@@ -6981,18 +7024,17 @@ var jsonFieldsNameOfNodePoolResource = [24]string{
 	9:  "boot_disk_size_gib",
 	10: "allowed_node_spec_ids",
 	11: "kubernetes_version",
-	12: "egress_mode",
-	13: "desired_count",
-	14: "current_count",
-	15: "ready_count",
-	16: "min_count",
-	17: "max_count",
-	18: "auto_repair",
-	19: "node_labels",
-	20: "node_taints",
-	21: "status",
-	22: "created_at",
-	23: "updated_at",
+	12: "desired_count",
+	13: "current_count",
+	14: "ready_count",
+	15: "min_count",
+	16: "max_count",
+	17: "auto_repair",
+	18: "node_labels",
+	19: "node_taints",
+	20: "status",
+	21: "created_at",
+	22: "updated_at",
 }
 
 // Decode decodes NodePoolResource from json.
@@ -7143,18 +7185,8 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kubernetes_version\"")
 			}
-		case "egress_mode":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.EgressMode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"egress_mode\"")
-			}
 		case "desired_count":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int64()
 				s.DesiredCount = int64(v)
@@ -7166,7 +7198,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"desired_count\"")
 			}
 		case "current_count":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int64()
 				s.CurrentCount = int64(v)
@@ -7178,7 +7210,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"current_count\"")
 			}
 		case "ready_count":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int64()
 				s.ReadyCount = int64(v)
@@ -7190,7 +7222,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"ready_count\"")
 			}
 		case "min_count":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int64()
 				s.MinCount = int64(v)
@@ -7202,7 +7234,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"min_count\"")
 			}
 		case "max_count":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int64()
 				s.MaxCount = int64(v)
@@ -7214,7 +7246,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"max_count\"")
 			}
 		case "auto_repair":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.AutoRepair = bool(v)
@@ -7226,7 +7258,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"auto_repair\"")
 			}
 		case "node_labels":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.NodeLabels.Decode(d); err != nil {
 					return err
@@ -7236,7 +7268,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"node_labels\"")
 			}
 		case "node_taints":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				s.NodeTaints = make([]NodeTaint, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -7254,7 +7286,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"node_taints\"")
 			}
 		case "status":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -7264,7 +7296,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -7276,7 +7308,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -7299,7 +7331,7 @@ func (s *NodePoolResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111000,
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -7489,9 +7521,9 @@ func (s *NodeResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcIP.Set {
-			e.FieldStart("vpc_ip")
-			s.VpcIP.Encode(e)
+		if s.NetworkIP.Set {
+			e.FieldStart("network_ip")
+			s.NetworkIP.Encode(e)
 		}
 	}
 	{
@@ -7536,7 +7568,7 @@ var jsonFieldsNameOfNodeResource = [15]string{
 	4:  "availability_zone_id",
 	5:  "node_spec_id",
 	6:  "boot_disk_size_gib",
-	7:  "vpc_ip",
+	7:  "network_ip",
 	8:  "pod_cidr",
 	9:  "kubernetes_version",
 	10: "status",
@@ -7627,15 +7659,15 @@ func (s *NodeResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"boot_disk_size_gib\"")
 			}
-		case "vpc_ip":
+		case "network_ip":
 			if err := func() error {
-				s.VpcIP.Reset()
-				if err := s.VpcIP.Decode(d); err != nil {
+				s.NetworkIP.Reset()
+				if err := s.NetworkIP.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_ip\"")
+				return errors.Wrap(err, "decode field \"network_ip\"")
 			}
 		case "pod_cidr":
 			if err := func() error {
@@ -8966,39 +8998,6 @@ func (s OptDrainNodeRequestBody) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptDrainNodeRequestBody) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EgressMode as json.
-func (o OptEgressMode) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes EgressMode from json.
-func (o *OptEgressMode) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptEgressMode to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptEgressMode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptEgressMode) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -12218,46 +12217,6 @@ func (s *VolumeTypeRateItem) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *VolumeTypeRateItem) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes VpcId as json.
-func (s VpcId) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes VpcId from json.
-func (s *VpcId) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode VpcId to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = VpcId(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s VpcId) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *VpcId) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
