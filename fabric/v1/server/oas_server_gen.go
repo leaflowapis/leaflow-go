@@ -316,10 +316,10 @@ type Handler interface {
 	// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
 	//
 	// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-	// (`controller_type != null`), or with 409 while another operation runs.
+	// (`controller_type != null`).
 	//
 	// DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
-	DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (*PrivateLinkEndpoint, error)
+	DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) error
 	// DeleteRoute implements delete-route operation.
 	//
 	// Deletes a tenant static route. Routes are immutable; replace one by creating the new route and

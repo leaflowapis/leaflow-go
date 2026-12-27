@@ -337,10 +337,10 @@ type Invoker interface {
 	// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
 	//
 	// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-	// (`controller_type != null`), or with 409 while another operation runs.
+	// (`controller_type != null`).
 	//
 	// DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
-	DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (*PrivateLinkEndpoint, error)
+	DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) error
 	// DeleteRoute invokes delete-route operation.
 	//
 	// Deletes a tenant static route. Routes are immutable; replace one by creating the new route and
@@ -6043,15 +6043,15 @@ func (c *Client) sendDeletePortAddress(ctx context.Context, params DeletePortAdd
 // Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
 //
 // Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-// (`controller_type != null`), or with 409 while another operation runs.
+// (`controller_type != null`).
 //
 // DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
-func (c *Client) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (*PrivateLinkEndpoint, error) {
-	res, err := c.sendDeletePrivateLinkEndpoint(ctx, params)
-	return res, err
+func (c *Client) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) error {
+	_, err := c.sendDeletePrivateLinkEndpoint(ctx, params)
+	return err
 }
 
-func (c *Client) sendDeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (res *PrivateLinkEndpoint, err error) {
+func (c *Client) sendDeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (res *DeletePrivateLinkEndpointNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("delete-private-link-endpoint"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),

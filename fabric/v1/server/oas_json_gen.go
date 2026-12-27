@@ -17573,10 +17573,6 @@ func (s *PrivateLinkEndpoint) encodeFields(e *jx.Encoder) {
 		s.Status.Encode(e)
 	}
 	{
-		e.FieldStart("latest_operation")
-		s.LatestOperation.Encode(e)
-	}
-	{
 		e.FieldStart("labels")
 		s.Labels.Encode(e)
 	}
@@ -17590,7 +17586,7 @@ func (s *PrivateLinkEndpoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPrivateLinkEndpoint = [16]string{
+var jsonFieldsNameOfPrivateLinkEndpoint = [15]string{
 	0:  "id",
 	1:  "region_id",
 	2:  "network_id",
@@ -17603,10 +17599,9 @@ var jsonFieldsNameOfPrivateLinkEndpoint = [16]string{
 	9:  "controller_type",
 	10: "controller_id",
 	11: "status",
-	12: "latest_operation",
-	13: "labels",
-	14: "created_at",
-	15: "updated_at",
+	12: "labels",
+	13: "created_at",
+	14: "updated_at",
 }
 
 // Decode decodes PrivateLinkEndpoint from json.
@@ -17750,18 +17745,8 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
-		case "latest_operation":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.LatestOperation.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"latest_operation\"")
-			}
 		case "labels":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Labels.Decode(d); err != nil {
 					return err
@@ -17771,7 +17756,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"labels\"")
 			}
 		case "created_at":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -17783,7 +17768,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -17805,7 +17790,7 @@ func (s *PrivateLinkEndpoint) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -18213,14 +18198,8 @@ func (s *PrivateLinkEndpointStatus) Decode(d *jx.Decoder) error {
 	switch PrivateLinkEndpointStatus(v) {
 	case PrivateLinkEndpointStatusPending:
 		*s = PrivateLinkEndpointStatusPending
-	case PrivateLinkEndpointStatusCreating:
-		*s = PrivateLinkEndpointStatusCreating
 	case PrivateLinkEndpointStatusAvailable:
 		*s = PrivateLinkEndpointStatusAvailable
-	case PrivateLinkEndpointStatusUpdating:
-		*s = PrivateLinkEndpointStatusUpdating
-	case PrivateLinkEndpointStatusDeleting:
-		*s = PrivateLinkEndpointStatusDeleting
 	case PrivateLinkEndpointStatusError:
 		*s = PrivateLinkEndpointStatusError
 	case PrivateLinkEndpointStatusDeleted:

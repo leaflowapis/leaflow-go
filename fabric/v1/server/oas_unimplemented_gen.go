@@ -429,11 +429,11 @@ func (UnimplementedHandler) DeletePortAddress(ctx context.Context, params Delete
 // Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
 //
 // Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-// (`controller_type != null`), or with 409 while another operation runs.
+// (`controller_type != null`).
 //
 // DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
-func (UnimplementedHandler) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) error {
+	return ht.ErrNotImplemented
 }
 
 // DeleteRoute implements delete-route operation.

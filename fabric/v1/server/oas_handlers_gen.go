@@ -7582,7 +7582,7 @@ func (s *Server) handleDeletePortAddressRequest(args [2]string, argsEscaped bool
 // Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
 //
 // Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-// (`controller_type != null`), or with 409 while another operation runs.
+// (`controller_type != null`).
 //
 // DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
 func (s *Server) handleDeletePrivateLinkEndpointRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7715,7 +7715,7 @@ func (s *Server) handleDeletePrivateLinkEndpointRequest(args [1]string, argsEsca
 
 	var rawBody []byte
 
-	var response *PrivateLinkEndpoint
+	var response *DeletePrivateLinkEndpointNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7736,7 +7736,7 @@ func (s *Server) handleDeletePrivateLinkEndpointRequest(args [1]string, argsEsca
 		type (
 			Request  = struct{}
 			Params   = DeletePrivateLinkEndpointParams
-			Response = *PrivateLinkEndpoint
+			Response = *DeletePrivateLinkEndpointNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7747,12 +7747,12 @@ func (s *Server) handleDeletePrivateLinkEndpointRequest(args [1]string, argsEsca
 			mreq,
 			unpackDeletePrivateLinkEndpointParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.DeletePrivateLinkEndpoint(ctx, params)
+				err = s.h.DeletePrivateLinkEndpoint(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.DeletePrivateLinkEndpoint(ctx, params)
+		err = s.h.DeletePrivateLinkEndpoint(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {

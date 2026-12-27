@@ -2538,6 +2538,9 @@ func (s *DeleteNatGatewayResponseBody) SetCancellationID(val NilUUID) {
 	s.CancellationID = val
 }
 
+// DeletePrivateLinkEndpointNoContent is response for DeletePrivateLinkEndpoint operation.
+type DeletePrivateLinkEndpointNoContent struct{}
+
 // DeleteRouteNoContent is response for DeleteRoute operation.
 type DeleteRouteNoContent struct{}
 
@@ -10069,11 +10072,9 @@ type PrivateLinkEndpoint struct {
 	// Platform controller resource identifier; null when user-controlled.
 	ControllerID NilString                 `json:"controller_id"`
 	Status       PrivateLinkEndpointStatus `json:"status"`
-	// Most recent operation started on this endpoint; null when none has been recorded.
-	LatestOperation NilLatestOperation `json:"latest_operation"`
-	Labels          Labels             `json:"labels"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
+	Labels       Labels                    `json:"labels"`
+	CreatedAt    time.Time                 `json:"created_at"`
+	UpdatedAt    time.Time                 `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -10134,11 +10135,6 @@ func (s *PrivateLinkEndpoint) GetControllerID() NilString {
 // GetStatus returns the value of Status.
 func (s *PrivateLinkEndpoint) GetStatus() PrivateLinkEndpointStatus {
 	return s.Status
-}
-
-// GetLatestOperation returns the value of LatestOperation.
-func (s *PrivateLinkEndpoint) GetLatestOperation() NilLatestOperation {
-	return s.LatestOperation
 }
 
 // GetLabels returns the value of Labels.
@@ -10214,11 +10210,6 @@ func (s *PrivateLinkEndpoint) SetControllerID(val NilString) {
 // SetStatus sets the value of Status.
 func (s *PrivateLinkEndpoint) SetStatus(val PrivateLinkEndpointStatus) {
 	s.Status = val
-}
-
-// SetLatestOperation sets the value of LatestOperation.
-func (s *PrivateLinkEndpoint) SetLatestOperation(val NilLatestOperation) {
-	s.LatestOperation = val
 }
 
 // SetLabels sets the value of Labels.
@@ -10315,17 +10306,14 @@ func (s *PrivateLinkEndpointListener) SetPort(val int32) {
 
 type PrivateLinkEndpointListenerId string
 
-// `pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while
-// an operation runs. `error` means provisioning failed; delete it and create another.
+// `pending` while initializing, `available` when ready to accept traffic, `error` if provisioning
+// failed (delete it and create another), and `deleted` once removed.
 // Ref: #/components/schemas/PrivateLinkEndpointStatus
 type PrivateLinkEndpointStatus string
 
 const (
 	PrivateLinkEndpointStatusPending   PrivateLinkEndpointStatus = "pending"
-	PrivateLinkEndpointStatusCreating  PrivateLinkEndpointStatus = "creating"
 	PrivateLinkEndpointStatusAvailable PrivateLinkEndpointStatus = "available"
-	PrivateLinkEndpointStatusUpdating  PrivateLinkEndpointStatus = "updating"
-	PrivateLinkEndpointStatusDeleting  PrivateLinkEndpointStatus = "deleting"
 	PrivateLinkEndpointStatusError     PrivateLinkEndpointStatus = "error"
 	PrivateLinkEndpointStatusDeleted   PrivateLinkEndpointStatus = "deleted"
 )
@@ -10334,10 +10322,7 @@ const (
 func (PrivateLinkEndpointStatus) AllValues() []PrivateLinkEndpointStatus {
 	return []PrivateLinkEndpointStatus{
 		PrivateLinkEndpointStatusPending,
-		PrivateLinkEndpointStatusCreating,
 		PrivateLinkEndpointStatusAvailable,
-		PrivateLinkEndpointStatusUpdating,
-		PrivateLinkEndpointStatusDeleting,
 		PrivateLinkEndpointStatusError,
 		PrivateLinkEndpointStatusDeleted,
 	}
@@ -10348,13 +10333,7 @@ func (s PrivateLinkEndpointStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case PrivateLinkEndpointStatusPending:
 		return []byte(s), nil
-	case PrivateLinkEndpointStatusCreating:
-		return []byte(s), nil
 	case PrivateLinkEndpointStatusAvailable:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusUpdating:
-		return []byte(s), nil
-	case PrivateLinkEndpointStatusDeleting:
 		return []byte(s), nil
 	case PrivateLinkEndpointStatusError:
 		return []byte(s), nil
@@ -10371,17 +10350,8 @@ func (s *PrivateLinkEndpointStatus) UnmarshalText(data []byte) error {
 	case PrivateLinkEndpointStatusPending:
 		*s = PrivateLinkEndpointStatusPending
 		return nil
-	case PrivateLinkEndpointStatusCreating:
-		*s = PrivateLinkEndpointStatusCreating
-		return nil
 	case PrivateLinkEndpointStatusAvailable:
 		*s = PrivateLinkEndpointStatusAvailable
-		return nil
-	case PrivateLinkEndpointStatusUpdating:
-		*s = PrivateLinkEndpointStatusUpdating
-		return nil
-	case PrivateLinkEndpointStatusDeleting:
-		*s = PrivateLinkEndpointStatusDeleting
 		return nil
 	case PrivateLinkEndpointStatusError:
 		*s = PrivateLinkEndpointStatusError

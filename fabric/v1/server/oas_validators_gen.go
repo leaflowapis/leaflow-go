@@ -7780,24 +7780,6 @@ func (s *PrivateLinkEndpoint) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.LatestOperation.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "latest_operation",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Labels.Validate(); err != nil {
 			return err
 		}
@@ -7964,13 +7946,7 @@ func (s PrivateLinkEndpointStatus) Validate() error {
 	switch s {
 	case "pending":
 		return nil
-	case "creating":
-		return nil
 	case "available":
-		return nil
-	case "updating":
-		return nil
-	case "deleting":
 		return nil
 	case "error":
 		return nil
