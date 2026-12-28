@@ -119,6 +119,234 @@ func (s *A2ASkillAdditional) init() A2ASkillAdditional {
 	return m
 }
 
+// Ref: #/components/schemas/AccessLogEntry
+type AccessLogEntry struct {
+	ID              OptUUID     `json:"id"`
+	RouteID         OptNilUUID  `json:"route_id"`
+	RegionCode      OptString   `json:"region_code"`
+	RequestID       OptString   `json:"request_id"`
+	Hostname        OptString   `json:"hostname"`
+	Method          OptString   `json:"method"`
+	Path            OptString   `json:"path"`
+	StatusCode      OptInt      `json:"status_code"`
+	LatencyMs       OptInt      `json:"latency_ms"`
+	UpstreamMs      OptInt      `json:"upstream_ms"`
+	BytesIn         OptInt      `json:"bytes_in"`
+	BytesOut        OptInt      `json:"bytes_out"`
+	ClientIP        OptString   `json:"client_ip"`
+	UserAgent       OptString   `json:"user_agent"`
+	CreatedAt       OptDateTime `json:"created_at"`
+	AdditionalProps AccessLogEntryAdditional
+}
+
+// GetID returns the value of ID.
+func (s *AccessLogEntry) GetID() OptUUID {
+	return s.ID
+}
+
+// GetRouteID returns the value of RouteID.
+func (s *AccessLogEntry) GetRouteID() OptNilUUID {
+	return s.RouteID
+}
+
+// GetRegionCode returns the value of RegionCode.
+func (s *AccessLogEntry) GetRegionCode() OptString {
+	return s.RegionCode
+}
+
+// GetRequestID returns the value of RequestID.
+func (s *AccessLogEntry) GetRequestID() OptString {
+	return s.RequestID
+}
+
+// GetHostname returns the value of Hostname.
+func (s *AccessLogEntry) GetHostname() OptString {
+	return s.Hostname
+}
+
+// GetMethod returns the value of Method.
+func (s *AccessLogEntry) GetMethod() OptString {
+	return s.Method
+}
+
+// GetPath returns the value of Path.
+func (s *AccessLogEntry) GetPath() OptString {
+	return s.Path
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *AccessLogEntry) GetStatusCode() OptInt {
+	return s.StatusCode
+}
+
+// GetLatencyMs returns the value of LatencyMs.
+func (s *AccessLogEntry) GetLatencyMs() OptInt {
+	return s.LatencyMs
+}
+
+// GetUpstreamMs returns the value of UpstreamMs.
+func (s *AccessLogEntry) GetUpstreamMs() OptInt {
+	return s.UpstreamMs
+}
+
+// GetBytesIn returns the value of BytesIn.
+func (s *AccessLogEntry) GetBytesIn() OptInt {
+	return s.BytesIn
+}
+
+// GetBytesOut returns the value of BytesOut.
+func (s *AccessLogEntry) GetBytesOut() OptInt {
+	return s.BytesOut
+}
+
+// GetClientIP returns the value of ClientIP.
+func (s *AccessLogEntry) GetClientIP() OptString {
+	return s.ClientIP
+}
+
+// GetUserAgent returns the value of UserAgent.
+func (s *AccessLogEntry) GetUserAgent() OptString {
+	return s.UserAgent
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AccessLogEntry) GetCreatedAt() OptDateTime {
+	return s.CreatedAt
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *AccessLogEntry) GetAdditionalProps() AccessLogEntryAdditional {
+	return s.AdditionalProps
+}
+
+// SetID sets the value of ID.
+func (s *AccessLogEntry) SetID(val OptUUID) {
+	s.ID = val
+}
+
+// SetRouteID sets the value of RouteID.
+func (s *AccessLogEntry) SetRouteID(val OptNilUUID) {
+	s.RouteID = val
+}
+
+// SetRegionCode sets the value of RegionCode.
+func (s *AccessLogEntry) SetRegionCode(val OptString) {
+	s.RegionCode = val
+}
+
+// SetRequestID sets the value of RequestID.
+func (s *AccessLogEntry) SetRequestID(val OptString) {
+	s.RequestID = val
+}
+
+// SetHostname sets the value of Hostname.
+func (s *AccessLogEntry) SetHostname(val OptString) {
+	s.Hostname = val
+}
+
+// SetMethod sets the value of Method.
+func (s *AccessLogEntry) SetMethod(val OptString) {
+	s.Method = val
+}
+
+// SetPath sets the value of Path.
+func (s *AccessLogEntry) SetPath(val OptString) {
+	s.Path = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *AccessLogEntry) SetStatusCode(val OptInt) {
+	s.StatusCode = val
+}
+
+// SetLatencyMs sets the value of LatencyMs.
+func (s *AccessLogEntry) SetLatencyMs(val OptInt) {
+	s.LatencyMs = val
+}
+
+// SetUpstreamMs sets the value of UpstreamMs.
+func (s *AccessLogEntry) SetUpstreamMs(val OptInt) {
+	s.UpstreamMs = val
+}
+
+// SetBytesIn sets the value of BytesIn.
+func (s *AccessLogEntry) SetBytesIn(val OptInt) {
+	s.BytesIn = val
+}
+
+// SetBytesOut sets the value of BytesOut.
+func (s *AccessLogEntry) SetBytesOut(val OptInt) {
+	s.BytesOut = val
+}
+
+// SetClientIP sets the value of ClientIP.
+func (s *AccessLogEntry) SetClientIP(val OptString) {
+	s.ClientIP = val
+}
+
+// SetUserAgent sets the value of UserAgent.
+func (s *AccessLogEntry) SetUserAgent(val OptString) {
+	s.UserAgent = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AccessLogEntry) SetCreatedAt(val OptDateTime) {
+	s.CreatedAt = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *AccessLogEntry) SetAdditionalProps(val AccessLogEntryAdditional) {
+	s.AdditionalProps = val
+}
+
+type AccessLogEntryAdditional map[string]jx.Raw
+
+func (s *AccessLogEntryAdditional) init() AccessLogEntryAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/AccessLogListResponse
+type AccessLogListResponse struct {
+	AccessLogs      []AccessLogEntry `json:"access_logs"`
+	AdditionalProps AccessLogListResponseAdditional
+}
+
+// GetAccessLogs returns the value of AccessLogs.
+func (s *AccessLogListResponse) GetAccessLogs() []AccessLogEntry {
+	return s.AccessLogs
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *AccessLogListResponse) GetAdditionalProps() AccessLogListResponseAdditional {
+	return s.AdditionalProps
+}
+
+// SetAccessLogs sets the value of AccessLogs.
+func (s *AccessLogListResponse) SetAccessLogs(val []AccessLogEntry) {
+	s.AccessLogs = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *AccessLogListResponse) SetAdditionalProps(val AccessLogListResponseAdditional) {
+	s.AdditionalProps = val
+}
+
+type AccessLogListResponseAdditional map[string]jx.Raw
+
+func (s *AccessLogListResponseAdditional) init() AccessLogListResponseAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
 // Ref: #/components/schemas/AddDatabaseNodeRequest
 type AddDatabaseNodeRequest struct {
 	Role            OptAddDatabaseNodeRequestRole `json:"role"`
@@ -244,8 +472,8 @@ type Agent struct {
 	DataVolumeID             OptNilUUID            `json:"data_volume_id"`
 	ExtraMounts              []VolumeMount         `json:"extra_mounts"`
 	NetworkMode              AgentNetworkMode      `json:"network_mode"`
-	VpcSubnetID              OptNilUUID            `json:"vpc_subnet_id"`
-	ElasticIPID              OptNilUUID            `json:"elastic_ip_id"`
+	SubnetID                 OptNilUUID            `json:"subnet_id"`
+	FloatingIPID             OptNilUUID            `json:"floating_ip_id"`
 	SecurityGroupIds         []string              `json:"security_group_ids"`
 	DefaultDomain            OptString             `json:"default_domain"`
 	AgentURL                 OptString             `json:"agent_url"`
@@ -420,14 +648,14 @@ func (s *Agent) GetNetworkMode() AgentNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *Agent) GetVpcSubnetID() OptNilUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *Agent) GetSubnetID() OptNilUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *Agent) GetElasticIPID() OptNilUUID {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *Agent) GetFloatingIPID() OptNilUUID {
+	return s.FloatingIPID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -690,14 +918,14 @@ func (s *Agent) SetNetworkMode(val AgentNetworkMode) {
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *Agent) SetVpcSubnetID(val OptNilUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *Agent) SetSubnetID(val OptNilUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *Agent) SetElasticIPID(val OptNilUUID) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *Agent) SetFloatingIPID(val OptNilUUID) {
+	s.FloatingIPID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -1112,24 +1340,24 @@ func (s *AgentListAdditional) init() AgentListAdditional {
 type AgentNetworkMode string
 
 const (
-	AgentNetworkModeManaged AgentNetworkMode = "managed"
-	AgentNetworkModeVpc     AgentNetworkMode = "vpc"
+	AgentNetworkModeShared  AgentNetworkMode = "shared"
+	AgentNetworkModePrivate AgentNetworkMode = "private"
 )
 
 // AllValues returns all AgentNetworkMode values.
 func (AgentNetworkMode) AllValues() []AgentNetworkMode {
 	return []AgentNetworkMode{
-		AgentNetworkModeManaged,
-		AgentNetworkModeVpc,
+		AgentNetworkModeShared,
+		AgentNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s AgentNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case AgentNetworkModeManaged:
+	case AgentNetworkModeShared:
 		return []byte(s), nil
-	case AgentNetworkModeVpc:
+	case AgentNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1139,11 +1367,11 @@ func (s AgentNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AgentNetworkMode) UnmarshalText(data []byte) error {
 	switch AgentNetworkMode(data) {
-	case AgentNetworkModeManaged:
-		*s = AgentNetworkModeManaged
+	case AgentNetworkModeShared:
+		*s = AgentNetworkModeShared
 		return nil
-	case AgentNetworkModeVpc:
-		*s = AgentNetworkModeVpc
+	case AgentNetworkModePrivate:
+		*s = AgentNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1617,8 +1845,8 @@ type Application struct {
 	CreatedBy               OptString              `json:"created_by"`
 	DefaultDomain           OptString              `json:"default_domain"`
 	NetworkMode             ApplicationNetworkMode `json:"network_mode"`
-	VpcSubnetID             OptNilUUID             `json:"vpc_subnet_id"`
-	ElasticIPID             OptNilUUID             `json:"elastic_ip_id"`
+	SubnetID                OptNilUUID             `json:"subnet_id"`
+	FloatingIPID            OptNilUUID             `json:"floating_ip_id"`
 	PublicIP                OptString              `json:"public_ip"`
 	RuntimeUpgradeAvailable OptBool                `json:"runtime_upgrade_available"`
 	SecurityGroupIds        []string               `json:"security_group_ids"`
@@ -1711,14 +1939,14 @@ func (s *Application) GetNetworkMode() ApplicationNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *Application) GetVpcSubnetID() OptNilUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *Application) GetSubnetID() OptNilUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *Application) GetElasticIPID() OptNilUUID {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *Application) GetFloatingIPID() OptNilUUID {
+	return s.FloatingIPID
 }
 
 // GetPublicIP returns the value of PublicIP.
@@ -1946,14 +2174,14 @@ func (s *Application) SetNetworkMode(val ApplicationNetworkMode) {
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *Application) SetVpcSubnetID(val OptNilUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *Application) SetSubnetID(val OptNilUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *Application) SetElasticIPID(val OptNilUUID) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *Application) SetFloatingIPID(val OptNilUUID) {
+	s.FloatingIPID = val
 }
 
 // SetPublicIP sets the value of PublicIP.
@@ -2442,24 +2670,24 @@ func (s *ApplicationLogsResponseAdditional) init() ApplicationLogsResponseAdditi
 type ApplicationNetworkMode string
 
 const (
-	ApplicationNetworkModeManaged ApplicationNetworkMode = "managed"
-	ApplicationNetworkModeVpc     ApplicationNetworkMode = "vpc"
+	ApplicationNetworkModeShared  ApplicationNetworkMode = "shared"
+	ApplicationNetworkModePrivate ApplicationNetworkMode = "private"
 )
 
 // AllValues returns all ApplicationNetworkMode values.
 func (ApplicationNetworkMode) AllValues() []ApplicationNetworkMode {
 	return []ApplicationNetworkMode{
-		ApplicationNetworkModeManaged,
-		ApplicationNetworkModeVpc,
+		ApplicationNetworkModeShared,
+		ApplicationNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s ApplicationNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case ApplicationNetworkModeManaged:
+	case ApplicationNetworkModeShared:
 		return []byte(s), nil
-	case ApplicationNetworkModeVpc:
+	case ApplicationNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2469,11 +2697,11 @@ func (s ApplicationNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ApplicationNetworkMode) UnmarshalText(data []byte) error {
 	switch ApplicationNetworkMode(data) {
-	case ApplicationNetworkModeManaged:
-		*s = ApplicationNetworkModeManaged
+	case ApplicationNetworkModeShared:
+		*s = ApplicationNetworkModeShared
 		return nil
-	case ApplicationNetworkModeVpc:
-		*s = ApplicationNetworkModeVpc
+	case ApplicationNetworkModePrivate:
+		*s = ApplicationNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -3862,8 +4090,8 @@ type CreateAgentRequest struct {
 	DataVolumeID       OptString                             `json:"data_volume_id"`
 	ExtraMounts        []VolumeMount                         `json:"extra_mounts"`
 	NetworkMode        OptCreateAgentRequestNetworkMode      `json:"network_mode"`
-	VpcSubnetID        OptUUID                               `json:"vpc_subnet_id"`
-	ElasticIPID        OptString                             `json:"elastic_ip_id"`
+	SubnetID           OptUUID                               `json:"subnet_id"`
+	FloatingIPID       OptString                             `json:"floating_ip_id"`
 	SecurityGroupIds   []string                              `json:"security_group_ids"`
 	A2aEnabled         OptBool                               `json:"a2a_enabled"`
 	CardVisibility     OptCreateAgentRequestCardVisibility   `json:"card_visibility"`
@@ -4006,14 +4234,14 @@ func (s *CreateAgentRequest) GetNetworkMode() OptCreateAgentRequestNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *CreateAgentRequest) GetVpcSubnetID() OptUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *CreateAgentRequest) GetSubnetID() OptUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *CreateAgentRequest) GetElasticIPID() OptString {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *CreateAgentRequest) GetFloatingIPID() OptString {
+	return s.FloatingIPID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -4186,14 +4414,14 @@ func (s *CreateAgentRequest) SetNetworkMode(val OptCreateAgentRequestNetworkMode
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *CreateAgentRequest) SetVpcSubnetID(val OptUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *CreateAgentRequest) SetSubnetID(val OptUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *CreateAgentRequest) SetElasticIPID(val OptString) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *CreateAgentRequest) SetFloatingIPID(val OptString) {
+	s.FloatingIPID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -4380,24 +4608,24 @@ func (s *CreateAgentRequestInitialState) UnmarshalText(data []byte) error {
 type CreateAgentRequestNetworkMode string
 
 const (
-	CreateAgentRequestNetworkModeManaged CreateAgentRequestNetworkMode = "managed"
-	CreateAgentRequestNetworkModeVpc     CreateAgentRequestNetworkMode = "vpc"
+	CreateAgentRequestNetworkModeShared  CreateAgentRequestNetworkMode = "shared"
+	CreateAgentRequestNetworkModePrivate CreateAgentRequestNetworkMode = "private"
 )
 
 // AllValues returns all CreateAgentRequestNetworkMode values.
 func (CreateAgentRequestNetworkMode) AllValues() []CreateAgentRequestNetworkMode {
 	return []CreateAgentRequestNetworkMode{
-		CreateAgentRequestNetworkModeManaged,
-		CreateAgentRequestNetworkModeVpc,
+		CreateAgentRequestNetworkModeShared,
+		CreateAgentRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s CreateAgentRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case CreateAgentRequestNetworkModeManaged:
+	case CreateAgentRequestNetworkModeShared:
 		return []byte(s), nil
-	case CreateAgentRequestNetworkModeVpc:
+	case CreateAgentRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -4407,11 +4635,11 @@ func (s CreateAgentRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CreateAgentRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch CreateAgentRequestNetworkMode(data) {
-	case CreateAgentRequestNetworkModeManaged:
-		*s = CreateAgentRequestNetworkModeManaged
+	case CreateAgentRequestNetworkModeShared:
+		*s = CreateAgentRequestNetworkModeShared
 		return nil
-	case CreateAgentRequestNetworkModeVpc:
-		*s = CreateAgentRequestNetworkModeVpc
+	case CreateAgentRequestNetworkModePrivate:
+		*s = CreateAgentRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4604,8 +4832,8 @@ type CreateApplicationRequest struct {
 	ContainerPort    OptInt                                   `json:"container_port"`
 	DesiredReplicas  OptInt                                   `json:"desired_replicas"`
 	NetworkMode      OptCreateApplicationRequestNetworkMode   `json:"network_mode"`
-	VpcSubnetID      OptUUID                                  `json:"vpc_subnet_id"`
-	ElasticIPID      OptString                                `json:"elastic_ip_id"`
+	SubnetID         OptUUID                                  `json:"subnet_id"`
+	FloatingIPID     OptString                                `json:"floating_ip_id"`
 	SecurityGroupIds []string                                 `json:"security_group_ids"`
 	ExposeDomain     OptBool                                  `json:"expose_domain"`
 	InitialState     OptCreateApplicationRequestInitialState  `json:"initial_state"`
@@ -4700,14 +4928,14 @@ func (s *CreateApplicationRequest) GetNetworkMode() OptCreateApplicationRequestN
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *CreateApplicationRequest) GetVpcSubnetID() OptUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *CreateApplicationRequest) GetSubnetID() OptUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *CreateApplicationRequest) GetElasticIPID() OptString {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *CreateApplicationRequest) GetFloatingIPID() OptString {
+	return s.FloatingIPID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -4855,14 +5083,14 @@ func (s *CreateApplicationRequest) SetNetworkMode(val OptCreateApplicationReques
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *CreateApplicationRequest) SetVpcSubnetID(val OptUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *CreateApplicationRequest) SetSubnetID(val OptUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *CreateApplicationRequest) SetElasticIPID(val OptString) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *CreateApplicationRequest) SetFloatingIPID(val OptString) {
+	s.FloatingIPID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -4990,24 +5218,24 @@ func (s *CreateApplicationRequestInitialState) UnmarshalText(data []byte) error 
 type CreateApplicationRequestNetworkMode string
 
 const (
-	CreateApplicationRequestNetworkModeManaged CreateApplicationRequestNetworkMode = "managed"
-	CreateApplicationRequestNetworkModeVpc     CreateApplicationRequestNetworkMode = "vpc"
+	CreateApplicationRequestNetworkModeShared  CreateApplicationRequestNetworkMode = "shared"
+	CreateApplicationRequestNetworkModePrivate CreateApplicationRequestNetworkMode = "private"
 )
 
 // AllValues returns all CreateApplicationRequestNetworkMode values.
 func (CreateApplicationRequestNetworkMode) AllValues() []CreateApplicationRequestNetworkMode {
 	return []CreateApplicationRequestNetworkMode{
-		CreateApplicationRequestNetworkModeManaged,
-		CreateApplicationRequestNetworkModeVpc,
+		CreateApplicationRequestNetworkModeShared,
+		CreateApplicationRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s CreateApplicationRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case CreateApplicationRequestNetworkModeManaged:
+	case CreateApplicationRequestNetworkModeShared:
 		return []byte(s), nil
-	case CreateApplicationRequestNetworkModeVpc:
+	case CreateApplicationRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5017,11 +5245,11 @@ func (s CreateApplicationRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CreateApplicationRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch CreateApplicationRequestNetworkMode(data) {
-	case CreateApplicationRequestNetworkModeManaged:
-		*s = CreateApplicationRequestNetworkModeManaged
+	case CreateApplicationRequestNetworkModeShared:
+		*s = CreateApplicationRequestNetworkModeShared
 		return nil
-	case CreateApplicationRequestNetworkModeVpc:
-		*s = CreateApplicationRequestNetworkModeVpc
+	case CreateApplicationRequestNetworkModePrivate:
+		*s = CreateApplicationRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -5701,7 +5929,7 @@ type CreateDatabaseRequest struct {
 	Parameters          OptLabelMap                             `json:"parameters"`
 	TLSMode             OptCreateDatabaseRequestTLSMode         `json:"tls_mode"`
 	NetworkMode         CreateDatabaseRequestNetworkMode        `json:"network_mode"`
-	VpcSubnetID         OptString                               `json:"vpc_subnet_id"`
+	SubnetID            OptString                               `json:"subnet_id"`
 	SecurityGroupIds    []string                                `json:"security_group_ids"`
 	PublicAccess        OptBool                                 `json:"public_access"`
 	RoPublicAccess      OptBool                                 `json:"ro_public_access"`
@@ -5797,9 +6025,9 @@ func (s *CreateDatabaseRequest) GetNetworkMode() CreateDatabaseRequestNetworkMod
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *CreateDatabaseRequest) GetVpcSubnetID() OptString {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *CreateDatabaseRequest) GetSubnetID() OptString {
+	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -5927,9 +6155,9 @@ func (s *CreateDatabaseRequest) SetNetworkMode(val CreateDatabaseRequestNetworkM
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *CreateDatabaseRequest) SetVpcSubnetID(val OptString) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *CreateDatabaseRequest) SetSubnetID(val OptString) {
+	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -6075,24 +6303,24 @@ func (s *CreateDatabaseRequestFailoverPolicy) UnmarshalText(data []byte) error {
 type CreateDatabaseRequestNetworkMode string
 
 const (
-	CreateDatabaseRequestNetworkModeManaged CreateDatabaseRequestNetworkMode = "managed"
-	CreateDatabaseRequestNetworkModeVpc     CreateDatabaseRequestNetworkMode = "vpc"
+	CreateDatabaseRequestNetworkModeShared  CreateDatabaseRequestNetworkMode = "shared"
+	CreateDatabaseRequestNetworkModePrivate CreateDatabaseRequestNetworkMode = "private"
 )
 
 // AllValues returns all CreateDatabaseRequestNetworkMode values.
 func (CreateDatabaseRequestNetworkMode) AllValues() []CreateDatabaseRequestNetworkMode {
 	return []CreateDatabaseRequestNetworkMode{
-		CreateDatabaseRequestNetworkModeManaged,
-		CreateDatabaseRequestNetworkModeVpc,
+		CreateDatabaseRequestNetworkModeShared,
+		CreateDatabaseRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s CreateDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case CreateDatabaseRequestNetworkModeManaged:
+	case CreateDatabaseRequestNetworkModeShared:
 		return []byte(s), nil
-	case CreateDatabaseRequestNetworkModeVpc:
+	case CreateDatabaseRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -6102,11 +6330,11 @@ func (s CreateDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CreateDatabaseRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch CreateDatabaseRequestNetworkMode(data) {
-	case CreateDatabaseRequestNetworkModeManaged:
-		*s = CreateDatabaseRequestNetworkModeManaged
+	case CreateDatabaseRequestNetworkModeShared:
+		*s = CreateDatabaseRequestNetworkModeShared
 		return nil
-	case CreateDatabaseRequestNetworkModeVpc:
-		*s = CreateDatabaseRequestNetworkModeVpc
+	case CreateDatabaseRequestNetworkModePrivate:
+		*s = CreateDatabaseRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -6741,8 +6969,8 @@ type CreatePodRequest struct {
 	ReadinessProbe   OptProbe                         `json:"readiness_probe"`
 	LivenessProbe    OptProbe                         `json:"liveness_probe"`
 	NetworkMode      OptCreatePodRequestNetworkMode   `json:"network_mode"`
-	VpcSubnetID      OptUUID                          `json:"vpc_subnet_id"`
-	ElasticIPID      OptString                        `json:"elastic_ip_id"`
+	SubnetID         OptUUID                          `json:"subnet_id"`
+	FloatingIPID     OptString                        `json:"floating_ip_id"`
 	SecurityGroupIds []string                         `json:"security_group_ids"`
 	ExposeDomain     OptBool                          `json:"expose_domain"`
 	InitialState     OptCreatePodRequestInitialState  `json:"initial_state"`
@@ -6848,14 +7076,14 @@ func (s *CreatePodRequest) GetNetworkMode() OptCreatePodRequestNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *CreatePodRequest) GetVpcSubnetID() OptUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *CreatePodRequest) GetSubnetID() OptUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *CreatePodRequest) GetElasticIPID() OptString {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *CreatePodRequest) GetFloatingIPID() OptString {
+	return s.FloatingIPID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -6983,14 +7211,14 @@ func (s *CreatePodRequest) SetNetworkMode(val OptCreatePodRequestNetworkMode) {
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *CreatePodRequest) SetVpcSubnetID(val OptUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *CreatePodRequest) SetSubnetID(val OptUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *CreatePodRequest) SetElasticIPID(val OptString) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *CreatePodRequest) SetFloatingIPID(val OptString) {
+	s.FloatingIPID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -7078,24 +7306,24 @@ func (s *CreatePodRequestInitialState) UnmarshalText(data []byte) error {
 type CreatePodRequestNetworkMode string
 
 const (
-	CreatePodRequestNetworkModeManaged CreatePodRequestNetworkMode = "managed"
-	CreatePodRequestNetworkModeVpc     CreatePodRequestNetworkMode = "vpc"
+	CreatePodRequestNetworkModeShared  CreatePodRequestNetworkMode = "shared"
+	CreatePodRequestNetworkModePrivate CreatePodRequestNetworkMode = "private"
 )
 
 // AllValues returns all CreatePodRequestNetworkMode values.
 func (CreatePodRequestNetworkMode) AllValues() []CreatePodRequestNetworkMode {
 	return []CreatePodRequestNetworkMode{
-		CreatePodRequestNetworkModeManaged,
-		CreatePodRequestNetworkModeVpc,
+		CreatePodRequestNetworkModeShared,
+		CreatePodRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s CreatePodRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case CreatePodRequestNetworkModeManaged:
+	case CreatePodRequestNetworkModeShared:
 		return []byte(s), nil
-	case CreatePodRequestNetworkModeVpc:
+	case CreatePodRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7105,11 +7333,11 @@ func (s CreatePodRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CreatePodRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch CreatePodRequestNetworkMode(data) {
-	case CreatePodRequestNetworkModeManaged:
-		*s = CreatePodRequestNetworkModeManaged
+	case CreatePodRequestNetworkModeShared:
+		*s = CreatePodRequestNetworkModeShared
 		return nil
-	case CreatePodRequestNetworkModeVpc:
-		*s = CreatePodRequestNetworkModeVpc
+	case CreatePodRequestNetworkModePrivate:
+		*s = CreatePodRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7450,7 +7678,7 @@ type Database struct {
 	ClusterTerm              int64                   `json:"cluster_term"`
 	ActiveOperation          OptString               `json:"active_operation"`
 	ReplicationDegraded      bool                    `json:"replication_degraded"`
-	VpcVipAddress            OptString               `json:"vpc_vip_address"`
+	PrivateVipAddress        OptString               `json:"private_vip_address"`
 	PlacementSatisfied       bool                    `json:"placement_satisfied"`
 	DataVolumeID             OptUUID                 `json:"data_volume_id"`
 	DataVolumeTypeID         OptString               `json:"data_volume_type_id"`
@@ -7458,7 +7686,7 @@ type Database struct {
 	VolumeSizeGib            OptInt                  `json:"volume_size_gib"`
 	VolumeIops               OptInt                  `json:"volume_iops"`
 	NetworkMode              DatabaseNetworkMode     `json:"network_mode"`
-	VpcSubnetID              OptNilUUID              `json:"vpc_subnet_id"`
+	SubnetID                 OptNilUUID              `json:"subnet_id"`
 	SecurityGroupIds         []string                `json:"security_group_ids"`
 	PublicAccess             bool                    `json:"public_access"`
 	RoPublicAccess           bool                    `json:"ro_public_access"`
@@ -7481,6 +7709,7 @@ type Database struct {
 	LatestOperationStartedAt OptNilDateTime          `json:"latest_operation_started_at"`
 	CreatedAt                time.Time               `json:"created_at"`
 	UpdatedAt                time.Time               `json:"updated_at"`
+	RoPrivateVipAddress      OptString               `json:"ro_private_vip_address"`
 	AdditionalProps          DatabaseAdditional
 }
 
@@ -7599,9 +7828,9 @@ func (s *Database) GetReplicationDegraded() bool {
 	return s.ReplicationDegraded
 }
 
-// GetVpcVipAddress returns the value of VpcVipAddress.
-func (s *Database) GetVpcVipAddress() OptString {
-	return s.VpcVipAddress
+// GetPrivateVipAddress returns the value of PrivateVipAddress.
+func (s *Database) GetPrivateVipAddress() OptString {
+	return s.PrivateVipAddress
 }
 
 // GetPlacementSatisfied returns the value of PlacementSatisfied.
@@ -7639,9 +7868,9 @@ func (s *Database) GetNetworkMode() DatabaseNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *Database) GetVpcSubnetID() OptNilUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *Database) GetSubnetID() OptNilUUID {
+	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -7752,6 +7981,11 @@ func (s *Database) GetCreatedAt() time.Time {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *Database) GetUpdatedAt() time.Time {
 	return s.UpdatedAt
+}
+
+// GetRoPrivateVipAddress returns the value of RoPrivateVipAddress.
+func (s *Database) GetRoPrivateVipAddress() OptString {
+	return s.RoPrivateVipAddress
 }
 
 // GetAdditionalProps returns the value of AdditionalProps.
@@ -7874,9 +8108,9 @@ func (s *Database) SetReplicationDegraded(val bool) {
 	s.ReplicationDegraded = val
 }
 
-// SetVpcVipAddress sets the value of VpcVipAddress.
-func (s *Database) SetVpcVipAddress(val OptString) {
-	s.VpcVipAddress = val
+// SetPrivateVipAddress sets the value of PrivateVipAddress.
+func (s *Database) SetPrivateVipAddress(val OptString) {
+	s.PrivateVipAddress = val
 }
 
 // SetPlacementSatisfied sets the value of PlacementSatisfied.
@@ -7914,9 +8148,9 @@ func (s *Database) SetNetworkMode(val DatabaseNetworkMode) {
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *Database) SetVpcSubnetID(val OptNilUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *Database) SetSubnetID(val OptNilUUID) {
+	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -8027,6 +8261,11 @@ func (s *Database) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *Database) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
+}
+
+// SetRoPrivateVipAddress sets the value of RoPrivateVipAddress.
+func (s *Database) SetRoPrivateVipAddress(val OptString) {
+	s.RoPrivateVipAddress = val
 }
 
 // SetAdditionalProps sets the value of AdditionalProps.
@@ -9430,24 +9669,24 @@ func (s *DatabaseListAdditional) init() DatabaseListAdditional {
 type DatabaseNetworkMode string
 
 const (
-	DatabaseNetworkModeManaged DatabaseNetworkMode = "managed"
-	DatabaseNetworkModeVpc     DatabaseNetworkMode = "vpc"
+	DatabaseNetworkModeShared  DatabaseNetworkMode = "shared"
+	DatabaseNetworkModePrivate DatabaseNetworkMode = "private"
 )
 
 // AllValues returns all DatabaseNetworkMode values.
 func (DatabaseNetworkMode) AllValues() []DatabaseNetworkMode {
 	return []DatabaseNetworkMode{
-		DatabaseNetworkModeManaged,
-		DatabaseNetworkModeVpc,
+		DatabaseNetworkModeShared,
+		DatabaseNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s DatabaseNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case DatabaseNetworkModeManaged:
+	case DatabaseNetworkModeShared:
 		return []byte(s), nil
-	case DatabaseNetworkModeVpc:
+	case DatabaseNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -9457,11 +9696,11 @@ func (s DatabaseNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *DatabaseNetworkMode) UnmarshalText(data []byte) error {
 	switch DatabaseNetworkMode(data) {
-	case DatabaseNetworkModeManaged:
-		*s = DatabaseNetworkModeManaged
+	case DatabaseNetworkModeShared:
+		*s = DatabaseNetworkModeShared
 		return nil
-	case DatabaseNetworkModeVpc:
-		*s = DatabaseNetworkModeVpc
+	case DatabaseNetworkModePrivate:
+		*s = DatabaseNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -10442,259 +10681,6 @@ func (s DownloadPodFileOK) Read(p []byte) (n int, err error) {
 		return 0, io.EOF
 	}
 	return s.Data.Read(p)
-}
-
-// Ref: #/components/schemas/EdgeTicketRequest
-type EdgeTicketRequest struct {
-	// Authorized action scope.
-	Scope           EdgeTicketRequestScope `json:"scope"`
-	AdditionalProps EdgeTicketRequestAdditional
-}
-
-// GetScope returns the value of Scope.
-func (s *EdgeTicketRequest) GetScope() EdgeTicketRequestScope {
-	return s.Scope
-}
-
-// GetAdditionalProps returns the value of AdditionalProps.
-func (s *EdgeTicketRequest) GetAdditionalProps() EdgeTicketRequestAdditional {
-	return s.AdditionalProps
-}
-
-// SetScope sets the value of Scope.
-func (s *EdgeTicketRequest) SetScope(val EdgeTicketRequestScope) {
-	s.Scope = val
-}
-
-// SetAdditionalProps sets the value of AdditionalProps.
-func (s *EdgeTicketRequest) SetAdditionalProps(val EdgeTicketRequestAdditional) {
-	s.AdditionalProps = val
-}
-
-type EdgeTicketRequestAdditional map[string]jx.Raw
-
-func (s *EdgeTicketRequestAdditional) init() EdgeTicketRequestAdditional {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-// Authorized action scope.
-type EdgeTicketRequestScope string
-
-const (
-	EdgeTicketRequestScopeExec     EdgeTicketRequestScope = "exec"
-	EdgeTicketRequestScopeCommands EdgeTicketRequestScope = "commands"
-	EdgeTicketRequestScopeLogs     EdgeTicketRequestScope = "logs"
-	EdgeTicketRequestScopeFiles    EdgeTicketRequestScope = "files"
-)
-
-// AllValues returns all EdgeTicketRequestScope values.
-func (EdgeTicketRequestScope) AllValues() []EdgeTicketRequestScope {
-	return []EdgeTicketRequestScope{
-		EdgeTicketRequestScopeExec,
-		EdgeTicketRequestScopeCommands,
-		EdgeTicketRequestScopeLogs,
-		EdgeTicketRequestScopeFiles,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EdgeTicketRequestScope) MarshalText() ([]byte, error) {
-	switch s {
-	case EdgeTicketRequestScopeExec:
-		return []byte(s), nil
-	case EdgeTicketRequestScopeCommands:
-		return []byte(s), nil
-	case EdgeTicketRequestScopeLogs:
-		return []byte(s), nil
-	case EdgeTicketRequestScopeFiles:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EdgeTicketRequestScope) UnmarshalText(data []byte) error {
-	switch EdgeTicketRequestScope(data) {
-	case EdgeTicketRequestScopeExec:
-		*s = EdgeTicketRequestScopeExec
-		return nil
-	case EdgeTicketRequestScopeCommands:
-		*s = EdgeTicketRequestScopeCommands
-		return nil
-	case EdgeTicketRequestScopeLogs:
-		*s = EdgeTicketRequestScopeLogs
-		return nil
-	case EdgeTicketRequestScopeFiles:
-		*s = EdgeTicketRequestScopeFiles
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/EdgeTicketResponse
-type EdgeTicketResponse struct {
-	// Whether direct edge access is available.
-	DirectEnabled   bool                       `json:"direct_enabled"`
-	EdgeURL         OptString                  `json:"edge_url"`
-	Ticket          OptString                  `json:"ticket"`
-	ExpiresAt       OptDateTime                `json:"expires_at"`
-	PodID           OptUUID                    `json:"pod_id"`
-	ContainerID     OptString                  `json:"container_id"`
-	Scope           OptEdgeTicketResponseScope `json:"scope"`
-	AdditionalProps EdgeTicketResponseAdditional
-}
-
-// GetDirectEnabled returns the value of DirectEnabled.
-func (s *EdgeTicketResponse) GetDirectEnabled() bool {
-	return s.DirectEnabled
-}
-
-// GetEdgeURL returns the value of EdgeURL.
-func (s *EdgeTicketResponse) GetEdgeURL() OptString {
-	return s.EdgeURL
-}
-
-// GetTicket returns the value of Ticket.
-func (s *EdgeTicketResponse) GetTicket() OptString {
-	return s.Ticket
-}
-
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *EdgeTicketResponse) GetExpiresAt() OptDateTime {
-	return s.ExpiresAt
-}
-
-// GetPodID returns the value of PodID.
-func (s *EdgeTicketResponse) GetPodID() OptUUID {
-	return s.PodID
-}
-
-// GetContainerID returns the value of ContainerID.
-func (s *EdgeTicketResponse) GetContainerID() OptString {
-	return s.ContainerID
-}
-
-// GetScope returns the value of Scope.
-func (s *EdgeTicketResponse) GetScope() OptEdgeTicketResponseScope {
-	return s.Scope
-}
-
-// GetAdditionalProps returns the value of AdditionalProps.
-func (s *EdgeTicketResponse) GetAdditionalProps() EdgeTicketResponseAdditional {
-	return s.AdditionalProps
-}
-
-// SetDirectEnabled sets the value of DirectEnabled.
-func (s *EdgeTicketResponse) SetDirectEnabled(val bool) {
-	s.DirectEnabled = val
-}
-
-// SetEdgeURL sets the value of EdgeURL.
-func (s *EdgeTicketResponse) SetEdgeURL(val OptString) {
-	s.EdgeURL = val
-}
-
-// SetTicket sets the value of Ticket.
-func (s *EdgeTicketResponse) SetTicket(val OptString) {
-	s.Ticket = val
-}
-
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *EdgeTicketResponse) SetExpiresAt(val OptDateTime) {
-	s.ExpiresAt = val
-}
-
-// SetPodID sets the value of PodID.
-func (s *EdgeTicketResponse) SetPodID(val OptUUID) {
-	s.PodID = val
-}
-
-// SetContainerID sets the value of ContainerID.
-func (s *EdgeTicketResponse) SetContainerID(val OptString) {
-	s.ContainerID = val
-}
-
-// SetScope sets the value of Scope.
-func (s *EdgeTicketResponse) SetScope(val OptEdgeTicketResponseScope) {
-	s.Scope = val
-}
-
-// SetAdditionalProps sets the value of AdditionalProps.
-func (s *EdgeTicketResponse) SetAdditionalProps(val EdgeTicketResponseAdditional) {
-	s.AdditionalProps = val
-}
-
-type EdgeTicketResponseAdditional map[string]jx.Raw
-
-func (s *EdgeTicketResponseAdditional) init() EdgeTicketResponseAdditional {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-type EdgeTicketResponseScope string
-
-const (
-	EdgeTicketResponseScopeExec     EdgeTicketResponseScope = "exec"
-	EdgeTicketResponseScopeCommands EdgeTicketResponseScope = "commands"
-	EdgeTicketResponseScopeLogs     EdgeTicketResponseScope = "logs"
-	EdgeTicketResponseScopeFiles    EdgeTicketResponseScope = "files"
-)
-
-// AllValues returns all EdgeTicketResponseScope values.
-func (EdgeTicketResponseScope) AllValues() []EdgeTicketResponseScope {
-	return []EdgeTicketResponseScope{
-		EdgeTicketResponseScopeExec,
-		EdgeTicketResponseScopeCommands,
-		EdgeTicketResponseScopeLogs,
-		EdgeTicketResponseScopeFiles,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EdgeTicketResponseScope) MarshalText() ([]byte, error) {
-	switch s {
-	case EdgeTicketResponseScopeExec:
-		return []byte(s), nil
-	case EdgeTicketResponseScopeCommands:
-		return []byte(s), nil
-	case EdgeTicketResponseScopeLogs:
-		return []byte(s), nil
-	case EdgeTicketResponseScopeFiles:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EdgeTicketResponseScope) UnmarshalText(data []byte) error {
-	switch EdgeTicketResponseScope(data) {
-	case EdgeTicketResponseScopeExec:
-		*s = EdgeTicketResponseScopeExec
-		return nil
-	case EdgeTicketResponseScopeCommands:
-		*s = EdgeTicketResponseScopeCommands
-		return nil
-	case EdgeTicketResponseScopeLogs:
-		*s = EdgeTicketResponseScopeLogs
-		return nil
-	case EdgeTicketResponseScopeFiles:
-		*s = EdgeTicketResponseScopeFiles
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/EnableDatabaseHARequest
@@ -12740,6 +12726,87 @@ func (s *HttpRoute) SetAdditionalProps(val HttpRouteAdditional) {
 type HttpRouteAdditional map[string]jx.Raw
 
 func (s *HttpRouteAdditional) init() HttpRouteAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/HttpRouteDnsVerifyResponse
+type HttpRouteDnsVerifyResponse struct {
+	Verified        bool      `json:"verified"`
+	TxtHost         OptString `json:"txt_host"`
+	ExpectedTxt     OptString `json:"expected_txt"`
+	CnameTarget     OptString `json:"cname_target"`
+	Message         OptString `json:"message"`
+	AdditionalProps HttpRouteDnsVerifyResponseAdditional
+}
+
+// GetVerified returns the value of Verified.
+func (s *HttpRouteDnsVerifyResponse) GetVerified() bool {
+	return s.Verified
+}
+
+// GetTxtHost returns the value of TxtHost.
+func (s *HttpRouteDnsVerifyResponse) GetTxtHost() OptString {
+	return s.TxtHost
+}
+
+// GetExpectedTxt returns the value of ExpectedTxt.
+func (s *HttpRouteDnsVerifyResponse) GetExpectedTxt() OptString {
+	return s.ExpectedTxt
+}
+
+// GetCnameTarget returns the value of CnameTarget.
+func (s *HttpRouteDnsVerifyResponse) GetCnameTarget() OptString {
+	return s.CnameTarget
+}
+
+// GetMessage returns the value of Message.
+func (s *HttpRouteDnsVerifyResponse) GetMessage() OptString {
+	return s.Message
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *HttpRouteDnsVerifyResponse) GetAdditionalProps() HttpRouteDnsVerifyResponseAdditional {
+	return s.AdditionalProps
+}
+
+// SetVerified sets the value of Verified.
+func (s *HttpRouteDnsVerifyResponse) SetVerified(val bool) {
+	s.Verified = val
+}
+
+// SetTxtHost sets the value of TxtHost.
+func (s *HttpRouteDnsVerifyResponse) SetTxtHost(val OptString) {
+	s.TxtHost = val
+}
+
+// SetExpectedTxt sets the value of ExpectedTxt.
+func (s *HttpRouteDnsVerifyResponse) SetExpectedTxt(val OptString) {
+	s.ExpectedTxt = val
+}
+
+// SetCnameTarget sets the value of CnameTarget.
+func (s *HttpRouteDnsVerifyResponse) SetCnameTarget(val OptString) {
+	s.CnameTarget = val
+}
+
+// SetMessage sets the value of Message.
+func (s *HttpRouteDnsVerifyResponse) SetMessage(val OptString) {
+	s.Message = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *HttpRouteDnsVerifyResponse) SetAdditionalProps(val HttpRouteDnsVerifyResponseAdditional) {
+	s.AdditionalProps = val
+}
+
+type HttpRouteDnsVerifyResponseAdditional map[string]jx.Raw
+
+func (s *HttpRouteDnsVerifyResponseAdditional) init() HttpRouteDnsVerifyResponseAdditional {
 	m := *s
 	if m == nil {
 		m = map[string]jx.Raw{}
@@ -16247,52 +16314,6 @@ func (o OptDownloadPodFileMode) Or(d DownloadPodFileMode) DownloadPodFileMode {
 	return d
 }
 
-// NewOptEdgeTicketResponseScope returns new OptEdgeTicketResponseScope with value set to v.
-func NewOptEdgeTicketResponseScope(v EdgeTicketResponseScope) OptEdgeTicketResponseScope {
-	return OptEdgeTicketResponseScope{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEdgeTicketResponseScope is optional EdgeTicketResponseScope.
-type OptEdgeTicketResponseScope struct {
-	Value EdgeTicketResponseScope
-	Set   bool
-}
-
-// IsSet returns true if OptEdgeTicketResponseScope was set.
-func (o OptEdgeTicketResponseScope) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEdgeTicketResponseScope) Reset() {
-	var v EdgeTicketResponseScope
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEdgeTicketResponseScope) SetTo(v EdgeTicketResponseScope) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEdgeTicketResponseScope) Get() (v EdgeTicketResponseScope, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEdgeTicketResponseScope) Or(d EdgeTicketResponseScope) EdgeTicketResponseScope {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptEnableDatabaseHARequestFailoverPolicy returns new OptEnableDatabaseHARequestFailoverPolicy with value set to v.
 func NewOptEnableDatabaseHARequestFailoverPolicy(v EnableDatabaseHARequestFailoverPolicy) OptEnableDatabaseHARequestFailoverPolicy {
 	return OptEnableDatabaseHARequestFailoverPolicy{
@@ -18555,7 +18576,7 @@ type PatchDatabaseRequest struct {
 	Parameters          OptPatchDatabaseRequestParameters      `json:"parameters"`
 	TLSMode             OptPatchDatabaseRequestTLSMode         `json:"tls_mode"`
 	NetworkMode         OptPatchDatabaseRequestNetworkMode     `json:"network_mode"`
-	VpcSubnetID         OptNilString                           `json:"vpc_subnet_id"`
+	SubnetID            OptNilString                           `json:"subnet_id"`
 	SecurityGroupIds    OptNilStringArray                      `json:"security_group_ids"`
 	PublicAccess        OptBool                                `json:"public_access"`
 	RoPublicAccess      OptBool                                `json:"ro_public_access"`
@@ -18616,9 +18637,9 @@ func (s *PatchDatabaseRequest) GetNetworkMode() OptPatchDatabaseRequestNetworkMo
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *PatchDatabaseRequest) GetVpcSubnetID() OptNilString {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *PatchDatabaseRequest) GetSubnetID() OptNilString {
+	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -18711,9 +18732,9 @@ func (s *PatchDatabaseRequest) SetNetworkMode(val OptPatchDatabaseRequestNetwork
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *PatchDatabaseRequest) SetVpcSubnetID(val OptNilString) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *PatchDatabaseRequest) SetSubnetID(val OptNilString) {
+	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -18811,24 +18832,24 @@ func (s *PatchDatabaseRequestFailoverPolicy) UnmarshalText(data []byte) error {
 type PatchDatabaseRequestNetworkMode string
 
 const (
-	PatchDatabaseRequestNetworkModeManaged PatchDatabaseRequestNetworkMode = "managed"
-	PatchDatabaseRequestNetworkModeVpc     PatchDatabaseRequestNetworkMode = "vpc"
+	PatchDatabaseRequestNetworkModeShared  PatchDatabaseRequestNetworkMode = "shared"
+	PatchDatabaseRequestNetworkModePrivate PatchDatabaseRequestNetworkMode = "private"
 )
 
 // AllValues returns all PatchDatabaseRequestNetworkMode values.
 func (PatchDatabaseRequestNetworkMode) AllValues() []PatchDatabaseRequestNetworkMode {
 	return []PatchDatabaseRequestNetworkMode{
-		PatchDatabaseRequestNetworkModeManaged,
-		PatchDatabaseRequestNetworkModeVpc,
+		PatchDatabaseRequestNetworkModeShared,
+		PatchDatabaseRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s PatchDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case PatchDatabaseRequestNetworkModeManaged:
+	case PatchDatabaseRequestNetworkModeShared:
 		return []byte(s), nil
-	case PatchDatabaseRequestNetworkModeVpc:
+	case PatchDatabaseRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -18838,11 +18859,11 @@ func (s PatchDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *PatchDatabaseRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch PatchDatabaseRequestNetworkMode(data) {
-	case PatchDatabaseRequestNetworkModeManaged:
-		*s = PatchDatabaseRequestNetworkModeManaged
+	case PatchDatabaseRequestNetworkModeShared:
+		*s = PatchDatabaseRequestNetworkModeShared
 		return nil
-	case PatchDatabaseRequestNetworkModeVpc:
-		*s = PatchDatabaseRequestNetworkModeVpc
+	case PatchDatabaseRequestNetworkModePrivate:
+		*s = PatchDatabaseRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20090,8 +20111,8 @@ type Replica struct {
 	Mounts         []VolumeMount `json:"mounts"`
 	// Network isolation mode.
 	NetworkMode      ReplicaNetworkMode `json:"network_mode"`
-	VpcSubnetID      OptNilUUID         `json:"vpc_subnet_id"`
-	ElasticIPID      OptNilUUID         `json:"elastic_ip_id"`
+	SubnetID         OptNilUUID         `json:"subnet_id"`
+	FloatingIPID     OptNilUUID         `json:"floating_ip_id"`
 	PublicIP         OptString          `json:"public_ip"`
 	SecurityGroupIds []string           `json:"security_group_ids"`
 	// Current lifecycle state.
@@ -20223,14 +20244,14 @@ func (s *Replica) GetNetworkMode() ReplicaNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *Replica) GetVpcSubnetID() OptNilUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *Replica) GetSubnetID() OptNilUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *Replica) GetElasticIPID() OptNilUUID {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *Replica) GetFloatingIPID() OptNilUUID {
+	return s.FloatingIPID
 }
 
 // GetPublicIP returns the value of PublicIP.
@@ -20413,14 +20434,14 @@ func (s *Replica) SetNetworkMode(val ReplicaNetworkMode) {
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *Replica) SetVpcSubnetID(val OptNilUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *Replica) SetSubnetID(val OptNilUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *Replica) SetElasticIPID(val OptNilUUID) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *Replica) SetFloatingIPID(val OptNilUUID) {
+	s.FloatingIPID = val
 }
 
 // SetPublicIP sets the value of PublicIP.
@@ -20540,24 +20561,24 @@ func (s *ReplicaListAdditional) init() ReplicaListAdditional {
 type ReplicaNetworkMode string
 
 const (
-	ReplicaNetworkModeManaged ReplicaNetworkMode = "managed"
-	ReplicaNetworkModeVpc     ReplicaNetworkMode = "vpc"
+	ReplicaNetworkModeShared  ReplicaNetworkMode = "shared"
+	ReplicaNetworkModePrivate ReplicaNetworkMode = "private"
 )
 
 // AllValues returns all ReplicaNetworkMode values.
 func (ReplicaNetworkMode) AllValues() []ReplicaNetworkMode {
 	return []ReplicaNetworkMode{
-		ReplicaNetworkModeManaged,
-		ReplicaNetworkModeVpc,
+		ReplicaNetworkModeShared,
+		ReplicaNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s ReplicaNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case ReplicaNetworkModeManaged:
+	case ReplicaNetworkModeShared:
 		return []byte(s), nil
-	case ReplicaNetworkModeVpc:
+	case ReplicaNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -20567,11 +20588,11 @@ func (s ReplicaNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ReplicaNetworkMode) UnmarshalText(data []byte) error {
 	switch ReplicaNetworkMode(data) {
-	case ReplicaNetworkModeManaged:
-		*s = ReplicaNetworkModeManaged
+	case ReplicaNetworkModeShared:
+		*s = ReplicaNetworkModeShared
 		return nil
-	case ReplicaNetworkModeVpc:
-		*s = ReplicaNetworkModeVpc
+	case ReplicaNetworkModePrivate:
+		*s = ReplicaNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20779,7 +20800,7 @@ type RestoreDatabaseRequest struct {
 	ComputeSizeID    OptUUID                              `json:"compute_size_id"`
 	DataVolumeID     string                               `json:"data_volume_id"`
 	NetworkMode      OptRestoreDatabaseRequestNetworkMode `json:"network_mode"`
-	VpcSubnetID      OptString                            `json:"vpc_subnet_id"`
+	SubnetID         OptString                            `json:"subnet_id"`
 	SecurityGroupIds []string                             `json:"security_group_ids"`
 	PublicAccess     OptBool                              `json:"public_access"`
 	AllowedCidrs     []string                             `json:"allowed_cidrs"`
@@ -20823,9 +20844,9 @@ func (s *RestoreDatabaseRequest) GetNetworkMode() OptRestoreDatabaseRequestNetwo
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *RestoreDatabaseRequest) GetVpcSubnetID() OptString {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *RestoreDatabaseRequest) GetSubnetID() OptString {
+	return s.SubnetID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -20893,9 +20914,9 @@ func (s *RestoreDatabaseRequest) SetNetworkMode(val OptRestoreDatabaseRequestNet
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *RestoreDatabaseRequest) SetVpcSubnetID(val OptString) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *RestoreDatabaseRequest) SetSubnetID(val OptString) {
+	s.SubnetID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -20942,24 +20963,24 @@ func (s *RestoreDatabaseRequestAdditional) init() RestoreDatabaseRequestAddition
 type RestoreDatabaseRequestNetworkMode string
 
 const (
-	RestoreDatabaseRequestNetworkModeManaged RestoreDatabaseRequestNetworkMode = "managed"
-	RestoreDatabaseRequestNetworkModeVpc     RestoreDatabaseRequestNetworkMode = "vpc"
+	RestoreDatabaseRequestNetworkModeShared  RestoreDatabaseRequestNetworkMode = "shared"
+	RestoreDatabaseRequestNetworkModePrivate RestoreDatabaseRequestNetworkMode = "private"
 )
 
 // AllValues returns all RestoreDatabaseRequestNetworkMode values.
 func (RestoreDatabaseRequestNetworkMode) AllValues() []RestoreDatabaseRequestNetworkMode {
 	return []RestoreDatabaseRequestNetworkMode{
-		RestoreDatabaseRequestNetworkModeManaged,
-		RestoreDatabaseRequestNetworkModeVpc,
+		RestoreDatabaseRequestNetworkModeShared,
+		RestoreDatabaseRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s RestoreDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case RestoreDatabaseRequestNetworkModeManaged:
+	case RestoreDatabaseRequestNetworkModeShared:
 		return []byte(s), nil
-	case RestoreDatabaseRequestNetworkModeVpc:
+	case RestoreDatabaseRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -20969,11 +20990,11 @@ func (s RestoreDatabaseRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *RestoreDatabaseRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch RestoreDatabaseRequestNetworkMode(data) {
-	case RestoreDatabaseRequestNetworkModeManaged:
-		*s = RestoreDatabaseRequestNetworkModeManaged
+	case RestoreDatabaseRequestNetworkModeShared:
+		*s = RestoreDatabaseRequestNetworkModeShared
 		return nil
-	case RestoreDatabaseRequestNetworkModeVpc:
-		*s = RestoreDatabaseRequestNetworkModeVpc
+	case RestoreDatabaseRequestNetworkModePrivate:
+		*s = RestoreDatabaseRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21634,8 +21655,8 @@ type UpdateAgentRequest struct {
 	SecretRefs         OptSecretRefMap                       `json:"secret_refs"`
 	ExtraMounts        []VolumeMount                         `json:"extra_mounts"`
 	NetworkMode        OptUpdateAgentRequestNetworkMode      `json:"network_mode"`
-	VpcSubnetID        OptUUID                               `json:"vpc_subnet_id"`
-	ElasticIPID        OptString                             `json:"elastic_ip_id"`
+	SubnetID           OptUUID                               `json:"subnet_id"`
+	FloatingIPID       OptString                             `json:"floating_ip_id"`
 	SecurityGroupIds   []string                              `json:"security_group_ids"`
 	A2aEnabled         OptBool                               `json:"a2a_enabled"`
 	CardVisibility     OptUpdateAgentRequestCardVisibility   `json:"card_visibility"`
@@ -21748,14 +21769,14 @@ func (s *UpdateAgentRequest) GetNetworkMode() OptUpdateAgentRequestNetworkMode {
 	return s.NetworkMode
 }
 
-// GetVpcSubnetID returns the value of VpcSubnetID.
-func (s *UpdateAgentRequest) GetVpcSubnetID() OptUUID {
-	return s.VpcSubnetID
+// GetSubnetID returns the value of SubnetID.
+func (s *UpdateAgentRequest) GetSubnetID() OptUUID {
+	return s.SubnetID
 }
 
-// GetElasticIPID returns the value of ElasticIPID.
-func (s *UpdateAgentRequest) GetElasticIPID() OptString {
-	return s.ElasticIPID
+// GetFloatingIPID returns the value of FloatingIPID.
+func (s *UpdateAgentRequest) GetFloatingIPID() OptString {
+	return s.FloatingIPID
 }
 
 // GetSecurityGroupIds returns the value of SecurityGroupIds.
@@ -21888,14 +21909,14 @@ func (s *UpdateAgentRequest) SetNetworkMode(val OptUpdateAgentRequestNetworkMode
 	s.NetworkMode = val
 }
 
-// SetVpcSubnetID sets the value of VpcSubnetID.
-func (s *UpdateAgentRequest) SetVpcSubnetID(val OptUUID) {
-	s.VpcSubnetID = val
+// SetSubnetID sets the value of SubnetID.
+func (s *UpdateAgentRequest) SetSubnetID(val OptUUID) {
+	s.SubnetID = val
 }
 
-// SetElasticIPID sets the value of ElasticIPID.
-func (s *UpdateAgentRequest) SetElasticIPID(val OptString) {
-	s.ElasticIPID = val
+// SetFloatingIPID sets the value of FloatingIPID.
+func (s *UpdateAgentRequest) SetFloatingIPID(val OptString) {
+	s.FloatingIPID = val
 }
 
 // SetSecurityGroupIds sets the value of SecurityGroupIds.
@@ -22026,24 +22047,24 @@ func (s *UpdateAgentRequestCardVisibility) UnmarshalText(data []byte) error {
 type UpdateAgentRequestNetworkMode string
 
 const (
-	UpdateAgentRequestNetworkModeManaged UpdateAgentRequestNetworkMode = "managed"
-	UpdateAgentRequestNetworkModeVpc     UpdateAgentRequestNetworkMode = "vpc"
+	UpdateAgentRequestNetworkModeShared  UpdateAgentRequestNetworkMode = "shared"
+	UpdateAgentRequestNetworkModePrivate UpdateAgentRequestNetworkMode = "private"
 )
 
 // AllValues returns all UpdateAgentRequestNetworkMode values.
 func (UpdateAgentRequestNetworkMode) AllValues() []UpdateAgentRequestNetworkMode {
 	return []UpdateAgentRequestNetworkMode{
-		UpdateAgentRequestNetworkModeManaged,
-		UpdateAgentRequestNetworkModeVpc,
+		UpdateAgentRequestNetworkModeShared,
+		UpdateAgentRequestNetworkModePrivate,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s UpdateAgentRequestNetworkMode) MarshalText() ([]byte, error) {
 	switch s {
-	case UpdateAgentRequestNetworkModeManaged:
+	case UpdateAgentRequestNetworkModeShared:
 		return []byte(s), nil
-	case UpdateAgentRequestNetworkModeVpc:
+	case UpdateAgentRequestNetworkModePrivate:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -22053,11 +22074,11 @@ func (s UpdateAgentRequestNetworkMode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *UpdateAgentRequestNetworkMode) UnmarshalText(data []byte) error {
 	switch UpdateAgentRequestNetworkMode(data) {
-	case UpdateAgentRequestNetworkModeManaged:
-		*s = UpdateAgentRequestNetworkModeManaged
+	case UpdateAgentRequestNetworkModeShared:
+		*s = UpdateAgentRequestNetworkModeShared
 		return nil
-	case UpdateAgentRequestNetworkModeVpc:
-		*s = UpdateAgentRequestNetworkModeVpc
+	case UpdateAgentRequestNetworkModePrivate:
+		*s = UpdateAgentRequestNetworkModePrivate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -22160,6 +22181,146 @@ func (*UpdateDatabaseAccepted) updateDatabaseRes() {}
 type UpdateDatabaseOK Database
 
 func (*UpdateDatabaseOK) updateDatabaseRes() {}
+
+// Ref: #/components/schemas/UpdateHttpRouteRequest
+type UpdateHttpRouteRequest struct {
+	TargetPort      OptInt     `json:"target_port"`
+	TLSMode         OptString  `json:"tls_mode"`
+	TLSSecretID     OptNilUUID `json:"tls_secret_id"`
+	ForceHTTPS      OptBool    `json:"force_https"`
+	Enabled         OptBool    `json:"enabled"`
+	AdditionalProps UpdateHttpRouteRequestAdditional
+}
+
+// GetTargetPort returns the value of TargetPort.
+func (s *UpdateHttpRouteRequest) GetTargetPort() OptInt {
+	return s.TargetPort
+}
+
+// GetTLSMode returns the value of TLSMode.
+func (s *UpdateHttpRouteRequest) GetTLSMode() OptString {
+	return s.TLSMode
+}
+
+// GetTLSSecretID returns the value of TLSSecretID.
+func (s *UpdateHttpRouteRequest) GetTLSSecretID() OptNilUUID {
+	return s.TLSSecretID
+}
+
+// GetForceHTTPS returns the value of ForceHTTPS.
+func (s *UpdateHttpRouteRequest) GetForceHTTPS() OptBool {
+	return s.ForceHTTPS
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *UpdateHttpRouteRequest) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *UpdateHttpRouteRequest) GetAdditionalProps() UpdateHttpRouteRequestAdditional {
+	return s.AdditionalProps
+}
+
+// SetTargetPort sets the value of TargetPort.
+func (s *UpdateHttpRouteRequest) SetTargetPort(val OptInt) {
+	s.TargetPort = val
+}
+
+// SetTLSMode sets the value of TLSMode.
+func (s *UpdateHttpRouteRequest) SetTLSMode(val OptString) {
+	s.TLSMode = val
+}
+
+// SetTLSSecretID sets the value of TLSSecretID.
+func (s *UpdateHttpRouteRequest) SetTLSSecretID(val OptNilUUID) {
+	s.TLSSecretID = val
+}
+
+// SetForceHTTPS sets the value of ForceHTTPS.
+func (s *UpdateHttpRouteRequest) SetForceHTTPS(val OptBool) {
+	s.ForceHTTPS = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *UpdateHttpRouteRequest) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *UpdateHttpRouteRequest) SetAdditionalProps(val UpdateHttpRouteRequestAdditional) {
+	s.AdditionalProps = val
+}
+
+type UpdateHttpRouteRequestAdditional map[string]jx.Raw
+
+func (s *UpdateHttpRouteRequestAdditional) init() UpdateHttpRouteRequestAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/UpdatePortForwardRequest
+type UpdatePortForwardRequest struct {
+	TargetPort      OptInt   `json:"target_port"`
+	AllowedCidrs    []string `json:"allowed_cidrs"`
+	Enabled         OptBool  `json:"enabled"`
+	AdditionalProps UpdatePortForwardRequestAdditional
+}
+
+// GetTargetPort returns the value of TargetPort.
+func (s *UpdatePortForwardRequest) GetTargetPort() OptInt {
+	return s.TargetPort
+}
+
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *UpdatePortForwardRequest) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *UpdatePortForwardRequest) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetAdditionalProps returns the value of AdditionalProps.
+func (s *UpdatePortForwardRequest) GetAdditionalProps() UpdatePortForwardRequestAdditional {
+	return s.AdditionalProps
+}
+
+// SetTargetPort sets the value of TargetPort.
+func (s *UpdatePortForwardRequest) SetTargetPort(val OptInt) {
+	s.TargetPort = val
+}
+
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *UpdatePortForwardRequest) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *UpdatePortForwardRequest) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetAdditionalProps sets the value of AdditionalProps.
+func (s *UpdatePortForwardRequest) SetAdditionalProps(val UpdatePortForwardRequestAdditional) {
+	s.AdditionalProps = val
+}
+
+type UpdatePortForwardRequestAdditional map[string]jx.Raw
+
+func (s *UpdatePortForwardRequestAdditional) init() UpdatePortForwardRequestAdditional {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
 
 type UploadAgentFileMode string
 

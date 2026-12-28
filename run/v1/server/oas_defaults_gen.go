@@ -73,7 +73,7 @@ func (s *CreateAgentRequest) setDefaults() {
 		s.StorageMode.SetTo(val)
 	}
 	{
-		val := CreateAgentRequestNetworkMode("managed")
+		val := CreateAgentRequestNetworkMode("shared")
 		s.NetworkMode.SetTo(val)
 	}
 	{
@@ -101,7 +101,7 @@ func (s *CreateApplicationRequest) setDefaults() {
 		s.DesiredReplicas.SetTo(val)
 	}
 	{
-		val := CreateApplicationRequestNetworkMode("managed")
+		val := CreateApplicationRequestNetworkMode("shared")
 		s.NetworkMode.SetTo(val)
 	}
 	{
@@ -193,7 +193,7 @@ func (s *CreatePodRequest) setDefaults() {
 		s.OnExit.SetTo(val)
 	}
 	{
-		val := CreatePodRequestNetworkMode("managed")
+		val := CreatePodRequestNetworkMode("shared")
 		s.NetworkMode.SetTo(val)
 	}
 	{

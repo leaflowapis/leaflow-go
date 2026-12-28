@@ -7991,6 +7991,72 @@ func decodeGetDatabaseNodeParams(args [2]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
+// GetHTTPRouteParams is parameters of get-http-route operation.
+type GetHTTPRouteParams struct {
+	// HTTP route identifier.
+	RouteId string
+}
+
+func unpackGetHTTPRouteParams(packed middleware.Parameters) (params GetHTTPRouteParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "routeId",
+			In:   "path",
+		}
+		params.RouteId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetHTTPRouteParams(args [1]string, argsEscaped bool, r *http.Request) (params GetHTTPRouteParams, _ error) {
+	// Decode path: routeId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "routeId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.RouteId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "routeId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetOAuthDeviceRequestParams is parameters of get-oauth-device-request operation.
 type GetOAuthDeviceRequestParams struct {
 	// UserCode identifier.
@@ -8605,6 +8671,263 @@ func decodeGetPodMetricsParams(args [1]string, argsEscaped bool, r *http.Request
 		return params, &ogenerrors.DecodeParamError{
 			Name: "podId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetPortForwardParams is parameters of get-port-forward operation.
+type GetPortForwardParams struct {
+	// Port forward identifier.
+	ForwardId string
+}
+
+func unpackGetPortForwardParams(packed middleware.Parameters) (params GetPortForwardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "forwardId",
+			In:   "path",
+		}
+		params.ForwardId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeGetPortForwardParams(args [1]string, argsEscaped bool, r *http.Request) (params GetPortForwardParams, _ error) {
+	// Decode path: forwardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "forwardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ForwardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "forwardId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListAccessLogsParams is parameters of list-access-logs operation.
+type ListAccessLogsParams struct {
+	RouteID  OptString `json:",omitempty,omitzero"`
+	Hostname OptString `json:",omitempty,omitzero"`
+	Limit    OptInt    `json:",omitempty,omitzero"`
+}
+
+func unpackListAccessLogsParams(packed middleware.Parameters) (params ListAccessLogsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "route_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.RouteID = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "hostname",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Hostname = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptInt)
+		}
+	}
+	return params
+}
+
+func decodeListAccessLogsParams(args [0]string, argsEscaped bool, r *http.Request) (params ListAccessLogsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: route_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "route_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotRouteIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotRouteIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.RouteID.SetTo(paramsDotRouteIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "route_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: hostname.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "hostname",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotHostnameVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotHostnameVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Hostname.SetTo(paramsDotHostnameVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "hostname",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotLimitVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        true,
+							Max:           500,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -11355,72 +11678,6 @@ func decodeListSizesParams(args [0]string, argsEscaped bool, r *http.Request) (p
 	return params, nil
 }
 
-// MintAgentEdgeTicketParams is parameters of mint-agent-edge-ticket operation.
-type MintAgentEdgeTicketParams struct {
-	// AgentId identifier.
-	AgentId string
-}
-
-func unpackMintAgentEdgeTicketParams(packed middleware.Parameters) (params MintAgentEdgeTicketParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "agentId",
-			In:   "path",
-		}
-		params.AgentId = packed[key].(string)
-	}
-	return params
-}
-
-func decodeMintAgentEdgeTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params MintAgentEdgeTicketParams, _ error) {
-	// Decode path: agentId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "agentId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.AgentId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "agentId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // MintAgentSessionTokenParams is parameters of mint-agent-session-token operation.
 type MintAgentSessionTokenParams struct {
 	// AgentId identifier.
@@ -11480,192 +11737,6 @@ func decodeMintAgentSessionTokenParams(args [1]string, argsEscaped bool, r *http
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "agentId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// MintApplicationReplicaEdgeTicketParams is parameters of mint-application-replica-edge-ticket operation.
-type MintApplicationReplicaEdgeTicketParams struct {
-	// Application identifier.
-	ApplicationId string
-	// ReplicaId identifier.
-	ReplicaId string
-}
-
-func unpackMintApplicationReplicaEdgeTicketParams(packed middleware.Parameters) (params MintApplicationReplicaEdgeTicketParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "applicationId",
-			In:   "path",
-		}
-		params.ApplicationId = packed[key].(string)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "replicaId",
-			In:   "path",
-		}
-		params.ReplicaId = packed[key].(string)
-	}
-	return params
-}
-
-func decodeMintApplicationReplicaEdgeTicketParams(args [2]string, argsEscaped bool, r *http.Request) (params MintApplicationReplicaEdgeTicketParams, _ error) {
-	// Decode path: applicationId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "applicationId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ApplicationId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "applicationId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: replicaId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "replicaId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ReplicaId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "replicaId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// MintPodEdgeTicketParams is parameters of mint-pod-edge-ticket operation.
-type MintPodEdgeTicketParams struct {
-	// PodId identifier.
-	PodId string
-}
-
-func unpackMintPodEdgeTicketParams(packed middleware.Parameters) (params MintPodEdgeTicketParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "podId",
-			In:   "path",
-		}
-		params.PodId = packed[key].(string)
-	}
-	return params
-}
-
-func decodeMintPodEdgeTicketParams(args [1]string, argsEscaped bool, r *http.Request) (params MintPodEdgeTicketParams, _ error) {
-	// Decode path: podId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "podId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.PodId = c
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "podId",
 			In:   "path",
 			Err:  err,
 		}
@@ -15217,6 +15288,72 @@ func decodeSyncDatabaseStorageParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
+// SyncHTTPRouteTLSParams is parameters of sync-http-route-tls operation.
+type SyncHTTPRouteTLSParams struct {
+	// HTTP route identifier.
+	RouteId string
+}
+
+func unpackSyncHTTPRouteTLSParams(packed middleware.Parameters) (params SyncHTTPRouteTLSParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "routeId",
+			In:   "path",
+		}
+		params.RouteId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSyncHTTPRouteTLSParams(args [1]string, argsEscaped bool, r *http.Request) (params SyncHTTPRouteTLSParams, _ error) {
+	// Decode path: routeId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "routeId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.RouteId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "routeId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UncordonApplicationReplicaParams is parameters of uncordon-application-replica operation.
 type UncordonApplicationReplicaParams struct {
 	// ApplicationId identifier.
@@ -15648,6 +15785,138 @@ func decodeUpdateDatabaseParams(args [1]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "databaseId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdateHTTPRouteParams is parameters of update-http-route operation.
+type UpdateHTTPRouteParams struct {
+	// HTTP route identifier.
+	RouteId string
+}
+
+func unpackUpdateHTTPRouteParams(packed middleware.Parameters) (params UpdateHTTPRouteParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "routeId",
+			In:   "path",
+		}
+		params.RouteId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdateHTTPRouteParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdateHTTPRouteParams, _ error) {
+	// Decode path: routeId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "routeId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.RouteId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "routeId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UpdatePortForwardParams is parameters of update-port-forward operation.
+type UpdatePortForwardParams struct {
+	// Port forward identifier.
+	ForwardId string
+}
+
+func unpackUpdatePortForwardParams(packed middleware.Parameters) (params UpdatePortForwardParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "forwardId",
+			In:   "path",
+		}
+		params.ForwardId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeUpdatePortForwardParams(args [1]string, argsEscaped bool, r *http.Request) (params UpdatePortForwardParams, _ error) {
+	// Decode path: forwardId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "forwardId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ForwardId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "forwardId",
 			In:   "path",
 			Err:  err,
 		}
@@ -16426,6 +16695,72 @@ func decodeUploadPodFileParams(args [1]string, argsEscaped bool, r *http.Request
 		return params, &ogenerrors.DecodeParamError{
 			Name: "file_mode",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// VerifyHTTPRouteDNSParams is parameters of verify-http-route-dns operation.
+type VerifyHTTPRouteDNSParams struct {
+	// HTTP route identifier.
+	RouteId string
+}
+
+func unpackVerifyHTTPRouteDNSParams(packed middleware.Parameters) (params VerifyHTTPRouteDNSParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "routeId",
+			In:   "path",
+		}
+		params.RouteId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeVerifyHTTPRouteDNSParams(args [1]string, argsEscaped bool, r *http.Request) (params VerifyHTTPRouteDNSParams, _ error) {
+	// Decode path: routeId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "routeId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.RouteId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "routeId",
+			In:   "path",
 			Err:  err,
 		}
 	}

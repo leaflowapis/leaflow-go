@@ -9,6 +9,29 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+func (s *AccessLogListResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.AccessLogs == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "access_logs",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *AddDatabaseNodeRequest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -265,9 +288,9 @@ func (s *AgentList) Validate() error {
 
 func (s AgentNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -745,9 +768,9 @@ func (s *ApplicationLogsResponse) Validate() error {
 
 func (s ApplicationNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1523,9 +1546,9 @@ func (s CreateAgentRequestInitialState) Validate() error {
 
 func (s CreateAgentRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1898,9 +1921,9 @@ func (s CreateApplicationRequestInitialState) Validate() error {
 
 func (s CreateApplicationRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -2492,9 +2515,9 @@ func (s CreateDatabaseRequestFailoverPolicy) Validate() error {
 
 func (s CreateDatabaseRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -3022,9 +3045,9 @@ func (s CreatePodRequestInitialState) Validate() error {
 
 func (s CreatePodRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -3679,9 +3702,9 @@ func (s *DatabaseList) Validate() error {
 
 func (s DatabaseNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -3962,89 +3985,6 @@ func (s DownloadPodFileMode) Validate() error {
 	case "raw":
 		return nil
 	case "tar_gz":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *EdgeTicketRequest) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Scope.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "scope",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EdgeTicketRequestScope) Validate() error {
-	switch s {
-	case "exec":
-		return nil
-	case "commands":
-		return nil
-	case "logs":
-		return nil
-	case "files":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *EdgeTicketResponse) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.Scope.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "scope",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EdgeTicketResponseScope) Validate() error {
-	switch s {
-	case "exec":
-		return nil
-	case "commands":
-		return nil
-	case "logs":
-		return nil
-	case "files":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -5380,9 +5320,9 @@ func (s PatchDatabaseRequestFailoverPolicy) Validate() error {
 
 func (s PatchDatabaseRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -5938,9 +5878,9 @@ func (s *ReplicaList) Validate() error {
 
 func (s ReplicaNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -6138,9 +6078,9 @@ func (s *RestoreDatabaseRequest) Validate() error {
 
 func (s RestoreDatabaseRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -6534,9 +6474,9 @@ func (s UpdateAgentRequestCardVisibility) Validate() error {
 
 func (s UpdateAgentRequestNetworkMode) Validate() error {
 	switch s {
-	case "managed":
+	case "shared":
 		return nil
-	case "vpc":
+	case "private":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -6579,6 +6519,86 @@ func (s *UpdateDatabaseOK) Validate() error {
 	alias := (*Database)(s)
 	if err := alias.Validate(); err != nil {
 		return err
+	}
+	return nil
+}
+
+func (s *UpdateHttpRouteRequest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.TargetPort.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        true,
+					Max:           65535,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "target_port",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *UpdatePortForwardRequest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.TargetPort.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        true,
+					Max:           65535,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "target_port",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 	return nil
 }

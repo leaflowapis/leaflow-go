@@ -342,6 +342,567 @@ func (s *A2ASkillAdditional) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AccessLogEntry) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccessLogEntry) encodeFields(e *jx.Encoder) {
+	{
+		if s.ID.Set {
+			e.FieldStart("id")
+			s.ID.Encode(e)
+		}
+	}
+	{
+		if s.RouteID.Set {
+			e.FieldStart("route_id")
+			s.RouteID.Encode(e)
+		}
+	}
+	{
+		if s.RegionCode.Set {
+			e.FieldStart("region_code")
+			s.RegionCode.Encode(e)
+		}
+	}
+	{
+		if s.RequestID.Set {
+			e.FieldStart("request_id")
+			s.RequestID.Encode(e)
+		}
+	}
+	{
+		if s.Hostname.Set {
+			e.FieldStart("hostname")
+			s.Hostname.Encode(e)
+		}
+	}
+	{
+		if s.Method.Set {
+			e.FieldStart("method")
+			s.Method.Encode(e)
+		}
+	}
+	{
+		if s.Path.Set {
+			e.FieldStart("path")
+			s.Path.Encode(e)
+		}
+	}
+	{
+		if s.StatusCode.Set {
+			e.FieldStart("status_code")
+			s.StatusCode.Encode(e)
+		}
+	}
+	{
+		if s.LatencyMs.Set {
+			e.FieldStart("latency_ms")
+			s.LatencyMs.Encode(e)
+		}
+	}
+	{
+		if s.UpstreamMs.Set {
+			e.FieldStart("upstream_ms")
+			s.UpstreamMs.Encode(e)
+		}
+	}
+	{
+		if s.BytesIn.Set {
+			e.FieldStart("bytes_in")
+			s.BytesIn.Encode(e)
+		}
+	}
+	{
+		if s.BytesOut.Set {
+			e.FieldStart("bytes_out")
+			s.BytesOut.Encode(e)
+		}
+	}
+	{
+		if s.ClientIP.Set {
+			e.FieldStart("client_ip")
+			s.ClientIP.Encode(e)
+		}
+	}
+	{
+		if s.UserAgent.Set {
+			e.FieldStart("user_agent")
+			s.UserAgent.Encode(e)
+		}
+	}
+	{
+		if s.CreatedAt.Set {
+			e.FieldStart("created_at")
+			s.CreatedAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	for k, elem := range s.AdditionalProps {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+var jsonFieldsNameOfAccessLogEntry = [15]string{
+	0:  "id",
+	1:  "route_id",
+	2:  "region_code",
+	3:  "request_id",
+	4:  "hostname",
+	5:  "method",
+	6:  "path",
+	7:  "status_code",
+	8:  "latency_ms",
+	9:  "upstream_ms",
+	10: "bytes_in",
+	11: "bytes_out",
+	12: "client_ip",
+	13: "user_agent",
+	14: "created_at",
+}
+
+// Decode decodes AccessLogEntry from json.
+func (s *AccessLogEntry) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccessLogEntry to nil")
+	}
+	s.AdditionalProps = map[string]jx.Raw{}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			if err := func() error {
+				s.ID.Reset()
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "route_id":
+			if err := func() error {
+				s.RouteID.Reset()
+				if err := s.RouteID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"route_id\"")
+			}
+		case "region_code":
+			if err := func() error {
+				s.RegionCode.Reset()
+				if err := s.RegionCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region_code\"")
+			}
+		case "request_id":
+			if err := func() error {
+				s.RequestID.Reset()
+				if err := s.RequestID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"request_id\"")
+			}
+		case "hostname":
+			if err := func() error {
+				s.Hostname.Reset()
+				if err := s.Hostname.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"hostname\"")
+			}
+		case "method":
+			if err := func() error {
+				s.Method.Reset()
+				if err := s.Method.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"method\"")
+			}
+		case "path":
+			if err := func() error {
+				s.Path.Reset()
+				if err := s.Path.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"path\"")
+			}
+		case "status_code":
+			if err := func() error {
+				s.StatusCode.Reset()
+				if err := s.StatusCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status_code\"")
+			}
+		case "latency_ms":
+			if err := func() error {
+				s.LatencyMs.Reset()
+				if err := s.LatencyMs.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"latency_ms\"")
+			}
+		case "upstream_ms":
+			if err := func() error {
+				s.UpstreamMs.Reset()
+				if err := s.UpstreamMs.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"upstream_ms\"")
+			}
+		case "bytes_in":
+			if err := func() error {
+				s.BytesIn.Reset()
+				if err := s.BytesIn.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bytes_in\"")
+			}
+		case "bytes_out":
+			if err := func() error {
+				s.BytesOut.Reset()
+				if err := s.BytesOut.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bytes_out\"")
+			}
+		case "client_ip":
+			if err := func() error {
+				s.ClientIP.Reset()
+				if err := s.ClientIP.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"client_ip\"")
+			}
+		case "user_agent":
+			if err := func() error {
+				s.UserAgent.Reset()
+				if err := s.UserAgent.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"user_agent\"")
+			}
+		case "created_at":
+			if err := func() error {
+				s.CreatedAt.Reset()
+				if err := s.CreatedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		default:
+			var elem jx.Raw
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				elem = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrapf(err, "decode field %q", k)
+			}
+			s.AdditionalProps[string(k)] = elem
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccessLogEntry")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccessLogEntry) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccessLogEntry) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s AccessLogEntryAdditional) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s AccessLogEntryAdditional) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+// Decode decodes AccessLogEntryAdditional from json.
+func (s *AccessLogEntryAdditional) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccessLogEntryAdditional to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem jx.Raw
+		if err := func() error {
+			v, err := d.RawAppend(nil)
+			elem = jx.Raw(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccessLogEntryAdditional")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AccessLogEntryAdditional) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccessLogEntryAdditional) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AccessLogListResponse) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccessLogListResponse) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("access_logs")
+		e.ArrStart()
+		for _, elem := range s.AccessLogs {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	for k, elem := range s.AdditionalProps {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+var jsonFieldsNameOfAccessLogListResponse = [1]string{
+	0: "access_logs",
+}
+
+// Decode decodes AccessLogListResponse from json.
+func (s *AccessLogListResponse) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccessLogListResponse to nil")
+	}
+	var requiredBitSet [1]uint8
+	s.AdditionalProps = map[string]jx.Raw{}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "access_logs":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.AccessLogs = make([]AccessLogEntry, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AccessLogEntry
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.AccessLogs = append(s.AccessLogs, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"access_logs\"")
+			}
+		default:
+			var elem jx.Raw
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				elem = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrapf(err, "decode field %q", k)
+			}
+			s.AdditionalProps[string(k)] = elem
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccessLogListResponse")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAccessLogListResponse) {
+					name = jsonFieldsNameOfAccessLogListResponse[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccessLogListResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccessLogListResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s AccessLogListResponseAdditional) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s AccessLogListResponseAdditional) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+// Decode decodes AccessLogListResponseAdditional from json.
+func (s *AccessLogListResponseAdditional) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccessLogListResponseAdditional to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem jx.Raw
+		if err := func() error {
+			v, err := d.RawAppend(nil)
+			elem = jx.Raw(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccessLogListResponseAdditional")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AccessLogListResponseAdditional) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccessLogListResponseAdditional) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AddDatabaseNodeRequest) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -755,15 +1316,15 @@ func (s *Agent) encodeFields(e *jx.Encoder) {
 		s.NetworkMode.Encode(e)
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -924,8 +1485,8 @@ var jsonFieldsNameOfAgent = [53]string{
 	27: "data_volume_id",
 	28: "extra_mounts",
 	29: "network_mode",
-	30: "vpc_subnet_id",
-	31: "elastic_ip_id",
+	30: "subnet_id",
+	31: "floating_ip_id",
 	32: "security_group_ids",
 	33: "default_domain",
 	34: "agent_url",
@@ -1306,25 +1867,25 @@ func (s *Agent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -2471,10 +3032,10 @@ func (s *AgentNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AgentNetworkMode(v) {
-	case AgentNetworkModeManaged:
-		*s = AgentNetworkModeManaged
-	case AgentNetworkModeVpc:
-		*s = AgentNetworkModeVpc
+	case AgentNetworkModeShared:
+		*s = AgentNetworkModeShared
+	case AgentNetworkModePrivate:
+		*s = AgentNetworkModePrivate
 	default:
 		*s = AgentNetworkMode(v)
 	}
@@ -3622,15 +4183,15 @@ func (s *Application) encodeFields(e *jx.Encoder) {
 		s.NetworkMode.Encode(e)
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -3860,8 +4421,8 @@ var jsonFieldsNameOfApplication = [46]string{
 	8:  "created_by",
 	9:  "default_domain",
 	10: "network_mode",
-	11: "vpc_subnet_id",
-	12: "elastic_ip_id",
+	11: "subnet_id",
+	12: "floating_ip_id",
 	13: "public_ip",
 	14: "runtime_upgrade_available",
 	15: "security_group_ids",
@@ -4029,25 +4590,25 @@ func (s *Application) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "public_ip":
 			if err := func() error {
@@ -5399,10 +5960,10 @@ func (s *ApplicationNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch ApplicationNetworkMode(v) {
-	case ApplicationNetworkModeManaged:
-		*s = ApplicationNetworkModeManaged
-	case ApplicationNetworkModeVpc:
-		*s = ApplicationNetworkModeVpc
+	case ApplicationNetworkModeShared:
+		*s = ApplicationNetworkModeShared
+	case ApplicationNetworkModePrivate:
+		*s = ApplicationNetworkModePrivate
 	default:
 		*s = ApplicationNetworkMode(v)
 	}
@@ -8541,15 +9102,15 @@ func (s *CreateAgentRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -8638,8 +9199,8 @@ var jsonFieldsNameOfCreateAgentRequest = [35]string{
 	23: "data_volume_id",
 	24: "extra_mounts",
 	25: "network_mode",
-	26: "vpc_subnet_id",
-	27: "elastic_ip_id",
+	26: "subnet_id",
+	27: "floating_ip_id",
 	28: "security_group_ids",
 	29: "a2a_enabled",
 	30: "card_visibility",
@@ -8945,25 +9506,25 @@ func (s *CreateAgentRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -9318,10 +9879,10 @@ func (s *CreateAgentRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch CreateAgentRequestNetworkMode(v) {
-	case CreateAgentRequestNetworkModeManaged:
-		*s = CreateAgentRequestNetworkModeManaged
-	case CreateAgentRequestNetworkModeVpc:
-		*s = CreateAgentRequestNetworkModeVpc
+	case CreateAgentRequestNetworkModeShared:
+		*s = CreateAgentRequestNetworkModeShared
+	case CreateAgentRequestNetworkModePrivate:
+		*s = CreateAgentRequestNetworkModePrivate
 	default:
 		*s = CreateAgentRequestNetworkMode(v)
 	}
@@ -9739,15 +10300,15 @@ func (s *CreateApplicationRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -9861,8 +10422,8 @@ var jsonFieldsNameOfCreateApplicationRequest = [30]string{
 	12: "container_port",
 	13: "desired_replicas",
 	14: "network_mode",
-	15: "vpc_subnet_id",
-	16: "elastic_ip_id",
+	15: "subnet_id",
+	16: "floating_ip_id",
 	17: "security_group_ids",
 	18: "expose_domain",
 	19: "initial_state",
@@ -10061,25 +10622,25 @@ func (s *CreateApplicationRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -10411,10 +10972,10 @@ func (s *CreateApplicationRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch CreateApplicationRequestNetworkMode(v) {
-	case CreateApplicationRequestNetworkModeManaged:
-		*s = CreateApplicationRequestNetworkModeManaged
-	case CreateApplicationRequestNetworkModeVpc:
-		*s = CreateApplicationRequestNetworkModeVpc
+	case CreateApplicationRequestNetworkModeShared:
+		*s = CreateApplicationRequestNetworkModeShared
+	case CreateApplicationRequestNetworkModePrivate:
+		*s = CreateApplicationRequestNetworkModePrivate
 	default:
 		*s = CreateApplicationRequestNetworkMode(v)
 	}
@@ -11879,9 +12440,9 @@ func (s *CreateDatabaseRequest) encodeFields(e *jx.Encoder) {
 		s.NetworkMode.Encode(e)
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
@@ -11959,7 +12520,7 @@ var jsonFieldsNameOfCreateDatabaseRequest = [25]string{
 	14: "parameters",
 	15: "tls_mode",
 	16: "network_mode",
-	17: "vpc_subnet_id",
+	17: "subnet_id",
 	18: "security_group_ids",
 	19: "public_access",
 	20: "ro_public_access",
@@ -12156,15 +12717,15 @@ func (s *CreateDatabaseRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -12482,10 +13043,10 @@ func (s *CreateDatabaseRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch CreateDatabaseRequestNetworkMode(v) {
-	case CreateDatabaseRequestNetworkModeManaged:
-		*s = CreateDatabaseRequestNetworkModeManaged
-	case CreateDatabaseRequestNetworkModeVpc:
-		*s = CreateDatabaseRequestNetworkModeVpc
+	case CreateDatabaseRequestNetworkModeShared:
+		*s = CreateDatabaseRequestNetworkModeShared
+	case CreateDatabaseRequestNetworkModePrivate:
+		*s = CreateDatabaseRequestNetworkModePrivate
 	default:
 		*s = CreateDatabaseRequestNetworkMode(v)
 	}
@@ -13835,15 +14396,15 @@ func (s *CreatePodRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -13909,8 +14470,8 @@ var jsonFieldsNameOfCreatePodRequest = [26]string{
 	16: "readiness_probe",
 	17: "liveness_probe",
 	18: "network_mode",
-	19: "vpc_subnet_id",
-	20: "elastic_ip_id",
+	19: "subnet_id",
+	20: "floating_ip_id",
 	21: "security_group_ids",
 	22: "expose_domain",
 	23: "initial_state",
@@ -14155,25 +14716,25 @@ func (s *CreatePodRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -14418,10 +14979,10 @@ func (s *CreatePodRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch CreatePodRequestNetworkMode(v) {
-	case CreatePodRequestNetworkModeManaged:
-		*s = CreatePodRequestNetworkModeManaged
-	case CreatePodRequestNetworkModeVpc:
-		*s = CreatePodRequestNetworkModeVpc
+	case CreatePodRequestNetworkModeShared:
+		*s = CreatePodRequestNetworkModeShared
+	case CreatePodRequestNetworkModePrivate:
+		*s = CreatePodRequestNetworkModePrivate
 	default:
 		*s = CreatePodRequestNetworkMode(v)
 	}
@@ -14991,9 +15552,9 @@ func (s *Database) encodeFields(e *jx.Encoder) {
 		e.Bool(s.ReplicationDegraded)
 	}
 	{
-		if s.VpcVipAddress.Set {
-			e.FieldStart("vpc_vip_address")
-			s.VpcVipAddress.Encode(e)
+		if s.PrivateVipAddress.Set {
+			e.FieldStart("private_vip_address")
+			s.PrivateVipAddress.Encode(e)
 		}
 	}
 	{
@@ -15035,9 +15596,9 @@ func (s *Database) encodeFields(e *jx.Encoder) {
 		s.NetworkMode.Encode(e)
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
@@ -15156,6 +15717,12 @@ func (s *Database) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updated_at")
 		json.EncodeDateTime(e, s.UpdatedAt)
 	}
+	{
+		if s.RoPrivateVipAddress.Set {
+			e.FieldStart("ro_private_vip_address")
+			s.RoPrivateVipAddress.Encode(e)
+		}
+	}
 	for k, elem := range s.AdditionalProps {
 		e.FieldStart(k)
 
@@ -15165,7 +15732,7 @@ func (s *Database) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatabase = [54]string{
+var jsonFieldsNameOfDatabase = [55]string{
 	0:  "id",
 	1:  "type_id",
 	2:  "project_id",
@@ -15189,7 +15756,7 @@ var jsonFieldsNameOfDatabase = [54]string{
 	20: "cluster_term",
 	21: "active_operation",
 	22: "replication_degraded",
-	23: "vpc_vip_address",
+	23: "private_vip_address",
 	24: "placement_satisfied",
 	25: "data_volume_id",
 	26: "data_volume_type_id",
@@ -15197,7 +15764,7 @@ var jsonFieldsNameOfDatabase = [54]string{
 	28: "volume_size_gib",
 	29: "volume_iops",
 	30: "network_mode",
-	31: "vpc_subnet_id",
+	31: "subnet_id",
 	32: "security_group_ids",
 	33: "public_access",
 	34: "ro_public_access",
@@ -15220,6 +15787,7 @@ var jsonFieldsNameOfDatabase = [54]string{
 	51: "latest_operation_started_at",
 	52: "created_at",
 	53: "updated_at",
+	54: "ro_private_vip_address",
 }
 
 // Decode decodes Database from json.
@@ -15486,15 +16054,15 @@ func (s *Database) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"replication_degraded\"")
 			}
-		case "vpc_vip_address":
+		case "private_vip_address":
 			if err := func() error {
-				s.VpcVipAddress.Reset()
-				if err := s.VpcVipAddress.Decode(d); err != nil {
+				s.PrivateVipAddress.Reset()
+				if err := s.PrivateVipAddress.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_vip_address\"")
+				return errors.Wrap(err, "decode field \"private_vip_address\"")
 			}
 		case "placement_satisfied":
 			requiredBitSet[3] |= 1 << 0
@@ -15568,15 +16136,15 @@ func (s *Database) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -15843,6 +16411,16 @@ func (s *Database) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updated_at\"")
+			}
+		case "ro_private_vip_address":
+			if err := func() error {
+				s.RoPrivateVipAddress.Reset()
+				if err := s.RoPrivateVipAddress.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ro_private_vip_address\"")
 			}
 		default:
 			var elem jx.Raw
@@ -19646,10 +20224,10 @@ func (s *DatabaseNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch DatabaseNetworkMode(v) {
-	case DatabaseNetworkModeManaged:
-		*s = DatabaseNetworkModeManaged
-	case DatabaseNetworkModeVpc:
-		*s = DatabaseNetworkModeVpc
+	case DatabaseNetworkModeShared:
+		*s = DatabaseNetworkModeShared
+	case DatabaseNetworkModePrivate:
+		*s = DatabaseNetworkModePrivate
 	default:
 		*s = DatabaseNetworkMode(v)
 	}
@@ -21359,540 +21937,6 @@ func (s DeletedResourceAdditional) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DeletedResourceAdditional) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *EdgeTicketRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *EdgeTicketRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("scope")
-		s.Scope.Encode(e)
-	}
-	for k, elem := range s.AdditionalProps {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-var jsonFieldsNameOfEdgeTicketRequest = [1]string{
-	0: "scope",
-}
-
-// Decode decodes EdgeTicketRequest from json.
-func (s *EdgeTicketRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-	s.AdditionalProps = map[string]jx.Raw{}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "scope":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Scope.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scope\"")
-			}
-		default:
-			var elem jx.Raw
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				elem = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrapf(err, "decode field %q", k)
-			}
-			s.AdditionalProps[string(k)] = elem
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode EdgeTicketRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfEdgeTicketRequest) {
-					name = jsonFieldsNameOfEdgeTicketRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *EdgeTicketRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s EdgeTicketRequestAdditional) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s EdgeTicketRequestAdditional) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes EdgeTicketRequestAdditional from json.
-func (s *EdgeTicketRequestAdditional) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketRequestAdditional to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode EdgeTicketRequestAdditional")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EdgeTicketRequestAdditional) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketRequestAdditional) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EdgeTicketRequestScope as json.
-func (s EdgeTicketRequestScope) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes EdgeTicketRequestScope from json.
-func (s *EdgeTicketRequestScope) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketRequestScope to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch EdgeTicketRequestScope(v) {
-	case EdgeTicketRequestScopeExec:
-		*s = EdgeTicketRequestScopeExec
-	case EdgeTicketRequestScopeCommands:
-		*s = EdgeTicketRequestScopeCommands
-	case EdgeTicketRequestScopeLogs:
-		*s = EdgeTicketRequestScopeLogs
-	case EdgeTicketRequestScopeFiles:
-		*s = EdgeTicketRequestScopeFiles
-	default:
-		*s = EdgeTicketRequestScope(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EdgeTicketRequestScope) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketRequestScope) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *EdgeTicketResponse) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *EdgeTicketResponse) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("direct_enabled")
-		e.Bool(s.DirectEnabled)
-	}
-	{
-		if s.EdgeURL.Set {
-			e.FieldStart("edge_url")
-			s.EdgeURL.Encode(e)
-		}
-	}
-	{
-		if s.Ticket.Set {
-			e.FieldStart("ticket")
-			s.Ticket.Encode(e)
-		}
-	}
-	{
-		if s.ExpiresAt.Set {
-			e.FieldStart("expires_at")
-			s.ExpiresAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.PodID.Set {
-			e.FieldStart("pod_id")
-			s.PodID.Encode(e)
-		}
-	}
-	{
-		if s.ContainerID.Set {
-			e.FieldStart("container_id")
-			s.ContainerID.Encode(e)
-		}
-	}
-	{
-		if s.Scope.Set {
-			e.FieldStart("scope")
-			s.Scope.Encode(e)
-		}
-	}
-	for k, elem := range s.AdditionalProps {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-var jsonFieldsNameOfEdgeTicketResponse = [7]string{
-	0: "direct_enabled",
-	1: "edge_url",
-	2: "ticket",
-	3: "expires_at",
-	4: "pod_id",
-	5: "container_id",
-	6: "scope",
-}
-
-// Decode decodes EdgeTicketResponse from json.
-func (s *EdgeTicketResponse) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketResponse to nil")
-	}
-	var requiredBitSet [1]uint8
-	s.AdditionalProps = map[string]jx.Raw{}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "direct_enabled":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Bool()
-				s.DirectEnabled = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"direct_enabled\"")
-			}
-		case "edge_url":
-			if err := func() error {
-				s.EdgeURL.Reset()
-				if err := s.EdgeURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"edge_url\"")
-			}
-		case "ticket":
-			if err := func() error {
-				s.Ticket.Reset()
-				if err := s.Ticket.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"ticket\"")
-			}
-		case "expires_at":
-			if err := func() error {
-				s.ExpiresAt.Reset()
-				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expires_at\"")
-			}
-		case "pod_id":
-			if err := func() error {
-				s.PodID.Reset()
-				if err := s.PodID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"pod_id\"")
-			}
-		case "container_id":
-			if err := func() error {
-				s.ContainerID.Reset()
-				if err := s.ContainerID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"container_id\"")
-			}
-		case "scope":
-			if err := func() error {
-				s.Scope.Reset()
-				if err := s.Scope.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scope\"")
-			}
-		default:
-			var elem jx.Raw
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				elem = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrapf(err, "decode field %q", k)
-			}
-			s.AdditionalProps[string(k)] = elem
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode EdgeTicketResponse")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfEdgeTicketResponse) {
-					name = jsonFieldsNameOfEdgeTicketResponse[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *EdgeTicketResponse) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketResponse) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s EdgeTicketResponseAdditional) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s EdgeTicketResponseAdditional) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes EdgeTicketResponseAdditional from json.
-func (s *EdgeTicketResponseAdditional) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketResponseAdditional to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode EdgeTicketResponseAdditional")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EdgeTicketResponseAdditional) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketResponseAdditional) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EdgeTicketResponseScope as json.
-func (s EdgeTicketResponseScope) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes EdgeTicketResponseScope from json.
-func (s *EdgeTicketResponseScope) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EdgeTicketResponseScope to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch EdgeTicketResponseScope(v) {
-	case EdgeTicketResponseScopeExec:
-		*s = EdgeTicketResponseScopeExec
-	case EdgeTicketResponseScopeCommands:
-		*s = EdgeTicketResponseScopeCommands
-	case EdgeTicketResponseScopeLogs:
-		*s = EdgeTicketResponseScopeLogs
-	case EdgeTicketResponseScopeFiles:
-		*s = EdgeTicketResponseScopeFiles
-	default:
-		*s = EdgeTicketResponseScope(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EdgeTicketResponseScope) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EdgeTicketResponseScope) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -25615,6 +25659,247 @@ func (s HttpRouteAdditional) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *HttpRouteAdditional) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *HttpRouteDnsVerifyResponse) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *HttpRouteDnsVerifyResponse) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("verified")
+		e.Bool(s.Verified)
+	}
+	{
+		if s.TxtHost.Set {
+			e.FieldStart("txt_host")
+			s.TxtHost.Encode(e)
+		}
+	}
+	{
+		if s.ExpectedTxt.Set {
+			e.FieldStart("expected_txt")
+			s.ExpectedTxt.Encode(e)
+		}
+	}
+	{
+		if s.CnameTarget.Set {
+			e.FieldStart("cname_target")
+			s.CnameTarget.Encode(e)
+		}
+	}
+	{
+		if s.Message.Set {
+			e.FieldStart("message")
+			s.Message.Encode(e)
+		}
+	}
+	for k, elem := range s.AdditionalProps {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+var jsonFieldsNameOfHttpRouteDnsVerifyResponse = [5]string{
+	0: "verified",
+	1: "txt_host",
+	2: "expected_txt",
+	3: "cname_target",
+	4: "message",
+}
+
+// Decode decodes HttpRouteDnsVerifyResponse from json.
+func (s *HttpRouteDnsVerifyResponse) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HttpRouteDnsVerifyResponse to nil")
+	}
+	var requiredBitSet [1]uint8
+	s.AdditionalProps = map[string]jx.Raw{}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "verified":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.Verified = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verified\"")
+			}
+		case "txt_host":
+			if err := func() error {
+				s.TxtHost.Reset()
+				if err := s.TxtHost.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"txt_host\"")
+			}
+		case "expected_txt":
+			if err := func() error {
+				s.ExpectedTxt.Reset()
+				if err := s.ExpectedTxt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expected_txt\"")
+			}
+		case "cname_target":
+			if err := func() error {
+				s.CnameTarget.Reset()
+				if err := s.CnameTarget.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cname_target\"")
+			}
+		case "message":
+			if err := func() error {
+				s.Message.Reset()
+				if err := s.Message.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"message\"")
+			}
+		default:
+			var elem jx.Raw
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				elem = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrapf(err, "decode field %q", k)
+			}
+			s.AdditionalProps[string(k)] = elem
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode HttpRouteDnsVerifyResponse")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfHttpRouteDnsVerifyResponse) {
+					name = jsonFieldsNameOfHttpRouteDnsVerifyResponse[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *HttpRouteDnsVerifyResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HttpRouteDnsVerifyResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s HttpRouteDnsVerifyResponseAdditional) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s HttpRouteDnsVerifyResponseAdditional) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+// Decode decodes HttpRouteDnsVerifyResponseAdditional from json.
+func (s *HttpRouteDnsVerifyResponseAdditional) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HttpRouteDnsVerifyResponseAdditional to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem jx.Raw
+		if err := func() error {
+			v, err := d.RawAppend(nil)
+			elem = jx.Raw(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode HttpRouteDnsVerifyResponseAdditional")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s HttpRouteDnsVerifyResponseAdditional) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HttpRouteDnsVerifyResponseAdditional) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -31195,39 +31480,6 @@ func (s *OptDateTime) UnmarshalJSON(data []byte) error {
 	return s.Decode(d, json.DecodeDateTime)
 }
 
-// Encode encodes EdgeTicketResponseScope as json.
-func (o OptEdgeTicketResponseScope) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes EdgeTicketResponseScope from json.
-func (o *OptEdgeTicketResponseScope) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptEdgeTicketResponseScope to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptEdgeTicketResponseScope) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptEdgeTicketResponseScope) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes EnableDatabaseHARequestFailoverPolicy as json.
 func (o OptEnableDatabaseHARequestFailoverPolicy) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -32798,9 +33050,9 @@ func (s *PatchDatabaseRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
@@ -32869,7 +33121,7 @@ var jsonFieldsNameOfPatchDatabaseRequest = [18]string{
 	7:  "parameters",
 	8:  "tls_mode",
 	9:  "network_mode",
-	10: "vpc_subnet_id",
+	10: "subnet_id",
 	11: "security_group_ids",
 	12: "public_access",
 	13: "ro_public_access",
@@ -32988,15 +33240,15 @@ func (s *PatchDatabaseRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -33226,10 +33478,10 @@ func (s *PatchDatabaseRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch PatchDatabaseRequestNetworkMode(v) {
-	case PatchDatabaseRequestNetworkModeManaged:
-		*s = PatchDatabaseRequestNetworkModeManaged
-	case PatchDatabaseRequestNetworkModeVpc:
-		*s = PatchDatabaseRequestNetworkModeVpc
+	case PatchDatabaseRequestNetworkModeShared:
+		*s = PatchDatabaseRequestNetworkModeShared
+	case PatchDatabaseRequestNetworkModePrivate:
+		*s = PatchDatabaseRequestNetworkModePrivate
 	default:
 		*s = PatchDatabaseRequestNetworkMode(v)
 	}
@@ -36589,15 +36841,15 @@ func (s *Replica) encodeFields(e *jx.Encoder) {
 		s.NetworkMode.Encode(e)
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -36695,8 +36947,8 @@ var jsonFieldsNameOfReplica = [37]string{
 	20: "liveness_probe",
 	21: "mounts",
 	22: "network_mode",
-	23: "vpc_subnet_id",
-	24: "elastic_ip_id",
+	23: "subnet_id",
+	24: "floating_ip_id",
 	25: "public_ip",
 	26: "security_group_ids",
 	27: "status",
@@ -36990,25 +37242,25 @@ func (s *Replica) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "public_ip":
 			if err := func() error {
@@ -37481,10 +37733,10 @@ func (s *ReplicaNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch ReplicaNetworkMode(v) {
-	case ReplicaNetworkModeManaged:
-		*s = ReplicaNetworkModeManaged
-	case ReplicaNetworkModeVpc:
-		*s = ReplicaNetworkModeVpc
+	case ReplicaNetworkModeShared:
+		*s = ReplicaNetworkModeShared
+	case ReplicaNetworkModePrivate:
+		*s = ReplicaNetworkModePrivate
 	default:
 		*s = ReplicaNetworkMode(v)
 	}
@@ -37928,9 +38180,9 @@ func (s *RestoreDatabaseRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
@@ -37988,7 +38240,7 @@ var jsonFieldsNameOfRestoreDatabaseRequest = [13]string{
 	4:  "compute_size_id",
 	5:  "data_volume_id",
 	6:  "network_mode",
-	7:  "vpc_subnet_id",
+	7:  "subnet_id",
 	8:  "security_group_ids",
 	9:  "public_access",
 	10: "allowed_cidrs",
@@ -38080,15 +38332,15 @@ func (s *RestoreDatabaseRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -38300,10 +38552,10 @@ func (s *RestoreDatabaseRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch RestoreDatabaseRequestNetworkMode(v) {
-	case RestoreDatabaseRequestNetworkModeManaged:
-		*s = RestoreDatabaseRequestNetworkModeManaged
-	case RestoreDatabaseRequestNetworkModeVpc:
-		*s = RestoreDatabaseRequestNetworkModeVpc
+	case RestoreDatabaseRequestNetworkModeShared:
+		*s = RestoreDatabaseRequestNetworkModeShared
+	case RestoreDatabaseRequestNetworkModePrivate:
+		*s = RestoreDatabaseRequestNetworkModePrivate
 	default:
 		*s = RestoreDatabaseRequestNetworkMode(v)
 	}
@@ -40163,15 +40415,15 @@ func (s *UpdateAgentRequest) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VpcSubnetID.Set {
-			e.FieldStart("vpc_subnet_id")
-			s.VpcSubnetID.Encode(e)
+		if s.SubnetID.Set {
+			e.FieldStart("subnet_id")
+			s.SubnetID.Encode(e)
 		}
 	}
 	{
-		if s.ElasticIPID.Set {
-			e.FieldStart("elastic_ip_id")
-			s.ElasticIPID.Encode(e)
+		if s.FloatingIPID.Set {
+			e.FieldStart("floating_ip_id")
+			s.FloatingIPID.Encode(e)
 		}
 	}
 	{
@@ -40237,8 +40489,8 @@ var jsonFieldsNameOfUpdateAgentRequest = [27]string{
 	18: "secret_refs",
 	19: "extra_mounts",
 	20: "network_mode",
-	21: "vpc_subnet_id",
-	22: "elastic_ip_id",
+	21: "subnet_id",
+	22: "floating_ip_id",
 	23: "security_group_ids",
 	24: "a2a_enabled",
 	25: "card_visibility",
@@ -40487,25 +40739,25 @@ func (s *UpdateAgentRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"network_mode\"")
 			}
-		case "vpc_subnet_id":
+		case "subnet_id":
 			if err := func() error {
-				s.VpcSubnetID.Reset()
-				if err := s.VpcSubnetID.Decode(d); err != nil {
+				s.SubnetID.Reset()
+				if err := s.SubnetID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"vpc_subnet_id\"")
+				return errors.Wrap(err, "decode field \"subnet_id\"")
 			}
-		case "elastic_ip_id":
+		case "floating_ip_id":
 			if err := func() error {
-				s.ElasticIPID.Reset()
-				if err := s.ElasticIPID.Decode(d); err != nil {
+				s.FloatingIPID.Reset()
+				if err := s.FloatingIPID.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"elastic_ip_id\"")
+				return errors.Wrap(err, "decode field \"floating_ip_id\"")
 			}
 		case "security_group_ids":
 			if err := func() error {
@@ -40754,10 +41006,10 @@ func (s *UpdateAgentRequestNetworkMode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch UpdateAgentRequestNetworkMode(v) {
-	case UpdateAgentRequestNetworkModeManaged:
-		*s = UpdateAgentRequestNetworkModeManaged
-	case UpdateAgentRequestNetworkModeVpc:
-		*s = UpdateAgentRequestNetworkModeVpc
+	case UpdateAgentRequestNetworkModeShared:
+		*s = UpdateAgentRequestNetworkModeShared
+	case UpdateAgentRequestNetworkModePrivate:
+		*s = UpdateAgentRequestNetworkModePrivate
 	default:
 		*s = UpdateAgentRequestNetworkMode(v)
 	}
@@ -40932,6 +41184,401 @@ func (s *UpdateDatabaseOK) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *UpdateDatabaseOK) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *UpdateHttpRouteRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *UpdateHttpRouteRequest) encodeFields(e *jx.Encoder) {
+	{
+		if s.TargetPort.Set {
+			e.FieldStart("target_port")
+			s.TargetPort.Encode(e)
+		}
+	}
+	{
+		if s.TLSMode.Set {
+			e.FieldStart("tls_mode")
+			s.TLSMode.Encode(e)
+		}
+	}
+	{
+		if s.TLSSecretID.Set {
+			e.FieldStart("tls_secret_id")
+			s.TLSSecretID.Encode(e)
+		}
+	}
+	{
+		if s.ForceHTTPS.Set {
+			e.FieldStart("force_https")
+			s.ForceHTTPS.Encode(e)
+		}
+	}
+	{
+		if s.Enabled.Set {
+			e.FieldStart("enabled")
+			s.Enabled.Encode(e)
+		}
+	}
+	for k, elem := range s.AdditionalProps {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+var jsonFieldsNameOfUpdateHttpRouteRequest = [5]string{
+	0: "target_port",
+	1: "tls_mode",
+	2: "tls_secret_id",
+	3: "force_https",
+	4: "enabled",
+}
+
+// Decode decodes UpdateHttpRouteRequest from json.
+func (s *UpdateHttpRouteRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdateHttpRouteRequest to nil")
+	}
+	s.AdditionalProps = map[string]jx.Raw{}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "target_port":
+			if err := func() error {
+				s.TargetPort.Reset()
+				if err := s.TargetPort.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"target_port\"")
+			}
+		case "tls_mode":
+			if err := func() error {
+				s.TLSMode.Reset()
+				if err := s.TLSMode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tls_mode\"")
+			}
+		case "tls_secret_id":
+			if err := func() error {
+				s.TLSSecretID.Reset()
+				if err := s.TLSSecretID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tls_secret_id\"")
+			}
+		case "force_https":
+			if err := func() error {
+				s.ForceHTTPS.Reset()
+				if err := s.ForceHTTPS.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"force_https\"")
+			}
+		case "enabled":
+			if err := func() error {
+				s.Enabled.Reset()
+				if err := s.Enabled.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		default:
+			var elem jx.Raw
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				elem = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrapf(err, "decode field %q", k)
+			}
+			s.AdditionalProps[string(k)] = elem
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdateHttpRouteRequest")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *UpdateHttpRouteRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdateHttpRouteRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s UpdateHttpRouteRequestAdditional) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s UpdateHttpRouteRequestAdditional) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+// Decode decodes UpdateHttpRouteRequestAdditional from json.
+func (s *UpdateHttpRouteRequestAdditional) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdateHttpRouteRequestAdditional to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem jx.Raw
+		if err := func() error {
+			v, err := d.RawAppend(nil)
+			elem = jx.Raw(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdateHttpRouteRequestAdditional")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s UpdateHttpRouteRequestAdditional) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdateHttpRouteRequestAdditional) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *UpdatePortForwardRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *UpdatePortForwardRequest) encodeFields(e *jx.Encoder) {
+	{
+		if s.TargetPort.Set {
+			e.FieldStart("target_port")
+			s.TargetPort.Encode(e)
+		}
+	}
+	{
+		if s.AllowedCidrs != nil {
+			e.FieldStart("allowed_cidrs")
+			e.ArrStart()
+			for _, elem := range s.AllowedCidrs {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Enabled.Set {
+			e.FieldStart("enabled")
+			s.Enabled.Encode(e)
+		}
+	}
+	for k, elem := range s.AdditionalProps {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+var jsonFieldsNameOfUpdatePortForwardRequest = [3]string{
+	0: "target_port",
+	1: "allowed_cidrs",
+	2: "enabled",
+}
+
+// Decode decodes UpdatePortForwardRequest from json.
+func (s *UpdatePortForwardRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdatePortForwardRequest to nil")
+	}
+	s.AdditionalProps = map[string]jx.Raw{}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "target_port":
+			if err := func() error {
+				s.TargetPort.Reset()
+				if err := s.TargetPort.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"target_port\"")
+			}
+		case "allowed_cidrs":
+			if err := func() error {
+				s.AllowedCidrs = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedCidrs = append(s.AllowedCidrs, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_cidrs\"")
+			}
+		case "enabled":
+			if err := func() error {
+				s.Enabled.Reset()
+				if err := s.Enabled.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		default:
+			var elem jx.Raw
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				elem = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrapf(err, "decode field %q", k)
+			}
+			s.AdditionalProps[string(k)] = elem
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdatePortForwardRequest")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *UpdatePortForwardRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdatePortForwardRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s UpdatePortForwardRequestAdditional) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s UpdatePortForwardRequestAdditional) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		if len(elem) != 0 {
+			e.Raw(elem)
+		}
+	}
+}
+
+// Decode decodes UpdatePortForwardRequestAdditional from json.
+func (s *UpdatePortForwardRequestAdditional) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdatePortForwardRequestAdditional to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem jx.Raw
+		if err := func() error {
+			v, err := d.RawAppend(nil)
+			elem = jx.Raw(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdatePortForwardRequestAdditional")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s UpdatePortForwardRequestAdditional) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdatePortForwardRequestAdditional) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

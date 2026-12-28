@@ -290,50 +290,8 @@ func encodeEnableDatabaseHaRequest(
 	return nil
 }
 
-func encodeMintAgentEdgeTicketRequest(
-	req *EdgeTicketRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeMintAgentSessionTokenRequest(
 	req *AgentSessionTokenRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeMintApplicationReplicaEdgeTicketRequest(
-	req *EdgeTicketRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeMintPodEdgeTicketRequest(
-	req *EdgeTicketRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -600,6 +558,34 @@ func encodeUpdateAgentMcpServerRequest(
 
 func encodeUpdateDatabaseRequest(
 	req *PatchDatabaseRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateHTTPRouteRequest(
+	req *UpdateHttpRouteRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdatePortForwardRequest(
+	req *UpdatePortForwardRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

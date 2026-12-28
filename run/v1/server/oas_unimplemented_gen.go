@@ -562,6 +562,15 @@ func (UnimplementedHandler) GetEnablement(ctx context.Context) (r *Enablement, _
 	return r, ht.ErrNotImplemented
 }
 
+// GetHTTPRoute implements get-http-route operation.
+//
+// Get an HTTP route.
+//
+// GET /api/v1/http-routes/{routeId}
+func (UnimplementedHandler) GetHTTPRoute(ctx context.Context, params GetHTTPRouteParams) (r *HttpRoute, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetOAuthDeviceRequest implements get-oauth-device-request operation.
 //
 // Look up an OAuth device request.
@@ -607,12 +616,30 @@ func (UnimplementedHandler) GetPodMetrics(ctx context.Context, params GetPodMetr
 	return r, ht.ErrNotImplemented
 }
 
+// GetPortForward implements get-port-forward operation.
+//
+// Get a port forward.
+//
+// GET /api/v1/port-forwards/{forwardId}
+func (UnimplementedHandler) GetPortForward(ctx context.Context, params GetPortForwardParams) (r *PortForward, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetQuotas implements get-quotas operation.
 //
 // Get project quota limits and usage.
 //
 // GET /api/v1/quotas
 func (UnimplementedHandler) GetQuotas(ctx context.Context) (r *ProjectQuota, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListAccessLogs implements list-access-logs operation.
+//
+// Query sanitized HTTP edge access logs.
+//
+// GET /api/v1/access-logs
+func (UnimplementedHandler) ListAccessLogs(ctx context.Context, params ListAccessLogsParams) (r *AccessLogListResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -904,39 +931,12 @@ func (UnimplementedHandler) ListSizes(ctx context.Context, params ListSizesParam
 	return r, ht.ErrNotImplemented
 }
 
-// MintAgentEdgeTicket implements mint-agent-edge-ticket operation.
-//
-// Mint a short-lived direct access ticket.
-//
-// POST /api/v1/agents/{agentId}/edge-ticket
-func (UnimplementedHandler) MintAgentEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintAgentEdgeTicketParams) (r *EdgeTicketResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // MintAgentSessionToken implements mint-agent-session-token operation.
 //
 // Mint a session token for an Agent.
 //
 // POST /api/v1/agents/{agentId}/session-token
 func (UnimplementedHandler) MintAgentSessionToken(ctx context.Context, req *AgentSessionTokenRequest, params MintAgentSessionTokenParams) (r *AgentSessionTokenResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// MintApplicationReplicaEdgeTicket implements mint-application-replica-edge-ticket operation.
-//
-// Mint a short-lived direct access ticket.
-//
-// POST /api/v1/applications/{applicationId}/replicas/{replicaId}/edge-ticket
-func (UnimplementedHandler) MintApplicationReplicaEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintApplicationReplicaEdgeTicketParams) (r *EdgeTicketResponse, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// MintPodEdgeTicket implements mint-pod-edge-ticket operation.
-//
-// Mint a short-lived direct access ticket.
-//
-// POST /api/v1/pods/{podId}/edge-ticket
-func (UnimplementedHandler) MintPodEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintPodEdgeTicketParams) (r *EdgeTicketResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1294,6 +1294,15 @@ func (UnimplementedHandler) SyncDatabaseStorage(ctx context.Context, params Sync
 	return r, ht.ErrNotImplemented
 }
 
+// SyncHTTPRouteTLS implements sync-http-route-tls operation.
+//
+// Synchronize a custom TLS certificate from Vault for an HTTP route.
+//
+// POST /api/v1/http-routes/{routeId}:sync-tls
+func (UnimplementedHandler) SyncHTTPRouteTLS(ctx context.Context, params SyncHTTPRouteTLSParams) (r *HttpRoute, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UncordonApplicationReplica implements uncordon-application-replica operation.
 //
 // Mark an application replica schedulable.
@@ -1339,6 +1348,24 @@ func (UnimplementedHandler) UpdateDatabase(ctx context.Context, req *PatchDataba
 	return r, ht.ErrNotImplemented
 }
 
+// UpdateHTTPRoute implements update-http-route operation.
+//
+// Update an HTTP route.
+//
+// PATCH /api/v1/http-routes/{routeId}
+func (UnimplementedHandler) UpdateHTTPRoute(ctx context.Context, req *UpdateHttpRouteRequest, params UpdateHTTPRouteParams) (r *HttpRoute, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UpdatePortForward implements update-port-forward operation.
+//
+// Update a port forward.
+//
+// PATCH /api/v1/port-forwards/{forwardId}
+func (UnimplementedHandler) UpdatePortForward(ctx context.Context, req *UpdatePortForwardRequest, params UpdatePortForwardParams) (r *PortForward, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UploadAgentFile implements upload-agent-file operation.
 //
 // Upload a file.
@@ -1363,6 +1390,15 @@ func (UnimplementedHandler) UploadApplicationReplicaFile(ctx context.Context, re
 //
 // PUT /api/v1/pods/{podId}/files/content
 func (UnimplementedHandler) UploadPodFile(ctx context.Context, req UploadPodFileReq, params UploadPodFileParams) (r *FileUploadResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// VerifyHTTPRouteDNS implements verify-http-route-dns operation.
+//
+// Verify custom domain DNS TXT ownership for an HTTP route.
+//
+// POST /api/v1/http-routes/{routeId}:verify-dns
+func (UnimplementedHandler) VerifyHTTPRouteDNS(ctx context.Context, params VerifyHTTPRouteDNSParams) (r *HttpRouteDnsVerifyResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

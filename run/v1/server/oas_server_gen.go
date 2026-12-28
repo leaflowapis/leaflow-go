@@ -374,6 +374,12 @@ type Handler interface {
 	//
 	// GET /api/v1/enablement
 	GetEnablement(ctx context.Context) (*Enablement, error)
+	// GetHTTPRoute implements get-http-route operation.
+	//
+	// Get an HTTP route.
+	//
+	// GET /api/v1/http-routes/{routeId}
+	GetHTTPRoute(ctx context.Context, params GetHTTPRouteParams) (*HttpRoute, error)
 	// GetOAuthDeviceRequest implements get-oauth-device-request operation.
 	//
 	// Look up an OAuth device request.
@@ -404,12 +410,24 @@ type Handler interface {
 	//
 	// GET /api/v1/pods/{podId}/metrics
 	GetPodMetrics(ctx context.Context, params GetPodMetricsParams) (*MetricsResponse, error)
+	// GetPortForward implements get-port-forward operation.
+	//
+	// Get a port forward.
+	//
+	// GET /api/v1/port-forwards/{forwardId}
+	GetPortForward(ctx context.Context, params GetPortForwardParams) (*PortForward, error)
 	// GetQuotas implements get-quotas operation.
 	//
 	// Get project quota limits and usage.
 	//
 	// GET /api/v1/quotas
 	GetQuotas(ctx context.Context) (*ProjectQuota, error)
+	// ListAccessLogs implements list-access-logs operation.
+	//
+	// Query sanitized HTTP edge access logs.
+	//
+	// GET /api/v1/access-logs
+	ListAccessLogs(ctx context.Context, params ListAccessLogsParams) (*AccessLogListResponse, error)
 	// ListAgentAPIKeys implements list-agent-api-keys operation.
 	//
 	// List Agent API keys.
@@ -602,30 +620,12 @@ type Handler interface {
 	//
 	// GET /api/v1/sizes
 	ListSizes(ctx context.Context, params ListSizesParams) (*ComputeSizeList, error)
-	// MintAgentEdgeTicket implements mint-agent-edge-ticket operation.
-	//
-	// Mint a short-lived direct access ticket.
-	//
-	// POST /api/v1/agents/{agentId}/edge-ticket
-	MintAgentEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintAgentEdgeTicketParams) (*EdgeTicketResponse, error)
 	// MintAgentSessionToken implements mint-agent-session-token operation.
 	//
 	// Mint a session token for an Agent.
 	//
 	// POST /api/v1/agents/{agentId}/session-token
 	MintAgentSessionToken(ctx context.Context, req *AgentSessionTokenRequest, params MintAgentSessionTokenParams) (*AgentSessionTokenResponse, error)
-	// MintApplicationReplicaEdgeTicket implements mint-application-replica-edge-ticket operation.
-	//
-	// Mint a short-lived direct access ticket.
-	//
-	// POST /api/v1/applications/{applicationId}/replicas/{replicaId}/edge-ticket
-	MintApplicationReplicaEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintApplicationReplicaEdgeTicketParams) (*EdgeTicketResponse, error)
-	// MintPodEdgeTicket implements mint-pod-edge-ticket operation.
-	//
-	// Mint a short-lived direct access ticket.
-	//
-	// POST /api/v1/pods/{podId}/edge-ticket
-	MintPodEdgeTicket(ctx context.Context, req *EdgeTicketRequest, params MintPodEdgeTicketParams) (*EdgeTicketResponse, error)
 	// MkdirAgentFile implements mkdir-agent-file operation.
 	//
 	// Create a directory.
@@ -863,6 +863,12 @@ type Handler interface {
 	//
 	// POST /api/v1/databases/{databaseId}:sync-storage
 	SyncDatabaseStorage(ctx context.Context, params SyncDatabaseStorageParams) (*Database, error)
+	// SyncHTTPRouteTLS implements sync-http-route-tls operation.
+	//
+	// Synchronize a custom TLS certificate from Vault for an HTTP route.
+	//
+	// POST /api/v1/http-routes/{routeId}:sync-tls
+	SyncHTTPRouteTLS(ctx context.Context, params SyncHTTPRouteTLSParams) (*HttpRoute, error)
 	// UncordonApplicationReplica implements uncordon-application-replica operation.
 	//
 	// Mark an application replica schedulable.
@@ -893,6 +899,18 @@ type Handler interface {
 	//
 	// PATCH /api/v1/databases/{databaseId}
 	UpdateDatabase(ctx context.Context, req *PatchDatabaseRequest, params UpdateDatabaseParams) (UpdateDatabaseRes, error)
+	// UpdateHTTPRoute implements update-http-route operation.
+	//
+	// Update an HTTP route.
+	//
+	// PATCH /api/v1/http-routes/{routeId}
+	UpdateHTTPRoute(ctx context.Context, req *UpdateHttpRouteRequest, params UpdateHTTPRouteParams) (*HttpRoute, error)
+	// UpdatePortForward implements update-port-forward operation.
+	//
+	// Update a port forward.
+	//
+	// PATCH /api/v1/port-forwards/{forwardId}
+	UpdatePortForward(ctx context.Context, req *UpdatePortForwardRequest, params UpdatePortForwardParams) (*PortForward, error)
 	// UploadAgentFile implements upload-agent-file operation.
 	//
 	// Upload a file.
@@ -911,6 +929,12 @@ type Handler interface {
 	//
 	// PUT /api/v1/pods/{podId}/files/content
 	UploadPodFile(ctx context.Context, req UploadPodFileReq, params UploadPodFileParams) (*FileUploadResponse, error)
+	// VerifyHTTPRouteDNS implements verify-http-route-dns operation.
+	//
+	// Verify custom domain DNS TXT ownership for an HTTP route.
+	//
+	// POST /api/v1/http-routes/{routeId}:verify-dns
+	VerifyHTTPRouteDNS(ctx context.Context, params VerifyHTTPRouteDNSParams) (*HttpRouteDnsVerifyResponse, error)
 	// WaitAgent implements wait-agent operation.
 	//
 	// Wait for a Managed Agent to reach a state.
