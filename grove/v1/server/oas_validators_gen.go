@@ -197,8 +197,6 @@ func (s AddonStatus) Validate() error {
 
 func (s AddonType) Validate() error {
 	switch s {
-	case "cilium":
-		return nil
 	case "grove_cni":
 		return nil
 	case "kube_proxy":
@@ -211,11 +209,9 @@ func (s AddonType) Validate() error {
 		return nil
 	case "ccm":
 		return nil
-	case "hubble":
+	case "pod_identity":
 		return nil
 	case "karpenter":
-		return nil
-	case "gateway_api":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -249,6 +245,57 @@ func (s AvailabilityZoneId) Validate() error {
 		MaxNumericSet: false,
 	}).Validate(string(alias)); err != nil {
 		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
+func (s *CapabilityListResponseBody) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Pagination.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "pagination",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 	return nil
 }
@@ -474,7 +521,7 @@ func (s ClusterEventResourceResourceType) Validate() error {
 		return nil
 	case "node":
 		return nil
-	case "endpoint_proxy":
+	case "private_endpoint":
 		return nil
 	case "addon":
 		return nil
@@ -642,6 +689,9 @@ func (s *ClusterResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.PodSubnetIds == nil {
+			return errors.New("nil is invalid value")
+		}
 		var failures []validate.FieldError
 		for i, elem := range s.PodSubnetIds {
 			if err := func() error {
@@ -1056,10 +1106,6 @@ func (s ClusterVolumeStatus) Validate() error {
 
 func (s CniType) Validate() error {
 	switch s {
-	case "cilium_overlay":
-		return nil
-	case "cilium_eni":
-		return nil
 	case "grove_vpc":
 		return nil
 	default:
@@ -1383,42 +1429,12 @@ func (s *CreateClusterRequestBody) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.PodCidr.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     64,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "pod_cidr",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if s.PodSubnetIds == nil {
-			return nil // optional
+			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
-			MinLength:    0,
-			MinLengthSet: false,
+			MinLength:    1,
+			MinLengthSet: true,
 			MaxLength:    16,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.PodSubnetIds)); err != nil {
@@ -1893,13 +1909,13 @@ func (s *InitialNodePoolInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.NodeSpecID.Validate(); err != nil {
+		if err := s.ComputeInstanceTypeID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "node_spec_id",
+			Name:  "compute_instance_type_id",
 			Error: err,
 		})
 	}
@@ -1962,7 +1978,7 @@ func (s *InitialNodePoolInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if s.AllowedNodeSpecIds == nil {
+		if s.AllowedInstanceTypeIds == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
@@ -1970,11 +1986,11 @@ func (s *InitialNodePoolInput) Validate() error {
 			MinLengthSet: false,
 			MaxLength:    20,
 			MaxLengthSet: true,
-		}).ValidateLength(len(s.AllowedNodeSpecIds)); err != nil {
+		}).ValidateLength(len(s.AllowedInstanceTypeIds)); err != nil {
 			return errors.Wrap(err, "array")
 		}
 		var failures []validate.FieldError
-		for i, elem := range s.AllowedNodeSpecIds {
+		for i, elem := range s.AllowedInstanceTypeIds {
 			if err := func() error {
 				if err := elem.Validate(); err != nil {
 					return err
@@ -1993,7 +2009,7 @@ func (s *InitialNodePoolInput) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "allowed_node_spec_ids",
+			Name:  "allowed_instance_type_ids",
 			Error: err,
 		})
 	}
@@ -2222,6 +2238,26 @@ func (s InitialNodePoolInputNodeLabels) Validate() error {
 	return nil
 }
 
+func (s InstanceTypeId) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     0,
+		MaxLengthSet:  false,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^instype_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
 func (s *KubeconfigResponseBody) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -2404,51 +2440,6 @@ func (s *KubernetesVersionResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "support_status",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s LoadBalancerMode) Validate() error {
-	switch s {
-	case "public":
-		return nil
-	case "internal":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *LoadBalancerRateItem) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.RegionID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "region_id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
 			Error: err,
 		})
 	}
@@ -2710,13 +2701,13 @@ func (s *NodePoolResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.NodeSpecID.Validate(); err != nil {
+		if err := s.ComputeInstanceTypeID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "node_spec_id",
+			Name:  "compute_instance_type_id",
 			Error: err,
 		})
 	}
@@ -2752,7 +2743,7 @@ func (s *NodePoolResource) Validate() error {
 	}
 	if err := func() error {
 		var failures []validate.FieldError
-		for i, elem := range s.AllowedNodeSpecIds {
+		for i, elem := range s.AllowedInstanceTypeIds {
 			if err := func() error {
 				if err := elem.Validate(); err != nil {
 					return err
@@ -2771,7 +2762,7 @@ func (s *NodePoolResource) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "allowed_node_spec_ids",
+			Name:  "allowed_instance_type_ids",
 			Error: err,
 		})
 	}
@@ -2890,13 +2881,13 @@ func (s *NodeResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.NodeSpecID.Validate(); err != nil {
+		if err := s.ComputeInstanceTypeID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "node_spec_id",
+			Name:  "compute_instance_type_id",
 			Error: err,
 		})
 	}
@@ -2908,193 +2899,6 @@ func (s *NodeResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "status",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s NodeSpecCategory) Validate() error {
-	switch s {
-	case "general":
-		return nil
-	case "compute":
-		return nil
-	case "memory":
-		return nil
-	case "gpu":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s NodeSpecId) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     0,
-		MinLengthSet:  false,
-		MaxLength:     0,
-		MaxLengthSet:  false,
-		Email:         false,
-		Hostname:      false,
-		Regex:         regexMap["^gspec_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
-}
-
-func (s *NodeSpecListResponseBody) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Pagination.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "pagination",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *NodeSpecRateItem) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.RegionID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "region_id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.NodeSpecID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "node_spec_id",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *NodeSpecResource) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.ID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.RegionID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "region_id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.AvailabilityZoneID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "availability_zone_id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Category.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "category",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SaleStatus.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "sale_status",
 			Error: err,
 		})
 	}
@@ -3310,90 +3114,6 @@ func (s *PricingResponseBody) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if s.NodeSpecRates == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.NodeSpecRates {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "node_spec_rates",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.VolumeTypeRates == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.VolumeTypeRates {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "volume_type_rates",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.LoadBalancerRates == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.LoadBalancerRates {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "load_balancer_rates",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -3474,78 +3194,7 @@ func (s *QuotaResource) Validate() error {
 	return nil
 }
 
-func (s RegionId) Validate() error {
-	alias := (string)(s)
-	if err := (validate.String{
-		MinLength:     0,
-		MinLengthSet:  false,
-		MaxLength:     0,
-		MaxLengthSet:  false,
-		Email:         false,
-		Hostname:      false,
-		Regex:         regexMap["^region_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
-		MinNumeric:    0,
-		MinNumericSet: false,
-		MaxNumeric:    0,
-		MaxNumericSet: false,
-	}).Validate(string(alias)); err != nil {
-		return errors.Wrap(err, "string")
-	}
-	return nil
-}
-
-func (s *RegionListResponseBody) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Pagination.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "pagination",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *RegionResource) Validate() error {
+func (s *RegionCapabilityResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -3609,7 +3258,7 @@ func (s *RegionResource) Validate() error {
 	return nil
 }
 
-func (s RegionStatus) Validate() error {
+func (s RegionCapabilityStatus) Validate() error {
 	switch s {
 	case "available":
 		return nil
@@ -3622,17 +3271,24 @@ func (s RegionStatus) Validate() error {
 	}
 }
 
-func (s SaleStatus) Validate() error {
-	switch s {
-	case "on_sale":
-		return nil
-	case "sold_out":
-		return nil
-	case "off_sale":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
+func (s RegionId) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     0,
+		MaxLengthSet:  false,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^region_[0-7][0-9a-hjkmnp-tv-z]{25}$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
 	}
+	return nil
 }
 
 func (s *ScaleNodePoolRequestBody) Validate() error {
@@ -4301,29 +3957,6 @@ func (s VersionSupportStatus) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
-}
-
-func (s *VolumeTypeRateItem) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.RegionID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "region_id",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
 }
 
 func (s *WorkloadIdentityListResponseBody) Validate() error {

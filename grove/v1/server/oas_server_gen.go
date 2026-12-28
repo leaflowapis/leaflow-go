@@ -121,11 +121,19 @@ type Handler interface {
 	GetNodePool(ctx context.Context, params GetNodePoolParams) (*NodePoolResource, error)
 	// GetPricing implements get-pricing operation.
 	//
-	// Returns active published Billing rate card unit prices for Leaflow Grove control planes, worker node
-	// specs, and CSI volume types.
+	// Returns active published control-plane unit prices for Leaflow Grove. Worker instances, persistent
+	// volumes, snapshots, and load balancers are billed directly by Compute, Block Storage, and Fabric
+	// respectively.
 	//
 	// GET /api/v1/pricing
 	GetPricing(ctx context.Context, params GetPricingParams) (*PricingResponseBody, error)
+	// ListCapabilities implements list-capabilities operation.
+	//
+	// Returns regions where Leaflow Grove is enabled, enriched with regional defaults and wildcard API
+	// domain.
+	//
+	// GET /api/v1/capabilities
+	ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (*CapabilityListResponseBody, error)
 	// ListClusterAccessEntries implements list-cluster-access-entries operation.
 	//
 	// Lists explicit Leaflow IAM principal to Kubernetes RBAC bindings configured on the cluster.
@@ -180,12 +188,6 @@ type Handler interface {
 	//
 	// GET /api/v1/clusters/{clusterId}/node-pools
 	ListNodePools(ctx context.Context, params ListNodePoolsParams) (*NodePoolListResponseBody, error)
-	// ListNodeSpecs implements list-node-specs operation.
-	//
-	// Lists public worker node specifications available in a region or availability zone.
-	//
-	// GET /api/v1/node-specs
-	ListNodeSpecs(ctx context.Context, params ListNodeSpecsParams) (*NodeSpecListResponseBody, error)
 	// ListNodes implements list-nodes operation.
 	//
 	// Lists worker nodes in the cluster, optionally filtered by node pool or status.
@@ -198,12 +200,6 @@ type Handler interface {
 	//
 	// GET /api/v1/quotas
 	ListQuotas(ctx context.Context, params ListQuotasParams) (*QuotaListResponseBody, error)
-	// ListRegions implements list-regions operation.
-	//
-	// Returns regions where Leaflow Grove is available for cluster creation.
-	//
-	// GET /api/v1/regions
-	ListRegions(ctx context.Context, params ListRegionsParams) (*RegionListResponseBody, error)
 	// ReplaceNode implements replace-node operation.
 	//
 	// Provisions a fresh replacement node, waits for Ready, then drains and releases the target node.

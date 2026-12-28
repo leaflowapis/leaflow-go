@@ -142,11 +142,19 @@ type Invoker interface {
 	GetNodePool(ctx context.Context, params GetNodePoolParams) (*NodePoolResource, error)
 	// GetPricing invokes get-pricing operation.
 	//
-	// Returns active published Billing rate card unit prices for Leaflow Grove control planes, worker node
-	// specs, and CSI volume types.
+	// Returns active published control-plane unit prices for Leaflow Grove. Worker instances, persistent
+	// volumes, snapshots, and load balancers are billed directly by Compute, Block Storage, and Fabric
+	// respectively.
 	//
 	// GET /api/v1/pricing
 	GetPricing(ctx context.Context, params GetPricingParams) (*PricingResponseBody, error)
+	// ListCapabilities invokes list-capabilities operation.
+	//
+	// Returns regions where Leaflow Grove is enabled, enriched with regional defaults and wildcard API
+	// domain.
+	//
+	// GET /api/v1/capabilities
+	ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (*CapabilityListResponseBody, error)
 	// ListClusterAccessEntries invokes list-cluster-access-entries operation.
 	//
 	// Lists explicit Leaflow IAM principal to Kubernetes RBAC bindings configured on the cluster.
@@ -201,12 +209,6 @@ type Invoker interface {
 	//
 	// GET /api/v1/clusters/{clusterId}/node-pools
 	ListNodePools(ctx context.Context, params ListNodePoolsParams) (*NodePoolListResponseBody, error)
-	// ListNodeSpecs invokes list-node-specs operation.
-	//
-	// Lists public worker node specifications available in a region or availability zone.
-	//
-	// GET /api/v1/node-specs
-	ListNodeSpecs(ctx context.Context, params ListNodeSpecsParams) (*NodeSpecListResponseBody, error)
 	// ListNodes invokes list-nodes operation.
 	//
 	// Lists worker nodes in the cluster, optionally filtered by node pool or status.
@@ -219,12 +221,6 @@ type Invoker interface {
 	//
 	// GET /api/v1/quotas
 	ListQuotas(ctx context.Context, params ListQuotasParams) (*QuotaListResponseBody, error)
-	// ListRegions invokes list-regions operation.
-	//
-	// Returns regions where Leaflow Grove is available for cluster creation.
-	//
-	// GET /api/v1/regions
-	ListRegions(ctx context.Context, params ListRegionsParams) (*RegionListResponseBody, error)
 	// ReplaceNode invokes replace-node operation.
 	//
 	// Provisions a fresh replacement node, waits for Ready, then drains and releases the target node.
@@ -2860,8 +2856,9 @@ func (c *Client) sendGetNodePool(ctx context.Context, params GetNodePoolParams) 
 
 // GetPricing invokes get-pricing operation.
 //
-// Returns active published Billing rate card unit prices for Leaflow Grove control planes, worker node
-// specs, and CSI volume types.
+// Returns active published control-plane unit prices for Leaflow Grove. Worker instances, persistent
+// volumes, snapshots, and load balancers are billed directly by Compute, Block Storage, and Fabric
+// respectively.
 //
 // GET /api/v1/pricing
 func (c *Client) GetPricing(ctx context.Context, params GetPricingParams) (*PricingResponseBody, error) {
@@ -2973,6 +2970,125 @@ func (c *Client) sendGetPricing(ctx context.Context, params GetPricingParams) (r
 
 	stage = "DecodeResponse"
 	result, err := decodeGetPricingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListCapabilities invokes list-capabilities operation.
+//
+// Returns regions where Leaflow Grove is enabled, enriched with regional defaults and wildcard API
+// domain.
+//
+// GET /api/v1/capabilities
+func (c *Client) ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (*CapabilityListResponseBody, error) {
+	res, err := c.sendListCapabilities(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListCapabilities(ctx context.Context, params ListCapabilitiesParams) (res *CapabilityListResponseBody, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("list-capabilities"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v1/capabilities"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListCapabilitiesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v1/capabilities"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int64ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListCapabilitiesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4458,181 +4574,6 @@ func (c *Client) sendListNodePools(ctx context.Context, params ListNodePoolsPara
 	return result, nil
 }
 
-// ListNodeSpecs invokes list-node-specs operation.
-//
-// Lists public worker node specifications available in a region or availability zone.
-//
-// GET /api/v1/node-specs
-func (c *Client) ListNodeSpecs(ctx context.Context, params ListNodeSpecsParams) (*NodeSpecListResponseBody, error) {
-	res, err := c.sendListNodeSpecs(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListNodeSpecs(ctx context.Context, params ListNodeSpecsParams) (res *NodeSpecListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-node-specs"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/node-specs"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListNodeSpecsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/node-specs"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "region_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "region_id",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.RegionID.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "availability_zone_id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "availability_zone_id",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.AvailabilityZoneID.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "category" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "category",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Category.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "page" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "page_size" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_size",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListNodeSpecsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListNodes invokes list-nodes operation.
 //
 // Lists worker nodes in the cluster, optionally filtered by node pool or status.
@@ -4973,124 +4914,6 @@ func (c *Client) sendListQuotas(ctx context.Context, params ListQuotasParams) (r
 
 	stage = "DecodeResponse"
 	result, err := decodeListQuotasResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ListRegions invokes list-regions operation.
-//
-// Returns regions where Leaflow Grove is available for cluster creation.
-//
-// GET /api/v1/regions
-func (c *Client) ListRegions(ctx context.Context, params ListRegionsParams) (*RegionListResponseBody, error) {
-	res, err := c.sendListRegions(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListRegions(ctx context.Context, params ListRegionsParams) (res *RegionListResponseBody, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("list-regions"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/api/v1/regions"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ListRegionsOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/api/v1/regions"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "page" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "page_size" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_size",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
-				return e.EncodeValue(conv.Int64ToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeListRegionsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -177,11 +177,22 @@ func (UnimplementedHandler) GetNodePool(ctx context.Context, params GetNodePoolP
 
 // GetPricing implements get-pricing operation.
 //
-// Returns active published Billing rate card unit prices for Leaflow Grove control planes, worker node
-// specs, and CSI volume types.
+// Returns active published control-plane unit prices for Leaflow Grove. Worker instances, persistent
+// volumes, snapshots, and load balancers are billed directly by Compute, Block Storage, and Fabric
+// respectively.
 //
 // GET /api/v1/pricing
 func (UnimplementedHandler) GetPricing(ctx context.Context, params GetPricingParams) (r *PricingResponseBody, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListCapabilities implements list-capabilities operation.
+//
+// Returns regions where Leaflow Grove is enabled, enriched with regional defaults and wildcard API
+// domain.
+//
+// GET /api/v1/capabilities
+func (UnimplementedHandler) ListCapabilities(ctx context.Context, params ListCapabilitiesParams) (r *CapabilityListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -266,15 +277,6 @@ func (UnimplementedHandler) ListNodePools(ctx context.Context, params ListNodePo
 	return r, ht.ErrNotImplemented
 }
 
-// ListNodeSpecs implements list-node-specs operation.
-//
-// Lists public worker node specifications available in a region or availability zone.
-//
-// GET /api/v1/node-specs
-func (UnimplementedHandler) ListNodeSpecs(ctx context.Context, params ListNodeSpecsParams) (r *NodeSpecListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListNodes implements list-nodes operation.
 //
 // Lists worker nodes in the cluster, optionally filtered by node pool or status.
@@ -290,15 +292,6 @@ func (UnimplementedHandler) ListNodes(ctx context.Context, params ListNodesParam
 //
 // GET /api/v1/quotas
 func (UnimplementedHandler) ListQuotas(ctx context.Context, params ListQuotasParams) (r *QuotaListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListRegions implements list-regions operation.
-//
-// Returns regions where Leaflow Grove is available for cluster creation.
-//
-// GET /api/v1/regions
-func (UnimplementedHandler) ListRegions(ctx context.Context, params ListRegionsParams) (r *RegionListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

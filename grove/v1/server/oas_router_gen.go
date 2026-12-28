@@ -28,13 +28,13 @@ var (
 		"DELETE": "Authorization",
 		"PATCH":  "Authorization,Content-Type",
 	}
-	rn25AllowedHeaders = map[string]string{
+	rn27AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn40AllowedHeaders = map[string]string{
 		"PATCH": "Authorization,Content-Type",
 	}
-	rn26AllowedHeaders = map[string]string{
+	rn28AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn22AllowedHeaders = map[string]string{
@@ -55,7 +55,7 @@ var (
 	rn44AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type",
 	}
-	rn32AllowedHeaders = map[string]string{
+	rn33AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn4AllowedHeaders = map[string]string{
@@ -73,10 +73,10 @@ var (
 	rn38AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
-	rn27AllowedHeaders = map[string]string{
+	rn29AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn29AllowedHeaders = map[string]string{
+	rn31AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn9AllowedHeaders = map[string]string{
@@ -98,7 +98,7 @@ var (
 		"GET":    "Authorization",
 		"POST":   "Authorization",
 	}
-	rn33AllowedHeaders = map[string]string{
+	rn34AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 )
@@ -154,69 +154,63 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			switch elem[0] {
-			case 'c': // Prefix: "clusters"
+			case 'c': // Prefix: "c"
 
-				if l := len("clusters"); len(elem) >= l && elem[0:l] == "clusters" {
+				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch r.Method {
-					case "GET":
-						s.handleListClustersRequest([0]string{}, elemIsEscaped, w, r)
-					case "POST":
-						s.handleCreateClusterRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET,POST",
-							allowedHeaders: rn6AllowedHeaders,
-							acceptPost:     "application/json",
-							acceptPatch:    "",
-						})
-					}
-
-					return
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'a': // Prefix: "apabilities"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("apabilities"); len(elem) >= l && elem[0:l] == "apabilities" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "clusterId"
-					// Match until one of "/:"
-					idx := strings.IndexAny(elem, "/:")
-					if idx < 0 {
-						idx = len(elem)
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "GET":
+							s.handleListCapabilitiesRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "GET",
+								allowedHeaders: nil,
+								acceptPost:     "",
+								acceptPatch:    "",
+							})
+						}
+
+						return
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
+
+				case 'l': // Prefix: "lusters"
+
+					if l := len("lusters"); len(elem) >= l && elem[0:l] == "lusters" {
+						elem = elem[l:]
+					} else {
+						break
+					}
 
 					if len(elem) == 0 {
 						switch r.Method {
-						case "DELETE":
-							s.handleDeleteClusterRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
 						case "GET":
-							s.handleGetClusterRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
-						case "PATCH":
-							s.handleUpdateClusterRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
+							s.handleListClustersRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleCreateClusterRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "DELETE,GET,PATCH",
-								allowedHeaders: rn2AllowedHeaders,
-								acceptPost:     "",
-								acceptPatch:    "application/json",
+								allowedMethods: "GET,POST",
+								allowedHeaders: rn6AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
 							})
 						}
 
@@ -231,13 +225,44 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							break
 						}
 
+						// Param: "clusterId"
+						// Match until one of "/:"
+						idx := strings.IndexAny(elem, "/:")
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch r.Method {
+							case "DELETE":
+								s.handleDeleteClusterRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "GET":
+								s.handleGetClusterRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "PATCH":
+								s.handleUpdateClusterRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "DELETE,GET,PATCH",
+									allowedHeaders: rn2AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "application/json",
+								})
+							}
+
+							return
 						}
 						switch elem[0] {
-						case 'a': // Prefix: "a"
+						case '/': // Prefix: "/"
 
-							if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 								elem = elem[l:]
 							} else {
 								break
@@ -247,417 +272,110 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "ccess-entries"
+							case 'a': // Prefix: "a"
 
-								if l := len("ccess-entries"); len(elem) >= l && elem[0:l] == "ccess-entries" {
+								if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									switch r.Method {
-									case "GET":
-										s.handleListClusterAccessEntriesRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									case "POST":
-										s.handleCreateClusterAccessEntryRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET,POST",
-											allowedHeaders: rn8AllowedHeaders,
-											acceptPost:     "application/json",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "entryId"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[1] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "DELETE":
-											s.handleDeleteClusterAccessEntryRequest([2]string{
-												args[0],
-												args[1],
-											}, elemIsEscaped, w, r)
-										case "PATCH":
-											s.handleUpdateClusterAccessEntryRequest([2]string{
-												args[0],
-												args[1],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "DELETE,PATCH",
-												allowedHeaders: rn13AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "application/json",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							case 'd': // Prefix: "ddons"
-
-								if l := len("ddons"); len(elem) >= l && elem[0:l] == "ddons" {
-									elem = elem[l:]
-								} else {
 									break
 								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "GET":
-										s.handleListClusterAddonsRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn25AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
 								switch elem[0] {
-								case '/': // Prefix: "/"
+								case 'c': // Prefix: "ccess-entries"
 
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									if l := len("ccess-entries"); len(elem) >= l && elem[0:l] == "ccess-entries" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "addonType"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[1] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "PATCH":
-											s.handleUpdateClusterAddonRequest([2]string{
-												args[0],
-												args[1],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "PATCH",
-												allowedHeaders: rn40AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "application/json",
-											})
-										}
-
-										return
-									}
-
-								}
-
-							}
-
-						case 'e': // Prefix: "events"
-
-							if l := len("events"); len(elem) >= l && elem[0:l] == "events" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleListClusterEventsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn26AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'k': // Prefix: "kubeconfig"
-
-							if l := len("kubeconfig"); len(elem) >= l && elem[0:l] == "kubeconfig" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "GET":
-									s.handleGetClusterKubeconfigRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET",
-										allowedHeaders: rn22AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'n': // Prefix: "node"
-
-							if l := len("node"); len(elem) >= l && elem[0:l] == "node" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '-': // Prefix: "-pools"
-
-								if l := len("-pools"); len(elem) >= l && elem[0:l] == "-pools" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "GET":
-										s.handleListNodePoolsRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									case "POST":
-										s.handleCreateNodePoolRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET,POST",
-											allowedHeaders: rn11AllowedHeaders,
-											acceptPost:     "application/json",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "nodePoolId"
-									// Match until ":"
-									idx := strings.IndexByte(elem, ':')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[1] = elem[:idx]
-									elem = elem[idx:]
-
 									if len(elem) == 0 {
 										switch r.Method {
-										case "DELETE":
-											s.handleDeleteNodePoolRequest([2]string{
-												args[0],
-												args[1],
-											}, elemIsEscaped, w, r)
 										case "GET":
-											s.handleGetNodePoolRequest([2]string{
+											s.handleListClusterAccessEntriesRequest([1]string{
 												args[0],
-												args[1],
 											}, elemIsEscaped, w, r)
-										case "PATCH":
-											s.handleUpdateNodePoolRequest([2]string{
+										case "POST":
+											s.handleCreateClusterAccessEntryRequest([1]string{
 												args[0],
-												args[1],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "DELETE,GET,PATCH",
-												allowedHeaders: rn17AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "application/json",
+												allowedMethods: "GET,POST",
+												allowedHeaders: rn8AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
 											})
 										}
 
 										return
 									}
 									switch elem[0] {
-									case ':': // Prefix: ":"
+									case '/': // Prefix: "/"
 
-										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "entryId"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
-										switch elem[0] {
-										case 's': // Prefix: "scale"
+										args[1] = elem
+										elem = ""
 
-											if l := len("scale"); len(elem) >= l && elem[0:l] == "scale" {
-												elem = elem[l:]
-											} else {
-												break
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "DELETE":
+												s.handleDeleteClusterAccessEntryRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											case "PATCH":
+												s.handleUpdateClusterAccessEntryRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "DELETE,PATCH",
+													allowedHeaders: rn13AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "application/json",
+												})
 											}
 
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleScaleNodePoolRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn37AllowedHeaders,
-														acceptPost:     "application/json",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'u': // Prefix: "upgrade"
-
-											if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleUpgradeNodePoolRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn44AllowedHeaders,
-														acceptPost:     "application/json",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
+											return
 										}
 
 									}
 
-								}
+								case 'd': // Prefix: "ddons"
 
-							case 's': // Prefix: "s"
-
-								if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch r.Method {
-									case "GET":
-										s.handleListNodesRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn32AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									if l := len("ddons"); len(elem) >= l && elem[0:l] == "ddons" {
 										elem = elem[l:]
 									} else {
 										break
 									}
 
-									// Param: "nodeId"
-									// Match until ":"
-									idx := strings.IndexByte(elem, ':')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[1] = elem[:idx]
-									elem = elem[idx:]
-
 									if len(elem) == 0 {
 										switch r.Method {
 										case "GET":
-											s.handleGetNodeRequest([2]string{
+											s.handleListClusterAddonsRequest([1]string{
 												args[0],
-												args[1],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET",
-												allowedHeaders: rn4AllowedHeaders,
+												allowedHeaders: rn27AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -666,128 +384,449 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										return
 									}
 									switch elem[0] {
-									case ':': // Prefix: ":"
+									case '/': // Prefix: "/"
 
-										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 											elem = elem[l:]
 										} else {
 											break
 										}
 
-										if len(elem) == 0 {
+										// Param: "addonType"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
 											break
 										}
+										args[1] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "PATCH":
+												s.handleUpdateClusterAddonRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "PATCH",
+													allowedHeaders: rn40AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "application/json",
+												})
+											}
+
+											return
+										}
+
+									}
+
+								}
+
+							case 'e': // Prefix: "events"
+
+								if l := len("events"); len(elem) >= l && elem[0:l] == "events" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleListClusterEventsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn28AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'k': // Prefix: "kubeconfig"
+
+								if l := len("kubeconfig"); len(elem) >= l && elem[0:l] == "kubeconfig" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleGetClusterKubeconfigRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn22AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+							case 'n': // Prefix: "node"
+
+								if l := len("node"); len(elem) >= l && elem[0:l] == "node" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '-': // Prefix: "-pools"
+
+									if l := len("-pools"); len(elem) >= l && elem[0:l] == "-pools" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleListNodePoolsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										case "POST":
+											s.handleCreateNodePoolRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,POST",
+												allowedHeaders: rn11AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "nodePoolId"
+										// Match until ":"
+										idx := strings.IndexByte(elem, ':')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[1] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "DELETE":
+												s.handleDeleteNodePoolRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											case "GET":
+												s.handleGetNodePoolRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											case "PATCH":
+												s.handleUpdateNodePoolRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "DELETE,GET,PATCH",
+													allowedHeaders: rn17AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "application/json",
+												})
+											}
+
+											return
+										}
 										switch elem[0] {
-										case 'c': // Prefix: "cordon"
+										case ':': // Prefix: ":"
 
-											if l := len("cordon"); len(elem) >= l && elem[0:l] == "cordon" {
+											if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleCordonNodeRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn5AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
+												break
+											}
+											switch elem[0] {
+											case 's': // Prefix: "scale"
+
+												if l := len("scale"); len(elem) >= l && elem[0:l] == "scale" {
+													elem = elem[l:]
+												} else {
+													break
 												}
 
-												return
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleScaleNodePoolRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn37AllowedHeaders,
+															acceptPost:     "application/json",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'u': // Prefix: "upgrade"
+
+												if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleUpgradeNodePoolRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn44AllowedHeaders,
+															acceptPost:     "application/json",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
 											}
 
-										case 'd': // Prefix: "drain"
+										}
 
-											if l := len("drain"); len(elem) >= l && elem[0:l] == "drain" {
+									}
+
+								case 's': // Prefix: "s"
+
+									if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleListNodesRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn33AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "nodeId"
+										// Match until ":"
+										idx := strings.IndexByte(elem, ':')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[1] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch r.Method {
+											case "GET":
+												s.handleGetNodeRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: rn4AllowedHeaders,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+										switch elem[0] {
+										case ':': // Prefix: ":"
+
+											if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleDrainNodeRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn21AllowedHeaders,
-														acceptPost:     "application/json",
-														acceptPatch:    "",
-													})
-												}
-
-												return
-											}
-
-										case 'r': // Prefix: "replace"
-
-											if l := len("replace"); len(elem) >= l && elem[0:l] == "replace" {
-												elem = elem[l:]
-											} else {
 												break
 											}
+											switch elem[0] {
+											case 'c': // Prefix: "cordon"
 
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleReplaceNodeRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn35AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
+												if l := len("cordon"); len(elem) >= l && elem[0:l] == "cordon" {
+													elem = elem[l:]
+												} else {
+													break
 												}
 
-												return
-											}
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleCordonNodeRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn5AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
 
-										case 'u': // Prefix: "uncordon"
-
-											if l := len("uncordon"); len(elem) >= l && elem[0:l] == "uncordon" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch r.Method {
-												case "POST":
-													s.handleUncordonNodeRequest([2]string{
-														args[0],
-														args[1],
-													}, elemIsEscaped, w, r)
-												default:
-													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "POST",
-														allowedHeaders: rn38AllowedHeaders,
-														acceptPost:     "",
-														acceptPatch:    "",
-													})
+													return
 												}
 
-												return
+											case 'd': // Prefix: "drain"
+
+												if l := len("drain"); len(elem) >= l && elem[0:l] == "drain" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleDrainNodeRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn21AllowedHeaders,
+															acceptPost:     "application/json",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'r': // Prefix: "replace"
+
+												if l := len("replace"); len(elem) >= l && elem[0:l] == "replace" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleReplaceNodeRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn35AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
+											case 'u': // Prefix: "uncordon"
+
+												if l := len("uncordon"); len(elem) >= l && elem[0:l] == "uncordon" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch r.Method {
+													case "POST":
+														s.handleUncordonNodeRequest([2]string{
+															args[0],
+															args[1],
+														}, elemIsEscaped, w, r)
+													default:
+														s.notAllowed(w, r, notAllowedParams{
+															allowedMethods: "POST",
+															allowedHeaders: rn38AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "",
+														})
+													}
+
+													return
+												}
+
 											}
 
 										}
@@ -796,11 +835,153 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 								}
 
+							case 'v': // Prefix: "volume"
+
+								if l := len("volume"); len(elem) >= l && elem[0:l] == "volume" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '-': // Prefix: "-snapshots"
+
+									if l := len("-snapshots"); len(elem) >= l && elem[0:l] == "-snapshots" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListClusterVolumeSnapshotsRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn29AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 's': // Prefix: "s"
+
+									if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleListClusterVolumesRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn31AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							case 'w': // Prefix: "workload-identities"
+
+								if l := len("workload-identities"); len(elem) >= l && elem[0:l] == "workload-identities" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "GET":
+										s.handleListClusterWorkloadIdentitiesRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									case "POST":
+										s.handleCreateClusterWorkloadIdentityRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET,POST",
+											allowedHeaders: rn9AllowedHeaders,
+											acceptPost:     "application/json",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/"
+
+									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									// Param: "bindingId"
+									// Leaf parameter, slashes are prohibited
+									idx := strings.IndexByte(elem, '/')
+									if idx >= 0 {
+										break
+									}
+									args[1] = elem
+									elem = ""
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "DELETE":
+											s.handleDeleteClusterWorkloadIdentityRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										case "PATCH":
+											s.handleUpdateClusterWorkloadIdentityRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "DELETE,PATCH",
+												allowedHeaders: rn15AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "application/json",
+											})
+										}
+
+										return
+									}
+
+								}
+
 							}
 
-						case 'v': // Prefix: "volume"
+						case ':': // Prefix: ":"
 
-							if l := len("volume"); len(elem) >= l && elem[0:l] == "volume" {
+							if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 								elem = elem[l:]
 							} else {
 								break
@@ -810,9 +991,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
-							case '-': // Prefix: "-snapshots"
+							case 'r': // Prefix: "rotate-credentials"
 
-								if l := len("-snapshots"); len(elem) >= l && elem[0:l] == "-snapshots" {
+								if l := len("rotate-credentials"); len(elem) >= l && elem[0:l] == "rotate-credentials" {
 									elem = elem[l:]
 								} else {
 									break
@@ -821,14 +1002,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
-									case "GET":
-										s.handleListClusterVolumeSnapshotsRequest([1]string{
+									case "POST":
+										s.handleRotateClusterCredentialsRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn27AllowedHeaders,
+											allowedMethods: "POST",
+											allowedHeaders: rn36AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -837,9 +1018,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							case 's': // Prefix: "s"
+							case 'u': // Prefix: "upgrade"
 
-								if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+								if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
 									elem = elem[l:]
 								} else {
 									break
@@ -848,15 +1029,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
-									case "GET":
-										s.handleListClusterVolumesRequest([1]string{
+									case "POST":
+										s.handleUpgradeClusterRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET",
-											allowedHeaders: rn29AllowedHeaders,
-											acceptPost:     "",
+											allowedMethods: "POST",
+											allowedHeaders: rn42AllowedHeaders,
+											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
 									}
@@ -864,148 +1045,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							}
-
-						case 'w': // Prefix: "workload-identities"
-
-							if l := len("workload-identities"); len(elem) >= l && elem[0:l] == "workload-identities" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch r.Method {
-								case "GET":
-									s.handleListClusterWorkloadIdentitiesRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								case "POST":
-									s.handleCreateClusterWorkloadIdentityRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "GET,POST",
-										allowedHeaders: rn9AllowedHeaders,
-										acceptPost:     "application/json",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "bindingId"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[1] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "DELETE":
-										s.handleDeleteClusterWorkloadIdentityRequest([2]string{
-											args[0],
-											args[1],
-										}, elemIsEscaped, w, r)
-									case "PATCH":
-										s.handleUpdateClusterWorkloadIdentityRequest([2]string{
-											args[0],
-											args[1],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "DELETE,PATCH",
-											allowedHeaders: rn15AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "application/json",
-										})
-									}
-
-									return
-								}
-
-							}
-
-						}
-
-					case ':': // Prefix: ":"
-
-						if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'r': // Prefix: "rotate-credentials"
-
-							if l := len("rotate-credentials"); len(elem) >= l && elem[0:l] == "rotate-credentials" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "POST":
-									s.handleRotateClusterCredentialsRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "POST",
-										allowedHeaders: rn36AllowedHeaders,
-										acceptPost:     "",
-										acceptPatch:    "",
-									})
-								}
-
-								return
-							}
-
-						case 'u': // Prefix: "upgrade"
-
-							if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch r.Method {
-								case "POST":
-									s.handleUpgradeClusterRequest([1]string{
-										args[0],
-									}, elemIsEscaped, w, r)
-								default:
-									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "POST",
-										allowedHeaders: rn42AllowedHeaders,
-										acceptPost:     "application/json",
-										acceptPatch:    "",
-									})
-								}
-
-								return
 							}
 
 						}
@@ -1068,31 +1107,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 
-			case 'n': // Prefix: "node-specs"
-
-				if l := len("node-specs"); len(elem) >= l && elem[0:l] == "node-specs" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					// Leaf node.
-					switch r.Method {
-					case "GET":
-						s.handleListNodeSpecsRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET",
-							allowedHeaders: nil,
-							acceptPost:     "",
-							acceptPatch:    "",
-						})
-					}
-
-					return
-				}
-
 			case 'p': // Prefix: "pricing"
 
 				if l := len("pricing"); len(elem) >= l && elem[0:l] == "pricing" {
@@ -1134,32 +1148,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET",
-							allowedHeaders: rn33AllowedHeaders,
-							acceptPost:     "",
-							acceptPatch:    "",
-						})
-					}
-
-					return
-				}
-
-			case 'r': // Prefix: "regions"
-
-				if l := len("regions"); len(elem) >= l && elem[0:l] == "regions" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					// Leaf node.
-					switch r.Method {
-					case "GET":
-						s.handleListRegionsRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "GET",
-							allowedHeaders: nil,
+							allowedHeaders: rn34AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -1268,84 +1257,70 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				break
 			}
 			switch elem[0] {
-			case 'c': // Prefix: "clusters"
+			case 'c': // Prefix: "c"
 
-				if l := len("clusters"); len(elem) >= l && elem[0:l] == "clusters" {
+				if l := len("c"); len(elem) >= l && elem[0:l] == "c" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					switch method {
-					case "GET":
-						r.name = ListClustersOperation
-						r.summary = "List clusters"
-						r.operationID = "list-clusters"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/clusters"
-						r.args = args
-						r.count = 0
-						return r, true
-					case "POST":
-						r.name = CreateClusterOperation
-						r.summary = "Create a cluster"
-						r.operationID = "create-cluster"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/clusters"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
+					break
 				}
 				switch elem[0] {
-				case '/': // Prefix: "/"
+				case 'a': // Prefix: "apabilities"
 
-					if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+					if l := len("apabilities"); len(elem) >= l && elem[0:l] == "apabilities" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
-					// Param: "clusterId"
-					// Match until one of "/:"
-					idx := strings.IndexAny(elem, "/:")
-					if idx < 0 {
-						idx = len(elem)
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "GET":
+							r.name = ListCapabilitiesOperation
+							r.summary = "List regional Grove capabilities"
+							r.operationID = "list-capabilities"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/capabilities"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
 					}
-					args[0] = elem[:idx]
-					elem = elem[idx:]
+
+				case 'l': // Prefix: "lusters"
+
+					if l := len("lusters"); len(elem) >= l && elem[0:l] == "lusters" {
+						elem = elem[l:]
+					} else {
+						break
+					}
 
 					if len(elem) == 0 {
 						switch method {
-						case "DELETE":
-							r.name = DeleteClusterOperation
-							r.summary = "Delete a cluster"
-							r.operationID = "delete-cluster"
-							r.operationGroup = ""
-							r.pathPattern = "/api/v1/clusters/{clusterId}"
-							r.args = args
-							r.count = 1
-							return r, true
 						case "GET":
-							r.name = GetClusterOperation
-							r.summary = "Get a cluster"
-							r.operationID = "get-cluster"
+							r.name = ListClustersOperation
+							r.summary = "List clusters"
+							r.operationID = "list-clusters"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/clusters/{clusterId}"
+							r.pathPattern = "/api/v1/clusters"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
-						case "PATCH":
-							r.name = UpdateClusterOperation
-							r.summary = "Update a cluster"
-							r.operationID = "update-cluster"
+						case "POST":
+							r.name = CreateClusterOperation
+							r.summary = "Create a cluster"
+							r.operationID = "create-cluster"
 							r.operationGroup = ""
-							r.pathPattern = "/api/v1/clusters/{clusterId}"
+							r.pathPattern = "/api/v1/clusters"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
 						default:
 							return
@@ -1360,13 +1335,52 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							break
 						}
 
+						// Param: "clusterId"
+						// Match until one of "/:"
+						idx := strings.IndexAny(elem, "/:")
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
 						if len(elem) == 0 {
-							break
+							switch method {
+							case "DELETE":
+								r.name = DeleteClusterOperation
+								r.summary = "Delete a cluster"
+								r.operationID = "delete-cluster"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/clusters/{clusterId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "GET":
+								r.name = GetClusterOperation
+								r.summary = "Get a cluster"
+								r.operationID = "get-cluster"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/clusters/{clusterId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "PATCH":
+								r.name = UpdateClusterOperation
+								r.summary = "Update a cluster"
+								r.operationID = "update-cluster"
+								r.operationGroup = ""
+								r.pathPattern = "/api/v1/clusters/{clusterId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
 						}
 						switch elem[0] {
-						case 'a': // Prefix: "a"
+						case '/': // Prefix: "/"
 
-							if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 								elem = elem[l:]
 							} else {
 								break
@@ -1376,9 +1390,616 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case 'c': // Prefix: "ccess-entries"
+							case 'a': // Prefix: "a"
 
-								if l := len("ccess-entries"); len(elem) >= l && elem[0:l] == "ccess-entries" {
+								if l := len("a"); len(elem) >= l && elem[0:l] == "a" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'c': // Prefix: "ccess-entries"
+
+									if l := len("ccess-entries"); len(elem) >= l && elem[0:l] == "ccess-entries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = ListClusterAccessEntriesOperation
+											r.summary = "List IAM-to-RBAC cluster access entries"
+											r.operationID = "list-cluster-access-entries"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "POST":
+											r.name = CreateClusterAccessEntryOperation
+											r.summary = "Create an IAM-to-RBAC cluster access entry"
+											r.operationID = "create-cluster-access-entry"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "entryId"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
+											break
+										}
+										args[1] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "DELETE":
+												r.name = DeleteClusterAccessEntryOperation
+												r.summary = "Delete an IAM-to-RBAC cluster access entry"
+												r.operationID = "delete-cluster-access-entry"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries/{entryId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											case "PATCH":
+												r.name = UpdateClusterAccessEntryOperation
+												r.summary = "Update an IAM-to-RBAC cluster access entry"
+												r.operationID = "update-cluster-access-entry"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries/{entryId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								case 'd': // Prefix: "ddons"
+
+									if l := len("ddons"); len(elem) >= l && elem[0:l] == "ddons" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = ListClusterAddonsOperation
+											r.summary = "List managed cluster addons"
+											r.operationID = "list-cluster-addons"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/addons"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "addonType"
+										// Leaf parameter, slashes are prohibited
+										idx := strings.IndexByte(elem, '/')
+										if idx >= 0 {
+											break
+										}
+										args[1] = elem
+										elem = ""
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "PATCH":
+												r.name = UpdateClusterAddonOperation
+												r.summary = "Configure a managed addon"
+												r.operationID = "update-cluster-addon"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/addons/{addonType}"
+												r.args = args
+												r.count = 2
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
+								}
+
+							case 'e': // Prefix: "events"
+
+								if l := len("events"); len(elem) >= l && elem[0:l] == "events" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = ListClusterEventsOperation
+										r.summary = "List cluster lifecycle events"
+										r.operationID = "list-cluster-events"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/clusters/{clusterId}/events"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'k': // Prefix: "kubeconfig"
+
+								if l := len("kubeconfig"); len(elem) >= l && elem[0:l] == "kubeconfig" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = GetClusterKubeconfigOperation
+										r.summary = "Download cluster kubeconfig"
+										r.operationID = "get-cluster-kubeconfig"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/clusters/{clusterId}/kubeconfig"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'n': // Prefix: "node"
+
+								if l := len("node"); len(elem) >= l && elem[0:l] == "node" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '-': // Prefix: "-pools"
+
+									if l := len("-pools"); len(elem) >= l && elem[0:l] == "-pools" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = ListNodePoolsOperation
+											r.summary = "List node pools"
+											r.operationID = "list-node-pools"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "POST":
+											r.name = CreateNodePoolOperation
+											r.summary = "Create a node pool"
+											r.operationID = "create-node-pool"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "nodePoolId"
+										// Match until ":"
+										idx := strings.IndexByte(elem, ':')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[1] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "DELETE":
+												r.name = DeleteNodePoolOperation
+												r.summary = "Delete a node pool"
+												r.operationID = "delete-node-pool"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											case "GET":
+												r.name = GetNodePoolOperation
+												r.summary = "Get a node pool"
+												r.operationID = "get-node-pool"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											case "PATCH":
+												r.name = UpdateNodePoolOperation
+												r.summary = "Update a node pool"
+												r.operationID = "update-node-pool"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case ':': // Prefix: ":"
+
+											if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 's': // Prefix: "scale"
+
+												if l := len("scale"); len(elem) >= l && elem[0:l] == "scale" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = ScaleNodePoolOperation
+														r.summary = "Scale a node pool"
+														r.operationID = "scale-node-pool"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}:scale"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'u': // Prefix: "upgrade"
+
+												if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = UpgradeNodePoolOperation
+														r.summary = "Upgrade a node pool"
+														r.operationID = "upgrade-node-pool"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}:upgrade"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									}
+
+								case 's': // Prefix: "s"
+
+									if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = ListNodesOperation
+											r.summary = "List cluster worker nodes"
+											r.operationID = "list-nodes"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/nodes"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '/': // Prefix: "/"
+
+										if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										// Param: "nodeId"
+										// Match until ":"
+										idx := strings.IndexByte(elem, ':')
+										if idx < 0 {
+											idx = len(elem)
+										}
+										args[1] = elem[:idx]
+										elem = elem[idx:]
+
+										if len(elem) == 0 {
+											switch method {
+											case "GET":
+												r.name = GetNodeOperation
+												r.summary = "Get a worker node"
+												r.operationID = "get-node"
+												r.operationGroup = ""
+												r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}"
+												r.args = args
+												r.count = 2
+												return r, true
+											default:
+												return
+											}
+										}
+										switch elem[0] {
+										case ':': // Prefix: ":"
+
+											if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												break
+											}
+											switch elem[0] {
+											case 'c': // Prefix: "cordon"
+
+												if l := len("cordon"); len(elem) >= l && elem[0:l] == "cordon" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = CordonNodeOperation
+														r.summary = "Cordon a worker node"
+														r.operationID = "cordon-node"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:cordon"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'd': // Prefix: "drain"
+
+												if l := len("drain"); len(elem) >= l && elem[0:l] == "drain" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = DrainNodeOperation
+														r.summary = "Drain a worker node"
+														r.operationID = "drain-node"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:drain"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'r': // Prefix: "replace"
+
+												if l := len("replace"); len(elem) >= l && elem[0:l] == "replace" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = ReplaceNodeOperation
+														r.summary = "Replace a worker node"
+														r.operationID = "replace-node"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:replace"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											case 'u': // Prefix: "uncordon"
+
+												if l := len("uncordon"); len(elem) >= l && elem[0:l] == "uncordon" {
+													elem = elem[l:]
+												} else {
+													break
+												}
+
+												if len(elem) == 0 {
+													// Leaf node.
+													switch method {
+													case "POST":
+														r.name = UncordonNodeOperation
+														r.summary = "Uncordon a worker node"
+														r.operationID = "uncordon-node"
+														r.operationGroup = ""
+														r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:uncordon"
+														r.args = args
+														r.count = 2
+														return r, true
+													default:
+														return
+													}
+												}
+
+											}
+
+										}
+
+									}
+
+								}
+
+							case 'v': // Prefix: "volume"
+
+								if l := len("volume"); len(elem) >= l && elem[0:l] == "volume" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case '-': // Prefix: "-snapshots"
+
+									if l := len("-snapshots"); len(elem) >= l && elem[0:l] == "-snapshots" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListClusterVolumeSnapshotsOperation
+											r.summary = "List CSI volume snapshots for a cluster"
+											r.operationID = "list-cluster-volume-snapshots"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/volume-snapshots"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 's': // Prefix: "s"
+
+									if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = ListClusterVolumesOperation
+											r.summary = "List CSI volumes provisioned for a cluster"
+											r.operationID = "list-cluster-volumes"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/clusters/{clusterId}/volumes"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							case 'w': // Prefix: "workload-identities"
+
+								if l := len("workload-identities"); len(elem) >= l && elem[0:l] == "workload-identities" {
 									elem = elem[l:]
 								} else {
 									break
@@ -1387,20 +2008,20 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									switch method {
 									case "GET":
-										r.name = ListClusterAccessEntriesOperation
-										r.summary = "List IAM-to-RBAC cluster access entries"
-										r.operationID = "list-cluster-access-entries"
+										r.name = ListClusterWorkloadIdentitiesOperation
+										r.summary = "List cluster workload identity bindings"
+										r.operationID = "list-cluster-workload-identities"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries"
+										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
 										r.args = args
 										r.count = 1
 										return r, true
 									case "POST":
-										r.name = CreateClusterAccessEntryOperation
-										r.summary = "Create an IAM-to-RBAC cluster access entry"
-										r.operationID = "create-cluster-access-entry"
+										r.name = CreateClusterWorkloadIdentityOperation
+										r.summary = "Create a cluster workload identity binding"
+										r.operationID = "create-cluster-workload-identity"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries"
+										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -1417,7 +2038,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										break
 									}
 
-									// Param: "entryId"
+									// Param: "bindingId"
 									// Leaf parameter, slashes are prohibited
 									idx := strings.IndexByte(elem, '/')
 									if idx >= 0 {
@@ -1430,80 +2051,20 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "DELETE":
-											r.name = DeleteClusterAccessEntryOperation
-											r.summary = "Delete an IAM-to-RBAC cluster access entry"
-											r.operationID = "delete-cluster-access-entry"
+											r.name = DeleteClusterWorkloadIdentityOperation
+											r.summary = "Delete a cluster workload identity binding"
+											r.operationID = "delete-cluster-workload-identity"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries/{entryId}"
+											r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
 											r.args = args
 											r.count = 2
 											return r, true
 										case "PATCH":
-											r.name = UpdateClusterAccessEntryOperation
-											r.summary = "Update an IAM-to-RBAC cluster access entry"
-											r.operationID = "update-cluster-access-entry"
+											r.name = UpdateClusterWorkloadIdentityOperation
+											r.summary = "Update a cluster workload identity binding"
+											r.operationID = "update-cluster-workload-identity"
 											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/access-entries/{entryId}"
-											r.args = args
-											r.count = 2
-											return r, true
-										default:
-											return
-										}
-									}
-
-								}
-
-							case 'd': // Prefix: "ddons"
-
-								if l := len("ddons"); len(elem) >= l && elem[0:l] == "ddons" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch method {
-									case "GET":
-										r.name = ListClusterAddonsOperation
-										r.summary = "List managed cluster addons"
-										r.operationID = "list-cluster-addons"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/addons"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "addonType"
-									// Leaf parameter, slashes are prohibited
-									idx := strings.IndexByte(elem, '/')
-									if idx >= 0 {
-										break
-									}
-									args[1] = elem
-									elem = ""
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "PATCH":
-											r.name = UpdateClusterAddonOperation
-											r.summary = "Configure a managed addon"
-											r.operationID = "update-cluster-addon"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/addons/{addonType}"
+											r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
 											r.args = args
 											r.count = 2
 											return r, true
@@ -1516,59 +2077,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 							}
 
-						case 'e': // Prefix: "events"
+						case ':': // Prefix: ":"
 
-							if l := len("events"); len(elem) >= l && elem[0:l] == "events" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = ListClusterEventsOperation
-									r.summary = "List cluster lifecycle events"
-									r.operationID = "list-cluster-events"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}/events"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'k': // Prefix: "kubeconfig"
-
-							if l := len("kubeconfig"); len(elem) >= l && elem[0:l] == "kubeconfig" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "GET":
-									r.name = GetClusterKubeconfigOperation
-									r.summary = "Download cluster kubeconfig"
-									r.operationID = "get-cluster-kubeconfig"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}/kubeconfig"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'n': // Prefix: "node"
-
-							if l := len("node"); len(elem) >= l && elem[0:l] == "node" {
+							if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
 								elem = elem[l:]
 							} else {
 								break
@@ -1578,31 +2089,23 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
-							case '-': // Prefix: "-pools"
+							case 'r': // Prefix: "rotate-credentials"
 
-								if l := len("-pools"); len(elem) >= l && elem[0:l] == "-pools" {
+								if l := len("rotate-credentials"); len(elem) >= l && elem[0:l] == "rotate-credentials" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
+									// Leaf node.
 									switch method {
-									case "GET":
-										r.name = ListNodePoolsOperation
-										r.summary = "List node pools"
-										r.operationID = "list-node-pools"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools"
-										r.args = args
-										r.count = 1
-										return r, true
 									case "POST":
-										r.name = CreateNodePoolOperation
-										r.summary = "Create a node pool"
-										r.operationID = "create-node-pool"
+										r.name = RotateClusterCredentialsOperation
+										r.summary = "Rotate cluster client credentials"
+										r.operationID = "rotate-cluster-credentials"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools"
+										r.pathPattern = "/api/v1/clusters/{clusterId}:rotate-credentials"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -1610,318 +2113,10 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										return
 									}
 								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
 
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
+							case 'u': // Prefix: "upgrade"
 
-									// Param: "nodePoolId"
-									// Match until ":"
-									idx := strings.IndexByte(elem, ':')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[1] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch method {
-										case "DELETE":
-											r.name = DeleteNodePoolOperation
-											r.summary = "Delete a node pool"
-											r.operationID = "delete-node-pool"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
-											r.args = args
-											r.count = 2
-											return r, true
-										case "GET":
-											r.name = GetNodePoolOperation
-											r.summary = "Get a node pool"
-											r.operationID = "get-node-pool"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
-											r.args = args
-											r.count = 2
-											return r, true
-										case "PATCH":
-											r.name = UpdateNodePoolOperation
-											r.summary = "Update a node pool"
-											r.operationID = "update-node-pool"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}"
-											r.args = args
-											r.count = 2
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case ':': // Prefix: ":"
-
-										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 's': // Prefix: "scale"
-
-											if l := len("scale"); len(elem) >= l && elem[0:l] == "scale" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = ScaleNodePoolOperation
-													r.summary = "Scale a node pool"
-													r.operationID = "scale-node-pool"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}:scale"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'u': // Prefix: "upgrade"
-
-											if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = UpgradeNodePoolOperation
-													r.summary = "Upgrade a node pool"
-													r.operationID = "upgrade-node-pool"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/node-pools/{nodePoolId}:upgrade"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										}
-
-									}
-
-								}
-
-							case 's': // Prefix: "s"
-
-								if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									switch method {
-									case "GET":
-										r.name = ListNodesOperation
-										r.summary = "List cluster worker nodes"
-										r.operationID = "list-nodes"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/nodes"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-								switch elem[0] {
-								case '/': // Prefix: "/"
-
-									if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									// Param: "nodeId"
-									// Match until ":"
-									idx := strings.IndexByte(elem, ':')
-									if idx < 0 {
-										idx = len(elem)
-									}
-									args[1] = elem[:idx]
-									elem = elem[idx:]
-
-									if len(elem) == 0 {
-										switch method {
-										case "GET":
-											r.name = GetNodeOperation
-											r.summary = "Get a worker node"
-											r.operationID = "get-node"
-											r.operationGroup = ""
-											r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}"
-											r.args = args
-											r.count = 2
-											return r, true
-										default:
-											return
-										}
-									}
-									switch elem[0] {
-									case ':': // Prefix: ":"
-
-										if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-											elem = elem[l:]
-										} else {
-											break
-										}
-
-										if len(elem) == 0 {
-											break
-										}
-										switch elem[0] {
-										case 'c': // Prefix: "cordon"
-
-											if l := len("cordon"); len(elem) >= l && elem[0:l] == "cordon" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = CordonNodeOperation
-													r.summary = "Cordon a worker node"
-													r.operationID = "cordon-node"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:cordon"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'd': // Prefix: "drain"
-
-											if l := len("drain"); len(elem) >= l && elem[0:l] == "drain" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = DrainNodeOperation
-													r.summary = "Drain a worker node"
-													r.operationID = "drain-node"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:drain"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'r': // Prefix: "replace"
-
-											if l := len("replace"); len(elem) >= l && elem[0:l] == "replace" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = ReplaceNodeOperation
-													r.summary = "Replace a worker node"
-													r.operationID = "replace-node"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:replace"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										case 'u': // Prefix: "uncordon"
-
-											if l := len("uncordon"); len(elem) >= l && elem[0:l] == "uncordon" {
-												elem = elem[l:]
-											} else {
-												break
-											}
-
-											if len(elem) == 0 {
-												// Leaf node.
-												switch method {
-												case "POST":
-													r.name = UncordonNodeOperation
-													r.summary = "Uncordon a worker node"
-													r.operationID = "uncordon-node"
-													r.operationGroup = ""
-													r.pathPattern = "/api/v1/clusters/{clusterId}/nodes/{nodeId}:uncordon"
-													r.args = args
-													r.count = 2
-													return r, true
-												default:
-													return
-												}
-											}
-
-										}
-
-									}
-
-								}
-
-							}
-
-						case 'v': // Prefix: "volume"
-
-							if l := len("volume"); len(elem) >= l && elem[0:l] == "volume" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								break
-							}
-							switch elem[0] {
-							case '-': // Prefix: "-snapshots"
-
-								if l := len("-snapshots"); len(elem) >= l && elem[0:l] == "-snapshots" {
+								if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
 									elem = elem[l:]
 								} else {
 									break
@@ -1930,12 +2125,12 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch method {
-									case "GET":
-										r.name = ListClusterVolumeSnapshotsOperation
-										r.summary = "List CSI volume snapshots for a cluster"
-										r.operationID = "list-cluster-volume-snapshots"
+									case "POST":
+										r.name = UpgradeClusterOperation
+										r.summary = "Upgrade cluster control plane"
+										r.operationID = "upgrade-cluster"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/volume-snapshots"
+										r.pathPattern = "/api/v1/clusters/{clusterId}:upgrade"
 										r.args = args
 										r.count = 1
 										return r, true
@@ -1944,173 +2139,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							case 's': // Prefix: "s"
-
-								if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = ListClusterVolumesOperation
-										r.summary = "List CSI volumes provisioned for a cluster"
-										r.operationID = "list-cluster-volumes"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/volumes"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						case 'w': // Prefix: "workload-identities"
-
-							if l := len("workload-identities"); len(elem) >= l && elem[0:l] == "workload-identities" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								switch method {
-								case "GET":
-									r.name = ListClusterWorkloadIdentitiesOperation
-									r.summary = "List cluster workload identity bindings"
-									r.operationID = "list-cluster-workload-identities"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
-									r.args = args
-									r.count = 1
-									return r, true
-								case "POST":
-									r.name = CreateClusterWorkloadIdentityOperation
-									r.summary = "Create a cluster workload identity binding"
-									r.operationID = "create-cluster-workload-identity"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-							switch elem[0] {
-							case '/': // Prefix: "/"
-
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
-									elem = elem[l:]
-								} else {
-									break
-								}
-
-								// Param: "bindingId"
-								// Leaf parameter, slashes are prohibited
-								idx := strings.IndexByte(elem, '/')
-								if idx >= 0 {
-									break
-								}
-								args[1] = elem
-								elem = ""
-
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "DELETE":
-										r.name = DeleteClusterWorkloadIdentityOperation
-										r.summary = "Delete a cluster workload identity binding"
-										r.operationID = "delete-cluster-workload-identity"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
-										r.args = args
-										r.count = 2
-										return r, true
-									case "PATCH":
-										r.name = UpdateClusterWorkloadIdentityOperation
-										r.summary = "Update a cluster workload identity binding"
-										r.operationID = "update-cluster-workload-identity"
-										r.operationGroup = ""
-										r.pathPattern = "/api/v1/clusters/{clusterId}/workload-identities/{bindingId}"
-										r.args = args
-										r.count = 2
-										return r, true
-									default:
-										return
-									}
-								}
-
-							}
-
-						}
-
-					case ':': // Prefix: ":"
-
-						if l := len(":"); len(elem) >= l && elem[0:l] == ":" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							break
-						}
-						switch elem[0] {
-						case 'r': // Prefix: "rotate-credentials"
-
-							if l := len("rotate-credentials"); len(elem) >= l && elem[0:l] == "rotate-credentials" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "POST":
-									r.name = RotateClusterCredentialsOperation
-									r.summary = "Rotate cluster client credentials"
-									r.operationID = "rotate-cluster-credentials"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}:rotate-credentials"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
-							}
-
-						case 'u': // Prefix: "upgrade"
-
-							if l := len("upgrade"); len(elem) >= l && elem[0:l] == "upgrade" {
-								elem = elem[l:]
-							} else {
-								break
-							}
-
-							if len(elem) == 0 {
-								// Leaf node.
-								switch method {
-								case "POST":
-									r.name = UpgradeClusterOperation
-									r.summary = "Upgrade cluster control plane"
-									r.operationID = "upgrade-cluster"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/clusters/{clusterId}:upgrade"
-									r.args = args
-									r.count = 1
-									return r, true
-								default:
-									return
-								}
 							}
 
 						}
@@ -2187,31 +2215,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					}
 				}
 
-			case 'n': // Prefix: "node-specs"
-
-				if l := len("node-specs"); len(elem) >= l && elem[0:l] == "node-specs" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					// Leaf node.
-					switch method {
-					case "GET":
-						r.name = ListNodeSpecsOperation
-						r.summary = "List sellable worker node specs"
-						r.operationID = "list-node-specs"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/node-specs"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
-				}
-
 			case 'p': // Prefix: "pricing"
 
 				if l := len("pricing"); len(elem) >= l && elem[0:l] == "pricing" {
@@ -2225,7 +2228,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "GET":
 						r.name = GetPricingOperation
-						r.summary = "Get active regional pay-as-you-go pricing"
+						r.summary = "Get active regional pay-as-you-go control-plane pricing"
 						r.operationID = "get-pricing"
 						r.operationGroup = ""
 						r.pathPattern = "/api/v1/pricing"
@@ -2254,31 +2257,6 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						r.operationID = "list-quotas"
 						r.operationGroup = ""
 						r.pathPattern = "/api/v1/quotas"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
-					}
-				}
-
-			case 'r': // Prefix: "regions"
-
-				if l := len("regions"); len(elem) >= l && elem[0:l] == "regions" {
-					elem = elem[l:]
-				} else {
-					break
-				}
-
-				if len(elem) == 0 {
-					// Leaf node.
-					switch method {
-					case "GET":
-						r.name = ListRegionsOperation
-						r.summary = "List available Grove regions"
-						r.operationID = "list-regions"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/regions"
 						r.args = args
 						r.count = 0
 						return r, true

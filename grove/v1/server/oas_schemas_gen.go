@@ -308,39 +308,33 @@ func (s *AddonStatus) UnmarshalText(data []byte) error {
 type AddonType string
 
 const (
-	AddonTypeCilium        AddonType = "cilium"
 	AddonTypeGroveCni      AddonType = "grove_cni"
 	AddonTypeKubeProxy     AddonType = "kube_proxy"
 	AddonTypeCoredns       AddonType = "coredns"
 	AddonTypeMetricsServer AddonType = "metrics_server"
 	AddonTypeCsi           AddonType = "csi"
 	AddonTypeCcm           AddonType = "ccm"
-	AddonTypeHubble        AddonType = "hubble"
+	AddonTypePodIdentity   AddonType = "pod_identity"
 	AddonTypeKarpenter     AddonType = "karpenter"
-	AddonTypeGatewayAPI    AddonType = "gateway_api"
 )
 
 // AllValues returns all AddonType values.
 func (AddonType) AllValues() []AddonType {
 	return []AddonType{
-		AddonTypeCilium,
 		AddonTypeGroveCni,
 		AddonTypeKubeProxy,
 		AddonTypeCoredns,
 		AddonTypeMetricsServer,
 		AddonTypeCsi,
 		AddonTypeCcm,
-		AddonTypeHubble,
+		AddonTypePodIdentity,
 		AddonTypeKarpenter,
-		AddonTypeGatewayAPI,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s AddonType) MarshalText() ([]byte, error) {
 	switch s {
-	case AddonTypeCilium:
-		return []byte(s), nil
 	case AddonTypeGroveCni:
 		return []byte(s), nil
 	case AddonTypeKubeProxy:
@@ -353,11 +347,9 @@ func (s AddonType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AddonTypeCcm:
 		return []byte(s), nil
-	case AddonTypeHubble:
+	case AddonTypePodIdentity:
 		return []byte(s), nil
 	case AddonTypeKarpenter:
-		return []byte(s), nil
-	case AddonTypeGatewayAPI:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -367,9 +359,6 @@ func (s AddonType) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AddonType) UnmarshalText(data []byte) error {
 	switch AddonType(data) {
-	case AddonTypeCilium:
-		*s = AddonTypeCilium
-		return nil
 	case AddonTypeGroveCni:
 		*s = AddonTypeGroveCni
 		return nil
@@ -388,14 +377,11 @@ func (s *AddonType) UnmarshalText(data []byte) error {
 	case AddonTypeCcm:
 		*s = AddonTypeCcm
 		return nil
-	case AddonTypeHubble:
-		*s = AddonTypeHubble
+	case AddonTypePodIdentity:
+		*s = AddonTypePodIdentity
 		return nil
 	case AddonTypeKarpenter:
 		*s = AddonTypeKarpenter
-		return nil
-	case AddonTypeGatewayAPI:
-		*s = AddonTypeGatewayAPI
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -469,6 +455,32 @@ func (s *BearerAuth) SetToken(val string) {
 // SetRoles sets the value of Roles.
 func (s *BearerAuth) SetRoles(val []string) {
 	s.Roles = val
+}
+
+// Ref: #/components/schemas/CapabilityListResponseBody
+type CapabilityListResponseBody struct {
+	Items      []RegionCapabilityResource `json:"items"`
+	Pagination OffsetPagination           `json:"pagination"`
+}
+
+// GetItems returns the value of Items.
+func (s *CapabilityListResponseBody) GetItems() []RegionCapabilityResource {
+	return s.Items
+}
+
+// GetPagination returns the value of Pagination.
+func (s *CapabilityListResponseBody) GetPagination() OffsetPagination {
+	return s.Pagination
+}
+
+// SetItems sets the value of Items.
+func (s *CapabilityListResponseBody) SetItems(val []RegionCapabilityResource) {
+	s.Items = val
+}
+
+// SetPagination sets the value of Pagination.
+func (s *CapabilityListResponseBody) SetPagination(val OffsetPagination) {
+	s.Pagination = val
 }
 
 // Ref: #/components/schemas/ClusterAccessEntryResource
@@ -767,12 +779,12 @@ func (s *ClusterEventResource) SetCreatedAt(val time.Time) {
 type ClusterEventResourceResourceType string
 
 const (
-	ClusterEventResourceResourceTypeCluster       ClusterEventResourceResourceType = "cluster"
-	ClusterEventResourceResourceTypeNodePool      ClusterEventResourceResourceType = "node_pool"
-	ClusterEventResourceResourceTypeNode          ClusterEventResourceResourceType = "node"
-	ClusterEventResourceResourceTypeEndpointProxy ClusterEventResourceResourceType = "endpoint_proxy"
-	ClusterEventResourceResourceTypeAddon         ClusterEventResourceResourceType = "addon"
-	ClusterEventResourceResourceTypeVolume        ClusterEventResourceResourceType = "volume"
+	ClusterEventResourceResourceTypeCluster         ClusterEventResourceResourceType = "cluster"
+	ClusterEventResourceResourceTypeNodePool        ClusterEventResourceResourceType = "node_pool"
+	ClusterEventResourceResourceTypeNode            ClusterEventResourceResourceType = "node"
+	ClusterEventResourceResourceTypePrivateEndpoint ClusterEventResourceResourceType = "private_endpoint"
+	ClusterEventResourceResourceTypeAddon           ClusterEventResourceResourceType = "addon"
+	ClusterEventResourceResourceTypeVolume          ClusterEventResourceResourceType = "volume"
 )
 
 // AllValues returns all ClusterEventResourceResourceType values.
@@ -781,7 +793,7 @@ func (ClusterEventResourceResourceType) AllValues() []ClusterEventResourceResour
 		ClusterEventResourceResourceTypeCluster,
 		ClusterEventResourceResourceTypeNodePool,
 		ClusterEventResourceResourceTypeNode,
-		ClusterEventResourceResourceTypeEndpointProxy,
+		ClusterEventResourceResourceTypePrivateEndpoint,
 		ClusterEventResourceResourceTypeAddon,
 		ClusterEventResourceResourceTypeVolume,
 	}
@@ -796,7 +808,7 @@ func (s ClusterEventResourceResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ClusterEventResourceResourceTypeNode:
 		return []byte(s), nil
-	case ClusterEventResourceResourceTypeEndpointProxy:
+	case ClusterEventResourceResourceTypePrivateEndpoint:
 		return []byte(s), nil
 	case ClusterEventResourceResourceTypeAddon:
 		return []byte(s), nil
@@ -819,8 +831,8 @@ func (s *ClusterEventResourceResourceType) UnmarshalText(data []byte) error {
 	case ClusterEventResourceResourceTypeNode:
 		*s = ClusterEventResourceResourceTypeNode
 		return nil
-	case ClusterEventResourceResourceTypeEndpointProxy:
-		*s = ClusterEventResourceResourceTypeEndpointProxy
+	case ClusterEventResourceResourceTypePrivateEndpoint:
+		*s = ClusterEventResourceResourceTypePrivateEndpoint
 		return nil
 	case ClusterEventResourceResourceTypeAddon:
 		*s = ClusterEventResourceResourceTypeAddon
@@ -920,7 +932,6 @@ type ClusterResource struct {
 	NetworkID                NetworkId             `json:"network_id"`
 	DefaultSubnetID          SubnetId              `json:"default_subnet_id"`
 	ClusterSecurityGroupID   SecurityGroupId       `json:"cluster_security_group_id"`
-	PodCidr                  string                `json:"pod_cidr"`
 	PodSubnetIds             []SubnetId            `json:"pod_subnet_ids"`
 	ServiceCidr              string                `json:"service_cidr"`
 	CniType                  CniType               `json:"cni_type"`
@@ -987,11 +998,6 @@ func (s *ClusterResource) GetDefaultSubnetID() SubnetId {
 // GetClusterSecurityGroupID returns the value of ClusterSecurityGroupID.
 func (s *ClusterResource) GetClusterSecurityGroupID() SecurityGroupId {
 	return s.ClusterSecurityGroupID
-}
-
-// GetPodCidr returns the value of PodCidr.
-func (s *ClusterResource) GetPodCidr() string {
-	return s.PodCidr
 }
 
 // GetPodSubnetIds returns the value of PodSubnetIds.
@@ -1142,11 +1148,6 @@ func (s *ClusterResource) SetDefaultSubnetID(val SubnetId) {
 // SetClusterSecurityGroupID sets the value of ClusterSecurityGroupID.
 func (s *ClusterResource) SetClusterSecurityGroupID(val SecurityGroupId) {
 	s.ClusterSecurityGroupID = val
-}
-
-// SetPodCidr sets the value of PodCidr.
-func (s *ClusterResource) SetPodCidr(val string) {
-	s.PodCidr = val
 }
 
 // SetPodSubnetIds sets the value of PodSubnetIds.
@@ -1777,16 +1778,12 @@ func (s *ClusterVolumeStatus) UnmarshalText(data []byte) error {
 type CniType string
 
 const (
-	CniTypeCiliumOverlay CniType = "cilium_overlay"
-	CniTypeCiliumEni     CniType = "cilium_eni"
-	CniTypeGroveVpc      CniType = "grove_vpc"
+	CniTypeGroveVpc CniType = "grove_vpc"
 )
 
 // AllValues returns all CniType values.
 func (CniType) AllValues() []CniType {
 	return []CniType{
-		CniTypeCiliumOverlay,
-		CniTypeCiliumEni,
 		CniTypeGroveVpc,
 	}
 }
@@ -1794,10 +1791,6 @@ func (CniType) AllValues() []CniType {
 // MarshalText implements encoding.TextMarshaler.
 func (s CniType) MarshalText() ([]byte, error) {
 	switch s {
-	case CniTypeCiliumOverlay:
-		return []byte(s), nil
-	case CniTypeCiliumEni:
-		return []byte(s), nil
 	case CniTypeGroveVpc:
 		return []byte(s), nil
 	default:
@@ -1808,12 +1801,6 @@ func (s CniType) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CniType) UnmarshalText(data []byte) error {
 	switch CniType(data) {
-	case CniTypeCiliumOverlay:
-		*s = CniTypeCiliumOverlay
-		return nil
-	case CniTypeCiliumEni:
-		*s = CniTypeCiliumEni
-		return nil
 	case CniTypeGroveVpc:
 		*s = CniTypeGroveVpc
 		return nil
@@ -2003,18 +1990,15 @@ type CreateClusterRequestBody struct {
 	NetworkID              NetworkId           `json:"network_id"`
 	DefaultSubnetID        SubnetId            `json:"default_subnet_id"`
 	ClusterSecurityGroupID OptSecurityGroupId  `json:"cluster_security_group_id"`
-	// Cluster Pod IPv4 CIDR for `cilium_overlay` and `cilium_eni` modes. In `grove_vpc` mode this is
-	// automatically derived from the primary `pod_subnet_ids` entry.
-	PodCidr OptString `json:"pod_cidr"`
 	// One or more Fabric Subnet IDs inside `network_id` from which real VPC Pod IPv4 addresses are
-	// allocated. Required when `cni_type` is `grove_vpc`.
+	// allocated.
 	PodSubnetIds          []SubnetId `json:"pod_subnet_ids"`
 	ServiceCidr           OptString  `json:"service_cidr"`
 	CniType               OptCniType `json:"cni_type"`
 	APIServerPublicAccess OptBool    `json:"api_server_public_access"`
 	APIServerAllowedCidrs []string   `json:"api_server_allowed_cidrs"`
-	// Provisions a dedicated private endpoint (Fabric VirtualIP + isolated L4 pass-through proxy) inside
-	// the cluster network. At least one of public or private access must be enabled.
+	// Provisions a dedicated private endpoint inside the cluster network for worker and in-VPC API server
+	// access. At least one of public or private access must be enabled.
 	APIServerPrivateAccess   OptBool                           `json:"api_server_private_access"`
 	APIServerPrivateSubnetID OptSubnetId                       `json:"api_server_private_subnet_id"`
 	Labels                   OptCreateClusterRequestBodyLabels `json:"labels"`
@@ -2059,11 +2043,6 @@ func (s *CreateClusterRequestBody) GetDefaultSubnetID() SubnetId {
 // GetClusterSecurityGroupID returns the value of ClusterSecurityGroupID.
 func (s *CreateClusterRequestBody) GetClusterSecurityGroupID() OptSecurityGroupId {
 	return s.ClusterSecurityGroupID
-}
-
-// GetPodCidr returns the value of PodCidr.
-func (s *CreateClusterRequestBody) GetPodCidr() OptString {
-	return s.PodCidr
 }
 
 // GetPodSubnetIds returns the value of PodSubnetIds.
@@ -2149,11 +2128,6 @@ func (s *CreateClusterRequestBody) SetDefaultSubnetID(val SubnetId) {
 // SetClusterSecurityGroupID sets the value of ClusterSecurityGroupID.
 func (s *CreateClusterRequestBody) SetClusterSecurityGroupID(val OptSecurityGroupId) {
 	s.ClusterSecurityGroupID = val
-}
-
-// SetPodCidr sets the value of PodCidr.
-func (s *CreateClusterRequestBody) SetPodCidr(val OptString) {
-	s.PodCidr = val
 }
 
 // SetPodSubnetIds sets the value of PodSubnetIds.
@@ -2741,20 +2715,20 @@ func (s *FieldViolation) SetReason(val OptString) {
 
 // Ref: #/components/schemas/InitialNodePoolInput
 type InitialNodePoolInput struct {
-	Name                 string                            `json:"name"`
-	ProvisioningMode     OptProvisioningMode               `json:"provisioning_mode"`
-	NodeSpecID           NodeSpecId                        `json:"node_spec_id"`
-	BootDiskVolumeTypeID OptString                         `json:"boot_disk_volume_type_id"`
-	BootDiskSizeGib      OptInt64                          `json:"boot_disk_size_gib"`
-	AllowedNodeSpecIds   []NodeSpecId                      `json:"allowed_node_spec_ids"`
-	SubnetID             OptSubnetId                       `json:"subnet_id"`
-	SecurityGroupIds     []SecurityGroupId                 `json:"security_group_ids"`
-	DesiredCount         int64                             `json:"desired_count"`
-	MinCount             OptInt64                          `json:"min_count"`
-	MaxCount             OptInt64                          `json:"max_count"`
-	AutoRepair           OptBool                           `json:"auto_repair"`
-	NodeLabels           OptInitialNodePoolInputNodeLabels `json:"node_labels"`
-	NodeTaints           []NodeTaint                       `json:"node_taints"`
+	Name                   string                            `json:"name"`
+	ProvisioningMode       OptProvisioningMode               `json:"provisioning_mode"`
+	ComputeInstanceTypeID  InstanceTypeId                    `json:"compute_instance_type_id"`
+	BootDiskVolumeTypeID   OptString                         `json:"boot_disk_volume_type_id"`
+	BootDiskSizeGib        OptInt64                          `json:"boot_disk_size_gib"`
+	AllowedInstanceTypeIds []InstanceTypeId                  `json:"allowed_instance_type_ids"`
+	SubnetID               OptSubnetId                       `json:"subnet_id"`
+	SecurityGroupIds       []SecurityGroupId                 `json:"security_group_ids"`
+	DesiredCount           int64                             `json:"desired_count"`
+	MinCount               OptInt64                          `json:"min_count"`
+	MaxCount               OptInt64                          `json:"max_count"`
+	AutoRepair             OptBool                           `json:"auto_repair"`
+	NodeLabels             OptInitialNodePoolInputNodeLabels `json:"node_labels"`
+	NodeTaints             []NodeTaint                       `json:"node_taints"`
 }
 
 // GetName returns the value of Name.
@@ -2767,9 +2741,9 @@ func (s *InitialNodePoolInput) GetProvisioningMode() OptProvisioningMode {
 	return s.ProvisioningMode
 }
 
-// GetNodeSpecID returns the value of NodeSpecID.
-func (s *InitialNodePoolInput) GetNodeSpecID() NodeSpecId {
-	return s.NodeSpecID
+// GetComputeInstanceTypeID returns the value of ComputeInstanceTypeID.
+func (s *InitialNodePoolInput) GetComputeInstanceTypeID() InstanceTypeId {
+	return s.ComputeInstanceTypeID
 }
 
 // GetBootDiskVolumeTypeID returns the value of BootDiskVolumeTypeID.
@@ -2782,9 +2756,9 @@ func (s *InitialNodePoolInput) GetBootDiskSizeGib() OptInt64 {
 	return s.BootDiskSizeGib
 }
 
-// GetAllowedNodeSpecIds returns the value of AllowedNodeSpecIds.
-func (s *InitialNodePoolInput) GetAllowedNodeSpecIds() []NodeSpecId {
-	return s.AllowedNodeSpecIds
+// GetAllowedInstanceTypeIds returns the value of AllowedInstanceTypeIds.
+func (s *InitialNodePoolInput) GetAllowedInstanceTypeIds() []InstanceTypeId {
+	return s.AllowedInstanceTypeIds
 }
 
 // GetSubnetID returns the value of SubnetID.
@@ -2837,9 +2811,9 @@ func (s *InitialNodePoolInput) SetProvisioningMode(val OptProvisioningMode) {
 	s.ProvisioningMode = val
 }
 
-// SetNodeSpecID sets the value of NodeSpecID.
-func (s *InitialNodePoolInput) SetNodeSpecID(val NodeSpecId) {
-	s.NodeSpecID = val
+// SetComputeInstanceTypeID sets the value of ComputeInstanceTypeID.
+func (s *InitialNodePoolInput) SetComputeInstanceTypeID(val InstanceTypeId) {
+	s.ComputeInstanceTypeID = val
 }
 
 // SetBootDiskVolumeTypeID sets the value of BootDiskVolumeTypeID.
@@ -2852,9 +2826,9 @@ func (s *InitialNodePoolInput) SetBootDiskSizeGib(val OptInt64) {
 	s.BootDiskSizeGib = val
 }
 
-// SetAllowedNodeSpecIds sets the value of AllowedNodeSpecIds.
-func (s *InitialNodePoolInput) SetAllowedNodeSpecIds(val []NodeSpecId) {
-	s.AllowedNodeSpecIds = val
+// SetAllowedInstanceTypeIds sets the value of AllowedInstanceTypeIds.
+func (s *InitialNodePoolInput) SetAllowedInstanceTypeIds(val []InstanceTypeId) {
+	s.AllowedInstanceTypeIds = val
 }
 
 // SetSubnetID sets the value of SubnetID.
@@ -2907,6 +2881,8 @@ func (s *InitialNodePoolInputNodeLabels) init() InitialNodePoolInputNodeLabels {
 	}
 	return m
 }
+
+type InstanceTypeId string
 
 // Ref: #/components/schemas/KubeconfigResponseBody
 type KubeconfigResponseBody struct {
@@ -3124,118 +3100,6 @@ func (s *KubernetesVersionResource) SetSupportStatus(val VersionSupportStatus) {
 	s.SupportStatus = val
 }
 
-// Ref: #/components/schemas/LoadBalancerMode
-type LoadBalancerMode string
-
-const (
-	LoadBalancerModePublic   LoadBalancerMode = "public"
-	LoadBalancerModeInternal LoadBalancerMode = "internal"
-)
-
-// AllValues returns all LoadBalancerMode values.
-func (LoadBalancerMode) AllValues() []LoadBalancerMode {
-	return []LoadBalancerMode{
-		LoadBalancerModePublic,
-		LoadBalancerModeInternal,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s LoadBalancerMode) MarshalText() ([]byte, error) {
-	switch s {
-	case LoadBalancerModePublic:
-		return []byte(s), nil
-	case LoadBalancerModeInternal:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *LoadBalancerMode) UnmarshalText(data []byte) error {
-	switch LoadBalancerMode(data) {
-	case LoadBalancerModePublic:
-		*s = LoadBalancerModePublic
-		return nil
-	case LoadBalancerModeInternal:
-		*s = LoadBalancerModeInternal
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/LoadBalancerRateItem
-type LoadBalancerRateItem struct {
-	RegionID     RegionId         `json:"region_id"`
-	RegionCode   string           `json:"region_code"`
-	Mode         LoadBalancerMode `json:"mode"`
-	UnitAmount   string           `json:"unit_amount"`
-	UnitQuantity string           `json:"unit_quantity"`
-	HourlyAmount string           `json:"hourly_amount"`
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *LoadBalancerRateItem) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetRegionCode returns the value of RegionCode.
-func (s *LoadBalancerRateItem) GetRegionCode() string {
-	return s.RegionCode
-}
-
-// GetMode returns the value of Mode.
-func (s *LoadBalancerRateItem) GetMode() LoadBalancerMode {
-	return s.Mode
-}
-
-// GetUnitAmount returns the value of UnitAmount.
-func (s *LoadBalancerRateItem) GetUnitAmount() string {
-	return s.UnitAmount
-}
-
-// GetUnitQuantity returns the value of UnitQuantity.
-func (s *LoadBalancerRateItem) GetUnitQuantity() string {
-	return s.UnitQuantity
-}
-
-// GetHourlyAmount returns the value of HourlyAmount.
-func (s *LoadBalancerRateItem) GetHourlyAmount() string {
-	return s.HourlyAmount
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *LoadBalancerRateItem) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetRegionCode sets the value of RegionCode.
-func (s *LoadBalancerRateItem) SetRegionCode(val string) {
-	s.RegionCode = val
-}
-
-// SetMode sets the value of Mode.
-func (s *LoadBalancerRateItem) SetMode(val LoadBalancerMode) {
-	s.Mode = val
-}
-
-// SetUnitAmount sets the value of UnitAmount.
-func (s *LoadBalancerRateItem) SetUnitAmount(val string) {
-	s.UnitAmount = val
-}
-
-// SetUnitQuantity sets the value of UnitQuantity.
-func (s *LoadBalancerRateItem) SetUnitQuantity(val string) {
-	s.UnitQuantity = val
-}
-
-// SetHourlyAmount sets the value of HourlyAmount.
-func (s *LoadBalancerRateItem) SetHourlyAmount(val string) {
-	s.HourlyAmount = val
-}
-
 type NetworkId string
 
 // NewNilString returns new NilString with value set to v.
@@ -3341,29 +3205,29 @@ func (s *NodePoolListResponseBody) SetPagination(val OffsetPagination) {
 
 // Ref: #/components/schemas/NodePoolResource
 type NodePoolResource struct {
-	ID                   NodePoolId                 `json:"id"`
-	ClusterID            ClusterId                  `json:"cluster_id"`
-	Name                 string                     `json:"name"`
-	ProvisioningMode     ProvisioningMode           `json:"provisioning_mode"`
-	AvailabilityZoneID   AvailabilityZoneId         `json:"availability_zone_id"`
-	SubnetID             SubnetId                   `json:"subnet_id"`
-	SecurityGroupIds     []SecurityGroupId          `json:"security_group_ids"`
-	NodeSpecID           NodeSpecId                 `json:"node_spec_id"`
-	BootDiskVolumeTypeID OptNilString               `json:"boot_disk_volume_type_id"`
-	BootDiskSizeGib      OptNilInt64                `json:"boot_disk_size_gib"`
-	AllowedNodeSpecIds   []NodeSpecId               `json:"allowed_node_spec_ids"`
-	KubernetesVersion    string                     `json:"kubernetes_version"`
-	DesiredCount         int64                      `json:"desired_count"`
-	CurrentCount         int64                      `json:"current_count"`
-	ReadyCount           int64                      `json:"ready_count"`
-	MinCount             int64                      `json:"min_count"`
-	MaxCount             int64                      `json:"max_count"`
-	AutoRepair           bool                       `json:"auto_repair"`
-	NodeLabels           NodePoolResourceNodeLabels `json:"node_labels"`
-	NodeTaints           []NodeTaint                `json:"node_taints"`
-	Status               NodePoolStatus             `json:"status"`
-	CreatedAt            time.Time                  `json:"created_at"`
-	UpdatedAt            time.Time                  `json:"updated_at"`
+	ID                     NodePoolId                 `json:"id"`
+	ClusterID              ClusterId                  `json:"cluster_id"`
+	Name                   string                     `json:"name"`
+	ProvisioningMode       ProvisioningMode           `json:"provisioning_mode"`
+	AvailabilityZoneID     AvailabilityZoneId         `json:"availability_zone_id"`
+	SubnetID               SubnetId                   `json:"subnet_id"`
+	SecurityGroupIds       []SecurityGroupId          `json:"security_group_ids"`
+	ComputeInstanceTypeID  InstanceTypeId             `json:"compute_instance_type_id"`
+	BootDiskVolumeTypeID   OptNilString               `json:"boot_disk_volume_type_id"`
+	BootDiskSizeGib        OptNilInt64                `json:"boot_disk_size_gib"`
+	AllowedInstanceTypeIds []InstanceTypeId           `json:"allowed_instance_type_ids"`
+	KubernetesVersion      string                     `json:"kubernetes_version"`
+	DesiredCount           int64                      `json:"desired_count"`
+	CurrentCount           int64                      `json:"current_count"`
+	ReadyCount             int64                      `json:"ready_count"`
+	MinCount               int64                      `json:"min_count"`
+	MaxCount               int64                      `json:"max_count"`
+	AutoRepair             bool                       `json:"auto_repair"`
+	NodeLabels             NodePoolResourceNodeLabels `json:"node_labels"`
+	NodeTaints             []NodeTaint                `json:"node_taints"`
+	Status                 NodePoolStatus             `json:"status"`
+	CreatedAt              time.Time                  `json:"created_at"`
+	UpdatedAt              time.Time                  `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -3401,9 +3265,9 @@ func (s *NodePoolResource) GetSecurityGroupIds() []SecurityGroupId {
 	return s.SecurityGroupIds
 }
 
-// GetNodeSpecID returns the value of NodeSpecID.
-func (s *NodePoolResource) GetNodeSpecID() NodeSpecId {
-	return s.NodeSpecID
+// GetComputeInstanceTypeID returns the value of ComputeInstanceTypeID.
+func (s *NodePoolResource) GetComputeInstanceTypeID() InstanceTypeId {
+	return s.ComputeInstanceTypeID
 }
 
 // GetBootDiskVolumeTypeID returns the value of BootDiskVolumeTypeID.
@@ -3416,9 +3280,9 @@ func (s *NodePoolResource) GetBootDiskSizeGib() OptNilInt64 {
 	return s.BootDiskSizeGib
 }
 
-// GetAllowedNodeSpecIds returns the value of AllowedNodeSpecIds.
-func (s *NodePoolResource) GetAllowedNodeSpecIds() []NodeSpecId {
-	return s.AllowedNodeSpecIds
+// GetAllowedInstanceTypeIds returns the value of AllowedInstanceTypeIds.
+func (s *NodePoolResource) GetAllowedInstanceTypeIds() []InstanceTypeId {
+	return s.AllowedInstanceTypeIds
 }
 
 // GetKubernetesVersion returns the value of KubernetesVersion.
@@ -3516,9 +3380,9 @@ func (s *NodePoolResource) SetSecurityGroupIds(val []SecurityGroupId) {
 	s.SecurityGroupIds = val
 }
 
-// SetNodeSpecID sets the value of NodeSpecID.
-func (s *NodePoolResource) SetNodeSpecID(val NodeSpecId) {
-	s.NodeSpecID = val
+// SetComputeInstanceTypeID sets the value of ComputeInstanceTypeID.
+func (s *NodePoolResource) SetComputeInstanceTypeID(val InstanceTypeId) {
+	s.ComputeInstanceTypeID = val
 }
 
 // SetBootDiskVolumeTypeID sets the value of BootDiskVolumeTypeID.
@@ -3531,9 +3395,9 @@ func (s *NodePoolResource) SetBootDiskSizeGib(val OptNilInt64) {
 	s.BootDiskSizeGib = val
 }
 
-// SetAllowedNodeSpecIds sets the value of AllowedNodeSpecIds.
-func (s *NodePoolResource) SetAllowedNodeSpecIds(val []NodeSpecId) {
-	s.AllowedNodeSpecIds = val
+// SetAllowedInstanceTypeIds sets the value of AllowedInstanceTypeIds.
+func (s *NodePoolResource) SetAllowedInstanceTypeIds(val []InstanceTypeId) {
+	s.AllowedInstanceTypeIds = val
 }
 
 // SetKubernetesVersion sets the value of KubernetesVersion.
@@ -3679,23 +3543,20 @@ func (s *NodePoolStatus) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/NodeResource
 type NodeResource struct {
-	ID                 NodeId             `json:"id"`
-	ClusterID          ClusterId          `json:"cluster_id"`
-	NodePoolID         NodePoolId         `json:"node_pool_id"`
-	KubernetesNodeName string             `json:"kubernetes_node_name"`
-	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
-	NodeSpecID         NodeSpecId         `json:"node_spec_id"`
-	BootDiskSizeGib    OptNilInt64        `json:"boot_disk_size_gib"`
-	NetworkIP          OptNilString       `json:"network_ip"`
-	// Delegated per-node Pod CIDR (e.g. 10.244.0.0/26) when cluster uses VPC-native Pod IP routing
-	// (cilium_eni).
-	PodCidr           OptNilString   `json:"pod_cidr"`
-	KubernetesVersion string         `json:"kubernetes_version"`
-	Status            NodeStatus     `json:"status"`
-	Unschedulable     bool           `json:"unschedulable"`
-	LastReadyAt       OptNilDateTime `json:"last_ready_at"`
-	CreatedAt         time.Time      `json:"created_at"`
-	UpdatedAt         time.Time      `json:"updated_at"`
+	ID                    NodeId             `json:"id"`
+	ClusterID             ClusterId          `json:"cluster_id"`
+	NodePoolID            NodePoolId         `json:"node_pool_id"`
+	KubernetesNodeName    string             `json:"kubernetes_node_name"`
+	AvailabilityZoneID    AvailabilityZoneId `json:"availability_zone_id"`
+	ComputeInstanceTypeID InstanceTypeId     `json:"compute_instance_type_id"`
+	BootDiskSizeGib       OptNilInt64        `json:"boot_disk_size_gib"`
+	NetworkIP             OptNilString       `json:"network_ip"`
+	KubernetesVersion     string             `json:"kubernetes_version"`
+	Status                NodeStatus         `json:"status"`
+	Unschedulable         bool               `json:"unschedulable"`
+	LastReadyAt           OptNilDateTime     `json:"last_ready_at"`
+	CreatedAt             time.Time          `json:"created_at"`
+	UpdatedAt             time.Time          `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -3723,9 +3584,9 @@ func (s *NodeResource) GetAvailabilityZoneID() AvailabilityZoneId {
 	return s.AvailabilityZoneID
 }
 
-// GetNodeSpecID returns the value of NodeSpecID.
-func (s *NodeResource) GetNodeSpecID() NodeSpecId {
-	return s.NodeSpecID
+// GetComputeInstanceTypeID returns the value of ComputeInstanceTypeID.
+func (s *NodeResource) GetComputeInstanceTypeID() InstanceTypeId {
+	return s.ComputeInstanceTypeID
 }
 
 // GetBootDiskSizeGib returns the value of BootDiskSizeGib.
@@ -3736,11 +3597,6 @@ func (s *NodeResource) GetBootDiskSizeGib() OptNilInt64 {
 // GetNetworkIP returns the value of NetworkIP.
 func (s *NodeResource) GetNetworkIP() OptNilString {
 	return s.NetworkIP
-}
-
-// GetPodCidr returns the value of PodCidr.
-func (s *NodeResource) GetPodCidr() OptNilString {
-	return s.PodCidr
 }
 
 // GetKubernetesVersion returns the value of KubernetesVersion.
@@ -3798,9 +3654,9 @@ func (s *NodeResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
 	s.AvailabilityZoneID = val
 }
 
-// SetNodeSpecID sets the value of NodeSpecID.
-func (s *NodeResource) SetNodeSpecID(val NodeSpecId) {
-	s.NodeSpecID = val
+// SetComputeInstanceTypeID sets the value of ComputeInstanceTypeID.
+func (s *NodeResource) SetComputeInstanceTypeID(val InstanceTypeId) {
+	s.ComputeInstanceTypeID = val
 }
 
 // SetBootDiskSizeGib sets the value of BootDiskSizeGib.
@@ -3811,11 +3667,6 @@ func (s *NodeResource) SetBootDiskSizeGib(val OptNilInt64) {
 // SetNetworkIP sets the value of NetworkIP.
 func (s *NodeResource) SetNetworkIP(val OptNilString) {
 	s.NetworkIP = val
-}
-
-// SetPodCidr sets the value of PodCidr.
-func (s *NodeResource) SetPodCidr(val OptNilString) {
-	s.PodCidr = val
 }
 
 // SetKubernetesVersion sets the value of KubernetesVersion.
@@ -3846,296 +3697,6 @@ func (s *NodeResource) SetCreatedAt(val time.Time) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *NodeResource) SetUpdatedAt(val time.Time) {
 	s.UpdatedAt = val
-}
-
-// Ref: #/components/schemas/NodeSpecCategory
-type NodeSpecCategory string
-
-const (
-	NodeSpecCategoryGeneral NodeSpecCategory = "general"
-	NodeSpecCategoryCompute NodeSpecCategory = "compute"
-	NodeSpecCategoryMemory  NodeSpecCategory = "memory"
-	NodeSpecCategoryGpu     NodeSpecCategory = "gpu"
-)
-
-// AllValues returns all NodeSpecCategory values.
-func (NodeSpecCategory) AllValues() []NodeSpecCategory {
-	return []NodeSpecCategory{
-		NodeSpecCategoryGeneral,
-		NodeSpecCategoryCompute,
-		NodeSpecCategoryMemory,
-		NodeSpecCategoryGpu,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s NodeSpecCategory) MarshalText() ([]byte, error) {
-	switch s {
-	case NodeSpecCategoryGeneral:
-		return []byte(s), nil
-	case NodeSpecCategoryCompute:
-		return []byte(s), nil
-	case NodeSpecCategoryMemory:
-		return []byte(s), nil
-	case NodeSpecCategoryGpu:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *NodeSpecCategory) UnmarshalText(data []byte) error {
-	switch NodeSpecCategory(data) {
-	case NodeSpecCategoryGeneral:
-		*s = NodeSpecCategoryGeneral
-		return nil
-	case NodeSpecCategoryCompute:
-		*s = NodeSpecCategoryCompute
-		return nil
-	case NodeSpecCategoryMemory:
-		*s = NodeSpecCategoryMemory
-		return nil
-	case NodeSpecCategoryGpu:
-		*s = NodeSpecCategoryGpu
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type NodeSpecId string
-
-// Ref: #/components/schemas/NodeSpecListResponseBody
-type NodeSpecListResponseBody struct {
-	Items      []NodeSpecResource `json:"items"`
-	Pagination OffsetPagination   `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *NodeSpecListResponseBody) GetItems() []NodeSpecResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *NodeSpecListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *NodeSpecListResponseBody) SetItems(val []NodeSpecResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *NodeSpecListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/NodeSpecRateItem
-type NodeSpecRateItem struct {
-	RegionID       RegionId   `json:"region_id"`
-	RegionCode     string     `json:"region_code"`
-	NodeSpecID     NodeSpecId `json:"node_spec_id"`
-	BillingSpecKey string     `json:"billing_spec_key"`
-	UnitAmount     string     `json:"unit_amount"`
-	UnitQuantity   string     `json:"unit_quantity"`
-	HourlyAmount   string     `json:"hourly_amount"`
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *NodeSpecRateItem) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetRegionCode returns the value of RegionCode.
-func (s *NodeSpecRateItem) GetRegionCode() string {
-	return s.RegionCode
-}
-
-// GetNodeSpecID returns the value of NodeSpecID.
-func (s *NodeSpecRateItem) GetNodeSpecID() NodeSpecId {
-	return s.NodeSpecID
-}
-
-// GetBillingSpecKey returns the value of BillingSpecKey.
-func (s *NodeSpecRateItem) GetBillingSpecKey() string {
-	return s.BillingSpecKey
-}
-
-// GetUnitAmount returns the value of UnitAmount.
-func (s *NodeSpecRateItem) GetUnitAmount() string {
-	return s.UnitAmount
-}
-
-// GetUnitQuantity returns the value of UnitQuantity.
-func (s *NodeSpecRateItem) GetUnitQuantity() string {
-	return s.UnitQuantity
-}
-
-// GetHourlyAmount returns the value of HourlyAmount.
-func (s *NodeSpecRateItem) GetHourlyAmount() string {
-	return s.HourlyAmount
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *NodeSpecRateItem) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetRegionCode sets the value of RegionCode.
-func (s *NodeSpecRateItem) SetRegionCode(val string) {
-	s.RegionCode = val
-}
-
-// SetNodeSpecID sets the value of NodeSpecID.
-func (s *NodeSpecRateItem) SetNodeSpecID(val NodeSpecId) {
-	s.NodeSpecID = val
-}
-
-// SetBillingSpecKey sets the value of BillingSpecKey.
-func (s *NodeSpecRateItem) SetBillingSpecKey(val string) {
-	s.BillingSpecKey = val
-}
-
-// SetUnitAmount sets the value of UnitAmount.
-func (s *NodeSpecRateItem) SetUnitAmount(val string) {
-	s.UnitAmount = val
-}
-
-// SetUnitQuantity sets the value of UnitQuantity.
-func (s *NodeSpecRateItem) SetUnitQuantity(val string) {
-	s.UnitQuantity = val
-}
-
-// SetHourlyAmount sets the value of HourlyAmount.
-func (s *NodeSpecRateItem) SetHourlyAmount(val string) {
-	s.HourlyAmount = val
-}
-
-// Ref: #/components/schemas/NodeSpecResource
-type NodeSpecResource struct {
-	ID                 NodeSpecId         `json:"id"`
-	RegionID           RegionId           `json:"region_id"`
-	AvailabilityZoneID AvailabilityZoneId `json:"availability_zone_id"`
-	Name               string             `json:"name"`
-	Category           NodeSpecCategory   `json:"category"`
-	Vcpus              int64              `json:"vcpus"`
-	MemoryMib          int64              `json:"memory_mib"`
-	RootDiskGib        int64              `json:"root_disk_gib"`
-	MaxPods            int64              `json:"max_pods"`
-	BillingSpecKey     string             `json:"billing_spec_key"`
-	SaleStatus         SaleStatus         `json:"sale_status"`
-}
-
-// GetID returns the value of ID.
-func (s *NodeSpecResource) GetID() NodeSpecId {
-	return s.ID
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *NodeSpecResource) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetAvailabilityZoneID returns the value of AvailabilityZoneID.
-func (s *NodeSpecResource) GetAvailabilityZoneID() AvailabilityZoneId {
-	return s.AvailabilityZoneID
-}
-
-// GetName returns the value of Name.
-func (s *NodeSpecResource) GetName() string {
-	return s.Name
-}
-
-// GetCategory returns the value of Category.
-func (s *NodeSpecResource) GetCategory() NodeSpecCategory {
-	return s.Category
-}
-
-// GetVcpus returns the value of Vcpus.
-func (s *NodeSpecResource) GetVcpus() int64 {
-	return s.Vcpus
-}
-
-// GetMemoryMib returns the value of MemoryMib.
-func (s *NodeSpecResource) GetMemoryMib() int64 {
-	return s.MemoryMib
-}
-
-// GetRootDiskGib returns the value of RootDiskGib.
-func (s *NodeSpecResource) GetRootDiskGib() int64 {
-	return s.RootDiskGib
-}
-
-// GetMaxPods returns the value of MaxPods.
-func (s *NodeSpecResource) GetMaxPods() int64 {
-	return s.MaxPods
-}
-
-// GetBillingSpecKey returns the value of BillingSpecKey.
-func (s *NodeSpecResource) GetBillingSpecKey() string {
-	return s.BillingSpecKey
-}
-
-// GetSaleStatus returns the value of SaleStatus.
-func (s *NodeSpecResource) GetSaleStatus() SaleStatus {
-	return s.SaleStatus
-}
-
-// SetID sets the value of ID.
-func (s *NodeSpecResource) SetID(val NodeSpecId) {
-	s.ID = val
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *NodeSpecResource) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetAvailabilityZoneID sets the value of AvailabilityZoneID.
-func (s *NodeSpecResource) SetAvailabilityZoneID(val AvailabilityZoneId) {
-	s.AvailabilityZoneID = val
-}
-
-// SetName sets the value of Name.
-func (s *NodeSpecResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetCategory sets the value of Category.
-func (s *NodeSpecResource) SetCategory(val NodeSpecCategory) {
-	s.Category = val
-}
-
-// SetVcpus sets the value of Vcpus.
-func (s *NodeSpecResource) SetVcpus(val int64) {
-	s.Vcpus = val
-}
-
-// SetMemoryMib sets the value of MemoryMib.
-func (s *NodeSpecResource) SetMemoryMib(val int64) {
-	s.MemoryMib = val
-}
-
-// SetRootDiskGib sets the value of RootDiskGib.
-func (s *NodeSpecResource) SetRootDiskGib(val int64) {
-	s.RootDiskGib = val
-}
-
-// SetMaxPods sets the value of MaxPods.
-func (s *NodeSpecResource) SetMaxPods(val int64) {
-	s.MaxPods = val
-}
-
-// SetBillingSpecKey sets the value of BillingSpecKey.
-func (s *NodeSpecResource) SetBillingSpecKey(val string) {
-	s.BillingSpecKey = val
-}
-
-// SetSaleStatus sets the value of SaleStatus.
-func (s *NodeSpecResource) SetSaleStatus(val SaleStatus) {
-	s.SaleStatus = val
 }
 
 // Ref: #/components/schemas/NodeStatus
@@ -4330,52 +3891,6 @@ func (o OptApiServerAccessType) Get() (v ApiServerAccessType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptApiServerAccessType) Or(d ApiServerAccessType) ApiServerAccessType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAvailabilityZoneId returns new OptAvailabilityZoneId with value set to v.
-func NewOptAvailabilityZoneId(v AvailabilityZoneId) OptAvailabilityZoneId {
-	return OptAvailabilityZoneId{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAvailabilityZoneId is optional AvailabilityZoneId.
-type OptAvailabilityZoneId struct {
-	Value AvailabilityZoneId
-	Set   bool
-}
-
-// IsSet returns true if OptAvailabilityZoneId was set.
-func (o OptAvailabilityZoneId) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAvailabilityZoneId) Reset() {
-	var v AvailabilityZoneId
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAvailabilityZoneId) SetTo(v AvailabilityZoneId) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAvailabilityZoneId) Get() (v AvailabilityZoneId, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAvailabilityZoneId) Or(d AvailabilityZoneId) AvailabilityZoneId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -5228,52 +4743,6 @@ func (o OptNodePoolId) Or(d NodePoolId) NodePoolId {
 	return d
 }
 
-// NewOptNodeSpecCategory returns new OptNodeSpecCategory with value set to v.
-func NewOptNodeSpecCategory(v NodeSpecCategory) OptNodeSpecCategory {
-	return OptNodeSpecCategory{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNodeSpecCategory is optional NodeSpecCategory.
-type OptNodeSpecCategory struct {
-	Value NodeSpecCategory
-	Set   bool
-}
-
-// IsSet returns true if OptNodeSpecCategory was set.
-func (o OptNodeSpecCategory) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNodeSpecCategory) Reset() {
-	var v NodeSpecCategory
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNodeSpecCategory) SetTo(v NodeSpecCategory) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNodeSpecCategory) Get() (v NodeSpecCategory, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNodeSpecCategory) Or(d NodeSpecCategory) NodeSpecCategory {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNodeStatus returns new OptNodeStatus with value set to v.
 func NewOptNodeStatus(v NodeStatus) OptNodeStatus {
 	return OptNodeStatus{
@@ -5832,9 +5301,6 @@ type PricingResponseBody struct {
 	PlanID            OptNilUUID             `json:"plan_id"`
 	Currency          string                 `json:"currency"`
 	ControlPlaneRates []ControlPlaneRateItem `json:"control_plane_rates"`
-	NodeSpecRates     []NodeSpecRateItem     `json:"node_spec_rates"`
-	VolumeTypeRates   []VolumeTypeRateItem   `json:"volume_type_rates"`
-	LoadBalancerRates []LoadBalancerRateItem `json:"load_balancer_rates"`
 }
 
 // GetProductID returns the value of ProductID.
@@ -5857,21 +5323,6 @@ func (s *PricingResponseBody) GetControlPlaneRates() []ControlPlaneRateItem {
 	return s.ControlPlaneRates
 }
 
-// GetNodeSpecRates returns the value of NodeSpecRates.
-func (s *PricingResponseBody) GetNodeSpecRates() []NodeSpecRateItem {
-	return s.NodeSpecRates
-}
-
-// GetVolumeTypeRates returns the value of VolumeTypeRates.
-func (s *PricingResponseBody) GetVolumeTypeRates() []VolumeTypeRateItem {
-	return s.VolumeTypeRates
-}
-
-// GetLoadBalancerRates returns the value of LoadBalancerRates.
-func (s *PricingResponseBody) GetLoadBalancerRates() []LoadBalancerRateItem {
-	return s.LoadBalancerRates
-}
-
 // SetProductID sets the value of ProductID.
 func (s *PricingResponseBody) SetProductID(val string) {
 	s.ProductID = val
@@ -5890,21 +5341,6 @@ func (s *PricingResponseBody) SetCurrency(val string) {
 // SetControlPlaneRates sets the value of ControlPlaneRates.
 func (s *PricingResponseBody) SetControlPlaneRates(val []ControlPlaneRateItem) {
 	s.ControlPlaneRates = val
-}
-
-// SetNodeSpecRates sets the value of NodeSpecRates.
-func (s *PricingResponseBody) SetNodeSpecRates(val []NodeSpecRateItem) {
-	s.NodeSpecRates = val
-}
-
-// SetVolumeTypeRates sets the value of VolumeTypeRates.
-func (s *PricingResponseBody) SetVolumeTypeRates(val []VolumeTypeRateItem) {
-	s.VolumeTypeRates = val
-}
-
-// SetLoadBalancerRates sets the value of LoadBalancerRates.
-func (s *PricingResponseBody) SetLoadBalancerRates(val []LoadBalancerRateItem) {
-	s.LoadBalancerRates = val
 }
 
 // Ref: #/components/schemas/ProvisioningMode
@@ -6067,163 +5503,124 @@ func (s *QuotaResource) SetUsedVolumeGib(val int64) {
 	s.UsedVolumeGib = val
 }
 
-type RegionId string
-
-// Ref: #/components/schemas/RegionListResponseBody
-type RegionListResponseBody struct {
-	Items      []RegionResource `json:"items"`
-	Pagination OffsetPagination `json:"pagination"`
-}
-
-// GetItems returns the value of Items.
-func (s *RegionListResponseBody) GetItems() []RegionResource {
-	return s.Items
-}
-
-// GetPagination returns the value of Pagination.
-func (s *RegionListResponseBody) GetPagination() OffsetPagination {
-	return s.Pagination
-}
-
-// SetItems sets the value of Items.
-func (s *RegionListResponseBody) SetItems(val []RegionResource) {
-	s.Items = val
-}
-
-// SetPagination sets the value of Pagination.
-func (s *RegionListResponseBody) SetPagination(val OffsetPagination) {
-	s.Pagination = val
-}
-
-// Ref: #/components/schemas/RegionResource
-type RegionResource struct {
-	RegionID                RegionId     `json:"region_id"`
-	Code                    string       `json:"code"`
-	Name                    string       `json:"name"`
-	WildcardDomain          string       `json:"wildcard_domain"`
-	DefaultPodCidr          string       `json:"default_pod_cidr"`
-	DefaultServiceCidr      string       `json:"default_service_cidr"`
-	DefaultBootVolumeTypeID OptNilString `json:"default_boot_volume_type_id"`
-	DefaultBootDiskSizeGib  OptInt64     `json:"default_boot_disk_size_gib"`
-	Status                  RegionStatus `json:"status"`
+// Ref: #/components/schemas/RegionCapabilityResource
+type RegionCapabilityResource struct {
+	RegionID                RegionId               `json:"region_id"`
+	Code                    string                 `json:"code"`
+	Name                    string                 `json:"name"`
+	WildcardDomain          string                 `json:"wildcard_domain"`
+	DefaultServiceCidr      string                 `json:"default_service_cidr"`
+	DefaultBootVolumeTypeID OptNilString           `json:"default_boot_volume_type_id"`
+	DefaultBootDiskSizeGib  OptInt64               `json:"default_boot_disk_size_gib"`
+	Status                  RegionCapabilityStatus `json:"status"`
 }
 
 // GetRegionID returns the value of RegionID.
-func (s *RegionResource) GetRegionID() RegionId {
+func (s *RegionCapabilityResource) GetRegionID() RegionId {
 	return s.RegionID
 }
 
 // GetCode returns the value of Code.
-func (s *RegionResource) GetCode() string {
+func (s *RegionCapabilityResource) GetCode() string {
 	return s.Code
 }
 
 // GetName returns the value of Name.
-func (s *RegionResource) GetName() string {
+func (s *RegionCapabilityResource) GetName() string {
 	return s.Name
 }
 
 // GetWildcardDomain returns the value of WildcardDomain.
-func (s *RegionResource) GetWildcardDomain() string {
+func (s *RegionCapabilityResource) GetWildcardDomain() string {
 	return s.WildcardDomain
 }
 
-// GetDefaultPodCidr returns the value of DefaultPodCidr.
-func (s *RegionResource) GetDefaultPodCidr() string {
-	return s.DefaultPodCidr
-}
-
 // GetDefaultServiceCidr returns the value of DefaultServiceCidr.
-func (s *RegionResource) GetDefaultServiceCidr() string {
+func (s *RegionCapabilityResource) GetDefaultServiceCidr() string {
 	return s.DefaultServiceCidr
 }
 
 // GetDefaultBootVolumeTypeID returns the value of DefaultBootVolumeTypeID.
-func (s *RegionResource) GetDefaultBootVolumeTypeID() OptNilString {
+func (s *RegionCapabilityResource) GetDefaultBootVolumeTypeID() OptNilString {
 	return s.DefaultBootVolumeTypeID
 }
 
 // GetDefaultBootDiskSizeGib returns the value of DefaultBootDiskSizeGib.
-func (s *RegionResource) GetDefaultBootDiskSizeGib() OptInt64 {
+func (s *RegionCapabilityResource) GetDefaultBootDiskSizeGib() OptInt64 {
 	return s.DefaultBootDiskSizeGib
 }
 
 // GetStatus returns the value of Status.
-func (s *RegionResource) GetStatus() RegionStatus {
+func (s *RegionCapabilityResource) GetStatus() RegionCapabilityStatus {
 	return s.Status
 }
 
 // SetRegionID sets the value of RegionID.
-func (s *RegionResource) SetRegionID(val RegionId) {
+func (s *RegionCapabilityResource) SetRegionID(val RegionId) {
 	s.RegionID = val
 }
 
 // SetCode sets the value of Code.
-func (s *RegionResource) SetCode(val string) {
+func (s *RegionCapabilityResource) SetCode(val string) {
 	s.Code = val
 }
 
 // SetName sets the value of Name.
-func (s *RegionResource) SetName(val string) {
+func (s *RegionCapabilityResource) SetName(val string) {
 	s.Name = val
 }
 
 // SetWildcardDomain sets the value of WildcardDomain.
-func (s *RegionResource) SetWildcardDomain(val string) {
+func (s *RegionCapabilityResource) SetWildcardDomain(val string) {
 	s.WildcardDomain = val
 }
 
-// SetDefaultPodCidr sets the value of DefaultPodCidr.
-func (s *RegionResource) SetDefaultPodCidr(val string) {
-	s.DefaultPodCidr = val
-}
-
 // SetDefaultServiceCidr sets the value of DefaultServiceCidr.
-func (s *RegionResource) SetDefaultServiceCidr(val string) {
+func (s *RegionCapabilityResource) SetDefaultServiceCidr(val string) {
 	s.DefaultServiceCidr = val
 }
 
 // SetDefaultBootVolumeTypeID sets the value of DefaultBootVolumeTypeID.
-func (s *RegionResource) SetDefaultBootVolumeTypeID(val OptNilString) {
+func (s *RegionCapabilityResource) SetDefaultBootVolumeTypeID(val OptNilString) {
 	s.DefaultBootVolumeTypeID = val
 }
 
 // SetDefaultBootDiskSizeGib sets the value of DefaultBootDiskSizeGib.
-func (s *RegionResource) SetDefaultBootDiskSizeGib(val OptInt64) {
+func (s *RegionCapabilityResource) SetDefaultBootDiskSizeGib(val OptInt64) {
 	s.DefaultBootDiskSizeGib = val
 }
 
 // SetStatus sets the value of Status.
-func (s *RegionResource) SetStatus(val RegionStatus) {
+func (s *RegionCapabilityResource) SetStatus(val RegionCapabilityStatus) {
 	s.Status = val
 }
 
-// Ref: #/components/schemas/RegionStatus
-type RegionStatus string
+// Ref: #/components/schemas/RegionCapabilityStatus
+type RegionCapabilityStatus string
 
 const (
-	RegionStatusAvailable RegionStatus = "available"
-	RegionStatusDraining  RegionStatus = "draining"
-	RegionStatusDisabled  RegionStatus = "disabled"
+	RegionCapabilityStatusAvailable RegionCapabilityStatus = "available"
+	RegionCapabilityStatusDraining  RegionCapabilityStatus = "draining"
+	RegionCapabilityStatusDisabled  RegionCapabilityStatus = "disabled"
 )
 
-// AllValues returns all RegionStatus values.
-func (RegionStatus) AllValues() []RegionStatus {
-	return []RegionStatus{
-		RegionStatusAvailable,
-		RegionStatusDraining,
-		RegionStatusDisabled,
+// AllValues returns all RegionCapabilityStatus values.
+func (RegionCapabilityStatus) AllValues() []RegionCapabilityStatus {
+	return []RegionCapabilityStatus{
+		RegionCapabilityStatusAvailable,
+		RegionCapabilityStatusDraining,
+		RegionCapabilityStatusDisabled,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s RegionStatus) MarshalText() ([]byte, error) {
+func (s RegionCapabilityStatus) MarshalText() ([]byte, error) {
 	switch s {
-	case RegionStatusAvailable:
+	case RegionCapabilityStatusAvailable:
 		return []byte(s), nil
-	case RegionStatusDraining:
+	case RegionCapabilityStatusDraining:
 		return []byte(s), nil
-	case RegionStatusDisabled:
+	case RegionCapabilityStatusDisabled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -6231,70 +5628,23 @@ func (s RegionStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *RegionStatus) UnmarshalText(data []byte) error {
-	switch RegionStatus(data) {
-	case RegionStatusAvailable:
-		*s = RegionStatusAvailable
+func (s *RegionCapabilityStatus) UnmarshalText(data []byte) error {
+	switch RegionCapabilityStatus(data) {
+	case RegionCapabilityStatusAvailable:
+		*s = RegionCapabilityStatusAvailable
 		return nil
-	case RegionStatusDraining:
-		*s = RegionStatusDraining
+	case RegionCapabilityStatusDraining:
+		*s = RegionCapabilityStatusDraining
 		return nil
-	case RegionStatusDisabled:
-		*s = RegionStatusDisabled
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/SaleStatus
-type SaleStatus string
-
-const (
-	SaleStatusOnSale  SaleStatus = "on_sale"
-	SaleStatusSoldOut SaleStatus = "sold_out"
-	SaleStatusOffSale SaleStatus = "off_sale"
-)
-
-// AllValues returns all SaleStatus values.
-func (SaleStatus) AllValues() []SaleStatus {
-	return []SaleStatus{
-		SaleStatusOnSale,
-		SaleStatusSoldOut,
-		SaleStatusOffSale,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SaleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case SaleStatusOnSale:
-		return []byte(s), nil
-	case SaleStatusSoldOut:
-		return []byte(s), nil
-	case SaleStatusOffSale:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SaleStatus) UnmarshalText(data []byte) error {
-	switch SaleStatus(data) {
-	case SaleStatusOnSale:
-		*s = SaleStatusOnSale
-		return nil
-	case SaleStatusSoldOut:
-		*s = SaleStatusSoldOut
-		return nil
-	case SaleStatusOffSale:
-		*s = SaleStatusOffSale
+	case RegionCapabilityStatusDisabled:
+		*s = RegionCapabilityStatusDisabled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type RegionId string
 
 // Ref: #/components/schemas/ScaleNodePoolRequestBody
 type ScaleNodePoolRequestBody struct {
@@ -6703,98 +6053,6 @@ func (s *VersionSupportStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Ref: #/components/schemas/VolumeTypeRateItem
-type VolumeTypeRateItem struct {
-	RegionID         RegionId `json:"region_id"`
-	RegionCode       string   `json:"region_code"`
-	VolumeTypeID     string   `json:"volume_type_id"`
-	VolumeTypeName   string   `json:"volume_type_name"`
-	UnitAmount       string   `json:"unit_amount"`
-	UnitQuantity     string   `json:"unit_quantity"`
-	GibHourlyAmount  string   `json:"gib_hourly_amount"`
-	GibMonthlyAmount string   `json:"gib_monthly_amount"`
-}
-
-// GetRegionID returns the value of RegionID.
-func (s *VolumeTypeRateItem) GetRegionID() RegionId {
-	return s.RegionID
-}
-
-// GetRegionCode returns the value of RegionCode.
-func (s *VolumeTypeRateItem) GetRegionCode() string {
-	return s.RegionCode
-}
-
-// GetVolumeTypeID returns the value of VolumeTypeID.
-func (s *VolumeTypeRateItem) GetVolumeTypeID() string {
-	return s.VolumeTypeID
-}
-
-// GetVolumeTypeName returns the value of VolumeTypeName.
-func (s *VolumeTypeRateItem) GetVolumeTypeName() string {
-	return s.VolumeTypeName
-}
-
-// GetUnitAmount returns the value of UnitAmount.
-func (s *VolumeTypeRateItem) GetUnitAmount() string {
-	return s.UnitAmount
-}
-
-// GetUnitQuantity returns the value of UnitQuantity.
-func (s *VolumeTypeRateItem) GetUnitQuantity() string {
-	return s.UnitQuantity
-}
-
-// GetGibHourlyAmount returns the value of GibHourlyAmount.
-func (s *VolumeTypeRateItem) GetGibHourlyAmount() string {
-	return s.GibHourlyAmount
-}
-
-// GetGibMonthlyAmount returns the value of GibMonthlyAmount.
-func (s *VolumeTypeRateItem) GetGibMonthlyAmount() string {
-	return s.GibMonthlyAmount
-}
-
-// SetRegionID sets the value of RegionID.
-func (s *VolumeTypeRateItem) SetRegionID(val RegionId) {
-	s.RegionID = val
-}
-
-// SetRegionCode sets the value of RegionCode.
-func (s *VolumeTypeRateItem) SetRegionCode(val string) {
-	s.RegionCode = val
-}
-
-// SetVolumeTypeID sets the value of VolumeTypeID.
-func (s *VolumeTypeRateItem) SetVolumeTypeID(val string) {
-	s.VolumeTypeID = val
-}
-
-// SetVolumeTypeName sets the value of VolumeTypeName.
-func (s *VolumeTypeRateItem) SetVolumeTypeName(val string) {
-	s.VolumeTypeName = val
-}
-
-// SetUnitAmount sets the value of UnitAmount.
-func (s *VolumeTypeRateItem) SetUnitAmount(val string) {
-	s.UnitAmount = val
-}
-
-// SetUnitQuantity sets the value of UnitQuantity.
-func (s *VolumeTypeRateItem) SetUnitQuantity(val string) {
-	s.UnitQuantity = val
-}
-
-// SetGibHourlyAmount sets the value of GibHourlyAmount.
-func (s *VolumeTypeRateItem) SetGibHourlyAmount(val string) {
-	s.GibHourlyAmount = val
-}
-
-// SetGibMonthlyAmount sets the value of GibMonthlyAmount.
-func (s *VolumeTypeRateItem) SetGibMonthlyAmount(val string) {
-	s.GibMonthlyAmount = val
 }
 
 // Ref: #/components/schemas/WorkloadIdentityBindingResource
