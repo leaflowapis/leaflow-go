@@ -2800,12 +2800,10 @@ func (s *ProjectAccessResource) SetProject(val ProjectResource) {
 
 // Ref: #/components/schemas/ProjectResource
 type ProjectResource struct {
-	Restrictions []ProjectRestrictionResource `json:"restrictions"`
-	// Deprecated: schema marks this property as deprecated.
-	Traits              []ProjectTraitResource `json:"traits"`
-	DeletionRequestedAt NilDateTime            `json:"deletion_requested_at"`
-	CreatedAt           time.Time              `json:"created_at"`
-	CreatedBy           string                 `json:"created_by"`
+	Restrictions        []ProjectRestrictionResource `json:"restrictions"`
+	DeletionRequestedAt NilDateTime                  `json:"deletion_requested_at"`
+	CreatedAt           time.Time                    `json:"created_at"`
+	CreatedBy           string                       `json:"created_by"`
 	// When the project was deleted.
 	DeletedAt   NilDateTime `json:"deleted_at"`
 	Description string      `json:"description"`
@@ -2821,11 +2819,6 @@ type ProjectResource struct {
 // GetRestrictions returns the value of Restrictions.
 func (s *ProjectResource) GetRestrictions() []ProjectRestrictionResource {
 	return s.Restrictions
-}
-
-// GetTraits returns the value of Traits.
-func (s *ProjectResource) GetTraits() []ProjectTraitResource {
-	return s.Traits
 }
 
 // GetDeletionRequestedAt returns the value of DeletionRequestedAt.
@@ -2881,11 +2874,6 @@ func (s *ProjectResource) GetUpdatedAt() time.Time {
 // SetRestrictions sets the value of Restrictions.
 func (s *ProjectResource) SetRestrictions(val []ProjectRestrictionResource) {
 	s.Restrictions = val
-}
-
-// SetTraits sets the value of Traits.
-func (s *ProjectResource) SetTraits(val []ProjectTraitResource) {
-	s.Traits = val
 }
 
 // SetDeletionRequestedAt sets the value of DeletionRequestedAt.
@@ -3152,96 +3140,6 @@ func (s *ProjectStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ProjectStatusDeleted:
 		*s = ProjectStatusDeleted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Deprecated: schema marks this type as deprecated.
-// Ref: #/components/schemas/ProjectTraitResource
-type ProjectTraitResource struct {
-	Key    string                     `json:"key"`
-	Value  string                     `json:"value"`
-	Effect ProjectTraitResourceEffect `json:"effect"`
-	Reason string                     `json:"reason"`
-}
-
-// GetKey returns the value of Key.
-func (s *ProjectTraitResource) GetKey() string {
-	return s.Key
-}
-
-// GetValue returns the value of Value.
-func (s *ProjectTraitResource) GetValue() string {
-	return s.Value
-}
-
-// GetEffect returns the value of Effect.
-func (s *ProjectTraitResource) GetEffect() ProjectTraitResourceEffect {
-	return s.Effect
-}
-
-// GetReason returns the value of Reason.
-func (s *ProjectTraitResource) GetReason() string {
-	return s.Reason
-}
-
-// SetKey sets the value of Key.
-func (s *ProjectTraitResource) SetKey(val string) {
-	s.Key = val
-}
-
-// SetValue sets the value of Value.
-func (s *ProjectTraitResource) SetValue(val string) {
-	s.Value = val
-}
-
-// SetEffect sets the value of Effect.
-func (s *ProjectTraitResource) SetEffect(val ProjectTraitResourceEffect) {
-	s.Effect = val
-}
-
-// SetReason sets the value of Reason.
-func (s *ProjectTraitResource) SetReason(val string) {
-	s.Reason = val
-}
-
-type ProjectTraitResourceEffect string
-
-const (
-	ProjectTraitResourceEffectNoWrite  ProjectTraitResourceEffect = "NoWrite"
-	ProjectTraitResourceEffectNoAccess ProjectTraitResourceEffect = "NoAccess"
-)
-
-// AllValues returns all ProjectTraitResourceEffect values.
-func (ProjectTraitResourceEffect) AllValues() []ProjectTraitResourceEffect {
-	return []ProjectTraitResourceEffect{
-		ProjectTraitResourceEffectNoWrite,
-		ProjectTraitResourceEffectNoAccess,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ProjectTraitResourceEffect) MarshalText() ([]byte, error) {
-	switch s {
-	case ProjectTraitResourceEffectNoWrite:
-		return []byte(s), nil
-	case ProjectTraitResourceEffectNoAccess:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ProjectTraitResourceEffect) UnmarshalText(data []byte) error {
-	switch ProjectTraitResourceEffect(data) {
-	case ProjectTraitResourceEffectNoWrite:
-		*s = ProjectTraitResourceEffectNoWrite
-		return nil
-	case ProjectTraitResourceEffectNoAccess:
-		*s = ProjectTraitResourceEffectNoAccess
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
