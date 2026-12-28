@@ -259,19 +259,6 @@ func encodeCreatePortAddressResponse(response *Port, w http.ResponseWriter, span
 	return nil
 }
 
-func encodeCreatePrivateLinkEndpointResponse(response *PrivateLinkEndpoint, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeCreateRouteResponse(response *NetworkRoute, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -473,12 +460,6 @@ func encodeDeletePortAddressResponse(response *Port, w http.ResponseWriter, span
 	return nil
 }
 
-func encodeDeletePrivateLinkEndpointResponse(response *DeletePrivateLinkEndpointNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
 func encodeDeleteRouteResponse(response *DeleteRouteNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
@@ -673,32 +654,6 @@ func encodeGetPeeringResponse(response *NetworkPeering, w http.ResponseWriter, s
 }
 
 func encodeGetPortResponse(response *Port, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeGetPrivateLinkEndpointResponse(response *PrivateLinkEndpoint, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeGetPrivateLinkServiceResponse(response *PrivateLinkService, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -984,32 +939,6 @@ func encodeListPortsResponse(response *PortListResponseBody, w http.ResponseWrit
 	return nil
 }
 
-func encodeListPrivateLinkEndpointsResponse(response *PrivateLinkEndpointListResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeListPrivateLinkServicesResponse(response *PrivateLinkServiceListResponseBody, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeListQuotasResponse(response *ProjectQuotaListResponseBody, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1232,19 +1161,6 @@ func encodeUpdateNetworkResponse(response *Network, w http.ResponseWriter, span 
 }
 
 func encodeUpdatePortResponse(response *Port, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeUpdatePrivateLinkEndpointResponse(response *PrivateLinkEndpoint, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

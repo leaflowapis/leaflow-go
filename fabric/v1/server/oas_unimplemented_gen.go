@@ -235,19 +235,6 @@ func (UnimplementedHandler) CreatePortAddress(ctx context.Context, req *CreatePo
 	return r, ht.ErrNotImplemented
 }
 
-// CreatePrivateLinkEndpoint implements create-private-link-endpoint operation.
-//
-// Creates a PrivateLink endpoint inside a network subnet connected to a PrivateLink service in the
-// same region.
-//
-// The endpoint allocates a dedicated private IPv4 address (`address`) within `subnet_id` and exposes
-// the target service's TCP ports privately inside the network without traversing the public internet.
-//
-// POST /api/v1/private-link-endpoints
-func (UnimplementedHandler) CreatePrivateLinkEndpoint(ctx context.Context, req *CreatePrivateLinkEndpointRequestBody) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // CreateRoute implements create-route operation.
 //
 // Adds a static route to the network. Rejects `0.0.0.0/0`, destinations matching an existing subnet
@@ -424,18 +411,6 @@ func (UnimplementedHandler) DeletePortAddress(ctx context.Context, params Delete
 	return r, ht.ErrNotImplemented
 }
 
-// DeletePrivateLinkEndpoint implements delete-private-link-endpoint operation.
-//
-// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
-//
-// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-// (`controller_type != null`).
-//
-// DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}
-func (UnimplementedHandler) DeletePrivateLinkEndpoint(ctx context.Context, params DeletePrivateLinkEndpointParams) error {
-	return ht.ErrNotImplemented
-}
-
 // DeleteRoute implements delete-route operation.
 //
 // Deletes a tenant static route. Routes are immutable; replace one by creating the new route and
@@ -609,24 +584,6 @@ func (UnimplementedHandler) GetPeering(ctx context.Context, params GetPeeringPar
 //
 // GET /api/v1/ports/{portId}
 func (UnimplementedHandler) GetPort(ctx context.Context, params GetPortParams) (r *Port, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetPrivateLinkEndpoint implements get-private-link-endpoint operation.
-//
-// Returns a PrivateLink endpoint in this project.
-//
-// GET /api/v1/private-link-endpoints/{privateLinkEndpointId}
-func (UnimplementedHandler) GetPrivateLinkEndpoint(ctx context.Context, params GetPrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// GetPrivateLinkService implements get-private-link-service operation.
-//
-// Returns an available PrivateLink service accessible to this project.
-//
-// GET /api/v1/private-link-services/{privateLinkServiceId}
-func (UnimplementedHandler) GetPrivateLinkService(ctx context.Context, params GetPrivateLinkServiceParams) (r *PrivateLinkService, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -835,26 +792,6 @@ func (UnimplementedHandler) ListPorts(ctx context.Context, params ListPortsParam
 	return r, ht.ErrNotImplemented
 }
 
-// ListPrivateLinkEndpoints implements list-private-link-endpoints operation.
-//
-// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only
-// endpoints stewarded by platform controllers (`controller_type != null`). Filters combine with AND.
-//
-// GET /api/v1/private-link-endpoints
-func (UnimplementedHandler) ListPrivateLinkEndpoints(ctx context.Context, params ListPrivateLinkEndpointsParams) (r *PrivateLinkEndpointListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ListPrivateLinkServices implements list-private-link-services operation.
-//
-// Lists platform services available for private network connectivity in this project. Only active
-// services available in enabled regions and accessible to this project are returned.
-//
-// GET /api/v1/private-link-services
-func (UnimplementedHandler) ListPrivateLinkServices(ctx context.Context, params ListPrivateLinkServicesParams) (r *PrivateLinkServiceListResponseBody, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ListQuotas implements list-quotas operation.
 //
 // Returns effective network resource limits for the IAM project authorized by the scoped token,
@@ -1038,17 +975,6 @@ func (UnimplementedHandler) UpdateNetwork(ctx context.Context, req *UpdateNetwor
 //
 // PATCH /api/v1/ports/{portId}
 func (UnimplementedHandler) UpdatePort(ctx context.Context, req *UpdatePortRequestBody, params UpdatePortParams) (r *Port, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// UpdatePrivateLinkEndpoint implements update-private-link-endpoint operation.
-//
-// Updates descriptive metadata (`name`, `description`, `labels`) only. Refused with 409
-// `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-// (`controller_type != null`).
-//
-// PATCH /api/v1/private-link-endpoints/{privateLinkEndpointId}
-func (UnimplementedHandler) UpdatePrivateLinkEndpoint(ctx context.Context, req *UpdatePrivateLinkEndpointRequestBody, params UpdatePrivateLinkEndpointParams) (r *PrivateLinkEndpoint, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
