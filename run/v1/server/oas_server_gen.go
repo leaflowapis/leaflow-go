@@ -903,7 +903,9 @@ type Handler interface {
 	UpdateAgentMcpServer(ctx context.Context, req *UpdateAgentMcpServerRequest, params UpdateAgentMcpServerParams) (*MCPMutationResponse, error)
 	// UpdateDatabase implements update-database operation.
 	//
-	// Update a managed database.
+	// Updates mutable settings of a managed database. Changes are applied atomically; the returned
+	// database reflects the committed state. Disabling public access releases the current public endpoint;
+	// enabling public access allocates a new public endpoint.
 	//
 	// PATCH /api/v1/databases/{databaseId}
 	UpdateDatabase(ctx context.Context, req *PatchDatabaseRequest, params UpdateDatabaseParams) (UpdateDatabaseRes, error)

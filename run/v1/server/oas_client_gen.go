@@ -924,7 +924,9 @@ type Invoker interface {
 	UpdateAgentMcpServer(ctx context.Context, request *UpdateAgentMcpServerRequest, params UpdateAgentMcpServerParams) (*MCPMutationResponse, error)
 	// UpdateDatabase invokes update-database operation.
 	//
-	// Update a managed database.
+	// Updates mutable settings of a managed database. Changes are applied atomically; the returned
+	// database reflects the committed state. Disabling public access releases the current public endpoint;
+	// enabling public access allocates a new public endpoint.
 	//
 	// PATCH /api/v1/databases/{databaseId}
 	UpdateDatabase(ctx context.Context, request *PatchDatabaseRequest, params UpdateDatabaseParams) (UpdateDatabaseRes, error)
@@ -22943,7 +22945,9 @@ func (c *Client) sendUpdateAgentMcpServer(ctx context.Context, request *UpdateAg
 
 // UpdateDatabase invokes update-database operation.
 //
-// Update a managed database.
+// Updates mutable settings of a managed database. Changes are applied atomically; the returned
+// database reflects the committed state. Disabling public access releases the current public endpoint;
+// enabling public access allocates a new public endpoint.
 //
 // PATCH /api/v1/databases/{databaseId}
 func (c *Client) UpdateDatabase(ctx context.Context, request *PatchDatabaseRequest, params UpdateDatabaseParams) (UpdateDatabaseRes, error) {

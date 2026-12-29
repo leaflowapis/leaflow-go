@@ -30498,7 +30498,9 @@ func (s *Server) handleUpdateAgentMcpServerRequest(args [2]string, argsEscaped b
 
 // handleUpdateDatabaseRequest handles update-database operation.
 //
-// Update a managed database.
+// Updates mutable settings of a managed database. Changes are applied atomically; the returned
+// database reflects the committed state. Disabling public access releases the current public endpoint;
+// enabling public access allocates a new public endpoint.
 //
 // PATCH /api/v1/databases/{databaseId}
 func (s *Server) handleUpdateDatabaseRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

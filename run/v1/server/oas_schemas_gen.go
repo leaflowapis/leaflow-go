@@ -5930,13 +5930,16 @@ type CreateDatabaseRequest struct {
 	TLSMode             OptCreateDatabaseRequestTLSMode         `json:"tls_mode"`
 	NetworkMode         CreateDatabaseRequestNetworkMode        `json:"network_mode"`
 	SubnetID            OptString                               `json:"subnet_id"`
-	SecurityGroupIds    []string                                `json:"security_group_ids"`
-	PublicAccess        OptBool                                 `json:"public_access"`
-	RoPublicAccess      OptBool                                 `json:"ro_public_access"`
-	RoFallbackToPrimary OptBool                                 `json:"ro_fallback_to_primary"`
-	AllowedCidrs        []string                                `json:"allowed_cidrs"`
-	DataVolumeID        string                                  `json:"data_volume_id"`
-	StandbyDataVolumeID OptString                               `json:"standby_data_volume_id"`
+	// Optional security groups for private networking. Only valid when `network_mode` is `private`. When
+	// omitted or empty, the network's default security group is applied automatically; platform-managed
+	// system groups are appended by the service.
+	SecurityGroupIds    []string  `json:"security_group_ids"`
+	PublicAccess        OptBool   `json:"public_access"`
+	RoPublicAccess      OptBool   `json:"ro_public_access"`
+	RoFallbackToPrimary OptBool   `json:"ro_fallback_to_primary"`
+	AllowedCidrs        []string  `json:"allowed_cidrs"`
+	DataVolumeID        string    `json:"data_volume_id"`
+	StandbyDataVolumeID OptString `json:"standby_data_volume_id"`
 	AdditionalProps     CreateDatabaseRequestAdditional
 }
 
@@ -7655,61 +7658,64 @@ func (s *CreatePortForwardRequestTargetType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/Database
 type Database struct {
-	ID                       uuid.UUID               `json:"id"`
-	TypeID                   string                  `json:"type_id"`
-	ProjectID                uuid.UUID               `json:"project_id"`
-	RegionID                 uuid.UUID               `json:"region_id"`
-	ComputeSizeID            uuid.UUID               `json:"compute_size_id"`
-	ComputeSizeCode          OptString               `json:"compute_size_code"`
-	Vcpus                    OptInt                  `json:"vcpus"`
-	MemoryMib                OptInt                  `json:"memory_mib"`
-	Name                     string                  `json:"name"`
-	Slug                     string                  `json:"slug"`
-	Description              OptString               `json:"description"`
-	Labels                   OptLabelMap             `json:"labels"`
-	CreatedBy                OptString               `json:"created_by"`
-	Engine                   DatabaseEngine          `json:"engine"`
-	EngineVersion            string                  `json:"engine_version"`
-	Image                    string                  `json:"image"`
-	Topology                 DatabaseTopology        `json:"topology"`
-	ReplicationMode          DatabaseReplicationMode `json:"replication_mode"`
-	FailoverPolicy           DatabaseFailoverPolicy  `json:"failover_policy"`
-	MaxFailoverLagBytes      int64                   `json:"max_failover_lag_bytes"`
-	ClusterTerm              int64                   `json:"cluster_term"`
-	ActiveOperation          OptString               `json:"active_operation"`
-	ReplicationDegraded      bool                    `json:"replication_degraded"`
-	PrivateVipAddress        OptString               `json:"private_vip_address"`
-	PlacementSatisfied       bool                    `json:"placement_satisfied"`
-	DataVolumeID             OptUUID                 `json:"data_volume_id"`
-	DataVolumeTypeID         OptString               `json:"data_volume_type_id"`
-	VolumeTypeID             OptNilUUID              `json:"volume_type_id"`
-	VolumeSizeGib            OptInt                  `json:"volume_size_gib"`
-	VolumeIops               OptInt                  `json:"volume_iops"`
-	NetworkMode              DatabaseNetworkMode     `json:"network_mode"`
-	SubnetID                 OptNilUUID              `json:"subnet_id"`
-	SecurityGroupIds         []string                `json:"security_group_ids"`
-	PublicAccess             bool                    `json:"public_access"`
-	RoPublicAccess           bool                    `json:"ro_public_access"`
-	RoFallbackToPrimary      bool                    `json:"ro_fallback_to_primary"`
-	AllowedCidrs             []string                `json:"allowed_cidrs"`
-	TLSMode                  DatabaseTLSMode         `json:"tls_mode"`
-	Parameters               LabelMap                `json:"parameters"`
-	EffectiveParameters      OptLabelMap             `json:"effective_parameters"`
-	PendingRestart           bool                    `json:"pending_restart"`
-	ConfigGeneration         int64                   `json:"config_generation"`
-	Status                   string                  `json:"status"`
-	Ready                    bool                    `json:"ready"`
-	Suspended                bool                    `json:"suspended"`
-	SuspendedReason          OptString               `json:"suspended_reason"`
-	Connection               DatabaseConnection      `json:"connection"`
-	Nodes                    []DatabaseNode          `json:"nodes"`
-	LatestOperation          OptString               `json:"latest_operation"`
-	LatestOperationState     OptString               `json:"latest_operation_state"`
-	LatestOperationError     OptString               `json:"latest_operation_error"`
-	LatestOperationStartedAt OptNilDateTime          `json:"latest_operation_started_at"`
-	CreatedAt                time.Time               `json:"created_at"`
-	UpdatedAt                time.Time               `json:"updated_at"`
-	RoPrivateVipAddress      OptString               `json:"ro_private_vip_address"`
+	ID                  uuid.UUID               `json:"id"`
+	TypeID              string                  `json:"type_id"`
+	ProjectID           uuid.UUID               `json:"project_id"`
+	RegionID            uuid.UUID               `json:"region_id"`
+	ComputeSizeID       uuid.UUID               `json:"compute_size_id"`
+	ComputeSizeCode     OptString               `json:"compute_size_code"`
+	Vcpus               OptInt                  `json:"vcpus"`
+	MemoryMib           OptInt                  `json:"memory_mib"`
+	Name                string                  `json:"name"`
+	Slug                string                  `json:"slug"`
+	Description         OptString               `json:"description"`
+	Labels              OptLabelMap             `json:"labels"`
+	CreatedBy           OptString               `json:"created_by"`
+	Engine              DatabaseEngine          `json:"engine"`
+	EngineVersion       string                  `json:"engine_version"`
+	Image               string                  `json:"image"`
+	Topology            DatabaseTopology        `json:"topology"`
+	ReplicationMode     DatabaseReplicationMode `json:"replication_mode"`
+	FailoverPolicy      DatabaseFailoverPolicy  `json:"failover_policy"`
+	MaxFailoverLagBytes int64                   `json:"max_failover_lag_bytes"`
+	ClusterTerm         int64                   `json:"cluster_term"`
+	ActiveOperation     OptString               `json:"active_operation"`
+	ReplicationDegraded bool                    `json:"replication_degraded"`
+	PrivateVipAddress   OptString               `json:"private_vip_address"`
+	PlacementSatisfied  bool                    `json:"placement_satisfied"`
+	DataVolumeID        OptUUID                 `json:"data_volume_id"`
+	DataVolumeTypeID    OptString               `json:"data_volume_type_id"`
+	VolumeTypeID        OptNilUUID              `json:"volume_type_id"`
+	VolumeSizeGib       OptInt                  `json:"volume_size_gib"`
+	VolumeIops          OptInt                  `json:"volume_iops"`
+	NetworkMode         DatabaseNetworkMode     `json:"network_mode"`
+	SubnetID            OptNilUUID              `json:"subnet_id"`
+	// User-selected security groups for private networking. Empty when no explicit groups were selected;
+	// the network's default security group is applied automatically in that case. Platform-managed system
+	// groups are added by the service and are not listed here.
+	SecurityGroupIds         []string           `json:"security_group_ids"`
+	PublicAccess             bool               `json:"public_access"`
+	RoPublicAccess           bool               `json:"ro_public_access"`
+	RoFallbackToPrimary      bool               `json:"ro_fallback_to_primary"`
+	AllowedCidrs             []string           `json:"allowed_cidrs"`
+	TLSMode                  DatabaseTLSMode    `json:"tls_mode"`
+	Parameters               LabelMap           `json:"parameters"`
+	EffectiveParameters      OptLabelMap        `json:"effective_parameters"`
+	PendingRestart           bool               `json:"pending_restart"`
+	ConfigGeneration         int64              `json:"config_generation"`
+	Status                   string             `json:"status"`
+	Ready                    bool               `json:"ready"`
+	Suspended                bool               `json:"suspended"`
+	SuspendedReason          OptString          `json:"suspended_reason"`
+	Connection               DatabaseConnection `json:"connection"`
+	Nodes                    []DatabaseNode     `json:"nodes"`
+	LatestOperation          OptString          `json:"latest_operation"`
+	LatestOperationState     OptString          `json:"latest_operation_state"`
+	LatestOperationError     OptString          `json:"latest_operation_error"`
+	LatestOperationStartedAt OptNilDateTime     `json:"latest_operation_started_at"`
+	CreatedAt                time.Time          `json:"created_at"`
+	UpdatedAt                time.Time          `json:"updated_at"`
+	RoPrivateVipAddress      OptString          `json:"ro_private_vip_address"`
 	AdditionalProps          DatabaseAdditional
 }
 
@@ -18588,13 +18594,16 @@ type PatchDatabaseRequest struct {
 	TLSMode             OptPatchDatabaseRequestTLSMode         `json:"tls_mode"`
 	NetworkMode         OptPatchDatabaseRequestNetworkMode     `json:"network_mode"`
 	SubnetID            OptNilString                           `json:"subnet_id"`
-	SecurityGroupIds    OptNilStringArray                      `json:"security_group_ids"`
-	PublicAccess        OptBool                                `json:"public_access"`
-	RoPublicAccess      OptBool                                `json:"ro_public_access"`
-	RoFallbackToPrimary OptBool                                `json:"ro_fallback_to_primary"`
-	AllowedCidrs        []string                               `json:"allowed_cidrs"`
-	ReallocateVip       OptBool                                `json:"reallocate_vip"`
-	ApplyImmediately    OptBool                                `json:"apply_immediately"`
+	// Optional replacement for user-selected security groups. Omit to keep the current selection; pass an
+	// empty list to restore the target network's default security group. Only valid when `network_mode` is
+	// `private`; platform-managed system groups are appended by the service.
+	SecurityGroupIds    OptNilStringArray `json:"security_group_ids"`
+	PublicAccess        OptBool           `json:"public_access"`
+	RoPublicAccess      OptBool           `json:"ro_public_access"`
+	RoFallbackToPrimary OptBool           `json:"ro_fallback_to_primary"`
+	AllowedCidrs        []string          `json:"allowed_cidrs"`
+	ReallocateVip       OptBool           `json:"reallocate_vip"`
+	ApplyImmediately    OptBool           `json:"apply_immediately"`
 	AdditionalProps     PatchDatabaseRequestAdditional
 }
 

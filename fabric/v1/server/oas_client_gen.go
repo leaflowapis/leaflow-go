@@ -212,9 +212,10 @@ type Invoker interface {
 	CreateSecurityGroup(ctx context.Context, request *CreateSecurityGroupRequestBody) (*SecurityGroup, error)
 	// CreateSecurityGroupRule invokes create-security-group-rule operation.
 	//
-	// Adds an immutable firewall rule to the security group. Duplicate semantic rules are refused
-	// (`0.0.0.0/0`, `::/0`, and an omitted remote prefix are equivalent). Refused with 409
-	// `FABRIC_RESOURCE_CONTROLLED` when the security group has a non-null `controller_type`.
+	// Adds an immutable firewall rule to the security group. Rule creation is idempotent: repeating a
+	// request with the same rule attributes returns the existing rule without creating a duplicate.
+	// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when the security group has a non-null
+	// `controller_type`.
 	//
 	// POST /api/v1/security-groups/{securityGroupId}/rules
 	CreateSecurityGroupRule(ctx context.Context, request *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (*SecurityGroupRule, error)
@@ -654,7 +655,8 @@ type Invoker interface {
 	//
 	// Declaratively replaces the complete set of security groups attached to the port (one to five groups
 	// belonging to the port's network). Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when
-	// `controller_type` is non-null.
+	// `controller_type` is non-null. Platform service-entry ports, such as load-balancer VIP ports, are
+	// immutable through ordinary port operations and are refused with 409 `FABRIC_SYSTEM_PORT_IMMUTABLE`.
 	//
 	// PUT /api/v1/ports/{portId}/security-groups
 	ReplacePortSecurityGroups(ctx context.Context, request *ReplacePortSecurityGroupsRequestBody, params ReplacePortSecurityGroupsParams) (*Port, error)
@@ -3805,9 +3807,10 @@ func (c *Client) sendCreateSecurityGroup(ctx context.Context, request *CreateSec
 
 // CreateSecurityGroupRule invokes create-security-group-rule operation.
 //
-// Adds an immutable firewall rule to the security group. Duplicate semantic rules are refused
-// (`0.0.0.0/0`, `::/0`, and an omitted remote prefix are equivalent). Refused with 409
-// `FABRIC_RESOURCE_CONTROLLED` when the security group has a non-null `controller_type`.
+// Adds an immutable firewall rule to the security group. Rule creation is idempotent: repeating a
+// request with the same rule attributes returns the existing rule without creating a duplicate.
+// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when the security group has a non-null
+// `controller_type`.
 //
 // POST /api/v1/security-groups/{securityGroupId}/rules
 func (c *Client) CreateSecurityGroupRule(ctx context.Context, request *CreateSecurityGroupRuleRequestBody, params CreateSecurityGroupRuleParams) (*SecurityGroupRule, error) {
@@ -14276,7 +14279,8 @@ func (c *Client) sendReplaceLoadBalancerListenerTargets(ctx context.Context, req
 //
 // Declaratively replaces the complete set of security groups attached to the port (one to five groups
 // belonging to the port's network). Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when
-// `controller_type` is non-null.
+// `controller_type` is non-null. Platform service-entry ports, such as load-balancer VIP ports, are
+// immutable through ordinary port operations and are refused with 409 `FABRIC_SYSTEM_PORT_IMMUTABLE`.
 //
 // PUT /api/v1/ports/{portId}/security-groups
 func (c *Client) ReplacePortSecurityGroups(ctx context.Context, request *ReplacePortSecurityGroupsRequestBody, params ReplacePortSecurityGroupsParams) (*Port, error) {

@@ -9122,13 +9122,15 @@ type PeeringId string
 //
 // Ref: #/components/schemas/Port
 type Port struct {
-	ID               PortId            `json:"id"`
-	RegionID         RegionId          `json:"region_id"`
-	NetworkID        NetworkId         `json:"network_id"`
-	SubnetID         NilSubnetId       `json:"subnet_id"`
-	Name             string            `json:"name"`
-	MACAddress       NilString         `json:"mac_address"`
-	QosBandwidthMbps NilInt64          `json:"qos_bandwidth_mbps"`
+	ID               PortId      `json:"id"`
+	RegionID         RegionId    `json:"region_id"`
+	NetworkID        NetworkId   `json:"network_id"`
+	SubnetID         NilSubnetId `json:"subnet_id"`
+	Name             string      `json:"name"`
+	MACAddress       NilString   `json:"mac_address"`
+	QosBandwidthMbps NilInt64    `json:"qos_bandwidth_mbps"`
+	// Security groups attached to the port. Platform service-entry ports, such as load-balancer VIP ports,
+	// expose an empty list and are immutable through ordinary port operations.
 	SecurityGroupIds []SecurityGroupId `json:"security_group_ids"`
 	Addresses        []PortAddress     `json:"addresses"`
 	// Floating IPv4 addresses currently associated with addresses on this port.

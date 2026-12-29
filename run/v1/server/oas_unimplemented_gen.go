@@ -1352,7 +1352,9 @@ func (UnimplementedHandler) UpdateAgentMcpServer(ctx context.Context, req *Updat
 
 // UpdateDatabase implements update-database operation.
 //
-// Update a managed database.
+// Updates mutable settings of a managed database. Changes are applied atomically; the returned
+// database reflects the committed state. Disabling public access releases the current public endpoint;
+// enabling public access allocates a new public endpoint.
 //
 // PATCH /api/v1/databases/{databaseId}
 func (UnimplementedHandler) UpdateDatabase(ctx context.Context, req *PatchDatabaseRequest, params UpdateDatabaseParams) (r UpdateDatabaseRes, _ error) {
