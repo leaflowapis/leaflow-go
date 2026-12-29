@@ -12258,6 +12258,126 @@ func decodePromoteDatabaseParams(args [1]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
+// RebuildDatabaseNodeParams is parameters of rebuild-database-node operation.
+type RebuildDatabaseNodeParams struct {
+	// DatabaseId identifier.
+	DatabaseId string
+	// NodeId identifier.
+	NodeId string
+}
+
+func unpackRebuildDatabaseNodeParams(packed middleware.Parameters) (params RebuildDatabaseNodeParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "databaseId",
+			In:   "path",
+		}
+		params.DatabaseId = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "nodeId",
+			In:   "path",
+		}
+		params.NodeId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRebuildDatabaseNodeParams(args [2]string, argsEscaped bool, r *http.Request) (params RebuildDatabaseNodeParams, _ error) {
+	// Decode path: databaseId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "databaseId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.DatabaseId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "databaseId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: nodeId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "nodeId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.NodeId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "nodeId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // RemoveDatabaseNodeParams is parameters of remove-database-node operation.
 type RemoveDatabaseNodeParams struct {
 	// DatabaseId identifier.

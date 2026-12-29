@@ -994,6 +994,17 @@ func (UnimplementedHandler) PromoteDatabase(ctx context.Context, req *PromoteDat
 	return r, ht.ErrNotImplemented
 }
 
+// RebuildDatabaseNode implements rebuild-database-node operation.
+//
+// Idempotently requests a rebuild of a standby or read_replica node from the current primary.
+// Increments the node rebuild generation and returns immediately while the controller reconciles the
+// Pod, engine clone, and replication configuration.
+//
+// POST /api/v1/databases/{databaseId}/nodes/{nodeId}:rebuild
+func (UnimplementedHandler) RebuildDatabaseNode(ctx context.Context, params RebuildDatabaseNodeParams) (r *DatabaseNode, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RemoveDatabaseNode implements remove-database-node operation.
 //
 // Remove a database node.

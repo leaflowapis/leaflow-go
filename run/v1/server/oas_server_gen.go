@@ -662,6 +662,14 @@ type Handler interface {
 	//
 	// POST /api/v1/databases/{databaseId}:promote
 	PromoteDatabase(ctx context.Context, req *PromoteDatabaseRequest, params PromoteDatabaseParams) (*Database, error)
+	// RebuildDatabaseNode implements rebuild-database-node operation.
+	//
+	// Idempotently requests a rebuild of a standby or read_replica node from the current primary.
+	// Increments the node rebuild generation and returns immediately while the controller reconciles the
+	// Pod, engine clone, and replication configuration.
+	//
+	// POST /api/v1/databases/{databaseId}/nodes/{nodeId}:rebuild
+	RebuildDatabaseNode(ctx context.Context, params RebuildDatabaseNodeParams) (*DatabaseNode, error)
 	// RemoveDatabaseNode implements remove-database-node operation.
 	//
 	// Remove a database node.

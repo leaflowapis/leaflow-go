@@ -20340,6 +20340,12 @@ func (s *DatabaseNode) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.LastError.Set {
+			e.FieldStart("last_error")
+			s.LastError.Encode(e)
+		}
+	}
+	{
 		if s.LastHealthAt.Set {
 			e.FieldStart("last_health_at")
 			s.LastHealthAt.Encode(e, json.EncodeDateTime)
@@ -20354,7 +20360,7 @@ func (s *DatabaseNode) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfDatabaseNode = [17]string{
+var jsonFieldsNameOfDatabaseNode = [18]string{
 	0:  "id",
 	1:  "type_id",
 	2:  "role",
@@ -20371,7 +20377,8 @@ var jsonFieldsNameOfDatabaseNode = [17]string{
 	13: "replication_state",
 	14: "replication_lag_bytes",
 	15: "replication_lag_ms",
-	16: "last_health_at",
+	16: "last_error",
+	17: "last_health_at",
 }
 
 // Decode decodes DatabaseNode from json.
@@ -20555,6 +20562,16 @@ func (s *DatabaseNode) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"replication_lag_ms\"")
+			}
+		case "last_error":
+			if err := func() error {
+				s.LastError.Reset()
+				if err := s.LastError.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"last_error\"")
 			}
 		case "last_health_at":
 			if err := func() error {

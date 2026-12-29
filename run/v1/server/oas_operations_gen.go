@@ -115,6 +115,7 @@ const (
 	PatchApplicationOperation               OperationName = "PatchApplication"
 	PortForwardPodOperation                 OperationName = "PortForwardPod"
 	PromoteDatabaseOperation                OperationName = "PromoteDatabase"
+	RebuildDatabaseNodeOperation            OperationName = "RebuildDatabaseNode"
 	RemoveDatabaseNodeOperation             OperationName = "RemoveDatabaseNode"
 	RenameAgentFileOperation                OperationName = "RenameAgentFile"
 	RenameApplicationReplicaFileOperation   OperationName = "RenameApplicationReplicaFile"

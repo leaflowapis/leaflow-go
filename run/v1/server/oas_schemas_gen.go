@@ -9725,6 +9725,7 @@ type DatabaseNode struct {
 	ReplicationState    OptDatabaseNodeReplicationState `json:"replication_state"`
 	ReplicationLagBytes OptInt64                        `json:"replication_lag_bytes"`
 	ReplicationLagMs    OptInt64                        `json:"replication_lag_ms"`
+	LastError           OptString                       `json:"last_error"`
 	LastHealthAt        OptNilDateTime                  `json:"last_health_at"`
 	AdditionalProps     DatabaseNodeAdditional
 }
@@ -9807,6 +9808,11 @@ func (s *DatabaseNode) GetReplicationLagBytes() OptInt64 {
 // GetReplicationLagMs returns the value of ReplicationLagMs.
 func (s *DatabaseNode) GetReplicationLagMs() OptInt64 {
 	return s.ReplicationLagMs
+}
+
+// GetLastError returns the value of LastError.
+func (s *DatabaseNode) GetLastError() OptString {
+	return s.LastError
 }
 
 // GetLastHealthAt returns the value of LastHealthAt.
@@ -9897,6 +9903,11 @@ func (s *DatabaseNode) SetReplicationLagBytes(val OptInt64) {
 // SetReplicationLagMs sets the value of ReplicationLagMs.
 func (s *DatabaseNode) SetReplicationLagMs(val OptInt64) {
 	s.ReplicationLagMs = val
+}
+
+// SetLastError sets the value of LastError.
+func (s *DatabaseNode) SetLastError(val OptString) {
+	s.LastError = val
 }
 
 // SetLastHealthAt sets the value of LastHealthAt.

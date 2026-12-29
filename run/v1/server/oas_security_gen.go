@@ -153,6 +153,7 @@ var operationRolesBearerAuth = map[string][]string{
 	PatchApplicationOperation:               []string{},
 	PortForwardPodOperation:                 []string{},
 	PromoteDatabaseOperation:                []string{},
+	RebuildDatabaseNodeOperation:            []string{},
 	RemoveDatabaseNodeOperation:             []string{},
 	RenameAgentFileOperation:                []string{},
 	RenameApplicationReplicaFileOperation:   []string{},
